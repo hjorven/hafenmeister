@@ -720,7 +720,7 @@ Viele Pakete ändern `web/js/sim.js`. Regel: kleine, getrennte Änderungen, vor 
 | P42 | Herausforderungen, Wochenhafen und Hafen als Code | F21, F41, F42 (nach P09, P45) | neu |
 | P43 | Fotoaufträge und Postkarten | F22 | erledigt (PR 436, Thread "Fotoaufträge ins Spiel bringen", [fotoauftraege.md](fotoauftraege.md)) |
 | P44 | Hafenname und Flagge | F23, F27 (Auswahl beim Start) | erledigt (PR 429, Thread "Hafenname und eigene Flagge geben", [Hafenflagge](hafenflagge.md)) |
-| P45 | Kreativmodus | F24 | erledigt (Thread "Kreativmodus bauen", [kreativ.md](kreativ.md)) |
+| P45 | Kreativmodus | F24 | erledigt (PR 464, Thread "Kreativmodus bauen", [kreativ.md](kreativ.md)) |
 | P46 | Ruhiger Abend und Serien-Akkord | F29, F30 | erledigt (PR 427, Thread "Ruhigen Abend und Serien-Akkord bauen") |
 | P47 | Große Ankünfte ankündigen | F31 | erledigt (PR 428, Thread "Große Ankünfte ankündigen", docs/grosse-ankuenfte.md) |
 | P48 | Leinen annehmen beim Anlegen | F32 | erledigt (PR 430, Thread "Leinen beim Anlegen annehmen lassen", [leinen.md](leinen.md)) |
