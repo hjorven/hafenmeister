@@ -87,6 +87,7 @@ const MODULES = [
   './ui/oberflaeche.js',
   './features/gezeiten.js',            // P57: Nordsee mit Ebbe und Flut (Zufahrt, Pegel, docs/nordsee.md)
   './render/schleuse.js',             // P57 Teil 4: Schleuse im Durchstich an der Nordsee (docs/nordsee.md)
+  './features/kreativ.js',            // P45: Kreativmodus, frei bauen und gestalten (docs/kreativ.md)
 ];
 
 async function loadModules(game) {

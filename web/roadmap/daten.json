@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "28.11.2026",
-  "commit": "954e8be"
+  "commit": "b56dc9f"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1043,7 +1043,7 @@
    "id": "P45",
    "titel": "Kreativmodus",
    "inhalt": "F24",
-   "thread": "neu",
+   "thread": "erledigt (Thread \"Kreativmodus bauen\", kreativ.md)",
    "welle": 4,
    "prs": [],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
@@ -1051,7 +1051,7 @@
     "F24",
     "K7"
    ],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2369,8 +2369,8 @@
   {
    "code": "F24",
    "text": "Kreativmodus als eigener Spielstand",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P45): Spielart Kreativ im Fenster Neues Spiel mit Startstufe 1 bis 6, volle Kasse, Ausbau ohne Ziel, keine Tagesziele und Erfolge, Chip Gestalten mit acht frei setzbaren Stücken, kreativ.md",
    "pakete": [
     "P45"
    ],
@@ -3813,8 +3813,8 @@
   {
    "code": "K7",
    "text": "Nordsee-Stimmung bis dahin als Farbthema im Kreativ- oder Fotomodus",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P45): statt Farbthema die echte Nordsee (P57), im Kreativmodus ohne Freischalten wählbar, kreativ.md",
    "pakete": [
     "P45"
    ],
@@ -4730,11 +4730,11 @@
     "P60"
    ],
    "zaehler": {
-    "erledigt": 12,
+    "erledigt": 13,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 2,
+    "offen": 1,
     "entfaellt": 0,
     "alle": 14
    }
@@ -4789,20 +4789,20 @@
   }
  ],
  "gesamt": {
-  "erledigt": 68,
+  "erledigt": 69,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 18,
+  "offen": 17,
   "entfaellt": 1,
   "alle": 87
  },
  "punkteGesamt": {
-  "erledigt": 204,
+  "erledigt": 206,
   "teilweise": 5,
   "arbeit": 0,
   "frage": 1,
-  "offen": 8,
+  "offen": 6,
   "entfaellt": 1,
   "alle": 219
  },

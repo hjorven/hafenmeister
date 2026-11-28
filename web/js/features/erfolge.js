@@ -74,9 +74,11 @@ export function init(game) {
     };
   };
 
+  // Im Kreativmodus (P45, features/kreativ.js) zählen keine Erfolge: alles ist kostenlos und ohne Ziel
+  const kreativ = (s) => s?.modules?.kreativ?.an === true;
   function pruefeJetzt() {
     const s = st();
-    if (!s || !ctx()) return [];
+    if (!s || !ctx() || kreativ(s)) return [];
     const still = ruhig;
     ruhig = false;
     const neu = pruefen(s, h());
@@ -101,7 +103,7 @@ export function init(game) {
     geplant = false;
     const s = st();
     const liste = puffer.splice(0);
-    if (!s) return;
+    if (!s || kreativ(s)) return;
     if (liste.length) zaehle(s, liste, h());
     pruefeJetzt();
   }
@@ -114,7 +116,7 @@ export function init(game) {
     if (d?.reason === 'load' || d?.reason === 'new') { ruhig = true; dingeAufbauen(); }
     bald();
   });
-  const extra = (art) => { const s = st(); if (s) { zaehleExtra(s, art); bald(); } };
+  const extra = (art) => { const s = st(); if (s && !kreativ(s)) { zaehleExtra(s, art); bald(); } };
   game.on('ziel:erreicht', () => extra('ziel'));
   game.on('wochenziel:erreicht', () => extra('woche'));
   game.on('event:end', (e) => { const ev = e?.event; if ((typeof ev === 'object' ? ev?.id : ev) === 'sturm') extra('sturm'); });
@@ -224,6 +226,10 @@ export function init(game) {
 
   // ---------------------------------------------------------------- Reiter "Erfolge" im Logbuch
   function teil(s) {
+    if (kreativ(s)) {
+      return [el('div', { class: 'hm-lb-stand' }, el('div', { class: 'hm-lb-stand-text' },
+        el('b', {}, 'Kreativmodus'), el('span', {}, ' · Hier zählen keine Erfolge. Im normalen Spiel sammelst du sie für Wimpel, Pokale und Schilder im Hafen.')))];
+    }
     const m = erfolgeState(s);
     const gruppen = ansicht(s, h());
     const alle = ERFOLGE.length;
