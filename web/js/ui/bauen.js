@@ -54,6 +54,10 @@ export function init(game) {
   if (!card || !buildBtn) return;
   const THREE = game.THREE;
   stil();
+  // Kreativmodus (P45, features/kreativ.js): alles kostenlos, Ausbau ohne Ziele und ohne Bauabschnitte
+  const kreativ = () => game.sim?.state?.modules?.kreativ?.an === true;
+  const kasseText = (geld) => (kreativ() ? 'Kreativ: alles frei' : `Kasse ${euro(geld)}`);
+  const preisText = (k) => (kreativ() ? 'frei' : euro(k));
 
   // ------------------------------------------------------------------ Bedarf der letzten Tage
   // Liegt im Spielstand unter modules.bauen, damit ein geladener Hafen weiss, was fehlte.
@@ -498,7 +502,8 @@ export function init(game) {
           ? `Baustelle läuft: Abschnitt ${ab.fertig + 1} von ${ab.n} ist morgen früh fertig.`
           : `Gebaut wird in ${ab.n} Abschnitten, jeder einzeln bezahlt und über Nacht fertig.`);
       }
-      const fortschritt = begonnen
+      if (kreativ()) nutzen.push('Im Kreativmodus sofort fertig, ohne Gäste- und Rufziel.');
+      const fortschritt = kreativ() ? null : begonnen
         ? [{ name: 'Bauabschnitte fertig', ist: ab.fertig, soll: ab.n, text: `${ab.fertig} von ${ab.n}` }]
         : [
           { name: 'Zufriedene Gäste in dieser Stufe', ist: adv.guests, soll: adv.goal.guests, text: `${adv.guests} von ${adv.goal.guests}` },
@@ -526,7 +531,7 @@ export function init(game) {
   const GESCHENK_KEY = 'versorgung:wc';
   function naechsterSchritt() {
     const sim = game.sim;
-    if (!sim?.state) return null;
+    if (!sim?.state || kreativ()) return null;   // Kreativmodus: kein Rat zum Sparen und Ausbauen
     const adv = sim.canAdvanceStage();
     const spar = sparSchritt(sparziel(), sim.state.money);
     if (spar) return spar;
@@ -584,7 +589,7 @@ export function init(game) {
     game.emit('bauen:zurueck', { key: u.key, kosten: u.kosten });
     game.audio?.sfx?.('abbrechen');
     fertig = null;
-    meldung = `${u.name} zurückgenommen, ${euro(u.kosten)} sind wieder in der Kasse.`;
+    meldung = kreativ() ? `${u.name} zurückgenommen.` : `${u.name} zurückgenommen, ${euro(u.kosten)} sind wieder in der Kasse.`;
     zeichne();
     requestAnimationFrame(uebersicht);
   }
@@ -672,7 +677,7 @@ export function init(game) {
     const st = game.sim?.state;
     const a = ECONOMY.stufen?.find((x) => x.stufe === st?.stage)?.ausbau;
     if (!a) return null;
-    const n = Math.max(1, Math.min(3, Math.round(a.bautage ?? 1)));
+    const n = kreativ() ? 1 : Math.max(1, Math.min(3, Math.round(a.bautage ?? 1)));
     const teile = [];
     let rest = a.kosten;
     for (let i = 0; i < n; i++) {
@@ -1009,9 +1014,9 @@ export function init(game) {
       if (e.ohneSchild && e.key !== tippZiel) continue;
       const o = e.ort();
       if (!o) continue;
-      const s = el('button', { type: 'button', class: `bau-schild${e.kosten > geld ? ' teuer' : ''}${e.key === tippZiel ? ' empfohlen' : ''}`, tabindex: '-1', title: `${e.name}, ${euro(e.kosten)}`,
+      const s = el('button', { type: 'button', class: `bau-schild${e.kosten > geld ? ' teuer' : ''}${e.key === tippZiel ? ' empfohlen' : ''}`, tabindex: '-1', title: `${e.name}, ${preisText(e.kosten)}`,
         onclick: (ev) => { ev.stopPropagation(); vorschau(e.key); } },
-        el('span', { class: 'bau-schild-name' }, e.name), el('span', { class: 'bau-schild-preis' }, euro(e.kosten)));
+        el('span', { class: 'bau-schild-name' }, e.name), el('span', { class: 'bau-schild-preis' }, preisText(e.kosten)));
       schilder.append(s);
       schildListe.push({ s, p: new THREE.Vector3(o.x, (o.y ?? 0) + 3, o.z), prio: e.key === tippZiel ? 1 : 0 });
     }
@@ -1265,7 +1270,7 @@ export function init(game) {
   function geschenkOffen() {
     const s = speicher();
     const st = game.sim?.state;
-    if (!s || !st || s.geschenk || st.stage !== 1 || (st.facilities?.wc || 0) > 0) return false;
+    if (!s || !st || kreativ() || s.geschenk || st.stage !== 1 || (st.facilities?.wc || 0) > 0) return false;
     const e = eintraege().find((x) => x.key === GESCHENK_KEY);
     return !!e && !e.gesperrt;
   }
@@ -1396,7 +1401,7 @@ export function init(game) {
       schilder.hidden = true;
       entferneUmrisse();
       fuelle(
-        el('div', { class: 'bau-kopf' }, el('h2', {}, fertig.titel ?? `${fertig.name} ist gebaut`), el('span', { class: 'bau-kasse' }, `Kasse ${euro(geld)}`)),
+        el('div', { class: 'bau-kopf' }, el('h2', {}, fertig.titel ?? `${fertig.name} ist gebaut`), el('span', { class: 'bau-kasse' }, kasseText(geld))),
         fertig.text ? el('p', { class: 'bau-fertig' }, fertig.text) : null,
         el('div', { class: 'card-actions' },
           el('button', { type: 'button', class: 'hud-btn bau-ja', onclick: () => { fertig = null; rueck = null; zeichne(); requestAnimationFrame(uebersicht); } }, 'Weiter bauen'),
@@ -1433,14 +1438,14 @@ export function init(game) {
         onclick: () => (e.gesperrt && e.key !== 'hafen:stufe' ? null : vorschau(e.key)) },
         el('span', { class: 'bau-zeile-kopf' },
           el('span', { class: 'bau-zeile-name' }, e.name),
-          el('span', { class: 'bau-zeile-preis' }, euro(e.kosten))),
+          el('span', { class: 'bau-zeile-preis' }, preisText(e.kosten))),
         el('span', { class: 'bau-zeile-text' }, e.gesperrt ? e.gesperrt[0].toUpperCase() + e.gesperrt.slice(1) : e.nutzen[0] ?? ''),
         e.key === tippZiel ? el('span', { class: 'bau-marke' }, 'Empfohlen') : null);
     });
     fuelle(
       el('div', { class: 'bau-kopf' },
         el('h2', {}, 'Bauen'),
-        el('span', { class: 'bau-kasse' }, `Kasse ${euro(geld)}`),
+        el('span', { class: 'bau-kasse' }, kasseText(geld)),
         // Am Handy ersetzt das Kreuz die Zeile "Schließen" unten (oberflaeche.css), die Liste bekommt den Platz
         el('button', { type: 'button', class: 'hm-zu bau-zu', 'aria-label': 'Baumenü schließen', title: 'Schließen', onclick: schliessen }, 'Schließen')),
       n ? el('button', { type: 'button', class: 'bau-rat', onclick: () => n.ziel && vorschau(n.ziel) },
@@ -1489,14 +1494,14 @@ export function init(game) {
       ? el('button', { type: 'button', class: 'hud-btn bau-ja', disabled: true }, e.gesperrt[0].toUpperCase() + e.gesperrt.slice(1))
       : teuer
         ? el('button', { type: 'button', class: 'hud-btn bau-ja', disabled: true }, `Noch ${euro(e.kosten - geld)} sparen`)
-        : el('button', { type: 'button', class: `hud-btn bau-ja${gefuehrt === e.key ? ' bau-leuchtet' : ''}`, onclick: () => kaufen(e.key) }, `${e.knopf ?? 'Bauen'} für ${euro(e.kosten)}`);
+        : el('button', { type: 'button', class: `hud-btn bau-ja${gefuehrt === e.key ? ' bau-leuchtet' : ''}`, onclick: () => kaufen(e.key) }, kreativ() ? (e.knopf ?? 'Bauen') : `${e.knopf ?? 'Bauen'} für ${euro(e.kosten)}`);
     const geschenkText = gefuehrt === e.key
       ? `Dein erstes Bauwerk: Das Geld dafür (${euro(speicher()?.geschenk || e.kosten)}) ist geschenkt und liegt schon in der Kasse. Bestätige mit „Bauen für ${euro(e.kosten)}“.`
       : null;
     fuelle(
       el('div', { class: 'bau-kopf' },
         el('h2', {}, e.name),
-        el('span', { class: 'bau-kasse' }, `Kasse ${euro(geld)}`)),
+        el('span', { class: 'bau-kasse' }, kasseText(geld))),
       geschenkText ? el('p', { class: 'bau-geschenk', role: 'status' }, geschenkText) : null,
       e.auswahl ? auswahlZeile(e) : null,
       el('ul', { class: 'bau-nutzen' }, e.nutzen.map((t) => el('li', {}, t))),
@@ -1507,7 +1512,7 @@ export function init(game) {
       bedarfText ? el('p', { class: 'bau-bedarf' }, bedarfText) : null,
       umbau ? el('p', { class: 'bau-bedarf bau-umbau' }, umbau) : null,
       e.warnung ? el('p', { class: 'bau-bedarf bau-endgueltig', role: 'note' }, e.warnung) : null,
-      el('p', { class: 'bau-preis' }, teuer || e.gesperrt ? `Preis ${euro(e.kosten)}` : `Preis ${euro(e.kosten)}, danach in der Kasse ${euro(geld - e.kosten)}`),
+      el('p', { class: 'bau-preis' }, kreativ() ? 'Kostenlos im Kreativmodus.' : teuer || e.gesperrt ? `Preis ${euro(e.kosten)}` : `Preis ${euro(e.kosten)}, danach in der Kasse ${euro(geld - e.kosten)}`),
       meldung ? el('p', { class: 'card-note', role: 'status' }, meldung) : null,
       teuer && !e.gesperrt ? el('button', { type: 'button', class: `bau-spar${speicher()?.sparziel === e.key ? ' an' : ''}`, 'aria-pressed': speicher()?.sparziel === e.key ? 'true' : 'false', onclick: () => setzeSparziel(e.key) },
         speicher()?.sparziel === e.key ? 'Sparziel gemerkt (tippen zum Lösen)' : 'Als Sparziel merken') : null,

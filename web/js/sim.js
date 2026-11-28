@@ -3374,8 +3374,10 @@ export function canAdvanceStage(state, ctx) {
   const rep = reputation(state);
   const guests = goal.perStage ? state.stageGuests || 0 : state.guests;
   const missing = [];
-  if (guests < goal.guests) missing.push('guests');
-  if (rep < goal.reputation) missing.push('reputation');
+  // Kreativmodus (P45, features/kreativ.js): ausbauen ohne Gäste- und Rufziel
+  const kreativ = state.modules?.kreativ?.an === true;
+  if (!kreativ && guests < goal.guests) missing.push('guests');
+  if (!kreativ && rep < goal.reputation) missing.push('reputation');
   if (state.money < goal.cost) missing.push('money');
   return { ok: missing.length === 0, missing, goal, guests, reputation: rep };
 }

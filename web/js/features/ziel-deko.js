@@ -322,6 +322,9 @@ export function init(game) {
   }
   const huepfen = (o) => { if (o) huepfer.push({ o, t: 0 }); };
 
-  game.zielDeko = { group, aufbauen, lage, zusatz, huepfen };
+  // Kreativmodus (P45): dieselben Modelle frei setzen (render/verschoenern-bild.js), ohne Platzsuche
+  const modell = (id) => (BAU[id] ? BAU[id]() : null);
+
+  game.zielDeko = { group, aufbauen, lage, zusatz, huepfen, modell };
   return game.zielDeko;
 }

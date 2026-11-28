@@ -45,7 +45,7 @@ Gemessen auf allen 15 Küsten (Seed 1 und 2, Stufe 1 bis 6): Jede Küste hat fü
 
 ## Gefunden, nicht in diesem Paket
 
-- Kreativmodus (P45) kann hier anknüpfen: freie Plätze für einzelne Stücke statt der automatischen Suche.
+- Kreativmodus (P45) knüpft hier an: frei gesetzte Stücke in der Gruppe `kreativ-deko`, die automatische Suche hält Abstand zu ihnen ([kreativ.md](kreativ.md)).
 
 ## Zum Ausprobieren
 

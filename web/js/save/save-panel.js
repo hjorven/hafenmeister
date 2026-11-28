@@ -197,6 +197,8 @@ export function infoText(info) {
   const r = info.region === 'nordsee' ? 'nordsee' : 'ostsee';
   // Das Revier nur nennen, wenn es nicht die Ostsee ist (alle alten Spielstände liegen an der Ostsee)
   const vorne = r === 'nordsee' ? `${REVIER_NAME[r]} · ` : '';
+  // Kreativ-Häfen (P45): ohne Geld, dafür als Kreativ erkennbar
+  if (info.kreativ) return `Kreativ · ${vorne}Stufe ${info.stufe} ${stufenName(info.stufe, r)} · Tag ${info.tag}`;
   return `${vorne}Stufe ${info.stufe} ${stufenName(info.stufe, r)} · Tag ${info.tag} · ${geld(info.geld)}`;
 }
 
@@ -615,6 +617,8 @@ export function openSavePanel(opts) {
   let neuEinstieg = null;
   let neuFlagge = null; // eigene Flagge (P44), Start: gewürfelt
   let neuRevier = 'ostsee'; // P57 Teil 5: Revier des neuen Hafens (Seekarte)
+  let neuKreativ = false;   // P45: Spielart Kreativ (frei bauen, ohne Geld und Zeitdruck)
+  let neuStartStufe = 1;    // P45: Startstufe im Kreativmodus
   let kuesteNeu = null; // zeichnet die Küsten des gewählten Reviers neu
 
   function zeichneNeu() {
@@ -628,9 +632,38 @@ export function openSavePanel(opts) {
     inhalt.append(zurueck, msg);
     if (voll) say(`Alle ${P.MAX_PLAETZE} Plätze sind belegt. Lösche zuerst einen Hafen.`, true);
 
+    // Spielart (P45): normales Spiel oder Kreativmodus. Wechseln zeichnet das Fenster neu (Revier, Stufe, Einführung)
+    const radioReihe = (label, id, optionen, wert, beiWahl) => {
+      const reihe = el('div', { class: 'hm-sp-kueste', role: 'radiogroup', 'aria-labelledby': id });
+      for (const o of optionen) {
+        const b = knopf(o.name, () => beiWahl(o.wert));
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(wert === o.wert));
+        b.dataset.wert = String(o.wert);
+        reihe.append(b);
+      }
+      return [el('h3', { id }, label), reihe];
+    };
+    inhalt.append(...radioReihe('Spielart', 'hm-neu-spielart', [{ name: 'Hafenmeister', wert: false }, { name: 'Kreativ', wert: true }], neuKreativ,
+      (w) => { if (w !== neuKreativ) { neuKreativ = w; const oben = [box.scrollTop, inhalt.scrollTop]; zeichne(); [box.scrollTop, inhalt.scrollTop] = oben; } }),
+    el('p', { class: 'hm-sp-info', id: 'hm-neu-spielart-info', style: 'margin-top:6px' }, neuKreativ
+      ? 'Frei bauen und gestalten: Alles ist kostenlos, Ausbaustufen gehen jederzeit, Bänke, Bäume und mehr setzt du selbst. Erfolge zählen hier nicht.'
+      : 'Vom alten Steg zum Seehafen: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.'));
+    if (neuKreativ) {
+      const stufen = [1, 2, 3, 4, 5, 6].map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));
+      const [kopf, reihe] = radioReihe('Startstufe', 'hm-neu-startstufe', stufen, neuStartStufe, (n) => {
+        neuStartStufe = n;
+        for (const k of reihe.children) k.setAttribute('aria-checked', String(k.dataset.wert === String(n)));
+      });
+      reihe.id = 'hm-neu-stufen';
+      inhalt.append(kopf, reihe, el('p', { class: 'hm-sp-info', style: 'margin-top:6px' }, 'Alles bis zu dieser Stufe steht schon. Weiter ausbauen kannst du jederzeit im Baumenü.'));
+    }
+
     // Revier (P57 Teil 5): Seekarte mit Ostsee und Nordsee. Die Nordsee wird frei, sobald ein Hafen an der
     // Ostsee die Stufe reviere.abStufe hat; ihr Startgeld kommt aus dem Ruf (save/reviere.js).
-    const rv = opts.reviere?.();
+    const rvRoh = opts.reviere?.();
+    // Im Kreativmodus sind beide Reviere frei (nichts muss erspielt werden)
+    const rv = rvRoh && neuKreativ ? { ...rvRoh, frei: { ostsee: true, nordsee: true } } : rvRoh;
     if (rv) {
       if (!rv.frei[neuRevier]) neuRevier = 'ostsee';
       const hinweis = el('p', { class: 'hm-sp-info', id: 'hm-neu-revier-info', style: 'margin-top:6px' });
@@ -638,7 +671,7 @@ export function openSavePanel(opts) {
         if (gesperrt === 'nordsee') {
           hinweis.textContent = `Die Nordsee wird frei, sobald einer deiner Häfen an der Ostsee Stufe ${rv.abStufe} erreicht (bisher Stufe ${rv.besteStufe || 1}).`;
         } else if (neuRevier === 'nordsee') {
-          hinweis.textContent = `Ebbe und Flut, Watt und Kutter. Dein Ruf von der Ostsee bringt ${geld(rv.startgeld)} Startgeld mit.`;
+          hinweis.textContent = neuKreativ ? 'Ebbe und Flut, Watt und Kutter.' : `Ebbe und Flut, Watt und Kutter. Dein Ruf von der Ostsee bringt ${geld(rv.startgeld)} Startgeld mit.`;
         } else {
           hinweis.textContent = 'Ruhiges Wasser ohne Tide, Strand und Schären. Der Hafen beginnt mit einem alten Steg.';
         }
@@ -649,6 +682,8 @@ export function openSavePanel(opts) {
         karte.markieren(id);
         zeigeHinweis();
         kuesteNeu?.();
+        // Stufennamen hängen am Revier (Kreativ: Startstufe)
+        for (const k of document.querySelectorAll('#hm-neu-stufen .hm-sp-k')) k.textContent = `${k.dataset.wert} ${stufenName(Number(k.dataset.wert), neuRevier)}`;
       } });
       zeigeHinweis();
       inhalt.append(el('h3', { id: 'hm-neu-revier' }, 'Revier'), karte.element, hinweis);
@@ -724,10 +759,12 @@ export function openSavePanel(opts) {
     kuesteNeu = zeichneKueste;
     inhalt.append(kuesteBox);
 
-    // Einführung
-    const haken = el('input', { type: 'checkbox', checked: neuEinstieg });
-    haken.addEventListener('change', () => { neuEinstieg = haken.checked; });
-    inhalt.append(el('label', { class: 'hm-sp-haken' }, haken, 'Einführung zeigen'));
+    // Einführung (nicht im Kreativmodus: dort gibt es nichts zu verdienen)
+    if (!neuKreativ) {
+      const haken = el('input', { type: 'checkbox', checked: neuEinstieg });
+      haken.addEventListener('change', () => { neuEinstieg = haken.checked; });
+      inhalt.append(el('label', { class: 'hm-sp-haken' }, haken, 'Einführung zeigen'));
+    }
 
     const aktiv = v.plaetze.find((p) => p.id === v.aktiv);
     if (aktiv && !opts.testmodus()) {
@@ -739,7 +776,8 @@ export function openSavePanel(opts) {
       const nr = neuStegbild || (anzahl ? 1 + Math.floor(Math.random() * anz) : 0);
       const auswahl = formenFuer(neuRevier);
       const form = neuGelaende || auswahl[Math.floor(Math.random() * auswahl.length)]?.nr || 1;
-      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuEinstieg, flagge: neuFlagge, revier: neuRevier });
+      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, flagge: neuFlagge, revier: neuRevier,
+        ...(neuKreativ ? { kreativ: true, startStufe: neuStartStufe } : {}) });
     }, 'Das neue Spiel konnte nicht angelegt werden.'), 'hm-primaer breit');
     los.id = 'hm-neu-los';
     los.disabled = voll;

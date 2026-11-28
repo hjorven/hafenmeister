@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { SERVICES } from '../data/services.js';
 import { REGELN, ARTEN, stueckBis, abschnitteGebaut, baumWuchs, farbeVon, angebote } from '../features/verschoenern.js';
+import { stueckDef } from '../features/kreativ.js';
 
 const U = 0.62;                       // Planeinheit in Metern
 const ZELLE = 1.5;                    // Suchraster in Metern
@@ -199,6 +200,8 @@ export function bildInit(game, { st, ctx, wahl }) {
     if (typeof netz?.strecken === 'function') {
       for (const [ax, ay, bx, by] of netz.strecken()) strecken.push({ ax: ax * U, az: -ay * U, bx: bx * U, bz: -by * U, r: 1.4, rand: 1.4, weg: false });
     }
+    // Frei gesetzte Stücke des Kreativmodus (P45): die automatische Suche weicht ihnen aus
+    for (const s of freiListe()) kreise.push({ x: s.x, z: s.z, r: (stueckDef(s.a)?.r ?? 1) + 0.5 });
     // Alles andere an Land: Dorf, Anlagen, Flaggenmast. Flaches und Riesiges zählt nicht.
     for (const name of SZENE_GRUPPEN) {
       const gr = game.scene?.getObjectByName(name);
@@ -216,6 +219,28 @@ export function bildInit(game, { st, ctx, wahl }) {
       });
     }
     return { kasten, kreise, strecken };
+  }
+
+  /**
+   * Drehung (Modell schaut nach -z), mit der ein Stück bei (x, z) aufs Wasser blickt, oder null ohne Wasser in 16 m.
+   * In 32 Richtungen schauen, nahes Wasser zählt viel mehr (1/d³), so steht die Bank quer zur Kante.
+   */
+  function blickZumWasser(x, z) {
+    const L = game.landschaft;
+    if (!L?.hoeheBei) return null;
+    const pegel = L.pegel ?? 0;
+    let vx = 0, vz = 0;
+    for (let k = 0; k < 32; k++) {
+      const w = (k / 32) * Math.PI * 2;
+      const dx = Math.sin(w), dz = Math.cos(w);
+      for (let d = 0.5; d <= 16; d += 0.5) {
+        if (L.hoeheBei(x + dx * d, z + dz * d) < pegel) { const g = 1 / (d * d * d); vx += dx * g; vz += dz * g; break; }
+      }
+    }
+    if (!(Math.hypot(vx, vz) > 0)) return null;
+    // auf 15 Grad runden: ordentlich ausgerichtet wie am echten Kai
+    const w = Math.round(Math.atan2(vx, vz) / (Math.PI / 12)) * (Math.PI / 12);
+    return Math.atan2(-Math.sin(w), -Math.cos(w));
   }
 
   /**
@@ -317,20 +342,8 @@ export function bildInit(game, { st, ctx, wahl }) {
         if (!frei(c, def.r)) continue;
         let dreh = 0;
         if (art === 'baenke') {
-          // Blick aufs Wasser: in 32 Richtungen bis 16 m schauen, nahes Wasser zählt viel mehr (1/d³),
-          // so steht die Bank quer zur Kante; Modell schaut nach -z
-          let vx = 0, vz = 0;
-          for (let k = 0; k < 32; k++) {
-            const w = (k / 32) * Math.PI * 2;
-            const dx = Math.sin(w), dz = Math.cos(w);
-            for (let d = 0.5; d <= 16; d += 0.5) {
-              if (L.hoeheBei(c.x + dx * d, c.z + dz * d) < pegel) { const g = 1 / (d * d * d); vx += dx * g; vz += dz * g; break; }
-            }
-          }
-          // auf 15 Grad runden: ordentlich ausgerichtet wie am echten Kai
-          const best = Math.hypot(vx, vz) > 0 ? { wert: 0, w: Math.round(Math.atan2(vx, vz) / (Math.PI / 12)) * (Math.PI / 12) } : null;
-          if (best) best.dx = Math.sin(best.w), best.dz = Math.cos(best.w);
-          if (best && best.wert >= 0) dreh = Math.atan2(-best.dx, -best.dz);
+          const blick = blickZumWasser(c.x, c.z);
+          if (blick != null) dreh = blick;
           else if (c.quelle >= 0) {
             const wx = x0 + ((c.quelle % nx) + 0.5) * ZELLE, wz = z0 + (((c.quelle / nx) | 0) + 0.5) * ZELLE;
             dreh = Math.atan2(-(wx - c.x), -(wz - c.z));
@@ -429,7 +442,7 @@ export function bildInit(game, { st, ctx, wahl }) {
     M.laub.color.set(LAUB[j] ?? LAUB.sommer);
     M.laub2.color.set(LAUB[j] ?? LAUB.sommer).offsetHSL(0.01, 0, j === 'herbst' ? 0.06 : 0.04);
     M.blatt.color.set(j === 'winter' ? FARBE.tanne : FARBE.blatt);
-    for (const o of stuecke.values()) {
+    for (const o of [...stuecke.values(), ...freiGruppe.children]) {
       o.traverse((c) => {
         if (c.userData.blueten) c.visible = j !== 'winter';
         if (c.userData.krone) c.visible = j !== 'winter';
@@ -507,11 +520,114 @@ export function bildInit(game, { st, ctx, wahl }) {
     const s = st();
     if (!s) return [];
     const n = stueckBis('baenke', abschnitteGebaut(s, 'baenke'));
-    return (plaetze.get('baenke') ?? []).slice(0, n).map((l, i) => {
+    const bank = (l, id) => {
       const fx = -Math.sin(l.dreh), fz = -Math.cos(l.dreh);
-      return { id: `bank-${i}`, art: 'bank', x: l.x / U, y: -l.z / U, halbBreite: 0, box: null,   // kein Hindernis im Laufnetz
+      return { id, art: 'bank', x: l.x / U, y: -l.z / U, halbBreite: 0, box: null,   // kein Hindernis im Laufnetz
         tuer: { x: (l.x + fx * 0.05) / U, y: -(l.z + fz * 0.05) / U }, blick: Math.atan2(-fz, fx), sitz: { x: l.x, z: l.z } };
+    };
+    return [
+      ...(plaetze.get('baenke') ?? []).slice(0, n).map((l, i) => bank(l, `bank-${i}`)),
+      // Frei gesetzte Bänke des Kreativmodus sind genauso Sitzplätze
+      ...freiListe().map((f, i) => (f.a === 'baenke' ? bank({ x: f.x, z: f.z, dreh: f.d }, `bank-frei-${i}`) : null)).filter(Boolean),
+    ];
+  }
+
+  // ---------------------------------------------------------------- Kreativmodus (P45): Stücke frei setzen
+  // Liste in state.modules.kreativ.deko (features/kreativ.js). Die Stücke hängen in der Gruppe 'verschoenern',
+  // damit Menschen (Laufnetz), Tagesziel-Deko und die automatische Suche ihnen ausweichen wie allen anderen.
+  const freiGruppe = new THREE.Group();
+  freiGruppe.name = 'kreativ-deko';
+  root.add(freiGruppe);
+  function freiListe() {
+    const l = st()?.modules?.kreativ;
+    return l?.an === true && Array.isArray(l.deko) ? l.deko : [];
+  }
+  /** Modell eines Stücks (auch der Hafenkram aus features/ziel-deko.js). i: Nummer für Blütenfarbe und Baumform. */
+  function modellFuer(art, i = 0) {
+    const def = stueckDef(art);
+    if (!def) return null;
+    if (def.quelle === 'deko') return BAU[art]?.(i) ?? null;
+    return game.zielDeko?.modell?.(art) ?? null;
+  }
+  let freiSig = '';
+  const wegwerfen = (o) => o.traverse((c) => { if (c.isMesh) c.geometry?.dispose?.(); });
+  function aufbauenFrei({ neu = -1 } = {}) {
+    const liste = freiListe();
+    const arten = liste.map((f) => f.a).join(',');
+    const sigJetzt = liste.map((f) => `${f.a}:${f.x}:${f.z}:${f.d}`).join('|');
+    if (sigJetzt === freiSig && neu < 0) return false;
+    const nurLage = freiSig && freiGruppe.children.map((o) => o.userData.art).join(',') === arten;
+    freiSig = sigJetzt;
+    if (!nurLage) {
+      // Neu aufbauen (wenige Dutzend kleine Modelle); Geometrien freigeben, Materialien sind geteilt
+      for (const o of [...freiGruppe.children]) { freiGruppe.remove(o); wegwerfen(o); }
+      liste.forEach((f, i) => {
+        const o = modellFuer(f.a, i) ?? new THREE.Group();
+        o.name = `deko-frei-${i}`;
+        o.userData.art = f.a;
+        o.userData.frei = true;
+        freiGruppe.add(o);
+      });
+    }
+    liste.forEach((f, i) => {
+      const o = freiGruppe.children[i];
+      o.userData.nr = i;
+      const y = game.landschaft?.hoeheBei?.(f.x, f.z);
+      o.position.set(f.x, Number.isFinite(y) ? Math.max(y, 0) : 0, f.z);
+      o.rotation.y = f.d;
+      if (i === neu) huepfer.push({ o, t: 0 });
     });
+    faerbe(true);
+    if (!nurLage || neu >= 0) game.people?.netzErneuern?.();
+    return true;
+  }
+
+  /**
+   * Ist bei (x, z) Platz für ein Stück mit Halbmesser r? { ok, y, grund }. grund: 'rand' (außerhalb der
+   * Hafenfläche), 'wasser', 'hang', 'gebaeude', 'bauplatz' (Anlage einer späteren Stufe), 'weg', 'deko'.
+   * ohne: Nummer eines frei gesetzten Stücks, das nicht zählt (beim Verschieben).
+   */
+  function platzFrei(x, z, r = 1, ohne = -1) {
+    const L = game.landschaft;
+    if (!L?.hoeheBei || !Number.isFinite(x) || !Number.isFinite(z)) return { ok: false, grund: 'rand' };
+    if (x < FLAECHE.x0 * U || x > FLAECHE.x1 * U || z < -FLAECHE.y1 * U || z > -FLAECHE.y0 * U) return { ok: false, grund: 'rand' };
+    const pegel = L.pegel ?? 0;
+    const boden = L.hoeheBei(x, z);
+    if (!Number.isFinite(boden) || boden < pegel + 0.25) return { ok: false, grund: 'wasser' };
+    for (const [dx, dz] of [[r, 0], [-r, 0], [0, r], [0, -r]]) {
+      const v = L.hoeheBei(x + dx, z + dz);
+      if (!Number.isFinite(v) || v < pegel + 0.2) return { ok: false, grund: 'wasser' };
+      if (Math.abs(v - boden) > 0.45) return { ok: false, grund: 'hang' };
+    }
+    const h = hindernisse(stufe(), { x0: x - 20, x1: x + 20, z0: z - 20, z1: z + 20 });
+    // Gebäude: Kasten mit 2,5 m Rand, beim freien Setzen reicht etwas weniger (Kübel dicht ans Haus)
+    for (const b of h.kasten) {
+      const rand = b.haus ? 1.5 : 0;
+      if (x + r > b.x0 + rand && x - r < b.x1 - rand && z + r > b.z0 + rand && z - r < b.z1 - rand) return { ok: false, grund: 'gebaeude' };
+    }
+    const eigene = freiListe();
+    for (const b of h.kreise) {
+      // eigene Stücke stehen auch in den Kreisen (für die Suche), die prüft unten die genaue Regel
+      if (eigene.some((f) => f.x === b.x && f.z === b.z)) continue;
+      if (Math.hypot(x - b.x, z - b.z) < b.r + r) return { ok: false, grund: 'bauplatz' };
+    }
+    for (const s of h.strecken) {
+      if (abstandStrecke(x, z, s.ax, s.az, s.bx, s.bz) < (s.platz ? s.rand * 0.5 : s.rand) + r * 0.6) return { ok: false, grund: 'weg' };
+    }
+    // Stücke der Deko-Abschnitte (auch noch nicht gekaufte Plätze, damit sie später nicht ineinander stehen)
+    neuSuchen();
+    for (const [art, lagen] of plaetze) {
+      const ra = STUECK[art]?.r ?? 1;
+      for (const l of lagen) if (Math.hypot(x - l.x, z - l.z) < ra + r + 0.3) return { ok: false, grund: 'deko' };
+    }
+    for (const [i, f] of eigene.entries()) {
+      if (i === ohne) continue;
+      if (Math.hypot(x - f.x, z - f.z) < (stueckDef(f.a)?.r ?? 1) + r + 0.2) return { ok: false, grund: 'deko' };
+    }
+    // Tagesziel- und Erfolgsdeko (features/ziel-deko.js)
+    const zd = game.scene?.getObjectByName?.('ziel-deko');
+    if (zd) for (const o of zd.children) if (o.visible && Math.hypot(x - o.position.x, z - o.position.z) < r + 1.2) return { ok: false, grund: 'deko' };
+    return { ok: true, y: Math.max(boden, 0) };
   }
 
   Object.assign(game.verschoenern, {
@@ -522,6 +638,9 @@ export function bildInit(game, { st, ctx, wahl }) {
     plaetze: () => { neuSuchen(); return Object.fromEntries([...plaetze].map(([a, l]) => [a, l.map((p) => ({ x: p.x, z: p.z, dreh: p.dreh }))])); },
     gruppe: root,
     aufbauen: () => aufbauen(),
+    // Kreativmodus (P45)
+    platzFrei, blickZumWasser, modellFuer,
+    aufbauenFrei: () => aufbauenFrei(),
   });
 
   // ---------------------------------------------------------------- Ereignisse
@@ -561,6 +680,14 @@ export function bildInit(game, { st, ctx, wahl }) {
     for (const o of stuecke.values()) if (o.userData.art === 'baeume') o.userData.wuchs = baumWuchs(s, abschnittVon('baeume', o.userData.nr));
     wachse();
   });
+  game.on('kreativ:deko', (e = {}) => {
+    if (e.grund === 'neu') aufbauenFrei({ neu: e.index });
+    else if (e.grund === 'weg') { freiSig = ''; aufbauenFrei(); }
+    else aufbauenFrei();
+  });
+  for (const ev of ['ready', 'spielstand-geladen']) game.on(ev, () => setTimeout(() => aufbauenFrei(), 0));
+  game.landschaft?.beiNeubau?.(() => { freiSig = ''; setTimeout(() => aufbauenFrei(), 0); });
   aufbauen();
+  aufbauenFrei();
   setzeAnstrich();
 }
