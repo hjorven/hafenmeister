@@ -23,6 +23,7 @@
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { baueModell } from '../render/services-models.js';
+import { regelAn } from '../data/herausforderungen.js';
 
 import { umbauText, euro, num1, WUNSCH, WUNSCH_KURZ, FREI, leer, wirkungText, waehleSchritt, regionsSchritt } from './bauen-rat.js';
 import { WUNSCH_TEXTE, wunschFuerService } from '../data/wuensche-texte.js';
@@ -439,7 +440,7 @@ export function init(game) {
       const g = versorgungGebaeude('office', next);
       out.push({
         key: 'hafen:buero', art: 'hafen', id: 'buero', name: o.names?.[next] ?? `Hafenbüro Stufe ${next}`, kosten: o.cost[next],
-        gesperrt: stufe < o.fromStage[next] ? `ab Ausbaustufe ${o.fromStage[next]}` : null,
+        gesperrt: regelAn(st, 'ohneBuero') ? 'Herausforderung: ohne Hafenbüro' : stufe < o.fromStage[next] ? `ab Ausbaustufe ${o.fromStage[next]}` : null,
         kurz: '',
         nutzen: (def?.schaltetFrei ?? []).map((k) => FREI[k]).filter(Boolean),
         ort: g.id ? () => ({ ...gebaeudeOrt(g.id), neu: g.neu }) : null,

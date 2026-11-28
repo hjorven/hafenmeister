@@ -255,7 +255,7 @@ Jorven (12.11.2026): Jedes Feature wird komplett ausgebaut. Jedes bekommt ein ei
 | F18 | Gästebuch: letzte 20 Bewertungen am Hafenbüro | erledigt (PR 154) | P14 |
 | F19 | Statistikseite: Belegung und Einnahmen der letzten 30 Tage, Einnahmen nach Quelle | erledigt (P41, [Statistik](statistik.md)) | P41 |
 | F20 | Saisonbilanz nach dem Winter | erledigt (P41, Winterpause mit Quellen, Belegung, Vergleich) | P41 |
-| F21 | Herausforderungen mit Seed (nur Segler, kein Hafenbüro, doppelte Ankünfte) | offen | P42 |
+| F21 | Herausforderungen mit Seed (nur Segler, kein Hafenbüro, doppelte Ankünfte) | erledigt (P42 Teil 2): Neues Spiel, Herausforderung mit drei Schaltern, fest im Spielstand, Erfolge markiert, im Hafen-Code enthalten, [herausforderungen.md](herausforderungen.md) | P42 |
 | F22 | Fotoaufträge und Postkarte | erledigt (P43): Postkartenverlag bestellt Fotos, zwölf Motive (Sonnenuntergang, Anleger, voller Steg, Sonderaufträge an besonderen Tagen), Zettel und goldener Knopf im Fotomodus, Honorar, Reiter „Postkarten“ im Logbuch, Postkarte sichern, docs/fotoauftraege.md | P43 |
 | F23 | Hafenname und Flagge, sichtbar an Einfahrt und Mast | erledigt (P44, [Hafenflagge](hafenflagge.md)) | P44 |
 | F24 | Kreativmodus als eigener Spielstand | erledigt (P45): Spielart Kreativ im Fenster Neues Spiel mit Startstufe 1 bis 6, volle Kasse, Ausbau ohne Ziel, keine Tagesziele und Erfolge, Chip Gestalten mit acht frei setzbaren Stücken, [kreativ.md](kreativ.md) | P45 |
@@ -306,7 +306,7 @@ Jorven (12.11.2026): Jedes Feature wird komplett ausgebaut. Jedes bekommt ein ei
 | Nr | Feature | Status | Paket |
 |---|---|---|---|
 | F41 | Hafen als Code: Startwert, Stegbild, Ausbau als kurzer Code, Ansicht im Kreativmodus | erledigt (P42 Teil 1, PR 468): Spielstände, Als Code teilen; Neues Spiel, Hafen aus Code oder Link `?code=`; als normaler Hafen dieselbe Welt, als Kreativ-Ansicht derselbe Ausbau, [hafencode.md](hafencode.md) | P42 |
-| F42 | Wochenhafen: fester Startwert je Kalenderwoche, 30 Tage, Ergebniskarte als Bild | offen | P42 |
+| F42 | Wochenhafen: fester Startwert je Kalenderwoche, 30 Tage, Ergebniskarte als Bild | erledigt (P42 Teil 3): Spielart Wochenhafen, gleicher Hafen und Regel je Kalenderwoche, Chip mit Tag, nach Tag 30 Ergebniskarte als PNG mit Hafenbild, Flagge und Kennzahlen; Bestenliste mit P58, [wochenhafen.md](wochenhafen.md) | P42 |
 
 ---
 
@@ -717,7 +717,7 @@ Viele Pakete ändern `web/js/sim.js`. Regel: kleine, getrennte Änderungen, vor 
 | Paket | Titel (Thread) | Inhalt | Thread |
 |---|---|---|---|
 | P41 | Statistik und Saisonbilanz | F19, F20 | erledigt (PR 315, Thread "Statistik und Saisonbilanz zeigen") |
-| P42 | Herausforderungen, Wochenhafen und Hafen als Code | F21, F41, F42 (nach P09, P45) | teilweise: Teil 1 Hafen als Code gemergt (PR 468, [hafencode.md](hafencode.md)); Teil 2 Herausforderungen und Teil 3 Wochenhafen folgen |
+| P42 | Herausforderungen, Wochenhafen und Hafen als Code | F21, F41, F42 (nach P09, P45) | erledigt: Hafen als Code (PR 468, [hafencode.md](hafencode.md)), Herausforderungen ([herausforderungen.md](herausforderungen.md)) und Wochenhafen ([wochenhafen.md](wochenhafen.md)) |
 | P43 | Fotoaufträge und Postkarten | F22 | erledigt (PR 436, Thread "Fotoaufträge ins Spiel bringen", [fotoauftraege.md](fotoauftraege.md)) |
 | P44 | Hafenname und Flagge | F23, F27 (Auswahl beim Start) | erledigt (PR 429, Thread "Hafenname und eigene Flagge geben", [Hafenflagge](hafenflagge.md)) |
 | P45 | Kreativmodus | F24 | erledigt (PR 464, Thread "Kreativmodus bauen", [kreativ.md](kreativ.md)) |

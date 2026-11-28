@@ -50,6 +50,7 @@ const REASON_LABEL = {
 import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { pixelBild } from './pixel-symbole.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
+import { regelAn } from '../data/herausforderungen.js';
 
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const num1 = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -410,7 +411,7 @@ export function init(game) {
     }
     const office = sim.ctx.rules.office;
     const next = st.office + 1;
-    if (office.cost[next] && st.stage >= office.fromStage[next]) {
+    if (office.cost[next] && st.stage >= office.fromStage[next] && !regelAn(st, 'ohneBuero')) {
       rows.push(
         el(
           'button',

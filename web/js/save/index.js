@@ -29,7 +29,9 @@ import * as reviere from './reviere.js';
 import { kreativStart } from '../features/kreativ.js';
 import { RULES } from '../data/rules.js';
 import { speicher } from './storage.js';
-import { codeLesen, codeVonStand, weltSetzen, ausbauSetzen } from '../data/hafencode.js';
+import { codeLesen, codeVonStand, codeAus, weltSetzen, ausbauSetzen } from '../data/hafencode.js';
+import { isoWoche, wochenWelt, wochenhafenSetzen } from '../data/wochenhafen.js';
+import { regelnSetzen } from '../data/herausforderungen.js';
 
 // Für den Fall, dass index.html die Zeilen noch nicht hat. Doppelt schadet nicht.
 function ensureHeadLinks() {
@@ -157,7 +159,13 @@ export function init(game) {
    * code (P42, F41): Hafen-Code als Text (data/hafencode.js). Dann kommen Seed, Revier, Küste und
    * Stegbild aus dem Code; im Kreativmodus steht der Hafen auf der Stufe und mit dem Ausbau des Codes (Ansicht).
    */
-  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, flagge = null, revier = 'ostsee', kreativ = false, startStufe = 1, code = null }) {
+  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, flagge = null, revier = 'ostsee', kreativ = false, startStufe = 1, code = null, regeln = [], woche = null }) {
+    // Wochenhafen (P42, F42): Welt und Regel der Kalenderwoche, ohne Code und ohne Kreativmodus
+    if (woche) {
+      const w = wochenWelt(woche.jahr, woche.woche);
+      code = codeAus({ ...w, stufe: 1, ausbau: null, deko: [] });
+      kreativ = false;
+    }
     if (code != null) {
       // Der Code kommt von außen (Link, Eingabe): hier noch einmal streng lesen
       const r = codeLesen(code);
@@ -168,6 +176,7 @@ export function init(game) {
       }
       revier = code.revier;
       startStufe = code.stufe;
+      regeln = code.regeln;   // Herausforderung aus dem Code gilt, wie sie ist
     }
     const st = createState(code ? { seed: code.seed } : {});
     // Revier (P57 Teil 5): Nordsee nur, wenn sie frei ist; Startgeld aus dem Ruf des besten Ostsee-Hafens.
@@ -181,6 +190,9 @@ export function init(game) {
       weltSetzen(st, code);
       if (kreativ) ausbauSetzen(st, code);
     }
+    // Herausforderung (P42, F21): Sonderregeln gehören fest zum Hafen; im Kreativmodus gibt es keine
+    if (!kreativ) regelnSetzen(st, regeln);
+    if (woche) wochenhafenSetzen(st, woche.jahr, woche.woche);
     st.harborName = plaetze.nameSauber(name);
     // Eigene Flagge aus dem Fenster (P44), sonst die Flagge zum Seed aus createState
     if (flagge) st.flagge = flaggeSauber(flagge, st.seed);
@@ -214,6 +226,7 @@ export function init(game) {
   const panel = (start, extra = {}) => openSavePanel({
     start,
     hafencode,
+    wochenhafen: { jetzt: () => { const k = isoWoche(new Date()); return wochenWelt(k.jahr, k.woche); } },
     ...extra,
     getGame: aktuell,
     testmodus,

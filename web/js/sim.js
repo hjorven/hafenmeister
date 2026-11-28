@@ -8,6 +8,7 @@ import { random, randomInt, randomRange, randomWeighted, randomPick } from './ra
 import { liegeGeometrie, platzGrenzen, nachbarFrei } from './data/liegelage.js';
 import { FLOTTILLEN_ARTEN, FLOTTILLEN_NAMEN } from './data/flottillen.js';
 import { stufenWert } from './data/stufen-werte.js';
+import { regelModifikator, regelAn } from './data/herausforderungen.js';
 
 // ---------------------------------------------------------------------------
 // Kontext: Daten einlesen und nachschlagbar machen
@@ -213,6 +214,7 @@ export const DEFAULT_MODIFIERS = Object.freeze({
   ratingBonus: 0, // wird bei jeder Abreise auf die Bewertung addiert
   unlock: {}, // { kreuzfahrt: true } schaltet Bootsarten mit type.unlock frei
   offers: {}, // { baecker: 1 } gebaute Angebote an Land mit Stufe: erfüllen Wünsche (rules.offerWishes)
+  motorGuests: true, // false: Boote mit Motor kommen nicht als Gäste (Herausforderung "Nur Segler", P42)
 });
 
 /** Alle Modifikatoren zusammengerechnet: Faktoren werden multipliziert, Zahlen addiert. */
@@ -220,7 +222,9 @@ export function modifiers(state, ctx) {
   const m = structuredClone({ ...DEFAULT_MODIFIERS, satisfaction: { ...DEFAULT_MODIFIERS.satisfaction } });
   // Jahreszeit (P20, G5) wirkt wie ein Modifikator vor allen anderen
   const jz = seasonEffect(state, ctx);
-  for (const fn of [() => jz, ...ctx.hooks.modifiers]) {
+  // Sonderregeln einer Herausforderung (P42, data/herausforderungen.js) gelten wie ein Modifikator, auch ohne Browser
+  const hf = regelModifikator(state);
+  for (const fn of [() => jz, () => hf, ...ctx.hooks.modifiers]) {
     let p;
     try {
       p = fn(state, ctx);
@@ -232,6 +236,7 @@ export function modifiers(state, ctx) {
     for (const k of ['arrivalFactor', 'visitorFactor', 'serviceIncomeFactor', 'priceFactor']) if (p[k] != null) m[k] *= p[k];
     for (const k of ['extraNights', 'ratingBonus']) if (p[k] != null) m[k] += p[k];
     if (p.seaArrivals === false) m.seaArrivals = false;
+    if (p.motorGuests === false) m.motorGuests = false;
     for (const k of ['sizeFactor', 'kindFactor']) {
       for (const [key, f] of Object.entries(p[k] || {})) m[k][key] = (m[k][key] ?? 1) * f;
     }
@@ -628,6 +633,7 @@ export function eligibleTypes(state, ctx, mods = modifiers(state, ctx)) {
       t.minStage <= state.stage &&
       (!t.unlock || mods.unlock[t.unlock]) &&
       (mods.seaArrivals || !t.fromSea) &&
+      (mods.motorGuests !== false || !t.motor) &&
       couldEverFit(state, ctx, smallestOf(t)),
   );
 }
@@ -3363,6 +3369,8 @@ export function upgradeOffice(state, ctx) {
   const next = state.office + 1;
   if (!o.cost[next]) return { ok: false, reason: 'max' };
   if (state.stage < o.fromStage[next]) return { ok: false, reason: 'stage' };
+  // Herausforderung "Ohne Hafenbüro" (P42)
+  if (regelAn(state, 'ohneBuero')) return { ok: false, reason: 'herausforderung' };
   if (!spend(state, o.cost[next])) return { ok: false, reason: 'money' };
   state.office = next;
   return { ok: true, events: [{ type: 'built', id: 'office', level: next, cost: o.cost[next] }] };

@@ -17,6 +17,7 @@ import { HAFEN } from '../data/harbor.js';
 import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { FORMEN } from '../render/landschaft/formen.js';
 import { REVIERE } from '../data/regions.js';
+import { REGELN, REGEL_BY_ID, regelnSauber, regelnText } from '../data/herausforderungen.js';
 
 /** Küstenformen, die es im Revier gibt (P57 Teil 6: die Nordsee hat ihre eigene Auswahl). */
 export function formenFuer(revier) {
@@ -222,7 +223,10 @@ export function infoText(info) {
   const vorne = r === 'nordsee' ? `${REVIER_NAME[r]} · ` : '';
   // Kreativ-Häfen (P45): ohne Geld, dafür als Kreativ erkennbar
   if (info.kreativ) return `Kreativ · ${vorne}Stufe ${info.stufe} ${stufenName(info.stufe, r)} · Tag ${info.tag}`;
-  return `${vorne}Stufe ${info.stufe} ${stufenName(info.stufe, r)} · Tag ${info.tag} · ${geld(info.geld)}`;
+  // Herausforderung (P42): Sonderregeln vorne nennen
+  const hf = Number.isInteger(info.woche) && info.woche >= 1 && info.woche <= 53 ? `Wochenhafen KW ${info.woche} · `
+    : Array.isArray(info.hf) && regelnText(info.hf) ? `Herausforderung (${regelnText(info.hf)}) · ` : '';
+  return `${hf}${vorne}Stufe ${info.stufe} ${stufenName(info.stufe, r)} · Tag ${info.tag} · ${geld(info.geld)}`;
 }
 
 // Seekarte (P57 Teil 5): Nord- und Ostsee als kleine Pixelkarte, Deutschland unten, Jütland in der Mitte.
@@ -690,6 +694,8 @@ export function openSavePanel(opts) {
   let neuKreativ = false;   // P45: Spielart Kreativ (frei bauen, ohne Geld und Zeitdruck)
   let neuStartStufe = 1;    // P45: Startstufe im Kreativmodus
   let kuesteNeu = null; // zeichnet die Küsten des gewählten Reviers neu
+  let neuWoche = false;     // P42 F42: Spielart Wochenhafen (fester Hafen der Kalenderwoche, 30 Tage)
+  let neuRegeln = [];       // P42 F21: Sonderregeln einer Herausforderung (data/herausforderungen.js)
   let neuCode = null;       // P42 F41: gelesener Hafen-Code { code, hafen } oder null
   let codeEingabe = '';     // was im Feld "Hafen aus Code" steht
   let codeFeldOffen = false;
@@ -704,6 +710,8 @@ export function openSavePanel(opts) {
     neuRevier = r.hafen.revier;
     neuFlagge = { ...r.hafen.flagge, farben: [...r.hafen.flagge.farben] };
     neuStartStufe = r.hafen.stufe;
+    neuRegeln = [...r.hafen.regeln];
+    if (neuRegeln.length) neuKreativ = false;
     return true;
   }
   if (opts.startCode) { codeEingabe = String(opts.startCode).slice(0, CODE_MAX + 400); if (!codeUebernehmen(codeEingabe)) codeFeldOffen = true; }
@@ -718,7 +726,7 @@ export function openSavePanel(opts) {
     const zurueck = el('button', { type: 'button', class: 'hm-sp-zurueck', onclick: () => { ansicht = 'liste'; say(''); zeichne(); } }, '< Zurück zu den Spielständen');
     inhalt.append(zurueck, msg);
     if (voll) say(`Alle ${P.MAX_PLAETZE} Plätze sind belegt. Lösche zuerst einen Hafen.`, true);
-    if (opts.hafencode) inhalt.append(codeTeil());
+    if (opts.hafencode && !neuWoche) inhalt.append(codeTeil());
 
     // Spielart (P45): normales Spiel oder Kreativmodus. Wechseln zeichnet das Fenster neu (Revier, Stufe, Einführung)
     const radioReihe = (label, id, optionen, wert, beiWahl) => {
@@ -732,11 +740,17 @@ export function openSavePanel(opts) {
       }
       return [el('h3', { id }, label), reihe];
     };
-    inhalt.append(...radioReihe('Spielart', 'hm-neu-spielart', [{ name: 'Hafenmeister', wert: false }, { name: 'Kreativ', wert: true }], neuKreativ,
-      (w) => { if (w !== neuKreativ) { neuKreativ = w; const oben = [box.scrollTop, inhalt.scrollTop]; zeichne(); [box.scrollTop, inhalt.scrollTop] = oben; } }),
-    el('p', { class: 'hm-sp-info', id: 'hm-neu-spielart-info', style: 'margin-top:6px' }, neuKreativ
-      ? 'Frei bauen und gestalten: Alles ist kostenlos, Ausbaustufen gehen jederzeit, Bänke, Bäume und mehr setzt du selbst. Erfolge zählen hier nicht.'
-      : 'Vom alten Steg zum Seehafen: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.'));
+    const arten = [{ name: 'Hafenmeister', wert: false }, { name: 'Kreativ', wert: true }];
+    if (opts.wochenhafen && !neuCode) arten.push({ name: 'Wochenhafen', wert: 'woche' });
+    if (neuCode) neuWoche = false;
+    inhalt.append(...radioReihe('Spielart', 'hm-neu-spielart', arten, neuWoche ? 'woche' : neuKreativ,
+      (w) => { const k = w === true, wo = w === 'woche'; if (k !== neuKreativ || wo !== neuWoche) { neuKreativ = k; neuWoche = wo; const oben = [box.scrollTop, inhalt.scrollTop]; zeichne(); [box.scrollTop, inhalt.scrollTop] = oben; } }),
+    el('p', { class: 'hm-sp-info', id: 'hm-neu-spielart-info', style: 'margin-top:6px' }, neuWoche
+      ? 'Der Hafen dieser Kalenderwoche: für alle gleich, 30 Spieltage, dann kommt deine Ergebniskarte als Bild.'
+      : neuKreativ
+        ? 'Frei bauen und gestalten: Alles ist kostenlos, Ausbaustufen gehen jederzeit, Bänke, Bäume und mehr setzt du selbst. Erfolge zählen hier nicht.'
+        : 'Vom alten Steg zum Seehafen: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.'));
+    if (neuWoche) inhalt.append(wocheTeil());
     if (neuKreativ && !neuCode) {
       const stufen = [1, 2, 3, 4, 5, 6].map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));
       const [kopf, reihe] = radioReihe('Startstufe', 'hm-neu-startstufe', stufen, neuStartStufe, (n) => {
@@ -746,6 +760,7 @@ export function openSavePanel(opts) {
       reihe.id = 'hm-neu-stufen';
       inhalt.append(kopf, reihe, el('p', { class: 'hm-sp-info', style: 'margin-top:6px' }, 'Alles bis zu dieser Stufe steht schon. Weiter ausbauen kannst du jederzeit im Baumenü.'));
     }
+    if (!neuKreativ && !neuWoche) inhalt.append(regelTeil());
 
     // Revier (P57 Teil 5): Seekarte mit Ostsee und Nordsee. Die Nordsee wird frei, sobald ein Hafen an der
     // Ostsee die Stufe reviere.abStufe hat; ihr Startgeld kommt aus dem Ruf (save/reviere.js).
@@ -755,7 +770,7 @@ export function openSavePanel(opts) {
     // Mit Code steht das Revier fest; die Nordsee braucht im normalen Spiel trotzdem die Freischaltung
     const codeGesperrt = !!neuCode && neuCode.hafen.revier === 'nordsee' && !neuKreativ && rv && !rv.frei.nordsee;
     if (codeGesperrt) say(`Dieser Hafen liegt an der Nordsee. Die wird im normalen Spiel frei, sobald einer deiner Häfen an der Ostsee Stufe ${rv.abStufe} erreicht. Als Kreativ-Ansicht kannst du ihn sofort öffnen.`, true);
-    if (rv && !neuCode) {
+    if (rv && !neuCode && !neuWoche) {
       if (!rv.frei[neuRevier]) neuRevier = 'ostsee';
       const hinweis = el('p', { class: 'hm-sp-info', id: 'hm-neu-revier-info', style: 'margin-top:6px' });
       const zeigeHinweis = (gesperrt = null) => {
@@ -794,7 +809,7 @@ export function openSavePanel(opts) {
 
     // Stegbild
     const anzahl = Math.min(opts.stegbildAnzahl() || STEGBILDER.varianten.length, STEGBILDER.varianten.length);
-    if (anzahl > 0 && !neuCode) {
+    if (anzahl > 0 && !neuCode && !neuWoche) {
       inhalt.append(el('h3', { id: 'hm-neu-steg' }, 'Stegbild'),
         el('p', { class: 'hm-sp-info' }, 'So liegen die Stege, wenn der Hafen fertig ausgebaut ist. Am Anfang baust du nur einen kleinen Teil davon.'));
       const raster = el('div', { class: 'hm-sp-stegbilder', role: 'radiogroup', 'aria-labelledby': 'hm-neu-steg' });
@@ -846,7 +861,7 @@ export function openSavePanel(opts) {
       zeigeIdee();
       kuesteBox.append(reihe, idee);
     };
-    if (!neuCode) {
+    if (!neuCode && !neuWoche) {
       zeichneKueste();
       kuesteNeu = zeichneKueste;
       inhalt.append(kuesteBox);
@@ -870,11 +885,53 @@ export function openSavePanel(opts) {
       const auswahl = formenFuer(neuRevier);
       const form = neuGelaende || auswahl[Math.floor(Math.random() * auswahl.length)]?.nr || 1;
       opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, flagge: neuFlagge, revier: neuRevier,
-        ...(neuKreativ ? { kreativ: true, startStufe: neuStartStufe } : {}), ...(neuCode ? { code: neuCode.code } : {}) });
+        ...(neuKreativ ? { kreativ: true, startStufe: neuStartStufe } : {}), ...(neuCode ? { code: neuCode.code } : {}), regeln: neuKreativ ? [] : neuRegeln,
+        ...(neuWoche ? { woche: opts.wochenhafen.jetzt(), kreativ: false } : {}) });
     }, 'Das neue Spiel konnte nicht angelegt werden.'), 'hm-primaer breit');
     los.id = 'hm-neu-los';
     los.disabled = voll || codeGesperrt;
     inhalt.append(los);
+  }
+
+  // Wochenhafen (P42, F42): was diese Woche gespielt wird
+  function wocheTeil() {
+    const w = opts.wochenhafen.jetzt();
+    const kueste = formenFuer('ostsee').find((f) => f.nr === w.form)?.name ?? `Küste ${w.form}`;
+    return el('div', { class: 'hm-sp-codebox', id: 'hm-neu-woche' },
+      el('strong', {}, `Wochenhafen KW ${w.woche} · ${w.jahr}`),
+      el('p', { class: 'hm-sp-info', id: 'hm-neu-woche-info' }, `Ostsee · ${kueste} · Stegbild ${w.stegbild} · ${w.regeln.length ? `Regel der Woche: ${regelnText(w.regeln, true)}` : 'ohne Sonderregel'}`),
+      el('p', { class: 'hm-sp-info' }, `${w.regeln.length ? `${w.regeln.map((id) => REGEL_BY_ID.get(id).text).join(' ')} ` : ''}Nach 30 Spieltagen hältst du deine Ergebniskarte in der Hand. Nächste Woche gibt es einen neuen Hafen.`));
+  }
+
+  // Herausforderung (P42, F21): Sonderregeln zum Ankreuzen; mit Code stehen sie fest
+  function regelTeil() {
+    const teil = el('div', { id: 'hm-neu-hf' });
+    const fest = !!neuCode;
+    const info = el('p', { class: 'hm-sp-info', id: 'hm-neu-hf-info', style: 'margin-top:6px' });
+    const zeigeInfo = () => {
+      info.textContent = fest
+        ? (neuRegeln.length ? `Die Regeln kommen aus dem Code: ${regelnText(neuRegeln, true)}.` : 'Der Code hat keine Sonderregeln.')
+        : neuRegeln.length
+          ? `${neuRegeln.map((id) => REGEL_BY_ID.get(id).text).join(' ')} Gilt für diesen Hafen bis zum Schluss, Erfolge werden als Herausforderung markiert.`
+          : 'Wähle Sonderregeln für ein schwereres Spiel, oder spiel ohne.';
+    };
+    const reihe = el('div', { class: 'hm-sp-kueste', role: 'group', 'aria-labelledby': 'hm-neu-hf-titel' });
+    for (const r of REGELN) {
+      const b = knopf(r.name, () => {
+        neuRegeln = neuRegeln.includes(r.id) ? neuRegeln.filter((x) => x !== r.id) : regelnSauber([...neuRegeln, r.id]);
+        b.setAttribute('aria-checked', String(neuRegeln.includes(r.id)));
+        zeigeInfo();
+      });
+      b.setAttribute('role', 'checkbox');
+      b.setAttribute('aria-checked', String(neuRegeln.includes(r.id)));
+      b.dataset.regel = r.id;
+      b.title = r.text;
+      if (fest) b.disabled = true;
+      reihe.append(b);
+    }
+    zeigeInfo();
+    teil.append(el('h3', { id: 'hm-neu-hf-titel' }, 'Herausforderung'), reihe, info);
+    return teil;
   }
 
   // Hafen aus Code (P42, F41): Feld zum Eingeben oder der übernommene Code mit Beschreibung
