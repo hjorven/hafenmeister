@@ -1,6 +1,6 @@
 # Arbeitsplan
 
-Stand: 28.11.2026, 06:40 UTC, abgeglichen mit `main` bei `66a0d73` (PR 446), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
+Stand: 28.11.2026, 21:10 UTC, abgeglichen mit `main` bei `ca516b1` (PR 461), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
 **Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P82). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln.
 
@@ -30,14 +30,13 @@ Die Sperre für neue Pakete aus Welle 3 und später ist aufgehoben. Die Reihenfo
 
 ## 1. Was gerade überarbeitet wird
 
-Stand 28.11.2026, 06:40 UTC. Welle 4 ist bis auf P43, P45 und P42 gebaut: P44 (PR 429), P46 (PR 427), P47 (PR 428), P48 (PR 430), P49 (PR 433), P51 (PR 435), P52 (PR 440), P53 (PR 439), P60 (PR 441). P40-Fehler am Ehrenplatz behoben (PR 446).
+Stand 28.11.2026, 21:10 UTC. Seit dem letzten Stand gemergt: P43 Fotoaufträge (PR 436), P25 komplett mit H9 (PR 397), P57 Nordsee in sechs Teilen (PR 448, 450, 452, 453, 455), Abfahrtsgrenze (PR 456, 459, 461). Aus Welle 4 fehlen nur noch P45 und P42.
 
 | Thema | Thread | Paket | Stand |
 |---|---|---|---|
-| Abnahme Welle 4 | Zeitraffer | - | Serie auf `f7e42f9` fertig (30 Läufe, Bericht `zeitraffer/2026-11-28-f7e42f9/abnahme.md` im Projektordner): Ziel PC Tag 104 bis 120 (Mittel 111,3), Handy 102 bis 121 (Mittel 111,4), Rechnung 110. Fest-Paare Summe PC 7 in Stufe 1-4 und 26 in Stufe 5-6, Handy 61 und 33. Ein Konsolenfehler (Ehrenplatz, behoben in PR 446). Flottillen: 123 von 458 zusammen, nur 12 getrennt, 231 fahren als Ganzes weiter: Flottillen-Rest erledigt |
-| Stau Handy Küste 3 und 14 | "Staus an Bojen und Ankerfeld auflösen" | P88-Nachlauf | erledigt (PR 456, Grenze mit PR 459 von 8 auf 11 Auslaufende zugleich im Revier, weil 8 Gäste und Zieltag kostete: Küste 14 jetzt Tag 111 statt 119 bis 123). Für die nächste Serie: Zieltag und Abgewiesen-Quote auf allen Küsten, PC Küste 15 am ersten Wintertag |
-| P25 H9 | - | P25 | Roadmap sagt "H9 folgt"; nicht mehr in Arbeit, startet mit der nächsten Liste |
-| Schichttest, Roadmap-Seite | Prüf- und Pflege-Threads | - | Schichten je neuem Paket |
+| Abfahrten im Revier | "Staus an Bojen und Ankerfeld auflösen" | P88-Nachlauf | erledigt (PR 461): Abfahrtsgrenze nur auf Küsten mit einem einzigen Weg nach draußen (14, 15, 8, Handy 4); überall sonst kostete sie 7 bis 8 Punkte abgewiesene Gäste. Reste für die Serie: Handy Küste 4 (kleiner Preis ohne Nutzen), Handy Küste 3 (seltener Haufen möglich), PC Küste 15 erster Wintertag |
+| Abnahme Welle 4 und Nordsee | Zeitraffer | - | letzte Serie `f7e42f9` (Mittel Tag 111). Seitdem neu: P43, P25 H9, P57, Abfahrtsgrenze: ganze Serie auf aktuellem `main`, dazu Nordsee-Küsten |
+| Schichttest, Roadmap-Seite | Prüf- und Pflege-Threads | - | Schichten für Fotoaufträge und Nordsee ergänzen |
 
 ---
 
@@ -63,18 +62,18 @@ Erledigt seit 14.11.: Großschiffe berühren auf keiner Küste mehr Land (P84), 
 
 ## 3. Die nächsten Pakete, in dieser Reihenfolge
 
-Stand 28.11.2026, 06:40 UTC. Welle 4 ist fast fertig (Abschnitt 5, C). Es bleiben drei Pakete und ein Rest. Danach kommt die Nordsee (P57), die als großes eigenes Paket schon jetzt starten kann, weil sie Gelände, Gezeiten und Schleuse betrifft und kaum die Welle-4-Pakete.
+Stand 28.11.2026, 21:10 UTC. Welle 3, Welle 4 bis auf P45 und P42 sowie die Nordsee (Welle 5) sind gebaut. Damit beginnt der Ausbau Stufe 7 bis 20 (Welle 6, Plan [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md)). Zuerst kommen die unsichtbaren Grundlagen, damit keine Stufe sichtbar wird, bevor sie spielbar ist.
 
 | Nr | Paket | Warum jetzt | Hängt ab von | Kann kollidieren mit |
 |---|---|---|---|---|
-| 1 | ~~**Stau Handy Küste 3 und 14** (Prio B)~~ erledigt (PR 456) | einzige auffällige Stellen der Serie `f7e42f9` | - | `boat-view.js`, `boat-anim.js` (Boote-Thread) |
-| 2 | **P43 Fotoaufträge und Postkarten** (F22) | gibt dem Fotomodus ein Ziel; P47 und P40 liefern die Motive | - | Fotomodus, Logbuch, Meldeplatz |
-| 3 | **P25 H9** | letzter Rest aus Welle 3 | - | `features/stammgaeste.js`, Gästepost |
-| 4 | **P57 Nordsee mit Gezeiten** | nächste Welle, groß: Gezeiten, Schleuse, Trockenfallplätze, eigene Küsten | - | Gelände, Wasserstand, Liegeplätze, `economy.js` |
-| 5 | **P45 Kreativmodus** | baut auf allen Bau- und Verschönern-Paketen auf (P60 fertig) | - | Speichern, Einstieg, Bauen, `economy.js` |
-| 6 | **P42 Herausforderungen, Wochenhafen, Hafen als Code** | Abschluss Welle 4, braucht P45 und P44 (Name) | 5 | Speichern, Einstieg |
+| 1 | **Zeitraffer: ganze Serie auf aktuellem `main`**, Ostsee und Nordsee | sieben Pakete und die Abfahrtsgrenze seit `f7e42f9`; Abnahme der Nordsee | - | - |
+| 2 | **P45 Kreativmodus** (F24) | baut auf Bauen, Verschönern (P60) und Stegbildern auf; `economy.js` ist frei, seit P57 fertig ist | - | Speichern, Einstieg, Bauen, `economy.js` |
+| 3 | **P67 Stufe-6-Annahmen lösen** | Grundlage für alles ab Stufe 7, ohne sichtbare Änderung: `regionDone` an `verbund.abschlussStufe`, Grenzen in `vielfalt.js`, Schlüssel 7 bis 9 in `economy.js`, Tests mit Test-Stufe 7 | - | fast alles, darum allein im Kern; `economy.js` erst nach 2 |
+| 4 | **P42 Herausforderungen, Wochenhafen, Hafen als Code** (F21, F41, F42) | Abschluss Welle 4 | 2 | Speichern, Einstieg |
+| 5 | **P68 Leistung für große Häfen** und **P69 Bedienung großer Häfen** | Detailstufen, gesammeltes Zeichnen, Leistungsbudget; Zeiger und Sprung zu Stegen | 3 | Kamera, Render, Hafenzeichen (P55) |
+| 6 | **P70 Stufe 7 Hafenstadt**, dann P71 und P72 | erste sichtbare neue Stufe | 3, 5, P83 | `harbor.js`, Gelände, Stegbilder |
 
-**Startregel:** Jetzt starten: 1, 2, 3, 4. 5 nach 4, sobald `economy.js` frei ist (P57 hält es zuerst), 6 nach 5. Nach P43 und P25 H9 kurze Zeitraffer-Stichprobe, nach P57 die ganze Serie auch mit Nordsee-Küsten. Welle 6 (Stufe 7 bis 20) startet mit P67, sobald P57 gemergt ist; Online (P58) zuletzt.
+**Startregel:** Jetzt starten: 1, 2, 3. P67 darf `economy.js` erst anfassen, wenn P45 gemergt ist (sonst Zahlen-Schlüssel getrennt halten und zuletzt einspielen). 4 nach 2, 5 nach 3, 6 nach 5. Nach P67 eine Zeitraffer-Stichprobe (nichts darf sich sichtbar ändern), nach P70 die ganze Serie bis Stufe 7. Online (P58) bleibt zuletzt, vorher Audit C08.
 
 ---
 
@@ -145,7 +144,7 @@ Reihenfolge nach Wirkung auf die Kernschleife: erst was jede Ankunft und jedes Z
 | 8 | P30 | erledigt (PR 297; Wasser kommt mit P31) | F8 |
 | 9 | P35 | erledigt (Preisstufe, [preisstufe.md](preisstufe.md)) | F6 |
 | 10 | P32 | erledigt (Flottillen, [flottillen.md](flottillen.md)) | F3 |
-| 11 | P25 | Teil 1 und 2 gemergt (PR 394), H9 läuft | F37 |
+| 11 | P25 | erledigt (PR 394, 397) | F37 |
 | 12 | P29 | erledigt (Baggern, [baggern.md](baggern.md)) | F7 |
 | 13 | P36 | erledigt (Bojenfeld im See, [bojenfeld.md](bojenfeld.md)) | F10 |
 | 14 | P59 | erledigt (Doppelboxen PR 321, Yachtsteg PR 326) | - |
@@ -166,7 +165,7 @@ Reihenfolge nach Wirkung auf die Kernschleife: erst was jede Ankunft und jedes Z
 | P47 | erledigt (PR 428) | F31 |
 | P48 | erledigt (PR 430) | F32 |
 | P46 | erledigt (PR 427) | F29, F30 |
-| P43 | Fotoaufträge und Postkarten | F22 |
+| P43 | erledigt (PR 436) | F22 |
 | P49 | erledigt (PR 433) | F33, F34 |
 | P51, P52, P53 | erledigt (PR 435, 440, 439) | F38, F39, F40 |
 | P60 | Hafen verschönern (erledigt, [verschoenern.md](verschoenern.md)) | D8 |
@@ -177,7 +176,7 @@ Reihenfolge nach Wirkung auf die Kernschleife: erst was jede Ankunft und jedes Z
 
 | Paket | Inhalt |
 |---|---|
-| P57 | Nordsee mit Gezeiten, Schleuse, Trockenfallplätzen |
+| P57 | erledigt (PR 448 bis 455): Gezeiten, Schleuse, Trockenfallplätze, eigene Küsten |
 
 ### Abschnitt E: Ausbau Stufe 7 bis 20 (Welle 6)
 
@@ -200,7 +199,7 @@ Nach Abschnitt C und P57. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Ni
 |---|---|
 | P58 | Online mit Supabase (Hafenname, Bestenliste, Gastboote), vorher Sicherheitsreview (Audit C08) |
 
-Schon erledigt aus Jorvens Vorschlägen: F1 bis F20, F23, F25 bis F40 (F37 bis auf P25 H9). Offen: F21, F22, F24, F41, F42 (P42, P43, P45).
+Schon erledigt aus Jorvens Vorschlägen: F1 bis F20, F22, F23, F25 bis F40. Offen: F21, F24, F41, F42 (P42, P45).
 
 ---
 
@@ -208,6 +207,7 @@ Schon erledigt aus Jorvens Vorschlägen: F1 bis F20, F23, F25 bis F40 (F37 bis a
 
 | Datum | Änderung |
 |---|---|
+| 28.11.2026, 21:10 Uhr | P43, P25 H9, P57 Nordsee gemergt, Abfahrtsgrenze nur bei einem Weg nach draußen (PR 461). Starten: ganze Serie, P45, P67 (Beginn Welle 6). |
 | 28.11.2026, 12:45 Uhr | Abfahrtsgrenze 11 statt 8 (PR 459). |
 | 28.11.2026, 10:50 Uhr | Stau Handy Küste 3/14 erledigt (PR 456). |
 | 28.11.2026, 06:40 Uhr | Welle 4 bis auf P43, P45, P42 gebaut; Serie `f7e42f9` sauber (Mittel Tag 111), Flottillen-Rest erledigt. Starten: Stau Handy Küste 3/14, P43, P25 H9, P57 Nordsee. |
