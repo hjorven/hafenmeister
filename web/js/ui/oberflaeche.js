@@ -184,6 +184,9 @@ export function init(game) {
   function zielDaten() {
     const sim = game.sim;
     if (!sim?.state) return null;
+    // Kreativmodus (P45, features/kreativ.js): kein Gäste-, Ruf- oder Kassenziel, Ausbau jederzeit
+    const kreativ = game.kreativ?.zielDaten?.();
+    if (kreativ) return kreativ;
     // Nach dem Abschluss der Region: Saisonziele des Endlosspiels (features/aufstieg.js, P16)
     const endlos = sim.state.regionDone ? game.aufstieg?.zielDaten?.() : null;
     if (endlos) return endlos;
@@ -404,7 +407,7 @@ export function init(game) {
     const wetter = $('weather-chip');
     const wetterPanel = $('weather-panel');
     const tafel = document.querySelector('.hm-tafel');
-    const reihe = [wetter, wetterPanel, tafel, ziel].filter(Boolean);
+    const reihe = [wetter, wetterPanel, tafel, ziel, $('hm-kreativ')].filter(Boolean);   // hm-kreativ: Gestalten im Kreativmodus (P45)
     if (reihe.some((x, i) => seite.children[i] !== x)) reihe.forEach((x) => seite.append(x));
     if (wetter && !wetter.classList.contains('hm-chip')) wetter.classList.add('hm-px', 'hm-chip');
     if (wetterPanel && !wetterPanel.classList.contains('hm-tafel-px')) wetterPanel.classList.add('hm-px', 'hm-tafel-px');

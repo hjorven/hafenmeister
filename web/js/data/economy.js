@@ -644,6 +644,13 @@ export const ECONOMY = {
     anstrich: { abStufe: 2, anker: 0.04, kosten: [60, 90, 600, 1500, 3000, 4500] },
   },
 
+  // ---------------------------------------------------------------- Kreativmodus (P45, F24)
+  // Logik in web/js/features/kreativ.js, Beschreibung in docs/kreativ.md. Eigener Spielstand ohne Geld und
+  // Zeitdruck: Die Kasse steht immer auf kasse (alles kostenlos), Ausbaustufen ohne Gäste- und Rufziel.
+  // maxStuecke: so viele Stücke lassen sich frei auf dem Land setzen (Bänke, Bäume, Kübel ...), damit
+  // Laufnetz der Menschen und Bild flüssig bleiben.
+  kreativ: { kasse: 1000000, maxStuecke: 150 },
+
   // ---------------------------------------------------------------- Baggern (P29)
   // Logik in web/js/features/baggern.js, Regel in sim.js (syncDredge), Beschreibung in docs/baggern.md.
   // Je Steg einmal: seine Gastplätze (Platzarten arten) werden mindestens ziel[Klasse] Meter tief. Ein

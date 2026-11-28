@@ -42,6 +42,12 @@ export const KARTEN = [
   },
 ];
 
+/** Im Kreativmodus (P45) ersetzt diese Karte die Tagesziele: dort gibt es nichts zu verdienen. */
+export const KREATIV_KARTE = {
+  bild: 'gestalten', titel: 'Kreativmodus',
+  text: 'Alles ist kostenlos, Ausbaustufen gehen jederzeit im Baumenü (Reiter Hafen). Links unter „Gestalten“ setzt du Bänke, Bäume, Laternen und Hafenkram frei aufs Land: Stück wählen, aufs Land tippen; ein gesetztes Stück antippen zum Drehen, Verschieben oder Wegnehmen. Erfolge zählen hier nicht.',
+};
+
 const CSS = `
 body #hm-hilfe.hm-hilfe { position: absolute; z-index: 42; inset: 0; margin: auto; translate: none; height: fit-content;
   width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box;
@@ -108,7 +114,16 @@ export function init(game) {
   (document.getElementById('hud-top') || host).append(knopf);
 
   const klein = () => typeof matchMedia === 'function' && matchMedia('(max-width: 599px), (max-height: 499px)').matches;
+  // Letzte Karte: im Kreativmodus "Kreativmodus" statt "Tagesziele und Ausbau"
+  const letzte = liste.lastElementChild;
+  const letzteKarte = KARTEN[KARTEN.length - 1];
   function oeffnen() {
+    const k = game.kreativ?.an?.() ? KREATIV_KARTE : letzteKarte;
+    const summary = letzte.querySelector('summary');
+    if (summary.querySelector('strong').textContent !== k.titel) {
+      summary.replaceChildren(pixelBild(k.bild, 40), el('strong', {}, k.titel));
+      letzte.querySelector('details > span').textContent = k.text;
+    }
     const offen = !klein();
     for (const d of liste.querySelectorAll('details')) d.open = offen;
     tafel.hidden = false;

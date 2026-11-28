@@ -258,7 +258,7 @@ Jorven (12.11.2026): Jedes Feature wird komplett ausgebaut. Jedes bekommt ein ei
 | F21 | Herausforderungen mit Seed (nur Segler, kein Hafenbüro, doppelte Ankünfte) | offen | P42 |
 | F22 | Fotoaufträge und Postkarte | erledigt (P43): Postkartenverlag bestellt Fotos, zwölf Motive (Sonnenuntergang, Anleger, voller Steg, Sonderaufträge an besonderen Tagen), Zettel und goldener Knopf im Fotomodus, Honorar, Reiter „Postkarten“ im Logbuch, Postkarte sichern, docs/fotoauftraege.md | P43 |
 | F23 | Hafenname und Flagge, sichtbar an Einfahrt und Mast | erledigt (P44, [Hafenflagge](hafenflagge.md)) | P44 |
-| F24 | Kreativmodus als eigener Spielstand | offen | P45 |
+| F24 | Kreativmodus als eigener Spielstand | erledigt (P45): Spielart Kreativ im Fenster Neues Spiel mit Startstufe 1 bis 6, volle Kasse, Ausbau ohne Ziel, keine Tagesziele und Erfolge, Chip Gestalten mit acht frei setzbaren Stücken, [kreativ.md](kreativ.md) | P45 |
 | F25 | Einstellungen: Schilder auch über die Form, weniger Bewegung, größere Schrift, Linkshänder am Handy | erledigt (Menü, Einstellungen; docs/ui/oberflaeche.md) | P50 |
 
 ### Spielstände
@@ -482,7 +482,7 @@ Aus dem vollständigen Review (`Hafenmeister-Review-komplett.pdf`, 12.11.2026). 
 | K4 | Trockenfallen als Platzart | erledigt (P57 Teil 3: Bojenfeld im Watt, PR 450) | P57 |
 | K5 | Seekarte zum Wechseln, Spielstand und Ruf je Hafen | erledigt (P57 Teil 5: Seekarte im Fenster Neues Spiel, Revier je Spielstand, Startgeld aus dem Ruf, PR 453) | P57 |
 | K6 | Freischalten an einer Stelle festlegen | erledigt (P57 Teil 5: `ECONOMY.nordsee.start.abStufe`, `save/reviere.js`) | P57 |
-| K7 | Nordsee-Stimmung bis dahin als Farbthema im Kreativ- oder Fotomodus | offen | P45 |
+| K7 | Nordsee-Stimmung bis dahin als Farbthema im Kreativ- oder Fotomodus | erledigt (P45): statt Farbthema die echte Nordsee (P57), im Kreativmodus ohne Freischalten wählbar, [kreativ.md](kreativ.md) | P45 |
 
 ### L Hafenleben, Ton und Fotomodus
 
@@ -720,7 +720,7 @@ Viele Pakete ändern `web/js/sim.js`. Regel: kleine, getrennte Änderungen, vor 
 | P42 | Herausforderungen, Wochenhafen und Hafen als Code | F21, F41, F42 (nach P09, P45) | neu |
 | P43 | Fotoaufträge und Postkarten | F22 | erledigt (PR 436, Thread "Fotoaufträge ins Spiel bringen", [fotoauftraege.md](fotoauftraege.md)) |
 | P44 | Hafenname und Flagge | F23, F27 (Auswahl beim Start) | erledigt (PR 429, Thread "Hafenname und eigene Flagge geben", [Hafenflagge](hafenflagge.md)) |
-| P45 | Kreativmodus | F24 | neu |
+| P45 | Kreativmodus | F24 | erledigt (Thread "Kreativmodus bauen", [kreativ.md](kreativ.md)) |
 | P46 | Ruhiger Abend und Serien-Akkord | F29, F30 | erledigt (PR 427, Thread "Ruhigen Abend und Serien-Akkord bauen") |
 | P47 | Große Ankünfte ankündigen | F31 | erledigt (PR 428, Thread "Große Ankünfte ankündigen", docs/grosse-ankuenfte.md) |
 | P48 | Leinen annehmen beim Anlegen | F32 | erledigt (PR 430, Thread "Leinen beim Anlegen annehmen lassen", [leinen.md](leinen.md)) |

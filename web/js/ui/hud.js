@@ -160,7 +160,8 @@ export function init(game) {
   }
 
   function renderStats(sim, st) {
-    money.textContent = euro(st.money);
+    // Kreativmodus (P45): die Kasse ist immer voll, statt einer Zahl steht dort "Kreativ"
+    money.textContent = st.modules?.kreativ?.an === true ? 'Kreativ' : euro(st.money);
     // Der Stern davor steht für den Ruf (oberflaeche.css), die Zahl reicht
     rep.textContent = num1(sim.reputation());
     rep.title = `Ruf ${num1(sim.reputation())} von 5,0`;

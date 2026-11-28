@@ -31,7 +31,8 @@ export function lesen(speicher) {
  * Gibt true zurück, wenn die Nordsee dadurch gerade frei geworden ist.
  */
 export function merken(speicher, state, ruf, verzeichnis = null) {
-  if (!state || state.testmodus || (state.region ?? 'ostsee') !== 'ostsee') return false;
+  // Kreativ-Häfen (P45) schalten nichts frei: dort ist der Ausbau kostenlos
+  if (!state || state.testmodus || state.modules?.kreativ?.an === true || (state.region ?? 'ostsee') !== 'ostsee') return false;
   const vorher = nordseeFrei(speicher, verzeichnis);
   const alt = lesen(speicher).ostsee ?? { stufe: 0, ruf: 0 };
   const neu = { stufe: Math.max(alt.stufe, zahl(state.stage, 1)), ruf: Math.max(alt.ruf, Math.round(zahl(ruf) * 100) / 100) };
@@ -44,7 +45,7 @@ export function merken(speicher, state, ruf, verzeichnis = null) {
 export function besteOstseeStufe(speicher, verzeichnis = null) {
   let s = lesen(speicher).ostsee?.stufe ?? 0;
   for (const p of verzeichnis?.plaetze ?? []) {
-    if ((p?.info?.region ?? 'ostsee') === 'ostsee' && !p.probeVon) s = Math.max(s, zahl(p.info?.stufe));
+    if ((p?.info?.region ?? 'ostsee') === 'ostsee' && !p.probeVon && !p.info?.kreativ) s = Math.max(s, zahl(p.info?.stufe));
   }
   return s;
 }

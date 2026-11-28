@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "28.11.2026",
-  "commit": "e57a7f3"
+  "commit": "5a5656b"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1043,7 +1043,7 @@
    "id": "P45",
    "titel": "Kreativmodus",
    "inhalt": "F24",
-   "thread": "neu",
+   "thread": "erledigt (Thread \"Kreativmodus bauen\", kreativ.md)",
    "welle": 4,
    "prs": [],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
@@ -1051,7 +1051,7 @@
     "F24",
     "K7"
    ],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2366,8 +2366,8 @@
   {
    "code": "F24",
    "text": "Kreativmodus als eigener Spielstand",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P45): Spielart Kreativ im Fenster Neues Spiel mit Startstufe 1 bis 6, volle Kasse, Ausbau ohne Ziel, keine Tagesziele und Erfolge, Chip Gestalten mit acht frei setzbaren Stücken, kreativ.md",
    "pakete": [
     "P45"
    ],
@@ -3810,8 +3810,8 @@
   {
    "code": "K7",
    "text": "Nordsee-Stimmung bis dahin als Farbthema im Kreativ- oder Fotomodus",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P45): statt Farbthema die echte Nordsee (P57), im Kreativmodus ohne Freischalten wählbar, kreativ.md",
    "pakete": [
     "P45"
    ],
@@ -4727,11 +4727,11 @@
     "P60"
    ],
    "zaehler": {
-    "erledigt": 12,
+    "erledigt": 13,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 2,
+    "offen": 1,
     "entfaellt": 0,
     "alle": 14
    }
@@ -4786,20 +4786,20 @@
   }
  ],
  "gesamt": {
-  "erledigt": 67,
+  "erledigt": 68,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 19,
+  "offen": 18,
   "entfaellt": 1,
   "alle": 87
  },
  "punkteGesamt": {
-  "erledigt": 204,
+  "erledigt": 206,
   "teilweise": 5,
   "arbeit": 0,
   "frage": 1,
-  "offen": 8,
+  "offen": 6,
   "entfaellt": 1,
   "alle": 219
  },
@@ -6367,6 +6367,34 @@
  "merges": [
   {
    "datum": "2026-11-28",
+   "titel": "Arbeitsplan: Nordsee und P43 fertig; Welle 6 beginnt mit P67, dazu P45 und ganze Serie",
+   "pr": 462,
+   "pakete": [
+    "P43",
+    "P67",
+    "P45"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Abfahrtsgrenze nur auf Küsten mit einem einzigen Weg nach draußen",
+   "pr": 461,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Arbeitsplan: Abfahrtsgrenze 11 (PR 459)",
+   "pr": 460,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Abfahrtsgrenze von 8 auf 11 Auslaufende",
+   "pr": 459,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-28",
    "titel": "Roadmap-Pflege: P57 Nordsee Teil 5 Seekarte (PR 453) mit Bild",
    "pr": 457,
    "pakete": [
@@ -6423,39 +6451,6 @@
    "pr": 451,
    "pakete": [
     "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 2 und 3: Tide sichtbar, Trockenfallplätze im Watt (P57)",
-   "pr": 450,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Roadmap-Pflege: P43 Fotoaufträge (PR 436) und P25 H9 (PR 397) mit Bildern",
-   "pr": 449,
-   "pakete": [
-    "P43",
-    "P25"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 1: Ebbe und Flut in den Spielregeln (P57)",
-   "pr": 448,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "P25 Teil 3 (H9): Tagesgast in der Box eines Dauerliegers auf Tagestörn",
-   "pr": 397,
-   "pakete": [
-    "P25"
    ]
   }
  ]

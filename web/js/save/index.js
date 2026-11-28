@@ -26,6 +26,8 @@ import { neuerSeed } from '../render/landschaft/formen.js';
 import { createState, deserialize } from '../state.js';
 import { flaggeSauber } from '../data/hafenflagge.js';
 import * as reviere from './reviere.js';
+import { kreativStart } from '../features/kreativ.js';
+import { RULES } from '../data/rules.js';
 import { speicher } from './storage.js';
 
 // Für den Fall, dass index.html die Zeilen noch nicht hat. Doppelt schadet nicht.
@@ -150,13 +152,15 @@ export function init(game) {
   }
 
   /** Neuen Hafen anlegen und starten. stegbild: 1 bis n, gelaende: Küstenform 1 bis 10, einstieg: Einführung zeigen. */
-  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, flagge = null, revier = 'ostsee' }) {
+  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, flagge = null, revier = 'ostsee', kreativ = false, startStufe = 1 }) {
     const st = createState();
-    // Revier (P57 Teil 5): Nordsee nur, wenn sie frei ist; Startgeld aus dem Ruf des besten Ostsee-Hafens
-    if (revier === 'nordsee' && reviere.nordseeFrei(speicher(), plaetze.verzeichnis())) {
+    // Revier (P57 Teil 5): Nordsee nur, wenn sie frei ist; Startgeld aus dem Ruf des besten Ostsee-Hafens.
+    // Im Kreativmodus (P45) ist jedes Revier frei und die Kasse immer voll.
+    if (revier === 'nordsee' && (kreativ || reviere.nordseeFrei(speicher(), plaetze.verzeichnis()))) {
       st.region = 'nordsee';
       st.money = reviere.startgeldGemerkt(speicher());
     }
+    if (kreativ) kreativStart(st, RULES, startStufe);
     st.harborName = plaetze.nameSauber(name);
     // Eigene Flagge aus dem Fenster (P44), sonst die Flagge zum Seed aus createState
     if (flagge) st.flagge = flaggeSauber(flagge, st.seed);
@@ -166,7 +170,7 @@ export function init(game) {
     const auswahl = formenFuer(st.region);
     const form = Number.isInteger(gelaende) && auswahl.some((f) => f.nr === gelaende) ? gelaende : auswahl[Math.floor(Math.random() * auswahl.length)].nr;
     st.modules.gelaende = { nr: form, seed: neuerSeed(Math.random, form) };
-    if (!einstieg) st.modules.einstieg = { fertig: true, erledigt: [] };
+    if (!einstieg && !kreativ) st.modules.einstieg = { fertig: true, erledigt: [] };
     const id = plaetze.platzAnlegen(st, { name });
     bildMachen();
     try { plaetze.wechseln(id, testmodus() ? null : aktuell()); } catch (err) {

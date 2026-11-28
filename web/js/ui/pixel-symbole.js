@@ -19,6 +19,7 @@ export const FARBE = {
   b: '#3f8fd0', i: '#8fb8d0', f: '#9fb0bc',                      // Regen, Schnee, Nebel
   R: '#ee6454', B: '#3b6f8f', W: '#62b4c2', p: '#fffcf6',       // Koralle, Rumpf, Welle, Papier
   H: '#9a6234', L: '#d49a5c',                                    // Holz dunkel, Holz hell
+  G: '#4f8a4b', E: '#7fb069',                                    // Laub, Laub hell (Kreativmodus P45)
 };
 
 export const PIXEL = {
@@ -78,6 +79,17 @@ export const PIXEL = {
   preis1: ['............', '............', '............', '............', '............', '............', '............', '............', '..oooooooo..', '.ohhgggggho.', '.oddddddddo.', '..oooooooo..'],
   preis2: ['............', '............', '............', '............', '............', '..oooooooo..', '.ohhgggggho.', '.oddddddddo.', '..oooooooo..', '.ohhgggggho.', '.oddddddddo.', '..oooooooo..'],
   preis3: ['............', '............', '..oooooooo..', '.ohhgggggho.', '.oddddddddo.', '..oooooooo..', '.ohhgggggho.', '.oddddddddo.', '..oooooooo..', '.ohhgggggho.', '.oddddddddo.', '..oooooooo..'],
+  // Kreativmodus (P45): Gestalten (Pinsel), Drehen, frei setzbare Stücke
+  gestalten: ['..........##', '.........###', '........###.', '.......###..', '......###...', '.....###....', '....##......', '...####.....', '..#####.....', '.#####......', '.####.......', '.##.........'],
+  drehen: ['............', '....####.#..', '...#....##..', '..#....###..', '..#.........', '..#.........', '..#.......#.', '..#.......#.', '...#.....#..', '....#####...', '............', '............'],
+  bank: ['............', '............', '............', '.kkkkkkkkkk.', '.kLLLLLLLLk.', '.kkkkkkkkkk.', '............', '.kkkkkkkkkk.', '.kLLLLLLLLk.', '.kkkkkkkkkk.', '..kk....kk..', '..kk....kk..'],
+  baum: ['....kkkk....', '..kkEEGGkk..', '.kEEGGGGGGk.', 'kEEGGGGGGGGk', 'kEGGGGGGGGGk', 'kGGGGGGGGGGk', '.kGGGGGGGGk.', '..kkkHHkkk..', '....kHHk....', '....kHHk....', '....kHHk....', '...kkkkkk...'],
+  kuebel: ['...R..y.R...', '..RGGyGGRG..', '.kGGGGGGGGk.', '.kkkkkkkkkk.', '.kHHHHHHHHk.', '.kDDDDDDDDk.', '..kHHHHHHk..', '..kHHHHHHk..', '..kDDDDDDk..', '..kHHHHHHk..', '...kkkkkk...', '............'],
+  laterne: ['.....kk.....', '....kSSk....', '...kkkkkk...', '...kyyyyk...', '...kyyyyk...', '...kkkkkk...', '.....kk.....', '.....kk.....', '.....kk.....', '.....kk.....', '....kkkk....', '...kkkkkk...'],
+  rettungsring: ['............', '............', '...kkkkkk...', '..kRRwwRRk..', '.kRRkkkkRRk.', '.kwk....kwk.', '.kwk....kwk.', '.kRRkkkkRRk.', '..kRRwwRRk..', '...kkkkkk...', '............', '............'],
+  anker: ['.....kk.....', '....k..k....', '.....kk.....', '...kkkkkk...', '.....kk.....', '.....kk.....', '.....kk.....', '.k...kk...k.', '.kk..kk..kk.', '..kk.kk.kk..', '...kkkkkk...', '....kkkk....'],
+  fischkisten: ['............', '............', '...kkkkkk...', '...kggggk...', '...kddddk...', '.kkkkkkkkkk.', '.kBBBBkBBBk.', '.kBwBBkBwBk.', '.kBBBBkBBBk.', '.kkkkkkkkkk.', '............', '............'],
+  tonne: ['.....kk.....', '....kRRk....', '...kRRRRk...', '...kkkkkk...', '...kRRRRk...', '..kRRRRRRk..', '..kwwwwwwk..', '..kRRRRRRk..', '..kRRRRRRk..', '...kkkkkk...', 'WWWWWWWWWWWW', '.W..W..W..W.'],
 };
 
 // Raster -> SVG-Text. '#' wird schwarz (für Masken), Buchstaben bekommen ihre Farbe.
