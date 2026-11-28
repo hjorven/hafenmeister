@@ -12,7 +12,7 @@ const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)'
 export const KARTEN = [
   {
     bild: 'schiff', titel: 'Boote warten an den Bojen',
-    text: 'Gastboote kommen übers Wasser und warten an den gelben Bojen. Nach einer Weile fahren sie selbst in eine freie Box; passt keine, fahren sie weiter. Der Ring über dem Boot zeigt seine Geduld, Pfeile am Rand zeigen Boote außerhalb des Bildes.',
+    text: 'Gastboote kommen übers Wasser und warten an den gelben Bojen. Nach einer Weile fahren sie selbst in eine freie Box; passt keine, fahren sie weiter. Der Ring über dem Boot zeigt seine Geduld, Pfeile am Rand zeigen Boote außerhalb des Bildes; nach dem Antippen führt derselbe Pfeil zum nächsten wartenden Boot. Ab zwei Stegen zeigen Schilder am Steg die freien Plätze: antippen fährt hin, zweimal zeigt den ganzen Steg.',
   },
   {
     bild: 'pfeil', titel: 'Boot einweisen',
