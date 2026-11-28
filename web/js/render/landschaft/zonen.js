@@ -9,6 +9,7 @@ import { festePunkte } from './karte.js';
 import { region as regionNach } from './regionen.js';
 import { natur } from './formen.js';
 import { HAFEN } from '../../data/harbor.js';
+import { bildStufe } from '../../data/stufen-grenzen.js';
 
 /**
  * Zonen im Raster. Die Reihenfolge ist auch der Vorrang: Steg schlägt Liegeplatz, Liegeplatz schlägt Bojen usw.
@@ -33,7 +34,7 @@ export const BOJEN_ABSTAND_M = 2;
 export const BECKEN_WEITE = 420;
 
 const regionVon = (r) => (typeof r === 'string' || r == null ? regionNach(r || 'ostsee') : r);
-const stufeVon = (s) => Math.max(1, Math.min(6, Math.round(s || 1)));
+const stufeVon = (s) => bildStufe(s);
 
 function abstandStrecke(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;

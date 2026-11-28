@@ -300,7 +300,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
       // In der letzten Stufe zählen Besuche großer Schiffe: Anleger mit Besuchen zuerst
       // (auf sie wird gespart wie auf einen fehlenden Steg)
       const besuch = !E.stufen[state.stage - 1].ausbau && GROSSSCHIFF_BESUCHE.includes(pr.def?.wirkung?.besuch?.art);
-      const prioSvc = prof.kaufWieZeitraffer ? (state.stage >= RULES.maxStage ? 1 : 3) : besuch ? 1 : 3;
+      const prioSvc = prof.kaufWieZeitraffer ? (state.stage >= (RULES.regionStage ?? RULES.maxStage) ? 1 : 3) : besuch ? 1 : 3;
       o.push({ art: 'service', id: s.id, kosten: pr.kosten, prio: prioSvc, tu: () => {
         if (!sim.spend(state, pr.kosten)) return false;
         SVC.bauen(svc, s.id, { stufe: state.stage, ruf: rufWert(), tag: state.day });

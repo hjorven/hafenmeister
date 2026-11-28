@@ -40,6 +40,7 @@ import { REGIONEN } from '../render/landschaft/regionen.js';
 import { natur } from '../render/landschaft/formen.js';
 import { seebrueckeStrecke } from '../render/landschaft/strand.js';
 import * as vielfalt from '../render/landschaft/vielfalt.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 
 /** Bereich des Laufnetzes (Planeinheiten): Kernbereich des Gelaendes bis hinter die Seepiers der Stufe 6. */
 export const LAUFBEREICH = { x0: -420, x1: 430, y0: -200, y1: 520 };
@@ -60,7 +61,7 @@ const KOSTEN = {
 const kostenVon = (typ) => KOSTEN[typ] ?? 1.2;
 const U = 0.62;
 
-const stufeVon = (s) => Math.max(1, Math.min(6, Math.round(Number(s) || 1)));
+const stufeVon = (s) => bildStufe(s);
 const regionVon = (r) => (r && typeof r === 'object' ? r : REGIONEN[r] ?? REGIONEN.ostsee);
 
 function naechsterAufStrecke(px, py, ax, ay, bx, by) {

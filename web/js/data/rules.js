@@ -134,10 +134,15 @@ export function rulesFromEconomy(E = ECONOMY) {
   r.sizeMix = {};
   r.stageGoals = {};
   r.regionGoal = null;
+  // Abschluss der Region (P67): gilt in der Stufe verbund.abschlussStufe, ohne diesen Eintrag in der
+  // Stufe, deren Ziel Besuche großer Schiffe verlangt, sonst in der letzten Stufe. Nicht mehr einfach
+  // "letzte Stufe", damit spätere Stufen (7 bis 9, docs/ausbau-stufe-7-20.md) den Abschluss nicht verschieben.
+  const regionEintrag = (E.stufen || []).filter((s) => s.ziel?.grossschiffBesuche != null);
+  const regionStufe = E.verbund?.abschlussStufe ?? (regionEintrag.length ? Math.min(...regionEintrag.map((s) => s.stufe)) : null);
   for (const s of E.stufen || []) {
     r.arrivalsPerDay[s.stufe] = s.ankuenfte;
     r.sizeMix[s.stufe] = s.mix;
-    if (!s.ausbau && s.ziel?.grossschiffBesuche != null) {
+    if (s.stufe === regionStufe && s.ziel?.grossschiffBesuche != null) {
       r.regionGoal = { bigVisits: s.ziel.grossschiffBesuche, reputation: s.ziel.ruf, allBerths: !!s.ziel.allePlaetze };
     }
     if (s.ausbau) {
@@ -145,6 +150,8 @@ export function rulesFromEconomy(E = ECONOMY) {
     }
   }
   r.maxStage = stages.length ? Math.max(...stages) : 1;
+  // Stufe, in der das Abschlussziel der Region gilt (heute 6 = maxStage); ab ihr zählen Besuche großer Schiffe
+  r.regionStage = Math.min(r.maxStage, regionStufe ?? r.maxStage);
 
   // Liegeplätze und Projekte
   r.startBerths = [...(E.start?.plaetze || [])];

@@ -21,6 +21,7 @@
 import { ECONOMY } from '../data/economy.js';
 import { MOTIVE, MOTIV_IDS } from '../data/fotoauftraege.js';
 import { seasonOf } from '../events/scheduler.js';
+import { hoechsteStufe } from '../data/stufen-werte.js';
 
 export const FA = ECONOMY.fotoauftraege;
 export const BILD_MAX = 48000;      // Zeichen einer Postkarte im Spielstand (rund 36 KB JPEG)
@@ -103,7 +104,7 @@ export function moeglich(motiv, lage) {
 /** Honorar in Euro (auf 5 € gerundet): Stufe, Sonderauftrag, Nachdruck eines Motivs, das schon da ist. */
 export function honorar(state, motiv, sonder = false) {
   const f = faState(state);
-  const stufe = Math.min(6, Math.max(1, state.stage ?? 1));
+  const stufe = Math.min(hoechsteStufe(FA.honorar), Math.max(1, state.stage ?? 1));
   let h = FA.honorar[stufe] ?? FA.honorar[1];
   if (sonder) h *= FA.sonderFaktor;
   if (f.karten[motiv]) h *= FA.nachdruckFaktor;

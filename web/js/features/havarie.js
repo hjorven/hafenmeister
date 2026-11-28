@@ -22,6 +22,7 @@ import { ECONOMY } from '../data/economy.js';
 import { heimathaefen } from '../data/bootsnamen.js';
 import { freierName, stammState } from './stammgaeste.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { stufenWert } from '../data/stufen-werte.js';
 
 export const HAV = ECONOMY.havarie;
 
@@ -111,7 +112,7 @@ export function planen(state, ctx, { erzwingen = false } = {}) {
     if (s.letzter != null && state.day - s.letzter < HAV.pause) return null;
   }
   const r = zufall(state.seed ?? 1, state.day, erzwingen ? 38 + (s.gerettet + s.verpasst) : 37);
-  if (!erzwingen && r() >= (HAV.anteil[state.stage] ?? 0)) return null;
+  if (!erzwingen && r() >= stufenWert(HAV.anteil, state.stage)) return null;
   const wahl = bootFuer(state, ctx, r);
   if (!wahl) return null;
   const { dayLength } = ctx.rules;

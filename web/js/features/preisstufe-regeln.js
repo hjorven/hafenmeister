@@ -143,7 +143,7 @@ export function haengeEin(addHook) {
  * wird gespart. Davor günstig, solange für den Ausbau Gäste fehlen, sonst gehoben.
  */
 export function klugeWahl(state, ctx) {
-  const max = ctx.rules.maxStage ?? 6;
+  const max = sim.regionStage(ctx);   // Seehafen = Abschlussstufe der Region (P67), heute 6
   if ((state.stage ?? 1) >= max) return 'gehoben';
   const c = sim.canAdvanceStage(state, ctx);
   if (c.missing.includes('reputation')) return 'guenstig';
