@@ -129,7 +129,7 @@ P67 baut nichts Sichtbares. Es macht die Daten erweiterbar und prüft mit einer 
 - **Tabellen je Stufe:** `data/stufen-werte.js` mit `stufenWert(tabelle, stufe, sonst)`: fehlt der Eintrag einer Stufe, gilt der der höchsten Stufe darunter, nie `undefined`. Genutzt für Kurzhalter, Angebotswünsche, Havaristen, seltene Besucher und Tagesziel-Geld (das fiel bisher auf Stufe 1 zurück). Warteplätze, Flottillen, Regatta-Plätze, Nordsee-Zufahrt und Parkplatz hatten schon einen Rückfall.
 - **Bildgrenzen:** `data/stufen-grenzen.js` mit `BILD_MAX_STUFE` (höchste Stufe in `harbor.js`, heute 6) und `bildStufe(s)`. Ersetzt das feste `Math.min(6, ...)` in `vielfalt.js` (Dorf und Hafenort zusätzlich durch die Länge ihrer Tabellen begrenzt), `zonen.js`, `karte.js`, `landschaft/index.js`, `stege.js`, `buildings.js`, `people.js`, `people/netz.js` und `render/services.js`; das Fotohonorar begrenzt sich an seiner Tabelle. Kommt Stufe 7 mit P70 in `harbor.js`, wachsen alle diese Grenzen mit.
 - **Tests:** `tests/stufe7.test.mjs` mit Test-Stufe 7 (nur im Test: Stufe 6 bekommt einen Ausbau, Stufe 7 übernimmt Plätze und Stege der Stufe 6): Abschluss bleibt in Stufe 6, Ausbau auf 7 erst danach, keine Plätze verschwinden, Tage laufen, alle Tabellen liefern für Stufe 7 bis 20 eine Zahl, Gelände und Dorf zeigen für Stufe 7 genau Stufe 6, echte Daten unverändert.
-- **Teil 2 (nach P45, das `economy.js` hält):** `verbund: { abschlussStufe: 6 }` in `economy.js` eintragen und `docs/zahlen.md` neu schreiben. Die Einträge 7 bis 9 der Tabellen kommen mit den Stufenpaketen P70 bis P72, weil erst dort die Zahlen feststehen; bis dahin gilt sicher der Wert der Stufe 6.
+- **Teil 2 (28.11.2026, nach P45):** `verbund: { abschlussStufe: 6 }` steht in `economy.js` (`docs/zahlen.md` bleibt unverändert, `tools/zahlen.mjs` listet den Block nicht). Die Einträge 7 bis 9 der Tabellen kommen mit den Stufenpaketen P70 bis P72, weil erst dort die Zahlen feststehen; bis dahin gilt sicher der Wert der Stufe 6.
 
 **Berührungspunkte für P70 (bewusst nicht in P67 geändert):**
 
@@ -138,6 +138,7 @@ P67 baut nichts Sichtbares. Es macht die Daten erweiterbar und prüft mit einer 
 - `ziel.ruf` der Stufe 6 gilt für Abschluss und Ausbau zugleich. Braucht Stufe 7 einen anderen Ruf, bekommt das Ausbauziel ein eigenes Feld.
 - `sim.regionGoal` bleibt in Stufe 7 aktiv (mit `done: true`). Hafenziel und Tipps zeigen nach dem Abschluss die Saisonziele (`aufstieg.zielDaten`); P70 muss dort das Ziel der Stufe 7 vor die Saisonziele stellen.
 - Erfolge "Ausbaustufe n" (`features/erfolge-daten.js`) gibt es für 2 bis 6; Stufe 7 bringt ihren eigenen Eintrag mit.
+- Kreativmodus (P45, docs/kreativ.md): Startstufen 1 bis 6 in `START_STUFEN` (`features/kreativ.js`) und die Stufenliste im Fenster Neues Spiel (`save/save-panel.js`, `#hm-neu-stufen`) um Stufe 7 ergänzen. Im Kreativ-Hafen fallen Gäste- und Rufziel weg; die Sperre "erst Regionsabschluss" aus `canAdvanceStage` gilt dort aber weiter. P70 entscheidet, ob der Kreativmodus sie überspringt (zum Beispiel `regionDone` beim Kreativ-Start über Stufe 6 setzen wie `?stufe=n`).
 
 ### 6.2 Zahlen nur in economy.js
 
