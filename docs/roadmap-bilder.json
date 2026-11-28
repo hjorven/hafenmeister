@@ -1419,6 +1419,28 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "nordsee/teil5-pc-seekarte-frei.png"
+  },
+  {
+   "datei": "p45-pr464-pc-gestaltet.jpg",
+   "pakete": [
+    "P45"
+   ],
+   "titel": "Kreativmodus: frei gestalteter Hafen ohne Geld- und Zeitdruck",
+   "pr": 464,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "kreativmodus/pc-4-gestalteter-hafen.png"
+  },
+  {
+   "datei": "p45-pr464-handy-gestalten.jpg",
+   "pakete": [
+    "P45"
+   ],
+   "titel": "Kreativmodus: Gestalten-Menü mit Bank, Baum, Laterne und mehr",
+   "pr": 464,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "kreativmodus/handy-3-gestalten.png"
   }
  ]
 }
