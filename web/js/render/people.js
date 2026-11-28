@@ -25,6 +25,7 @@ import { baueNetz } from '../people/netz.js';
 import * as P from '../data/people.js';
 import { crewFuer, figurenFuer } from '../people/crew.js';
 import { auslastungStufe } from '../ui/hafenzeichen.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 const BORD_HOEHE = { S: 0.6, M: 0.8, L: 1.0, XL: 2.2, T: 0.8 };
@@ -1093,7 +1094,7 @@ export function init(game) {
 
   // ---------------------------------------------------------------- Stufe
   function setStage(n) {
-    const s = Math.max(1, Math.min(6, Math.round(Number(n) || 1)));
+    const s = bildStufe(n);
     if (s === stufe && netz) return;
     stufe = s;
     // Gebaeude setzen ihre Lage im selben Ereignis, deshalb kurz danach bauen

@@ -16,6 +16,7 @@ import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { gelaendeform } from './formen.js';
 // Nur innerhalb von Funktionen benutzt (gelaende.js importiert diese Datei, die Bindung ist dann schon gesetzt)
 import { BEREICH } from './gelaende.js';
+import { bildStufe, hoechsteStufe } from '../../data/stufen-grenzen.js';
 
 const PLAN_M = 0.62;
 
@@ -168,7 +169,7 @@ export function freiKreiseAusServices(services = SERVICES) {
 
 const FACH = 32, FREI_WEIT = 60;
 function faecherFuer(stufe) {
-  stufe = Math.max(1, Math.min(6, Math.round(stufe || 1)));
+  stufe = bildStufe(stufe);
   const form = gelaendeform();
   const schluessel = `${stufe}-${form?.nr ?? 1}`;
   if (_frei.has(schluessel)) return _frei.get(schluessel);
@@ -429,7 +430,7 @@ const DORF_DREI = [0, 0, 0, 0, 0, 0.12, 0.25];
  * @returns {Array<object>} Häuser aus dorfPlan().haeuser mit geschosse (1 bis 3)
  */
 export function dorfWachstum(plan, stufe) {
-  const s = Math.max(1, Math.min(6, Math.round(stufe || 1)));
+  const s = bildStufe(stufe, Math.min(hoechsteStufe(DORF_ANTEIL), hoechsteStufe(DORF_ZWEI), hoechsteStufe(DORF_DREI)));
   const [cx, cy] = plan.mitte;
   const rang = plan.haeuser
     .map((h, i) => ({ h, d: Math.hypot(h.px - cx, h.py - cy) + hash2(i, 17, bild.seed) * 14 }))
@@ -449,7 +450,7 @@ const HAFENORT_Y = -107;
  * Ob ein Platz wirklich bebaubar ist (Land, kein Weg, keine Baufläche), prüft setzeBewuchs.
  */
 export function hafenortZeile(stufe) {
-  const s = Math.max(1, Math.min(6, Math.round(stufe || 1)));
+  const s = bildStufe(stufe, hoechsteStufe(HAFENORT_ANZAHL));
   const r = zufallAus(5150);
   const plaetze = [];
   for (let px = -330; px < 340;) {
