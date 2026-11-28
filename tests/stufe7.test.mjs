@@ -64,6 +64,7 @@ test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 6, Bildgrenze 6', () =
   const r = sim.rulesFromEconomy(ECONOMY);
   assert.equal(r.maxStage, 6);
   assert.equal(r.regionStage, 6);
+  assert.equal(ECONOMY.verbund?.abschlussStufe, 6, 'economy.js nennt die Abschlussstufe selbst');
   assert.deepEqual(r.regionGoal, { bigVisits: 6, reputation: 4.5, allBerths: true });
   assert.equal(r.stageGoals[6], undefined, 'Stufe 6 hat kein Ausbauziel');
   assert.equal(BILD_MAX_STUFE, 6);
