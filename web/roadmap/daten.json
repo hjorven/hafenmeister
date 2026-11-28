@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "28.11.2026",
-  "commit": "5a5656b"
+  "commit": "b56dc9f"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1481,9 +1481,12 @@
    "id": "P67",
    "titel": "Stufe-6-Annahmen lösen",
    "inhalt": "regionDone an verbund.abschlussStufe statt maxStage, Grenzen in vielfalt.js, Schlüssel 7 bis 9 in economy.js, Tests mit Test-Stufe 7; nichts Sichtbares",
-   "thread": "neu",
+   "thread": "teilweise: Teil 1 gemergt (PR 463, 28.11.: Abschlussstufe, stufenWert, bildStufe, tests/stufe7.test.mjs); Teil 2 verbund.abschlussStufe in economy.js nach P45",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    28,
+    463
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
    "status": "offen",
@@ -1505,12 +1508,12 @@
    "id": "P69",
    "titel": "Bedienung großer Häfen",
    "inhalt": "Zeiger zu wartenden Booten, Sprung zu Stegen",
-   "thread": "neu",
+   "thread": "erledigt: Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; hafenzeichen.md Abschnitt 3a und 3b",
    "welle": 6,
    "prs": [],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -4775,22 +4778,22 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 0,
+    "erledigt": 1,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 16,
+    "offen": 15,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 68,
+  "erledigt": 69,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 18,
+  "offen": 17,
   "entfaellt": 1,
   "alle": 87
  },
@@ -6367,6 +6370,24 @@
  "merges": [
   {
    "datum": "2026-11-28",
+   "titel": "Arbeitsplan: P67 Teil 1, P68 und P69 starten",
+   "pr": 465,
+   "pakete": [
+    "P67",
+    "P68",
+    "P69"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "P67 Teil 1: Stufe-6-Annahmen lösen (unsichtbar)",
+   "pr": 463,
+   "pakete": [
+    "P67"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
    "titel": "Arbeitsplan: Nordsee und P43 fertig; Welle 6 beginnt mit P67, dazu P45 und ganze Serie",
    "pr": 462,
    "pakete": [
@@ -6433,22 +6454,6 @@
    "datum": "2026-11-28",
    "titel": "Nordsee Teil 5: Freischalten, Seekarte, Startgeld aus dem Ruf (P57)",
    "pr": 453,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 4: Schleuse als Ausbau zu Stufe 3 (P57)",
-   "pr": 452,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Roadmap-Pflege: P57 Nordsee Teil 1 bis 3 (PR 448, 450) mit Bildern",
-   "pr": 451,
    "pakete": [
     "P57"
    ]

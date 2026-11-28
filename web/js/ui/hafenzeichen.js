@@ -12,6 +12,9 @@
 // 3. Zeiger am Bildrand (Bed P3, Bed P10): Wartet ein Boot außerhalb des Bildes, zeigt ein Pfeil am
 //    Rand dorthin, mit seinem Geduldsring. Nahe beieinander liegende Zeiger werden einer mit Zahl.
 //    Antippen fährt die Kamera zum Boot, das am wenigsten Geduld hat. Zeiger meiden Knöpfe und Tafeln.
+//    P69 (Bedienung großer Häfen): Nach dem Antippen bleibt der Zeiger ein paar Sekunden an seiner
+//    Stelle stehen und zeigt zum nächsten wartenden Boot ("2/5"). Ein zweites Tippen fährt dorthin,
+//    jedes weitere zum übernächsten, reihum nach Geduld (eiligstes zuerst).
 //
 // Liest nur (game.sim, game.boatView, game.buildings, game.camera), schreibt nichts in den Spielstand.
 // Meldet 'hafenzeichen:voll' { key } beim ersten Vollwerden einer Versorgung am Tag (Hinweis beim
@@ -104,6 +107,30 @@ export function buendeln(liste, abstand, umfang = Infinity) {
   return gruppen;
 }
 
+/**
+ * Reihenfolge für den Rundgang über die Zeiger (P69): wartende Boote, eiligstes zuerst.
+ * boote: [{ id, anteil }] (anteil = verbleibende Geduld 0..1). Gleich eilige behalten ihre Reihenfolge.
+ */
+export function rundgangReihe(boote) {
+  return boote.map((b, i) => ({ ...b, i })).sort((a, b) => a.anteil - b.anteil || a.i - b.i).map((b) => b.id);
+}
+
+/**
+ * Nächstes Ziel im Rundgang: das Boot nach `aktuell` in der neuen Reihe `reihe`. Ist `aktuell` nicht
+ * mehr dabei (angelegt, weggeschickt), geht es mit dem eiligsten weiter, das noch nicht besucht wurde.
+ * -> id oder null (keine Boote).
+ */
+export function naechstesImRundgang(reihe, aktuell, besucht = []) {
+  if (!reihe.length) return null;
+  const i = reihe.indexOf(aktuell);
+  if (i >= 0) return reihe[(i + 1) % reihe.length];
+  const offen = reihe.find((id) => !besucht.includes(id));
+  return offen ?? reihe[0];
+}
+
+// Wie lange der angetippte Zeiger als "Weiter"-Zeiger stehen bleibt (ms)
+export const RUNDGANG_MS = 6000;
+
 // ------------------------------------------------------------------ Aussehen
 const CSS = `
 #hm-auslastung-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
@@ -141,6 +168,8 @@ body.foto #hm-zeiger-ebene, body.building #hm-zeiger-ebene, body.hm-ueberblick #
 .hm-zeiger .hm-zeiger-zahl { position: absolute; right: -6px; top: -6px; min-width: 14px; height: 14px; padding: 0 2px;
   background: #24364a; color: #fff; font: 600 11px/14px var(--hm-pixel); text-align: center; }
 .hm-zeiger .hm-zeiger-zahl:empty { display: none; }
+.hm-zeiger.weiter .hm-zeiger-ring { box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); }
+.hm-zeiger.weiter .hm-zeiger-zahl { right: -10px; background: #f2c14e; color: #24364a; box-shadow: 0 0 0 1px #24364a; }
 .hm-zeiger:focus-visible { outline: 3px dashed var(--hm-gold, #f2c14e); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .hm-zeiger { transition: none; } .hm-zeiger.eilig .hm-zeiger-ring { animation: none; } }
 body.hm-ruhig .hm-zeiger { transition: none; }
@@ -290,7 +319,28 @@ export function init(game) {
   zeigerEbene.id = 'hm-zeiger-ebene';
   root.append(zeigerEbene);
   const zeigerKnoten = [];   // wiederverwendete Knöpfe
-  let zeigerDaten = [];      // je sichtbarem Zeiger: { ids, ziel }
+  let zeigerDaten = [];      // je sichtbarem Zeiger: { ids, ziel, pos }
+  // Rundgang (P69): { knopf, pos (Bildpunkt), aktuell (zuletzt angefahrenes Boot), besucht, bis }
+  let rundgang = null;
+
+  /** Kamera zu einem wartenden Boot fahren. true, wenn es das Boot gab. */
+  function hinfahren(id) {
+    const m = game.boatView?.boot?.(id)?.model;
+    if (!m || !game.camera?.flyTo) return false;
+    game.camera.flyTo(m.position.x, m.position.z);
+    return true;
+  }
+
+  /** Wartende Boote an der Boje, eiligstes zuerst (für den Rundgang). */
+  function reihe(s) {
+    const liste = [];
+    for (const id of s.queue ?? []) {
+      if (!s.boats?.[id]?.atBuoy || !game.boatView?.boot?.(id)?.model) continue;
+      const z = ringFuer(id);
+      if (z) liste.push({ id, anteil: z.anteil, ring: z });
+    }
+    return liste;
+  }
 
   function zeigerKnopf(i) {
     let k = zeigerKnoten[i];
@@ -305,9 +355,18 @@ export function init(game) {
     node.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const d = zeigerDaten[i];
-      const a = d && game.boatView?.boot?.(d.ziel);
-      const m = a?.model;
-      if (m && game.camera?.flyTo) game.camera.flyTo(m.position.x, m.position.z);
+      if (!d) return;
+      const jetzt = performance.now();
+      // Zweites Tippen auf den stehenden Zeiger: weiter zum nächsten Boot
+      const weiter = rundgang && rundgang.knopf === i && jetzt < rundgang.bis;
+      // Der stehende Zeiger trägt schon das nächste Boot als Ziel
+      const ziel = d.ziel;
+      if (!hinfahren(ziel)) return;
+      const pos = weiter ? rundgang.pos : d.pos;
+      const besucht = weiter ? [...rundgang.besucht, ziel] : [ziel];
+      rundgang = { knopf: i, pos, aktuell: ziel, besucht, bis: jetzt + RUNDGANG_MS };
+      game.emit?.('hafenzeichen:rundgang', { boot: ziel, weiter });
+      zeigerTakt = 1;
     });
     // Ziehen am Zeiger soll die Kamera nicht schieben
     node.addEventListener('pointerdown', (ev) => ev.stopPropagation());
@@ -333,9 +392,60 @@ export function init(game) {
   function zeigerVerbergen() {
     for (const k of zeigerKnoten) if (!k.node.hidden) k.node.hidden = true;
     zeigerDaten = [];
+    rundgang = null;
   }
 
-  const _v = { x: 0, y: 0, z: 0 };
+  // Bildpunkt eines Boots (auch hinter der Kamera gespiegelt, damit der Pfeil in die richtige Richtung zeigt)
+  function bildpunkt(m, cam, rc) {
+    const v = m.position.clone();
+    v.y += 1;
+    v.project(cam);
+    const hinten = v.z > 1;
+    let px = rc.left + (v.x + 1) / 2 * rc.width;
+    let py = rc.top + (1 - v.y) / 2 * rc.height;
+    if (hinten) { px = 2 * (rc.left + rc.width / 2) - px; py = 2 * (rc.top + rc.height / 2) - py; }
+    const drin = !hinten && px >= rc.left && px <= rc.right && py >= rc.top && py <= rc.bottom;
+    return { px, py, drin };
+  }
+
+  function knopfSetzen(kn, pos, rr, winkel, ring) {
+    const tr = `translate(${Math.round(pos.x - rr.left)}px, ${Math.round(pos.y - rr.top)}px)`;
+    if (kn.pos !== tr) { kn.node.style.transform = tr; kn.pos = tr; }
+    winkel = Math.round(winkel);
+    if (kn.w !== winkel) { kn.pfeil.style.setProperty('--w', `${winkel}deg`); kn.w = winkel; }
+    const bild = ringBild(ring);
+    if (kn.bild !== bild) { kn.ring.style.setProperty('--ring', bild); kn.bild = bild; }
+    kn.node.classList.toggle('eilig', ring.eilig);
+  }
+  function labelSetzen(kn, label) {
+    if (kn.node.getAttribute('aria-label') !== label) { kn.node.setAttribute('aria-label', label); kn.node.title = label; }
+  }
+
+  /** Der stehende "Weiter"-Zeiger des Rundgangs. -> Bildpunkt, an dem er steht, oder null. */
+  function rundgangZeichnen(s, cam, rc, rr) {
+    if (!rundgang) return null;
+    if (performance.now() >= rundgang.bis) { rundgang = null; return null; }
+    const liste = reihe(s);
+    if (liste.length < 2 && !(liste.length === 1 && liste[0].id !== rundgang.aktuell)) { rundgang = null; return null; }
+    const ids = rundgangReihe(liste);
+    const naechstes = naechstesImRundgang(ids, rundgang.aktuell, rundgang.besucht);
+    const b = liste.find((x) => x.id === naechstes);
+    const m = game.boatView?.boot?.(naechstes)?.model;
+    if (!b || !m) { rundgang = null; return null; }
+    const p = bildpunkt(m, cam, rc);
+    const pos = rundgang.pos;
+    const kn = zeigerKnopf(rundgang.knopf);
+    zeigerDaten[rundgang.knopf] = { ids: [naechstes], ziel: naechstes, pos, weiter: true };
+    knopfSetzen(kn, pos, rr, (Math.atan2(p.py - pos.y, p.px - pos.x) * 180) / Math.PI, b.ring);
+    kn.node.classList.add('weiter');
+    const nr = ids.indexOf(naechstes) + 1;
+    kn.zahl.textContent = `${nr}/${ids.length}`;
+    const name = s.boats[naechstes]?.name;
+    labelSetzen(kn, `Weiter zum nächsten wartenden Boot${name ? ` (${name})` : ''}, ${nr} von ${ids.length}`);
+    if (kn.node.hidden) kn.node.hidden = false;
+    return pos;
+  }
+
   function zeigerAbgleichen() {
     const s = st();
     const cam = game.camera?.camera;
@@ -350,31 +460,27 @@ export function init(game) {
     const stage = document.getElementById('stage');
     const r = { l: rc.left + RAND, t: rc.top + RAND, r: rc.right - RAND, b: rc.bottom - RAND };
     const umfang = 2 * ((r.r - r.l) + (r.b - r.t));
+    const genutzt = [];
+    const stehend = rundgangZeichnen(s, cam, rc, rr);
+    if (stehend) genutzt.push(stehend);
     const liste = [];
     for (const id of s.queue) {
       // nur Boote, die schon an der Boje warten (nicht jedes Boot auf der Anfahrt)
       if (!s.boats?.[id]?.atBuoy) continue;
-      const a = game.boatView?.boot?.(id);
-      const m = a?.model;
+      // das nächste Ziel des Rundgangs zeigt schon der stehende Zeiger
+      if (stehend && zeigerDaten[rundgang.knopf]?.ziel === id) continue;
+      const m = game.boatView?.boot?.(id)?.model;
       if (!m) continue;
-      const v = m.position.clone();
-      v.y += 1;
-      v.project(cam);
-      _v.x = v.x; _v.y = v.y; _v.z = v.z;
-      const hinten = _v.z > 1;
-      let px = rc.left + (_v.x + 1) / 2 * rc.width;
-      let py = rc.top + (1 - _v.y) / 2 * rc.height;
-      if (hinten) { px = 2 * (rc.left + rc.width / 2) - px; py = 2 * (rc.top + rc.height / 2) - py; }
-      const drin = !hinten && px >= rc.left && px <= rc.right && py >= rc.top && py <= rc.bottom;
-      if (drin) continue;
+      const p = bildpunkt(m, cam, rc);
+      if (p.drin) continue;
       const z = ringFuer(id);
       if (!z) continue;
-      const rp = randPunkt({ x: px, y: py }, r);
+      const rp = randPunkt({ x: p.px, y: p.py }, r);
       liste.push({ id, s: rp.s, winkel: rp.winkel, ring: z });
     }
     const gruppen = buendeln(liste, ZEIGER_ABSTAND, umfang);
-    const genutzt = [];
     let i = 0;
+    const naechsterFreier = () => { while (stehend && i === rundgang.knopf) i++; return i; };
     for (const g of gruppen) {
       // das eiligste Boot der Gruppe bestimmt Ring und Ziel
       const ziel = g.reduce((a, b) => (b.ring.anteil < a.ring.anteil ? b : a));
@@ -390,24 +496,24 @@ export function init(game) {
       }
       if (!pos) continue;
       genutzt.push(pos);
+      naechsterFreier();
       const kn = zeigerKnopf(i);
-      zeigerDaten[i] = { ids: g.map((z) => z.id), ziel: ziel.id };
-      const winkel = Math.round(ziel.winkel);
-      const tr = `translate(${Math.round(pos.x - rr.left)}px, ${Math.round(pos.y - rr.top)}px)`;
-      if (kn.pos !== tr) { kn.node.style.transform = tr; kn.pos = tr; }
-      if (kn.w !== winkel) { kn.pfeil.style.setProperty('--w', `${winkel}deg`); kn.w = winkel; }
-      const bild = ringBild(ziel.ring);
-      if (kn.bild !== bild) { kn.ring.style.setProperty('--ring', bild); kn.bild = bild; }
-      kn.node.classList.toggle('eilig', ziel.ring.eilig);
+      zeigerDaten[i] = { ids: g.map((z) => z.id), ziel: ziel.id, pos };
+      knopfSetzen(kn, pos, rr, ziel.winkel, ziel.ring);
+      kn.node.classList.remove('weiter');
       kn.zahl.textContent = g.length > 1 ? String(g.length) : '';
       const name = s.boats[ziel.id]?.name;
-      const label = g.length > 1 ? `${g.length} Boote warten dort, zum eiligsten fahren` : `${name ? `${name} wartet` : 'Ein Boot wartet'} dort, hinfahren`;
-      if (kn.node.getAttribute('aria-label') !== label) { kn.node.setAttribute('aria-label', label); kn.node.title = label; }
+      labelSetzen(kn, g.length > 1 ? `${g.length} Boote warten dort, zum eiligsten fahren` : `${name ? `${name} wartet` : 'Ein Boot wartet'} dort, hinfahren`);
       if (kn.node.hidden) kn.node.hidden = false;
       i++;
     }
-    for (let j = i; j < zeigerKnoten.length; j++) if (!zeigerKnoten[j].node.hidden) zeigerKnoten[j].node.hidden = true;
-    zeigerDaten.length = i;
+    naechsterFreier();
+    const ende = Math.max(i, stehend ? rundgang.knopf + 1 : 0);
+    for (let j = 0; j < zeigerKnoten.length; j++) {
+      const benutzt = j < ende && (j < i || (stehend && j === rundgang.knopf)) && zeigerDaten[j];
+      if (!benutzt && !zeigerKnoten[j].node.hidden) zeigerKnoten[j].node.hidden = true;
+    }
+    zeigerDaten.length = ende;
   }
 
   // ================================================================ Takt
@@ -481,7 +587,10 @@ export function init(game) {
 
   game.hafenzeichen = {
     /** Sichtbare Zeiger: [{ ids, ziel }] */
-    zeiger: () => zeigerDaten.map((d) => ({ ...d, ids: [...d.ids] })),
+    zeiger: () => zeigerDaten.filter(Boolean).map((d) => ({ ids: [...d.ids], ziel: d.ziel, weiter: !!d.weiter })),
+    /** Rundgang über die Zeiger (P69): { aktuell, besucht, restMs } oder null */
+    rundgang: () => (rundgang && performance.now() < rundgang.bis
+      ? { aktuell: rundgang.aktuell, besucht: [...rundgang.besucht], restMs: Math.round(rundgang.bis - performance.now()) } : null),
     /** Schilder der Versorgung: { key: { text, stufe, sichtbar } } */
     schilder: () => Object.fromEntries([...schilder].map(([k, s]) => [k, { text: s.text, stufe: s.stufe, sichtbar: s.node.style.visibility !== 'hidden' }])),
     ring: ringFuer,
