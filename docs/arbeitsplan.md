@@ -1,6 +1,6 @@
 # Arbeitsplan
 
-Stand: 28.11.2026, 21:10 UTC, abgeglichen mit `main` bei `ca516b1` (PR 461), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
+Stand: 28.11.2026, 22:15 UTC, abgeglichen mit `main` bei `954e8be` (PR 463), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
 **Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P82). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln.
 
@@ -67,13 +67,13 @@ Stand 28.11.2026, 21:10 UTC. Welle 3, Welle 4 bis auf P45 und P42 sowie die Nord
 | Nr | Paket | Warum jetzt | Hängt ab von | Kann kollidieren mit |
 |---|---|---|---|---|
 | 1 | **Zeitraffer: ganze Serie auf aktuellem `main`**, Ostsee und Nordsee | sieben Pakete und die Abfahrtsgrenze seit `f7e42f9`; Abnahme der Nordsee | - | - |
-| 2 | **P45 Kreativmodus** (F24) | baut auf Bauen, Verschönern (P60) und Stegbildern auf; `economy.js` ist frei, seit P57 fertig ist | - | Speichern, Einstieg, Bauen, `economy.js` |
-| 3 | **P67 Stufe-6-Annahmen lösen** | Grundlage für alles ab Stufe 7, ohne sichtbare Änderung: `regionDone` an `verbund.abschlussStufe`, Grenzen in `vielfalt.js`, Schlüssel 7 bis 9 in `economy.js`, Tests mit Test-Stufe 7 | - | fast alles, darum allein im Kern; `economy.js` erst nach 2 |
+| 2 | **P45 Kreativmodus** (F24), PR 464 offen | baut auf Bauen, Verschönern (P60) und Stegbildern auf; `economy.js` ist frei, seit P57 fertig ist | - | Speichern, Einstieg, Bauen, `economy.js` |
+| 3 | **P67 Stufe-6-Annahmen lösen**, Teil 1 erledigt (PR 463: Abschlussstufe, `stufenWert`, `bildStufe`, `tests/stufe7.test.mjs`); Teil 2 `verbund.abschlussStufe` in `economy.js` nach P45 | Grundlage für alles ab Stufe 7, ohne sichtbare Änderung: `regionDone` an `verbund.abschlussStufe`, Grenzen in `vielfalt.js`, Schlüssel 7 bis 9 in `economy.js`, Tests mit Test-Stufe 7 | - | fast alles, darum allein im Kern; `economy.js` erst nach 2 |
 | 4 | **P42 Herausforderungen, Wochenhafen, Hafen als Code** (F21, F41, F42) | Abschluss Welle 4 | 2 | Speichern, Einstieg |
 | 5 | **P68 Leistung für große Häfen** und **P69 Bedienung großer Häfen** | Detailstufen, gesammeltes Zeichnen, Leistungsbudget; Zeiger und Sprung zu Stegen | 3 | Kamera, Render, Hafenzeichen (P55) |
 | 6 | **P70 Stufe 7 Hafenstadt**, dann P71 und P72 | erste sichtbare neue Stufe | 3, 5, P83 | `harbor.js`, Gelände, Stegbilder |
 
-**Startregel:** Jetzt starten: 1, 2, 3. P67 darf `economy.js` erst anfassen, wenn P45 gemergt ist (sonst Zahlen-Schlüssel getrennt halten und zuletzt einspielen). 4 nach 2, 5 nach 3, 6 nach 5. Nach P67 eine Zeitraffer-Stichprobe (nichts darf sich sichtbar ändern), nach P70 die ganze Serie bis Stufe 7. Online (P58) bleibt zuletzt, vorher Audit C08.
+**Startregel:** 1, 2, 3 laufen. Jetzt zusätzlich starten: 5 (P68 und P69 als zwei Threads, P67 Teil 1 reicht als Grundlage). P67 darf `economy.js` erst anfassen, wenn P45 gemergt ist (sonst Zahlen-Schlüssel getrennt halten und zuletzt einspielen). 4 nach 2, 5 nach 3, 6 nach 5. Nach P67 eine Zeitraffer-Stichprobe (nichts darf sich sichtbar ändern), nach P70 die ganze Serie bis Stufe 7. Online (P58) bleibt zuletzt, vorher Audit C08.
 
 ---
 
@@ -207,6 +207,7 @@ Schon erledigt aus Jorvens Vorschlägen: F1 bis F20, F22, F23, F25 bis F40. Offe
 
 | Datum | Änderung |
 |---|---|
+| 28.11.2026, 22:15 Uhr | P67 Teil 1 gemergt (PR 463). Starten: P68 Leistung, P69 Bedienung großer Häfen. |
 | 28.11.2026, 21:10 Uhr | P43, P25 H9, P57 Nordsee gemergt, Abfahrtsgrenze nur bei einem Weg nach draußen (PR 461). Starten: ganze Serie, P45, P67 (Beginn Welle 6). |
 | 28.11.2026, 12:45 Uhr | Abfahrtsgrenze 11 statt 8 (PR 459). |
 | 28.11.2026, 10:50 Uhr | Stau Handy Küste 3/14 erledigt (PR 456). |
