@@ -188,8 +188,10 @@ test.describe('Detailstufen der Boote', () => {
     const ortho = await page.evaluate(async () => {
       const g = window.hafenmeister;
       g.camera.setProjektion('ortho');
-      await new Promise((r) => setTimeout(r, 400));
-      const n = g.boatAnim.boats.filter((a) => g.bootLod.gesammelt(a)).length;
+      // Langsame Rechner (CI): auf einige Bilder warten statt einer festen Zeit
+      const zaehle = () => g.boatAnim.boats.filter((a) => g.bootLod.gesammelt(a)).length;
+      let n = zaehle();
+      for (let i = 0; i < 80 && n > 0; i++) { await new Promise((r) => setTimeout(r, 100)); n = zaehle(); }
       g.camera.setProjektion('perspektive');
       return n;
     });
