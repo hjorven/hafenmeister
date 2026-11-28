@@ -547,9 +547,10 @@ export async function init(game) {
   function naechstesZiel(to) {
     const r = ctx().rules;
     const g = r.stageGoals?.[to];
-    if (g) return `Nächstes Ziel: ${ganz(g.guests)} Gäste in dieser Stufe, Ruf ${num1(g.reputation)}, dann ${g.name} für ${euro(g.cost)}.`;
+    // In der Abschlussstufe der Region zählt zuerst deren Ziel (P67), auch wenn die Daten danach weitere Stufen kennen
+    if (g && !(r.regionGoal && to === sim.regionStage(ctx()))) return `Nächstes Ziel: ${ganz(g.guests)} Gäste in dieser Stufe, Ruf ${num1(g.reputation)}, dann ${g.name} für ${euro(g.cost)}.`;
     const rg = r.regionGoal;
-    if (rg && to >= r.maxStage) {
+    if (rg && to === sim.regionStage(ctx())) {
       const teile = [];
       if (rg.bigVisits) teile.push(`${rg.bigVisits} Besuche großer Schiffe`);
       if (rg.reputation) teile.push(`Ruf ${num1(rg.reputation)}`);

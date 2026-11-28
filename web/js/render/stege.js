@@ -28,6 +28,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HAFEN } from '../data/harbor.js';
 import { ECONOMY } from '../data/economy.js';
 import { region as regionNach } from './landschaft/regionen.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 // Plätze nach id (HAFEN.plaetze wird beim Stegbild neu gesetzt, darum erst beim Aufruf lesen)
@@ -408,7 +409,7 @@ export function init(game) {
     // Testmodus ?stufe=n setzt nur die Startstufe (die Spielregeln starten dann in dieser Stufe).
     // Danach gilt die Stufe der Spielregeln, auch nach einem Ausbau im Testmodus.
     const v = n ?? game.sim?.state?.stage ?? new URLSearchParams(location.search).get('stufe') ?? game.state?.stufe ?? 1;
-    return String(Math.max(1, Math.min(6, Math.round(Number(v) || 1))));
+    return String(bildStufe(v));
   }
 
   function aufbauen(n) {

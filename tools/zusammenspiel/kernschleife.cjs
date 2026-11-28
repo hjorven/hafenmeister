@@ -184,7 +184,7 @@ const SPIEL = (profil) => {
         const on = st.office + 1;
         if (r.office.cost[on] && st.stage >= r.office.fromStage[on]) o.push({ art: 'buero', id: on, kosten: r.office.cost[on], prio: 2, tu: () => S.upgradeOffice().ok });
         for (const k of Object.keys(r.facilities || {})) { const u = S.facilityUpgrade(k); if (u && u.available) o.push({ art: 'bauwerk', id: k, kosten: u.cost, prio: 3, tu: () => S.upgradeFacility(k).ok }); }
-        for (const x of G.services?.liste?.() ?? []) { const p = G.services.pruefe(x.id); if (p && p.freigeschaltet && !p.fertig && !p.umbau) o.push({ art: 'service', id: x.id, kosten: p.kosten, prio: st.stage >= r.maxStage ? 1 : 3, tu: () => !!G.services.bauen(x.id)?.ok }); }
+        for (const x of G.services?.liste?.() ?? []) { const p = G.services.pruefe(x.id); if (p && p.freigeschaltet && !p.fertig && !p.umbau) o.push({ art: 'service', id: x.id, kosten: p.kosten, prio: st.stage >= (r.regionStage ?? r.maxStage) ? 1 : 3, tu: () => !!G.services.bauen(x.id)?.ok }); }
         let kauf = o.filter((x) => x.kosten <= st.money);
         if (nurGeld) kauf = kauf.filter((x) => x.prio === 1 && x.kosten <= 0.1 * check.goal.cost);
         if (!kauf.length) break;

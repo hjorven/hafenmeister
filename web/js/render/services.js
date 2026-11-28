@@ -26,6 +26,7 @@ import { HAFEN } from '../data/harbor.js';
 import { initBesuche } from './services-besuch.js';
 import { initWirkung } from './services-wirkung.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 
 const U = 0.62;
 
@@ -403,7 +404,7 @@ export function init(game) {
     return Number(game.sim?.state?.facilities?.diesel) || 0;
   }
   function tankLage() {
-    const st = HAFEN.stufen?.[Math.min(6, Math.max(4, stufe))] ?? {};
+    const st = HAFEN.stufen?.[Math.max(4, bildStufe(stufe))] ?? {};
     const d = (st.dienste ?? []).find((x) => x.art === 'tankstelle');
     // Dienststeg der Tankstelle (steg null, an der Lage des Dienstes vorbei), sonst die Lage selbst
     const l = (st.stege ?? []).find((x) => x.steg == null && x.punkte?.length === 2 && d &&

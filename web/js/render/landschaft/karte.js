@@ -10,6 +10,7 @@ import {
   seegattAchse, seegattHalb, seeNord, meerSued, molen, HAFENFLAECHE,
 } from './gelaende.js';
 import { region as regionNach } from './regionen.js';
+import { bildStufe } from '../../data/stufen-grenzen.js';
 
 /** Arten im Raster: 0 Land, 1 Strand (Sand am Wasser), 2 flaches Wasser (< 1 m), 3 Wasser. */
 export const ART = { LAND: 0, STRAND: 1, FLACH: 2, WASSER: 3 };
@@ -38,7 +39,7 @@ function artNr(p) {
  * bauflaechen: [{ id, poly: [[px,py]...], hoehe }] ebenes Land, auf dem gebaut werden darf
  */
 export function festePunkte(stufe) {
-  stufe = Math.max(1, Math.min(6, Math.round(stufe)));
+  stufe = bildStufe(stufe);
   let engpass, einfahrt, fahrwasser, fahrwasserBreiteM;
   if (stufe <= 2) {
     const yMitte = 205;

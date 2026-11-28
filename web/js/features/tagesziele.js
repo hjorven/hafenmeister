@@ -23,6 +23,7 @@ import { random, randomRange } from '../random.js';
 import { ECONOMY } from '../data/economy.js';
 import { heimathaefen } from '../data/bootsnamen.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { stufenWert } from '../data/stufen-werte.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 
 export const ZAHLEN = ECONOMY.tagesziele;
@@ -45,17 +46,10 @@ export const DEKO = [
 const runde5 = (x) => Math.max(5, Math.round(x / 5) * 5);
 const runde10 = (x) => Math.max(10, Math.round(x / 10) * 10);
 const istSegler = (ctx, typeId) => !!ctx.typeById[typeId]?.sail;
-const geldFuer = (state) => ZAHLEN.geld[state.stage] ?? ZAHLEN.geld[1];
+const geldFuer = (state) => stufenWert(ZAHLEN.geld, state.stage, ZAHLEN.geld[1]);
 const Z = ZAHLEN.ziele;
 const W = ZAHLEN.woche;
 const GROESSE_RANG = { S: 1, M: 2, L: 3, XL: 4, XXL: 5 };
-
-/** Wert für eine Stufe aus { ab Stufe: Wert }: der Eintrag der höchsten erreichten Stufe. */
-function stufenWert(tabelle, stufe) {
-  let wert = null;
-  for (const [ab, w] of Object.entries(tabelle)) if (stufe >= Number(ab)) wert = w;
-  return wert;
-}
 
 /** Mittlere Nächte einer Bootsklasse (alle Nächte zahlen, beim Anlegen oder jeden Morgen). */
 function naechte(ctx, size) {
@@ -123,7 +117,7 @@ export function lage(state, ctx) {
     if (prop) return plaetze.some((b) => sim.berthHas(state, ctx, b, prop));
     return sim.facilityCapacity(state, ctx, w) > 0;
   });
-  const gross = stufenWert(ZAHLEN.grossAb, state.stage);
+  const gross = stufenWert(ZAHLEN.grossAb, state.stage, null);
   // Geldziele nach dem, was wirklich hereinkam: höchstens der Schnitt der letzten Tage. Ohne
   // Verlauf (erster Tag, Spielstand ohne Statistik) nur ein Teil der Rechnung, nach einem
   // Aufstieg zählen die Tage der alten Stufe, damit "leicht" auch dann leicht bleibt.

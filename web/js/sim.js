@@ -7,6 +7,7 @@ import { RULES, rulesFromEconomy } from './data/rules.js';
 import { random, randomInt, randomRange, randomWeighted, randomPick } from './random.js';
 import { liegeGeometrie, platzGrenzen, nachbarFrei } from './data/liegelage.js';
 import { FLOTTILLEN_ARTEN, FLOTTILLEN_NAMEN } from './data/flottillen.js';
+import { stufenWert } from './data/stufen-werte.js';
 
 // ---------------------------------------------------------------------------
 // Kontext: Daten einlesen und nachschlagbar machen
@@ -649,7 +650,7 @@ export function rollWishes(state, ctx, type, rnd = null) {
   for (let i = 0; i < n; i++) out.push(left.splice(Math.floor(zufall() * left.length), 1)[0]);
   // Dazu manchmal ein Wunsch an ein Angebot an Land (rules.offerWishes, P19 C3)
   const angebote = offerWishPool(state, ctx, type);
-  if (angebote.length && zufall() < (rules.offerWishShare?.[state.stage] ?? 0)) {
+  if (angebote.length && zufall() < stufenWert(rules.offerWishShare, state.stage)) {
     out.push(angebote[Math.floor(zufall() * angebote.length)]);
   }
   return out;
@@ -699,7 +700,7 @@ export function sizeBerthFactors(state, ctx, types = eligibleTypes(state, ctx), 
     const [nMin, nMax] = range(ctx.rules.nightsBySize?.[size] ?? ctx.rules.nights);
     // Kurzhalter belegen eine Box nur einen Tagesanteil (docs/bootsgeschichten.md 3.2)
     const sh = ctx.rules.shortStay;
-    const kurz = sh && (!sh.sizes || sh.sizes.includes(size)) ? sh.share?.[state.stage] ?? 0 : 0;
+    const kurz = sh && (!sh.sizes || sh.sizes.includes(size)) ? stufenWert(sh.share, state.stage) : 0;
     const naechte = (1 - kurz) * (nMin + nMax) / 2 + (kurz ? kurz * (sh.stay[0] + sh.stay[1]) / 2 : 0);
     const bedarf = n * w * (extra[size] ?? 1) * naechte;
     out[size] = bedarf > 0 ? Math.max(pm.mindestens, Math.min(1, (anzahl * pm.auslastung) / bedarf)) : 1;
@@ -779,7 +780,7 @@ function rollShortStay(state, ctx, boat) {
   const sh = ctx.rules.shortStay;
   if (!sh || boat.special || boat.stationed) return;
   if (sh.sizes && !sh.sizes.includes(boat.size)) return;
-  const share = sh.share?.[state.stage] ?? 0;
+  const share = stufenWert(sh.share, state.stage);
   if (!(share > 0) || random(state) >= share) return;
   boat.nights = 0;
   boat.stay = Math.round((sh.stay[0] + random(state) * (sh.stay[1] - sh.stay[0])) * 1000) / 1000;
@@ -3367,10 +3368,26 @@ export function upgradeOffice(state, ctx) {
   return { ok: true, events: [{ type: 'built', id: 'office', level: next, cost: o.cost[next] }] };
 }
 
-/** Ziel für die nächste Ausbaustufe und was noch fehlt ('guests', 'reputation', 'money' oder 'max'). */
+/** Stufe, in der das Abschlussziel der Region gilt (P67: rules.regionStage, ältere Regeln ohne: letzte Stufe). */
+export function regionStage(ctx) {
+  return Math.min(ctx.rules.maxStage, ctx.rules.regionStage ?? ctx.rules.maxStage);
+}
+
+/** true, solange der Spielstand in (oder über) der Abschlussstufe steht und die Region noch nicht abgeschlossen ist. */
+function regionOffen(state, ctx) {
+  return !!ctx.rules.regionGoal && state.stage >= regionStage(ctx) && !state.regionDone;
+}
+
+/**
+ * Ziel für die nächste Ausbaustufe und was noch fehlt ('guests', 'reputation', 'money', 'max' oder
+ * 'region': über die Abschlussstufe der Region hinaus geht es erst nach dem Regionsabschluss, P67).
+ */
 export function canAdvanceStage(state, ctx) {
   const goal = ctx.rules.stageGoals[state.stage];
   if (!goal || state.stage >= ctx.rules.maxStage) return { ok: false, missing: ['max'] };
+  // Ohne Regionsabschluss gibt es kein Ziel darüber (kein goal): Bauen, Hafenziel und Tipps zeigen dann
+  // weiter das Abschlussziel der Region, wie heute in der letzten Stufe
+  if (regionOffen(state, ctx)) return { ok: false, missing: ['region'] };
   const rep = reputation(state);
   const guests = goal.perStage ? state.stageGuests || 0 : state.guests;
   const missing = [];
@@ -3386,7 +3403,7 @@ export function canAdvanceStage(state, ctx) {
  */
 export function regionGoal(state, ctx) {
   const goal = ctx.rules.regionGoal;
-  if (!goal || state.stage < ctx.rules.maxStage) return { active: false, ok: false, missing: ['stage'] };
+  if (!goal || state.stage < regionStage(ctx)) return { active: false, ok: false, missing: ['stage'] };
   const rep = reputation(state);
   const visits = state.bigVisits || 0;
   // Doppelboxen (P59) sind ein Umbau, keine fehlenden Plätze; zusammengelegte Einzelboxen auch nicht
@@ -3402,7 +3419,7 @@ export function regionGoal(state, ctx) {
 
 /** Besuch eines großen Schiffs zählen (Services-Modul). Meldet einmal 'regionDone', wenn das Ziel steht. */
 export function addBigVisit(state, ctx, n = 1) {
-  if (state.stage < ctx.rules.maxStage) return [];
+  if (state.stage < regionStage(ctx)) return [];
   state.bigVisits = (state.bigVisits || 0) + n;
   return checkRegionGoal(state, ctx);
 }
@@ -3424,6 +3441,8 @@ export function applyTestStage(state, ctx, stage) {
   const n = Math.max(1, Math.min(r.maxStage, Math.floor(Number(stage)) || 1));
   state.stage = n;
   state.testmodus = true;
+  // Über der Abschlussstufe der Region (ab P70 Stufe 7) ist die Region schon geschafft, sonst ginge es nie weiter
+  if (r.regionGoal && n > regionStage(ctx)) state.regionDone = true;
   let guests = 0;
   for (let k = 1; k < n; k++) {
     const g = r.stageGoals[k];
@@ -3454,6 +3473,7 @@ export function advanceStage(state, ctx, opts = {}) {
   const goal = ctx.rules.stageGoals[state.stage];
   if (opts.prepaid) {
     if (!goal || state.stage >= ctx.rules.maxStage) return { ok: false, missing: ['max'] };
+    if (regionOffen(state, ctx)) return { ok: false, missing: ['region'] };
   } else {
     const check = canAdvanceStage(state, ctx);
     if (!check.ok) return { ok: false, missing: check.missing };

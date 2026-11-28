@@ -20,6 +20,7 @@
 
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
+import { stufenWert } from '../data/stufen-werte.js';
 import { MODELL_VON } from '../data/boats/besucher.js';
 import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, ALLE_MOTIVE, HAFENTIERE, istTier } from '../data/besucher.js';
 
@@ -192,7 +193,7 @@ export function planen(state, ctx, list, { erzwingen = null } = {}) {
     if (besucherDa(state)) return null;
   }
   const r = zufall(state.seed ?? 1, state.day, erzwingen ? 41 + Object.keys(s.gesehen).length : 40);
-  if (!erzwingen && r() >= (BES.anteil[state.stage] ?? 0)) return null;
+  if (!erzwingen && r() >= stufenWert(BES.anteil, state.stage)) return null;
   let arten = moeglicheSchiffe(state, ctx);
   if (erzwingen?.art) arten = arten.includes(erzwingen.art) ? [erzwingen.art] : [];
   if (!arten.length) return null;

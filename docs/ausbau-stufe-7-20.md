@@ -122,6 +122,23 @@ Heute gilt an vielen Stellen "die letzte Stufe ist 6". Gefunden am Stand `87c701
 
 P67 baut nichts Sichtbares. Es macht die Daten erweiterbar und prüft mit einer Test-Stufe 7 (nur in Tests), dass nichts bricht. Danach darf ein Spielstand mit Stufe 6 nie etwas von Stufe 7 sehen, solange Stufe 7 nicht gebaut ist.
 
+**Stand nach P67 Teil 1 (28.11.2026):**
+
+- **Abschluss der Region:** `rules.regionStage` (aus `data/rules.js`) ist die Stufe, in der das Abschlussziel gilt: `verbund.abschlussStufe`, ohne diesen Eintrag die erste Stufe, deren `ziel` Besuche großer Schiffe verlangt, sonst die letzte Stufe. `sim.regionGoal`, `sim.addBigVisit`, die Preisstufen-Bots (`klugeWahl`), die Aufstiegsfeier ("Letztes Ziel der Region") und die Kaufreihenfolge der Bots in `tools/` lesen diese Stufe statt `maxStage`. Heute sind beide 6.
+- **Über die Abschlussstufe hinaus erst nach dem Regionsabschluss:** `sim.canAdvanceStage` liefert in der Abschlussstufe ohne `state.regionDone` `{ ok: false, missing: ['region'] }` ohne `goal`. Bauen, Hafenziel und Tipps zeigen dann weiter das Abschlussziel, genau wie heute in Stufe 6; das Projekt der Stufe 7 erscheint erst nach der Regionsfeier. Auch Bauabschnitte (`advanceStage` mit `prepaid`) kommen nicht daran vorbei. `?stufe=n` über der Abschlussstufe setzt `regionDone`.
+- **Tabellen je Stufe:** `data/stufen-werte.js` mit `stufenWert(tabelle, stufe, sonst)`: fehlt der Eintrag einer Stufe, gilt der der höchsten Stufe darunter, nie `undefined`. Genutzt für Kurzhalter, Angebotswünsche, Havaristen, seltene Besucher und Tagesziel-Geld (das fiel bisher auf Stufe 1 zurück). Warteplätze, Flottillen, Regatta-Plätze, Nordsee-Zufahrt und Parkplatz hatten schon einen Rückfall.
+- **Bildgrenzen:** `data/stufen-grenzen.js` mit `BILD_MAX_STUFE` (höchste Stufe in `harbor.js`, heute 6) und `bildStufe(s)`. Ersetzt das feste `Math.min(6, ...)` in `vielfalt.js` (Dorf und Hafenort zusätzlich durch die Länge ihrer Tabellen begrenzt), `zonen.js`, `karte.js`, `landschaft/index.js`, `stege.js`, `buildings.js`, `people.js`, `people/netz.js` und `render/services.js`; das Fotohonorar begrenzt sich an seiner Tabelle. Kommt Stufe 7 mit P70 in `harbor.js`, wachsen alle diese Grenzen mit.
+- **Tests:** `tests/stufe7.test.mjs` mit Test-Stufe 7 (nur im Test: Stufe 6 bekommt einen Ausbau, Stufe 7 übernimmt Plätze und Stege der Stufe 6): Abschluss bleibt in Stufe 6, Ausbau auf 7 erst danach, keine Plätze verschwinden, Tage laufen, alle Tabellen liefern für Stufe 7 bis 20 eine Zahl, Gelände und Dorf zeigen für Stufe 7 genau Stufe 6, echte Daten unverändert.
+- **Teil 2 (nach P45, das `economy.js` hält):** `verbund: { abschlussStufe: 6 }` in `economy.js` eintragen und `docs/zahlen.md` neu schreiben. Die Einträge 7 bis 9 der Tabellen kommen mit den Stufenpaketen P70 bis P72, weil erst dort die Zahlen feststehen; bis dahin gilt sicher der Wert der Stufe 6.
+
+**Berührungspunkte für P70 (bewusst nicht in P67 geändert):**
+
+- Diese Stellen lesen fest die Stufe 6, weil dort Pier und Yachtsteg entstehen; sie bleiben mit Stufe 7 richtig, solange Stufe 7 Pier und Yachtsteg behält: `landschaft/strand.js` (Yachtsteg), `render/services.js` und `services-models.js` (Pier), `data/besuchswege.js` (Seenotretter).
+- `world/fahrwasser.js`, `features/platzschilder.js`, `features/wind.js`, `data/liegelage.js` und `data/doppelboxen.js` lesen `lage[stufe]` und `HAFEN.stufen[stufe]` direkt. Das ist richtig, sobald `harbor.js` Stufe 7 hat; ohne Eintrag fänden sie nichts. P70 trägt Stufe 7 darum in `harbor.js` und `economy.js` im selben PR ein.
+- `ziel.ruf` der Stufe 6 gilt für Abschluss und Ausbau zugleich. Braucht Stufe 7 einen anderen Ruf, bekommt das Ausbauziel ein eigenes Feld.
+- `sim.regionGoal` bleibt in Stufe 7 aktiv (mit `done: true`). Hafenziel und Tipps zeigen nach dem Abschluss die Saisonziele (`aufstieg.zielDaten`); P70 muss dort das Ziel der Stufe 7 vor die Saisonziele stellen.
+- Erfolge "Ausbaustufe n" (`features/erfolge-daten.js`) gibt es für 2 bis 6; Stufe 7 bringt ihren eigenen Eintrag mit.
+
 ### 6.2 Zahlen nur in economy.js
 
 Alles Neue kommt in `web/js/data/economy.js`, gelesen über `data/rules.js` (`rulesFromEconomy`), danach `node tools/zahlen.mjs --schreiben` und `docs/zahlen.md` committen:

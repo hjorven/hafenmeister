@@ -25,6 +25,7 @@ import * as THREE from 'three';
 import { buendeln } from './buendeln.js';
 import { STRAND_PLAN, strandLagen } from './landschaft/strand.js';
 import { SCHWIMMWELLENBRECHER } from './landschaft/gelaende.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 
 const U = 0.62;
 const W = (xp, yp) => [xp * U, -yp * U];
@@ -706,7 +707,7 @@ export function init(game) {
   let bereit = false;
   function setStage(n) {
     const vorher = stufe;
-    stufe = Math.max(1, Math.min(6, Math.round(Number(n) || 1)));
+    stufe = bildStufe(n);
     for (const it of items) {
       const warDa = !!it.mesh.parent;
       modellSetzen(it, stufe, bereit && warDa && stufe > vorher);

@@ -10,6 +10,7 @@ import { erzeugeTageslicht } from './tageslicht.js';
 import { setzeBild, aktuellesBild, setzeFreiQuellen } from './vielfalt.js';
 import { bojenfeldRegion, bojenfeldWelt } from './bojenfeld-lage.js';
 import { ECONOMY } from '../../data/economy.js';
+import { bildStufe } from '../../data/stufen-grenzen.js';
 
 /** Schätzt die passende Qualitätsstufe für das Gerät. */
 export function autoQualitaet() {
@@ -176,7 +177,7 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     tiefeBei: (x, z) => Math.max(0, abfrage.tiefeBei(x, z) + pegel),
     istWasser: (x, z) => abfrage.hoeheBei(x, z) < pegel,
     setzeStufe(n) {
-      n = Math.max(1, Math.min(6, Math.round(n)));   // Stufe 6: wie 5, dazu die Liegewanne an der Grossschiffspier
+      n = bildStufe(n);   // Stufe 6: wie 5, dazu die Liegewanne an der Grossschiffspier
       if (n === aktStufe) return;
       aktStufe = n;
       baue();
