@@ -14,6 +14,7 @@
 //   --stufe 1          Startstufe (1 = neues Spiel; ab 2 Testmodus ?stufe=n, der nicht speichert)
 //   --bis 6            Lauf endet, wenn diese Stufe erreicht und ihr Ziel erfüllt ist
 //   --gelaende n / --seed s / --stegbild n / --landbild n   werden an die Adresse gehängt (?gelaende=n usw.)
+//   --revier nordsee   neuer Hafen an der Nordsee wie über "Neues Spiel" (Nordsee frei, Startgeld aus Ruf 4 Anker)
 //   --web web          Ordner mit dem Spiel (Standard web/ im Repo)
 //   --out dir          Ausgabeordner (Standard /tmp/zeitraffer: Bilder, ergebnis-<gerät>.json)
 //
@@ -39,6 +40,7 @@ const WEB = path.resolve(opt('web', path.join(REPO, 'web')));
 const OUT = path.resolve(opt('out', path.join(require('os').tmpdir(), 'zeitraffer')));
 // Saisonlänge für die Speicherprüfung (economy.js zeit.saisonTage, 16 seit PR 331)
 const SAISON = 16;
+const REVIER = opt('revier', 'ostsee');
 const EXTRA = ['gelaende', 'seed', 'stegbild', 'landbild'].filter((k) => opt(k) != null).map((k) => `&${k}=${opt(k)}`).join('');
 
 function ladePlaywright() {
@@ -364,6 +366,21 @@ if (require.main !== module) return;
     await page.waitForTimeout(500);
   };
   await laden(query);
+  // Nordsee (P57): so anlegen wie save/index.js neuesSpielAnlegen: frischer Stand, Revier nordsee,
+  // Startgeld aus dem Ruf des besten Ostsee-Hafens (hier Stufe 5 mit 4 Ankern), speichern, neu laden.
+  if (REVIER !== 'ostsee') {
+    R.revier = await page.evaluate(async (rv) => {
+      const G = window.hafenmeister; const st = G.sim.state;
+      localStorage.setItem('hafenmeister.reviere', JSON.stringify({ ostsee: { stufe: 5, ruf: 4 } }));
+      const reviere = await import('./js/save/reviere.js');
+      st.region = rv;
+      st.money = reviere.startgeldGemerkt(localStorage);
+      G.spielstand.speichern();
+      return { region: st.region, geld: st.money };
+    }, REVIER);
+    await laden(query);
+    R.revier.nachLaden = await page.evaluate(() => ({ region: window.hafenmeister.sim.state.region, revier: window.hafenmeister.region?.id, tide: !!window.hafenmeister.region?.hatTide?.() }));
+  }
 
   const t0 = Date.now(); const ende = t0 + MINUTEN * 60000;
   let naechstesBild = 0; let naechsteProbe = 0; let bildNr = 0; let letzteStufe = null; let speicherNachTag = 10;   // dann jede Saison (16 Tage), rund sechsmal in einem Spiel von etwa 100 Tagen
