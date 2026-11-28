@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "28.11.2026",
-  "commit": "b56dc9f"
+  "datum": "29.11.2026",
+  "commit": "8162138"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -986,16 +986,18 @@
    "id": "P42",
    "titel": "Herausforderungen, Wochenhafen und Hafen als Code",
    "inhalt": "F21, F41, F42 (nach P09, P45)",
-   "thread": "neu",
+   "thread": "teilweise: Teil 1 Hafen als Code gemergt (PR 468, hafencode.md); Teil 2 Herausforderungen und Teil 3 Wochenhafen folgen",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    468
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F21",
     "F41",
     "F42"
    ],
-   "status": "offen",
+   "status": "teilweise",
    "bilder": []
   },
   {
@@ -1043,16 +1045,21 @@
    "id": "P45",
    "titel": "Kreativmodus",
    "inhalt": "F24",
-   "thread": "erledigt (Thread \"Kreativmodus bauen\", kreativ.md)",
+   "thread": "erledigt (PR 464, Thread \"Kreativmodus bauen\", kreativ.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    464
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F24",
     "K7"
    ],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    129,
+    130
+   ]
   },
   {
    "id": "P46",
@@ -1481,15 +1488,16 @@
    "id": "P67",
    "titel": "Stufe-6-Annahmen lösen",
    "inhalt": "regionDone an verbund.abschlussStufe statt maxStage, Grenzen in vielfalt.js, Schlüssel 7 bis 9 in economy.js, Tests mit Test-Stufe 7; nichts Sichtbares",
-   "thread": "teilweise: Teil 1 gemergt (PR 463, 28.11.: Abschlussstufe, stufenWert, bildStufe, tests/stufe7.test.mjs); Teil 2 verbund.abschlussStufe in economy.js nach P45",
+   "thread": "erledigt (PR 463 und PR 467, 28.11.: Abschlussstufe verbund.abschlussStufe, stufenWert, bildStufe, tests/stufe7.test.mjs; Einträge 7 bis 9 kommen mit P70 bis P72)",
    "welle": 6,
    "prs": [
     28,
-    463
+    463,
+    467
    ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2563,12 +2571,14 @@
   {
    "code": "F41",
    "text": "Hafen als Code: Startwert, Stegbild, Ausbau als kurzer Code, Ansicht im Kreativmodus",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P42 Teil 1, PR 468): Spielstände, Als Code teilen; Neues Spiel, Hafen aus Code oder Link ?code=; als normaler Hafen dieselbe Welt, als Kreativ-Ansicht derselbe Ausbau, hafencode.md",
    "pakete": [
     "P42"
    ],
-   "prs": [],
+   "prs": [
+    468
+   ],
    "abschnitt": "Teilen ohne Server"
   },
   {
@@ -4731,10 +4741,10 @@
    ],
    "zaehler": {
     "erledigt": 13,
-    "teilweise": 0,
+    "teilweise": 1,
     "arbeit": 0,
     "frage": 0,
-    "offen": 1,
+    "offen": 0,
     "entfaellt": 0,
     "alle": 14
    }
@@ -4778,31 +4788,31 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 15,
+    "offen": 14,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 69,
-  "teilweise": 0,
+  "erledigt": 70,
+  "teilweise": 1,
   "arbeit": 0,
   "frage": 0,
-  "offen": 17,
+  "offen": 15,
   "entfaellt": 1,
   "alle": 87
  },
  "punkteGesamt": {
-  "erledigt": 206,
+  "erledigt": 207,
   "teilweise": 5,
   "arbeit": 0,
   "frage": 1,
-  "offen": 6,
+  "offen": 5,
   "entfaellt": 1,
   "alle": 219
  },
@@ -6354,9 +6364,34 @@
    "datum": "2026-11-28",
    "quelle": "nordsee/teil5-pc-seekarte-frei.png",
    "nr": 128
+  },
+  {
+   "datei": "p45-pr464-pc-gestaltet.jpg",
+   "pakete": [
+    "P45"
+   ],
+   "titel": "Kreativmodus: frei gestalteter Hafen ohne Geld- und Zeitdruck",
+   "pr": 464,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "kreativmodus/pc-4-gestalteter-hafen.png",
+   "nr": 129
+  },
+  {
+   "datei": "p45-pr464-handy-gestalten.jpg",
+   "pakete": [
+    "P45"
+   ],
+   "titel": "Kreativmodus: Gestalten-Menü mit Bank, Baum, Laterne und mehr",
+   "pr": 464,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "kreativmodus/handy-3-gestalten.png",
+   "nr": 130
   }
  ],
  "neueBilder": [
+  130,
   128,
   127,
   126,
@@ -6364,10 +6399,59 @@
   123,
   121,
   119,
-  117,
-  115
+  117
  ],
  "merges": [
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: P45 Kreativmodus (PR 464) mit Bildern",
+   "pr": 469,
+   "pakete": [
+    "P45"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "P69: Bedienung großer Häfen (Rundgang über die Zeiger, Stegschilder)",
+   "pr": 470,
+   "pakete": [
+    "P69"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Hafen als Code (P42 Teil 1, F41)",
+   "pr": 468,
+   "pakete": [
+    "P42"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "P67 Teil 2: verbund.abschlussStufe in economy.js",
+   "pr": 467,
+   "pakete": [
+    "P67"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Arbeitsplan: P45 erledigt, P42 und P67 Teil 2 starten",
+   "pr": 466,
+   "pakete": [
+    "P45",
+    "P42",
+    "P67"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Kreativmodus (P45): eigener Spielstand ohne Geld- und Zeitdruck, freies Gestalten",
+   "pr": 464,
+   "pakete": [
+    "P45"
+   ]
+  },
   {
    "datum": "2026-11-28",
    "titel": "Arbeitsplan: P67 Teil 1, P68 und P69 starten",
@@ -6413,50 +6497,6 @@
    "titel": "Abfahrtsgrenze von 8 auf 11 Auslaufende",
    "pr": 459,
    "pakete": []
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Roadmap-Pflege: P57 Nordsee Teil 5 Seekarte (PR 453) mit Bild",
-   "pr": 457,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 6: eigene Küsten, Schleuse an allen Küsten (P57)",
-   "pr": 455,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Arbeitsplan: Stau Handy Küste 3/14 erledigt (PR 456)",
-   "pr": 458,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Massenabfahrten: höchstens acht Auslaufende zugleich im Revier",
-   "pr": 456,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Roadmap-Pflege: P57 Nordsee Teil 4 Schleuse (PR 452) mit Bild",
-   "pr": 454,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 5: Freischalten, Seekarte, Startgeld aus dem Ruf (P57)",
-   "pr": 453,
-   "pakete": [
-    "P57"
-   ]
   }
  ]
 }
