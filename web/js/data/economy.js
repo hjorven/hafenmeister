@@ -471,6 +471,10 @@ export const ECONOMY = {
       ziel: { grossschiffBesuche: 6, ruf: 4.5, allePlaetze: true },
       ausbau: null },
   ],
+  // Hafenverbund (Welle 6, docs/ausbau-stufe-7-20.md): abschlussStufe = Stufe, in der das Abschlussziel
+  // der Region (ziel.grossschiffBesuche oben) gilt. Kommen Stufen ab 7 dazu, bleibt der Regionsabschluss
+  // hier; der Ausbau über diese Stufe hinaus geht erst nach der Regionsfeier (sim.canAdvanceStage, P67).
+  verbund: { abschlussStufe: 6 },
 
   // ---------------------------------------------------------------- Stegausbauten
   // Jeder Liegeplatz gehört genau einem Projekt (Start, Ausbau einer Stufe oder einem Projekt
