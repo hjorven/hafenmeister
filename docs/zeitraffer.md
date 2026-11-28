@@ -43,6 +43,7 @@ Sie steht dann in `/tmp/zr-serie/uebersicht.md`.
 | `--stufe` | `1` | Startstufe. 1 = neues Spiel. Ab 2 Testmodus `?stufe=n`, der nicht speichert, darum entfällt dann die Speicherprüfung |
 | `--bis` | `6` | Lauf endet, wenn diese Stufe erreicht und ihr Ziel erfüllt ist |
 | `--gelaende`, `--seed`, `--stegbild`, `--landbild` | | werden an die Adresse gehängt (`?gelaende=n`, `?seed=s`, `?stegbild=n`, `?landbild=n`) |
+| `--revier` | ostsee | `nordsee`: neuer Hafen an der Nordsee wie über „Neues Spiel“ (Nordsee frei nach Ostsee-Stufe 5 mit 4 Ankern, Startgeld daraus, Revier im Spielstand, dann neu laden). Nordsee-Küsten: 7, 3, 1, 10, 9 (`data/regions.js`). Ergebnis unter `R.revier` |
 | `--web` | `web` | Ordner mit dem Spiel. Für Läufe gegen `main`, während man selbst arbeitet: `git archive origin/main web \| tar -x -C /tmp/zr-main` und `--web /tmp/zr-main/web` |
 | `--out` | `/tmp/zeitraffer` | Ausgabeordner |
 
