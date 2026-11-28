@@ -6,6 +6,8 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 28.11.2026
 
+- Große Häfen leichter bedienen: Am Landende jedes Stegs steht ab zwei Stegen ein kleines Schild mit seinem Buchstaben und der Zahl freier Plätze (grünes Kästchen, rot bei null). Einmal antippen fährt die Kamera zum Steg, noch einmal antippen zeigt den ganzen Steg, über jedem freien Platz blinkt dann ein paar Sekunden ein grüner Punkt.
+- Zeiger am Bildrand: Nach dem Antippen bleibt der Zeiger kurz mit einem goldenen Rand stehen und zeigt zum nächsten wartenden Boot (zum Beispiel „3/6“). Jedes weitere Tippen fährt zum nächsten, das eiligste zuerst.
 - Massenabfahrten, Nachbesserung: Die Regel „höchstens elf Auslaufende zugleich“ gilt nur noch auf Küsten, an denen alle Boote über denselben einen Weg nach draußen fahren (zum Beispiel Küste 14). Auf allen anderen Küsten legen die Boote wieder ohne Wartezeit ab. Dort hielten wartende Boote ihre Box besetzt, und es mussten deutlich mehr Gäste abgewiesen werden.
 - Morgenabfahrt, Sturm und Saisonende: Wollen sehr viele Boote zugleich auslaufen, legen sie jetzt nacheinander ab und warten so lange in ihrer Box. Es sind höchstens elf Auslaufende zugleich im Hafen unterwegs (zuerst acht; das hielt zu viele Boxen besetzt und kostete Gäste). Vorher bildeten sie auf langen Seewegen (am Handy auf Küste 14 und an der Flussmündung) eine stehende Schlange, in der sich aus- und einlaufende Boote verkeilten.
 - Legt ein seltener Besucher an, ohne dass er vorher an der Boje gewartet hat (zum Beispiel direkt in den frei gehaltenen Ehrenplatz), kommen jetzt trotzdem die Meldung „liegt am Ehrenplatz“, der Eintrag im Logbuch und die Schaulustigen. Vorher blieb das in diesem Fall aus.

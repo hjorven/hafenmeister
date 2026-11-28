@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "28.11.2026",
-  "commit": "e57a7f3"
+  "commit": "954e8be"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1481,9 +1481,12 @@
    "id": "P67",
    "titel": "Stufe-6-Annahmen lösen",
    "inhalt": "regionDone an verbund.abschlussStufe statt maxStage, Grenzen in vielfalt.js, Schlüssel 7 bis 9 in economy.js, Tests mit Test-Stufe 7; nichts Sichtbares",
-   "thread": "neu",
+   "thread": "teilweise: Teil 1 gemergt (PR 463, 28.11.: Abschlussstufe, stufenWert, bildStufe, tests/stufe7.test.mjs); Teil 2 verbund.abschlussStufe in economy.js nach P45",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    28,
+    463
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
    "status": "offen",
@@ -1505,12 +1508,12 @@
    "id": "P69",
    "titel": "Bedienung großer Häfen",
    "inhalt": "Zeiger zu wartenden Booten, Sprung zu Stegen",
-   "thread": "neu",
+   "thread": "erledigt: Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; hafenzeichen.md Abschnitt 3a und 3b",
    "welle": 6,
    "prs": [],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -4775,22 +4778,22 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 0,
+    "erledigt": 1,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 16,
+    "offen": 15,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 67,
+  "erledigt": 68,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 19,
+  "offen": 18,
   "entfaellt": 1,
   "alle": 87
  },
@@ -6367,6 +6370,52 @@
  "merges": [
   {
    "datum": "2026-11-28",
+   "titel": "Arbeitsplan: P67 Teil 1, P68 und P69 starten",
+   "pr": 465,
+   "pakete": [
+    "P67",
+    "P68",
+    "P69"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "P67 Teil 1: Stufe-6-Annahmen lösen (unsichtbar)",
+   "pr": 463,
+   "pakete": [
+    "P67"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Arbeitsplan: Nordsee und P43 fertig; Welle 6 beginnt mit P67, dazu P45 und ganze Serie",
+   "pr": 462,
+   "pakete": [
+    "P43",
+    "P67",
+    "P45"
+   ]
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Abfahrtsgrenze nur auf Küsten mit einem einzigen Weg nach draußen",
+   "pr": 461,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Arbeitsplan: Abfahrtsgrenze 11 (PR 459)",
+   "pr": 460,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-28",
+   "titel": "Abfahrtsgrenze von 8 auf 11 Auslaufende",
+   "pr": 459,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-28",
    "titel": "Roadmap-Pflege: P57 Nordsee Teil 5 Seekarte (PR 453) mit Bild",
    "pr": 457,
    "pakete": [
@@ -6407,55 +6456,6 @@
    "pr": 453,
    "pakete": [
     "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 4: Schleuse als Ausbau zu Stufe 3 (P57)",
-   "pr": 452,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Roadmap-Pflege: P57 Nordsee Teil 1 bis 3 (PR 448, 450) mit Bildern",
-   "pr": 451,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 2 und 3: Tide sichtbar, Trockenfallplätze im Watt (P57)",
-   "pr": 450,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Roadmap-Pflege: P43 Fotoaufträge (PR 436) und P25 H9 (PR 397) mit Bildern",
-   "pr": 449,
-   "pakete": [
-    "P43",
-    "P25"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Nordsee Teil 1: Ebbe und Flut in den Spielregeln (P57)",
-   "pr": 448,
-   "pakete": [
-    "P57"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "P25 Teil 3 (H9): Tagesgast in der Box eines Dauerliegers auf Tagestörn",
-   "pr": 397,
-   "pakete": [
-    "P25"
    ]
   }
  ]

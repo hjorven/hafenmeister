@@ -35,6 +35,24 @@ Schnittstelle: `game.sim.auslastung()` liefert `{ wc: { versorgt, kapazitaet }, 
 
 Datei: `web/js/ui/hafenzeichen.js` (Schilder, Zeiger, Tuten). Schnittstelle `game.hafenzeichen = { zeiger(), schilder(), ring(id), aktualisieren() }`.
 
+## 3a. Rundgang über die Zeiger (P69)
+
+- Nach dem Antippen bleibt der angetippte Zeiger 6 Sekunden an seiner Stelle stehen (goldener Rand, Zahl wie "3/6") und zeigt zum nächsten wartenden Boot. Ein zweites Tippen fährt dorthin, jedes weitere zum übernächsten. Jedes Tippen verlängert die 6 Sekunden.
+- Reihenfolge: wartende Boote an der Boje, eiligstes zuerst (wenigste Geduld), gleich eilige in Ankunftsreihenfolge (`rundgangReihe`). Hat das zuletzt angefahrene Boot inzwischen angelegt, geht es mit dem eiligsten weiter, das noch nicht dran war (`naechstesImRundgang`).
+- Der stehende Zeiger zeigt auch zu Booten im Bild; die übrigen Zeiger bleiben wie bisher.
+- Am PC wechselt Tab weiter durch die wartenden Boote (ui/input-pc.js, wählt sie aus).
+- Schnittstelle: `game.hafenzeichen.rundgang()` liefert `{ aktuell, besucht, restMs }` oder `null`; Ereignis `hafenzeichen:rundgang` `{ boot, weiter }`.
+
+## 3b. Stegschilder (P69)
+
+- Ab zwei gebauten Stegen steht am Landende jedes Stegs ein Pixel-Schild auf einem kurzen Stiel: Kürzel (A, B, C, CS, D, F, Kai, P, Y, ...) und die Zahl freier Plätze nach `game.sim.platzZustand` (grünes Kästchen, rot bei 0). Fest vergebene Plätze zählen nicht; Stege ganz ohne Gastplätze und der Winter zeigen nur das Kürzel.
+- Einmal antippen: Die Kamera fährt zum Steg und zoomt heran (50 m Bildbreite, im Querformat bis 90 m; nie heraus).
+- Noch einmal antippen (innerhalb von 12 s, solange die Kamera noch dort steht): Die Kamera zeigt den ganzen Steg mit allen Plätzen, im freien Bereich zwischen den Leisten oben und unten. Über jedem freien Platz blinkt 8 s lang ein grüner Punkt. Ein drittes Tippen fährt wieder heran.
+- Stehen Schilder dicht (herausgezoomt), rückt ein Schild eine Reihe höher oder ein Stück zur Seite, der Stiel bleibt am Steg; höchstens drei Reihen. Liegt ein Knopf oder eine Tafel über einem Schild, fehlt es. Keine Schilder im Baumodus, Fotomodus, Überblicksflug und bei großen Meldungen.
+- Verdeckt: Stufe 3 Handy 1,7 %, Handy quer 0,9 %, Tablet 0,6 %, PC 0,2 % der Fläche; Stufe 6 (11 Stege) Handy 2,3 %, PC 0,5 %.
+- Kamera: `camera.flyTo(x, z, breite)` zieht den Zoom in derselben weichen Fahrt mit (abgesprochen mit P68). Schieben oder Zoomen zum Finger bricht die Fahrt ab.
+- Datei `web/js/ui/stegschilder.js`, Schnittstelle `game.stegschilder = { liste(), antippen(steg), punkte(), aktualisieren() }`, Ereignis `stegschild` `{ steg, art: 'hin' | 'ganz' }`. Tests `tests/stegschilder.test.mjs`.
+
 ## 4. Schlange vor der Versorgung (L2)
 
 - Ist eine Versorgung heute knapp oder voll, gehen Gäste, die zu Toilette, Sanitärgebäude, Dusche, Kiosk oder Restaurant laufen, nicht gleich hinein: Sie stellen sich an. Die Erste steht an der Tür, die anderen reihen sich an der Hauswand entlang auf und rücken nach.
@@ -58,4 +76,4 @@ Datei: `web/js/render/people.js` (Zustand `schlange`, `schlangenOrdnen`).
 - Meldungs-Ordnung (`ui/meldungen.js`): Zeiger verschwinden ab Vorrang `winter` (75). Neue große Fenster bitte in `FENSTER` eintragen, dann gilt das auch für sie.
 - P66 und Stegbilder: Zeiger und Ringe hängen an `game.boatView.boot(id).model`, nicht an festen Bojenlagen.
 - P23 (Services mit eigener Wirkung) und Balancing (P17): Ändern sich Kapazitäten oder kommen neue Versorgungen dazu, erscheinen sie von selbst, sobald `rules.facilities` sie kennt. Ein neues Gebäude braucht einen Eintrag in `KAUF` (`render/buildings.js`) oder ein Objekt mit Namen, sonst hat es kein Schild.
-- P67 (große Häfen, Welle 6): baut auf den Zeigern auf (Sprung zu Stegen).
+- P69 (große Häfen, Welle 6): Rundgang über die Zeiger und Stegschilder (Abschnitt 3a, 3b). Neue Stege ab Stufe 7 (P70) brauchen nur ein Kürzel in `HAFEN.stege`, dann haben sie ein Schild. Der Belegungsplan (P70) kann die Stegschilder mitnutzen.
