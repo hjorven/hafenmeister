@@ -103,6 +103,8 @@ export function infoAus(game) {
     tag: zahl(game?.day) || 1,
     geld: Math.round(zahl(game?.money)),
     region: typeof game?.region === 'string' ? game.region : 'ostsee',
+    // Kreativmodus (P45): in der Liste markiert, zählt nicht für die Nordsee (save/reviere.js)
+    ...(game?.modules?.kreativ?.an === true ? { kreativ: true } : {}),
   };
 }
 
