@@ -464,10 +464,23 @@ export function init(game) {
   }
   // Einfahrt zwischen den Molen (Einbahn-Abschnitt): so viele Boote je Richtung zugleich
   const EINFAHRT_KONVOI = 6;
-  // So viele Boote sind hoechstens zugleich im Revier am Auslaufen, bevor das naechste ablegt. Wer wartet,
-  // haelt seine Box besetzt: 8 loeste die Schlangen am besten, kostete aber Gaeste (Kueste 14 am Handy, ganze
-  // Spiele: Ziel an Tag 119 bis 123 statt 112). Mit 11 bleibt das Ziel bei Tag 111 und der Stau trotzdem klein.
+  // Abfahrtsgrenze, nur auf Kuesten mit einem einzigen Weg nach draussen (alle Seezugaenge verlassen die
+  // Karte an derselben Stelle, etwa Kueste 14): dort bildete eine Massenabfahrt eine lange stehende Schlange.
+  // So viele Boote sind dann hoechstens zugleich im Revier am Auslaufen, bevor das naechste ablegt.
+  // Auf allen anderen Kuesten gilt keine Grenze: wer wartet, haelt seine Box besetzt, und das kostete dort
+  // 4 bis 8 Punkte abgewiesene Gaeste und bis zu 10 Tage bis zum Ziel, ohne dass es einen Stau zu loesen gab.
   const AUSLAUFEND_MAX = 11;
+  const TRICHTER_M = 60;
+  let trichter = { karte: null, ja: false };
+  function einWegNachDraussen() {
+    const k = karteJetzt();
+    if (trichter.karte === k) return trichter.ja;
+    const pts = zugaenge({ length: 8, beam: 3, draft: 1.2 }).map((z) => seeTeil(z).uebergabe);
+    const xs = pts.map((q) => q.x), zs = pts.map((q) => q.z);
+    const ja = pts.length > 0 && Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) < TRICHTER_M;
+    trichter = { karte: k, ja };
+    return ja;
+  }
   // In offenem Wasser liegen die Bahnen der Ein- und der Auslaufenden so weit auseinander (Meter)
   const BAHN_ABSTAND_M = 24;
   let einfahrtNr = -1;
@@ -1306,12 +1319,14 @@ export function init(game) {
     if (takt.naechst - jetzt > 30) takt.naechst = jetzt;     // Spielzeit neu (Laden, neues Spiel)
     takt.fragt.set(anim, jetzt);
     if (jetzt < takt.naechst) return false;
-    // Nicht noch mehr losschicken, solange schon viele Auslaufende im Revier unterwegs sind (Morgenabfahrt,
-    // Sturm, Saisonende): die Boote warten dann in ihrer Box statt in einer Schlange im Fahrwasser.
+    // Kueste mit nur einem Weg nach draussen: nicht noch mehr losschicken, solange schon viele Auslaufende
+    // im Revier unterwegs sind. Die Boote warten in ihrer Box statt in einer Schlange im Fahrwasser.
     // Wer draussen auf dem Seeweg ist, zaehlt nicht mehr. (Laenger als 180 s wartet niemand: boat-anim.js.)
-    let unterwegs = 0;
-    for (const o of game.boatAnim.boats) if (o.state === 'leaving' && o.model.visible !== false && !o.task?.opts?.see) unterwegs++;
-    if (unterwegs >= AUSLAUFEND_MAX) return false;
+    if (einWegNachDraussen()) {
+      let unterwegs = 0;
+      for (const o of game.boatAnim.boats) if (o.state === 'leaving' && o.model.visible !== false && !o.task?.opts?.see) unterwegs++;
+      if (unterwegs >= AUSLAUFEND_MAX) return false;
+    }
     takt.fragt.delete(anim);
     let wartend = 0;
     for (const [a, t] of takt.fragt) { if (jetzt - t > 2) takt.fragt.delete(a); else wartend++; }
