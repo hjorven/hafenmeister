@@ -29,6 +29,7 @@ import * as reviere from './reviere.js';
 import { kreativStart } from '../features/kreativ.js';
 import { RULES } from '../data/rules.js';
 import { speicher } from './storage.js';
+import { codeLesen, codeVonStand, weltSetzen, ausbauSetzen } from '../data/hafencode.js';
 
 // Für den Fall, dass index.html die Zeilen noch nicht hat. Doppelt schadet nicht.
 function ensureHeadLinks() {
@@ -151,9 +152,24 @@ export function init(game) {
     }
   }
 
-  /** Neuen Hafen anlegen und starten. stegbild: 1 bis n, gelaende: Küstenform 1 bis 10, einstieg: Einführung zeigen. */
-  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, flagge = null, revier = 'ostsee', kreativ = false, startStufe = 1 }) {
-    const st = createState();
+  /**
+   * Neuen Hafen anlegen und starten. stegbild: 1 bis n, gelaende: Küstenform 1 bis 10, einstieg: Einführung zeigen.
+   * code (P42, F41): Hafen-Code als Text (data/hafencode.js). Dann kommen Seed, Revier, Küste und
+   * Stegbild aus dem Code; im Kreativmodus steht der Hafen auf der Stufe und mit dem Ausbau des Codes (Ansicht).
+   */
+  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, flagge = null, revier = 'ostsee', kreativ = false, startStufe = 1, code = null }) {
+    if (code != null) {
+      // Der Code kommt von außen (Link, Eingabe): hier noch einmal streng lesen
+      const r = codeLesen(code);
+      if (!r.ok) throw new Error(r.text);
+      code = r.hafen;
+      if (code.revier === 'nordsee' && !kreativ && !reviere.nordseeFrei(speicher(), plaetze.verzeichnis())) {
+        throw new Error('Die Nordsee ist im normalen Spiel noch nicht frei. Als Kreativ-Ansicht geht es sofort.');
+      }
+      revier = code.revier;
+      startStufe = code.stufe;
+    }
+    const st = createState(code ? { seed: code.seed } : {});
     // Revier (P57 Teil 5): Nordsee nur, wenn sie frei ist; Startgeld aus dem Ruf des besten Ostsee-Hafens.
     // Im Kreativmodus (P45) ist jedes Revier frei und die Kasse immer voll.
     if (revier === 'nordsee' && (kreativ || reviere.nordseeFrei(speicher(), plaetze.verzeichnis()))) {
@@ -161,15 +177,21 @@ export function init(game) {
       st.money = reviere.startgeldGemerkt(speicher());
     }
     if (kreativ) kreativStart(st, RULES, startStufe);
+    if (code) {
+      weltSetzen(st, code);
+      if (kreativ) ausbauSetzen(st, code);
+    }
     st.harborName = plaetze.nameSauber(name);
     // Eigene Flagge aus dem Fenster (P44), sonst die Flagge zum Seed aus createState
     if (flagge) st.flagge = flaggeSauber(flagge, st.seed);
     st.modules = st.modules ?? {};
-    if (Number.isInteger(stegbild) && stegbild >= 1) st.modules.stegbild = { nr: stegbild };
-    // Küste: gewählte Form oder eine zufällige, immer mit eigenem Seed (sonst erbte das neue Spiel die alte Küste)
-    const auswahl = formenFuer(st.region);
-    const form = Number.isInteger(gelaende) && auswahl.some((f) => f.nr === gelaende) ? gelaende : auswahl[Math.floor(Math.random() * auswahl.length)].nr;
-    st.modules.gelaende = { nr: form, seed: neuerSeed(Math.random, form) };
+    if (!code) {
+      if (Number.isInteger(stegbild) && stegbild >= 1) st.modules.stegbild = { nr: stegbild };
+      // Küste: gewählte Form oder eine zufällige, immer mit eigenem Seed (sonst erbte das neue Spiel die alte Küste)
+      const auswahl = formenFuer(st.region);
+      const form = Number.isInteger(gelaende) && auswahl.some((f) => f.nr === gelaende) ? gelaende : auswahl[Math.floor(Math.random() * auswahl.length)].nr;
+      st.modules.gelaende = { nr: form, seed: neuerSeed(Math.random, form) };
+    }
     if (!einstieg && !kreativ) st.modules.einstieg = { fertig: true, erledigt: [] };
     const id = plaetze.platzAnlegen(st, { name });
     bildMachen();
@@ -181,8 +203,18 @@ export function init(game) {
     neuStarten();
   }
 
-  const panel = (start) => openSavePanel({
+  // Hafen als Code (P42, F41): für das Fenster Spielstände
+  const hafencode = {
+    lesen: (text) => codeLesen(text),
+    vomLaufenden: ({ mitDeko = false } = {}) => codeVonStand(aktuell(), { mitDeko }),
+    dekoZahl: () => (aktuell()?.modules?.kreativ?.an ? (aktuell().modules.kreativ.deko?.length ?? 0) : 0),
+    link: (code) => `${location.origin}${location.pathname}?code=${encodeURIComponent(code)}`,
+  };
+
+  const panel = (start, extra = {}) => openSavePanel({
     start,
+    hafencode,
+    ...extra,
     getGame: aktuell,
     testmodus,
     speichern,
@@ -245,6 +277,8 @@ export function init(game) {
     vorhanden: hasSave,
     oeffnen: () => panel('liste'),
     neuesSpiel: () => panel('neu'),
+    /** Fenster "Neues Spiel" mit einem Hafen-Code öffnen (P42, F41). */
+    ausCode: (code) => panel('neu', { startCode: code }),
     probeKopie,
     platz: () => { const e = plaetze.aktiverPlatz(); return e ? { ...e } : null; },
     /** Stil der Spielstand-Fenster (für andere Fenster im selben Aussehen, z. B. ui/hafenflagge.js). */
@@ -356,7 +390,7 @@ export function init(game) {
   // Start mit "Weiter": nur wenn es mehrere Häfen gibt und die Seite normal geöffnet wurde
   const direkt = direktGestartet();
   function startFrage(st) {
-    if (direkt || st.testmodus || navigator.webdriver || location.search) return;
+    if (direkt || st.testmodus || navigator.webdriver || location.search || startCode) return;
     const v = plaetze.verzeichnis();
     if (v.plaetze.length < 2) return;
     // Spiel pausieren wie mit dem Pause-Knopf (Anzeige stimmt), danach wie vorher weiter
@@ -372,6 +406,24 @@ export function init(game) {
       andere: () => { weiter(); panel('liste'); },
       neu: () => { weiter(); panel('neu'); },
     });
+  }
+
+  // Link mit ?code=... (Hafen geteilt, P42 F41): nach dem Start gleich "Neues Spiel" mit dem Code zeigen.
+  // Den Code aus der Adresse nehmen, damit ein Neuladen nicht wieder fragt.
+  let startCode = null;
+  try {
+    const q = new URLSearchParams(location.search);
+    startCode = q.get('code');
+    if (startCode) {
+      q.delete('code');
+      const rest = q.toString();
+      history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
+    }
+  } catch { /* ohne Adresse */ }
+  if (startCode) {
+    let gezeigt = false;
+    const zeigeCode = () => { if (gezeigt) return; gezeigt = true; setTimeout(() => panel('neu', { startCode }), 600); };
+    game.on('ready', zeigeCode);
   }
 
   game.on('ready', nachLaden);

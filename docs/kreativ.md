@@ -39,7 +39,7 @@ Stand: 28.11.2026. Status: gebaut. Freies Bauen und Gestalten ohne Geld- und Zei
 
 ## Zusammenspiel
 
-- P42 (Herausforderungen, Hafen als Code) kann auf `modules.kreativ.deko` aufbauen, um einen gestalteten Hafen weiterzugeben.
+- Hafen als Code (P42, [hafencode.md](hafencode.md)): Ein Code öffnet sich als Kreativ-Ansicht mit Stufe, Ausbau und auf Wunsch der Deko aus `modules.kreativ.deko`. Neue Deko-Arten auch hinten an `DEKO_V1` (data/hafencode.js) hängen.
 - `game.pick` wird bei offener Tafel umhüllt; neue Klick-Ziele (Mast, Schilder, Tiere) bleiben dann still. Wer `game.pick` selbst ersetzt, muss das beachten.
 - Neue Deko-Arten aus P60 gehören auch in `STUECKE` (features/kreativ.js), wenn sie frei setzbar sein sollen.
 
