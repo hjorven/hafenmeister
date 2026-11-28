@@ -1441,6 +1441,50 @@
    "geraet": "handy",
    "datum": "2026-11-28",
    "quelle": "kreativmodus/handy-3-gestalten.png"
+  },
+  {
+   "datei": "p42-pr468-handy-hafencode.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Hafen als Code: Code kopieren und teilen",
+   "pr": 468,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f41-handy-1-als-code-teilen.png"
+  },
+  {
+   "datei": "p42-pr471-pc-herausforderung.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Neues Spiel mit Herausforderung (nur Segler, ohne Hafenbüro, doppelte Ankünfte)",
+   "pr": 471,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f21-pc-1-neues-spiel.png"
+  },
+  {
+   "datei": "p42-pr471-pc-wochenhafen.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Wochenhafen: Ergebniskarte nach der Woche",
+   "pr": 471,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f42-pc-3-ergebniskarte.png"
+  },
+  {
+   "datei": "p69-pr470-pc-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Großer Hafen: Stegschilder mit freien Plätzen",
+   "pr": 470,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "bedienung-p69/pc-1-stufe6-stegschilder.png"
   }
  ]
 }
