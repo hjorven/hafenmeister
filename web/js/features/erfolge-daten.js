@@ -21,6 +21,7 @@ import { ECONOMY } from '../data/economy.js';
 import { katalog as logbuchKatalog, fortschritt as logbuchFortschritt } from '../ui/logbuch-daten.js';
 import { fortschritt as besucherFortschritt } from './besucher-regeln.js';
 import { fortschritt as postkartenFortschritt } from './fotoauftraege-regeln.js';
+import { regelnVon } from '../data/herausforderungen.js';
 
 const istObjekt = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -165,6 +166,9 @@ export function pruefen(state, h = {}) {
     try { fertig = stand(state, e, h).fertig; } catch { fertig = false; }
     if (!fertig) continue;
     m.erreicht[e.id] = { tag: state.day, stufe: state.stage };
+    // In einem Hafen mit Sonderregeln (P42) erreicht: Regeln merken, das Logbuch zeigt es an
+    const hf = regelnVon(state);
+    if (hf.length) m.erreicht[e.id].h = hf;
     m.neu.push(e.id);
     neu.push(e);
   }
