@@ -23,6 +23,7 @@ import { STEGBILDER } from './stegbilder.js';
 import { SERVICES, WAHLPLAETZE } from './services.js';
 import { FLAGGEN_MUSTER, FLAGGEN_FARBEN, FLAGGEN_ZEICHEN, flaggeSauber } from './hafenflagge.js';
 import { FORMEN } from '../render/landschaft/formen.js';
+import { regelnVon, regelnMaske, regelnAusMaske, regelnText } from './herausforderungen.js';
 
 export const CODE_VERSION = 1;
 /** Längster Code, den lesen() annimmt (mit Deko); längere Eingaben werden gar nicht erst angesehen. */
@@ -45,11 +46,12 @@ export const DEKO_MAX = ECONOMY.kreativ?.maxStuecke ?? 150;
 // Teile-Maske
 const TEIL_AUSBAU = 1;
 const TEIL_DEKO = 2;
-const TEILE_BEKANNT = TEIL_AUSBAU | TEIL_DEKO;
+const TEIL_REGELN = 4;      // Herausforderung (P42 F21, data/herausforderungen.js): Sonderregeln als Bitmaske
+const TEILE_BEKANNT = TEIL_AUSBAU | TEIL_DEKO | TEIL_REGELN;
 
 // Bitbreiten
 const B = { version: 4, teile: 4, revier: 2, form: 4, gseed: 20, stegbild: 4, seed: 32, muster: 5, farbe: 4, zeichen: 5,
-  stufe: 5, anzahl: 6, versorgung: 3, buero: 3, service: 3, dekoAnzahl: 8, dekoArt: 4, dekoOrt: 13, dekoDreh: 4 };
+  stufe: 5, anzahl: 6, versorgung: 3, buero: 3, service: 3, regeln: 8, dekoAnzahl: 8, dekoArt: 4, dekoOrt: 13, dekoDreh: 4 };
 const ORT_NULL = 2048;      // Deko: x und z in halben Metern ab -2048 m
 const DREH_SCHRITTE = 16;
 
@@ -189,13 +191,15 @@ export function hafenAusStand(state, { mitDeko = false } = {}) {
     stufe,
     ausbau: hatAusbau && !ausbauFehler(stufe, ausbau) ? ausbau : null,
     deko,
+    regeln: regelnVon(state),
   };
 }
 
 /** Daten -> Code (mit Bindestrichen in Vierergruppen). Wirft bei Werten außerhalb der Grenzen. */
 export function codeAus(h) {
   const w = new Schreiber();
-  const teile = (h.ausbau ? TEIL_AUSBAU : 0) | (h.deko?.length ? TEIL_DEKO : 0);
+  const regelBits = regelnMaske(h.regeln ?? []);
+  const teile = (h.ausbau ? TEIL_AUSBAU : 0) | (h.deko?.length ? TEIL_DEKO : 0) | (regelBits ? TEIL_REGELN : 0);
   w.zahl(CODE_VERSION, B.version);
   w.zahl(teile, B.teile);
   w.zahl(REVIERE_V1.indexOf(h.revier), B.revier);
@@ -231,6 +235,7 @@ export function codeAus(h) {
       w.zahl(Math.round(((s.d / (2 * Math.PI)) % 1 + 1) % 1 * DREH_SCHRITTE) % DREH_SCHRITTE, B.dekoDreh);
     }
   }
+  if (regelBits) w.zahl(regelBits, B.regeln);
   w.zahl(pruefsumme(w.bits), PRUEF_BITS);
   while (w.bits.length % 5) w.bits.push(0);
   let text = '';
@@ -332,6 +337,7 @@ function lesen(eingabe) {
     const n = r.zahl(B.dekoAnzahl);
     for (let i = 0; i < n; i++) dekoRoh.push([r.zahl(B.dekoArt), r.zahl(B.dekoOrt), r.zahl(B.dekoOrt), r.zahl(B.dekoDreh)]);
   }
+  const regelBits = teile & TEIL_REGELN ? r.zahl(B.regeln) : 0;
   // Prüfsumme über alles davor, danach nur Füllbits (Nullen, weniger als ein Zeichen)
   const vorher = bits.slice(0, r.pos);
   const summe = r.zahl(PRUEF_BITS);
@@ -367,7 +373,10 @@ function lesen(eingabe) {
     if (!DEKO_V1[art]) throw new CodeFehler('wert');
     return { a: DEKO_V1[art], x: x / 2 - ORT_NULL, z: z / 2 - ORT_NULL, d: Math.round(d * (2 * Math.PI / DREH_SCHRITTE) * 1000) / 1000 };
   });
-  return { version, seed, revier, form, gseed, stegbild, flagge, stufe, ausbau: a, deko };
+  const regeln = regelnAusMaske(regelBits);
+  if (!regeln) throw new CodeFehler('neuer');
+  if (teile & TEIL_REGELN && !regeln.length) throw new CodeFehler('wert');
+  return { version, seed, revier, form, gseed, stegbild, flagge, stufe, ausbau: a, deko, regeln };
 }
 
 // ---------------------------------------------------------------------------
@@ -419,5 +428,6 @@ export function codeBeschreibung(h, { kuesteName, stufenName } = {}) {
     if (n) extra.push(`${n} ${n === 1 ? 'Bauwerk' : 'Bauwerke'}`);
   }
   if (h.deko.length) extra.push(`${h.deko.length} Deko-${h.deko.length === 1 ? 'Stück' : 'Stücke'}`);
-  return `${teile.join(' · ')} · ${stufe}${extra.length ? ` · ${extra.join(', ')}` : ''}`;
+  const hf = h.regeln?.length ? ` · Herausforderung: ${regelnText(h.regeln)}` : '';
+  return `${teile.join(' · ')} · ${stufe}${extra.length ? ` · ${extra.join(', ')}` : ''}${hf}`;
 }
