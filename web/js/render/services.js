@@ -10,7 +10,7 @@
 //   game.services.oeffnen(id)        Baukarte zeigen
 //
 // Ereignisse, die dieses Modul sendet:
-//   services:gebaut { id, stufe, name, kosten }     services:abrechnung { tag, einnahmen, summe, besuche }
+//   services:gebaut { id, stufe, name, kosten, geschenkt? }   (geschenkt: kam mit dem Ausbau, P71 Inselfähre)     services:abrechnung { tag, einnahmen, summe, besuche }
 //   services:besuch-angekuendigt { id, art, tag, text }   services:besuch { id, art, tag, dauer, einnahme, gaeste }
 //   services:einsatz { id: 'seenotretter' }          services:karte { id } (Karte offen)
 // Ereignisse, auf die es hoert: stufe, tap, ui:cancel, tag:ende, sturm, spielstand-geladen.
@@ -173,6 +173,14 @@ export function init(game) {
     kameraNachNorden();
     zeigePier();
     const z = zustand();
+    // Geschenkte erste Stufen (P71): die Inselfähre kommt mit dem Ausbau Fähranleger (Stufe 8)
+    const geschenkt = R.geschenke(z, kontext());
+    if (geschenkt.length) {
+      queueMicrotask(() => {
+        for (const id of geschenkt) game.emit('services:gebaut', { id, stufe: 1, name: R.byId[id].stufen[0].name, kosten: 0, geschenkt: true });
+        game.emit('services:effekte', R.effekte(zustand()));
+      });
+    }
     for (const s of R.katalog) {
       if (!sichtbar(s.id)) continue;
       zeigeAnlage(s.id, s.id === mitAnimationFuer);
@@ -370,6 +378,8 @@ export function init(game) {
     // Gutgeschrieben wird summe von den Spielregeln (js/bridge.js hoert auf services:abrechnung).
     for (const a of r.angekuendigt) game.emit('services:besuch-angekuendigt', a);
     for (const b of r.besuche) game.emit('services:besuch', b);
+    // Fähre nach Fahrplan fiel heute wegen Sturm aus (P71, rules.js ausfall)
+    for (const a of r.ausfall ?? []) game.emit('services:ausfall', a);
     game.emit('services:abrechnung', r);
     return r;
   }

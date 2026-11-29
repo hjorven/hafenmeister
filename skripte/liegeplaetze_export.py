@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'skripte' / 'konzeptbilder'))
 import hafen_von_oben as hv   # noqa: E402
 
 ZIEL = ROOT / 'web' / 'js' / 'data' / 'harbor.js'
-STUFEN = [1, 2, 3, 4, 5, 6, 7]
+STUFEN = [1, 2, 3, 4, 5, 6, 7, 8]
 # Mehrere Haefen: jeder Hafen bekommt eine eigene Datei mit eigener id. Dieser ist der erste.
 HAFEN_ID, HAFEN_NAME, REGION = 'nehrung', 'Hafen an der Nehrung', 'ostsee'
 K = hv.K                       # Faktor, mit dem die Zeichnung Meterangaben in Planeinheiten umrechnet
@@ -29,10 +29,11 @@ STEGE = {
     'A': 'Steg A', 'B': 'Steg B', 'C': 'Hauptsteg C', 'CS': 'Stichsteg', 'D': 'Schwimmsteg D',
     'F': 'Fischersteg', 'K': 'Kai', 'FK': 'Fischereikai',
     'P': 'Kreuzfahrtpier', 'MA': 'Marineanleger', 'SK': 'Seenotkreuzer', 'Y': 'Yachtsteg',
-    'E': 'Steg E',
+    'E': 'Steg E', 'FA': 'Fähranleger',
 }
 # Stufe 6: Grossschiffe (Klasse XXL). Art und Steg haengen am gezeichneten Schiff.
-XXL_ART = {'cruise': ('pier', 'P'), 'navy': ('marine', 'MA'), 'tall': ('marine', 'MA'), 'srk': ('seenotretter', 'SK')}
+XXL_ART = {'cruise': ('pier', 'P'), 'navy': ('marine', 'MA'), 'tall': ('marine', 'MA'), 'srk': ('seenotretter', 'SK'),
+           'ferry': ('faehre', 'FA')}   # Stufe 8: Inselfaehre am Faehranleger (P71)
 # Hoechstmasse je Platzart laut docs/hafen-und-schiffe.md, Abschnitt 2 (Laenge, Breite in m)
 MAXMASS = {
     ('box', 'S'): (6.0, 2.4), ('box', 'M'): (9.0, 3.2), ('box', 'L'): (14.0, 4.5),
@@ -40,6 +41,7 @@ MAXMASS = {
     ('kai', 'XL'): (40.0, 8.0), ('stirn', 'XL'): (40.0, 8.0), ('fischer', 'M'): (9.0, 3.2), ('fischer', 'L'): (14.0, 4.5),
     # Stufe 6, abgestimmt mit dem XL/XXL-Thread (web/js/data/boats/xxl.js)
     ('pier', 'XXL'): (182.0, 30.0), ('marine', 'XXL'): (92.0, 14.0), ('seenotretter', 'XXL'): (48.0, 11.0),
+    ('faehre', 'XXL'): (62.0, 13.0),   # Stufe 8 (P71): Inselfaehre
 }
 
 
