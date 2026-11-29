@@ -16,7 +16,8 @@
 //   stufen[]               je Ausbaustufe name, optional besuchText (Text zum regelmäßigen Besuch)
 //
 // Felder je Service in ECONOMY.services
-//   abStufe                ab welcher Ausbaustufe des Hafens (1 bis 6) die erste Stufe baubar ist
+//   abStufe                ab welcher Ausbaustufe des Hafens (1 bis 8) die erste Stufe baubar ist
+//   geschenkt              true: die erste Stufe kommt kostenlos mit dem Ausbau zu abStufe (Fährhafen, P71)
 //   stufen[]               Ausbaustufen in derselben Reihenfolge wie hier, jede mit
 //     kosten               Baukosten in Euro
 //     abStufe              optional, spätere Hafenstufe für diese Ausbaustufe
@@ -40,7 +41,8 @@
 //   hafengeld              { segel: 1.1 } Faktor aufs Hafengeld je Antrieb (wendet sim.js an)
 //   hafenfest              Faktor fuer Einnahmen beim Hafenfest (Thread Ereignisse)
 //   besucherFuerVersorgung zusaetzliche Tagesbesucher fuer Kiosk und Restaurant (wendet sim.js an)
-//   besuch                 { art, alleTage, ersterNach, dauer, einnahme, gaeste, ruf, text }
+//   besuch                 { art, alleTage, ersterNach, dauer, einnahme, gaeste, ruf, text, fahrten }
+//                          fahrten (P71, Fähre): so viele Abfahrten am Tag, einnahme und gaeste gelten je Abfahrt
 //                          regelmaessiger Besuch mit Vorfreude: Die Oberflaeche kann "kommt in 3 Tagen" zeigen.
 //                          text kommt aus besuchText der Stufe hier.
 //
@@ -294,6 +296,21 @@ const TEXTE = [
       { name: 'Ladenzeile mit Markthalle' },
     ],
   },
+
+  // ------------------------------------------------------------------ Stufe 8: Fährhafen (P71)
+  {
+    id: 'faehre', name: 'Fährlinie', gruppe: 'grosse-schiffe',
+    kurz: 'Die Inselfähre fährt nach Fahrplan zur Insel und zurück. Ihre Fahrgäste gehen in den Ort, bei Sturm fällt sie aus.',
+    // Fährterminal mit Vorstau westlich vom Kreuzfahrtterminal (data/anlagen-flaechen.js 'faehre'); die Fähre liegt
+    // an FA01 an der Westseite der Kreuzfahrtpier, die Rampe an der Pierwurzel (render/services-models.js faehre)
+    lage: { x: -210, y: 211, dreh: 0 }, radius: 16,
+    stufen: [
+      { name: 'Inselfähre', besuchText: 'Inselfähre' },
+      { name: 'Fährterminal mit Wartehalle', besuchText: 'Inselfähre' },
+      { name: 'Sommerfahrplan', besuchText: 'Inselfähre' },
+      { name: 'Autodeck mit Vorstau', besuchText: 'Inselfähre mit Autos' },
+    ],
+  },
 ];
 
 /**
@@ -306,6 +323,8 @@ export function mitZahlen(texte, zahlen) {
     return {
       ...s,
       abStufe: z.abStufe,
+      // geschenkt (P71): Stufe 1 kommt kostenlos, sobald der Hafen abStufe erreicht (services/rules.js geschenke)
+      ...(z.geschenkt ? { geschenkt: true } : {}),
       stufen: z.stufen.map((st, i) => {
         const t = s.stufen[i] ?? { name: `${s.name} ${i + 1}` };
         const { besuchText, ...rest } = t;
