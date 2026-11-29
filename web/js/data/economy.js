@@ -1277,8 +1277,11 @@ export const ECONOMY = {
   nordsee: {
     // Revierfaktoren (wie Modifikatoren): Hafengeld und Zahl der Ankünfte mal, Bootsarten (type.kind) mal.
     // An der Nordsee liegen mehr Kutter und Mehrrumpfboote (fallen gut trocken), weniger Kielyachten.
-    hafengeld: 1.1,
-    ankuenfte: 0.9,
+    // Die kleinen Sielhäfen sind etwas günstiger als Ostsee-Marinas. Angleich 29.11. (Zeitraffer 0ae327e8: Nordsee
+    // 5 bis 9 Tage schneller, weniger Abweisungen): Hafengeld 1,1 auf 0,9, Ankünfte 0,9 auf 1,0, Startgeld kleiner.
+    // Wer auf die Flut wartet, verliert keine Geduld; darum weist die Nordsee trotzdem etwas weniger ab.
+    hafengeld: 0.9,
+    ankuenfte: 1.0,
     arten: { fischer: 2.0, mehrrumpf: 1.6, motorboot: 1.2, segelyacht: 0.8 },
     // Ebbe und Flut: Wasserstand in Metern über Seekartennull (mittleres Niedrigwasser). Die Tiefen der
     // Hafendaten gelten bei Niedrigwasser. Die Uhrzeit im Spiel folgt dem Tageslauf (6:30 bis 19:00 Tag),
@@ -1303,7 +1306,7 @@ export const ECONOMY = {
     // Freischalten und Start (Teil 5): Die Nordsee wird frei, sobald ein Ostsee-Hafen Stufe abStufe erreicht.
     // Startgeld eines neuen Nordsee-Hafens aus dem Ruf des besten Ostsee-Hafens: je Anker geldJeAnker Euro,
     // auf volle Hundert gerundet, mindestens geldMin, höchstens geldMax (save/reviere.js).
-    start: { abStufe: 5, geldJeAnker: 300, geldMin: 600, geldMax: 1500 },
+    start: { abStufe: 5, geldJeAnker: 200, geldMin: 600, geldMax: 1000 },
     trockenfallen: { suche: 0.2, platte: 0.55, kreisM: 7, arten: ['ruderboot', 'paddelboot', 'beiboot', 'jolle', 'motorboot', 'fischer'], bonus: { fischer: 0.3, motorboot: 0.1 } },
     // Zufahrt (Priel durchs Watt, ab Stufe 3 Fahrrinne und Schleuse): Wassertiefe bei Niedrigwasser je Stufe.
     // Ein- und Auslaufen geht nur, wenn zufahrt + Wasserstand >= Tiefgang + passregel.wasserUnterKiel.

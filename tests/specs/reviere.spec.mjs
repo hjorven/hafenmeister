@@ -32,7 +32,7 @@ test('Seekarte: Nordsee erst gesperrt, ab Ostsee-Stufe 5 wählbar, neuer Hafen l
   await page.evaluate(() => window.hafenmeister.spielstand.neuesSpiel());
   await press(nordsee, testInfo);
   await expect(nordsee).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#hm-neu-revier-info')).toContainText('1.300');
+  await expect(page.locator('#hm-neu-revier-info')).toContainText('800 €');
   // Küsten der Nordsee: Zufall plus fünf (P57 Teil 6)
   await expect(page.locator('#hm-neu-kuesten [data-gelaende]')).toHaveCount(6);
   await expect(page.locator('#hm-neu-kuesten [data-gelaende="5"]')).toHaveCount(0);
@@ -46,7 +46,7 @@ test('Seekarte: Nordsee erst gesperrt, ab Ostsee-Stufe 5 wählbar, neuer Hafen l
     name: window.hafenmeister.sim.state.harborName, region: window.hafenmeister.sim.state.region,
     geld: window.hafenmeister.sim.state.money, revier: document.body.dataset.revier,
   }));
-  expect(st).toEqual({ name: 'Wattsiel', region: 'nordsee', geld: 1300, revier: 'nordsee' });
+  expect(st).toEqual({ name: 'Wattsiel', region: 'nordsee', geld: 800, revier: 'nordsee' });
 
   // Liste der Spielstände nennt das Revier
   await page.evaluate(() => window.hafenmeister.spielstand.oeffnen());
