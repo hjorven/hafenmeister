@@ -722,7 +722,9 @@ export function openSavePanel(opts) {
     const v = P.verzeichnis();
     const voll = v.plaetze.length >= P.MAX_PLAETZE;
     if (neuName === null) neuName = opts.namensVorschlag();
-    if (neuEinstieg === null) neuEinstieg = !v.plaetze.some((p) => (p.info?.tag ?? 1) >= 3 || (p.info?.stufe ?? 1) >= 2);
+    // Einführung vorbelegt, solange kein echter Hafen weiter gespielt ist. Kreativ-Häfen zählen nicht:
+    // Wer zuerst Stufe 7 im Kreativmodus anschaut, hat das Einweisen und Kassieren noch nie gemacht.
+    if (neuEinstieg === null) neuEinstieg = !v.plaetze.some((p) => !p.info?.kreativ && ((p.info?.tag ?? 1) >= 3 || (p.info?.stufe ?? 1) >= 2));
 
     const zurueck = el('button', { type: 'button', class: 'hm-sp-zurueck', onclick: () => { ansicht = 'liste'; say(''); zeichne(); } }, '< Zurück zu den Spielständen');
     inhalt.append(zurueck, msg);

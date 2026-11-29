@@ -6,6 +6,12 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
+- Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
+- Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
+- Die Einführung wartet, solange ein Fenster der Spielstände offen ist (zum Beispiel die Meldung über einen beschädigten Spielstand).
+- Wochenhafen: Der Chip links hat ein eigenes Symbol und sieht nicht mehr aus wie der Tagesziele-Chip.
+
 - Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (54.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
 - Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
 - Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.

@@ -380,3 +380,27 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Dauerliegern und Tagestörn | Rückkehr nur bei offenem Tor (`wartetAufFlut`), Ablegen auf die nächste Schleusung (`kommtDurch`) | geprüft (Test) |
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
+
+## Einstieg und Spielarten (Prüfwelle 29.11.2026)
+
+Stand 29.11.2026, auf `main` bei `1362183`. Geprüft wurde, was ein neuer Spieler in den ersten Minuten erlebt, und wie Neues Spiel, alte Spielstände, Kreativmodus, Herausforderungen, Hafen als Code und Wochenhafen zusammenpassen. Gespielt mit einem Skript, das wie ein Mensch tippt, zieht und klickt (iPhone 13 hochkant und quer, PC 1440 x 900), Bilder unter `/mnt/project-files/pruefwelle/einstieg-spielarten/`.
+
+| Was | Wie geprüft | Ergebnis |
+|---|---|---|
+| Einstieg, schneller Spieler (Antippen, Einfahren lassen) | Handy und PC, frischer Browser | alle sechs Schritte, rund 50 s bis "Los geht's" |
+| Einstieg, Ziehen auf den leuchtenden Platz | Handy hochkant, Handy quer, PC | geht; am PC flog die Kamera vorher zum weit draußen anfahrenden Boot, ohne Steg im Bild: **behoben** (Rahmen mit Zoom) |
+| Einstieg, zögernder Spieler (90 s nichts tun) | Handy | vorher fuhr jedes gehaltene Boot nach 30 s Geduld weiter, am ersten Tag 2 € Einnahmen: **behoben** (Geduld ruht, solange der Einstieg hält) |
+| Einstieg hinter Fenstern | beschädigter Spielstand beim Start | Willkommen lief hinter dem Fenster ab: **behoben** |
+| Neues Spiel, Vorbelegung "Einführung zeigen" | erst Kreativ Stufe 7, dann normaler Hafen und Wochenhafen | Kreativ-Hafen schaltete die Einführung ab: **behoben** |
+| Alte Spielstände | echte Stände aus drei alten Spielversionen (Version 2 vor P21, Version 3 vor P44, Version 4 vor P70), Stufe 4 bis 5, je 15 Tage gespielt, im heutigen Spiel geladen, 2 Tage weitergespielt, neu geladen | alle laden ohne Fehler, Umbau auf Version 4, Name, Flagge, Geld, Boote bleiben |
+| Kaputte Stände | abgeschnitten, Version 99, beide Kopien kaputt, Verzeichnis gelöscht | jeweils das richtige Fenster, Spiel hält an; Verzeichnis wird wiedergefunden |
+| Kreativ Stufe 7 | über die Oberfläche angelegt | Kasse "Kreativ", Chip "Kreativ frei", Gestalten da, keine Einführung |
+| Herausforderung (alle drei Regeln) mit Einführung | über die Oberfläche | Einführung läuft, erstes Boot ein Kajak (ohne Motor), Hilfe passt |
+| Hafen als Code | Kreativ Stufe 1, 4, 6, 7 als Code und zurück (Node), Stufe 7 über die Oberfläche geteilt und als normaler Hafen geöffnet | Ausbau gleich, Stufe 7 mit Steg E; normaler Hafen startet auf Stufe 1 |
+| Wochenhafen | über die Oberfläche | Chip "KW 48 · Tag 1/30"; Chip hatte dasselbe Symbol wie die Tagesziele: **geändert** |
+
+Berührungspunkte für andere Threads:
+
+- `sim.holdBoat(state, id, held, { geduld: false })` lässt die Geduld ruhen (`boat.geduldRuht`), `sim.patienceFrom` liefert dann `Infinity`. Nur der Einstieg nutzt das. Ausgewählte Boote (Bootskarte offen) behalten ihre Geduld wie bisher.
+- Wer ein neues Fenster über allem baut, das den Einstieg aufhalten soll, nimmt `.hm-save-backdrop` oder meldet sich bei `game.meldungen` an.
+- Beobachtet, nicht geändert: In Pixelify Sans sieht die 5 auf kleinen Bildschirmen der 8 ähnlich ("35 €" las sich im Bild wie "38 €"). Betrifft alle Zahlen im Spiel; wer die Schrift anfasst, kann das prüfen.

@@ -2232,10 +2232,18 @@ export function selfEnter(state, ctx) {
   return events;
 }
 
-/** Spieler hält ein wartendes Boot fest (ausgewählt, im Schlepp): es fährt nicht von selbst ein. */
-export function holdBoat(state, boatId, held = true) {
+/**
+ * Spieler hält ein wartendes Boot fest (ausgewählt, im Schlepp): es fährt nicht von selbst ein.
+ * opts.geduld === false (Einstieg, features/einstieg.js): Solange es gehalten wird, läuft auch seine
+ * Geduld nicht ab, sonst führe es weiter, während ein neuer Spieler noch liest. Beim Loslassen
+ * zählt die Geduld von vorn (geduldAb).
+ */
+export function holdBoat(state, boatId, held = true, opts = {}) {
   const b = state.boats[boatId];
-  if (b && b.status === 'waiting') b.held = !!held;
+  if (!b || b.status !== 'waiting') return;
+  b.held = !!held;
+  if (held && opts.geduld === false) b.geduldRuht = true;
+  else if (!held && b.geduldRuht) { delete b.geduldRuht; b.geduldAb = state.clock; }
 }
 
 // ---------------------------------------------------------------------------
@@ -2485,6 +2493,7 @@ export function settleWaiting(state) {
   for (const b of Object.values(state.boats || {})) {
     if (b.status === 'waiting' && !b.atBuoy) { b.atBuoy = true; b.atBuoySince = state.clock; }
     if (b.held) b.held = false; // nach dem Laden ist nichts ausgewählt
+    if (b.geduldRuht) { delete b.geduldRuht; b.geduldAb = state.clock; }   // Einstieg hält nach dem Laden neu fest
     if (b.spaetFest === false) b.spaetFest = true; // nach dem Laden liegt er gleich in der Box (P53)
   }
   // Abreisende Boote zeigt die 3D-Ansicht nach dem Laden nicht mehr, ihre Boxen sind frei.
@@ -2542,7 +2551,8 @@ export function patienceRunning(state, ctx, boatId) {
  * frei werdende Boxen zuerst (selfEnter, autoAssign).
  */
 export function patienceFrom(state, ctx, b) {
-  const since = b.atBuoySince ?? 0;
+  if (b.geduldRuht) return Infinity;   // vom Einstieg gehalten: Geduld steht (holdBoat)
+  const since = Math.max(b.atBuoySince ?? 0, b.geduldAb ?? -Infinity);
   if (!b.overnight) return since;
   const r = ctx.rules;
   const morning = Math.round((r.departWindow?.[1] ?? 0) * r.dayLength + (r.leaveMax ?? 0));

@@ -111,7 +111,7 @@ export async function init(game) {
       chip.addEventListener('click', () => karte());
     }
     const text = w.ergebnis ? `KW ${w.woche} · Ergebnis` : `KW ${w.woche} · Tag ${wochenTag(st())}/${WOCHE_TAGE}`;
-    chip.innerHTML = '<i class="hm-sym" aria-hidden="true" style="--sym: var(--px-ziele)"></i><span></span>';
+    chip.innerHTML = '<i class="hm-sym" aria-hidden="true" style="--sym: var(--px-abschluss)"></i><span></span>';
     chip.querySelector('span').textContent = text;
     chip.title = w.ergebnis ? 'Wochenhafen beendet: Ergebniskarte ansehen' : `Wochenhafen: ${WOCHE_TAGE} Spieltage, dann kommt die Ergebniskarte. Antippen für den Zwischenstand.`;
     const seite = document.getElementById('hm-seite');

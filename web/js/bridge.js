@@ -396,7 +396,7 @@ export async function initBridge(game) {
     aufAusflug: (boatId) => !!state.boats[boatIdOf(boatId)]?.trip?.away,
     regionGoal: () => sim.regionGoal(state, ctx),
     stageUpPreview: () => sim.stageUpPreview(state, ctx),
-    holdBoat: (boatId, held = true) => sim.holdBoat(state, boatIdOf(boatId), held),
+    holdBoat: (boatId, held = true, opts) => sim.holdBoat(state, boatIdOf(boatId), held, opts),
     // Hat das Boot sein Liegegeld für die kommende Nacht bezahlt? (Bändchen am Bug, Hafenmeister-Rundgang)
     istBezahlt: (boatId) => {
       const id = boatIdOf(boatId);
