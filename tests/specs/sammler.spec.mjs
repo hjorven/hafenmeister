@@ -11,14 +11,27 @@ async function laden(page, query) {
   await page.waitForFunction(() => window.hafenmeister?.sammler && window.hafenmeister?.buildings && window.hafenmeister?.sim?.state && window.hafenmeister.time > 0.1, null, { timeout: 40_000 });
 }
 
-// Wasser, Möwen und Zeit anhalten, damit zwei Bilder vergleichbar sind
+// Wasser, Wetter, Möwen und Zeit anhalten, damit zwei Bilder vergleichbar sind. Wetter, Wind und Pegel
+// laufen auch in der Pause nach echter Uhr weiter (Regen setzt ein, Schaum am Strand wandert): darum alle
+// Zahlen- und Vektor-Uniforms auf ihrem Stand festhalten und den Wetterschleier ausblenden.
 async function anhalten(page) {
   await page.evaluate(() => {
     const g = window.hafenmeister;
     g.setPaused(true);
     g.camera.reset();
-    g.scene.traverse((o) => { const u = o.material?.uniforms; if (u?.uZeit) u.uZeit = { get value() { return 100; }, set value(v) { void v; } }; });
-    const m = g.scene.getObjectByName('moewen'); if (m) m.visible = false;
+    const fest = (v) => ({ get value() { return typeof v === 'number' ? v : v.clone(); }, set value(x) { void x; } });
+    g.scene.traverse((o) => {
+      const u = o.material?.uniforms;
+      if (!u) return;
+      for (const k of Object.keys(u)) {
+        const v = k === 'uZeit' ? 100 : u[k]?.value;
+        if (typeof v === 'number' || v?.isVector2 || v?.isVector3 || v?.isVector4 || v?.isColor) u[k] = fest(v);
+      }
+    });
+    for (const name of ['moewen', 'wetter-effekte', 'wetter-feuerwerk']) {
+      const m = g.scene.getObjectByName(name);
+      if (m) Object.defineProperty(m, 'visible', { get: () => false, set: () => {}, configurable: true });
+    }
   });
 }
 
