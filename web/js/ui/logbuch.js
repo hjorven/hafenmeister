@@ -68,9 +68,13 @@ export function init(game) {
   const st = () => game.sim?.state ?? game.state;
   const maler = bildMaler(game);
   let kat = null;
+  let katRevier = null;
   const kata = () => {
     const types = game.sim?.ctx?.types;
-    if (!kat && types?.length) kat = katalog(types);
+    // Modelle nur des eigenen Reviers (P89: Krabbenkutter nur an der Nordsee)
+    const revier = st()?.region === 'nordsee' ? 'nordsee' : 'ostsee';
+    if (katRevier !== revier) { kat = null; katRevier = revier; }
+    if (!kat && types?.length) kat = katalog(types, revier);
     return kat || [];
   };
   const modellInfo = (key) => {

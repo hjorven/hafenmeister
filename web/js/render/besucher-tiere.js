@@ -6,6 +6,10 @@
 // (Zonen flach, Becken, Binnenwasser), weichen Booten aus und schwimmen am Ende aus dem Bild ans Ufer.
 // Der Schweinswal taucht auf offener See alle paar Sekunden mit Rücken und Finne auf, manchmal mit Kalb.
 //
+// Seehunde (Nordsee, P89): eine kleine Gruppe auf einer Sandbank im flachen Wasser vor dem Hafen (Grund knapp
+// unter dem mittleren Wasser). Bei Ebbe fällt die Bank trocken, dann liegen sie dort in Bananenhaltung und heben
+// ab und zu Kopf und Schwanz; bei Flut schauen nur die Köpfe aus dem Wasser und treiben langsam.
+//
 // Schnittstelle: game.besucherTiere = { zeige(art, { seed, dauer }), weg(art), aktiv(), motiv(art) }
 //   motiv(art) -> { x, z, r, sichtbar } für den Fotomodus (r: Radius in Metern), sonst null.
 
@@ -16,6 +20,7 @@ const WAL_TEMPO = 1.6;            // m/s Spielzeit
 const WAL_TAKT = 4.2;             // Sekunden zwischen zwei Atemzügen
 const SCHWAN_ZONEN = new Set([1, 7, 8]);    // flach, Becken, Binnenwasser (render/landschaft/zonen.js)
 const SEE_ZONEN = new Set([9]);             // offene See
+const SEEHUND_ZONEN = new Set([1, 8, 9]);   // Seehunde: flach (Sandbank), Binnenwasser, offene See
 
 // Fester Zufall (mulberry32) für Wege, damit dasselbe Spiel dasselbe Bild zeigt
 function zufallAus(seed) {
@@ -101,6 +106,47 @@ function baueWal(s = 1) {
   const fluke = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.04, 0.55), mat(grau));
   fluke.position.set(-0.85, 0, 0);
   g.add(fluke);
+  g.scale.setScalar(s);
+  return g;
+}
+
+/** Ein Seehund: dicker, grau gefleckter Körper, runder Kopf, Schwanzflossen. Länge etwa 1,6 m mal s. +x ist vorn. */
+function baueSeehund(s = 1, fell = 0x8c8f94) {
+  const g = new THREE.Group();
+  const koerper = new THREE.Mesh(new THREE.SphereGeometry(0.5, 9, 6), mat(fell));
+  koerper.scale.set(1.55, 0.55, 0.62);
+  g.add(koerper);
+  const kopf = new THREE.Group();
+  kopf.position.set(0.72, 0.08, 0);
+  const k = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), mat(fell));
+  k.scale.set(1.15, 0.95, 1);
+  const nase = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 4), mat(0x5c5f64));
+  nase.position.set(0.2, -0.03, 0);
+  for (const z of [-0.1, 0.1]) {
+    const auge = new THREE.Mesh(new THREE.SphereGeometry(0.035, 5, 4), mat(0x1c1c1e));
+    auge.position.set(0.14, 0.07, z);
+    kopf.add(auge);
+  }
+  kopf.add(k, nase);
+  g.add(kopf);
+  const schwanz = new THREE.Group();
+  schwanz.position.set(-0.78, 0, 0);
+  for (const z of [-0.09, 0.09]) {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.14), mat(0x5c5f64));
+    f.position.set(-0.12, 0, z * 1.6);
+    f.rotation.y = z * 3;
+    schwanz.add(f);
+  }
+  g.add(schwanz);
+  // Flecken (hell) auf dem Rücken
+  for (const [x, z] of [[0.2, 0.12], [-0.25, -0.1], [-0.05, 0.18]]) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.08, 5, 3), mat(0xb3b5b8));
+    f.scale.set(1.3, 0.3, 1);
+    f.position.set(x, 0.25, z);
+    g.add(f);
+  }
+  // im Wasser schaut nur der Kopf heraus: alles andere wird dann ausgeblendet
+  g.userData = { kopf, schwanz, rest: g.children.filter((c) => c !== kopf) };
   g.scale.setScalar(s);
   return g;
 }
@@ -240,6 +286,76 @@ export function init(game) {
     return true;
   }
 
+  // Seehunde: Sandbank suchen (Grund 0,3 bis 1,3 m unter dem mittleren Wasser, nicht im Hafenbecken, frei von
+  // Fahrwegen); fallen bei Ebbe trocken. Ohne Gezeiten oder ohne Bank: flaches Wasser am Rand, dann schwimmen sie.
+  function zeigeSeehunde({ seed = 1, dauer = 240 } = {}) {
+    const rnd = zufallAus(seed);
+    const mitte = hafenMitte();
+    const boden = (x, z) => (ls()?.hoeheBei ? ls().hoeheBei(x, z) : -2);
+    const kand = [];
+    for (let i = 0; i < 2600 && kand.length < 30; i++) {
+      const a = rnd() * Math.PI * 2;
+      const d = mitte.w * 0.3 + Math.sqrt(rnd()) * (mitte.w * 0.5 + 220);
+      const x = mitte.x + Math.cos(a) * d, z = mitte.z + Math.sin(a) * d;
+      const zo = zone(x, z);
+      if (zo != null && !SEEHUND_ZONEN.has(zo)) continue;
+      const h = boden(x, z);
+      if (h > -0.3 || h < -1.3) continue;
+      // Die ganze Gruppe muss auf der Bank Platz haben
+      if ([[3, 0], [-3, 0], [0, 3], [0, -3]].some(([dx, dz]) => { const hh = boden(x + dx, z + dz); return hh > 0 || hh < -1.6; })) continue;
+      kand.push({ x, z, d });
+    }
+    if (!kand.length) return false;
+    kand.sort((p, q) => p.d - q.d);
+    const ort = kand[Math.floor(rnd() * Math.min(5, kand.length))];
+    const gruppe = new THREE.Group();
+    gruppe.name = 'seehunde';
+    const n = 3 + Math.floor(rnd() * 4);
+    const liste = [];
+    for (let i = 0; i < n; i++) {
+      const jung = i >= n - 1 && rnd() < 0.6;
+      const obj = baueSeehund(jung ? 0.75 : 1.1 + rnd() * 0.2, rnd() < 0.3 ? 0x6f7378 : 0x8c8f94);
+      const a = rnd() * Math.PI * 2, r = 0.6 + rnd() * 2.6;
+      liste.push({ obj, x: ort.x + Math.cos(a) * r, z: ort.z + Math.sin(a) * r, dreh: rnd() * Math.PI * 2, phase: rnd() * 10, drift: rnd() * Math.PI * 2 });
+      gruppe.add(obj);
+    }
+    wurzel.add(gruppe);
+    entferne('seehunde');
+    tiere.set('seehunde', { art: 'seehunde', gruppe, tiere: liste, ort, s: 0, dauer, zeit: 0 });
+    return true;
+  }
+
+  function tickSeehunde(t, dt, uhr) {
+    const pegel = game.landscape?.pegel ?? 0;
+    const boden = (x, z) => (ls()?.hoeheBei ? ls().hoeheBei(x, z) : -2);
+    for (const s of t.tiere) {
+      const h = boden(s.x, s.z);
+      const trocken = h > pegel - 0.12;
+      const o = s.obj, ud = o.userData;
+      if (trocken) {
+        // auf dem Sand: Bananenhaltung, Kopf und Schwanz heben sich ab und zu
+        const heben = Math.max(0, Math.sin(uhr * 0.35 + s.phase)) ** 3;
+        o.position.set(s.x, h + 0.22 * o.scale.x, s.z);
+        o.rotation.set(0, -s.dreh, 0);
+        ud.kopf.rotation.z = 0.25 + heben * 0.45;
+        ud.schwanz.rotation.z = -0.2 - heben * 0.35;
+        ud.kopf.position.y = 0.08 + heben * 0.08;
+        for (const c of ud.rest) c.visible = true;
+      } else {
+        // im Wasser: nur der Kopf schaut heraus, treibt langsam um die Bank
+        s.drift += dt * 0.05;
+        const x = s.x + Math.cos(s.drift + s.phase) * 1.5, z = s.z + Math.sin(s.drift + s.phase) * 1.5;
+        o.position.set(x, pegel - 0.1 * o.scale.x + Math.sin(uhr * 1.2 + s.phase) * 0.04, z);
+        o.rotation.set(0, -(s.drift + s.phase + Math.PI / 2), 0);
+        ud.kopf.rotation.z = 0.5;
+        ud.kopf.position.y = 0.08;
+        ud.schwanz.rotation.z = 0;
+        for (const c of ud.rest) c.visible = false;
+      }
+    }
+    return false;
+  }
+
   // Lage auf dem Pfad nach Strecke s: Punkt und Richtung
   function aufPfad(pfad, s) {
     let rest = Math.max(0, s);
@@ -311,7 +427,7 @@ export function init(game) {
     const uhr = jetzt / 1000;
     for (const t of [...tiere.values()]) {
       t.zeit += dt;
-      const ende = t.art === 'schwaene' ? tickSchwaene(t, dt, uhr) : tickWal(t, dt, uhr);
+      const ende = t.art === 'schwaene' ? tickSchwaene(t, dt, uhr) : t.art === 'seehunde' ? tickSeehunde(t, dt, uhr) : tickWal(t, dt, uhr);
       // Nach der Dauer verschwinden sie, sobald sie nicht mehr im Bild sind (oder am Ende des Wegs)
       const k = motiv(t.art);
       if ((t.zeit > t.dauer && !(k?.sichtbar)) || ende || t.zeit > t.dauer * 2.5) entferne(t.art);
@@ -334,7 +450,7 @@ export function init(game) {
   }
 
   game.besucherTiere = {
-    zeige: (art, opt = {}) => (art === 'schwaene' ? zeigeSchwaene(opt) : art === 'schweinswal' ? zeigeWal(opt) : false),
+    zeige: (art, opt = {}) => (art === 'schwaene' ? zeigeSchwaene(opt) : art === 'schweinswal' ? zeigeWal(opt) : art === 'seehunde' ? zeigeSeehunde(opt) : false),
     weg: entferne,
     aktiv: () => [...tiere.keys()],
     motiv,

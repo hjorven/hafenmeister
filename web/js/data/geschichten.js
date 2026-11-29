@@ -344,6 +344,19 @@ export const GESCHICHTEN = [
     landgang: { ort: 12, restaurant: 8, aussicht: 8 },
     texte: ['Zur Hanse-Woche: Großsegler gucken und mitfeiern.', 'Kommt für die Hanse-Woche und bleibt bis zum Ende.'],
     logbuch: 'Zur Hanse-Woche war der Hafen voller Gäste.' },
+  // Nordsee (P89): Geschichten zu den Festen der Nordsee
+  { id: 'krabbenpulen', art: 'besonders', ereignis: 'krabbenfest', titel: 'Krabbenfest', groessen: ['S', 'M', 'L'], abStufe: 2,
+    landgang: { kiosk: 15, hafencafe: 10, ort: 6 },
+    texte: ['Will beim Krabbenpulen mitmachen und bleibt bis die Laternen brennen.', 'Krabbenfest: die Crew holt sich eine Tüte Krabben.'],
+    logbuch: 'Beim Krabbenfest pulten auch Crews von Gastbooten mit.' },
+  { id: 'matjes', art: 'besonders', ereignis: 'matjestage', titel: 'Matjestage', groessen: ['S', 'M', 'L'], abStufe: 2,
+    landgang: { raeucherei: 30 },
+    texte: ['Kommt für den ersten Matjes der Saison.', 'Kauft Matjesbrötchen für die ganze Crew.'],
+    logbuch: 'Zu den Matjestagen kamen Boote nur für den ersten Matjes.' },
+  { id: 'korsogast', art: 'besonders', ereignis: 'kutterkorso', titel: 'Zum Kutterkorso', groessen: ['M', 'L', 'XL'], abStufe: 5,
+    landgang: { ort: 12, restaurant: 8, aussicht: 8 },
+    texte: ['Zum Kutterkorso: die geschmückten Kutter sehen und mitfeiern.', 'Kommt für den Kutterkorso und bleibt bis zum Ende.'],
+    logbuch: 'Zum Kutterkorso war der Hafen voller Gäste.' },
 ];
 
 /** Ersatz für Boote ohne passende Geschichte (alte Spielstände, seltene Fälle). */

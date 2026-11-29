@@ -13,11 +13,12 @@ function passt(boot, platz, stufe) {
     tiefe !== undefined && tiefe >= boot.draft + 0.3;
 }
 
-test('vier Arten mit je fünf Modellen, Kennungen eindeutig', () => {
+test('vier Arten mit je fünf Modellen (Fischer dazu zwei Krabbenkutter der Nordsee), Kennungen eindeutig', () => {
   assert.equal(TYPES.length, 4);
-  assert.equal(MODELS.length, 20);
-  assert.equal(new Set(MODELS.map((m) => m.id)).size, 20);
-  for (const t of TYPES) assert.equal(MODELS.filter((m) => m.typeId === t.id).length, 5, t.id);
+  assert.equal(MODELS.length, 22);
+  assert.equal(new Set(MODELS.map((m) => m.id)).size, 22);
+  for (const t of TYPES) assert.equal(MODELS.filter((m) => m.typeId === t.id && !m.revier).length, 5, t.id);
+  assert.deepEqual(MODELS.filter((m) => m.revier).map((m) => `${m.id}:${m.revier}`), ['M4-6:nordsee', 'M4-7:nordsee']);
 });
 
 test('Menschen an Bord je Art im Rahmen von 2 bis 5 (Plan, Abschnitt 11a)', () => {

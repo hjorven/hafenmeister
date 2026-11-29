@@ -70,6 +70,9 @@ export const PIXEL = {
   fisch: ['............', '............', '............', '...kkkkkk..k', '..kiiiiiikkk', '.kikiiiiiiik', 'kiiiiiiiiiik', 'kccccccccck.', '.kccccccckkk', '..kkkkkkk..k', '............', '............'],
   holzboot: ['.....k......', '.....kp.....', '.....kpp....', '.....kppp...', '.....kpppp..', '.....kkkkkk.', '.....k......', 'kkkkkkkkkkkk', 'kLLLLLLLLLLk', '.kHHHHHHHHk.', '..kkkkkkkk..', 'WW.WWW.WWW.W'],
   kogge: ['.....k......', '..kkkkkkk...', '..kpRpRpk...', '..kpRpRpk...', '..kpRpRpk...', '..kkkkkkk...', '.....k......', 'kk...k....kk', 'kHkkkkkkkkHk', 'kHHHHHHHHHHk', '.kHHHHHHHHk.', 'WW.WWW.WWW.W'],
+  // Nordsee (P89): Krabbe (Krabbenfest), Krabbenkutter mit Auslegern (Kutterkorso)
+  krabbe: ['............', '.k..........', '..k...kkk...', '...kkkRRRk..', '..kRRRrRRRk.', '.kRrRRRrRRk.', '.kRRRkkRRRk.', '..kkk..kRRk.', '.......kRk..', '......kRRk..', '.....kRrk...', '.....kkk....'],
+  kutter: ['......k.....', '.k....kR..k.', '..k...kRRk..', '...k..k.k...', '....k.kk....', '.....kkk....', '..kkkpppk...', '..kBpBpBk...', 'kkkkkkkkkkkk', 'kRRRRRRRRRRk', '.kRRRRRRRRk.', 'WW.WWW.WWW.W'],
   // Wind (P34): Windlinien für den Wetterbericht, Welle = unruhiger Platz, Schild = geschützter Platz
   wind: ['............', '.......kk...', '......k..k..', '.........k..', '.kkkkkkkkk..', '............', 'kkkkkkkkkkk.', '..........k.', '.kkkkkk..k..', '.......kk...', '............', '............'],
   welle: ['............', '......pp....', '....kpWWp...', '...kWWWWWk..', '..kWWkkkWWk.', '.kWWk...kWk.', '.kWk.....k..', 'kWWk........', 'kWWWkk..kkk.', '.kWWWWkkWWWk', '..kkkkkkkkk.', '............'],
