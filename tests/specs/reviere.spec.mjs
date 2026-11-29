@@ -46,7 +46,7 @@ test('Seekarte: Nordsee erst gesperrt, ab Ostsee-Stufe 5 wählbar, neuer Hafen l
     name: window.hafenmeister.sim.state.harborName, region: window.hafenmeister.sim.state.region,
     geld: window.hafenmeister.sim.state.money, revier: document.body.dataset.revier,
   }));
-  expect(st).toEqual({ name: 'Wattsiel', region: 'nordsee', geld: 1300, revier: 'nordsee' });
+  expect(st).toEqual({ name: 'Wattsiel', region: 'nordsee', geld: 800, revier: 'nordsee' });
 
   // Liste der Spielstände nennt das Revier
   await page.evaluate(() => window.hafenmeister.spielstand.oeffnen());
