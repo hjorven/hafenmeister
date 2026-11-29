@@ -380,3 +380,32 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Dauerliegern und Tagestörn | Rückkehr nur bei offenem Tor (`wartetAufFlut`), Ablegen auf die nächste Schleusung (`kommtDurch`) | geprüft (Test) |
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
+
+## Boote und Hafenverkehr (Prüfwelle 29.11.2026)
+
+Thread "Boote und Hafenverkehr prüfen", Prüfwelle nach Stufe 7 (P70). Geprüft auf main 1362183: alle 15 Küsten Stufe 4 und 7 (PC, Ostsee, Seed 11), Nordsee-Küsten 1, 3, 7, 9, 10 Stufe 4 und 7 (Handy, Seed 22), dazu Stufe 5 bis 7 Grundbild; Anlegen an jedem Platz einmal (Stufe 6).
+
+Werkzeuge:
+
+```bash
+node tools/fahrwasser-pruefen.cjs --stufen 4,7 --gelaende 1-15 --sekunden 45 --geraet pc --extra 'seed=11'
+node tools/fahrwasser-pruefen.cjs --stufen 4,7 --gelaende 1,3,7,9,10 --sekunden 45 --geraet handy --extra 'seed=22&revier=nordsee'
+node tools/anlegen-pruefen.cjs --stufen 4-7 --seed 3 --sekunden 150
+```
+
+`--extra` hängt beliebige Adressparameter an (Revier, Seed). `tools/anlegen-pruefen.cjs` (neu) lässt jeden freien Platz einmal anfahren und prüft gegen die gezeichneten Stege (Strahl von oben wie der Zeitraffer, also auch Stegbild, Stegprojekte und Steg E).
+
+| Nr | Fund | Wo | Ergebnis |
+|---|---|---|---|
+| V1 | Kleine und mittlere Boote an Stirnplätzen (Stegkopf) und am Kai lagen nach dem Anlegen 13 bis 23 Grad schief, Bug im Steg. Der Kurs blieb die Tangente der Anfahrkurve; nur beim Laden stand das Boot gerade. Das war die häufigste Ursache für "durch Steg" im Zeitraffer (C23/C24, B35/B36, B17/B18, D19, Y02, Stufe 7 E27/E28) | alle Küsten, beide Reviere | behoben: Weg endet parallel eine halbe Breite neben dem Platz, dann seitlich an den Steg mit Platzkurs (`render/boat-anim.js` approachPoints, StraightTask `ausrichten`). Gemessen 0 Grad statt 13 bis 23. Test `tests/specs/stirnplatz.spec.mjs` (schlug vorher mit 18,3 Grad fehl). Bilder `pruefwelle/boote-verkehr/stirnplatz-*` |
+| V2 | Die zwei kurzen Stege am Travellift (Plan x 149 und 163, bis y 24) ragten in die Gasse vor D06/D07; ein L-Boot streifte sie mit dem Heck beim Einparken | Grundbild und Stegbilder mit Boxen am Fuß von Steg D | behoben: Stege enden bei y 16 (`hafen_von_oben.py`, `harbor.js`). `node tools/liegeplaetze/pruefen.mjs` 0 Funde |
+| V3 | Nordsee: Fahrwasserkarte und Seewege nahmen die Tiefe beim Pegel des Augenblicks. Ein bei Flut geplanter Weg führte bei Ebbe über trockenes Watt (Land-Funde vor allem weit draußen und auf dem Weg zu CS01/CS03/C22) | Nordsee, alle Küsten | behoben: `game.landscape.tiefeNiedrig` (tiefster Pegel), genutzt von Karte, Seewegen, Ankerplätzen, Vorbeifahrern, Großschiffwegen und Tagestörn-Runden. Land-Funde Stufe 4: Küste 1 4 auf 0, Küste 3 5 auf 0, Küste 9 4 auf 0 |
+| V4 | Ablegen längsseits: ein L-Boot ging nur 0,6 Breiten seitlich frei und drehte dann auf der Stelle, Bug oder Heck schwenkten über den Kopf von Steg E | Stufe 7, E27/E28 | behoben: seitlich so weit frei, wie für das Drehen nötig (halbe Länge), nur so weit Wasser frei ist |
+| V5 | Im Testmodus `?stufe=6/7` planten die ersten Vorbeifahrer auf der Karte der Stufe 1 (Spielstand noch nicht da) und fuhren durch Marine- und Kreuzfahrtpier. Im echten Spiel tritt das nicht auf (beide Seiten rechnen vor dem Spielstand mit Stufe 1 und bauen danach neu), aber Zeitraffer und Prüfwerkzeuge zählten es mit | Testmodus ab Stufe 6 | behoben: `boat-view.js` nimmt vor dem Spielstand `?stufe=` wie `verkehr.js` |
+
+Überschneidungen mit dem offenen Thread "Staus an Bojen und Ankerfeld auflösen": V3 ändert die Lage der Ankerplätze an der Nordsee leicht (Ankerplatz nur, wo bei Niedrigwasser genug Wasser ist). Staus, Pulks und "fest" wurden hier nicht neu bearbeitet.
+
+Offen (klein, nicht behoben):
+
+- Nordsee Küste 9 und 10 Stufe 7: ein L-Boot streift beim Anlegen an Y01 (Wurzel des Yachtstegs) bei Niedrigwasser den Grund.
+- Fahrende ineinander ("boot") bleiben auf Küste 14 und Nordsee Küste 3 Stufe 7 am höchsten (7 bis 20 Paare in 45 s Testtempo), wie in [abfahrtsgrenze](#) beschrieben.

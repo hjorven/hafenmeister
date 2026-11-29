@@ -6,6 +6,9 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Anlegen am Stegkopf und am Kai: Kleine und mittlere Boote kommen jetzt parallel neben ihren Platz und schieben sich das letzte Stück seitlich an den Steg. Vorher blieben sie schräg liegen, mit dem Bug im Steg. Beim Ablegen gehen sie erst ein Stück seitlich frei, bevor sie drehen.
+- Nordsee: Boote und Schiffe planen ihre Wege für Niedrigwasser. Vorher fuhren bei Ebbe manche Boote über trockenes Watt, weil ihr Weg bei Flut geplant war.
+- Die beiden kurzen Stege am Travellift reichen nicht mehr in die Gasse vor Steg D; große Yachten streifen sie beim Einparken nicht mehr.
 - Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (54.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
 - Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
 - Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.
