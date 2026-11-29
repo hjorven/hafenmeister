@@ -821,6 +821,9 @@ function rumpfAnLand(wasser, x, z, h, L, B, jede = false) {
   return 0;
 }
 
+// Abstand neben einem Laengsseits-Platz, bevor ein kleines Boot seitlich anlegt: eine halbe Breite, mind. 0,8 m
+function laengsAbstand(B) { return Math.max(0.8, B * 0.5); }
+
 // Gerade Fahrt ohne Kursaenderung, auch rueckwaerts oder seitlich (Querstrahlruder).
 class StraightTask {
   constructor(to, opts) { this.to = to; this.opts = opts; }
@@ -854,7 +857,13 @@ class StraightTask {
     b.z = nz;
     b.speed = this.opts.sideways ? 0.15 : this.v;
     b.thrusters = this.opts.thrusters ? 1 : 0;
-    if (this.opts.heading !== undefined) b.steer(this.opts.heading, dt, 1);
+    if (this.opts.heading !== undefined) b.steer(this.opts.heading, dt, this.opts.ausrichten ? 1.5 : 1);
+    // ausrichten: erst fertig, wenn auch der Kurs stimmt (hoechstens 4 s nachdrehen)
+    if (remaining < 0.01 && this.opts.ausrichten && Math.abs(wrapAngle(this.opts.heading - b.heading)) > 0.004) {
+      this.nach = (this.nach ?? 0) + dt;
+      if (this.nach < 4) { b.speed = 0; return false; }
+      b.heading = this.opts.heading;
+    }
     if (remaining < 0.01) { b.speed = 0; b.reverse = false; b.thrusters = 0; return true; }
     return false;
   }
@@ -1222,8 +1231,13 @@ class BoatAnim {
       // so streift der Rumpf das innere Boot beim Eindrehen nicht
       this.push(new PathTask(pts, { speed: big ? undefined : speed, brake, harbor: big, route: opts.route, thrusters: this.info.size !== 'S' }));
       this.push(new StraightTask(f, { sideways: true, thrusters: this.info.size !== 'S', speed: big ? 0.35 : 0.45, heading: b.heading }));
-    } else if (BOX_KINDS.has(b.kind) || b.kind === 'buoy' || !big) {
+    } else if (BOX_KINDS.has(b.kind) || b.kind === 'buoy') {
       this.push(new PathTask(pts, { speed, brake, route: opts.route, thrusters: b.kind !== 'buoy' && this.info.size !== 'S' && this.info.size !== 'M' }));
+    } else if (!big) {
+      // laengsseits: parallel neben den Platz, dann die letzte halbe Breite seitlich an den Steg
+      // (Leine ueber und heranholen) und dabei genau auf den Platzkurs
+      this.push(new PathTask(pts, { speed, brake, route: opts.route, thrusters: this.info.size !== 'S' && this.info.size !== 'M' }));
+      this.push(new StraightTask(f, { sideways: true, thrusters: this.info.size !== 'S', speed: 0.45, heading: b.heading, ausrichten: true }));
     } else {
       // Grosse Schiffe: parallel zur Kante stoppen, dann mit Querstrahlrudern seitlich heran.
       // Liegt hinter dem Platz Land (Mole, Kaiecke), kaeme der Rumpf beim Anlauf von achtern darueber:
@@ -1593,10 +1607,15 @@ class BoatAnim {
         { x: f.x + px * out * off, z: f.z + pz * out * off },
       ];
     }
+    // Kleine und mittlere Boote laengsseits (Stirnplatz am Stegkopf, Kai): schraeg heran bis parallel neben
+    // den Platz, eine halbe Breite vom Steg, den Rest seitlich (dock: StraightTask mit Platzkurs).
+    // Vorher endete der Weg schraeg im Platz: der Kurs blieb die Tangente der Kurve, das Boot lag 14 bis
+    // 23 Grad schief mit dem Bug im Steg (Pruefwelle 29.11., Stirnplaetze C23/C24, D19, Y02, E27/E28).
+    const off = laengsAbstand(B);
     return [
       { x: f.x - dx * L * 2.2 + px * out * (B * 1.8 + 1.5), z: f.z - dz * L * 2.2 + pz * out * (B * 1.8 + 1.5) },
-      { x: f.x - dx * L * 0.7 + px * out * B * 0.5, z: f.z - dz * L * 0.7 + pz * out * B * 0.5 },
-      f,
+      { x: f.x - dx * L * 0.8 + px * out * (off + B * 0.25), z: f.z - dz * L * 0.8 + pz * out * (off + B * 0.25) },
+      { x: f.x + px * out * off, z: f.z + pz * out * off },
     ];
   }
 
