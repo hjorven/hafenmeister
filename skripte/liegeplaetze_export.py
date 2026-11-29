@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'skripte' / 'konzeptbilder'))
 import hafen_von_oben as hv   # noqa: E402
 
 ZIEL = ROOT / 'web' / 'js' / 'data' / 'harbor.js'
-STUFEN = [1, 2, 3, 4, 5, 6]
+STUFEN = [1, 2, 3, 4, 5, 6, 7]
 # Mehrere Haefen: jeder Hafen bekommt eine eigene Datei mit eigener id. Dieser ist der erste.
 HAFEN_ID, HAFEN_NAME, REGION = 'nehrung', 'Hafen an der Nehrung', 'ostsee'
 K = hv.K                       # Faktor, mit dem die Zeichnung Meterangaben in Planeinheiten umrechnet
@@ -29,6 +29,7 @@ STEGE = {
     'A': 'Steg A', 'B': 'Steg B', 'C': 'Hauptsteg C', 'CS': 'Stichsteg', 'D': 'Schwimmsteg D',
     'F': 'Fischersteg', 'K': 'Kai', 'FK': 'Fischereikai',
     'P': 'Kreuzfahrtpier', 'MA': 'Marineanleger', 'SK': 'Seenotkreuzer', 'Y': 'Yachtsteg',
+    'E': 'Steg E',
 }
 # Stufe 6: Grossschiffe (Klasse XXL). Art und Steg haengen am gezeichneten Schiff.
 XXL_ART = {'cruise': ('pier', 'P'), 'navy': ('marine', 'MA'), 'tall': ('marine', 'MA'), 'srk': ('seenotretter', 'SK')}
@@ -46,6 +47,7 @@ def steg_von(p0, p1):
     """Welcher Steg? Nach Lage der Segmentmitte, damit kleine Layoutaenderungen nichts kaputt machen."""
     mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
     waagerecht = abs(p1[0] - p0[0]) > abs(p1[1] - p0[1])
+    if my < 200 and mx > 228: return 'E'        # Yachthafen Ost (Stufe 7, P70)
     if my > 200 and mx < -250: return 'MA'      # Marinepier (Stufe 6)
     if my > 200 and mx < -60: return 'P'        # Grossschiffspier (Stufe 6)
     if my > 200 and mx < -20: return 'Y'        # Yachtsteg (Stufe 6, P59)

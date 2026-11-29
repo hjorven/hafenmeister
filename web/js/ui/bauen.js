@@ -27,6 +27,8 @@ import { regelAn } from '../data/herausforderungen.js';
 
 import { umbauText, euro, num1, WUNSCH, WUNSCH_KURZ, FREI, leer, wirkungText, waehleSchritt, regionsSchritt } from './bauen-rat.js';
 import { WUNSCH_TEXTE, wunschFuerService } from '../data/wuensche-texte.js';
+import { SERVICES } from '../data/services.js';
+const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
 
 const U = 0.62;
 const REITER = [
@@ -490,6 +492,10 @@ export function init(game) {
         nutzen.push(`Etwa ${dann.ankuenfte} Boote am Tag statt ${jetzt?.ankuenfte ?? '?'}.`);
         const neuGr = Object.keys(dann.mix).filter((k) => !(k in (jetzt?.mix ?? {})));
         if (neuGr.length) nutzen.push(`Jetzt kommen auch Boote der Größe ${neuGr.join(', ')}.`);
+        // Was die neue Stufe sonst bringt (Stufe 7 Hafenstadt, P70: Läden an der Promenade, Belegungsplan)
+        const neuSvc = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe).map(([k]) => SERVICE_NAME[k] ?? k);
+        if (neuSvc.length) nutzen.push(`Neu zu bauen: ${neuSvc.join(', ')}.`);
+        if (ECONOMY.belegungsplan?.abStufe === dann.stufe) nutzen.push('Belegungsplan je Steg für die Leitstelle.');
       }
       // Ausbau in Bauabschnitten (Roadmap P18): einzeln bezahlt, jeder Abschnitt wird ueber Nacht gebaut
       const ab = ausbauStand();
@@ -507,9 +513,9 @@ export function init(game) {
       const fortschritt = kreativ() ? null : begonnen
         ? [{ name: 'Bauabschnitte fertig', ist: ab.fertig, soll: ab.n, text: `${ab.fertig} von ${ab.n}` }]
         : [
-          { name: 'Zufriedene Gäste in dieser Stufe', ist: adv.guests, soll: adv.goal.guests, text: `${adv.guests} von ${adv.goal.guests}` },
+          adv.goal.guests > 0 ? { name: 'Zufriedene Gäste in dieser Stufe', ist: adv.guests, soll: adv.goal.guests, text: `${adv.guests} von ${adv.goal.guests}` } : null,
           { name: 'Ruf', ist: adv.reputation, soll: adv.goal.reputation, text: `${num1(adv.reputation)} von ${num1(adv.goal.reputation)}` },
-        ];
+        ].filter(Boolean);
       const nr = mehr ? Math.min(ab.n, ab.fertig + 1) : 1;
       out.push({
         key: 'hafen:stufe', art: 'hafen', id: 'stufe',
@@ -1456,6 +1462,7 @@ export function init(game) {
       tabs,
       el('div', { class: 'bau-liste' }, zeilen.length ? zeilen : el('p', { class: 'bau-leer' }, reiter === 'steg' ? 'Gerade gibt es keinen freien Bauplatz für Stege. Die nächste Ausbaustufe bringt neue.' : 'Hier ist gerade nichts zu bauen.')),
       reiter === 'hafen' ? automatikSchalter() : null,
+      reiter === 'hafen' ? belegungsplanSchalter() : null,
       el('div', { class: 'card-actions bau-unten' }, el('button', { type: 'button', class: 'hud-btn', onclick: schliessen }, 'Schließen')),
     );
   }
@@ -1475,6 +1482,29 @@ export function init(game) {
           title: an ? `Größe ${k}: Das Büro weist zu. Tippen: selbst zuweisen` : `Größe ${k}: Du weist selbst zu. Tippen: Büro übernimmt`,
           onclick: () => { sim.setBueroAutomatik(k, !an); zeichne(); } }, `${k} ${an ? 'an' : 'aus'}`);
       }));
+  }
+
+  // Belegungsplan je Steg (P70, features/belegungsplan.js): ab Stufe 7 mit der Hafenleitstelle.
+  // Tippen auf einen Steg geht die Pläne durch (Alle, Segler, Motor, L/XL, Dauer).
+  function belegungsplanSchalter() {
+    const bp = game.belegungsplan;
+    if (!bp || !bp.frei()) return null;
+    const stege = bp.stege();
+    if (!stege.length) return null;
+    const fremd = bp.fremd();
+    return el('div', { class: 'bau-automatik bau-belegung', role: 'group', 'aria-label': 'Belegungsplan je Steg' },
+      el('span', { class: 'bau-automatik-titel' }, 'Belegungsplan'),
+      el('span', { class: 'bau-belegung-text' }, 'Wer liegt wo? Die Leitstelle hält sich daran, du darfst jedes Boot überall hinlegen.'),
+      ...stege.map((s) => {
+        const plan = bp.plan(s.steg);
+        const p = bp.PLAENE.find((x) => x.id === plan);
+        // kurz wie auf den Stegschildern im Hafen (A, CS, Y, E, Kai), der volle Name steht im Titel
+        const kurz = s.steg === 'K' ? 'Kai' : s.steg;
+        return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': plan === 'alle' ? 'false' : 'true',
+          title: `${s.name}: ${p.lang}. Tippen: nächster Plan`,
+          onclick: () => { bp.weiter(s.steg); zeichne(); } }, `${kurz}: ${p.name}`);
+      }),
+      fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? '1 Boot liegt gerade gegen den Plan.' : `${fremd} Boote liegen gerade gegen den Plan.`) : null);
   }
 
   function zeichneVorschau(e, geld) {
@@ -1647,6 +1677,8 @@ function stil() {
     .bau-automatik .bau-schalter { flex: 1 1 0; min-width: 0; max-width: 120px; white-space: nowrap; min-height: 40px; padding: 6px 10px; border: 2px solid #1d3245;
       border-radius: 6px; background: #2a9d8f; color: #fff; font-weight: 600; }
     .bau-automatik .bau-schalter[aria-pressed="false"] { background: #eee6d2; color: #5b6670; }
+    .bau-belegung .bau-schalter { flex: 1 1 30%; max-width: none; overflow: hidden; text-overflow: ellipsis; }
+    .bau-belegung-text { flex: 1 0 100%; font-size: 0.8rem; opacity: 0.8; }
     .bau-auswahl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
     .bau-farbe { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 6px; border: 2px solid rgba(29, 50, 69, 0.18); border-radius: 10px; background: #fff; font: inherit; font-size: 0.8rem; color: #1d3245; cursor: pointer; }
     .bau-farbe[aria-checked="true"] { border-color: #1d3245; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.2); font-weight: 700; }

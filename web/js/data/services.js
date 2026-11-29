@@ -282,6 +282,18 @@ const TEXTE = [
       { name: 'Marinestützpunkt', besuchText: 'Flottenbesuch mit Tag der offenen Tür' },
     ],
   },
+
+  // ------------------------------------------------------------------ Stufe 7: Hafenstadt (P70)
+  {
+    id: 'laeden', name: 'Läden an der Promenade', gruppe: 'an-land',
+    kurz: 'Kleine Läden an der Hafenpromenade Ost: Crews und Tagesgäste bummeln und kaufen ein.',
+    // An der Promenade Ost (Stufe 7) südlich des Yachthafens, Schaufenster zum Wasser
+    lage: { x: 296, y: -27, dreh: 0 }, radius: 16,
+    stufen: [
+      { name: 'Ladenzeile' },
+      { name: 'Ladenzeile mit Markthalle' },
+    ],
+  },
 ];
 
 /**

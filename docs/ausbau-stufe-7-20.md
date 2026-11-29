@@ -33,6 +33,8 @@ So bleibt alles, was heute gebaut ist, gültig und wiederverwendbar: Spielregeln
 
 ## 3. Die Stufen 7 bis 20
 
+Stufe 7 ist gebaut (P70, 29.11.2026), Beschreibung in [hafenstadt.md](hafenstadt.md). Abweichung vom Plan: Das Ziel zum Kauf ist der Regionsabschluss plus Ruf 4,5; der Ausbau kommt in drei Abschnitten, Steg E wächst danach mit zwei Stegprojekten.
+
 Die Stufe, die der Spieler sieht, ist eine Zahl von 1 bis 20. Bis Stufe 6 ist sie die Ausbaustufe des Heimathafens, wie heute. Ab Stufe 7 heißt sie **Verbundstufe**: Jede Stufe wird mit einem großen Bauprojekt oder einer Übernahme gekauft, wenn ihr Ziel erreicht ist (wie heute `stufen[].ziel` und `ausbau`). Jeder Standort hat daneben seine eigene **Ausbaustufe** 1 bis 9 mit den heutigen Stegprojekten, Versorgung und Services.
 
 | Stufe | Name | Wo | Was dazukommt (die eine neue Sache) | Großes Projekt | Kosten (Richtwert) | Ziel, um es zu kaufen (Richtwert) |

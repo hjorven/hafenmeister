@@ -10,7 +10,7 @@ import { FORMEN, formSetzen, formWaehlen } from '../web/js/render/landschaft/for
 import { HAFEN } from '../web/js/data/harbor.js';
 import { leuchttuerme } from '../web/js/render/landschaft/gelaende.js';
 
-const STUFEN = [1, 2, 3, 4, 5, 6];
+const STUFEN = [1, 2, 3, 4, 5, 6, 7];
 
 test('Engpass ist in jeder Stufe und jedem Revier breit genug, auch bei Niedrigwasser', () => {
   for (const name of Object.keys(REGIONEN)) {

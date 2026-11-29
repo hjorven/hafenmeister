@@ -196,6 +196,7 @@ export function buhnen(stufe) {
   for (let x = -380; x <= 400; x += 80) {
     if (x > 110 && x < 245) continue;                       // Engpass und Einfahrt
     if (stufe >= 5 && x > -40 && x < 245) continue;         // Außenhafen
+    if (stufe >= 7 && x > 190 && x < 380) continue;         // Yachthafen Ost (P70)
     if (x > -230 && x < 110) continue;                      // Stege
     // Strand von Norden her suchen: erstes Land unter offener See
     for (let y = 520; y > 0; y -= 4) {
@@ -244,6 +245,11 @@ export function wegePlan(stufe) {
   }
   if (stufe >= 5) w.push({ id: 'kai-aussenhafen', typ: 'promenade', punkte: [[2, 222], [150, 222]], breite: 13 });
   if (stufe >= 6) w.push(strasseNehrung());
+  if (stufe >= 7) {
+    // Hafenpromenade Ost (P70) mit zwei Zugängen von der Landstraße
+    w.push({ id: 'promenade-ost', typ: 'promenade', punkte: [[202, -3], [358, -3]], breite: 19 });
+    for (const x of [262, 342]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
+  }
   return w;
 }
 
@@ -302,9 +308,17 @@ function uferArt(art, px, py, h, typ, d, hafenAb) {
 export function hafenAbstand(px, py, stufe = 6) {
   // Stufe 1 und 2 bebauen nur den Westteil (Steg A und B); östlich davon reicht die Natur bis an den Ort
   const x1 = stufe <= 2 ? HAFENFLAECHE_KLEIN_X1 : HAFENFLAECHE.x1;
-  return Math.max(HAFENFLAECHE.x0 - px, px - x1, HAFENFLAECHE.y0 - py, py - HAFENFLAECHE.y1);
+  const a = Math.max(HAFENFLAECHE.x0 - px, px - x1, HAFENFLAECHE.y0 - py, py - HAFENFLAECHE.y1);
+  if (stufe < 7) return a;
+  // Stufe 7 (P70): Yachthafen Ost mit Promenade gehört dazu
+  const O = HAFENFLAECHE_OST7;
+  return Math.min(a, Math.max(O.x0 - px, px - O.x1, O.y0 - py, py - O.y1));
 }
 const HAFENFLAECHE_KLEIN_X1 = 0;
+/** Stufe 7 (P70): Yachthafen Ost, Promenade und Läden östlich der Barkasse. */
+export const HAFENFLAECHE_OST7 = { x0: 200, x1: 366, y0: -92, y1: 226 };
+/** Stufe 7: aufgeschüttete Promenade Ost (wie KAIFLAECHE, Pflaster bis y -13, dahinter Gras für die Läden). */
+export const KAI7 = { x0: 202, x1: 358, y0: -48, y1: 6 };
 
 function inPoly(px, py, poly) {
   let inside = false;
@@ -471,7 +485,10 @@ const BARKASSE6 = [[200, 0], [252, 0], [252, 150], [226, 178], [200, 178]];
 // Stufe 1 und 2: natürliche Rinne im See vor und hinter dem Seegatt (Mittellinie, halbe Breite)
 const SEEGATT_RINNE = { y0: 110, y1: 300, halb: 14 };
 // Stufe 6: Liegewanne an der Grossschiffspier westlich der Westmole (wie skripte/konzeptbilder/hafen_von_oben.py)
-const PIERWANNE6 = [[-365, 228], [20, 228], [20, 520], [-365, 520]];   // Marinepier und Kreuzfahrtpier, nach Norden auslaufend (Abstimmung Thread Anlagen)
+const PIERWANNE6 = [[-365, 228], [20, 228], [20, 520], [-365, 520]];
+// Stufe 7 (P70): Yachthafen Ost, ins Land gegraben östlich der Barkasse (wie BECKEN7 in skripte/konzeptbilder/hafen_von_oben.py)
+// Nach Norden bis y 220 offen, damit XL-Yachten an den Kopfplätzen E27/E28 auf jeder Küste Raum zum Drehen haben
+export const BECKEN7 = [[226, 0], [358, 0], [362, 100], [360, 220], [226, 220]];
 
 // ------------------------------------------------------------------ Geländeformen (formen.js, natur.js)
 
@@ -504,7 +521,8 @@ export function punkt(px, py, stufe, region) {
   const see = seeOffen;
   const hafenAb = hafenAbstand(px, py, stufe);
   // Ab Stufe 3 wird die Kaifläche aufgeschüttet, auch wo die Natur dort eine Bucht hatte
-  const kai = stufe >= 3 && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && py <= Math.min(KAIFLAECHE.y1, stegUfer(px)) && py > KAIFLAECHE.y0;
+  const kai = (stufe >= 3 && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && py <= Math.min(KAIFLAECHE.y1, stegUfer(px)) && py > KAIFLAECHE.y0)
+    || (stufe >= 7 && px > KAI7.x0 && px <= KAI7.x1 && py <= KAI7.y1 && py > KAI7.y0);
   let h, typ;
 
   if (q.L >= 0 || kai) {
@@ -682,6 +700,12 @@ export function punkt(px, py, stufe, region) {
       h = graben(h, px, py, PIERWANNE6, 8.5, 40, 2);
       if (py > 6) h = graben(h, px, py, BARKASSE6, 2.4, 10);
       if (v6 >= 0 && h < 0) typ = 'wasser';
+    }
+    if (stufe >= 7 && py > 6) {
+      // Yachthafen Ost (P70): Becken ins Land gegraben, tief genug für XL am Kopf von Steg E
+      const v7 = h;
+      h = graben(h, px, py, BECKEN7, 3.8 + 0.3 * wob, 12);
+      if (v7 >= 0 && h < 0) typ = 'wasser';
     }
   } else if (py > SEEGATT_RINNE.y0 && py < SEEGATT_RINNE.y1) {
     // Natürliches Seegatt durch die Nehrung: Rinne mit flachen Rändern, an den Enden Sandhaken.

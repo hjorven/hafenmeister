@@ -194,7 +194,7 @@ test('Bauplätze der Services liegen an Land, nicht auf Stegen, nicht im Wasser'
   const fehler = [];
   for (const s of SERVICES) {
     const lagenListe = [s.lage, ...s.stufen.map((st) => st.lage).filter(Boolean)];
-    for (const l of lagenListe) for (let stufe = Math.max(1, s.abStufe); stufe <= 6; stufe++) {
+    for (const l of lagenListe) for (let stufe = Math.max(1, s.abStufe); stufe <= 7; stufe++) {
       const h = punkt(l.x, l.y, stufe, ostsee).h;
       // Slip und Bootsverleih stehen mit Absicht an der Wasserkante
       if (h < (['slip', 'bootsverleih'].includes(s.id) ? -0.6 : 0.3)) fehler.push(`${s.id} Stufe ${stufe}: Boden ${h.toFixed(2)} m bei (${l.x}, ${l.y})`);
@@ -206,7 +206,7 @@ test('Bauplätze der Services liegen an Land, nicht auf Stegen, nicht im Wasser'
 });
 
 test('Anlagenflächen sind auf der Höhe planiert, die gelaende.js daraus macht', () => {
-  for (let stufe = 1; stufe <= 6; stufe++) for (const f of anlagenFlaechen(stufe)) {
+  for (let stufe = 1; stufe <= 7; stufe++) for (const f of anlagenFlaechen(stufe)) {
     const xs = f.poly.map((q) => q[0]), ys = f.poly.map((q) => q[1]);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     const h = punkt(cx, cy, stufe, ostsee).h;
@@ -246,14 +246,14 @@ test('In jeder Geländeform kommen alle Besuchsschiffe frei an, Anlagen stehen a
         fehler.push(...pruefeFahrt(`${vor}Seenotretter Stufe ${stufe}`, ls, gross ? SEENOT_MASSE.gross : SEENOT_MASSE.klein, TIEFGANG.seenot + 0.3,
           { stufe, h: HAFEN, plaetzeOhne: gross ? ['SK01'] : [] }));
       }
-      for (const r of RUNDFAHRTEN) fehler.push(...pruefeFahrt(`${vor}Barkasse ${r.name}`, lagen(r.weg, (seg, fahrt) => fahrt), [16, 4.4], TIEFGANG.barkasse + 0.3, { stufe: 6, h: HAFEN }));
+      for (const r of RUNDFAHRTEN) for (const stufe of [6, 7]) fehler.push(...pruefeFahrt(`${vor}Barkasse ${r.name} Stufe ${stufe}`, lagen(r.weg, (seg, fahrt) => fahrt), [16, 4.4], TIEFGANG.barkasse + 0.3, { stufe, h: HAFEN }));
       for (const sv of SERVICES) {
-        for (const l of [sv.lage, ...sv.stufen.map((st) => st.lage).filter(Boolean)]) for (let stufe = Math.max(1, sv.abStufe); stufe <= 6; stufe++) {
+        for (const l of [sv.lage, ...sv.stufen.map((st) => st.lage).filter(Boolean)]) for (let stufe = Math.max(1, sv.abStufe); stufe <= 7; stufe++) {
           const hh = punkt(l.x, l.y, stufe, ostsee).h;
           if (hh < (['slip', 'bootsverleih'].includes(sv.id) ? -0.6 : 0.3)) fehler.push(`${vor}${sv.id} Stufe ${stufe}: Boden ${hh.toFixed(2)} m`);
         }
       }
-      for (let stufe = 1; stufe <= 6; stufe++) for (const f of anlagenFlaechen(stufe)) {
+      for (let stufe = 1; stufe <= 7; stufe++) for (const f of anlagenFlaechen(stufe)) {
         const xs = f.poly.map((q) => q[0]), ys = f.poly.map((q) => q[1]);
         const hh = punkt((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, stufe, ostsee).h;
         if (Math.abs(hh - (f.hoehe ?? 1.2)) >= 0.25) fehler.push(`${vor}Fläche ${f.id} Stufe ${stufe} auf ${hh.toFixed(2)} m`);

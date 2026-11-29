@@ -96,11 +96,11 @@ function pruefeWeg(k, a, weg, m, wo) {
   }
 }
 
-test('Fahrwasser: jeder Liegeplatz ist erreichbar, Wege meiden Land und Stege, Stufe 1 bis 6, alle Stegbilder', () => {
+test('Fahrwasser: jeder Liegeplatz ist erreichbar, Wege meiden Land und Stege, Stufe 1 bis 7, alle Stegbilder', () => {
   const flach = new Set();
   for (const nr of STEGBILD_NR) {
     mitStegbild(nr, () => {
-      for (let st = 1; st <= 6; st++) {
+      for (let st = 1; st <= 7; st++) {
         const k = karteFuer(st);
         KARTE = k;
         const w = warteplaetze(st);
@@ -132,7 +132,7 @@ test('Fahrwasser: alle 10 Gelaendeformen, jeder Platz erreichbar, Bojen frei, Ra
   try {
     for (const { nr } of FORMEN) {
       formSetzen(nr);
-      for (let st = 1; st <= 6; st++) {
+      for (let st = 1; st <= 7; st++) {
         const k = karteFuer(st);
         KARTE = k;
         const w = warteplaetze(st);
@@ -163,7 +163,7 @@ test('Fahrwasser: alle 10 Gelaendeformen, jeder Platz erreichbar, Bojen frei, Ra
 });
 
 test('Fahrwasser: ab Stufe 3 erreichen Boote bis L die Bojen von See, aus mehreren Richtungen', () => {
-  for (let st = 3; st <= 6; st++) {
+  for (let st = 3; st <= 7; st++) {
     const k = karteFuer(st);
     const w = warteplaetze(st);
     const m = bootMass(GROESSE.L);
@@ -182,7 +182,7 @@ test('Fahrwasser: ab Stufe 3 erreichen Boote bis L die Bojen von See, aus mehrer
 });
 
 test('Fahrwasser: Wartebojen und Ankerplaetze liegen in freiem, tiefem Wasser', () => {
-  for (let st = 1; st <= 6; st++) {
+  for (let st = 1; st <= 7; st++) {
     const k = karteFuer(st);
     const w = warteplaetze(st);
     for (const b of w.bojen) assert.ok(befahrbar(k, b.x, b.z, 2.5, 1.5), `Stufe ${st}: Boje ${b.id} nicht in freiem Wasser`);
@@ -316,7 +316,7 @@ test('Vorbeifahrer: Bahnen und Runde auf dem Binnensee liegen in jeder Gelaendef
   try {
     for (const { nr } of FORMEN) {
       formSetzen(nr);
-      for (let st = 1; st <= 6; st++) {
+      for (let st = 1; st <= 7; st++) {
         const g = gelaendeAbfrage(st, R);
         for (const [bi, b] of seeBahnen(st).entries()) {
           const soll = b.art === 'gross' ? 3 : 1.2;

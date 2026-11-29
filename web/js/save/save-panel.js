@@ -13,6 +13,7 @@ import {
   installState, promptInstall, onInstallStateChange, exportReminderDue, IOS_INSTALL_TEXT,
 } from './pwa.js';
 import { STEGBILDER } from '../data/stegbilder.js';
+import { START_STUFEN } from '../features/kreativ.js';
 import { HAFEN } from '../data/harbor.js';
 import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { FORMEN } from '../render/landschaft/formen.js';
@@ -752,7 +753,7 @@ export function openSavePanel(opts) {
         : 'Vom alten Steg zum Seehafen: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.'));
     if (neuWoche) inhalt.append(wocheTeil());
     if (neuKreativ && !neuCode) {
-      const stufen = [1, 2, 3, 4, 5, 6].map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));
+      const stufen = START_STUFEN.map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));   // bis Stufe 7 (P70)
       const [kopf, reihe] = radioReihe('Startstufe', 'hm-neu-startstufe', stufen, neuStartStufe, (n) => {
         neuStartStufe = n;
         for (const k of reihe.children) k.setAttribute('aria-checked', String(k.dataset.wert === String(n)));
