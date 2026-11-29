@@ -456,6 +456,8 @@ function manager(game) {
       setSea: (l) => m.setSea(l),
       setWind: (d, s) => m.setWind(d, s),
       setShelter: (fn) => { m.shelter = fn || defaultShelter; },
+      // Schutz vor Seegang an einer Stelle (0 bis 1), wie ihn das Schaukeln nutzt (boot-lod.js)
+      schutz: (x, z) => m.shelter(x, z),
       // Wind beim Anlegen (P34, features/wind.js): (info, berth) => Faktor fürs Tempo der letzten Meter (1 = normal)
       setAnlegeFaktor: (fn) => { m.anlegeFaktor = fn || null; },
       berthFromPlatz,
@@ -1762,6 +1764,15 @@ class BoatAnim {
     return false;
   }
 
+  /** Liegt das Boot noch genau so fest wie beim Einsammeln (boot-lod.js)? Jeder Auftrag, ein neuer
+   *  Platz, Segel, Fender oder ein Ruck beim Anlegen weckt es auf. */
+  lodRuhig() {
+    const p = this.lodPose;
+    return !!p && this.moored && this.state === 'moored' && !this.task && !this.tasks.length && this.bump === 0
+      && this.berth === p.berth && this.x === p.x && this.z === p.z && this.heading === p.heading
+      && this.sail === this.sailTarget && this.fender === this.fenderTarget && this.model.visible !== false;
+  }
+
   priorityOver(o) {
     // Hafenregel: Auslaufende haben Vorrang vor Einlaufenden (wer hinaus will, macht Platz frei)
     const raus = (b) => (b.state === 'leaving' ? 1 : 0);
@@ -1786,6 +1797,12 @@ class BoatAnim {
   }
 
   update(dt, t) {
+    // Detailstufen (render/boot-lod.js, P68): ein ruhig liegendes Boot wird gesammelt gezeichnet und
+    // schaukelt im Shader mit genau dieser Formel weiter. Solange sich nichts ändert, rechnet es hier nichts.
+    if (this.lodRuht) {
+      if (this.lodRuhig()) return;
+      this.lodRuht = false;
+    }
     this.prevSpeed = this.speed;
     this.turnRate *= 0.9;
     // Zeitraffer: ausserhalb des Bildes faehrt ein Boot auf freier Strecke viermal so schnell,

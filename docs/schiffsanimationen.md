@@ -98,6 +98,8 @@ Seegang und Wind für Ereignisse: `game.boatAnim.setSea(0 bis 1)`, `game.boatAni
 
 Ein einziger `onTick` für alle Boote, keine Speicheranforderungen pro Bild. Leinen liegender Boote werden auf Touch-Geräten nur jedes zweite Bild nachgeführt. Kielwasser und Schaum teilen sich Geometrie und Material.
 
+Ruhig liegende Boote zeichnet `render/boot-lod.js` je nach Entfernung gesammelt (ein Netz je Boot oder ein Block für alle fernen) und lässt sie im Shader mit derselben Formel schaukeln; dann rechnet `apply()` für sie nichts (`BoatAnim.lodRuht`, `lodRuhig()`). Wer das Schaukeln hier ändert, zieht `SCHAUKEL_GLSL` dort mit. Siehe [leistung-boote.md](leistung-boote.md).
+
 ## Fahrwasser: Wege aus der Karte des Geländes
 
 Seit dem Gelände-Umbau (Thread "Boote ums Gelände herum führen") gibt es keine festen Wegpunkte mehr. Jede Fahrt wird beim Losfahren aus einer Karte berechnet (`web/js/world/fahrwasser.js`, reine Rechnung ohne Three.js):

@@ -25,6 +25,7 @@ const MODULES = [
   './render/boats/verkehr.js',
   './render/boat-anim.js',
   './render/boat-view.js',
+  './render/boot-lod.js',              // P68: Detailstufen und Sammelzeichnen für Boote (docs/leistung-boote.md)
   './render/paeckchen.js',             // P27: Päckchen, Boote längsseits an anderen Booten
   './render/stammgast-zeichen.js',     // P25: Treuewimpel am Heck, Lieblingsplatz eines Stammgasts
   './render/people.js',
