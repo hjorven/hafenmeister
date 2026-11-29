@@ -37,4 +37,18 @@ Alle in `web/js/data/economy.js`, Übersicht in [zahlen.md](zahlen.md): `stufen[
 
 ## Geprüft
 
-Siehe PR. Bilder in `/mnt/project-files/ausbau-p71/`.
+- Alle Tests ohne Browser, erweitert auf Stufe 8: `stufe7`, `besuchswege` (Fährweg im tiefen Wasser auf allen Küsten und Stegbildern), `erfolge` (Schild Fährhafen), `services` (geschenkt, Abfahrten, Sturm), `gaestewuensche`, `kreativ`, `yachtsteg`, `verschoenern`, `balance`, `zahlen`.
+- `node tools/liegeplaetze/pruefen.mjs`: 0 Funde. `node tools/stegbilder/erzeugen.mjs --pruefen`: alle 12 Varianten bestehen Stufe 1 bis 8. `node tools/seeds-pruefen.mjs 20 1` (Stufe 1 bis 8): 300 Seeds, 0 durchgefallen.
+- `node tools/grossschiffe/pruefen.cjs --stufe 8 --seeds 1` (15 Küsten): 0 Funde. Hinweise: Die Fähre streift auf einigen Küsten mit einem Rumpfpunkt den Kopf der Pier P, an Küste 4 (Bodden) läuft sie beim Auslaufen dicht an der Pierspitze vorbei; wie beim Kreuzfahrtschiff kein Fund.
+- Im Spiel an Handy (iPhone 13) und PC: `?stufe=8&services=alle`, Fähre am Anleger, Ablegen mit Horn und Klappen, Rückkehr, 40 Tagesgäste am Anleger, Vorstau vor der Abfahrt, keine Fehler in der Konsole. Bilder in `/mnt/project-files/ausbau-p71/`.
+
+## Leistung am Handy (Messung 29.11.2026)
+
+`/mnt/project-files/leistung-p68/vergleich.cjs`, iPhone 13, `?stufe=7|8&services=alle&testtempo=150&seed=3`, Startansicht, je Stufe zweimal (Software-Grafik, die Zahl der Boote schwankt):
+
+| Stufe | Dreiecke | Aufrufe | CPU je Bild | Boote |
+|---|---|---|---|---|
+| 7 | 209.000 / 226.000 | 517 / 666 | 2,9 / 4,3 ms | 104 / 98 |
+| 8 | 209.000 / 222.000 | 599 / 572 | 3,4 / 3,9 ms | 104 / 105 |
+
+Stufe 8 liegt im Mittel gleichauf mit Stufe 7 (Budget: höchstens rund 10 % mehr). Die Fähre bewegt sich und wird darum nicht von `render/sammler.js` gesammelt; ihre Teile sind je Material zu einem Netz zusammengefasst (`zusammenfassen` in `render/services-models.js`), Klappen und Autos je eine eigene Gruppe.
