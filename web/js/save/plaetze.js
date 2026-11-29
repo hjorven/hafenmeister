@@ -24,6 +24,8 @@ import {
   speicher, wrap, unwrap, loadGame, saveGame, altenStandLesen, KEY_SAVE, KEY_BACKUP, SaveError,
 } from './storage.js';
 import { hafenNameSauber, zeichenKuerzen } from '../data/hafenflagge.js';
+import { regelnVon } from '../data/herausforderungen.js';
+import { wochenhafenVon } from '../data/wochenhafen.js';
 
 export const KEY_INDEX = 'hafenmeister.plaetze';
 export const KEY_ALT = 'hafenmeister.save'; // alter zweiter Speicherweg aus state.js
@@ -105,6 +107,10 @@ export function infoAus(game) {
     region: typeof game?.region === 'string' ? game.region : 'ostsee',
     // Kreativmodus (P45): in der Liste markiert, zählt nicht für die Nordsee (save/reviere.js)
     ...(game?.modules?.kreativ?.an === true ? { kreativ: true } : {}),
+    // Herausforderung (P42): Sonderregeln, in der Liste genannt
+    ...(regelnVon(game).length ? { hf: regelnVon(game) } : {}),
+    // Wochenhafen (P42): Kalenderwoche
+    ...(wochenhafenVon(game) ? { woche: wochenhafenVon(game).woche } : {}),
   };
 }
 

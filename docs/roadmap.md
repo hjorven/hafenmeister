@@ -255,7 +255,7 @@ Jorven (12.11.2026): Jedes Feature wird komplett ausgebaut. Jedes bekommt ein ei
 | F18 | Gästebuch: letzte 20 Bewertungen am Hafenbüro | erledigt (PR 154) | P14 |
 | F19 | Statistikseite: Belegung und Einnahmen der letzten 30 Tage, Einnahmen nach Quelle | erledigt (P41, [Statistik](statistik.md)) | P41 |
 | F20 | Saisonbilanz nach dem Winter | erledigt (P41, Winterpause mit Quellen, Belegung, Vergleich) | P41 |
-| F21 | Herausforderungen mit Seed (nur Segler, kein Hafenbüro, doppelte Ankünfte) | offen | P42 |
+| F21 | Herausforderungen mit Seed (nur Segler, kein Hafenbüro, doppelte Ankünfte) | erledigt (P42 Teil 2): Neues Spiel, Herausforderung mit drei Schaltern, fest im Spielstand, Erfolge markiert, im Hafen-Code enthalten, [herausforderungen.md](herausforderungen.md) | P42 |
 | F22 | Fotoaufträge und Postkarte | erledigt (P43): Postkartenverlag bestellt Fotos, zwölf Motive (Sonnenuntergang, Anleger, voller Steg, Sonderaufträge an besonderen Tagen), Zettel und goldener Knopf im Fotomodus, Honorar, Reiter „Postkarten“ im Logbuch, Postkarte sichern, docs/fotoauftraege.md | P43 |
 | F23 | Hafenname und Flagge, sichtbar an Einfahrt und Mast | erledigt (P44, [Hafenflagge](hafenflagge.md)) | P44 |
 | F24 | Kreativmodus als eigener Spielstand | erledigt (P45): Spielart Kreativ im Fenster Neues Spiel mit Startstufe 1 bis 6, volle Kasse, Ausbau ohne Ziel, keine Tagesziele und Erfolge, Chip Gestalten mit acht frei setzbaren Stücken, [kreativ.md](kreativ.md) | P45 |
@@ -306,7 +306,7 @@ Jorven (12.11.2026): Jedes Feature wird komplett ausgebaut. Jedes bekommt ein ei
 | Nr | Feature | Status | Paket |
 |---|---|---|---|
 | F41 | Hafen als Code: Startwert, Stegbild, Ausbau als kurzer Code, Ansicht im Kreativmodus | erledigt (P42 Teil 1, PR 468): Spielstände, Als Code teilen; Neues Spiel, Hafen aus Code oder Link `?code=`; als normaler Hafen dieselbe Welt, als Kreativ-Ansicht derselbe Ausbau, [hafencode.md](hafencode.md) | P42 |
-| F42 | Wochenhafen: fester Startwert je Kalenderwoche, 30 Tage, Ergebniskarte als Bild | offen | P42 |
+| F42 | Wochenhafen: fester Startwert je Kalenderwoche, 30 Tage, Ergebniskarte als Bild | erledigt (P42 Teil 3): Spielart Wochenhafen, gleicher Hafen und Regel je Kalenderwoche, Chip mit Tag, nach Tag 30 Ergebniskarte als PNG mit Hafenbild, Flagge und Kennzahlen; Bestenliste mit P58, [wochenhafen.md](wochenhafen.md) | P42 |
 
 ---
 
@@ -717,7 +717,7 @@ Viele Pakete ändern `web/js/sim.js`. Regel: kleine, getrennte Änderungen, vor 
 | Paket | Titel (Thread) | Inhalt | Thread |
 |---|---|---|---|
 | P41 | Statistik und Saisonbilanz | F19, F20 | erledigt (PR 315, Thread "Statistik und Saisonbilanz zeigen") |
-| P42 | Herausforderungen, Wochenhafen und Hafen als Code | F21, F41, F42 (nach P09, P45) | teilweise: Teil 1 Hafen als Code gemergt (PR 468, [hafencode.md](hafencode.md)); Teil 2 Herausforderungen und Teil 3 Wochenhafen folgen |
+| P42 | Herausforderungen, Wochenhafen und Hafen als Code | F21, F41, F42 (nach P09, P45) | erledigt: Hafen als Code (PR 468, [hafencode.md](hafencode.md)), Herausforderungen (PR 471, [herausforderungen.md](herausforderungen.md)) und Wochenhafen (PR 471, [wochenhafen.md](wochenhafen.md)) |
 | P43 | Fotoaufträge und Postkarten | F22 | erledigt (PR 436, Thread "Fotoaufträge ins Spiel bringen", [fotoauftraege.md](fotoauftraege.md)) |
 | P44 | Hafenname und Flagge | F23, F27 (Auswahl beim Start) | erledigt (PR 429, Thread "Hafenname und eigene Flagge geben", [Hafenflagge](hafenflagge.md)) |
 | P45 | Kreativmodus | F24 | erledigt (PR 464, Thread "Kreativmodus bauen", [kreativ.md](kreativ.md)) |
@@ -745,7 +745,7 @@ Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) (13.11.2026). Der Heimathafen
 |---|---|---|---|---|
 | P67 | Stufe-6-Annahmen lösen | `regionDone` an `verbund.abschlussStufe` statt `maxStage`, Grenzen in `vielfalt.js`, Schlüssel 7 bis 9 in `economy.js`, Tests mit Test-Stufe 7; nichts Sichtbares | Welle 2 | erledigt (PR 463 und PR 467, 28.11.: Abschlussstufe `verbund.abschlussStufe`, `stufenWert`, `bildStufe`, `tests/stufe7.test.mjs`; Einträge 7 bis 9 kommen mit P70 bis P72) |
 | P68 | Leistung für große Häfen | Detailstufen für liegende Boote, gesammeltes Zeichnen, Leistungsbudget je Szene (Abschnitt 6.6 des Plans) | P67 | erledigt (PR 473) |
-| P69 | Bedienung großer Häfen | Zeiger zu wartenden Booten, Sprung zu Stegen | P55, P67 | erledigt: Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; [hafenzeichen.md](hafenzeichen.md) Abschnitt 3a und 3b |
+| P69 | Bedienung großer Häfen | Zeiger zu wartenden Booten, Sprung zu Stegen | P55, P67 | erledigt (PR 470): Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; [hafenzeichen.md](hafenzeichen.md) Abschnitt 3a und 3b |
 | P70 | Stufe 7 Hafenstadt | Yachthafen Ost (Steg E), Promenade, Belegungsplan je Steg; `harbor.js` Stufe 7, Gelände und Seeds geprüft | P67, P68, P69, P83 | neu |
 | P71 | Stufe 8 Fährhafen | Fähranleger, Inselfähre nach Fahrplan | P70, P66 | neu |
 | P72 | Stufe 9 Werfthafen | Werft mit Schiffslift, großes Winterlager | P71, P20 | neu |

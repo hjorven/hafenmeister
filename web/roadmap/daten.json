@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "8162138"
+  "commit": "09351ab"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -986,10 +986,11 @@
    "id": "P42",
    "titel": "Herausforderungen, Wochenhafen und Hafen als Code",
    "inhalt": "F21, F41, F42 (nach P09, P45)",
-   "thread": "teilweise: Teil 1 Hafen als Code gemergt (PR 468, hafencode.md); Teil 2 Herausforderungen und Teil 3 Wochenhafen folgen",
+   "thread": "erledigt: Hafen als Code (PR 468, hafencode.md), Herausforderungen (PR 471, herausforderungen.md) und Wochenhafen (PR 471, wochenhafen.md)",
    "welle": 4,
    "prs": [
-    468
+    468,
+    471
    ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
@@ -997,8 +998,12 @@
     "F41",
     "F42"
    ],
-   "status": "teilweise",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    131,
+    132,
+    133
+   ]
   },
   {
    "id": "P43",
@@ -1516,13 +1521,17 @@
    "id": "P69",
    "titel": "Bedienung großer Häfen",
    "inhalt": "Zeiger zu wartenden Booten, Sprung zu Stegen",
-   "thread": "erledigt: Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; hafenzeichen.md Abschnitt 3a und 3b",
+   "thread": "erledigt (PR 470): Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; hafenzeichen.md Abschnitt 3a und 3b",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    470
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    134
+   ]
   },
   {
    "id": "P70",
@@ -2344,8 +2353,8 @@
   {
    "code": "F21",
    "text": "Herausforderungen mit Seed (nur Segler, kein Hafenbüro, doppelte Ankünfte)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P42 Teil 2): Neues Spiel, Herausforderung mit drei Schaltern, fest im Spielstand, Erfolge markiert, im Hafen-Code enthalten, herausforderungen.md",
    "pakete": [
     "P42"
    ],
@@ -2584,8 +2593,8 @@
   {
    "code": "F42",
    "text": "Wochenhafen: fester Startwert je Kalenderwoche, 30 Tage, Ergebniskarte als Bild",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P42 Teil 3): Spielart Wochenhafen, gleicher Hafen und Regel je Kalenderwoche, Chip mit Tag, nach Tag 30 Ergebniskarte als PNG mit Hafenbild, Flagge und Kennzahlen; Bestenliste mit P58, wochenhafen.md",
    "pakete": [
     "P42"
    ],
@@ -4740,8 +4749,8 @@
     "P60"
    ],
    "zaehler": {
-    "erledigt": 13,
-    "teilweise": 1,
+    "erledigt": 14,
+    "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
     "offen": 0,
@@ -4799,8 +4808,8 @@
   }
  ],
  "gesamt": {
-  "erledigt": 70,
-  "teilweise": 1,
+  "erledigt": 71,
+  "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
   "offen": 15,
@@ -4808,11 +4817,11 @@
   "alle": 87
  },
  "punkteGesamt": {
-  "erledigt": 207,
+  "erledigt": 209,
   "teilweise": 5,
   "arbeit": 0,
   "frage": 1,
-  "offen": 5,
+  "offen": 3,
   "entfaellt": 1,
   "alle": 219
  },
@@ -6388,20 +6397,91 @@
    "datum": "2026-11-28",
    "quelle": "kreativmodus/handy-3-gestalten.png",
    "nr": 130
+  },
+  {
+   "datei": "p42-pr468-handy-hafencode.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Hafen als Code: Code kopieren und teilen",
+   "pr": 468,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f41-handy-1-als-code-teilen.png",
+   "nr": 131
+  },
+  {
+   "datei": "p42-pr471-pc-herausforderung.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Neues Spiel mit Herausforderung (nur Segler, ohne Hafenbüro, doppelte Ankünfte)",
+   "pr": 471,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f21-pc-1-neues-spiel.png",
+   "nr": 132
+  },
+  {
+   "datei": "p42-pr471-pc-wochenhafen.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Wochenhafen: Ergebniskarte nach der Woche",
+   "pr": 471,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f42-pc-3-ergebniskarte.png",
+   "nr": 133
+  },
+  {
+   "datei": "p69-pr470-pc-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Großer Hafen: Stegschilder mit freien Plätzen",
+   "pr": 470,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "bedienung-p69/pc-1-stufe6-stegschilder.png",
+   "nr": 134
   }
  ],
  "neueBilder": [
+  134,
+  133,
+  131,
   130,
   128,
   127,
   126,
   124,
-  123,
-  121,
-  119,
-  117
+  123
  ],
  "merges": [
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: P42 (PR 468, 471) und P69 (PR 470) mit Bildern",
+   "pr": 474,
+   "pakete": [
+    "P42",
+    "P69"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Zeitraffer: Nordsee-Hafen wie über Neues Spiel anlegen (--revier nordsee)",
+   "pr": 472,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Herausforderungen und Wochenhafen (P42 Teil 2 und 3, F21, F42)",
+   "pr": 471,
+   "pakete": [
+    "P42"
+   ]
+  },
   {
    "datum": "2026-11-29",
    "titel": "Roadmap-Pflege: P45 Kreativmodus (PR 464) mit Bildern",
@@ -6479,24 +6559,6 @@
     "P67",
     "P45"
    ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Abfahrtsgrenze nur auf Küsten mit einem einzigen Weg nach draußen",
-   "pr": 461,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Arbeitsplan: Abfahrtsgrenze 11 (PR 459)",
-   "pr": 460,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Abfahrtsgrenze von 8 auf 11 Auslaufende",
-   "pr": 459,
-   "pakete": []
   }
  ]
 }
