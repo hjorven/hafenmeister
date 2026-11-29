@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="358" viewBox="0 0 760 358" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="760" height="358" rx="10" fill="#f4efe3" stroke="#d8cdb4"/>
-<text x="20" y="32" font-size="19" font-weight="700" fill="#16324a">Roadmap: 72 von 86 Paketen erledigt</text>
-<text x="20" y="54" font-size="13" fill="#4a5d6c">0 teilweise, 0 in Arbeit, 14 offen, 1 zusammengelegt · Stand 29.11.2026</text>
+<text x="20" y="32" font-size="19" font-weight="700" fill="#16324a">Roadmap: 73 von 86 Paketen erledigt</text>
+<text x="20" y="54" font-size="13" fill="#4a5d6c">0 teilweise, 0 in Arbeit, 13 offen, 1 zusammengelegt · Stand 29.11.2026</text>
 <text x="20" y="91" font-size="13" fill="#16324a">Welle 0: Gelände und Bootswege</text>
 <rect x="330" y="78" width="340" height="18" rx="4" fill="#e3dccb"/>
 <rect x="330.0" y="78" width="340.0" height="18" fill="#23897d"/>
@@ -29,8 +29,8 @@
 <text x="682" y="261" font-size="13" fill="#16324a">1/2</text>
 <text x="20" y="295" font-size="13" fill="#16324a">Welle 6: Ausbau Stufe 7 bis 20</text>
 <rect x="330" y="282" width="340" height="18" rx="4" fill="#e3dccb"/>
-<rect x="330.0" y="282" width="63.8" height="18" fill="#23897d"/>
-<text x="682" y="295" font-size="13" fill="#16324a">3/16</text>
+<rect x="330.0" y="282" width="85.0" height="18" fill="#23897d"/>
+<text x="682" y="295" font-size="13" fill="#16324a">4/16</text>
 <rect x="20" y="322" width="12" height="12" rx="2" fill="#23897d"/>
 <text x="37" y="332" font-size="12" fill="#4a5d6c">erledigt</text>
 <rect x="110" y="322" width="12" height="12" rx="2" fill="#e8b23a"/>
