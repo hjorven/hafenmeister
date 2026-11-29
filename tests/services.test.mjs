@@ -13,11 +13,12 @@ test('Katalog ist vollstaendig und eindeutig', () => {
   for (const s of SERVICES) {
     assert.ok(!ids.has(s.id), `doppelte id ${s.id}`);
     ids.add(s.id);
-    assert.ok(s.abStufe >= 1 && s.abStufe <= 7, s.id);   // Stufe 7: Läden an der Promenade (P70)
+    assert.ok(s.abStufe >= 1 && s.abStufe <= 8, s.id);   // Stufe 7: Läden an der Promenade (P70), Stufe 8: Fährlinie (P71)
     assert.ok(s.stufen.length >= 1, s.id);
     assert.ok(Number.isFinite(s.lage.x) && Number.isFinite(s.lage.y), s.id);
-    for (const st of s.stufen) {
-      assert.ok(st.kosten > 0, `${s.id} kosten`);
+    for (const [i, st] of s.stufen.entries()) {
+      // geschenkt (P71 Fährlinie): die erste Stufe kommt mit dem Ausbau und kostet nichts
+      assert.ok(st.kosten > 0 || (s.geschenkt && i === 0 && st.kosten === 0), `${s.id} kosten`);
       for (const b of st.braucht ?? []) assert.ok(SERVICE_BY_ID[b.id], `${s.id} braucht ${b.id}`);
       for (const syn of st.wirkung?.synergie ?? []) assert.ok(SERVICE_BY_ID[syn.id], `${s.id} synergie ${syn.id}`);
     }
@@ -49,7 +50,8 @@ test('Liste zeigt nur Services der erreichten Hafenstufe', () => {
   const ids = R.liste(neuerZustand(), { stufe: 1 }).map((x) => x.id);
   assert.deepEqual(ids, ['bootsverleih', 'baecker']);
   assert.ok(R.liste(neuerZustand(), { stufe: 6 }).length === SERVICES.filter((s) => s.abStufe <= 6).length);
-  assert.ok(R.liste(neuerZustand(), { stufe: 7 }).length === SERVICES.length);
+  assert.ok(R.liste(neuerZustand(), { stufe: 7 }).length === SERVICES.filter((s) => s.abStufe <= 7).length);
+  assert.ok(R.liste(neuerZustand(), { stufe: 8 }).length === SERVICES.length);
 });
 
 test('Einnahmen: Tagesgeschaeft mit Wetter, Kunden mit Filter, keine laufenden Kosten', () => {
@@ -219,4 +221,26 @@ test('Liste der Großschiffbesuche fürs Abschlussziel passt zum Katalog', async
   const [anleger, stuetzpunkt] = SERVICE_BY_ID.marineanleger.stufen.map((st) => st.wirkung.besuch);
   assert.ok(GROSSSCHIFF_BESUCHE.includes(stuetzpunkt.art));
   assert.ok(stuetzpunkt.alleTage < anleger.alleTage);
+});
+
+// P71 Fährhafen: Die Fährlinie kommt mit dem Ausbau zu Stufe 8 geschenkt, fährt mehrmals am Tag und fällt bei Sturm aus
+test('Fährlinie: geschenkt ab Stufe 8, Abfahrten je Tag, Sturm fällt aus', () => {
+  const z = neuerZustand();
+  assert.deepEqual(R.geschenke(z, { stufe: 7 }), []);
+  assert.equal(R.stufeVon(z, 'faehre'), 0);
+  assert.deepEqual(R.geschenke(z, { stufe: 8 }), ['faehre']);
+  assert.equal(R.stufeVon(z, 'faehre'), 1);
+  assert.deepEqual(R.geschenke(z, { stufe: 8 }), [], 'nur einmal');
+  const b1 = ECONOMY.services.faehre.stufen[0].wirkung.besuch;
+  const tag = (n, wetter) => R.tagesabschluss(z, { tag: n, wetter, boote: [] }, () => 0.5);
+  const t1 = tag(1, 'sonne');
+  const f1 = t1.besuche.find((b) => b.art === 'faehre');
+  assert.ok(f1, 'Fähre fährt am ersten Tag');
+  assert.equal(f1.fahrten, b1.fahrten);
+  assert.equal(f1.einnahme, b1.einnahme * b1.fahrten);
+  const t2 = tag(2, 'sturm');
+  assert.ok(!t2.besuche.some((b) => b.art === 'faehre'), 'bei Sturm keine Fahrt');
+  assert.deepEqual(t2.ausfall?.map((a) => a.art), ['faehre']);
+  assert.ok(tag(3, 'sonne').besuche.some((b) => b.art === 'faehre'), 'am Tag nach dem Sturm fährt sie wieder');
+  assert.equal(z.anzahl.faehre, 2 * b1.fahrten, 'Zähler zählt Abfahrten');
 });

@@ -496,8 +496,12 @@ export function init(game) {
         const neuGr = Object.keys(dann.mix).filter((k) => !(k in (jetzt?.mix ?? {})));
         if (neuGr.length) nutzen.push(`Jetzt kommen auch Boote der Größe ${neuGr.join(', ')}.`);
         // Was die neue Stufe sonst bringt (Stufe 7 Hafenstadt, P70: Läden an der Promenade, Belegungsplan)
-        const neuSvc = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe).map(([k]) => SERVICE_NAME[k] ?? k);
+        const neuAlle = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe);
+        const neuSvc = neuAlle.filter(([, d]) => !d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
         if (neuSvc.length) nutzen.push(`Neu zu bauen: ${neuSvc.join(', ')}.`);
+        // geschenkt (P71 Fährhafen): kommt mit dem Ausbau und läuft ab dem ersten Tag, danach ausbaubar
+        const mitDabei = neuAlle.filter(([, d]) => d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
+        if (mitDabei.length) nutzen.push(`Mit dabei: ${mitDabei.join(', ')}, ab dem ersten Tag in Betrieb.`);
         if (ECONOMY.belegungsplan?.abStufe === dann.stufe) nutzen.push('Belegungsplan je Steg für die Leitstelle.');
       }
       // Ausbau in Bauabschnitten (Roadmap P18): einzeln bezahlt, jeder Abschnitt wird ueber Nacht gebaut

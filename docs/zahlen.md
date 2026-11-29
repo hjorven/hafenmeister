@@ -24,7 +24,8 @@ Zahlen in economy.js ändern und die Datei neu schreiben. `tests/zahlen.test.mjs
 | 4 | Marina | 29 | S 0,24, M 0,34, L 0,42 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai, 19.000 € |
 | 5 | Küstenmarina | 31 | S 0,2, M 0,33, L 0,41, XL 0,06 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe, 31.500 € |
 | 6 | Seehafen | 31 | S 0,18, M 0,32, L 0,42, XL 0,08 | 6 Großschiffbesuche, Ruf 4,5, alle Plätze | Yachthafen Ost, 120.000 € |
-| 7 | Hafenstadt | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | Saisonziele | - |
+| 7 | Hafenstadt | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | 600 Gäste, Ruf 4,5 | Fähranleger, 230.000 € |
+| 8 | Fährhafen | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | Saisonziele | - |
 
 ## Liegegeld je Klasse
 
@@ -233,6 +234,10 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 |  | 2 | Marinestützpunkt | 6 | 45.000 € | 4,6 | proTag 450; freischalten [marine]; sturmschutz 0,2; ruf 0,08; Besuch alle 3 Tage, 4.200 € |
 | Läden an der Promenade | 1 | Ladenzeile | 7 | 14.000 € | - | kunden {anteil:0.45, preis:9, wetter:{regen:0.7, sturm:0.3}}; tagesgaeste 30; ruf 0,05 |
 |  | 2 | Ladenzeile mit Markthalle | 7 | 32.000 € | 4,4 | kunden {anteil:0.7, preis:11, wetter:{regen:0.85, sturm:0.4}}; tagesgaeste 60; ruf 0,1; synergie [{id:fischhalle, faktor:1.1}] |
+| Fährlinie | 1 | Inselfähre | 8 | 0 € | - | wetter {regen:0.8, sturm:0}; Besuch alle 1 Tage, 650 € |
+|  | 2 | Fährterminal mit Wartehalle | 8 | 30.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
+|  | 3 | Sommerfahrplan | 8 | 40.000 € | 4,6 | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
+|  | 4 | Autodeck mit Vorstau | 8 | 45.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,1; Besuch alle 1 Tage, 1.200 € |
 
 ## Jugendtraining
 
