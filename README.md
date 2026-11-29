@@ -48,13 +48,13 @@ Nach der Balancing-Rechnung (P17, PR 331) dauert die Ostsee 99 bis 113 Spieltage
 **Neueste Bilder aus dem Spiel** (antippen öffnet das Paket):
 
 <table><tr>
+<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P84"><img src="web/roadmap/bilder/p84-pr513-handy-verholen.jpg" alt="Kreuzfahrtschiff dreht vor der Pier (Handy)" width="100%"></a><br><sub>P84 · Kreuzfahrtschiff dreht vor der Pier (Handy) · PR 513</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P71"><img src="web/roadmap/bilder/p71-pr497-handy-faehre-anleger.jpg" alt="Stufe 8: Fähre mit Autos am Anleger" width="100%"></a><br><sub>P71 · Stufe 8: Fähre mit Autos am Anleger · PR 497</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P89"><img src="web/roadmap/bilder/p89-pr496-pc-krabbenfest.jpg" alt="Krabbenfest als eigenes Nordsee-Ereignis" width="100%"></a><br><sub>P89 · Krabbenfest als eigenes Nordsee-Ereignis · PR 496</sub></td>
-<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P69"><img src="web/roadmap/bilder/p69-pr488-handy-stegschilder.jpg" alt="Stegschilder mit freien Plätzen am Handy (Stufe 7)" width="100%"></a><br><sub>P69 · Stegschilder mit freien Plätzen am Handy (Stufe 7) · PR 488</sub></td>
 </tr><tr>
+<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P69"><img src="web/roadmap/bilder/p69-pr488-handy-stegschilder.jpg" alt="Stegschilder mit freien Plätzen am Handy (Stufe 7)" width="100%"></a><br><sub>P69 · Stegschilder mit freien Plätzen am Handy (Stufe 7) · PR 488</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P70"><img src="web/roadmap/bilder/p70-pr477-handy-belegungsplan.jpg" alt="Stufe 7: Belegungsplan je Steg" width="100%"></a><br><sub>P70 · Stufe 7: Belegungsplan je Steg · PR 477</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P68"><img src="web/roadmap/bilder/p68-pr473-pc-voller-hafen.jpg" alt="Voller Seehafen mit Detailstufen für liegende Boote" width="100%"></a><br><sub>P68 · Voller Seehafen mit Detailstufen für liegende Boote · PR 473</sub></td>
-<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P69"><img src="web/roadmap/bilder/p69-pr470-pc-stegschilder.jpg" alt="Großer Hafen: Stegschilder mit freien Plätzen" width="100%"></a><br><sub>P69 · Großer Hafen: Stegschilder mit freien Plätzen · PR 470</sub></td>
 </tr></table>
 
 <details><summary><b>Welle 0: Gelände und Bootswege</b> (6 von 6 erledigt)</summary>
