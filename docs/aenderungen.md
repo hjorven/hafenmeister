@@ -7,6 +7,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 ## 29.11.2026
 
 - Bodden und Schären: Das tiefere Wasser vor der Hafeneinfahrt läuft jetzt unregelmäßig ins flache Wasser aus. Vorher lag es als scharfes dunkles Rechteck im Bodden, wie ein Schwimmbecken.
+- Hafenhorn: Wer das Büro lange genug gedrückt hält, bekommt das Horn jetzt sicher, auch auf langsamen Geräten. Vorher zählte ein Zeitgeber, der bei ruckelndem Bild erst nach dem Loslassen drankam, und das Horn blieb trotz langem Drücken stumm.
 - Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
 - Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
 - Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
