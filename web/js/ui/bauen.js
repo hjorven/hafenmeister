@@ -803,7 +803,8 @@ export function init(game) {
 
   function alsGeist(obj, material) {
     obj.traverse((o) => {
-      if (o.isMesh) { o.material = material; o.renderOrder = 12; o.castShadow = false; delete o.userData.pick; }
+      // layers: ein gesammelt gezeichnetes Teil (render/sammler.js) ist für die Kamera versteckt, der Geist nicht
+      if (o.isMesh) { o.material = material; o.renderOrder = 12; o.castShadow = false; o.layers.set(0); delete o.userData.pick; }
       if (o.isLine || o.isLineSegments) o.visible = false;
     });
     delete obj.userData.pick;
