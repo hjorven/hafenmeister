@@ -6,6 +6,7 @@
 // Marine mit breiten Betonpiers und Backsteinbau (Kiel), Museumshafen vor Speichern (Ebeltoft),
 // Werft mit grosser Halle am Becken (Heiligenhafen, Marstal), Seenotretter am eigenen Steg (Laboe).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HAFEN } from '../data/harbor.js';
 import { seenotPlatz, seenotEinsatzWeg, faehrplan } from '../data/besuchswege.js';
 
@@ -69,6 +70,29 @@ function haus(g, w, h, d, wand, dach, x = 0, z = 0, ry = 0, dachH = null) {
   box(o, 1.1, Math.min(2.1, h * 0.75), 0.08, FARBE.ink, 0, 0, d / 2 + 0.04);
   g.add(o);
   return o;
+}
+
+// Bewegte Modelle (Inselfähre, P71) sammelt render/sammler.js nicht: ihre direkten Teile je Material
+// zu einem Netz zusammenfassen, damit sie nur wenige Zeichenaufrufe kosten (Leistungsbudget Handy).
+// Untergruppen (Klappen, Autos) bleiben eigene Teile und werden für sich zusammengefasst.
+export function zusammenfassen(g) {
+  const je = new Map();
+  for (const o of [...g.children]) {
+    if (!o.isMesh || o.userData.einzeln) continue;
+    o.updateMatrix();
+    const geo = o.geometry.index ? o.geometry : null;
+    if (!geo) continue;
+    if (!je.has(o.material)) je.set(o.material, []);
+    je.get(o.material).push(o);
+  }
+  for (const [m, teile] of je) {
+    if (teile.length < 2) continue;
+    const geo = mergeGeometries(teile.map((o) => o.geometry.clone().applyMatrix4(o.matrix)));
+    if (!geo) continue;
+    for (const o of teile) { g.remove(o); o.geometry.dispose(); }
+    g.add(new THREE.Mesh(geo, m));
+  }
+  return g;
 }
 
 export function zyl(g, r, h, c, x = 0, y = 0, z = 0, seg = 8, r2 = r) {
@@ -710,6 +734,9 @@ export function inselfaehre() {
     box(autos, 4.2, 1.1, 1.8, c, x, 1.25, z);
     box(autos, 2.2, 0.6, 1.6, c === FARBE.white ? FARBE.grey : FARBE.white, x - 0.3, 2.35, z);
   }
+  zusammenfassen(autos);
+  for (const k of klappen) zusammenfassen(k);
+  zusammenfassen(g);
   g.add(autos);
   return { group: g, laenge: L, breite: B, autos, klappen };
 }
