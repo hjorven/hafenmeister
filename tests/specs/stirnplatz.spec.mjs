@@ -6,7 +6,7 @@ import { test, expect, ohneEinstieg } from '../helpers.mjs';
 test.skip(({ projekt }) => projekt !== 'pc', 'Bootsbewegung, am PC geprüft');
 
 test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page, problems }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   await page.goto('./?stufe=5&seed=3');
   await page.waitForFunction(() => window.hafenmeister?.sim?.state && window.hafenmeister.boatView && window.hafenmeister.time > 0.3,
     null, { timeout: 45_000, polling: 100 });
@@ -20,13 +20,17 @@ test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page,
       const art = new Map(g.sim.ctx.berths.map((b) => [b.id, b.kind]));
       for (const w of g.sim.waitingBoats()) {
         if (!g.boatView.boot(w.id)) continue;
+        // nur Gäste über Nacht: ein Mittagsgast (nights 0, Geschichte "mittag") reist bei 8x ab, bevor er
+        // vom Kartenrand bis an den Platz gefahren ist, und kommt nie fest (seit main 29.11. öfter gezogen)
+        if (!(g.sim.state.boats[w.id]?.nights >= 1)) continue;
         const id = g.sim.fittingBerths(w.id).find((p) => art.get(p) === 'stirn');
         if (id && g.sim.assign(w.id, id)?.ok) return { boot: w.id, platz: id };
       }
       return null;
     }, null, { timeout: 120_000, polling: 500 });
     const { boot, platz } = await h.jsonValue();
-    await page.waitForFunction((id) => window.hafenmeister.boatView.boot(id)?.moored, boot, { timeout: 120_000, polling: 200 });
+    // fest am zugewiesenen Platz (nicht erst an der Warteboje, an der es vorher kurz festmachen kann)
+    await page.waitForFunction(([id, p]) => { const a = window.hafenmeister.boatView.boot(id); return a?.moored && a.berth?.id === p; }, [boot, platz], { timeout: 240_000, polling: 200 });
     const r = await page.evaluate((id) => {
       const a = window.hafenmeister.boatView.boot(id);
       const d = Math.abs(((a.heading - a.berth.heading) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
