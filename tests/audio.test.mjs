@@ -58,3 +58,28 @@ test('Münzen werden bei schnellem Strich nicht verworfen, sondern versetzt', ()
   assert.equal(fake.play('klick'), true);
   assert.equal(fake.play('klick'), false);
 });
+
+test('Nacht aus dem Licht und belebter Hafen aus den liegenden Booten', () => {
+  audio.setNacht(0.95);
+  assert.equal(audio.state.nacht, 0.95);
+  audio.setNacht(7);
+  assert.equal(audio.state.nacht, 1);
+  audio.setNacht(Number.NaN);
+  assert.equal(audio.state.nacht, 1, 'ungültige Werte ändern nichts');
+  audio.setNacht(0);
+
+  // init(game) zählt liegende Boote
+  const handler = {};
+  const game = { on: (n, f) => { (handler[n] ??= []).push(f); }, state: { stufe: 2, boats: { 1: { status: 'moored' }, 2: { status: 'waiting' }, 3: { status: 'moored' } } } };
+  globalThis.document = { getElementById: () => null, body: null, addEventListener() {} };
+  try {
+    init(game, { button: false });
+  } finally {
+    delete globalThis.document;
+  }
+  for (const f of handler['sim:change']) f({});
+  assert.equal(audio.state.boote, 2);
+  assert.ok(handler.licht?.length, 'hört auf licht');
+  for (const f of handler.licht) f({ nacht: 0.8 });
+  assert.equal(audio.state.nacht, 0.8);
+});

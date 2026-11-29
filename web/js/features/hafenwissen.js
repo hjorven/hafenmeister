@@ -183,7 +183,7 @@ export function init(game) {
     leiste.replaceChildren(knopf);
     leiste.hidden = false;
     jetzt = { t0: performance.now() };
-    game.audio?.sfx?.('hinweis');
+    game.audio?.sfx?.('eintrag');
   }
   function schliesse() {
     leiste.hidden = true;

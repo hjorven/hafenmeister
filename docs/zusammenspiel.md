@@ -380,3 +380,11 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Dauerliegern und Tagestörn | Rückkehr nur bei offenem Tor (`wartetAufFlut`), Ablegen auf die nächste Schleusung (`kommtDurch`) | geprüft (Test) |
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
+
+## Ton und Stimmung (Prüfwelle 29.11.)
+
+- Leinenklick (`render/boat-anim.js`) nur für Boote im Bild und bei `game.speed > 1` nur die letzte Leine. Wer `leine-einrasten` zählt oder Leinen-Tests schreibt: der Klick fehlt jetzt absichtlich für Boote außerhalb des Bilds.
+- Bewertungston (`ui/gaestebuch.js`): im Bild höchstens alle 1,5 s, außerhalb leise und höchstens alle 6 s.
+- Logbuch und Hafenwissen nutzen den neuen leisen Klang `eintrag` (Abstand 12 s) statt `hinweis`; `hinweis` bleibt für Einstieg und Tipps.
+- `audio.js` hört selbst auf `licht` (Nacht) und `sim:change` (liegende Boote). Sturmwarnung, Seenotretter und Ablegen hat PR 482 angebunden.
+- Auslastungsschilder (`ui/hafenzeichen.js`) rücken bei Überlappung unter das vorige Schild, nicht nach oben (dort stehen die Stegschilder aus P69).
