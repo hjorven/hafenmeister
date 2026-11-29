@@ -967,8 +967,11 @@ class LinesTask {
     this.t += dt;
     line.p = this.on ? clamp(this.t / dur, 0, 1) : clamp(1 - this.t / dur, 0, 1);
     if (this.t >= dur) {
-      // Leine fest: Klick (Modul audio.js), nur beim Festmachen im Spiel, nicht beim Laden
-      if (this.on && b.berth?.kind !== 'buoy') b.game.emit('sound', { name: 'leine-einrasten', volume: 0.6 });
+      // Leine fest: Klick (Modul audio.js), nur beim Festmachen im Spiel, nicht beim Laden. Nur für Boote im
+      // Bild, und bei 3x/8x nur die letzte Leine: sonst klickt es bei vollem Hafen zweimal je Sekunde
+      if (this.on && b.berth?.kind !== 'buoy' && (this.i === this.n - 1 || !(b.game.speed > 1)) && b.mgr?.inView?.(b.x, b.z, b.info?.length ?? 8) !== false) {
+        b.game.emit('sound', { name: 'leine-einrasten', volume: 0.6 });
+      }
       this.i++; this.t = 0;
     }
     b.setSpeed(0, dt);

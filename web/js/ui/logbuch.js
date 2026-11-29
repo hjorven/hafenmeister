@@ -177,7 +177,7 @@ export function init(game) {
     leiste.replaceChildren(knopf);
     leiste.hidden = false;
     jetzt = { el: knopf, t0: performance.now() };
-    game.audio?.sfx?.('hinweis');
+    game.audio?.sfx?.('eintrag');
   }
   function schliesseMeldung() {
     leiste.hidden = true;

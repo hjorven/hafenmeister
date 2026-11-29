@@ -169,6 +169,9 @@ export const SOUNDS = {
   reiher: { label: 'Graureiher fliegt auf', wet: 0.3, gap: 0.8 },
   rohrsaenger: { label: 'Teichrohrsänger im Schilf (Naturecke)', wet: 0.25, gap: 4 },
   froesche: { label: 'Frösche am Abend (Naturecke)', wet: 0.3, gap: 5 },
+  eintrag: { label: 'Neu im Logbuch (leise, höchstens alle 12 s)', wet: 0.2, gap: 12 },
+  feuerwerk: { label: 'Feuerwerk (Rakete, Knall, Knistern)', wet: 0.5, gap: 0.35 },
+  donner: { label: 'Donner zum Blitz', wet: 0.3, gap: 4 },
 };
 
 // Schiffshörner: kleine Boote hoch und kurz, große tief und lang
@@ -186,7 +189,7 @@ class HafenAudio {
   constructor() {
     this.supported = typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
     this.settings = typeof window !== 'undefined' ? loadSettings() : { ...DEFAULTS };
-    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3 };
+    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3, nacht: 0 };
     this.ctx = null;
     this._initialized = false;
     this._listeners = new Set();
@@ -328,6 +331,11 @@ class HafenAudio {
     if (this._mus) this._mus.pendingChange = true;
     if (this._amb) this._amb.next.wind = 0;
     this._emit();
+  }
+
+  /** Dunkelheit 0 (Tag) bis 1 (Nacht) aus dem Licht der Landschaft: nachts schweigen die Möwen, der Hafen wird leiser. */
+  setNacht(n) {
+    if (Number.isFinite(n)) this.state.nacht = clamp(n, 0, 1);
   }
 
   /** stufe: Ausbaustufe 1..5, boote: Anzahl Boote im Hafen. Steuert, wie belebt es klingt. */
@@ -702,7 +710,10 @@ class HafenAudio {
   _ambTick(now) {
     const a = this._amb;
     const w = WETTER[this.state.wetter];
-    const z = TAGESZEIT[this.state.phase];
+    // Die Phase kennt nur Tag und Abend; die kurze Nacht am Ende des Abends kommt aus dem Licht (setNacht)
+    const z0 = TAGESZEIT[this.state.phase];
+    const nacht = this.state.phase === 'nacht' ? 1 : clamp((this.state.nacht - 0.5) / 0.4, 0, 1);
+    const z = nacht > 0 ? { gull: z0.gull * (1 - nacht), vol: z0.vol + (TAGESZEIT.nacht.vol - z0.vol) * nacht } : z0;
     const { stufe, boote } = this.state;
     const n = a.next;
     const horizon = now + 0.25;
@@ -748,7 +759,8 @@ class HafenAudio {
     if (n.rig < horizon) {
       const t = Math.max(n.rig, now);
       if (boote > 0) this._rigging(t, w.wind);
-      const busy = 0.3 + Math.min(boote, 40) / 10;
+      // Wurzel: ein voller Hafen klappert öfter, aber nicht im Sekundentakt (Prüfwelle 29.11.)
+      const busy = 0.3 + Math.sqrt(Math.min(boote, 60)) / 4;
       n.rig = t + rand(1.5, 5) / (w.rig * busy);
     }
 
@@ -1474,6 +1486,38 @@ HafenAudio.prototype._sfx = {
     this._tone(out, { f: mtof(91), t: t + 0.32, a: 0.002, d: 0.5, peak: 0.025 });
     return 1.3;
   },
+
+  eintrag(t, out) {
+    // Neu im Logbuch oder Hafenwissen: leises Umblättern und ein heller Tupfer, viel leiser als der Tutorial-Hinweis
+    this._burst(out, { t, a: 0.02, d: 0.16, peak: 0.05, f: 2600, fTo: 1400, fToT: 0.15, q: 0.9 });
+    this._tone(out, { type: 'triangle', f: mtof(81), t: t + 0.12, a: 0.004, d: 0.3, peak: 0.045 });
+    return 0.5;
+  },
+
+  feuerwerk(t, out) {
+    // Hafenfest (P38): Rakete pfeift hoch, Knall aus der Ferne, Funken knistern nach
+    const steig = 0.5 + Math.random() * 0.3;
+    const g = this._env(out, t, 0.05, 0.025, 0.1, steig - 0.1);
+    const bp = this._filter(g, 'bandpass', 2000, 6);
+    const o = this._osc(bp, 'sine', rand(900, 1200), t, t + steig + 0.1);
+    o.frequency.exponentialRampToValueAtTime(rand(2200, 2800), t + steig);
+    const k = t + steig;
+    this._burst(out, { kind: 'brown', t: k, a: 0.003, d: 0.9, peak: 0.45, ftype: 'lowpass', f: 900, fTo: 150, fToT: 0.6, q: 0.6 });
+    this._tone(out, { f: 70, glide: 40, t: k, a: 0.003, d: 0.5, peak: 0.25 });
+    for (let i = 0; i < 9; i++) {
+      this._burst(out, { t: k + 0.25 + Math.random() * 0.9, a: 0.001, d: 0.02, peak: 0.05 + Math.random() * 0.04, f: rand(3000, 6000), q: 2 });
+    }
+    return steig + 1.4;
+  },
+
+  donner(t, out) {
+    // Donner zum Blitz bei Sturm (events/effects.js): erst ein Krachen, dann tiefes Grollen. Danach setzt der
+    // ferne Donner der Atmosphäre eine Weile aus, damit es nicht doppelt grollt
+    this._burst(out, { kind: 'white', t, a: 0.005, d: 0.4, peak: 0.12, ftype: 'lowpass', f: 2500, fTo: 400, fToT: 0.35, q: 0.7 });
+    this._burst(out, { kind: 'brown', t: t + 0.05, a: 0.08, hold: 0.5, d: 3, peak: 0.55, ftype: 'lowpass', f: 300, fTo: 70, fToT: 3, q: 0.7 });
+    if (this._amb) this._amb.next.thunder = Math.max(this._amb.next.thunder, t + rand(15, 30));
+    return 3.6;
+  },
 };
 
 export const audio = new HafenAudio();
@@ -1538,6 +1582,24 @@ export function init(game, options = {}) {
 
   // Pause: Musik und Hafen leiser, aber nicht aus
   game.on('pause', (p) => audio._setDuck(p ? 0.45 : 1));
+
+  // Nacht aus dem Licht der Landschaft (die Phase kennt nur Tag und Abend)
+  game.on('licht', (z) => audio.setNacht(z && z.nacht));
+
+  // Wie belebt der Hafen klingt: liegende Boote zählen (klappernde Fallen), höchstens einmal je Sekunde
+  let bootZaehlung = 0;
+  const zaehleBoote = () => {
+    const jetzt = Date.now();
+    if (jetzt - bootZaehlung < 1000) return;
+    bootZaehlung = jetzt;
+    const boats = game.state && game.state.boats;
+    if (!boats) return;
+    let n = 0;
+    for (const b of Object.values(boats)) if (b && b.status === 'moored') n++;
+    audio.setHarbor({ boote: n });
+  };
+  game.on('sim:change', zaehleBoote);
+  game.on('sim:berthState', zaehleBoote);
 
   // Tageszeit aus body[data-phase] übernehmen, falls jemand sie dort setzt
   const body = document.body;

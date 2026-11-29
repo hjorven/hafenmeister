@@ -549,6 +549,7 @@ export function init(game) {
     const rr = auslEbene.getBoundingClientRect();
     const breiteM = game.camera?.viewWidth ?? 100;
     const klein = breiteM > SCHILD_VOLL_BIS;
+    const belegtRechtecke = [];   // schon gesetzte Schilder: { l, r, o, u } in Pixeln der Ebene
     for (const sch of schilder.values()) {
       const ziel = sch.ziel;
       // Normale Schilder nur aus der Nähe, Warnungen (knapp, voll) auch aus der Ferne
@@ -569,6 +570,19 @@ export function init(game) {
       sch.xy = sichtbar ? [x + rr.left, y + rr.top] : null;
       sch.sollXY = [x + rr.left, y + rr.top];
       if (!sichtbar) continue;
+      // Stehen zwei Gebäude dicht beieinander (Sanitär, Restaurant, Laden), überlagern sich ihre Schilder.
+      // Dann rückt das spätere darunter, bis es frei steht (nach oben stieße es an die Stegschilder) (Maße nur nach Text- oder Größenwechsel messen).
+      const masz = `${sch.text}|${klein}`;
+      if (sch.masz !== masz || !sch.w) { sch.masz = masz; sch.w = sch.node.offsetWidth || 60; sch.h = sch.node.offsetHeight || 20; }
+      const abstand = 8;   // Platz für den Balken unter dem Schild
+      for (let versuch = 0; versuch < 6; versuch++) {
+        const l = x - sch.w / 2, r = x + sch.w / 2, o = y - sch.h, u = y + abstand;
+        const stoss = belegtRechtecke.find((b) => l < b.r && r > b.l && o < b.u && u > b.o);
+        if (!stoss) break;
+        y = stoss.u + sch.h + 2;
+      }
+      belegtRechtecke.push({ l: x - sch.w / 2, r: x + sch.w / 2, o: y - sch.h, u: y + abstand });
+      sch.xy = [x + rr.left, y + rr.top];
       const tr = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
       if (sch.pos !== tr) { sch.node.style.transform = tr; sch.pos = tr; }
     }
