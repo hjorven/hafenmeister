@@ -152,7 +152,8 @@ export function wellenbrecher(stufe) {
   // (Kartenprüfung 29.11.2026, docs/zusammenspiel.md). Ab Stufe 5 trägt der Wall Kai und Piers, dann voll.
   const kurz = stufe < 5 && N.stil?.wellenbrecher === 'kurz';
   if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
-  else zug('Wellenbrecher West', [146, 222], -1, kurz ? 90 : -250, 212);
+  // Kurz heißt im Westen bis x -20: Dort steht ab Stufe 4 der Seenotrettungskreuzer (data/services.js, x 6, Radius 10)
+  else zug('Wellenbrecher West', [146, 222], -1, kurz ? -20 : -250, 212);
   zug('Wellenbrecher Ost', [210, 222], 1, kurz ? 258 : 300, 212);
   return out;
 }
