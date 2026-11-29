@@ -495,3 +495,30 @@ Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Stra
 | K10 | Nordsee, offene Küste: Die geöffneten Schleusentore fahren in Torkammern östlich der Ostmole, die im Wasser stehen | so gelassen (Entscheidung P57: Kammer zwischen den Molen, Torkammer daneben) |
 
 Geprüft und in Ordnung: Namen und Texte der Küsten (Watt mit Prielen und Halligen, Förde mit Hafen am inneren Ende, Haken mit Leuchtturm), Molen und Wellenbrecher statt Durchstich auf allen 3 x 3 Karten, Stege und Liegeplätze im Wasser, Bojen und Ankerplätze, Seezugänge, Großschiffpiers im tiefen Wasser, Großschiffe 0 Funde auf 7 bis 9 (Seeds 1 bis 3).
+
+## Kartenprüfung 29.11.2026: Küste 10 bis 12
+
+Thread "Karten 10 bis 12 mit Screenshots prüfen" (Jorven: alle Karten mit Screenshots prüfen, weil z. B. der Durchstich nicht überall gebraucht wird). Geprüft: Küste 10 Inselhafen, 11 Marstrand, 12 Punat, je Ostsee und Nordsee, Stufe 1 bis 7, Handy und PC (84 Bilder, `/mnt/project-files/kartenpruefung/kueste-10/` bis `kueste-12/`). Stufe 8 (Fährhafen, P71) ist noch nicht auf main und folgt mit P71.
+
+| Prüfung | Werkzeug | Ergebnis |
+|---|---|---|
+| Kai und Pieranlagen über Land erreichbar | Flutfüllung über `punkt()` vom Hinterland (0, -60) zu Kai (76, 212), Pier P (-200, 196) und Damm (-376, 60), Küste 1 bis 15, Seeds 1 bis 3, Stufe 5 bis 7, beide Reviere | vorher auf 11 von 15 Küsten Insel (3, 5, 6, 7, 9 bis 15), jetzt 270 von 270 verbunden |
+| Seeds tauglich | `node tools/seeds-pruefen.mjs 10 1 10,11,12` | 30 Seeds, 0 durchgefallen |
+| Großschiffe ohne Land | `node tools/grossschiffe/pruefen.cjs --kuesten 10-12 --seeds 1,3` | 0 Funde (bekannter Hinweis P84: Kreuzfahrtschiff streift beim Verholen achteraus Pier P, Küste 11 und 12 Seed 3) |
+| Bild gleich Rechnung | `node tools/zeitraffer/wasserbild.cjs --kuesten 10-12 --stufen 3-7` | stimmt bis auf den Rasterrand |
+| Ausbau zu Stufe 3 | `engpassArt()` | auf 10, 11, 12 "Molen und Wellenbrecher", kein Durchstich (passt: dort ist keine Nehrung) |
+
+**Fund K1, behoben: Kai und Pieranlagen als Insel.** Ab Stufe 5 trägt der Kai zwischen Hafenbecken und Außenhafen Seenotretter und Museumshafen, ab Stufe 6 hängen Kreuzfahrt-, Marine- und Yachtpier daran. Auf Küste 1 liegt das alles auf der Nehrung. Auf den meisten anderen Küsten stand es frei im Wasser: Die Nehrungsstraße war nur ab Plan-y 150 aufgeschüttet und lief davor durchs Wasser; Menschen (`people/netz.js` geht nur über Land) kamen nie hin. Jetzt (`gelaende.js`, Block nach den Anlagenflächen):
+
+- Die Nehrungsstraße kommt schon mit Stufe 5 (vorher 6), weil der Kai ab Stufe 5 steht.
+- Wo sie über Wasser läuft, ist sie ein Straßendamm (Höhe 0,6 bis 1,0 m). Am Stück nach Süden (x um -378) und am Anschluss an die Landstraße (x -330 bis -200, y -88) mit Steinböschung (`DAMM_BOESCHUNG`, 4 Einheiten); längs des Hafens (y 192) gerade Kante ohne Böschung, dort liegen die Gassen vor Steg C (Stegbild 11, Platz C23).
+- Zur See hin reicht der Damm bis x 6 unter den Kai, damit an der Straßenspitze kein Wasserspalt bleibt (`tests/gelaendeform.test.mjs`).
+- Auf Küste 1 Seed 5 lief die Straße ab Stufe 6 über Lagunenwasser zur Nehrung (Fund aus Thread Karten 1-3); das ist jetzt derselbe Damm.
+
+Berührt: Thread Karten 1-3 baut `natur().landweg` (Damm zum Festland bei Insel-Hafenorten) direkt nach diesem Block; Thread Karten 13-15 ändert nur `wellenbrecher()`. Wer an der Nehrungsstraße etwas ändert: `node --test tests/fahrwasser.test.mjs tests/gelaendeform.test.mjs tests/menschen.test.mjs` mitlaufen lassen.
+
+Bild vorher (Küste 11, Stufe 7): `/mnt/project-files/kartenpruefung/kueste-11/vorher-k11-stufe7-kai-als-insel.png`.
+
+**Geprüft und in Ordnung:** Inselhafen (10) zeigt das Festland jenseits des Sunds im Südosten; Marstrand (11) hat Fels und die Insel im Nordwesten; Punat (12) die Klosterinsel in der Bucht. Stege, Gebäude, Wartebojen und Reede liegen auf allen drei Küsten in jeder Stufe im Wasser bzw. an Land, wo sie hingehören. Wellenbrecher in Stufe 3 und 4 stehen frei im Wasser vor dem Hafen; das ist gewollt (offene Küste, Schutz nach Norden), die Länge prüft Thread Karten 7-9.
+
+**Weitergegeben:** Stufennamen "Bootssteg am See"/"Dorfhafen am See" passen auf 10 bis 12 nicht (offenes Meer, Bucht, Sund), an Thread Karten 7-9 (`data/kuestennamen.js`).
