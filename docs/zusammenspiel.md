@@ -380,6 +380,8 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Dauerliegern und Tagestörn | Rückkehr nur bei offenem Tor (`wartetAufFlut`), Ablegen auf die nächste Schleusung (`kommtDurch`) | geprüft (Test) |
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
+| Ausbau-Namen in den Regeln (Prüfwelle 29.11.) | `sim.createContext` klonte `stageGoals[n].name` mit `structuredClone` zu einem festen Wert: an der Nordsee "Nächster Ausbau: Dorfhafen am See", an offenen Küsten blieb der Durchstich-Name möglich. Der Getter wird nach dem Klonen wieder angehängt; Stufe 1 und 2 heißen an der Nordsee "am Priel" | behoben (Test, Bild) |
+| Tide mit Geduld, Abweisen, Balancing (Prüfwelle 29.11.) | wer auf die Flut wartet, verliert keine Geduld und ankert bei vollen Bojen: die Nordsee weist darum weniger ab (25 statt 33 %). Flachere Zufahrt in Stufe 1 bis 4 und Hafengeld 1,1 halten den Aufstieg gleich lang (104 zu 103 Tage, docs/nordsee.md Abschnitt 10) | gerechnet |
 
 ## Einstieg und Spielarten (Prüfwelle 29.11.2026)
 
@@ -404,6 +406,14 @@ Berührungspunkte für andere Threads:
 - `sim.holdBoat(state, id, held, { geduld: false })` lässt die Geduld ruhen (`boat.geduldRuht`), `sim.patienceFrom` liefert dann `Infinity`. Nur der Einstieg nutzt das. Ausgewählte Boote (Bootskarte offen) behalten ihre Geduld wie bisher.
 - Wer ein neues Fenster über allem baut, das den Einstieg aufhalten soll, nimmt `.hm-save-backdrop` oder meldet sich bei `game.meldungen` an.
 - Beobachtet, nicht geändert: In Pixelify Sans sieht die 5 auf kleinen Bildschirmen der 8 ähnlich ("35 €" las sich im Bild wie "38 €"). Betrifft alle Zahlen im Spiel; wer die Schrift anfasst, kann das prüfen.
+
+## Ton und Stimmung (Prüfwelle 29.11.)
+
+- Leinenklick (`render/boat-anim.js`) nur für Boote im Bild und bei `game.speed > 1` nur die letzte Leine. Wer `leine-einrasten` zählt oder Leinen-Tests schreibt: der Klick fehlt jetzt absichtlich für Boote außerhalb des Bilds.
+- Bewertungston (`ui/gaestebuch.js`): im Bild höchstens alle 1,5 s, außerhalb leise und höchstens alle 6 s.
+- Logbuch und Hafenwissen nutzen den neuen leisen Klang `eintrag` (Abstand 12 s) statt `hinweis`; `hinweis` bleibt für Einstieg und Tipps.
+- `audio.js` hört selbst auf `licht` (Nacht) und `sim:change` (liegende Boote). Sturmwarnung, Seenotretter und Ablegen hat PR 482 angebunden.
+- Auslastungsschilder (`ui/hafenzeichen.js`) rücken bei Überlappung unter das vorige Schild, nicht nach oben (dort stehen die Stegschilder aus P69).
 
 ## Prüfwelle 29.11.2026: Balancing Stufe 1 bis 3
 

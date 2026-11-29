@@ -39,7 +39,7 @@ zufahrt + w >= Tiefgang + 0,3 m
 
 Das Grün-Rot-Schild einer Box bleibt bei Ebbe grün: Die Box ist frei, nur die Zufahrt ist zu.
 
-**Revierfaktoren** (Hook `modifiers`): Hafengeld mal 1,15, Ankünfte mal 0,9, mehr Kutter und Mehrrumpfboote, weniger Kielyachten.
+**Revierfaktoren** (Hook `modifiers`): Hafengeld mal 1,1 (bis zur Prüfwelle 29.11. 1,15), Ankünfte mal 0,9, mehr Kutter und Mehrrumpfboote, weniger Kielyachten.
 
 **Neue Hooks in `sim.js`** (allgemein, auch für andere Pakete): `hold` (ankommendes Boot wartet auf etwas, ankert bei vollen Bojen) und `departAt` (Ablegezeit verschieben). Beschreibung bei `addHook`.
 
@@ -52,7 +52,8 @@ Das Grün-Rot-Schild einer Box bleibt bei Ebbe grün: Die Box ist frei, nur die 
 | Stege und Kai stehen um 1,8 m höher (über Springhochwasser), ihre Pfähle reichen bis unter Niedrigwasser; Liegeplatzflächen und Fingerstege schwimmen | `render/stege.js` (`hoch()`, `schwimmend`) |
 | Pegellatte (rot-weiß je halber Meter, dunkler Strich je Meter) neben der Wurzel von Steg A, Null bei Seekartennull | `render/stege.js` (`pegellatte`) |
 | Im Wetterknopf der Pegel: "Flut 2,4 m" (steigt) oder "Ebbe 0,8 m" (fällt), Meter über Seekartennull | `events/banner.js`, `game.gezeiten.chipText()` |
-| Im Wetterbericht oben "Gezeiten heute": Tageskurve mit Strich bei jetzt, Hoch- und Niedrigwasser bei Tageslicht, "Zufahrt jetzt bis 1,9 m Tiefgang" | `game.gezeiten.berichtZeile()` |
+| Im Wetterknopf am Scheitel (höchstens eine Dreiviertelstunde entfernt) "Hochwasser 3,1 m" oder "Niedrigwasser -0,3 m", dazwischen "Flut" oder "Ebbe" (`gezeiten-regeln.js` `phase()`) | `game.gezeiten.chipText()` |
+| Im Wetterbericht oben "Gezeiten jetzt": Tageskurve mit Strich bei jetzt, Hoch- und Niedrigwasser bei Tageslicht, "Zufahrt jetzt bis 1,9 m Tiefgang" oder, wenn der Priel fast trocken ist, "Ab etwa 17:30 Uhr kommen wieder Boote herein" | `game.gezeiten.berichtZeile()` |
 | Wartet ein Boot auf die Flut, steht der Geduldsring grau-blau (ruht), sein Titel sagt, ab wann es einläuft | `ui/vorschau.js`, `bridge.js` (`geduldRuht`) |
 | Bootskarte: "Ebbe: Mit 1,9 m Tiefgang kommt es erst ab etwa 18:10 Uhr durch die Zufahrt. Bis dahin wartet es ohne Eile." Statt "kein passender Platz frei": "Sobald die Flut reicht, leuchten hier die passenden Plätze." | `ui/hud.js`, `game.gezeiten.kartenSatz()` |
 | Einmal je Spielstand erklärt eine Meldung die Tide, wenn das erste Boot auf die Flut wartet | `features/gezeiten.js` (`state.modules.gezeiten.erklaert`) |
@@ -123,6 +124,8 @@ Balancing:
 node tools/balance.mjs --laeufe 10 --revier nordsee
 ```
 
+Prüfwelle 29.11.2026 (60 Läufe): Nordsee 104 Tage geschickt (Ostsee 103), 123 gemütlich (Ostsee 121). Abschnitt 10.
+
 Messung 28.11.2026 (10 Läufe, geschickt): Nordsee 101 Tage bis zum Abschluss, Ostsee 103. Nach Teil 6 (Schleuse an allen Küsten): Nordsee 102 Tage geschickt, 122 gemütlich. Einnahmen bis Tag 30 höher (Hafengeld mal 1,15), der Aufstieg gleich lang.
 
 ## 8. Entscheidungen (P57, selbst getroffen und notiert)
@@ -152,3 +155,18 @@ Messung 28.11.2026 (10 Läufe, geschickt): Nordsee 101 Tage bis zum Abschluss, O
 | 4 | Schleuse als Ausbau zu Stufe 3: Tor im Takt, Warten auf die Schleusung, Schiebetore im Bild, Namen an der Nordsee | gebaut |
 | 5 | Freischalten ab Ostsee Stufe 5 (K6), Seekarte im Fenster "Neues Spiel", eigener Spielstand je Revier, Startgeld aus dem Ruf (K5), Namen und Texte je Revier | gebaut |
 | 6 | Nordsee-Küsten: eigene Auswahl an Küstentypen für die Nordsee, Schleuse an allen Küsten, Revierdaten aufgeräumt | gebaut |
+
+## 10. Prüfwelle 29.11.2026
+
+Nordsee an Handy und PC gespielt (`?revier=nordsee`, Stufe 1 bis 4, Niedrigwasser, Trockenfallplätze, Schleuse) und gegen die Ostsee gerechnet (`tools/balance.mjs`, neu `spiel(seed, profil, { revier })`).
+
+| Fund | Vorher | Jetzt |
+|---|---|---|
+| Tide kaum zu spüren | Im Schnitt warteten nur 5 bis 25 Bootssekunden am Tag (von 270) auf die Flut. Die Schleuse ab Stufe 3 änderte für kleine Boote nichts. | Zufahrt in Stufe 1 bis 4 flacher (`nordsee.zufahrt` 0 / 0,2 / 1,2 / 1,6 statt 0,3 / 0,5 / 1,4 / 1,8): In Stufe 1 und 2 fällt der Priel bei Niedrigwasser fast trocken (etwa ein Viertel des Tages zu, rund 40 Bootssekunden Warten am Tag, Geduld ruht). Ab Stufe 3 kommen kleine Boote immer, die Schleuse ist spürbar ein Gewinn. |
+| Nordsee zu reich | Einnahmen je Tag 16 bis 25 % über der Ostsee, dazu Startgeld, längste Pause ohne Kauf 16 Tage (Ostsee 11) | Hafengeld mal 1,1 statt 1,15: Einnahmen je Tag 5 bis 15 % über der Ostsee, 104 statt 103 Spieltage. Wer auf die Flut wartet, verliert keine Geduld, darum weist die Nordsee weniger ab (25 statt 33 %). |
+| Pegel las sich falsch | "Ebbe 3,0 m" direkt nach Hochwasser, "Flut -0,1 m" am Niedrigwasser | "Hochwasser 3,1 m", "Niedrigwasser -0,3 m", dazwischen Flut oder Ebbe |
+| "Zufahrt jetzt bis 0,0 m Tiefgang" | | "Der Priel ist gerade fast trocken. Ab etwa ... Uhr kommen wieder Boote herein." |
+| Stufen hießen "am See" | "Bootssteg am See", "Dorfhafen am See" an Watt und Flussmündung | "Bootssteg am Priel", "Dorfhafen am Priel" (`nordsee.stufenNamen`) |
+| Ausbau-Namen nie revierabhängig | `createContext` kopierte die Regeln mit `structuredClone`, das den Getter `stageGoals[n].name` einmal auslas: An der Nordsee stand "Nächster Ausbau: Dorfhafen am See" und statt "Durchstich mit Schleuse" der Ostsee-Name. | `sim.createContext` hängt den Getter wieder an (Test in `tests/gezeiten.test.mjs`). |
+
+Geprüft und in Ordnung: Startgeld (1.300 € bei 4,2 Ankern), Erklär-Meldung beim ersten Warten, Bootskarte "ab etwa ... Uhr", Trockenfallplätze bei Ebbe, Schleusentakt (höchstens 9 s), Großschiffe in Stufe 5 und 6 (XL mit 3,5 m Tiefgang kommen gut die Hälfte des Tages).

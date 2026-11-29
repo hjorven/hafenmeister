@@ -28,7 +28,8 @@ test('Zahlen stehen in economy.js, jede Art hat Abschnitte in steigender Stufe u
     }
     assert.ok(stueckMax(art) <= 12, `${art}: höchstens 12 Stücke`);
   }
-  assert.equal(REGELN.anstrich.kosten.length, 6);
+  // ein Preis je Ausbaustufe (seit P70 sieben)
+  assert.equal(REGELN.anstrich.kosten.length, ECONOMY.stufen.length);
   assert.ok(REGELN.anker > 0 && REGELN.anker <= 0.05);
 });
 
@@ -46,7 +47,7 @@ test('Stufe 1: Bänke und Kübel kaufbar, Bäume, Laternen und Anstrich gesperrt
 });
 
 test('Kauf zählt als Ausgabe, schaltet den nächsten Abschnitt frei, endet nach dem letzten', () => {
-  const { ctx, state } = neu({ stage: 6 });
+  const { ctx, state } = neu({ stage: ECONOMY.stufen.length });
   const geld = state.money;
   const r = kaufen(state, ctx, 'baenke');
   assert.ok(r.ok);
