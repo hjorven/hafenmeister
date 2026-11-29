@@ -6,6 +6,10 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- PC: Gästebuch, Logbuch, Statistik, Baumenü, Fotomodus und Tastenhilfe liegen nicht mehr übereinander. Öffnest du per Taste (N, J, T, B, P, F1) ein Fenster, schließt sich das vorige.
+- PC: Pfeiltasten blättern in Logbuch und Statistik, ohne die Karte zu verschieben. Taste 1 im Baumenü wählt „Als Nächstes“ statt das Menü zu schließen. Taste R im Gestalten dreht nur das Stück, die Kamera bleibt.
+- PC: Das Logbuch ist breiter, alle Reiter bis „Geschichten“ sind zu sehen; das Mausrad über den Reitern schiebt die Leiste.
+- PC: Hinweise sagen jetzt „Klicke“ und „anklicken“ statt „Tippe“ und „antippen“ (Dauerplätze, Hilfe, Leitstelle, Sparziel, Gestalten, Tagesziel, Spielstände).
 - Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (54.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
 - Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
 - Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.

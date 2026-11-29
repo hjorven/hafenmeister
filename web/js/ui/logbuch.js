@@ -20,6 +20,7 @@ import {
 } from './logbuch-daten.js';
 import { bildMaler } from './logbuch-bild.js';
 import { VORRANG } from './meldungen.js';
+import { einFenster } from './fenster.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12, wie ui/oberflaeche.js)
 const PIXEL = {
@@ -223,6 +224,7 @@ export function init(game) {
   function oeffnen(r = null, key = null) {
     const s = st();
     if (!s) return;
+    if (!offen) fensterAuf();
     if (!offen) fokusVorher = document.activeElement;
     if (r === 'boote' || r === 'chronik' || zusatz.some((z) => z.id === r)) reiter = r;
     steckbrief = null;
@@ -275,6 +277,13 @@ export function init(game) {
     return img;
   }
 
+  // Mausrad über den Reitern schiebt die Leiste seitlich: mit der Maus gibt es sonst keinen Weg zu "Besucher"
+  function reiterRad(e) {
+    const l = e.currentTarget;
+    if (l.scrollWidth <= l.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    l.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+    e.preventDefault();
+  }
   function kopf() {
     const tab = (id, text) => el('button', {
       type: 'button', role: 'tab', class: 'hm-lb-reiter', 'aria-selected': String(reiter === id), id: `hm-lb-tab-${id}`,
@@ -421,6 +430,7 @@ export function init(game) {
     const inhalt = z ? z.teil(s, { el, zeichne }) : reiter === 'chronik' ? chronikTeil(s) : steckbrief ? steckbriefTeil(s) : boote(s);
     const koerper = el('div', { class: 'hm-lb-koerper', role: 'tabpanel', 'aria-labelledby': `hm-lb-tab-${reiter}` }, ...inhalt);
     panel.replaceChildren(kopf(), koerper);
+    panel.querySelector('.hm-lb-reiterleiste')?.addEventListener('wheel', reiterRad, { passive: false });
     koerper.scrollTop = scroll;
     // schmale Leiste (Handy): der gewählte Reiter bleibt sichtbar
     // (auch ein Bild später: beim Öffnen ist das Fenster beim ersten Zeichnen noch nicht ausgelegt)
@@ -453,6 +463,7 @@ export function init(game) {
   }
   game.on('ready', () => { start(); menueEinhaengen(); setTimeout(menueEinhaengen, 0); });
   game.on('ui:cancel', schliessen);
+  const fensterAuf = einFenster(game, 'logbuch', schliessen);
   window.addEventListener('keydown', (e) => {
     if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return;
     if (offen && e.key === 'Escape') { if (steckbrief) { steckbrief = null; zeichne(); } else schliessen(); e.preventDefault(); return; }
