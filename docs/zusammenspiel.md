@@ -381,6 +381,15 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
 
+## Prüfwelle 29.11.2026: Balancing Stufe 1 bis 3
+
+Durchstich zur Ostsee (Ausbau von Stufe 2 auf 3) kostet 1.500 statt 2.200 € (Abschnitte 800 und 700 €), Begründung und Messung in [balancing.md](balancing.md), Abschnitt "Prüfwelle 29.11.2026". Berührt:
+
+- **Nordsee (P57):** Die Nordsee nutzt dieselben Stufen aus `ECONOMY.stufen`; der Ausbau zu Stufe 3 wird im gleichen Maß billiger. Der Nordsee-Thread der Prüfwelle misst mit `node tools/balance.mjs --revier nordsee` nach.
+- **Balancing Stufe 4 bis 7:** Stufe 3 beginnt im Mittel 2 bis 3 Tage früher; der erste Winter fällt dadurch öfter in Stufe 3 statt an das Ende von Stufe 2. Gesamtdauer geschickt 103 auf 102, zeitraffer 107 auf 106 Spieltage.
+- **Zeitraffer-Abnahme:** Stufe 2 endet im Zeitraffer früher; Vergleichswerte in `docs/balancing.md` ("Rechnung und Spiel") gelten bis zur nächsten Messung mit diesem Stand.
+- **Tests:** `tests/bauen.test.mjs` benutzt eigene Beispielpreise und ist nicht betroffen.
+
 ## Handy-Bedienung (Prüfwelle 29.11.2026)
 
 Ein Thread der Prüfwelle hat das Spiel am Handy hochkant und quer (iPhone 13, iPhone SE, iPhone 14 Pro Max) mit echten Fingergesten durchgespielt: erstes Boot im frischen Spiel per Schleppleine, Boot antippen und einfahren lassen, Bauen über Liste und Bauplatz-Schilder, Kneifen, Drehen, Wischen, Stegschilder, Menü und alle Tafeln in Stufe 1, 2, 3, 5 und 7. Dazu `node tools/zusammenspiel/oberflaeche.cjs` (jede Taste bis zwei Ebenen, Stufe 1 und 7, hoch und quer) und `node tools/verdeckung/messen.cjs <ordner> handy,handy-quer`. Bilder: `/mnt/project-files/pruefwelle/handy/`. Browser-Test: `tests/specs/handy-bedienung.spec.mjs`.
@@ -401,6 +410,7 @@ Geprüft und in Ordnung: Schleppleine vom ersten Boot zur Box (hoch und quer), B
 Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Bootskarte Handy 50,6, quer 61,3; Baumenü Handy 64,4, quer 62,1. Die Stegschild-Ebene zählt mit ihrer Tippfläche jetzt 3 bis 4 % statt 2 % (das Werkzeug misst Tippflächen, nicht Sichtbares).
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
+<<<<<<< HEAD
 
 ## Prüfwelle Überladung (29.11.2026)
 
@@ -427,3 +437,8 @@ Offen (größere Entscheidung, nicht in diesem PR): Auch nachher ist der Meldepl
 Bewusst gelassen: „Ton“ steht im Menü und in den Einstellungen (schneller Weg zum Stummschalten); Hilfe hat sechs kurze Abschnitte, nichts ohne Wirkung gefunden.
 
 Bilder: `/mnt/project-files/pruefwelle/ueberladung/` (Sturm-Ergebnis mit dem Folgetag an Handy und PC).
+=======
+
+| Ausbau-Namen in den Regeln (Prüfwelle 29.11.) | `sim.createContext` klonte `stageGoals[n].name` mit `structuredClone` zu einem festen Wert: an der Nordsee "Nächster Ausbau: Dorfhafen am See", an offenen Küsten blieb der Durchstich-Name möglich. Der Getter wird nach dem Klonen wieder angehängt; Stufe 1 und 2 heißen an der Nordsee "am Priel" | behoben (Test, Bild) |
+| Tide mit Geduld, Abweisen, Balancing (Prüfwelle 29.11.) | wer auf die Flut wartet, verliert keine Geduld und ankert bei vollen Bojen: die Nordsee weist darum weniger ab (25 statt 33 %). Flachere Zufahrt in Stufe 1 bis 4 und Hafengeld 1,1 halten den Aufstieg gleich lang (104 zu 103 Tage, docs/nordsee.md Abschnitt 10) | gerechnet |
+>>>>>>> origin/main

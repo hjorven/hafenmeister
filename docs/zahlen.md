@@ -19,7 +19,7 @@ Zahlen in economy.js ändern und die Datei neu schreiben. `tests/zahlen.test.mjs
 | Stufe | Name | Ankünfte/Tag | Mix | Ziel | Ausbau |
 |---|---|---|---|---|---|
 | 1 | Bootssteg am See | 8 | S 1 | 20 Gäste, Ruf 2,5 | Dorfhafen am See, 140 € |
-| 2 | Dorfhafen am See | 18 | S 0,45, M 0,55 | 90 Gäste, Ruf 3 | Durchstich zur Ostsee, 2.200 € |
+| 2 | Dorfhafen am See | 18 | S 0,45, M 0,55 | 90 Gäste, Ruf 3 | Durchstich zur Ostsee, 1.500 € |
 | 3 | Durchstich zur Ostsee | 25 | S 0,32, M 0,4, L 0,28 | 340 Gäste, Ruf 3,5 | Schwimmsteg D, 9.000 € |
 | 4 | Marina | 29 | S 0,24, M 0,34, L 0,42 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai, 19.000 € |
 | 5 | Küstenmarina | 31 | S 0,2, M 0,33, L 0,41, XL 0,06 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe, 31.500 € |
@@ -122,9 +122,9 @@ Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab 
 
 | Was | Wert |
 |---|---|
-| Revierfaktoren | Hafengeld mal 1,15, Ankünfte mal 0,9; Bootsarten mal fischer 2, mehrrumpf 1,6, motorboot 1,2, segelyacht 0,8 |
+| Revierfaktoren | Hafengeld mal 1,1, Ankünfte mal 0,9; Bootsarten mal fischer 2, mehrrumpf 1,6, motorboot 1,2, segelyacht 0,8 |
 | Tide | Hub 2,8 m, Periode 12,42 h, erstes Hochwasser 9,5 Uhr, Spring und Nipp alle 14,8 Tage (±20 %) |
-| Zufahrt bei Niedrigwasser | Stufe 1: 0,3 m, Stufe 2: 0,5 m, Stufe 3: 1,4 m, Stufe 4: 1,8 m, Stufe 5: 2,4 m, Stufe 6: 2,8 m |
+| Zufahrt bei Niedrigwasser | Stufe 1: 0 m, Stufe 2: 0,2 m, Stufe 3: 1,2 m, Stufe 4: 1,6 m, Stufe 5: 2,4 m, Stufe 6: 2,8 m |
 | Skipper planen | 75 % der Boote, die bei Ebbe kämen, legen ihre Ankunft ins Tidenfenster |
 | Nordsee freischalten und Startgeld | frei ab Ostsee-Stufe 5; Startgeld 300 € je Anker Ruf, 600 bis 1500 € |
 | Schleuse (Ausbau zu Stufe 3, Küsten mit Durchstich) | ab Stufe 3, Tor alle 16 s Spielzeit 7 s offen |

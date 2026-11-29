@@ -17,6 +17,7 @@ export function setzeRevier(r) { revier = r === 'nordsee' ? 'nordsee' : 'ostsee'
 /** Revier des laufenden Spiels ('ostsee' oder 'nordsee'). */
 export function aktuellesRevier() { return revier; }
 const NAMEN_NORDSEE = ECONOMY.nordsee?.schleuse?.namen ?? null;
+const STUFEN_NORDSEE = ECONOMY.nordsee?.stufenNamen ?? {};
 
 /** formen.js: Funktion, die 'durchstich' (Nehrung am Engpass) oder 'einfahrt' (offenes Wasser) liefert. */
 export function engpassQuelle(f) { quelle = f; }
@@ -32,11 +33,14 @@ const offen = () => engpassArt() === 'einfahrt';
 export function stufenName(n, r = revier) {
   const s = (ECONOMY.stufen || []).find((x) => x.stufe === n);
   if (r === 'nordsee' && NAMEN_NORDSEE && n === 3) return offen() ? NAMEN_NORDSEE.stufeOffen : NAMEN_NORDSEE.stufe;
+  if (r === 'nordsee' && STUFEN_NORDSEE[n]) return STUFEN_NORDSEE[n];
   return (offen() && s?.nameOffen) || s?.name || `Stufe ${n}`;
 }
 
 /** Name des großen Bauprojekts, das aus Stufe s (Eintrag aus ECONOMY.stufen) herausführt. */
 export function ausbauName(s) {
   if (revier === 'nordsee' && NAMEN_NORDSEE && s?.stufe === 2) return offen() ? NAMEN_NORDSEE.ausbauOffen : NAMEN_NORDSEE.ausbau;
+  // Der Ausbau aus Stufe 1 macht den Hafen zu Stufe 2 und trägt ihren Namen (an der Ostsee "Dorfhafen am See")
+  if (revier === 'nordsee' && s?.stufe === 1 && STUFEN_NORDSEE[2]) return STUFEN_NORDSEE[2];
   return (offen() && s?.ausbau?.nameOffen) || s?.ausbau?.name || null;
 }
