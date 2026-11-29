@@ -144,7 +144,35 @@ export function wellenbrecher(stufe) {
         fertig();
       }
     }
+    // Endet der Wall frei im Wasser, schwenkt er zum Ufer: Sonst führe man außen um ihn herum ins Becken,
+    // und Einfahrt und Seeschleuse (Nordsee) wären umsonst (Kartenprüfung 29.11.2026)
+    // Liegt dort bis zum Ufer nur Wasser (Bucht), läuft er weiter (höchstens 190), bis er Land trifft oder
+    // zum Ufer schwenken kann. Geht beides nicht (Inselhafen, Stufe 6 weit im Westen), schließt ein eigener
+    // Anschluss weiter innen das Becken zum Ufer hin; der Rest des Walls bleibt als Schutz davor.
+    let anschluss = null;
+    if (teil && teil.length >= 2) {
+      const ufer = (xe) => { let yy = y - 8; while (yy > -150 && wasser(xe, yy)) yy -= 8; return wasser(xe, yy) ? null : yy + 4; };
+      const ende0 = teil[teil.length - 1][0];
+      // Ab Stufe 7 liegt der Yachthafen Ost (BECKEN7, x 226 bis 362) südlich des Walls: Der Ostwall schwenkt
+      // erst östlich davon zum Ufer, sonst ginge er mitten durch das Becken
+      const frei = (xe) => !(richtung > 0 && stufe >= 7 && xe < 370);
+      let xe = ende0, yu = frei(xe) ? ufer(xe) : null, land = false;
+      for (let n = 0; yu == null && n < 12; n++) {
+        const nx = xe + richtung * 16;
+        if (!wasser(nx, y) && frei(nx)) { xe = nx - richtung * 4; land = true; break; }
+        xe = nx; yu = frei(xe) ? ufer(xe) : null;
+      }
+      if (land) teil[teil.length - 1] = [xe, y];
+      else if (yu != null) { teil[teil.length - 1] = [xe, y]; teil.push([xe, yu]); }
+      else {
+        for (let xb = ende0 - richtung * 16; richtung < 0 ? xb < teil[0][0] - 40 : xb > teil[0][0] + 40; xb -= richtung * 16) {
+          const yb = ufer(xb);
+          if (yb != null) { anschluss = { name: `${name} Anschluss`, punkte: [[xb, y], [xb, yb]], breite: 11 }; break; }
+        }
+      }
+    }
     fertig();
+    if (anschluss) out.push(anschluss);
   };
   if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
   else zug('Wellenbrecher West', [146, 222], -1, -250, 212);
