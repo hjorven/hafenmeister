@@ -60,6 +60,26 @@ Erledigt seit 14.11.: Großschiffe berühren auf keiner Küste mehr Land (P84), 
 
 ---
 
+## 2a. Lücken aus der Prüfwelle (29.11.2026, Thread "Prüfen, was im Spiel fehlt")
+
+Abgleich des laufenden Spiels (Stufe 1, 3, 6, 7, Ost- und Nordsee, PC und Handy, 33 Spieltage Stufe 6 mit gezählten Ereignissen) mit Jorvens Vision, [roadmap.md](roadmap.md) und [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Stufe 7 bis 20 sind vollständig geplant (P71 bis P82), sie stehen hier nicht noch einmal.
+
+**Selbst geschlossen** (PR dieses Threads):
+
+- Drei fertige Klänge wurden nie abgespielt (Sturmwarnung, Seenotretter läuft aus, Motor beim Ablegen), und `boat:horn` großer Schiffe hatte keinen Zuhörer: Schiffe XL und XXL legten stumm ab. Jetzt in `audio/audio.js` angeschlossen, nur im Bild und gedrosselt.
+- Fischkutter lagen die ganze Saison still (`planTrips` schloss fest vergebene Boote aus). Jetzt Fangfahrt: früh raus, mittags zurück (`ECONOMY.fangfahrt`), ohne Spielzufall, Balancing unverändert.
+- Seenotretter-Station lebte nur am Sturmtag: jetzt an jedem vierten Saisontag eine Übungsfahrt gegen Mittag (nur Optik).
+
+**Größere Lücken für den Plan:**
+
+| Prio | Lücke | Beleg | Vorschlag |
+|---|---|---|---|
+| B | **Nordsee ohne eigenes Hafenleben.** Die Nordsee hat eigene Regeln (Tide, Schleuse, Watt) und eigenes Gelände, aber dieselben neun Ereignisse wie die Ostsee (auch Mittsommer, Heringstage, Hanse-Woche), dieselben Tiere (Schwäne), keine Krabbenkutter, keine eigene Musikfarbe | `data/events.js` und `events/scheduler.js` kennen kein Revier; `data/regions.js` verspricht für die Nordsee Sturmflut, Kutterkorso, Krabbenfest, Seehunde, Austernfischer, Schafe am Deich, Krabbenkorb, Kutternetz, Deichtor, Krabbenverkauf, Wattführung, Akkordeon; keins davon kommt außerhalb von `regions.js` vor | neues Paket **P89 Nordsee mit eigenem Hafenleben**: Ereignisse je Revier (an der Nordsee Sturmflut mit Siel zu, Kutterkorso, Krabbenfest statt Mittsommer, Heringstage, Hanse-Woche), Krabbenkutter mit Auslegern als Fischer, Seehunde auf der Sandbank bei Ebbe, Austernfischer, Schafe auf dem Deich, Krabbenverkauf am Kutter nach der Fangfahrt, Musik mit Akkordeon. Hält `economy.js` (Ereignisse) und `data/events.js`; berührt Fotoaufträge, Erfolge, Hafenfest |
+| C | Fang ohne Folge: Die Kutter fahren jetzt raus, aber Fischhalle, Räucherei und "Kutter mit Fischverkauf" wissen nichts vom Fang; keine Möwen hinter dem einlaufenden Kutter, niemand wartet am Kai | `render/services.js`, `data/services.js` (fischhalle, raeucherei) | mit P89 oder als kleiner Nachtrag: mittags nach der Rückkehr Leute am Fischkutter, Möwenschwarm hinter dem Kutter (Gesten-Möwen gibt es schon) |
+| C | `data/regions.js` ist ein Steckbrief aus der Planung und verspricht auch für die Ostsee Dinge, die es nicht gibt (Sommergewitter, Segelwoche, Eiderente, Strandkörbe, Mittsommerbaum, Instrumente). Spieler sehen es nicht, Threads könnten es aber für gebaut halten | Grep über `web/js` | mit P89 kürzen oder als "geplant" kennzeichnen |
+| C | Rüttelrückmeldung (nur Android) hört in `ui/input-touch.js` auf `boat-docked`, `coin`, `built`, `no-berth`; diese Ereignisse sendet niemand | Grep über `web/js` | auf `boat:moored`, `sim:collected`, `build`, `sim:turnedAway` umhängen oder löschen |
+| C | Logbuch beim Regionsabschluss: die seltene "Klassische Motoryacht" (XL2-4) fehlte in allen drei geprüften Läufen der Serie `f7e42f9`, Königsyacht und Ausflugsschiff in einzelnen. Sie kommen erst im Endlosspiel | `zeitraffer/2026-11-28-f7e42f9/roh/*/ergebnis-*.json`, `logbuch.ende.fehlt` | Balancing-Thread: seltene XL-Modelle etwas häufiger ab Ruf 4,5 |
+
 ## 3. Die nächsten Pakete, in dieser Reihenfolge
 
 Stand 29.11.2026, 00:40 UTC. Welle 4 ist fertig (P42 PR 468, 471; P45 PR 464), die Grundlagen für Welle 6 auch: P67 (PR 463, 467), P68 (PR 473), P69 (PR 470). Jetzt kommt die erste sichtbare neue Stufe. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md), Abschnitt 3 (Stufe 7), 6.1 (Hinweise aus P67 für P70), 6.3 (Liegeplätze und Gelände) und 6.6 (Leistung).
@@ -206,6 +226,7 @@ Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 
 | Datum | Änderung |
 |---|---|
+| 29.11.2026, 09:30 Uhr | Prüfwelle "Lücken": Abschnitt 2a neu (Klänge, Fangfahrt, Übungsfahrt selbst geschlossen; P89 Nordsee mit eigenem Hafenleben vorgeschlagen). |
 | 29.11.2026, 00:40 Uhr | P42, P67, P68, P69 fertig; alle F1 bis F42 erledigt. Starten: ganze Serie, P68 Teil 2 (Gebäude und Anlagen), P70 Stufe 7 Hafenstadt. |
 | 28.11.2026, 22:25 Uhr | P45 gemergt (PR 464). Starten: P42 in drei Teilen, P67 Teil 2. |
 | 28.11.2026, 22:15 Uhr | P67 Teil 1 gemergt (PR 463). Starten: P68 Leistung, P69 Bedienung großer Häfen. |

@@ -1534,6 +1534,7 @@ export function init(game, options = {}) {
   game.on('ui:collect', (d) => { if (d && d.horn) audio.play('hafenhorn'); });
   game.on('weather', (w) => audio.setWeather(typeof w === 'string' ? w : w && w.wetter));
   game.on('harbor', (h) => audio.setHarbor(h || {}));
+  hafenKlaenge(game);
 
   // Pause: Musik und Hafen leiser, aber nicht aus
   game.on('pause', (p) => audio._setDuck(p ? 0.45 : 1));
@@ -1551,6 +1552,60 @@ export function init(game, options = {}) {
 
   if (options.button !== false) addSoundButton();
   return audio;
+}
+
+/**
+ * Klänge aus dem Hafen, für die es Ereignisse gibt, die aber niemand abgespielt hat (Prüfwelle 29.11.2026):
+ *   'event:announce' Sturm            Sturmwarnung
+ *   'services:einsatz' seenotretter   Seenotretter läuft aus (Sturmtag)
+ *   'havarie:helfer' seenotretter     Seenotretter läuft zum Havaristen aus
+ *   'boat:horn' { reason: 'leave' }   großes Schiff (XL, XXL) legt ab: ein langer Ton, wie im echten Hafen
+ *   'boat:cast-off'                   Boot legt ab: Außenborder, nur nah im Bild
+ * Schiffsklänge nur, wenn das Schiff im Bild ist; je Art höchstens alle paar Sekunden, damit ein
+ * voller Hafen am Morgen nicht dröhnt. Links und rechts nach der Lage im Bild.
+ */
+function hafenKlaenge(game) {
+  const zuletzt = {};
+  const darf = (art, abstand) => {
+    const jetzt = performance.now() / 1000;
+    if (jetzt - (zuletzt[art] ?? -1e9) < abstand) return false;
+    zuletzt[art] = jetzt;
+    return true;
+  };
+  // Lage im Bild: null, wenn außerhalb, sonst { pan, nah } mit nah = 1 ganz nah bis 0 weit weg
+  const imBild = (d, r = 6, weit = 600) => {
+    if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return null;
+    const cam = game.camera?.camera;
+    if (!cam || !game.THREE) return null;
+    if (game.boatAnim?.imBild && !game.boatAnim.imBild(d.x, d.z, r)) return null;
+    const v = new game.THREE.Vector3(d.x, 0, d.z);
+    const dist = cam.position.distanceTo(v);
+    v.project(cam);
+    if (Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05 || v.z > 1) return null;
+    return { pan: clamp(v.x, -1, 1) * 0.7, nah: clamp(1 - dist / weit, 0, 1) };
+  };
+
+  game.on('event:announce', (d) => {
+    if (d?.event?.id === 'sturm' && darf('sturm', 10)) audio.play('sturmwarnung', { volume: 0.8 });
+  });
+  game.on('services:einsatz', (d) => {
+    if (d?.id === 'seenotretter' && !d.uebung && darf('seenot', 20)) audio.play('seenot', { volume: 0.8 });
+  });
+  game.on('havarie:helfer', (d) => {
+    if (d?.art === 'seenotretter' && darf('seenot', 20)) audio.play('seenot', { volume: 0.8 });
+  });
+  game.on('boat:horn', (d) => {
+    if (d?.reason !== 'leave' || (d.size !== 'XL' && d.size !== 'XXL')) return;
+    const b = imBild(d, 20, 900);
+    if (!b || !darf('horn-ablegen', 6)) return;
+    audio.horn(d.size, { stoesse: 1, pan: b.pan, volume: 0.45 + 0.5 * b.nah });
+  });
+  game.on('boat:cast-off', (d) => {
+    if (d?.size === 'XL' || d?.size === 'XXL') return;   // große Schiffe haben ihr Horn
+    const b = imBild(d, 4, 260);
+    if (!b || b.nah < 0.15 || !darf('ablegen', 2.5)) return;
+    audio.play('ablegen', { pan: b.pan, volume: 0.25 + 0.6 * b.nah });
+  });
 }
 
 function addSoundButton() {

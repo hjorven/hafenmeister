@@ -347,6 +347,7 @@ export function initHavarieBild(game) {
     const h = helfer;
     const lebt = () => helfer === h && helfer.token === token && hav;
     const a = h.anim;
+    game.emit('havarie:helfer', { id: hav.id, art, raus });   // Ton: Seenotretter läuft aus (audio.js)
     // 1. Hin zum Bug des Havaristen (falls dort kein Wasser ist, ans Heck)
     const b = hav.anim;
     const abst = b.info.length / 2 + a.info.length / 2 + 5;

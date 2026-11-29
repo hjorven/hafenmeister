@@ -29,7 +29,7 @@ Bezahlt wird mit `game.sim.spend`, bei zu wenig Geld ist der Knopf gesperrt. Die
 | Travellift und Werft | 4 | Bootsschuppen, Travellift, Werfthalle | Boote mit Schaden kommen zur Reparatur und bleiben länger (Dienst), auch im Winter Arbeit; Werfthalle ist ein Wahlplatz mit der Winterlagerhalle | Lift hebt ein Boot und fährt an Land |
 | Winterlager | 4 | Freilager, Halle | Einnahmen im Winter; die Halle ist ein Wahlplatz mit der Werfthalle | |
 | Segelmacher | 4 | Segelmacherei, Segelloft | Segelyachten zahlen mehr Hafengeld | Segel weht am Gestell |
-| Seenotretter-Station | 4 | Rettungsboot, Rettungskreuzer (Stufe 6) | weniger Sturmschaden, Ruf | Boot rückt bei Sturm aus |
+| Seenotretter-Station | 4 | Rettungsboot, Rettungskreuzer (Stufe 6) | weniger Sturmschaden, Ruf | Boot rückt bei Sturm aus (mit Signal), an jedem vierten Saisontag gegen Mittag zur Übungsfahrt (ohne Ton) |
 | Fischhalle | 5 | Fischhalle, mit Fischmarkt | Besucher für Kiosk und Restaurant, Tagesgäste großer Schiffe | Fisch-Schild dreht sich |
 | Fahrgastanleger | 5 | Anleger, Ausflugsflotte | tägliche Ausflugsfahrt | Flagge |
 | Museumshafen | 5 | Kai vor Speicher, zweiter Speicher, Windjammertreffen (ab 6) | Traditionssegler kommen, Hafenfest größer; mit Treffen alle 12 Tage zwei Tage Windjammer | Holzkran schwenkt; zum Treffen Flaggenreihe und Marktzelte, drei Großsegler ankern vor der Pier |
@@ -118,7 +118,7 @@ Wo es mit anderen Teilen kollidieren kann: neue Geländeform ohne Liegewanne bis
 |---|---|
 | `game.services.effekte()` | Modifikatoren für die Spielregeln (`ratingBonus`, `sizeFactor`, `unlock`, `priceFactor`, `visitorFactor`) und dieselben Werte auf Deutsch für Ereignisse und Oberfläche (`ruf`, `gaeste`, `sturmschutz`, `regatta`, `hafenfest`, `hafengeld`, `freischalten`) |
 | `tag:ende` mit `{ tag, boote: [{ klasse, antrieb }] }` | Tagesabrechnung, Antwort `services:abrechnung` mit `{ einnahmen, summe, besuche }`; Winter kommt aus `day:start`, Sturm aus `game.events.current` |
-| `game.emit('sturm', { tag })` | Seenotretter rücken aus, Antwort `services:einsatz` |
+| `game.emit('sturm', { tag })` | Seenotretter rücken aus, Antwort `services:einsatz` (Übungsfahrt: `services:einsatz` `{ uebung: true }`) |
 | `services:gebaut` (mit `umbau`, wenn ein Wahlplatz gewechselt wurde), `services:umgebaut`, `services:besuch-angekuendigt`, `services:besuch` | für Ton, Oberfläche und Schiffe |
 | `game.services.bilanz(id)`, `game.services.schaetzung(id)` | Bilanz eines gebauten Service, Schätzung für den nächsten Ausbau (P23 F9) |
 | `game.services.dienstText(boot)` | Satz für die Bootskarte, wenn ein Gast einen Dienst will |

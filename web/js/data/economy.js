@@ -104,6 +104,10 @@ export const ECONOMY = {
   // hinaus und kommen in dieselbe Box zurück (Box bleibt reserviert, Liegegeld zählt weiter).
   // raus und zurueck sind Anteile des Tages.
   tagestoern: { anteil: 0.35, raus: [0.12, 0.3], zurueck: [0.6, 0.85] },
+  // Fangfahrt: Die Fischkutter an ihren festen Plätzen laufen an so vielen Tagen früh am Morgen aus
+  // und kommen mittags mit dem Fang zurück (Prüfwelle 29.11.2026; wie im echten Fischereihafen).
+  // Kein Geld, keine Gäste: nur Leben im Hafen. Nicht im Winter, nicht bei Sturm.
+  fangfahrt: { anteil: 0.8, raus: [0.0, 0.06], zurueck: [0.32, 0.5] },
 
   // Kurzhalt (docs/bootsgeschichten.md 3.2): Boote, die nur kurz anlegen (WC, Brötchen, Tanken, Eis)
   // und am selben Tag wieder ablegen. anteil je Stufe, bleibt = Liegezeit als Tagesanteil [min, max],
