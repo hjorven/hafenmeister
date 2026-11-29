@@ -118,6 +118,8 @@ Von Hand eingewiesene Gäste (Ziehen, Ring, „Einfahren lassen“, „Vorschlag
 
 **Tagestörn** (`ECONOMY.tagestoern`): Gäste mit zwei oder mehr Nächten fahren mit 35 % Wahrscheinlichkeit tagsüber hinaus (zwischen 12 % und 30 % des Tages) und kommen zwischen 60 % und 85 % des Tages in dieselbe Box zurück. Die Box bleibt reserviert.
 
+**Fangfahrt** (`ECONOMY.fangfahrt`, Prüfwelle 29.11.2026): Fischkutter an ihren festen Plätzen laufen an 80 % der Tage früh aus (0 % bis 6 % des Tages) und kommen mittags zurück (32 % bis 50 %). Nicht im Winter und nicht bei Sturm. Geld, Gäste und Spielzufall ändern sich nicht (Auswahl über `hash01`, `tests/fangfahrt.test.mjs`), das Balancing bleibt gleich.
+
 **Gekaufte Plätze bleiben erhalten.** Baut eine spätere Stufe einen Steg um, gehören die Ersatzplätze zum selben Stegprojekt. Beispiel: „Steg B“ bringt in Stufe 2 die Boxen B01 bis B08; in Stufe 3 fallen B01 und B02 weg, dafür gehören B19 und B20 dazu. Jedes Projekt hat in jeder späteren Stufe mindestens so viele Plätze wie beim Kauf, und wer es erst später kauft, bekommt gleich die neue Form. In Stufe 6 bleiben alle 94 Plätze aus Stufe 5 unverändert. `--pruefen` und `tests/economy-sim.test.mjs` stellen das sicher.
 
 **Stegprojekte:** 16 Stück von 180 € (Haken an Steg A) bis 33.000 € (Kai verlängern). Jeder der 113 Plätze aus `harbor.js` gehört genau einem Projekt oder Ausbau.

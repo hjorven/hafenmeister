@@ -65,7 +65,7 @@ Platzarten: `box`, `finger` (Bug zum Steg, rückwärts raus), `stirn`, `kai`, `f
 
 Seegang und Wind für Ereignisse: `game.boatAnim.setSea(0 bis 1)`, `game.boatAnim.setWind(ausGrad, stärke)`, geschützte Bereiche über `game.boatAnim.setShelter((x, z) => 0 bis 1)`. Hat die Landschaft `game.water.heightAt(x, z, t)`, schaukeln die Boote mit diesen Wellen.
 
-**Ereignisse** (für Ton und Figuren): `boat:line` `{ on }`, `boat:sails` `{ up }`, `boat:moored` `{ berth }`, `boat:cast-off`, `boat:left`, `boat:horn` (XL, XXL), `boat:hold`, `boat:clear` `{ berth }` (Boot ist aus seinem Platz heraus; `boat-view.js` meldet es den Spielregeln als `boot:aus-box` `{ id }`). Alle mit `{ id, size, kind, x, z }`. Vor dem Loswerfen wartet das Boot auf `game.people.anBord(id)`, höchstens 20 s.
+**Ereignisse** (für Ton und Figuren): `boat:line` `{ on }`, `boat:sails` `{ up }`, `boat:moored` `{ berth }`, `boat:cast-off`, `boat:left`, `boat:horn` (XL, XXL; Ablegen mit Horn spielt `audio.js`), `boat:hold`, `boat:clear` `{ berth }` (Boot ist aus seinem Platz heraus; `boat-view.js` meldet es den Spielregeln als `boot:aus-box` `{ id }`). Alle mit `{ id, size, kind, x, z }`. Vor dem Loswerfen wartet das Boot auf `game.people.anBord(id)`, höchstens 20 s.
 
 ## Verkehr und Warteplätze
 
