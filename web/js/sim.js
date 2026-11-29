@@ -20,6 +20,12 @@ import { regelModifikator, regelAn } from './data/herausforderungen.js';
  */
 export function createContext({ boatTypes = [], berths, harbor, rules = RULES } = {}) {
   const r = structuredClone(rules);
+  // structuredClone liest Getter nur einmal aus. Die Namen der Ausbauten hängen aber an Revier und Küste
+  // (data/kuestennamen.js, rules.js): ohne das hieß der Ausbau an der Nordsee "Dorfhafen am See" (Prüfwelle 29.11.)
+  for (const [k, g] of Object.entries(rules?.stageGoals ?? {})) {
+    const d = g && Object.getOwnPropertyDescriptor(g, 'name');
+    if (d?.get && r.stageGoals?.[k]) Object.defineProperty(r.stageGoals[k], 'name', d);
+  }
   const types = boatTypes.map(normalizeType);
   const list = (berths ?? (harbor ? berthsFromHarbor(harbor, r) : [])).map(normalizeBerth);
   return {
