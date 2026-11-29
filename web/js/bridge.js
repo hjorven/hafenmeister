@@ -186,8 +186,12 @@ export async function initBridge(game) {
       // Stufenausbau mit weniger Bojen: ein wartendes Boot verholt an eine andere Boje
       if (e.type === 'waitSpotChanged') game.emit('boot:boje', { id: e.boatId, boje: e.waitSpot });
       // Tagestörn eines Gastes: gleiche Ereignisse wie die Runde der Dauerlieger
-      if (e.type === 'tripOut') game.emit('dauer:auslaufen', { id: e.boatId, platzId: e.berthId, tage: 0, gast: true });
-      if (e.type === 'tripBack') game.emit('dauer:einlaufen', { id: e.boatId, platzId: e.berthId, gast: true });
+      // Fangfahrt der Kutter (P89): hinaus bis aus dem Bild wie ein Törn, zurück von See (features/nordsee-leben.js)
+      if (e.type === 'tripOut') {
+        const t = state.boats[e.boatId]?.trip;
+        game.emit('dauer:auslaufen', { id: e.boatId, platzId: e.berthId, tage: t?.fang ? 1 : 0, gast: true, fang: !!t?.fang, korso: !!t?.korso });
+      }
+      if (e.type === 'tripBack') game.emit('dauer:einlaufen', { id: e.boatId, platzId: e.berthId, gast: true, fang: !!state.boats[e.boatId]?.trip?.fang });
       if (BERTH_EVENTS.has(e.type)) berthsChanged = true;
       switch (e.type) {
         case 'dayStart':
@@ -396,7 +400,7 @@ export async function initBridge(game) {
     aufAusflug: (boatId) => !!state.boats[boatIdOf(boatId)]?.trip?.away,
     regionGoal: () => sim.regionGoal(state, ctx),
     stageUpPreview: () => sim.stageUpPreview(state, ctx),
-    holdBoat: (boatId, held = true) => sim.holdBoat(state, boatIdOf(boatId), held),
+    holdBoat: (boatId, held = true, opts) => sim.holdBoat(state, boatIdOf(boatId), held, opts),
     // Hat das Boot sein Liegegeld für die kommende Nacht bezahlt? (Bändchen am Bug, Hafenmeister-Rundgang)
     istBezahlt: (boatId) => {
       const id = boatIdOf(boatId);

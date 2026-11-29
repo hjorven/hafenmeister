@@ -1485,6 +1485,127 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "bedienung-p69/pc-1-stufe6-stegschilder.png"
+  },
+  {
+   "datei": "p68-pr473-pc-voller-hafen.jpg",
+   "pakete": [
+    "P68"
+   ],
+   "titel": "Voller Seehafen mit Detailstufen für liegende Boote",
+   "pr": 473,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "leistung-p68/pc-lod.png"
+  },
+  {
+   "datei": "p70-pr477-pc-steg-e.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Steg E im Yachthafen Ost voll belegt",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-6-steg-e-belebt.png"
+  },
+  {
+   "datei": "p70-pr477-pc-promenade.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Läden an der Promenade",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-3-promenade-laeden.png"
+  },
+  {
+   "datei": "p70-pr477-handy-belegungsplan.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Belegungsplan je Steg",
+   "pr": 477,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/handy-4-belegungsplan.png"
+  },
+  {
+   "datei": "p69-pr488-handy-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Stegschilder mit freien Plätzen am Handy (Stufe 7)",
+   "pr": 488,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "pruefwelle/handy/handy-stufe7-stegschilder.png"
+  },
+  {
+   "datei": "p89-pr496-pc-seehunde.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Seehunde auf der Sandbank bei Niedrigwasser",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/seehunde-pc.png"
+  },
+  {
+   "datei": "p89-pr496-handy-krabbenkutter.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenkutter am Steg",
+   "pr": 496,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/kutter-handy.png"
+  },
+  {
+   "datei": "p89-pr496-pc-krabbenfest.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenfest als eigenes Nordsee-Ereignis",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/krabbenfest-pc.png"
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre am Fähranleger",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-am-anleger.png"
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre legt nach Fahrplan ab",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-legt-ab.png"
+  },
+  {
+   "datei": "p71-pr497-handy-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Fähre mit Autos am Anleger",
+   "pr": 497,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/handy-faehre-am-anleger.png"
   }
  ]
 }

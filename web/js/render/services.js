@@ -10,7 +10,7 @@
 //   game.services.oeffnen(id)        Baukarte zeigen
 //
 // Ereignisse, die dieses Modul sendet:
-//   services:gebaut { id, stufe, name, kosten }     services:abrechnung { tag, einnahmen, summe, besuche }
+//   services:gebaut { id, stufe, name, kosten, geschenkt? }   (geschenkt: kam mit dem Ausbau, P71 Inselfähre)     services:abrechnung { tag, einnahmen, summe, besuche }
 //   services:besuch-angekuendigt { id, art, tag, text }   services:besuch { id, art, tag, dauer, einnahme, gaeste }
 //   services:einsatz { id: 'seenotretter' }          services:karte { id } (Karte offen)
 // Ereignisse, auf die es hoert: stufe, tap, ui:cancel, tag:ende, sturm, spielstand-geladen.
@@ -173,6 +173,14 @@ export function init(game) {
     kameraNachNorden();
     zeigePier();
     const z = zustand();
+    // Geschenkte erste Stufen (P71): die Inselfähre kommt mit dem Ausbau Fähranleger (Stufe 8)
+    const geschenkt = R.geschenke(z, kontext());
+    if (geschenkt.length) {
+      queueMicrotask(() => {
+        for (const id of geschenkt) game.emit('services:gebaut', { id, stufe: 1, name: R.byId[id].stufen[0].name, kosten: 0, geschenkt: true });
+        game.emit('services:effekte', R.effekte(zustand()));
+      });
+    }
     for (const s of R.katalog) {
       if (!sichtbar(s.id)) continue;
       zeigeAnlage(s.id, s.id === mitAnimationFuer);
@@ -370,6 +378,8 @@ export function init(game) {
     // Gutgeschrieben wird summe von den Spielregeln (js/bridge.js hoert auf services:abrechnung).
     for (const a of r.angekuendigt) game.emit('services:besuch-angekuendigt', a);
     for (const b of r.besuche) game.emit('services:besuch', b);
+    // Fähre nach Fahrplan fiel heute wegen Sturm aus (P71, rules.js ausfall)
+    for (const a of r.ausfall ?? []) game.emit('services:ausfall', a);
     game.emit('services:abrechnung', r);
     return r;
   }
@@ -472,6 +482,16 @@ export function init(game) {
     const a = anlagen.get('seenotretter');
     if (a?.einsatz) { a.einsatz(game.time); game.emit('services:einsatz', { id: 'seenotretter' }); }
   });
+  // Übungsfahrt (Prüfwelle 29.11.2026): An jedem vierten Saisontag läuft das Rettungsboot gegen
+  // Mittag ohne Alarm zu einer kurzen Übung aus, damit die Station nicht nur bei Sturm lebt. Nur Optik,
+  // ohne Ton und ohne Regeln; nicht im Winter und nicht am Sturmtag (da rückt es ohnehin aus).
+  let uebungUm = -1;
+  game.on('day:start', (d) => {
+    uebungUm = -1;
+    if (d?.winter || !Number.isFinite(d?.day) || d.day % 4 !== 2) return;
+    const tag = game.sim?.ctx?.rules?.dayLength ?? 270;
+    uebungUm = game.time + tag * 0.4;
+  });
   game.on('spielstand-geladen', (st) => {
     if (st?.modules?.services) eigenerZustand = st.modules.services;
     if (st?.stufe && !testStufe) stufe = st.stufe;
@@ -481,6 +501,14 @@ export function init(game) {
   // ------------------------------------------------------------------ Animation
   game.onTick((dt, g) => {
     const t = g.time;
+    if (uebungUm >= 0 && t >= uebungUm) {
+      uebungUm = -1;
+      const a = anlagen.get('seenotretter');
+      if (a?.einsatz && !winter && game.events?.current?.id !== 'sturm') {
+        a.einsatz(t);
+        game.emit('services:einsatz', { id: 'seenotretter', uebung: true });
+      }
+    }
     for (const x of [tank, absaug]) {
       if (!x) continue;
       x.update(dt, t);

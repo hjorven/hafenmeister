@@ -13,6 +13,7 @@ import {
   installState, promptInstall, onInstallStateChange, exportReminderDue, IOS_INSTALL_TEXT,
 } from './pwa.js';
 import { STEGBILDER } from '../data/stegbilder.js';
+import { START_STUFEN } from '../features/kreativ.js';
 import { HAFEN } from '../data/harbor.js';
 import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { FORMEN } from '../render/landschaft/formen.js';
@@ -27,6 +28,7 @@ export function formenFuer(revier) {
 import { flaggenBaukasten } from '../ui/hafenflagge.js';
 import { CODE_MAX, codeAus, codeBeschreibung } from '../data/hafencode.js';
 import { flaggeAusSeed } from '../data/hafenflagge.js';
+import { wort } from '../core/geraet.js';
 
 const CSS = `
 .hm-save-backdrop{position:fixed;inset:0;background:rgba(20,34,50,.5);display:flex;
@@ -436,7 +438,7 @@ export function openSavePanel(opts) {
       zeichne();
       const rest = liste.length - namen.length;
       say(namen.length === 1
-        ? `"${namen[0]}" ist jetzt unter Weitere Häfen. Tippe auf Spielen, um ihn zu öffnen.`
+        ? `"${namen[0]}" ist jetzt unter Weitere Häfen. ${wort('Tippe', 'Klicke')} auf Spielen, um ihn zu öffnen.`
         : `${namen.length} Häfen geladen, sie stehen unter Weitere Häfen.${rest > 0 ? ` ${rest} passten nicht mehr hinein (höchstens ${P.MAX_PLAETZE}).` : ''}`);
     }, 'Die Datei konnte nicht gelesen werden.'));
     laden.disabled = voll;
@@ -721,7 +723,9 @@ export function openSavePanel(opts) {
     const v = P.verzeichnis();
     const voll = v.plaetze.length >= P.MAX_PLAETZE;
     if (neuName === null) neuName = opts.namensVorschlag();
-    if (neuEinstieg === null) neuEinstieg = !v.plaetze.some((p) => (p.info?.tag ?? 1) >= 3 || (p.info?.stufe ?? 1) >= 2);
+    // Einführung vorbelegt, solange kein echter Hafen weiter gespielt ist. Kreativ-Häfen zählen nicht:
+    // Wer zuerst Stufe 7 im Kreativmodus anschaut, hat das Einweisen und Kassieren noch nie gemacht.
+    if (neuEinstieg === null) neuEinstieg = !v.plaetze.some((p) => !p.info?.kreativ && ((p.info?.tag ?? 1) >= 3 || (p.info?.stufe ?? 1) >= 2));
 
     const zurueck = el('button', { type: 'button', class: 'hm-sp-zurueck', onclick: () => { ansicht = 'liste'; say(''); zeichne(); } }, '< Zurück zu den Spielständen');
     inhalt.append(zurueck, msg);
@@ -752,7 +756,7 @@ export function openSavePanel(opts) {
         : 'Vom alten Steg zum Seehafen: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.'));
     if (neuWoche) inhalt.append(wocheTeil());
     if (neuKreativ && !neuCode) {
-      const stufen = [1, 2, 3, 4, 5, 6].map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));
+      const stufen = START_STUFEN.map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));   // bis Stufe 7 (P70)
       const [kopf, reihe] = radioReihe('Startstufe', 'hm-neu-startstufe', stufen, neuStartStufe, (n) => {
         neuStartStufe = n;
         for (const k of reihe.children) k.setAttribute('aria-checked', String(k.dataset.wert === String(n)));

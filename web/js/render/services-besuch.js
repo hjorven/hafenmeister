@@ -1,4 +1,4 @@
-// Besuchsschiffe der Services: Ausflugsschiff am Fahrgastanleger (taeglich), Kreuzfahrtschiff an der
+// Besuchsschiffe der Services: Inselfaehre am Faehranleger (P71, nach Fahrplan), Ausflugsschiff am Fahrgastanleger (taeglich), Kreuzfahrtschiff an der
 // Kreuzfahrtpier, Marineschiffe am Marineanleger und Windjammer vor der Grossschiffpier (regelmaessige
 // Besuche aus js/services/rules.js), dazu die Barkasse mit zwei Hafenrundfahrten am Tag.
 // Die Schiffe laufen morgens ein, liegen an ihrem Platz und laufen am letzten Besuchstag abends wieder aus.
@@ -8,9 +8,9 @@
 // Falls der Schiffs-Thread spaeter eigene XXL-Modelle anbietet (game.boatTypes.xxl), werden
 // diese genommen; bis dahin zeichnet dieses Modul schlichte Flat-Modelle.
 import * as THREE from 'three';
-import { FARBE, box, zyl, flagge, rumpf, mat, barkasseBoot } from './services-models.js';
+import { FARBE, box, zyl, flagge, rumpf, mat, barkasseBoot, inselfaehre } from './services-models.js';
 import { HAFEN } from '../data/harbor.js';
-import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL } from '../data/besuchswege.js';
+import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL, faehrplan } from '../data/besuchswege.js';
 
 const U = 0.62;
 const W = (x, y) => new THREE.Vector3(x * U, 0, -y * U);
@@ -79,7 +79,7 @@ function korvette(l = 64, b = 9.5) {
   return { group: g, laenge: l, radar, fl };
 }
 
-const MODELL = { ausflugsschiff, kreuzfahrtschiff, korvette, minenjagdboot: () => korvette(42, 9) };
+const MODELL = { ausflugsschiff, kreuzfahrtschiff, korvette, minenjagdboot: () => korvette(42, 9), inselfaehre };
 
 // ------------------------------------------------------------------ Fahrten
 // Wege, Liegeplaetze und Masse stehen in js/data/besuchswege.js (geprueft von tests/besuchswege.test.mjs).
@@ -510,7 +510,7 @@ export function initBesuche(game, services) {
       const xlId = d.modell.startsWith('xl:') ? d.modell.slice(3) : null;
       const extern = xlId ? xlModell(xlId) : xxlModell(d.modell);
       if (xlId && !extern) return null;
-      const m = extern ? { group: extern, laenge: 0, xl: !!xlId } : MODELL[d.modell]();
+      const m = extern ? { group: extern, laenge: 0, xl: !!xlId } : MODELL[d.modell]();   // Fähre: m.autos, m.klappen
       m.group.name = `besuch-${d.modell}`;
       m.group.visible = false;
       gruppe.add(m.group);
@@ -531,6 +531,16 @@ export function initBesuche(game, services) {
   function seeAnteil(a, tag, versatz = 0, tagNr = 0, tage = 1) {
     const p = a.plan;
     const D = a.fahrt ?? DAUER;
+    if (a.fahrplan) {
+      // Fähre (P71): je Fahrt ablegen (0 -> 1), draußen, zurück (1 -> 0); dazwischen am Anleger
+      for (const [ab, an] of faehrplan(fahrtenHeute())) {
+        if (tag < ab || tag >= an) continue;
+        if (tag < ab + D) return (tag - ab) / D;
+        if (tag < an - D) return 1;
+        return (an - tag) / D;
+      }
+      return 0;
+    }
     if (a.jedenTag) {
       if (tag < p.ab) return 0;
       if (tag < p.ab + D) return (tag - p.ab) / D;
@@ -550,6 +560,8 @@ export function initBesuche(game, services) {
   }
 
   const sturm = () => /sturm|storm/i.test(String(game.events?.current?.id ?? ''));
+  // Abfahrten der Inselfähre heute (P71): aus der gebauten Stufe des Fährhafens (services.faehre)
+  const fahrtenHeute = () => services.besuchVon?.('faehre')?.fahrten ?? 2;
 
   game.on('day:start', () => { heute = besucheHeute(); });
   game.on('services:gebaut', () => { heute = besucheHeute(); });
@@ -595,6 +607,8 @@ export function initBesuche(game, services) {
       else soll = sehne(s.weg, w.m, s.l);
     }
     if (s.t < 0.002) soll = s.liegeKurs;
+    // Doppelendfähre (P71): dreht nie, das Ende in Fahrtrichtung ist vorn (Kurs oder Kurs + 180 Grad, was näher liegt)
+    if (s.d.doppelend && Math.abs(winkelZu(0, soll - s.kurs, 1)) > Math.PI / 2) soll += Math.PI;
     // Kleine Kursaenderungen folgen dem Weg sofort (der Weg ist auf die Rumpflaenge geprueft), grosse
     // (Wenden nach dem Ablegen achteraus) dauern ein paar Sekunden
     // Wer der Sehne folgt (achteraus Ablegende und ihr Einlaufen), dreht genau mit dem Weg: die Sehne
@@ -680,12 +694,14 @@ export function initBesuche(game, services) {
     const winter = !!game.sim?.season?.()?.winter;
     for (const id of Object.keys(AUFTRITTE)) {
       const a = AUFTRITTE[id];
-      const da = heute.besuch.has(id) && !winter && !(sturm() && !a.jedenTag);
+      // Fähre nach Fahrplan (P71): gehört zum Hafen, liegt im Winter und bei Sturm am Anleger statt draußen
+      const fahrplan = !!a.fahrplan && heute.besuch.has(id);
+      const da = fahrplan || (heute.besuch.has(id) && !winter && !(sturm() && !a.jedenTag));
       if (!da && !aktiv.has(id)) continue;
       const schiffe = schiffeFuer(id);
       const nr = heute.nr?.get(id) ?? { tagNr: 0, tage: 1 };
       for (const s of schiffe) {
-        const t = da ? (sturm() ? 0 : seeAnteil(a, tagAnteil, s.versatz, nr.tagNr, nr.tage)) : 1;
+        const t = da ? (sturm() || (fahrplan && winter) ? 0 : seeAnteil(a, tagAnteil, s.versatz, nr.tagNr, nr.tage)) : 1;
         const ziel = glatt(Math.max(0, Math.min(1, t)));
         if (ziel > s.t + 1e-6) s.modus = 'raus';
         else if (ziel < s.t - 1e-6) s.modus = 'rein';
@@ -694,6 +710,8 @@ export function initBesuche(game, services) {
         if (s.t >= 0.999 && ziel < 0.999 && ziel > 0.3 && !a.jedenTag) {
           game.emit('besuch:einlaufen', { id, art: a.art, modell: s.d.modell, laenge: s.l, gruppe: s.group, amPlatz: () => s.t < 0.002 });
         }
+        // Fähre: beim Ablegen ein langer Ton (audio.js 'boat:horn'), Klappen hoch, Autos an Bord nach Ausbau
+        if (fahrplan) faehreTick(s, ziel, dt);
         s.t = ziel;
         if (s.wegAlt && (s.t < 0.001 || s.t > 0.999)) Object.assign(s, wege(s.d, s.l, s.b));
         s.group.visible = s.t < 0.999;
@@ -792,7 +810,42 @@ export function initBesuche(game, services) {
     if (bark.fl) bark.fl.rotation.y = Math.sin(game.time * 2.6) * 0.4;
   }
 
+  // ------------------------------------------------------------------ Inselfähre (P71)
+  // Klappen: am Anleger heruntergelassen (das Ende an der Rampe), unterwegs hoch. Autos an Bord ab dem Ausbau
+  // "Autodeck mit Vorstau" (Stufe 4 des Fährhafens). Beim Ablegen ein Ton aus dem Horn.
+  function faehreTick(s, ziel, dt) {
+    const autos = (services.stufeVon?.('faehre') ?? 0) >= 4;
+    if (s.autos && s.autos.visible !== autos) s.autos.visible = autos;
+    const fest = ziel < 0.002;
+    for (const [i, k] of (s.klappen ?? []).entries()) {
+      // Klappe 0 zeigt nach -x (beim Liegekurs 90 nach Süden, zur Rampe)
+      const soll = fest && i === 0 ? -0.35 : (i === 0 ? -1 : 1) * 0.12;
+      k.rotation.z += (soll - k.rotation.z) * Math.min(1, dt * 1.5);
+    }
+    if (s.t < 0.002 && ziel >= 0.002) {
+      const p = s.group.position;
+      game.emit('boat:horn', { reason: 'leave', size: 'XXL', x: p.x, z: p.z, id: 'faehre' });
+      game.emit('faehre:ablegen', { id: 'faehre' });
+    } else if (s.t >= 0.002 && ziel < 0.002) game.emit('faehre:angelegt', { id: 'faehre' });
+  }
+  // Fahrgäste der Fähre gehen nach dem Anlegen von Bord (bis zur nächsten Abfahrt, höchstens 0,15 Tag), nicht nachts,
+  // im Winter oder bei Sturm, wenn sie nur am Anleger liegt (render/services-wirkung.js, Tagesgäste)
+  function faehreUmschlag() {
+    if (!heute.besuch.has('faehre') || sturm() || game.sim?.season?.()?.winter) return false;
+    const u = game.sim?.tagesAnteil?.() ?? 0;
+    const plan = faehrplan(fahrtenHeute());
+    return plan.some(([, an], i) => u >= an && u < Math.min(an + 0.15, plan[i + 1]?.[0] ?? 1));
+  }
+
   // Liegt der Besuch gerade am Platz? (P23 F7: Tagesgaeste gehen nur von Bord, solange das Schiff fest ist)
-  const amPlatz = (id) => heute.besuch.has(id) && (aktiv.get(id) ?? []).some((s) => s.group.visible && s.t < 0.002);
-  return { gruppe, besucheHeute: () => [...heute.besuch], barkasse: () => bark?.group ?? null, amPlatz };
+  const amPlatz = (id) => heute.besuch.has(id) && (aktiv.get(id) ?? []).some((s) => s.group.visible && s.t < 0.002)
+    && (id !== 'faehre' || faehreUmschlag());
+  // Fähre (P71): Lage und Zustand für Tests und Vorschaubilder; null ohne Fährhafen
+  const faehre = () => {
+    const s = aktiv.get('faehre')?.[0];
+    if (!s) return null;
+    return { x: s.group.position.x / U, y: -s.group.position.z / U, t: s.t, sichtbar: s.group.visible, autos: !!s.autos?.visible,
+      fahrten: fahrtenHeute(), plan: faehrplan(fahrtenHeute()) };
+  };
+  return { gruppe, besucheHeute: () => [...heute.besuch], barkasse: () => bark?.group ?? null, amPlatz, faehre };
 }

@@ -19,11 +19,13 @@ Zahlen in economy.js ändern und die Datei neu schreiben. `tests/zahlen.test.mjs
 | Stufe | Name | Ankünfte/Tag | Mix | Ziel | Ausbau |
 |---|---|---|---|---|---|
 | 1 | Bootssteg am See | 8 | S 1 | 20 Gäste, Ruf 2,5 | Dorfhafen am See, 140 € |
-| 2 | Dorfhafen am See | 18 | S 0,45, M 0,55 | 90 Gäste, Ruf 3 | Durchstich zur Ostsee, 2.200 € |
+| 2 | Dorfhafen am See | 18 | S 0,45, M 0,55 | 90 Gäste, Ruf 3 | Durchstich zur Ostsee, 1.500 € |
 | 3 | Durchstich zur Ostsee | 25 | S 0,32, M 0,4, L 0,28 | 340 Gäste, Ruf 3,5 | Schwimmsteg D, 9.000 € |
 | 4 | Marina | 29 | S 0,24, M 0,34, L 0,42 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai, 19.000 € |
 | 5 | Küstenmarina | 31 | S 0,2, M 0,33, L 0,41, XL 0,06 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe, 31.500 € |
-| 6 | Seehafen | 31 | S 0,18, M 0,32, L 0,42, XL 0,08 | 6 Großschiffbesuche, Ruf 4,5, alle Plätze | - |
+| 6 | Seehafen | 31 | S 0,18, M 0,32, L 0,42, XL 0,08 | 6 Großschiffbesuche, Ruf 4,5, alle Plätze | Yachthafen Ost, 120.000 € |
+| 7 | Hafenstadt | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | 600 Gäste, Ruf 4,5 | Fähranleger, 230.000 € |
+| 8 | Fährhafen | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | Saisonziele | - |
 
 ## Liegegeld je Klasse
 
@@ -58,6 +60,8 @@ Liegegeld je angefangenem Meter Bootslänge (B10); der Grundpreis ist der Schnit
 | Gabelung an Steg D | 5 | 11.000 € | 7 |
 | Steg B verlängern | 5 | 4.000 € | 6 |
 | Yachtsteg | 6 | 13.500 € | 2 |
+| Steg E verlängern | 7 | 38.000 € | 14 |
+| Kopf an Steg E | 7 | 32.000 € | 2 |
 
 ## Versorgung
 
@@ -119,9 +123,9 @@ Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab 
 
 | Was | Wert |
 |---|---|
-| Revierfaktoren | Hafengeld mal 1,15, Ankünfte mal 0,9; Bootsarten mal fischer 2, mehrrumpf 1,6, motorboot 1,2, segelyacht 0,8 |
+| Revierfaktoren | Hafengeld mal 1,1, Ankünfte mal 0,9; Bootsarten mal fischer 2, mehrrumpf 1,6, motorboot 1,2, segelyacht 0,8 |
 | Tide | Hub 2,8 m, Periode 12,42 h, erstes Hochwasser 9,5 Uhr, Spring und Nipp alle 14,8 Tage (±20 %) |
-| Zufahrt bei Niedrigwasser | Stufe 1: 0,3 m, Stufe 2: 0,5 m, Stufe 3: 1,4 m, Stufe 4: 1,8 m, Stufe 5: 2,4 m, Stufe 6: 2,8 m |
+| Zufahrt bei Niedrigwasser | Stufe 1: 0 m, Stufe 2: 0,2 m, Stufe 3: 1,2 m, Stufe 4: 1,6 m, Stufe 5: 2,4 m, Stufe 6: 2,8 m |
 | Skipper planen | 75 % der Boote, die bei Ebbe kämen, legen ihre Ankunft ins Tidenfenster |
 | Nordsee freischalten und Startgeld | frei ab Ostsee-Stufe 5; Startgeld 300 € je Anker Ruf, 600 bis 1500 € |
 | Schleuse (Ausbau zu Stufe 3, Küsten mit Durchstich) | ab Stufe 3, Tor alle 16 s Spielzeit 7 s offen |
@@ -171,6 +175,7 @@ Am Hafenbüro ab Hafenbüro-Stufe 1, eine Wahl je Saison (im Winter für die kom
 | Schaulustige am Ehrenplatz | je Abend Stufe 1: 0 €, Stufe 2: 30 €, Stufe 3: 60 €, Stufe 4: 110 €, Stufe 5: 180 €, Stufe 6: 260 €; koenigsyacht ×2, museumsschiff ×1,5; 10 Leute |
 | schwaene | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 13, 0,1 bis 0,55 des Tages, 160 s im Bild |
 | schweinswal | ab Stufe 3, an 12 % der Tage, Saisontag 1 bis 16, 0,1 bis 0,6 des Tages, 100 s im Bild |
+| seehunde | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 15, 0,1 bis 0,5 des Tages, 240 s im Bild |
 | Foto | Motiv mindestens 6 % der kürzeren Bildseite, 8 % Rand frei |
 
 ## Naturecke am Schilf
@@ -227,6 +232,12 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 |  | 2 | Kreuzfahrtterminal | 6 | 54.000 € | 4,5 | freischalten [kreuzfahrtschiff]; ruf 0,1; Besuch alle 2 Tage, 9.500 € |
 | Marineanleger | 1 | Marineanleger | 6 | 22.500 € | 4 | freischalten [marine]; sturmschutz 0,1; Besuch alle 5 Tage, 3.600 € |
 |  | 2 | Marinestützpunkt | 6 | 45.000 € | 4,6 | proTag 450; freischalten [marine]; sturmschutz 0,2; ruf 0,08; Besuch alle 3 Tage, 4.200 € |
+| Läden an der Promenade | 1 | Ladenzeile | 7 | 14.000 € | - | kunden {anteil:0.45, preis:9, wetter:{regen:0.7, sturm:0.3}}; tagesgaeste 30; ruf 0,05 |
+|  | 2 | Ladenzeile mit Markthalle | 7 | 32.000 € | 4,4 | kunden {anteil:0.7, preis:11, wetter:{regen:0.85, sturm:0.4}}; tagesgaeste 60; ruf 0,1; synergie [{id:fischhalle, faktor:1.1}] |
+| Fährlinie | 1 | Inselfähre | 8 | 0 € | - | wetter {regen:0.8, sturm:0}; Besuch alle 1 Tage, 650 € |
+|  | 2 | Fährterminal mit Wartehalle | 8 | 30.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
+|  | 3 | Sommerfahrplan | 8 | 40.000 € | 4,6 | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
+|  | 4 | Autodeck mit Vorstau | 8 | 45.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,1; Besuch alle 1 Tage, 1.200 € |
 
 ## Jugendtraining
 
@@ -252,4 +263,7 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 | Heringstage | 2 | 18 | 1 | 3 bis 3 | visitorFactor 1,5; serviceIncomeFactor 1,2; kindFactor {M4:2} |
 | Holzboot-Treffen | 3 | 11 | 1 | 3 bis 15 | arrivalFactor 1,2; kindFactor {M2:5, S1:2}; visitorFactor 1,3; ratingBonus 0,15 |
 | Hanse-Woche | 5 | 18 | 2 | 11 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6, M2:2}; sizeFactor {XL:2, L:1.3}; visitorFactor 2,2; serviceIncomeFactor 1,6; ratingBonus 0,3 |
+| Krabbenfest | 2 | 18 | 1 | 7 bis 7 | arrivalFactor 1,15; visitorFactor 1,6; serviceIncomeFactor 1,3; extraNights 1 |
+| Matjestage | 2 | 18 | 1 | 3 bis 3 | visitorFactor 1,5; serviceIncomeFactor 1,2; kindFactor {M4:2} |
+| Kutterkorso | 5 | 18 | 2 | 11 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6, M2:2}; sizeFactor {XL:2, L:1.3}; visitorFactor 2,2; serviceIncomeFactor 1,6; ratingBonus 0,3 |
 

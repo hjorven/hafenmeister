@@ -26,6 +26,7 @@ const MODULES = [
   './render/boat-anim.js',
   './render/boat-view.js',
   './render/boot-lod.js',              // P68: Detailstufen und Sammelzeichnen für Boote (docs/leistung-boote.md)
+  './render/sammler.js',               // P68 Teil 2: feste Teile an Land gesammelt zeichnen (docs/leistung-gebaeude.md)
   './render/paeckchen.js',             // P27: Päckchen, Boote längsseits an anderen Booten
   './render/stammgast-zeichen.js',     // P25: Treuewimpel am Heck, Lieblingsplatz eines Stammgasts
   './render/people.js',
@@ -50,6 +51,7 @@ const MODULES = [
   './features/umbauen.js',            // P59: zwei Boxen zur Doppelbox umbauen und zurück
   './features/baggern.js',            // P29: Stege ausbaggern für Boote mit mehr Tiefgang
   './features/bojenfeld.js',          // P36: Bojenfeld im See für kleine Boote (docs/bojenfeld.md)
+  './features/belegungsplan.js',      // P70: Belegungsplan je Steg in der Leitstelle (docs/hafenstadt.md)
   './features/naturecke.js',          // P52: Schilfgürtel am Ufer schützen oder bebauen (docs/naturecke.md)
   './features/verschoenern.js',       // P60: Hafen verschönern, Reiter Deko im Baumenü (docs/verschoenern.md)
   './features/versorgung.js',
@@ -87,6 +89,7 @@ const MODULES = [
   './features/hafenflagge.js',         // P44: Hafenname und eigene Flagge, Mast, Schilder, Fenster
   './ui/oberflaeche.js',
   './features/gezeiten.js',            // P57: Nordsee mit Ebbe und Flut (Zufahrt, Pegel, docs/nordsee.md)
+  './features/nordsee-leben.js',       // P89: Kutter mit Fang, Möwen und Leuten; Kutterkorso (docs/nordsee.md)
   './render/schleuse.js',             // P57 Teil 4: Schleuse im Durchstich an der Nordsee (docs/nordsee.md)
   './features/kreativ.js',            // P45: Kreativmodus, frei bauen und gestalten (docs/kreativ.md)
   './features/wochenhafen.js',        // P42: Wochenhafen, 30 Tage, Ergebniskarte (docs/wochenhafen.md)

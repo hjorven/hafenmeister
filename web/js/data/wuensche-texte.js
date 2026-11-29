@@ -56,6 +56,12 @@ export const ANGEBOT_TEXTE = {
   // P31: Im Seehafen wollen Crews die großen Schiffe auch vom Wasser aus sehen
   barkasse: { service: 'barkasse', kurz: 'Barkasse', mit: 'eine Hafenrundfahrt', fehlt: 'keine Hafenrundfahrt', lang: 'Keine Barkasse für eine Hafenrundfahrt',
     saetze: ['So viele große Schiffe, aber keine Hafenrundfahrt.', 'Die Kinder wollten mit der Barkasse fahren.'] },
+  // P70: In der Hafenstadt wollen Crews an der Promenade bummeln
+  bummeln: { service: 'laeden', kurz: 'Läden', mit: 'Läden zum Bummeln', fehlt: 'keine Läden', lang: 'Keine Läden an der Promenade',
+    saetze: ['Eine Hafenstadt ohne Läden, wir wollten bummeln.', 'Ein Mitbringsel hätten wir gern gekauft.'] },
+  // P71: Im Fährhafen wollen Crews einen Tag mit der Fähre zur Insel, das Boot bleibt im Hafen
+  insel: { service: 'faehre', kurz: 'Inselfähre', mit: 'einen Inselausflug mit der Fähre', fehlt: 'keine Fähre zur Insel', lang: 'Keine Fähre für einen Inselausflug',
+    saetze: ['Wir wollten mit der Fähre rüber zur Insel.', 'Ein Tag auf der Insel, das Boot bleibt hier. Ging leider nicht.'] },
 };
 
 /** Alle Wunschtexte (Versorgung, Strom und Angebote). */

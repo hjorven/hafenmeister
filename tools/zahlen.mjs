@@ -36,7 +36,7 @@ export const NOCH_UNGELESEN = {
 };
 // Felder, die Ja/Nein sein dürfen. Alles andere ist eine Zahl, ein Text, eine Liste oder ein Objekt.
 const JA_NEIN = new Set(['ueberNacht', 'vorauskasse', 'strom', 'offen', 'gast', 'allePlaetze', 'nurMotor', 'seaArrivals', 'winter',
-  'C', 'CS', 'D', 'K', 'A', 'B', 'nurSegel', 'krantage', 'selbst']);
+  'C', 'CS', 'D', 'K', 'A', 'B', 'nurSegel', 'krantage', 'selbst', 'geschenkt']);
 
 function quelltexte() {
   const out = [];
@@ -118,7 +118,7 @@ export function tabellen() {
   ]), '');
   t.push('## Ausbaustufen', '', tabelle(['Stufe', 'Name', 'Ankünfte/Tag', 'Mix', 'Ziel', 'Ausbau'], E.stufen.map((s) => [
     s.stufe, s.name, s.ankuenfte, Object.entries(s.mix).map(([k, v]) => `${k} ${zahl(v)}`).join(', '),
-    s.ziel.gaeste != null ? `${s.ziel.gaeste} Gäste, Ruf ${zahl(s.ziel.ruf)}` : `${s.ziel.grossschiffBesuche} Großschiffbesuche, Ruf ${zahl(s.ziel.ruf)}${s.ziel.allePlaetze ? ', alle Plätze' : ''}`,
+    !s.ziel ? 'Saisonziele' : s.ziel.gaeste != null ? `${s.ziel.gaeste} Gäste, Ruf ${zahl(s.ziel.ruf)}` : `${s.ziel.grossschiffBesuche} Großschiffbesuche, Ruf ${zahl(s.ziel.ruf)}${s.ziel.allePlaetze ? ', alle Plätze' : ''}`,
     s.ausbau ? `${s.ausbau.name}, ${euro(s.ausbau.kosten)}` : '-',
   ])), '');
   t.push('## Liegegeld je Klasse', '', tabelle(['Klasse', 'je Meter', 'Grundpreis', 'Nächte', 'Wünsche'], Object.entries(E.klassen).map(([k, v]) => [

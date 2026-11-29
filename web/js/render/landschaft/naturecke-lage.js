@@ -26,6 +26,9 @@ import { HAFEN } from '../../data/harbor.js';
 import { SERVICES } from '../../data/services.js';
 
 export const STUFEN = [1, 2, 3, 4, 5, 6];
+// Stufe 7 (P70): Der Yachthafen Ost wird ins Land gegraben. Liegt die Naturecke der Stufen 1 bis 6 dort, zieht sie
+// mit dem Ausbau an die nächste Stelle, die auch Steg E, Becken und Promenade Platz lässt; sonst bleibt sie, wo sie ist.
+export const STUFEN7 = [...STUFEN, 7];
 // Maße in Planeinheiten (1 = 0,62 m)
 export const MASS = {
   raster: 2.5,          // Abstand der Prüfpunkte im Schilf
@@ -63,10 +66,11 @@ function abstandLinie(px, py, punkte) {
 const STRAND_STUFEN = [2, 3, 4, 6];
 
 /** Alles, wovon das Schilf Abstand hält (für Tests offen gelegt). a: Zeile aus ABSTAENDE. */
-export function hindernisse(region, a = ABSTAENDE[0]) {
-  return bisZumEnde(hindernisseSchritte(region, a));
+export function hindernisse(region, a = ABSTAENDE[0], mit7 = false) {
+  return bisZumEnde(hindernisseSchritte(region, a, mit7));
 }
-function* hindernisseSchritte(region, a) {
+function* hindernisseSchritte(region, a, mit7 = false) {
+  const STUFEN = mit7 ? STUFEN7 : STUFEN6;
   const reg = typeof region === 'string' ? regionNach(region) : (region ?? regionNach('ostsee'));
   const linien = [];   // { punkte, rand }
   const kreise = [];   // [px, py, r]
@@ -124,6 +128,7 @@ function* hindernisseSchritte(region, a) {
   // Bauplätze der Angebote an Land
   const dienstKreise = [];
   for (const s of SERVICES) {
+    if (!mit7 && (s.abStufe ?? 1) >= 7) continue;   // Läden der Stufe 7 (P70) zählen erst ab Stufe 7
     for (const l of [s.lage, ...(s.stufen ?? []).map((x) => x.lage)].filter(Boolean)) dienstKreise.push([l.x, l.y, (s.radius ?? 8) + a.service]);
   }
   for (const l of linien) {
@@ -131,12 +136,13 @@ function* hindernisseSchritte(region, a) {
     l.bb = [Math.min(...xs) - l.rand, Math.max(...xs) + l.rand, Math.min(...ys) - l.rand, Math.max(...ys) + l.rand];
   }
   yield;
-  return { reg, linien, kreise, runden, dienstKreise, a };
+  return { reg, linien, kreise, runden, dienstKreise, a, hafenStufe: mit7 ? 7 : 6 };
 }
+const STUFEN6 = STUFEN;
 
 /** Steht nichts im Weg (ohne Tiefe)? */
 export function frei(px, py, h) {
-  if (py < MASS.suche.y0 || hafenAbstand(px, py, 6) < MASS.hafenAbstand) return false;
+  if (py < MASS.suche.y0 || hafenAbstand(px, py, h.hafenStufe ?? 6) < MASS.hafenAbstand) return false;
   for (const l of h.linien) {
     if (px < l.bb[0] || px > l.bb[1] || py < l.bb[2] || py > l.bb[3]) continue;
     if (abstandLinie(px, py, l.punkte) < l.rand) return false;
@@ -258,12 +264,12 @@ function bisZumEnde(gen) {
 const schluesselVon = (reg) => { const f = gelaendeform(); return `${f.nr}|${f.seed}|${reg?.id ?? reg?.name ?? ''}|${HAFEN.stegbild?.nr ?? 0}`; };
 const regionAus = (region) => (typeof region === 'string' ? regionNach(region) : (region ?? regionNach('ostsee')));
 
-function* sucheSchritte(reg) {
+function* sucheSchritte(reg, mit7 = false) {
   const f = gelaendeform();
   const [mx, my] = stegMitte();
   const S = MASS.suche;
   for (const a of ABSTAENDE) {
-    const h = yield* hindernisseSchritte(reg, a);
+    const h = yield* hindernisseSchritte(reg, a, mit7);
     // Kandidaten: flaches Wasser mit Land in der Nähe, nach Abstand zu den Stegen.
     // Die Mitte liegt im Spielbereich: Dort kann die Kamera hinschauen (main.js hält den Blickpunkt in spielRect)
     const sr = spielRect(f);
@@ -271,7 +277,7 @@ function* sucheSchritte(reg) {
     const y0 = Math.max(S.y0, -sr.maxZ / PLAN_M + 8), y1 = Math.min(S.y1, -sr.minZ / PLAN_M - 8);
     const kand = [];
     for (let px = x0; px <= x1; px += S.schritt) for (let py = y0; py <= y1; py += S.schritt) {
-      if (hafenAbstand(px, py, 6) < MASS.hafenAbstand + 4) continue;
+      if (hafenAbstand(px, py, mit7 ? 7 : 6) < MASS.hafenAbstand + 4) continue;
       kand.push([Math.hypot(px - mx, py - my), px, py]);
     }
     kand.sort((p, q) => p[0] - q[0]);
@@ -291,18 +297,32 @@ function* sucheSchritte(reg) {
  * Rechnet am Stück (Tests, Werkzeuge); im Spiel lieber naturLageSpaeter.
  * @param {object|string} [region] Eintrag aus regionen.js oder id (ohne: Ostsee)
  */
-export function naturLage(region) {
+export function naturLage(region, stufe = 6) {
   const reg = regionAus(region);
-  const key = schluesselVon(reg);
+  const mit7 = stufe >= 7;
+  const key = schluesselVon(reg) + (mit7 ? '|7' : '');
   if (_cache.has(key)) return _cache.get(key);
-  const out = bisZumEnde(sucheSchritte(reg));
+  let out;
+  if (mit7) {
+    // Stufe 7: dieselbe Lage wie vorher, solange sie dem Yachthafen Ost nicht im Weg ist (P70)
+    const vorher = naturLage(reg, 6);
+    out = vorher && !imYachthafenOst(vorher) ? vorher : bisZumEnde(sucheSchritte(reg, true));
+  } else out = bisZumEnde(sucheSchritte(reg));
   _cache.set(key, out);
   return out;
 }
 
+/** Stört eine Lage den Yachthafen Ost der Stufe 7 (Schilf, Parkplatz oder Weg in dessen Hafenfläche)? */
+export function imYachthafenOst(lage) {
+  if (!lage) return false;
+  const pts = [...lage.schilf, lage.mitte, lage.ufer, ...(lage.weg ?? [])];
+  if (lage.flaeche?.mitte) pts.push(lage.flaeche.mitte);
+  return pts.some(([px, py]) => hafenAbstand(px, py, 7) < MASS.hafenAbstand && hafenAbstand(px, py, 6) >= 0);
+}
+
 /** Schon gerechnet? Dann die Lage (oder null für "kein Platz"), sonst undefined. */
-export function naturLageFertig(region) {
-  const key = schluesselVon(regionAus(region));
+export function naturLageFertig(region, stufe = 6) {
+  const key = schluesselVon(regionAus(region)) + (stufe >= 7 ? '|7' : '');
   return _cache.has(key) ? _cache.get(key) : undefined;
 }
 
@@ -310,14 +330,16 @@ export function naturLageFertig(region) {
  * Wie naturLage, aber in kleinen Stücken (je budgetMs, dann ein Bild Pause), damit das Spiel nicht hängt.
  * Gibt ein Promise auf die Lage zurück. Ändert sich unterdessen Küste oder Stegbild, rechnet es neu.
  */
-export function naturLageSpaeter(region, { budgetMs = 8, warte = (f) => setTimeout(f, 0) } = {}) {
+export function naturLageSpaeter(region, { budgetMs = 8, warte = (f) => setTimeout(f, 0), stufe = 6 } = {}) {
   const reg = regionAus(region);
+  // Stufe 7: erst die Lage der Stufen 1 bis 6 (in Stücken), dann am Stück nur, falls sie umziehen muss
+  if (stufe >= 7) return naturLageSpaeter(region, { budgetMs, warte }).then(() => naturLage(reg, 7));
   const key = schluesselVon(reg);
   if (_cache.has(key)) return Promise.resolve(_cache.get(key));
   return new Promise((fertig) => {
     const gen = sucheSchritte(reg);
     const schritt = () => {
-      if (schluesselVon(reg) !== key) { fertig(naturLageSpaeter(region, { budgetMs, warte })); return; }
+      if (schluesselVon(reg) !== key) { fertig(naturLageSpaeter(region, { budgetMs, warte, stufe })); return; }
       const t0 = Date.now();
       for (;;) {
         const r = gen.next();

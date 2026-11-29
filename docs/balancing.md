@@ -33,6 +33,7 @@ node tools/balance.mjs --laeufe 200
 node tools/balance.mjs --verlauf 3
 node tools/balance.mjs --verlauf 3 --gemuetlich
 node tools/balance.mjs --json
+node tools/balance.mjs --langzeit 4
 node tools/zahlen.mjs --pruefen
 node tools/zahlen.mjs --schreiben
 node --test tests/*.test.mjs
@@ -67,7 +68,7 @@ node --test tests/*.test.mjs
 **Untätiger Spieler** zum Vergleich (weist nie zu, kassiert nie, kauft nichts, 20 Läufe): Nichtstun ruiniert nichts, bringt aber nur einen Bruchteil (`node tools/balance.mjs` meldet die Einnahmen bis Tag 30).
 
 
-**Einnahmen pro Tag** (Median, geschickter Spieler, mit Services und Ereignissen): Stufe 1 rund 50 €, Stufe 2 rund 160 €, Stufe 3 rund 1.000 €, Stufe 4 rund 2.000 €, Stufe 5 rund 3.500 €, Stufe 6 rund 6.300 €. Das Liegegeld kommt beim Anlegen, der Bot streicht es sofort ein.
+**Einnahmen pro Tag** (Mittel, geschickter Spieler, mit Services und Ereignissen, gemessen 29.11. mit `--langzeit`): Stufe 1 rund 60 €, Stufe 2 rund 350 €, Stufe 3 rund 1.400 €, Stufe 4 rund 3.800 €, Stufe 5 rund 9.000 €, Stufe 6 rund 16.000 €, Stufe 7 rund 23.000 €. Gemütlich: 50 / 270 / 1.200 / 2.900 / 6.500 / 12.000 / 20.500 €. Das Liegegeld kommt beim Anlegen, der Bot streicht es sofort ein.
 
 ## Die wichtigsten Zahlen
 
@@ -90,7 +91,7 @@ node --test tests/*.test.mjs
 | Stufe | Boote pro Tag bei Ruf 3 | Ziel für die nächste Stufe | Großes Bauprojekt | Kosten |
 |---|---|---|---|---|
 | 1 Bootssteg am See | 8 (nur S) | 20 Gäste, Ruf 2,5 | Dorfhafen am See | 140 € |
-| 2 Dorfhafen am See | 18 | 90 Gäste, Ruf 3,0 | Durchstich zur Ostsee | 2.200 € |
+| 2 Dorfhafen am See | 18 | 90 Gäste, Ruf 3,0 | Durchstich zur Ostsee | 1.500 € (bis 29.11.: 2.200 €) |
 | 3 Durchstich zur Ostsee | 25 | 340 Gäste, Ruf 3,5 | Schwimmsteg D | 9.000 € |
 | 4 Marina | 29 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai | 19.000 € |
 | 5 Küstenmarina | 31 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe (P01, MA01, MA02, SK01) | 31.500 € |
@@ -116,6 +117,8 @@ Von Hand eingewiesene Gäste (Ziehen, Ring, „Einfahren lassen“, „Vorschlag
 **Sonderfälle** (`ECONOMY.hafenbuero.sonderfaelle`, Roadmap P02): Mehrrumpfboote, Schiffe der Klassen XL und XXL, Sondergäste und Boote, für die nur noch genau eine Box frei ist, weist die Automatik nicht zu. Mehrrumpf, Größe und Sondergast hängen am Boot; „nur eine Box“ wird bei jeder Prüfung neu bewertet (ist die Box belegt, gibt es nichts zu entscheiden; werden mehr frei, weist die Leitstelle zu). Entscheidung 13.11. (Koordinator, nach Prüfung von PR 193): „nur eine Box“ gilt nur, wenn kein anderes wartendes Boot in dieselbe Box passt. Warten mehrere darauf, gibt die Leitstelle sie dem, der am längsten wartet; die anderen bleiben ohne Raute an der Boje. Eine freie Box bleibt so nie leer, während passende Boote warten. Sie tragen eine orange Raute und fahren erst nach 25 s an der Boje selbst ein (statt 8 s), dann in die Box, die sie sich selbst suchen. Der Bot weist sie mit Leitstelle selbst zu. Ergebnis nach PR 176 mit Nebenkosten (`node tools/balance.mjs`): geschickt 246, gemütlich 261 Spieltage (ohne Nebenkosten 251 und 266) bis zum Abschluss, im Korridor 200 bis 360.
 
 **Tagestörn** (`ECONOMY.tagestoern`): Gäste mit zwei oder mehr Nächten fahren mit 35 % Wahrscheinlichkeit tagsüber hinaus (zwischen 12 % und 30 % des Tages) und kommen zwischen 60 % und 85 % des Tages in dieselbe Box zurück. Die Box bleibt reserviert.
+
+**Fangfahrt** (`ECONOMY.fangfahrt`, Prüfwelle 29.11.2026): Fischkutter an ihren festen Plätzen laufen an 80 % der Tage früh aus (0 % bis 6 % des Tages) und kommen mittags zurück (32 % bis 50 %). Nicht im Winter und nicht bei Sturm. Geld, Gäste und Spielzufall ändern sich nicht (Auswahl über `hash01`, `tests/fangfahrt.test.mjs`), das Balancing bleibt gleich.
 
 **Gekaufte Plätze bleiben erhalten.** Baut eine spätere Stufe einen Steg um, gehören die Ersatzplätze zum selben Stegprojekt. Beispiel: „Steg B“ bringt in Stufe 2 die Boxen B01 bis B08; in Stufe 3 fallen B01 und B02 weg, dafür gehören B19 und B20 dazu. Jedes Projekt hat in jeder späteren Stufe mindestens so viele Plätze wie beim Kauf, und wer es erst später kauft, bekommt gleich die neue Form. In Stufe 6 bleiben alle 94 Plätze aus Stufe 5 unverändert. `--pruefen` und `tests/economy-sim.test.mjs` stellen das sicher.
 
@@ -168,6 +171,36 @@ Ein Tag dauert seit PR 319 rund 5 statt 2 Minuten, es kommen 2,5-mal so viele Bo
 | Dauerlieger | Bewerber warten 5 Tage, Törns 1 bis 2 Tage | Saison kürzer |
 | Endlosspiel | Gästeziel 450 (+30, höchstens 650), Belohnung 2.300 / 4.500 €, mindestens 4 Resttage | 16-Tage-Saison, Kosten x0,45 |
 | Gästeziele der Stufen | unverändert 20 / 90 / 360 / 560 / 840 (seit 20.11.: 20 / 90 / 340 / 530 / 740, siehe Bauabschnitte unten) | Die Stufen dauern jetzt etwa so lange wie geplant; mehr Gäste am Tag gleichen die kürzere Stufe aus |
+
+## Prüfwelle 29.11.2026: Stufe 1 bis 3 (Ostsee)
+
+Nachgemessen auf `main` 1362183 mit `tools/balance.mjs` (30 Läufe je Spielertyp) und einem eigenen Beobachter je Stufe (Ankünfte, Abfahrten nach Grund und Größe, Tag des Gästeziels, Tag des Aufstiegs).
+
+| Stufe | Ankünfte je Tag | weggefahren je Tag (geschickt) | Einnahmen je Tag | Gästeziel erreicht nach | Aufstieg nach |
+|---|---|---|---|---|---|
+| 1 | 6,6 (nur S) | 1,9 (Geduld 1,6, Bojen voll 0,3) | rund 50 € | 5 Tagen | 5 bis 6 Tagen |
+| 2 | 16,7 (S 11, M 4,6) | 5,4 (vor allem S: alle S-Boxen voll) | rund 350 € | 7 bis 9 Tagen | 11 bis 16 Tagen (vorher) |
+| 3 | 27,2 (S 12, M 10, L 3) | 8,7 (Bojen voll 5,4) | rund 1.400 € | 14 bis 16 Tagen | 19 bis 22 Tagen |
+
+**Fund:** Stufe 2 war auf 15 Tage gewachsen (Tabelle oben: 11). Das Gästeziel war nach 7 bis 9 Tagen erreicht, danach wartete man 5 bis 7 Tage (25 bis 35 Minuten bei 1x) nur auf das Geld für den Durchstich (2.200 € in zwei Abschnitten zu 1.100 €), oft über den ersten Winter hinweg. Seit Tagestörn, Wasserhähnen (P31), Preisstufe und Bojenfeld gibt es in Stufe 2 mehr Dinge zu kaufen, die Kasse ist beim Gästeziel leer.
+
+**Änderung:** Durchstich zur Ostsee (und Molen und Wellenbrecher an offenen Küsten) 2.200 € auf 1.500 € (Abschnitte 800 € und 700 €). Ruf, Gästeziele, Stegpreise und Ankünfte bleiben.
+
+| Rechnung (30 Läufe, Median) | Stufe 1 / 2 / 3 vorher | nachher | Gesamt vorher | nachher |
+|---|---|---|---|---|
+| geschickt | 6 / 15 / 21 | 6 / 12 / 20 | 103 | 102 |
+| gemütlich | 5 / 18 / 24 | 5 / 16 / 24 | 125 | 123 |
+| `--spieler zeitraffer` | 5 / 15 / 21 | 5 / 13 / 21 | 107 | 106 |
+
+Zwischen Gästeziel und Aufstieg liegen jetzt 3 bis 5 Tage: zwei Bauabschnitte brauchen mindestens drei Morgen, dazu der Winter, wenn er dazwischen fällt. Spätere Stufen verschieben sich kaum (der gesparte Tag in Stufe 2 geht in Stufe 3 bis 6 zum Teil wieder verloren, weil der Winter anders fällt).
+
+**Im Spiel (Zeitraffer im Browser, `tools/zeitraffer/lauf.cjs`, mit 1.500 €):** PC Küste 1 Seed 11: Stufe 2 / 3 / 4 an Tag 6 / 21 / 43, Ziel Stufe 6 an Tag 110. Handy Küste 3 Seed 5: Tag 6 / 16 / 40, Ziel an Tag 104. 0 Fehler. Am PC kam das Gästeziel erst an Tag 16 und der erste Winter (Tag 17 bis 18) lag zwischen den Abschnitten; dort war das Geld nicht mehr die Hürde (Kasse 1.177 € am Tag des Gästeziels).
+
+**Geprüft und gelassen:**
+- Stufe 1 (5 bis 6 Tage, rund 25 Minuten) passt: ein Kauf fast jeden Tag (Brötchenservice, Toilette, Bootsverleih), der Ausbau für 140 € kommt mit dem Gästeziel.
+- Ruf ist in Stufe 1 bis 3 nie die Hürde (geschickt 4,0 bis 5,0, Ziele 2,5 / 3,0 / 3,5). Für den gemütlichen Einstieg gewollt; erst ab Stufe 5 zählt der Ruf (Bereich Balancing 4 bis 7).
+- Schwimmsteg D 9.000 €: zum Vergleich mit 7.600 € gerechnet, spart im Mittel nur einen halben Tag, weil das Warten am Ende von Stufe 3 vor allem der Winter ist. Bleibt.
+- Weggefahrene Boote: Rund ein Drittel der Ankünfte findet in Stufe 1 bis 3 keinen Platz, auch beim geschickten Spieler. In Stufe 1 und 2 sind es fast nur S-Boote (die S-Boxen sind abends voll), in Stufe 3 drehen sie meist ab, weil alle fünf Wartebojen belegt sind (ohne Bewertung). Das ist der Zug zum nächsten Steg und bleibt so; die Zahl der Wartebojen hängt an der Landschaft (Bereich Boote und Verkehr).
 
 ## Preisstufe (P35, 22.11.2026)
 
@@ -252,6 +285,69 @@ Stand `main` nach PR 160 (P06), nachgeprüft im Code. Die Pakete in der rechten 
 - Stammgäste und Gästepost (P25, `features/stammgaeste.js`, `features/gaestepost.js`) hängen wie im Spiel ein: Ruf doppelt, Lieblingsplatz, Freunde als zusätzliche Ankunft. Messung 21.11. (`--spieler zeitraffer`, 60 Läufe): vorher und nachher Median 105 Spieltage, also keine Verschiebung.
 - Neue Gästewünsche (P31, [gaestewuensche.md](gaestewuensche.md)): Frischwasser, WLAN, Waschmaschine, Absaugstation und Hafenrundfahrt. Der Bot kauft Wasserhähne an Stegen (`features/nachruesten.js` hängt wie im Spiel ein, Fingerstege und Laternen kauft er weiter nicht). Messung 22.11. (40 Läufe): zeitraffer 105 auf 110, geschickt 101 auf 104, gemütlich 119 auf 123. Das sind rund drei gespielte Tage; der Zeitraffer endet damit knapp nach dem Winter nach Tag 108 statt knapp davor. Ohne die neuen Bauwerke läge er wieder bei 105.
 - Das Abschlussziel von Stufe 6 prüft im Spiel `sim.regionGoal()` (Meldung `sim:regionDone`), im Werkzeug `tools/balance.mjs` mit denselben Zahlen.
+
+## Langzeitspiel: Stufe 7 und Saisonziele (29.11.2026)
+
+Prüfwelle "Balancing Stufe 4 bis 7". `node tools/balance.mjs --langzeit 4` spielt nach dem Regionsabschluss vier Saisons weiter: kauft den Yachthafen Ost (Stufe 7, P70) und alles, was danach im Baumenü steht, und wertet die Saisonziele des Endlosspiels wie im Spiel (`features/aufstieg.js`, Hook `night`). Die Rechnung bis zum Abschluss ändert sich dadurch nicht (Stufe 7 zählt nicht hinein, siehe [hafenstadt.md](hafenstadt.md)).
+
+**Befund vorher** (12 Läufe je Spielertyp, Stand `main` 1362183):
+
+| | geschickt | gemütlich |
+|---|---|---|
+| Geld beim Regionsabschluss | 105.000 € | 103.000 € |
+| Stufe 7 steht nach | 3 Tagen (die drei Bauabschnitte) | 7 Tagen |
+| Letzter Kauf nach dem Abschluss | 3 Tage | 20 Tage |
+| Saisontage ohne Kauf (4 Saisons) | 60 von 64 | 58 von 64 |
+| Geld nach 4 Saisons | 1,5 Mio. € | 1,3 Mio. € |
+| Saisonziel Gäste / Ruf / große Schiffe / Einnahmen / XL erreicht | 83 / 100 / 100 / 100 / **0** % | 100 / 100 / 100 / 100 / **0** % |
+
+- Der ganze Ausbau der Stufe 7 (Yachthafen Ost 54.000 €, Steg E verlängern 15.400 €, Kopf an Steg E 14.500 €, Läden 9.800 € und 21.500 €) kostete zusammen weniger als das Geld, das man beim Abschluss schon hat. Am Tag, an dem Stufe 7 steht, ist alles gekauft.
+- Das Saisonziel **XL-Gäste** (40, dann 45, 55, bis 80) war nie erreichbar: in einer Saison reisen 15 bis 28 XL-Gäste ab, mehr XL-Plätze gibt der Hafen nicht her.
+- Das Saisonziel **Einnahmen** (150.000 € und mehr) lag bei der Hälfte dessen, was ein Hafen in Stufe 6 und 7 in einer Saison einnimmt (320.000 bis 400.000 €). Die Belohnung von 2.300 € je Ziel ist ein Zehntel eines Tages.
+
+**Geändert** (`economy.js`):
+
+| Was | vorher | jetzt | Warum |
+|---|---|---|---|
+| Yachthafen Ost (Ausbau zu Stufe 7) | 54.000 € | 120.000 € (3 Abschnitte zu 40.000 €) | etwa 7 Tage Einnahmen der Stufe 6, wie die Ausbauten davor (Stufe 3 bis 5: 3,5 bis 6 Tage) |
+| Steg E verlängern | 15.400 € | 38.000 € | Stufe 7 hat wieder ein paar Tage, in denen man spart und wählt |
+| Kopf an Steg E | 14.500 € | 32.000 € | |
+| Läden an der Promenade | 9.800 € / 21.500 € | 14.000 € / 32.000 € | rechnen sich nach rund 30 Tagen (Läden bringen rund 1.500 € am Tag), wie die anderen Angebote |
+| Saisonziel Gäste | 450, +30, höchstens 650 | 450, +30, höchstens 600 | mehr als 600 schafft auch ein guter Spieler kaum |
+| Saisonziel Ruf | 4,4, +0,05 | 4,5, +0,05 | 4,4 hält jeder Hafen ab Stufe 6 |
+| Saisonziel große Schiffe | 5, +1, höchstens 9 | 5, +1, höchstens 8 | 9 ist das, was Terminal und Stützpunkt in einer Saison höchstens bringen; ein Sturm hätte das Ziel unerreichbar gemacht |
+| Saisonziel Einnahmen | 150.000 €, +10.000, höchstens 230.000 | 300.000 €, +10.000, höchstens 360.000 | trennt jetzt gute von gemütlicher Saison |
+| Saisonziel XL-Gäste | 40, +5, höchstens 80 | 15, +1, höchstens 25 (auf 5 gerundet: 20, ab Saison 8 25) | war unerreichbar |
+| Belohnung je Ziel / alle Ziele | 2.300 € / 4.500 € | 7.000 € / 14.000 € | rund ein Drittel bis zwei Drittel eines Tages |
+
+**Ergebnis nachher** (`--langzeit 5`, 12 Läufe): Stufe 7 steht beim geschickten Spieler weiter nach 3 Tagen (er hat das Geld für einen Abschnitt am Tag), der letzte Kauf kommt nach 9 statt 3 Tagen; gemütlich nach 7 und 19 Tagen. Saisonziele ab Saison 2 erreicht, geschickt / gemütlich: Gäste 68 / 98 %, Ruf 81 / 100 %, große Schiffe 100 / 100 %, Einnahmen 91 / 21 %, XL 67 / 75 %. Nordsee (`--revier nordsee`, 8 Läufe): Einnahmen je Tag etwas höher (Stufe 7 rund 24.000 €), Saisonziele in derselben Spanne.
+
+**Was bleibt (nicht mit Zahlen zu lösen):** Nach dem Ausbau der Stufe 7 gibt es weiter nichts mehr zu kaufen (58 von 64 Saisontagen ohne Kauf), das Geld wächst auf über eine Million. Das ändert sich erst mit Stufe 8 (P71). Für P71 und folgende: Ein Hafen in Stufe 7 nimmt rund 20.000 bis 24.000 € am Tag ein. Die Richtwerte in [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) (Stufe 8 Fähranleger 81.000 €) wären nach 4 Tagen bezahlt; für "jede Stufe 10 bis 20 Spieltage" muss entweder das Gästeziel die Stufe tragen (wie in Stufe 4 und 5, Sparen 0 Tage) oder die Kosten liegen beim Zwei- bis Dreifachen.
+
+## Geldrahmen ab Stufe 7 (29.11.2026)
+
+Auftrag aus dem Arbeitsplan (Abschnitt 3, Nr. 2): Kosten der Stufen 7 bis 20 an das Einkommen nach dem Regionsabschluss anpassen, Ziel 10 bis 20 Spieltage je Stufe und höchstens drei Viertel Leerlauf.
+
+- **Entscheidung: keine laufenden Kosten** (Koordinator, 29.11., wie plan.md "bewusst weggelassen" und die Leitlinie im Ausbauplan). Kein Unterhalt, kein Personal.
+- **Kostenspalte Stufe 8 bis 20** in [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) neu: großes Projekt rund 10 Tage Einnahmen der Stufe davor, Ausbauten in der Stufe zusammen 4 bis 5 Tage (Stufe 8 Fähranleger 230.000 € statt 81.000 €, Stufe 19 Kanalschleuse 1,1 Mio. € statt 720.000 €).
+- **Messung Stufe 7 mit dem geplanten Ziel der Stufe 8** (600 Gäste in Stufe 7, 8 Läufe): Stufe 7 dauert 17 bis 20 Spieltage (gemütlich 15 bis 18), also im Rahmen. Am Ende liegen 260.000 bis 380.000 € in der Kasse (gemütlich 160.000 bis 300.000 €): Ein Fähranleger für 230.000 € ist für gute Spieler sofort bezahlt, gemütliche sparen ein paar Tage.
+- **Leerlauf Stufe 7:** Der Bot kauft nur an 3 bis 5 dieser 17 bis 20 Tage, das sind rund vier Fünftel Leerlauf und damit über der Grenze. Spieler haben mehr zu tun (Fingerstege, Laternen, Deko, Anstrich, Dauerplätze, Belegungsplan), die der Bot nicht kauft. Darum muss jedes neue Stufenpaket mehrere Ausbauten in der Stufe mitbringen.
+- **Einmalige Senken ab Stufe 7** (`economy.js`, `verschoenern`): vierter Abschnitt Bänke am Wasser 12.000 € (4 Bänke, Bänke dann 12 Stück wie die anderen Arten, mehr erlaubt die Grenze von 12 Stück je Art nicht), Anstrich in Stufe 7 9.000 €. Im Browser geprüft: alle 12 Bänke finden in Stufe 7 einen Platz.
+- `--langzeit` kauft nach dem Abschluss auch Verschönern und Anstrich. Ergebnis (12 Läufe, 4 Saisons): letzter Kauf geschickt 61 statt 9 Tage nach dem Abschluss (der Anstrich jede Saison), 56 statt 58 von 64 Saisontagen ohne Kauf. Der Ruf steigt mit der Deko (geschickt 4,91 statt 4,69), das Saisonziel Ruf bleibt erreichbar.
+
+## Langzeitspiel: Stufe 8 Fährhafen (29.11.2026)
+
+Messung `node tools/balance.mjs --langzeit 4` (12 Läufe je Spielertyp, nach dem Abschluss 4 Saisons), mit P71: Fähranleger 230.000 € (Ziel 600 Gäste in Stufe 7, Ruf 4,5), Fährlinie geschenkt, Ausbauten 30.000 + 40.000 + 45.000 €. Der Bot bekommt die Fährlinie wie im Spiel mit dem Ausbau (`SVC.geschenke`).
+
+| | geschickt | gemütlich |
+|---|---|---|
+| Stufe 7 nach dem Abschluss | 3 Tage | 6 Tage |
+| Stufe 8 nach dem Abschluss | 25 Tage | 30 Tage |
+| Einnahmen je Tag Stufe 7 / 8 | 21.852 / 26.128 € | 19.303 / 24.490 € |
+| letzter Kauf nach dem Abschluss | 62 Tage | 62 Tage |
+| Saisontage ohne Kauf | 52 von 64 | 46 von 64 |
+
+Zwischen Stufe 7 und 8 liegen rund 22 bis 24 Spieltage (Plan: 10 bis 20 je Stufe; das Gästeziel 600 bremst, nicht das Geld). Die Ausbauten der Fährlinie kosten zusammen rund 4,5 Tageseinnahmen der Stufe 8. Die Saisonziele bleiben wie mit P70 erreichbar. Danach ist wieder zu viel Geld da (rund 1 Mio. € am Ende); das löst P72 (Stufe 9) mit seinem Ausbau und der Werft.
 
 ## Was noch auffällt
 

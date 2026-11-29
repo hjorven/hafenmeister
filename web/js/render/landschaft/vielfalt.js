@@ -158,9 +158,11 @@ export function setzeFreiQuellen({ polygone } = {}) {
 }
 
 /** Freiflächen aus den Services: um jeden Bauplatz ein Kreis mit radius + 4 m (radius in Metern). */
-export function freiKreiseAusServices(services = SERVICES) {
+export function freiKreiseAusServices(services = SERVICES, stufe = 99) {
   const out = [];
   for (const sv of services) {
+    // Ab Stufe 7 (P70, Läden an der Promenade): erst ab der eigenen Stufe frei, damit Stufe 1 bis 6 gleich aussehen
+    if ((sv.abStufe ?? 1) >= 7 && stufe < sv.abStufe) continue;
     const lagen = [sv.lage, ...(sv.stufen || []).map((st) => st.lage)].filter(Boolean);
     for (const l of lagen) out.push({ px: l.x, py: l.y, r: ((sv.radius || 8) + 4) / PLAN_M });
   }
@@ -183,7 +185,7 @@ function faecherFuer(stufe) {
       }
     }
   };
-  for (const k of freiKreiseAusServices()) add(k.px - k.r, k.px + k.r, k.py - k.r, k.py + k.r, k);
+  for (const k of freiKreiseAusServices(SERVICES, stufe)) add(k.px - k.r, k.px + k.r, k.py - k.r, k.py + k.r, k);
   let polys = [];
   try { polys = (anlagenFlaechen(stufe) || []).map((f) => f.poly); } catch { /* Anlagen noch nicht da */ }
   try { polys = polys.concat(zusatzPolygone(stufe) || []); } catch { /* egal */ }
@@ -419,10 +421,10 @@ export function dorfPlan() {
 }
 
 /** Anteil der Dorfhäuser, die in einer Hafenstufe stehen (1 Badesteg: Fischerdorf, 6 Seehafen: Kleinstadt). */
-export const DORF_ANTEIL = [0, 0.4, 0.55, 0.7, 0.82, 0.93, 1];
+export const DORF_ANTEIL = [0, 0.4, 0.55, 0.7, 0.82, 0.93, 1, 1, 1];
 /** Höhere Häuser je Stufe: Anteil der innersten Häuser mit 2 bzw. 3 Geschossen. */
-const DORF_ZWEI = [0, 0, 0.1, 0.2, 0.35, 0.5, 0.6];
-const DORF_DREI = [0, 0, 0, 0, 0, 0.12, 0.25];
+const DORF_ZWEI = [0, 0, 0.1, 0.2, 0.35, 0.5, 0.6, 0.75, 0.85];
+const DORF_DREI = [0, 0, 0, 0, 0, 0.12, 0.25, 0.4, 0.55];
 
 /**
  * Welche Häuser des Dorfplans in einer Stufe stehen und wie hoch: vom Kern an der Kreuzung nach außen.
@@ -442,7 +444,7 @@ export function dorfWachstum(plan, stufe) {
 }
 
 /** Wie viele Häuser des Hafenorts je Stufe stehen (Index = Stufe). */
-export const HAFENORT_ANZAHL = [0, 0, 4, 9, 15, 22, 31];
+export const HAFENORT_ANZAHL = [0, 0, 4, 9, 15, 22, 31, 31, 31];
 const HAFENORT_Y = -107;
 /**
  * Bauplätze der Häuserzeile am Hafenort, nach Nähe zur Hafenmitte geordnet; die ersten
@@ -463,9 +465,11 @@ export function hafenortZeile(stufe) {
   const n = HAFENORT_ANZAHL[s];
   const arten = ['backstein', 'weiss', 'backstein', 'reet', 'weiss'];
   return plaetze.slice(0, n).map((p, i) => {
-    // Nah an der Hafenmitte zuerst höher: ab Stufe 4 zweigeschossig, in Stufe 6 dreigeschossig
+    // Nah an der Hafenmitte zuerst höher: ab Stufe 4 zweigeschossig, in Stufe 6 dreigeschossig;
+    // in der Hafenstadt (Stufe 7) ist die halbe Zeile dreigeschossig, keine Hütte bleibt eingeschossig;
+    // im Fährhafen (Stufe 8, P71) sind es sieben von zehn (die Zeile ist schon voll, sie wächst nach oben)
     const nah = i < n * 0.4;
-    const geschosse = s >= 6 && i < n * 0.3 ? 3 : s >= 4 && nah ? 2 : 1;
+    const geschosse = s >= 8 ? (i < n * 0.7 ? 3 : 2) : s >= 7 ? (i < n * 0.5 ? 3 : 2) : s >= 6 && i < n * 0.3 ? 3 : s >= 4 && nah ? 2 : 1;
     return {
       px: p.px, py: p.py, dreh: Math.PI / 2 + (p.w - 0.5) * 0.05,
       breite: p.breite, laenge: p.laenge, geschosse,

@@ -11,6 +11,7 @@
 // (ohne Ereignismodul: {}). Gebaute Angebote und Bauwerke liest das Modul selbst aus dem Spielstand.
 import { GESCHICHTEN, HAEFEN, CREW, ERSATZ } from '../data/geschichten.js';
 import { random } from '../random.js';
+import { engpassArt } from '../data/kuestennamen.js';
 
 export const BY_ID = Object.fromEntries(GESCHICHTEN.map((g) => [g.id, g]));
 
@@ -105,7 +106,8 @@ function gewichtet(state, eintraege) {
 
 /** Ziele je nach Stufe und Region. */
 export function haefen(state) {
-  if (state.stage <= 2) return HAEFEN.see;
+  // Am See nur hinter einer Nehrung (engpassArt 'durchstich'); offene Küsten und die Nordsee haben Ziele an der Küste
+  if (state.stage <= 2) return state.region === 'nordsee' || engpassArt() === 'einfahrt' ? HAEFEN.kueste : HAEFEN.see;
   return HAEFEN[state.region] ?? HAEFEN.ostsee;
 }
 

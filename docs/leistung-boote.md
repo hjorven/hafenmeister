@@ -9,8 +9,8 @@ Gemessen wird die Länge des Boots in gezeichneten Bildpunkten (CSS-Pixel mal Pi
 | Stufe | Wann | Liegendes Boot | Fahrendes Boot |
 |---|---|---|---|
 | nah | ab 64 Bildpunkten | volles Modell wie bisher | volles Modell |
-| mittel | 20 bis 64 | ein gebackenes Netz mit allen sichtbaren Teilen (Bändchen, Flaggen, Fender, Takelage), ein Aufruf; gleiche Netze teilen sich einen Aufruf | volles Modell; XL und XXL ohne Kleinteile |
-| fern | unter 20 | Block mit Bordwand, Deck, Aufbau, Mast und Stagen als Linien, Licht für leuchtende Teile; alle fernen Boote zusammen in zwei Aufrufen | volles Modell ohne Kleinteile |
+| mittel | 20 bis 64 | ein gebackenes Netz mit allen sichtbaren Teilen (Bändchen, Flaggen, Fender, Takelage), ein Aufruf; gleiche Netze teilen sich einen Aufruf | Fahrbild: ein Netz je Art am Modell; XL und XXL ohne Kleinteile |
+| fern | unter 20 | Block mit Bordwand, Deck, Aufbau, Mast und Stagen als Linien, Licht für leuchtende Teile; alle fernen Boote zusammen in zwei Aufrufen | Fahrbild ohne Kleinteile |
 
 Kleinteile sind Teile, deren Umkreis kleiner ist als 2,5 % (mittel, nur große Schiffe) oder 6 % (fern) der Länge. Takelage (Linien) und Lichter (unbeleuchtetes Material, z. B. Positionslichter) bleiben immer: Von weitem macht die Takelage den Mast aus, nachts sind die Lichter das, was man sieht. Besuchsschiffe der Services (Kreuzfahrtschiff, Marine, Windjammer) werden genauso behandelt.
 
@@ -29,6 +29,16 @@ Die Pixel-Fassung (orthografische Kamera, `pixel/`) bekommt immer die echten Mod
 Gesammelte Boote schaukeln im Vertex-Shader mit genau der Formel aus `BoatAnim.apply` (Zweig ohne Wasserhöhe): Heben, Rollen und Stampfen aus `SIZES`, Phasen `BoatAnim.ph`, Schutz `game.boatAnim.schutz(x, z)`, Seegang `game.boatAnim.sea`, Pegel. Die Winkel `w * t` rechnet JavaScript je Größe modulo 2π, damit auch nach vielen Spieltagen nichts ruckelt (32-Bit-Gleitkomma im Shader). Weil beide Seiten dasselbe rechnen, springt beim Wechsel zwischen den Stufen nichts. Solange ein Boot gesammelt ist, rechnet `boat-anim.js` dafür nichts (`BoatAnim.lodRuht`).
 
 Wer das Schaukeln in `boat-anim.js` ändert, muss `SCHAUKEL_GLSL` in `boot-lod.js` mitziehen. Der Test "Gesammelte Boote schaukeln im Shader wie in boat-anim.js" vergleicht beide auf 2 mm genau und schlägt sonst an.
+
+## Fahrbild für fahrende Boote
+
+Was nicht ruhig liegt (einlaufen, ablegen, an Boje oder Anker, im Päckchen), zeichnet in mittlerer und ferner Stufe ein Fahrbild: Alle sichtbaren Teile werden wie beim Sammeln zu einem Netz je Art gebacken (meist zwei Aufrufe: Flächen und Takelage, dazu Lichter) und als Kind ans Modell gehängt (`userData.lodFahrbild`). Lage, Kurs, Krängung und Schaukeln kommen so ohne Shader mit, Antippen geht über den Treffkasten. In der Ferne fehlen die Kleinteile wie bisher. Die Heckwelle und andere durchsichtige Teile bleiben einzeln.
+
+Neu gebacken wird sofort, wenn sich Sichtbares ändert (Segel setzen oder bergen, Bändchen, Lichter, Farben), und höchstens alle 1,5 s, wenn sich ein Unterteil spürbar bewegt hat (Großbaum beim Wenden; leichtes Flattern zählt nicht). Geprüft wird etwa fünfmal je Sekunde und bei jeder Kamerabewegung.
+
+Messung Stufe 7 mit Seed 3 (Stand PR 477, iPhone 13, Startansicht nach 30 s, Software-Grafik): Aufrufe der Boote 770 auf 167, Aufrufe gesamt 1.097 auf 498, CPU je Bild 7,4 bis 7,7 auf 4,7 bis 5,5 ms. Stufe 6 gleich gemessen: gesamt 764 auf 402 Aufrufe, CPU 7,7 bis 7,9 auf 3,3 bis 4,1 ms.
+
+Wer neue Teile ans Bootsmodell hängt, die nicht mitgebacken werden sollen: durchsichtiges Material oder ein Material, das `artVon` nicht kennt, bleiben von selbst einzeln.
 
 ## Antippen und andere Module
 
@@ -61,7 +71,8 @@ cd /mnt/project-files/leistung-p68 && FUELLEN=1 node vergleich.cjs http://localh
 
 ## Offen für später
 
-- Gebäude, Anlagen und Bäume am Rand haben noch keine Detailstufen. In der Startansicht Stufe 6 sind das am Handy rund 1.000 Aufrufe und 125.000 Dreiecke.
+- Gebäude, Anlagen, Stege und Schilder werden seit P68 Teil 2 gesammelt gezeichnet: [leistung-gebaeude.md](leistung-gebaeude.md). Bäume und Dorf sind in der Landschaft schon in Kacheln gebacken.
+- Mehrere fahrende Boote mit gleichem Fahrbild teilen sich noch keinen Aufruf.
 - Gleiche Modelle teilen sich nur dann einen Aufruf, wenn auch Farbe und Zustand gleich sind. Im echten Spiel ist das selten, darum braucht die mittlere Stufe etwa einen Aufruf je Boot (statt 20 bis 30).
 
 ## Tests

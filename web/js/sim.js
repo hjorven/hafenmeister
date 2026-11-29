@@ -20,6 +20,12 @@ import { regelModifikator, regelAn } from './data/herausforderungen.js';
  */
 export function createContext({ boatTypes = [], berths, harbor, rules = RULES } = {}) {
   const r = structuredClone(rules);
+  // structuredClone liest Getter nur einmal aus. Die Namen der Ausbauten hängen aber an Revier und Küste
+  // (data/kuestennamen.js, rules.js): ohne das hieß der Ausbau an der Nordsee "Dorfhafen am See" (Prüfwelle 29.11.)
+  for (const [k, g] of Object.entries(rules?.stageGoals ?? {})) {
+    const d = g && Object.getOwnPropertyDescriptor(g, 'name');
+    if (d?.get && r.stageGoals?.[k]) Object.defineProperty(r.stageGoals[k], 'name', d);
+  }
   const types = boatTypes.map(normalizeType);
   const list = (berths ?? (harbor ? berthsFromHarbor(harbor, r) : [])).map(normalizeBerth);
   return {
@@ -867,10 +873,17 @@ export function season(state, ctx) {
   return { year: Math.floor((state.day - 1) / len) + 1, day: i + 1, winter: i >= seasonDays };
 }
 
+/** Modelle einer Bootsart, die es im Revier des Hafens gibt (P89: Krabbenkutter nur an der Nordsee). */
+export function modelleImRevier(type, state) {
+  const r = state?.region === 'nordsee' ? 'nordsee' : 'ostsee';
+  return (type?.models || []).filter((m) => !m.revier || m.revier === r);
+}
+
 /**
  * Fest vergebene Plätze (Fischer) bekommen ihr Boot, sobald es den Platz gibt. Welcher Kutter: zuerst
  * einer, der noch nicht im Logbuch steht (in der Reihenfolge der Bootsdaten), sonst der erste, der passt.
- * So kommen über die Stufen und Jahre alle Fischkutter einmal in den Hafen.
+ * So kommen über die Stufen und Jahre alle Fischkutter einmal in den Hafen. Modelle des eigenen Reviers
+ * (Krabbenkutter an der Nordsee, P89) kommen vor allen anderen, wie im echten Krabbenhafen.
  */
 function fillReservedBerths(state, ctx, events) {
   for (const berth of availableBerths(state, ctx)) {
@@ -878,8 +891,11 @@ function fillReservedBerths(state, ctx, events) {
     const type = ctx.types.find((t) => t.stationed && t.kind === berth.kind && t.minStage <= state.stage);
     if (!type) continue;
     const seen = state.logbook?.[type.id] || [];
-    const models = (type.models || []).filter((m) => (m.fromStage ?? 1) <= state.stage);
-    const order = [...models.filter((m) => !seen.includes(m.id)), ...models.filter((m) => seen.includes(m.id))];
+    const models = modelleImRevier(type, state).filter((m) => (m.fromStage ?? 1) <= state.stage);
+    const neu = (m) => !seen.includes(m.id);
+    const eigene = models.filter((m) => m.revier);
+    const andere = models.filter((m) => !m.revier);
+    const order = [...eigene.filter(neu), ...eigene.filter((m) => !neu(m)), ...andere.filter(neu), ...andere.filter((m) => !neu(m))];
     let r = { ok: false, events: [] };
     for (const m of order) { r = stationBoat(state, ctx, type.id, berth.id, m.id); if (r.ok) break; }
     if (!r.ok) r = stationBoat(state, ctx, type.id, berth.id);
@@ -892,7 +908,7 @@ function rotateStationed(state, ctx, events) {
   for (const boat of Object.values(state.boats)) {
     if (!boat?.stationed || !ctx.berthById[boat.berthId]?.reserved) continue;
     const type = ctx.typeById[boat.typeId];
-    if (!type || !(type.models || []).some((m) => m.id !== boat.modelId && (m.fromStage ?? 1) <= state.stage)) continue;
+    if (!type || !modelleImRevier(type, state).some((m) => m.id !== boat.modelId && (m.fromStage ?? 1) <= state.stage)) continue;
     events.push(...unstationBoat(state, ctx, boat.id).events);
   }
 }
@@ -2232,10 +2248,18 @@ export function selfEnter(state, ctx) {
   return events;
 }
 
-/** Spieler hält ein wartendes Boot fest (ausgewählt, im Schlepp): es fährt nicht von selbst ein. */
-export function holdBoat(state, boatId, held = true) {
+/**
+ * Spieler hält ein wartendes Boot fest (ausgewählt, im Schlepp): es fährt nicht von selbst ein.
+ * opts.geduld === false (Einstieg, features/einstieg.js): Solange es gehalten wird, läuft auch seine
+ * Geduld nicht ab, sonst führe es weiter, während ein neuer Spieler noch liest. Beim Loslassen
+ * zählt die Geduld von vorn (geduldAb).
+ */
+export function holdBoat(state, boatId, held = true, opts = {}) {
   const b = state.boats[boatId];
-  if (b && b.status === 'waiting') b.held = !!held;
+  if (!b || b.status !== 'waiting') return;
+  b.held = !!held;
+  if (held && opts.geduld === false) b.geduldRuht = true;
+  else if (!held && b.geduldRuht) { delete b.geduldRuht; b.geduldAb = state.clock; }
 }
 
 // ---------------------------------------------------------------------------
@@ -2254,6 +2278,25 @@ function planTrips(state, ctx, mods, winter) {
     const at = (range) => Math.round((range[0] + random(state) * (range[1] - range[0])) * ctx.rules.dayLength);
     boat.trip = { out: at(p.out ?? t.out), back: at(p.back ?? t.back), away: false };
     if (p.regatta) boat.trip.regatta = true;
+  }
+  planFishing(state, ctx);
+}
+
+/**
+ * Fangfahrt: Fischkutter an fest vergebenen Plätzen laufen früh aus und kommen mittags zurück
+ * (rules.fishing aus ECONOMY.fangfahrt). Der Platz bleibt ihrer, Pacht und Geld ändern sich nicht.
+ * Die Auswahl verbraucht keinen Spielzufall (hash01), damit Spielstände und das Balancing gleich bleiben.
+ */
+function planFishing(state, ctx) {
+  const f = ctx.rules.fishing;
+  if (!f) return;
+  for (const boat of mooredBoats(state)) {
+    if (!boat.stationed || boat.dauer || ctx.typeById[boat.typeId]?.kind !== 'fischer') continue;
+    if (!ctx.berthById[boat.berthId]?.reserved) continue;
+    const n = Number(String(boat.id).replace(/\D/g, '')) || 0;
+    if (hash01(state, 5000 + n) >= f.chance) continue;
+    const at = (range, salt) => Math.round((range[0] + hash01(state, salt + n) * (range[1] - range[0])) * ctx.rules.dayLength);
+    boat.trip = { out: at(f.out, 6000), back: at(f.back, 7000), away: false, fang: true };
   }
 }
 
@@ -2485,6 +2528,7 @@ export function settleWaiting(state) {
   for (const b of Object.values(state.boats || {})) {
     if (b.status === 'waiting' && !b.atBuoy) { b.atBuoy = true; b.atBuoySince = state.clock; }
     if (b.held) b.held = false; // nach dem Laden ist nichts ausgewählt
+    if (b.geduldRuht) { delete b.geduldRuht; b.geduldAb = state.clock; }   // Einstieg hält nach dem Laden neu fest
     if (b.spaetFest === false) b.spaetFest = true; // nach dem Laden liegt er gleich in der Box (P53)
   }
   // Abreisende Boote zeigt die 3D-Ansicht nach dem Laden nicht mehr, ihre Boxen sind frei.
@@ -2542,7 +2586,8 @@ export function patienceRunning(state, ctx, boatId) {
  * frei werdende Boxen zuerst (selfEnter, autoAssign).
  */
 export function patienceFrom(state, ctx, b) {
-  const since = b.atBuoySince ?? 0;
+  if (b.geduldRuht) return Infinity;   // vom Einstieg gehalten: Geduld steht (holdBoat)
+  const since = Math.max(b.atBuoySince ?? 0, b.geduldAb ?? -Infinity);
   if (!b.overnight) return since;
   const r = ctx.rules;
   const morning = Math.round((r.departWindow?.[1] ?? 0) * r.dayLength + (r.leaveMax ?? 0));
@@ -3383,6 +3428,8 @@ export function regionStage(ctx) {
 
 /** true, solange der Spielstand in (oder über) der Abschlussstufe steht und die Region noch nicht abgeschlossen ist. */
 function regionOffen(state, ctx) {
+  // Kreativmodus (P45): keine Ziele, also auch keine Sperre bis zum Regionsabschluss (Entscheidung P70)
+  if (state.modules?.kreativ?.an === true) return false;
   return !!ctx.rules.regionGoal && state.stage >= regionStage(ctx) && !state.regionDone;
 }
 

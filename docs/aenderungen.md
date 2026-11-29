@@ -4,6 +4,38 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 29.11.2026
+
+- Landschaft: Liegt hinter dem Hafenort eine Lagune, steht der Ort nicht mehr auf einer Insel. Ein Damm mit Straße führt zum Festland. Landschaften, in denen der Ort hinter einem Flussarm ohne Weg an Land läge, kommen in neuen Spielen nicht mehr vor.
+- Küsten ohne Nehrung: Der erste Hafen heißt nicht mehr überall "am See", sondern passend zur Küste, zum Beispiel "Bootssteg an der Förde", "Dorfhafen am Priel" oder "hinter dem Haken". Auch das Bojenfeld und die Ausflugsziele der ersten Gäste reden dort nicht mehr von einem See. In Shilshole Bay heißt der Ausbau zu Stufe 3 "Einfahrt im Wellenbrecher".
+- Offene Küsten ab Stufe 3: Neben der Hafeneinfahrt stehen keine einzelnen Mauerstücke mehr im Wasser, und lange Wellenbrecher enden sauber statt mit einer grauen Platte vor der Einfahrt.
+- Watt vor dem Kreuzfahrtplatz: Liegt nördlich der Großschiffpier flaches Watt, wird ab Stufe 6 eine Rinne gebaggert. Das Kreuzfahrtschiff kommt dann gerade herein, statt quer über die Pier zu schwenken.
+- Neue Ausbaustufe 8, der Fährhafen: In der Hafenstadt steht nach 600 Gästen und Ruf 4,5 der Ausbau „Fähranleger“ (230.000 €, drei Abschnitte) im Baumenü. An der Kreuzfahrtpier legt dann eine Inselfähre an und fährt nach Fahrplan zweimal am Tag hinaus, mit Horn beim Ablegen und Tagesgästen am Anleger. Bei Sturm bleibt sie im Hafen. Ausbauen lässt sie sich mit Wartehalle, Sommerfahrplan (drei Abfahrten) und Autodeck mit Vorstau.
+- Manche Gäste wünschen sich im Fährhafen einen Inselausflug mit der Fähre (Signalflagge N). Ehrentafel mit siebtem Schild „Fährhafen“, Kreativmodus startet bis Stufe 8, der Hafenort wird noch höher.
+- Hafenhorn: Wer das Büro lange genug gedrückt hält, bekommt das Horn jetzt sicher, auch auf langsamen Geräten. Vorher zählte ein Zeitgeber, der bei ruckelndem Bild erst nach dem Loslassen drankam, und das Horn blieb trotz langem Drücken stumm.
+- Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
+- Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
+- Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
+- Die Einführung wartet, solange ein Fenster der Spielstände offen ist (zum Beispiel die Meldung über einen beschädigten Spielstand).
+- Wochenhafen: Der Chip links hat ein eigenes Symbol und sieht nicht mehr aus wie der Tagesziele-Chip.
+- PC: Gästebuch, Logbuch, Statistik, Baumenü, Fotomodus und Tastenhilfe liegen nicht mehr übereinander. Öffnest du per Taste (N, J, T, B, P, F1) ein Fenster, schließt sich das vorige.
+- PC: Pfeiltasten blättern in Logbuch und Statistik, ohne die Karte zu verschieben. Taste 1 im Baumenü wählt „Als Nächstes“ statt das Menü zu schließen. Taste R im Gestalten dreht nur das Stück, die Kamera bleibt.
+- PC: Das Logbuch ist breiter, alle Reiter bis „Geschichten“ sind zu sehen; das Mausrad über den Reitern schiebt die Leiste.
+- PC: Hinweise sagen jetzt „Klicke“ und „anklicken“ statt „Tippe“ und „antippen“ (Dauerplätze, Hilfe, Leitstelle, Sparziel, Gestalten, Tagesziel, Spielstände).
+- Ab der Hafenstadt (Stufe 7) gibt es unter Deko einen vierten Abschnitt Bänke am Wasser (12.000 €), und der Anstrich der Hafenhäuser kostet dort 9.000 €. Laufende Kosten gibt es weiterhin keine.
+- Hafenstadt und Saisonziele nachjustiert: Der Yachthafen Ost kostet jetzt 120.000 € (Steg E verlängern 38.000 €, Kopf an Steg E 32.000 €, Läden 14.000 € und 32.000 €), damit Stufe 7 nicht schon am ersten Tag fertig gekauft ist. Saisonziele passen jetzt zu einem großen Hafen: XL-Gäste sind erreichbar (20 statt 45), das Einnahmen-Ziel ist höher (ab 300.000 €), Ruf ab 4,5, höchstens 8 große Schiffe. Erreichte Saisonziele bringen 7.000 € statt 2.300 €.
+- Fischkutter fahren jetzt zum Fang: An den meisten Tagen laufen die Kutter an ihren festen Plätzen früh am Morgen aus und kommen mittags zurück, nicht im Winter und nicht bei Sturm. Vorher lagen sie die ganze Saison still.
+- Die Seenotretter fahren an jedem vierten Tag gegen Mittag eine kurze Übungsfahrt vor dem Hafen, nicht nur bei Sturm.
+- Mehr Hafenklänge: Bei der Sturmwarnung ertönt ein Warnsignal, beim Auslaufen der Seenotretter ihr Signal, große Schiffe geben beim Ablegen einen langen Ton mit dem Horn, und nah im Bild hört man den Motor ablegender Boote. Die Klänge gab es schon, sie wurden nur nie abgespielt.
+- Ton im vollen Hafen ruhiger: Beim Festmachen klickt die Leine nur noch für Boote im Bild und bei 3x und 8x nur einmal je Boot (vorher bei Stufe 6 und 8x rund zweimal je Sekunde). Der Bewertungston kommt höchstens alle 1,5 Sekunden, für Boote außerhalb des Bilds leiser und seltener. Neue Einträge im Logbuch und Hafenwissen blättern leise um statt mit dem Hinweiston.
+- Neue Klänge: Feuerwerk beim Hafenfest und Donner zu jedem Blitz bei Sturm. Beides war vorher stumm.
+- Nachts schweigen die Möwen und der Hafen wird leiser. Je mehr Boote liegen, desto öfter klappern die Fallen an den Masten.
+- Schilder an Sanitär, Restaurant und WC überlappen sich nicht mehr, wenn die Gebäude dicht beieinander stehen.
+- Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (heute 120.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
+- Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
+- Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.
+- Kreativmodus: Startstufe jetzt bis zur Hafenstadt (Stufe 7). Ehrentafel mit sechstem Schild „Hafenstadt“.
+
 ## 28.11.2026
 
 - Große Häfen leichter bedienen: Am Landende jedes Stegs steht ab zwei Stegen ein kleines Schild mit seinem Buchstaben und der Zahl freier Plätze (grünes Kästchen, rot bei null). Einmal antippen fährt die Kamera zum Steg, noch einmal antippen zeigt den ganzen Steg, über jedem freien Platz blinkt dann ein paar Sekunden ein grüner Punkt.

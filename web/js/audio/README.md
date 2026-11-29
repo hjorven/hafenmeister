@@ -48,6 +48,12 @@ Optionen für jeden Effekt: `pan` (-1 links bis 1 rechts), `volume` (0 bis 1,5),
 | `ui:mute` | ohne Daten umschalten, mit `true`/`false` oder `{ stumm }` gezielt |
 | `ui:collect` mit `{ horn: true }` | Hafenhorn (gesendet von `ui/hafengesten.js`, wenn das Hafenmeisterhaus gedrückt gehalten wird) |
 | `ui:tow`, `ui:tow-end` | nichts, die Gesten-Module rufen ihre Klänge selbst auf |
+| `event:announce` (Sturm) | Sturmwarnung |
+| `services:einsatz` und `havarie:helfer` mit Seenotrettern | `seenot`, höchstens alle 20 s |
+| `boat:horn` `{ reason: 'leave' }` | großes Schiff (XL, XXL) legt ab: ein langer Ton, nur im Bild, höchstens alle 6 s |
+| `boat:cast-off` (S bis L) | `ablegen` (Außenborder), nur nah im Bild, höchstens alle 2,5 s |
+| `licht` (`{ nacht }`, aus `render/landscape.js`) | Ab etwa 21 Uhr schweigen die Möwen und der Hafen wird leiser. Die Phase kennt nur Tag und Abend, darum kommt die Nacht aus dem Licht. Die Musik bleibt bei der Abendmusik. |
+| `sim:change`, `sim:berthState` | zählt die liegenden Boote (höchstens einmal je Sekunde): mehr Boote, mehr klappernde Fallen |
 
 **Knopf:** `init` legt einen Knopf „Ton“ (`#btn-sound`) in `#hud-top`, der Stummschalter und Regler öffnet. Wer den Knopf selbst bauen will, ruft `init(game, { button: false })` auf und nutzt `game.audio.createPanel()` oder `game.audio.toggleMute()`.
 
@@ -94,6 +100,12 @@ Optionen für jeden Effekt: `pan` (-1 links bis 1 rechts), `volume` (0 bis 1,5),
 | `miau` | Hafenkatze angetippt (P51) | `hoehe` |
 | `wuff` | Hafenhund angetippt (P51) | `anzahl`: 1 bis 3 |
 | `reiher` | Graureiher fliegt auf (P51) | |
+| `rohrsaenger`, `froesche` | Naturecke: Schilf im Bild, Frühling und Sommer | |
+| `eintrag` | Neu im Logbuch oder Hafenwissen: leises Umblättern, höchstens alle 12 s | |
+| `feuerwerk` | Rakete beim Hafenfest (events/effects.js) | |
+| `donner` | Donner zum Blitz bei Sturm (events/effects.js), danach setzt der ferne Donner der Atmosphäre aus | |
+
+**Wie oft (Prüfwelle 29.11.):** Leinenklick nur für Boote im Bild und bei 3x/8x nur die letzte Leine (`render/boat-anim.js`); Bewertungston im Bild höchstens alle 1,5 s, sonst leise und höchstens alle 6 s (`ui/gaestebuch.js`). Gemessen mit Stufe 6 bei 8x: vorher rund 127 Leinenklicks und 13 Bewertungstöne je Minute.
 
 **Ruhiger Abend (P46):** `audio.setRuhig(true)` spielt abends und nachts eine wärmere Musik (Septakkorde, langsamer, weichere Fläche). Tagsüber bleibt die Tagesmusik, Fest und Sturm gehen vor. `features/stimmung.js` schaltet sie ein und am Morgen aus ([docs/stimmung.md](../../../docs/stimmung.md)).
 

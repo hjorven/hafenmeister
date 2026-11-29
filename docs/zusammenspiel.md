@@ -380,3 +380,161 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Dauerliegern und Tagestörn | Rückkehr nur bei offenem Tor (`wartetAufFlut`), Ablegen auf die nächste Schleusung (`kommtDurch`) | geprüft (Test) |
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
+| Ausbau-Namen in den Regeln (Prüfwelle 29.11.) | `sim.createContext` klonte `stageGoals[n].name` mit `structuredClone` zu einem festen Wert: an der Nordsee "Nächster Ausbau: Dorfhafen am See", an offenen Küsten blieb der Durchstich-Name möglich. Der Getter wird nach dem Klonen wieder angehängt; Stufe 1 und 2 heißen an der Nordsee "am Priel" | behoben (Test, Bild) |
+| Tide mit Geduld, Abweisen, Balancing (Prüfwelle 29.11.) | wer auf die Flut wartet, verliert keine Geduld und ankert bei vollen Bojen: die Nordsee weist darum weniger ab (25 statt 33 %). Flachere Zufahrt in Stufe 1 bis 4 und Hafengeld 1,1 halten den Aufstieg gleich lang (104 zu 103 Tage, docs/nordsee.md Abschnitt 10) | gerechnet |
+
+## Einstieg und Spielarten (Prüfwelle 29.11.2026)
+
+Stand 29.11.2026, auf `main` bei `1362183`. Geprüft wurde, was ein neuer Spieler in den ersten Minuten erlebt, und wie Neues Spiel, alte Spielstände, Kreativmodus, Herausforderungen, Hafen als Code und Wochenhafen zusammenpassen. Gespielt mit einem Skript, das wie ein Mensch tippt, zieht und klickt (iPhone 13 hochkant und quer, PC 1440 x 900), Bilder unter `/mnt/project-files/pruefwelle/einstieg-spielarten/`.
+
+| Was | Wie geprüft | Ergebnis |
+|---|---|---|
+| Einstieg, schneller Spieler (Antippen, Einfahren lassen) | Handy und PC, frischer Browser | alle sechs Schritte, rund 50 s bis "Los geht's" |
+| Einstieg, Ziehen auf den leuchtenden Platz | Handy hochkant, Handy quer, PC | geht; am PC flog die Kamera vorher zum weit draußen anfahrenden Boot, ohne Steg im Bild: **behoben** (Rahmen mit Zoom) |
+| Einstieg, zögernder Spieler (90 s nichts tun) | Handy | vorher fuhr jedes gehaltene Boot nach 30 s Geduld weiter, am ersten Tag 2 € Einnahmen: **behoben** (Geduld ruht, solange der Einstieg hält) |
+| Einstieg hinter Fenstern | beschädigter Spielstand beim Start | Willkommen lief hinter dem Fenster ab: **behoben** |
+| Neues Spiel, Vorbelegung "Einführung zeigen" | erst Kreativ Stufe 7, dann normaler Hafen und Wochenhafen | Kreativ-Hafen schaltete die Einführung ab: **behoben** |
+| Alte Spielstände | echte Stände aus drei alten Spielversionen (Version 2 vor P21, Version 3 vor P44, Version 4 vor P70), Stufe 4 bis 5, je 15 Tage gespielt, im heutigen Spiel geladen, 2 Tage weitergespielt, neu geladen | alle laden ohne Fehler, Umbau auf Version 4, Name, Flagge, Geld, Boote bleiben |
+| Kaputte Stände | abgeschnitten, Version 99, beide Kopien kaputt, Verzeichnis gelöscht | jeweils das richtige Fenster, Spiel hält an; Verzeichnis wird wiedergefunden |
+| Kreativ Stufe 7 | über die Oberfläche angelegt | Kasse "Kreativ", Chip "Kreativ frei", Gestalten da, keine Einführung |
+| Herausforderung (alle drei Regeln) mit Einführung | über die Oberfläche | Einführung läuft, erstes Boot ein Kajak (ohne Motor), Hilfe passt |
+| Hafen als Code | Kreativ Stufe 1, 4, 6, 7 als Code und zurück (Node), Stufe 7 über die Oberfläche geteilt und als normaler Hafen geöffnet | Ausbau gleich, Stufe 7 mit Steg E; normaler Hafen startet auf Stufe 1 |
+| Wochenhafen | über die Oberfläche | Chip "KW 48 · Tag 1/30"; Chip hatte dasselbe Symbol wie die Tagesziele: **geändert** |
+
+Berührungspunkte für andere Threads:
+
+- `sim.holdBoat(state, id, held, { geduld: false })` lässt die Geduld ruhen (`boat.geduldRuht`), `sim.patienceFrom` liefert dann `Infinity`. Nur der Einstieg nutzt das. Ausgewählte Boote (Bootskarte offen) behalten ihre Geduld wie bisher.
+- Wer ein neues Fenster über allem baut, das den Einstieg aufhalten soll, nimmt `.hm-save-backdrop` oder meldet sich bei `game.meldungen` an.
+- Beobachtet, nicht geändert: In Pixelify Sans sieht die 5 auf kleinen Bildschirmen der 8 ähnlich ("35 €" las sich im Bild wie "38 €"). Betrifft alle Zahlen im Spiel; wer die Schrift anfasst, kann das prüfen.
+
+## PC- und Tablet-Bedienung (Prüfwelle 29.11.2026)
+
+Thread "PC- und Tablet-Bedienung durchspielen", Stand `main` vom 29.11. (nach P70). Bilder in den Projektdateien unter `pruefwelle/pc-tablet/`.
+
+### Wie geprüft wurde
+
+- Alle 40 Tasten aus der Tastenhilfe einzeln (`node tools/zusammenspiel/tasten.cjs`): alle wirken.
+- Fenstergrößen am PC 800x600, 960x1040 (halber Bildschirm), 1024x640, 1280x500, 1280x720, 1366x600, 1440x900, 1920x1080, 2560x1440 und Tablets (Galaxy Tab S4, iPad 7, iPad Pro 11, je hoch und quer) in Stufe 1, 3 und 7: kein Knopf ragt aus dem Bild oder ist verdeckt, keine Skriptfehler.
+- Boot mit der Maus und mit dem Finger (Tablet) von der Boje in eine Box gezogen: legt an, Platzwert erscheint beim Einrasten.
+- Jede Fenster-Taste (N, J, T, L, F1, B, P, Menü) geöffnet und darin 16 andere Tasten gedrückt.
+- Startansicht und Übersicht je Stufe 1 bis 7 am PC und Tablet verglichen.
+
+### Funde und was damit passiert ist
+
+| Fund | Was passiert ist | Status |
+|---|---|---|
+| Fenster lagen übereinander: N, J, T, B und P öffneten ihr Fenster auch, wenn schon Gästebuch, Logbuch, Statistik, Baumenü oder Tastenhilfe offen war; die Tastenhilfe blieb dann halb verdeckt darunter | `ui/fenster.js` (`einFenster`): Gästebuch, Logbuch, Statistik, Bauen, Fotomodus und Tastenhilfe schließen sich gegenseitig, Ereignis `fenster:auf` | behoben, Test `tests/specs/tastatur.spec.mjs` |
+| Pfeiltasten in Logbuch (Steckbrief) und Statistik (Tag wählen) schoben zugleich die Karte | `ui/input-pc.js` lässt die Pfeile dort dem Fenster | behoben, Test |
+| Taste 1 im Baumenü drückte "Schließen" | Kreuz (`.hm-zu`) zählt nicht mehr als Kartenknopf; 1 ist jetzt "Als Nächstes" | behoben, Test |
+| Taste R im Gestalten (Kreativmodus) drehte das Stück und neigte zugleich die Kamera | Gestalten setzt `preventDefault`, `ui/input-pc.js` übergeht Tasten, die schon jemand benutzt hat | behoben |
+| Logbuch am PC: von sieben Reitern (bis Geschichten) waren Postkarten und Geschichten nicht zu sehen, mit der Maus nicht erreichbar (kein Wischen, keine Leiste) | Logbuch am PC breiter (960 px, ab 1920 px Bildbreite 1160 px, ab 2400 px 1400 px), Mausrad über den Reitern schiebt die Leiste | behoben |
+| Texte am PC sagten "Tippe", "antippen", "Tippen:" (Dauerlieger-Hinweise, Ziel der Region, Leitstelle und Belegungsplan, Sparziel, Gestalten, Tagesziel Kassieren, Wochenhafen, Spielstände, Probe-Kopie, Hilfe) | `core/geraet.js` (`wort('Tippe', 'Klicke')`), am PC "Klicke", "anklicken", "Klicken:" | behoben, Test |
+| Startansicht ab Stufe 2 zeigt den ganzen Weg bis zu den Wartebojen; der Hafen ist darin klein (PC Stufe 7: 844 m Bildbreite) | so gewollt (Boote kommen von See, Wartebojen müssen im Bild sein); Übersicht-Knopf und Startansicht sind gleich | beobachtet, nicht geändert |
+| PC-Fenster schmaler als 1024 px (halber Bildschirm) bekommt die Tablet-Oberfläche ohne "?"-Knopf; die Tasten gehen trotzdem alle, F1 und ? zeigen die Hilfe | Gerätegrenze aus `docs/ui/oberflaeche.md` bleibt | beobachtet |
+| Platzwert beim Ziehen: "WC" sieht in der Pixelschrift bei 13 px fast wie "WO" aus | Schrift, kein Fehler in der Logik | beobachtet |
+
+### Überschneidungen mit anderen Threads
+
+- Wer ein neues großes Fenster baut, hängt es mit `einFenster(game, 'name', schliessen)` an und ruft die zurückgegebene Funktion in `oeffnen()` auf, bevor es sichtbar wird.
+- Neue Texte mit "tippen" bitte über `wort()` aus `web/js/core/geraet.js`.
+- Eigene Tasten, die auch in `ui/input-pc.js` belegt sind (W A S D, Q E R V, Pfeile, Zahlen), mit `e.preventDefault()` als benutzt markieren; Listener auf `document` laufen vor `input-pc.js`.
+
+## Ton und Stimmung (Prüfwelle 29.11.)
+
+- Leinenklick (`render/boat-anim.js`) nur für Boote im Bild und bei `game.speed > 1` nur die letzte Leine. Wer `leine-einrasten` zählt oder Leinen-Tests schreibt: der Klick fehlt jetzt absichtlich für Boote außerhalb des Bilds.
+- Bewertungston (`ui/gaestebuch.js`): im Bild höchstens alle 1,5 s, außerhalb leise und höchstens alle 6 s.
+- Logbuch und Hafenwissen nutzen den neuen leisen Klang `eintrag` (Abstand 12 s) statt `hinweis`; `hinweis` bleibt für Einstieg und Tipps.
+- `audio.js` hört selbst auf `licht` (Nacht) und `sim:change` (liegende Boote). Sturmwarnung, Seenotretter und Ablegen hat PR 482 angebunden.
+- Auslastungsschilder (`ui/hafenzeichen.js`) rücken bei Überlappung unter das vorige Schild, nicht nach oben (dort stehen die Stegschilder aus P69).
+
+## Prüfwelle 29.11.2026: Balancing Stufe 1 bis 3
+
+Durchstich zur Ostsee (Ausbau von Stufe 2 auf 3) kostet 1.500 statt 2.200 € (Abschnitte 800 und 700 €), Begründung und Messung in [balancing.md](balancing.md), Abschnitt "Prüfwelle 29.11.2026". Berührt:
+
+- **Nordsee (P57):** Die Nordsee nutzt dieselben Stufen aus `ECONOMY.stufen`; der Ausbau zu Stufe 3 wird im gleichen Maß billiger. Der Nordsee-Thread der Prüfwelle misst mit `node tools/balance.mjs --revier nordsee` nach.
+- **Balancing Stufe 4 bis 7:** Stufe 3 beginnt im Mittel 2 bis 3 Tage früher; der erste Winter fällt dadurch öfter in Stufe 3 statt an das Ende von Stufe 2. Gesamtdauer geschickt 103 auf 102, zeitraffer 107 auf 106 Spieltage.
+- **Zeitraffer-Abnahme:** Stufe 2 endet im Zeitraffer früher; Vergleichswerte in `docs/balancing.md` ("Rechnung und Spiel") gelten bis zur nächsten Messung mit diesem Stand.
+- **Tests:** `tests/bauen.test.mjs` benutzt eigene Beispielpreise und ist nicht betroffen.
+
+## Handy-Bedienung (Prüfwelle 29.11.2026)
+
+Ein Thread der Prüfwelle hat das Spiel am Handy hochkant und quer (iPhone 13, iPhone SE, iPhone 14 Pro Max) mit echten Fingergesten durchgespielt: erstes Boot im frischen Spiel per Schleppleine, Boot antippen und einfahren lassen, Bauen über Liste und Bauplatz-Schilder, Kneifen, Drehen, Wischen, Stegschilder, Menü und alle Tafeln in Stufe 1, 2, 3, 5 und 7. Dazu `node tools/zusammenspiel/oberflaeche.cjs` (jede Taste bis zwei Ebenen, Stufe 1 und 7, hoch und quer) und `node tools/verdeckung/messen.cjs <ordner> handy,handy-quer`. Bilder: `/mnt/project-files/pruefwelle/handy/`. Browser-Test: `tests/specs/handy-bedienung.spec.mjs`.
+
+### Funde und was damit passiert ist
+
+| Fund | Behoben |
+|---|---|
+| Ab Stufe 7 stehen elf Stegschilder mitten im Hafen. Landete der Finger auf einem Schild, bewegte Wischen die Karte gar nicht, Kneifen zoomte nicht (das Schild schluckte den Finger, `.hm-neu button` setzt `touch-action: manipulation`, der Browser brach den Finger ab) | Schild gibt den Finger nach 10 px oder beim zweiten Finger an die Karte ab (`game.input.uebernehmen`, `ui/stegschilder.js`), `touch-action: none` auf den Schildern. Kurz antippen fährt weiter hin |
+| Stegschilder nur 17 bis 25 px hoch, "P" 12 px breit | Unsichtbar größere Tippfläche am Touchgerät (`::before`, 10 px oben und unten, 6 px seitlich) |
+| Stegschilder überlappten ("F 0" unter "B 28"): versteckte Schilder maßen 0 px, der Ersatzwert 34 x 18 blieb hängen | Maße werden geschätzt und gemessen, sobald das Schild steht |
+| Hohe Reihen standen halb über dem oberen Rand, lange Stiele liefen quer über die Zahl des Schilds darunter ("Y 8" unter "FK" und "Kai") | Nur ganz sichtbare Schilder; untere Reihen liegen über den Stielen der oberen |
+| Quer: Die Einstiegsblase "Ein Boot wartet" lag halb über dem leuchtenden Boot, wenn es knapp links der Mitte wartete | Blase steht quer immer ganz neben dem Kreis, lieber etwas schmaler (`lege` in `features/einstieg.js`) |
+| Quer: Boot antippen öffnete die Bootskarte rechts, das Boot lag darunter | Liegt das Boot unter der Karte, rückt die Ansicht es in die Mitte der freien Fläche; hochkant zusätzlich, falls das Boot nach dem üblichen Verschieben noch unter der Karte läge (`ui/input-touch.js`). Beim Schließen geht die Ansicht zurück |
+
+Geprüft und in Ordnung: Schleppleine vom ersten Boot zur Box (hoch und quer), Bauen über Liste mit Vorschau, Bestätigen und "Rückgängig", Bauplatz-Schilder (22 px sichtbar, 40 px Tippfläche über `::after`), Menü am iPhone SE mit "weiter unten", Kneifen und Drehen (60 Grad) mit zwei Fingern. Bewusst kleiner bleiben wie bisher: Bau-Reiter quer 36 px, Ruf oben 25 px hoch (Tippfläche über `::after` größer).
+
+Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Bootskarte Handy 50,6, quer 61,3; Baumenü Handy 64,4, quer 62,1. Die Stegschild-Ebene zählt mit ihrer Tippfläche jetzt 3 bis 4 % statt 2 % (das Werkzeug misst Tippflächen, nicht Sichtbares).
+
+Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
+
+## Kartenprüfung Küste 1 bis 3 (29.11.2026)
+
+Thread "Karten 1 bis 3 mit Screenshots prüfen" (Jorven: alle Karten mit Bildern prüfen, weil zum Beispiel der Durchstich nicht überall gebraucht wird). Geprüft: Küste 1 Nehrung, 2 Offene Bucht, 3 Flussmündung, Seeds 1 und 5, Ostsee und Nordsee (Nordsee nur 1 und 3, `REVIERE.nordsee.kuesten`), Stufen 1 bis 7 (Stufe 8 ist noch nicht auf main), PC und Handy: 280 Bilder, je Lage Startansicht und Draufsicht. Dazu Geländekarten aus `punkt()` für 24 bis 100 Seeds. Bilder: `/mnt/project-files/kartenpruefung/kueste-1/` bis `kueste-3/`.
+
+| Was | Ergebnis |
+|---|---|
+| Ausbau zu Stufe 3 je Küste | Küste 1: Durchstich auf 20 von 24 Seeds, sonst Molen; Küste 2: immer Molen und Wellenbrecher; Küste 3: Molen auf 20 von 24, Durchstich auf 4 (dort schneidet er eine Sandbank vor dem Becken). Name und Bild passen (`engpassArt()`). |
+| Stege, Bojen, Seezugänge, Wellenbrecher | in allen Bildern im Wasser, Einfahrt frei; `node tools/seeds-pruefen.mjs 30 1 1,2,3,4`: 120 Seeds, 0 durchgefallen |
+| Hafenort am Festland | **Fund L1**, siehe unten |
+| Außenhafen und Pierfläche ab Stufe 5/6 als Insel (Küste 3) | an den Thread "Karten 10 bis 12" (behebt es zentral in `gelaende.js`) |
+| Nehrungsstraße ab Stufe 6 führt auf Küste 1 Seed 5 über das Wasser der Lagune (x -378, y -40 bis 182) | an den Thread "Karten 10 bis 12" (`strasseNehrung`) |
+| Handy: Schilder, Leisten, Baumenü | nichts verdeckt die Stege |
+
+**Fund L1, behoben: Hafenort auf einer Insel.** Die Pflicht-Landschaft (`natur.js` BEDARF) verlangt Land nur für Ort, Gebäude und Landstraße. Lag dahinter Wasser, stand der Hafenort auf einer Insel und die Landstraße endete an beiden Enden im Wasser: Küste 1 Seed 5 (Lagune hinter dem Ort), Küste 3 Seeds 21, 24, 53, 63 (Ort zwischen zwei Flussarmen), Küste 4 Seed 33 (Seeds 1 bis 100 geprüft). Jetzt sucht `bauen()` nach dem Vermessen, ob der Ort über Land (mindestens 5 m breit) mit dem Südrand der Welt zusammenhängt. Wenn nicht, führt ein Damm mit Straße vom Ort (0, -88) zum nächsten Festland (`natur().landweg = { punkte, halb: 16 }`, Richtung Süden bis 90 Grad zur Seite, kürzester Weg über Wasser). Über einen Flussarm führt kein Damm, weil er den Fluss abschneiden würde; dann ist `natur().ohneLandweg` wahr, und ein neues Spiel nimmt diesen Seed nicht (`seedTauglich`). Alte Spielstände behalten ihre Landschaft. Der Inselhafen (Küste 10) liegt mit Absicht auf einer Insel (`insel: true` im Typ), echte Karten (11 bis 15) bekommen keinen Damm. Test: `tests/landweg.test.mjs`.
+
+![Küste 1 Seed 5, Stufe 1: Damm mit Straße vom Hafenort zum Festland](zusammenspiel/landweg-k1-s5-pc.jpg)
+## Kartenprüfung Küste 7 bis 9 (29.11.2026)
+
+Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Strandhaken, je Seed 1 bis 3, Ostsee und Nordsee, Stufe 1 bis 7 (Stufe 8 war noch nicht auf main), PC und Handy: 252 Ladevorgänge, je drei Bilder am PC (Startansicht, Hafen, Draufsicht), Bilder unter `/mnt/project-files/kartenpruefung/kueste-7/` bis `kueste-9/`. Werkzeug: `node tools/kartenpruefung/bilder.cjs <ordner> --kuesten 7,8,9 --seeds 1,2,3 --stufen 1-7 --reviere ostsee,nordsee --geraete pc,handy` (Server wie bei `tools/zusammenspiel/bilder.cjs`, rund 70 min). Dazu `node tools/liegeplaetze/pruefen.mjs --form N --seed S` (9 Läufe, 0 Funde) und `node tools/grossschiffe/pruefen.cjs`.
+
+| Nr | Fund | Was passiert ist |
+|---|---|---|
+| K1 | Stufe 1 und 2 hießen an der Ostsee auf jeder Küste "Bootssteg am See" / "Dorfhafen am See". Ein See liegt nur hinter einer Nehrung (engpassArt 'durchstich'). | `data/kuestennamen.js`: an offenen Küsten Namen je Küste ("an der Förde", "am Priel", "hinter dem Haken", "am Bodden", "in den Schären", "unterm Kliff", "in der Bucht" ...); `kuesteNr()` meldet `formen.js`. Nordsee bleibt "am Priel". Test `tests/kuestennamen-stufe12.test.mjs` |
+| K2 | Küste 13 Shilshole Bay misst 'durchstich' (Steinwall links und rechts des Seegatts), dort gibt es aber weder See noch Nehrung (Wunsch Thread Karten 13 bis 15) | Stufe 1/2 "in der Bucht", Ausbau "Einfahrt im Wellenbrecher", Stufe 3 "Hafen hinter dem Wellenbrecher" |
+| K3 | Baumenü "Bojenfeld im See", "Muringbojen im See" auf Küsten ohne See | `gewaesserIm()`: "in der Förde", "im Priel", "hinter dem Haken" ... |
+| K4 | Ziele der Bootsgeschichten in Stufe 1 und 2 ("ans andere Ende des Sees", "zur Insel im See") auch an offenen Küsten und an der Nordsee | eigene Liste `HAEFEN.kueste` mit gleich vielen Einträgen (gleiche Zufallszüge, Balancing unverändert) |
+| K5 | An offenen Küsten standen ab Stufe 3 die beiden Kaimauern des Durchstichs als Mauerstücke frei im Wasser hinter den Molenköpfen | `terrain.js baueKaimauern`: nur bei engpassArt 'durchstich' |
+| K6 | Langer Wellenbrecher West (bis 240 m): Der Molenkern war ein in die Länge gestreckter Kegelstumpf, dessen schräge Stirn mitwuchs; sein Fuß ragte 30 bis 40 m über das Ende hinaus und lag als graue Platte neben der Einfahrt (alle Küsten mit langem Wellenbrecher, gut sichtbar auf Küste 7 und 8). Die Steinschüttung am Durchstich hob an offenen Küsten flaches Wasser auf 1 m. | `terrain.js baueMolen`: Kasten mit quer eingezogener Krone, Länge genau wie das Teilstück; `gelaende.js` Steinschüttung nur bei 'durchstich' |
+| K7 | Bekannter P84-Rest: Auf Küste 7 Seed 3 liegt nördlich des Kreuzfahrtplatzes Watt. Das 180-m-Schiff kam schräg von Nordosten und schwenkte beim Einlaufen über die eigene Pier und die XL-Wanne (45 Rumpfpunkte). | `gelaende.js ZUFAHRT6`: gebaggerte Rinne nördlich des Platzes, nur wenn dort Wasser oder flaches Watt unter 0,5 m liegt, sie gebraucht wird und im tiefen Wasser endet (`zufahrtFrei`). Küste 7 Seed 3 danach ohne Funde und Hinweise |
+| K8 | Küste 9 Seed 2 und 3: auch dort kommt das Kreuzfahrtschiff schräg (Hinweis 4 bzw. 30 Rumpfpunkte, beim Verholen achteraus); nördlich liegt aber der Haken selbst (Land bis 7 m) | bleibt; eine Rinne durch den Haken würde die Küste zerschneiden. Weiter beim Großschiff-Thema |
+| K9 | Ab Stufe 5/6 liegen Kai und Pierfläche als Insel ohne Landverbindung, die Nehrungsstraße endet über Wasser (auch Küste 7 bis 9) | Thread Karten 10 bis 12 (`gelaende.js` strasseNehrung, Stufe-6-Block) |
+| K10 | Nordsee, offene Küste: Die geöffneten Schleusentore fahren in Torkammern östlich der Ostmole, die im Wasser stehen | so gelassen (Entscheidung P57: Kammer zwischen den Molen, Torkammer daneben) |
+
+Geprüft und in Ordnung: Namen und Texte der Küsten (Watt mit Prielen und Halligen, Förde mit Hafen am inneren Ende, Haken mit Leuchtturm), Molen und Wellenbrecher statt Durchstich auf allen 3 x 3 Karten, Stege und Liegeplätze im Wasser, Bojen und Ankerplätze, Seezugänge, Großschiffpiers im tiefen Wasser, Großschiffe 0 Funde auf 7 bis 9 (Seeds 1 bis 3).
+
+## Kartenprüfung 29.11.2026: Küste 10 bis 12
+
+Thread "Karten 10 bis 12 mit Screenshots prüfen" (Jorven: alle Karten mit Screenshots prüfen, weil z. B. der Durchstich nicht überall gebraucht wird). Geprüft: Küste 10 Inselhafen, 11 Marstrand, 12 Punat, je Ostsee und Nordsee, Stufe 1 bis 7, Handy und PC (84 Bilder, `/mnt/project-files/kartenpruefung/kueste-10/` bis `kueste-12/`). Stufe 8 (Fährhafen, P71) ist noch nicht auf main und folgt mit P71.
+
+| Prüfung | Werkzeug | Ergebnis |
+|---|---|---|
+| Kai und Pieranlagen über Land erreichbar | Flutfüllung über `punkt()` vom Hinterland (0, -60) zu Kai (76, 212), Pier P (-200, 196) und Damm (-376, 60), Küste 1 bis 15, Seeds 1 bis 3, Stufe 5 bis 7, beide Reviere | vorher auf 11 von 15 Küsten Insel (3, 5, 6, 7, 9 bis 15), jetzt 270 von 270 verbunden |
+| Seeds tauglich | `node tools/seeds-pruefen.mjs 10 1 10,11,12` | 30 Seeds, 0 durchgefallen |
+| Großschiffe ohne Land | `node tools/grossschiffe/pruefen.cjs --kuesten 10-12 --seeds 1,3` | 0 Funde (bekannter Hinweis P84: Kreuzfahrtschiff streift beim Verholen achteraus Pier P, Küste 11 und 12 Seed 3) |
+| Bild gleich Rechnung | `node tools/zeitraffer/wasserbild.cjs --kuesten 10-12 --stufen 3-7` | stimmt bis auf den Rasterrand |
+| Ausbau zu Stufe 3 | `engpassArt()` | auf 10, 11, 12 "Molen und Wellenbrecher", kein Durchstich (passt: dort ist keine Nehrung) |
+
+**Fund K1, behoben: Kai und Pieranlagen als Insel.** Ab Stufe 5 trägt der Kai zwischen Hafenbecken und Außenhafen Seenotretter und Museumshafen, ab Stufe 6 hängen Kreuzfahrt-, Marine- und Yachtpier daran. Auf Küste 1 liegt das alles auf der Nehrung. Auf den meisten anderen Küsten stand es frei im Wasser: Die Nehrungsstraße war nur ab Plan-y 150 aufgeschüttet und lief davor durchs Wasser; Menschen (`people/netz.js` geht nur über Land) kamen nie hin. Jetzt (`gelaende.js`, Block nach den Anlagenflächen):
+
+- Die Nehrungsstraße kommt schon mit Stufe 5 (vorher 6), weil der Kai ab Stufe 5 steht.
+- Wo sie über Wasser läuft, ist sie ein Straßendamm (Höhe 0,6 bis 1,0 m). Am Stück nach Süden (x um -378) und am Anschluss an die Landstraße (x -330 bis -200, y -88) mit Steinböschung (`DAMM_BOESCHUNG`, 4 Einheiten); längs des Hafens (y 192) gerade Kante ohne Böschung, dort liegen die Gassen vor Steg C (Stegbild 11, Platz C23).
+- Zur See hin reicht der Damm bis x 6 unter den Kai, damit an der Straßenspitze kein Wasserspalt bleibt (`tests/gelaendeform.test.mjs`).
+- Auf Küste 1 Seed 5 lief die Straße ab Stufe 6 über Lagunenwasser zur Nehrung (Fund aus Thread Karten 1-3); das ist jetzt derselbe Damm.
+
+Berührt: Thread Karten 1-3 baut `natur().landweg` (Damm zum Festland bei Insel-Hafenorten) direkt nach diesem Block; Thread Karten 13-15 ändert nur `wellenbrecher()`. Wer an der Nehrungsstraße etwas ändert: `node --test tests/fahrwasser.test.mjs tests/gelaendeform.test.mjs tests/menschen.test.mjs` mitlaufen lassen.
+
+Bild vorher (Küste 11, Stufe 7): `/mnt/project-files/kartenpruefung/kueste-11/vorher-k11-stufe7-kai-als-insel.png`.
+
+**Geprüft und in Ordnung:** Inselhafen (10) zeigt das Festland jenseits des Sunds im Südosten; Marstrand (11) hat Fels und die Insel im Nordwesten; Punat (12) die Klosterinsel in der Bucht. Stege, Gebäude, Wartebojen und Reede liegen auf allen drei Küsten in jeder Stufe im Wasser bzw. an Land, wo sie hingehören. Wellenbrecher in Stufe 3 und 4 stehen frei im Wasser vor dem Hafen; das ist gewollt (offene Küste, Schutz nach Norden), die Länge prüft Thread Karten 7-9.
+
+**Weitergegeben:** Stufennamen "Bootssteg am See"/"Dorfhafen am See" passen auf 10 bis 12 nicht (offenes Meer, Bucht, Sund), an Thread Karten 7-9 (`data/kuestennamen.js`).

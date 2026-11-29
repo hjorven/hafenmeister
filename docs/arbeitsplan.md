@@ -1,6 +1,6 @@
 # Arbeitsplan
 
-Stand: 29.11.2026, 00:40 UTC, abgeglichen mit `main` bei `cacd093` (PR 473), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
+Stand: 29.11.2026, 15:30 UTC, abgeglichen mit `main` bei `1fcd091` (PR 502), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
 **Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P82). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln.
 
@@ -30,13 +30,25 @@ Die Sperre für neue Pakete aus Welle 3 und später ist aufgehoben. Die Reihenfo
 
 ## 1. Was gerade überarbeitet wird
 
-Stand 28.11.2026, 21:10 UTC. Seit dem letzten Stand gemergt: P43 Fotoaufträge (PR 436), P25 komplett mit H9 (PR 397), P57 Nordsee in sechs Teilen (PR 448, 450, 452, 453, 455), Abfahrtsgrenze (PR 456, 459, 461). Aus Welle 4 fehlen nur noch P45 und P42.
+Stand 29.11.2026, 15:30 UTC. Die Prüfwelle ist gemergt (Balancing PR 489, 491, Nordsee-Prüfung PR 485, Ton PR 483, Handy PR 488, PC und Tablet PR 487, Einstieg PR 484, Kartenprüfung PR 502, 503). Dazu Geldrahmen ab Stufe 7 (PR 495), P71 Stufe 8 Fährhafen (PR 497), P89 Eigenes Hafenleben Nordsee (PR 496).
 
-| Thema | Thread | Paket | Stand |
-|---|---|---|---|
-| Abfahrten im Revier | "Staus an Bojen und Ankerfeld auflösen" | P88-Nachlauf | erledigt (PR 461): Abfahrtsgrenze nur auf Küsten mit einem einzigen Weg nach draußen (14, 15, 8, Handy 4); überall sonst kostete sie 7 bis 8 Punkte abgewiesene Gäste. Reste für die Serie: Handy Küste 4 (kleiner Preis ohne Nutzen), Handy Küste 3 (seltener Haufen möglich), PC Küste 15 erster Wintertag |
-| Abnahme Welle 4 und Nordsee | Zeitraffer | - | letzte Serie `f7e42f9` (Mittel Tag 111). Seitdem neu: P43, P25 H9, P57, Abfahrtsgrenze: ganze Serie auf aktuellem `main`, dazu Nordsee-Küsten |
-| Schichttest, Roadmap-Seite | Prüf- und Pflege-Threads | - | Schichten für Fotoaufträge und Nordsee ergänzen |
+Zeitraffer-Abnahme auf `0ae327e8` (vor P71, P89 und der Kartenprüfung), 40 Läufe, alle am Ziel. Bericht `zeitraffer/2026-11-29-0ae327e8/bericht.md` im Projektordner. Stufe 1-4 / 5-6, summiert über 15 Küsten:
+
+| Serie | durch Steg | über Land | fest | hängt | Ziel-Tag (Mittel) |
+|---|---|---|---|---|---|
+| Ostsee PC | 78 / 95 | 3 / 8 | 2 / 12 | 5 / 3 | 110,7 |
+| Ostsee Handy | 36 / 64 | 7 / 5 | 0 / 39 | 6 / 40 | 111,4 |
+| Nordsee PC | 22 / 45 | 22 / 21 | 0 / 7 | 0 / 18 | 102,2 |
+| Nordsee Handy | 31 / 29 | 13 / 26 | 0 / 0 | 0 / 0 | 107,0 |
+
+Abgewiesen: Ostsee 24 %, Nordsee 18 bis 22 %.
+
+| Thema | Thread | Stand |
+|---|---|---|
+| Boote fahren an der Nordsee über Land, gehäuft an Sturmtagen | "Boote an der Nordsee nicht über Land" | läuft |
+| Nordsee 5 bis 9 Tage schneller als die Ostsee | "Nordsee-Schwierigkeit an Ostsee angleichen" | läuft, hält `economy.js` |
+| Nachlauf Stufe 8 | "Stufe 8 Fährhafen bauen" | P71 gemergt (PR 497), Nacharbeit läuft |
+| Serien | Zeitraffer | Abnahme `0ae327e8` fertig |
 
 ---
 
@@ -60,19 +72,40 @@ Erledigt seit 14.11.: Großschiffe berühren auf keiner Küste mehr Land (P84), 
 
 ---
 
+## 2a. Lücken aus der Prüfwelle (29.11.2026, Thread "Prüfen, was im Spiel fehlt")
+
+Abgleich des laufenden Spiels (Stufe 1, 3, 6, 7, Ost- und Nordsee, PC und Handy, 33 Spieltage Stufe 6 mit gezählten Ereignissen) mit Jorvens Vision, [roadmap.md](roadmap.md) und [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Stufe 7 bis 20 sind vollständig geplant (P71 bis P82), sie stehen hier nicht noch einmal.
+
+**Selbst geschlossen** (PR dieses Threads):
+
+- Drei fertige Klänge wurden nie abgespielt (Sturmwarnung, Seenotretter läuft aus, Motor beim Ablegen), und `boat:horn` großer Schiffe hatte keinen Zuhörer: Schiffe XL und XXL legten stumm ab. Jetzt in `audio/audio.js` angeschlossen, nur im Bild und gedrosselt.
+- Fischkutter lagen die ganze Saison still (`planTrips` schloss fest vergebene Boote aus). Jetzt Fangfahrt: früh raus, mittags zurück (`ECONOMY.fangfahrt`), ohne Spielzufall, Balancing unverändert.
+- Seenotretter-Station lebte nur am Sturmtag: jetzt an jedem vierten Saisontag eine Übungsfahrt gegen Mittag (nur Optik).
+
+**Größere Lücken für den Plan:**
+
+| Prio | Lücke | Beleg | Vorschlag |
+|---|---|---|---|
+| B | **Nordsee ohne eigenes Hafenleben.** Die Nordsee hat eigene Regeln (Tide, Schleuse, Watt) und eigenes Gelände, aber dieselben neun Ereignisse wie die Ostsee (auch Mittsommer, Heringstage, Hanse-Woche), dieselben Tiere (Schwäne), keine Krabbenkutter, keine eigene Musikfarbe | `data/events.js` und `events/scheduler.js` kennen kein Revier; `data/regions.js` verspricht für die Nordsee Sturmflut, Kutterkorso, Krabbenfest, Seehunde, Austernfischer, Schafe am Deich, Krabbenkorb, Kutternetz, Deichtor, Krabbenverkauf, Wattführung, Akkordeon; keins davon kommt außerhalb von `regions.js` vor | neues Paket **P89 Nordsee mit eigenem Hafenleben**: Ereignisse je Revier (an der Nordsee Sturmflut mit Siel zu, Kutterkorso, Krabbenfest statt Mittsommer, Heringstage, Hanse-Woche), Krabbenkutter mit Auslegern als Fischer, Seehunde auf der Sandbank bei Ebbe, Austernfischer, Schafe auf dem Deich, Krabbenverkauf am Kutter nach der Fangfahrt, Musik mit Akkordeon. Hält `economy.js` (Ereignisse) und `data/events.js`; berührt Fotoaufträge, Erfolge, Hafenfest Erledigt mit P89 (29.11.). |
+| C | Fang ohne Folge: Die Kutter fahren jetzt raus, aber Fischhalle, Räucherei und "Kutter mit Fischverkauf" wissen nichts vom Fang; keine Möwen hinter dem einlaufenden Kutter, niemand wartet am Kai | `render/services.js`, `data/services.js` (fischhalle, raeucherei) | mit P89 oder als kleiner Nachtrag: mittags nach der Rückkehr Leute am Fischkutter, Möwenschwarm hinter dem Kutter (Gesten-Möwen gibt es schon) Erledigt mit P89 (29.11.). |
+| C | `data/regions.js` ist ein Steckbrief aus der Planung und verspricht auch für die Ostsee Dinge, die es nicht gibt (Sommergewitter, Segelwoche, Eiderente, Strandkörbe, Mittsommerbaum, Instrumente). Spieler sehen es nicht, Threads könnten es aber für gebaut halten | Grep über `web/js` | mit P89 kürzen oder als "geplant" kennzeichnen Erledigt mit P89 (29.11.). |
+| C | Rüttelrückmeldung (nur Android) hört in `ui/input-touch.js` auf `boat-docked`, `coin`, `built`, `no-berth`; diese Ereignisse sendet niemand | Grep über `web/js` | auf `boat:moored`, `sim:collected`, `build`, `sim:turnedAway` umhängen oder löschen |
+| C | Logbuch beim Regionsabschluss: die seltene "Klassische Motoryacht" (XL2-4) fehlte in allen drei geprüften Läufen der Serie `f7e42f9`, Königsyacht und Ausflugsschiff in einzelnen. Sie kommen erst im Endlosspiel | `zeitraffer/2026-11-28-f7e42f9/roh/*/ergebnis-*.json`, `logbuch.ende.fehlt` | Balancing-Thread: seltene XL-Modelle etwas häufiger ab Ruf 4,5 |
+
 ## 3. Die nächsten Pakete, in dieser Reihenfolge
 
-Stand 29.11.2026, 00:40 UTC. Welle 4 ist fertig (P42 PR 468, 471; P45 PR 464), die Grundlagen für Welle 6 auch: P67 (PR 463, 467), P68 (PR 473), P69 (PR 470). Jetzt kommt die erste sichtbare neue Stufe. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md), Abschnitt 3 (Stufe 7), 6.1 (Hinweise aus P67 für P70), 6.3 (Liegeplätze und Gelände) und 6.6 (Leistung).
+Stand 29.11.2026, 15:30 UTC. Stufe 7 und 8 sind gebaut, die Nordsee hat ihr eigenes Hafenleben. Zuerst werden die Nordsee-Funde der Abnahme behoben, dann geht der Ausbau mit Stufe 9 weiter.
 
 | Nr | Paket | Warum jetzt | Hängt ab von | Kann kollidieren mit |
 |---|---|---|---|---|
-| 1 | **Zeitraffer: ganze Serie auf aktuellem `main`**, Ostsee und Nordsee (`--revier nordsee`, PR 472) | seit `f7e42f9` kamen P43, P25, P57, P45, P42, P67 bis P69 und die Abfahrtsgrenze; Abnahme vor der ersten neuen Stufe | - | - |
-| 2 | **P68 Teil 2: Detailstufen für Gebäude, Anlagen und Bäume** | Rest der Szene hat am Handy schon rund 125.000 Dreiecke und 1.000 Aufrufe ([leistung-boote.md](leistung-boote.md)); Budget ab Stufe 7: etwa 80.000 Dreiecke, Bildzeit höchstens 10 % über Stufe 6 | - | `render/landschaft/*`, `buildings.js`, `render/services.js`, Bäume in `vielfalt.js` |
-| 3 | **P70 Stufe 7 Hafenstadt** | erste neue Stufe: Yachthafen Ost mit Steg E (etwa 28 Plätze L und XL), Hafenpromenade mit Läden, Belegungsplan je Steg in der Leitstelle; Projekt 54.000 €, erst nach der Regionsfeier | 2 vor dem Merge (Budget erfüllt) | `harbor.js`, `economy.js`, Gelände, Stegbilder, Liegelage, `buildings.js` |
-| 4 | **P71 Stufe 8 Fährhafen**, danach **P72 Stufe 9 Werfthafen** | nacheinander, gleiche Dateien wie 3 | 3 | wie 3 |
-| 5 | **P73 Stufe 10 Hafenverbund** | zweiter Standort, `SAVE_VERSION` 4 | 4 | Speichern, Karte |
+| 1 | **Nordsee: Boote nie über Land** (Prio A) | über Land 22/21 (PC) und 13/26 (Handy) gegen 3/8 an der Ostsee, gehäuft an Sturmtagen (Tide, Windstau, Watt) | - | Wasserstand, `istWasser`, Wegsuche (`boat-view.js`, `boat-anim.js`) |
+| 2 | **Nordsee-Schwierigkeit an Ostsee angleichen** (Prio B) | Ziel 5 bis 9 Tage früher als an der Ostsee | - | `economy.js` (hält die Datei) |
+| 3 | **Zeitraffer-Stichprobe** auf aktuellem `main` über 5 Ostsee- und 5 Nordsee-Küsten | P71, P89, Kartenprüfung und 1, 2 kamen nach `0ae327e8`; Ziel bis Stufe 8 messen | 1, 2 | - |
+| 4 | **P72 Stufe 9 Werfthafen** | Werft mit Schiffslift, großes Winterlager; Kosten aus dem Geldrahmen (PR 495) | P71-Nachlauf, 2 (`economy.js`) | `harbor.js`, `economy.js`, Gelände, Winterlager (P20), Werft-Service |
+| 5 | **P73 Stufe 10 Hafenverbund** | zweiter Standort mit Hafenkarten, `SAVE_VERSION` 4 mit Migration, Kurzrechnung | 4 | Speichern, Karte, Kamera |
+| 6 | **Kleinkram aus 2a**, sofern noch offen | Rüttelrückmeldung, seltene XL-Modelle ab Ruf 4,5 | - | `ui/`, `economy.js` |
 
-**Startregel:** Jetzt starten: 1, 2, 3. P70 baut parallel zu P68 Teil 2, merged aber erst, wenn die Startansicht Stufe 7 am Handy im Budget liegt (Messung im PR). P70 hält `harbor.js` und `economy.js` als Einziger und trägt Stufe 7 in beiden im selben PR ein (Hinweis aus P67). Nach P70 die ganze Serie bis Stufe 7 (Ziel: Stufe 7 in 10 bis 20 Spieltagen nach der Regionsfeier, Leerlauf höchstens drei Viertel). Online (P58) bleibt zuletzt, vorher Audit C08.
+**Startregel:** 1 und 2 laufen. 3 nach 1 und 2. 4 startet, sobald 2 `economy.js` freigibt und der P71-Nachlauf gemergt ist; 5 danach. Jede neue Stufe misst vor dem Merge am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans) und die Spieltage je Stufe mit `node tools/balance.mjs --langzeit 4`. Online (P58) bleibt zuletzt, vorher Audit C08.
 
 ---
 
@@ -185,7 +218,7 @@ Nach Abschnitt C und P57. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Ni
 |---|---|---|
 | 1 | P67 | erledigt (PR 463, 467) |
 | 2 | P68, P69 | erledigt (PR 473, 470); P68 Teil 2 Gebäude und Anlagen läuft |
-| 3 | P70, P71, P72 | Stufe 7 Hafenstadt, 8 Fährhafen, 9 Werfthafen |
+| 3 | P70, P71, P72 | Stufe 7 (PR 477) und 8 (PR 497) erledigt, 9 Werfthafen als Nächstes |
 | 4 | P73 | Stufe 10 Hafenverbund mit Hafenkarten |
 | 5 | P74, P75, P76 | Stufe 11 Gästeweitergabe, 12 Hafenprofile, 13 Regattawoche |
 | 6 | P77, P78 | Stufe 14 Nordseehafen, 15 Offshore-Hafen |
@@ -206,6 +239,11 @@ Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 
 | Datum | Änderung |
 |---|---|
+| 29.11.2026, 15:30 Uhr | Prüfwelle, Geldrahmen, P71 und P89 gemergt; Abnahme `0ae327e8` (40 Läufe am Ziel). Nordsee über Land (Prio A) und Nordsee-Tempo laufen; danach P72. |
+| 29.11.2026, 09:40 Uhr | Neu vor P71: Geldrahmen ab Stufe 7 (Einkommen 16.000 bis 23.000 € am Tag nach dem Regionsabschluss, PR 489). |
+| 29.11.2026, 09:30 Uhr | P68 Teil 2, P70 Stufe 7 gemergt; Prüfwelle läuft. Neu P89 Eigenes Hafenleben Nordsee. Danach P71 und P89 parallel. |
+| 29.11.2026, 09:30 Uhr | Prüfwelle "Lücken": Abschnitt 2a neu (Klänge, Fangfahrt, Übungsfahrt selbst geschlossen; P89 Nordsee mit eigenem Hafenleben vorgeschlagen). |
+| 29.11.2026 | P89 Eigenes Hafenleben Nordsee gebaut: Feste je Revier, Krabbenkutter, Seehunde, Austernfischer, Musikfarbe, Fang mit Folge, `regions.js` gekürzt. Schafe auf dem Deich bewusst weggelassen (Deich je Küste anders). |
 | 29.11.2026, 00:40 Uhr | P42, P67, P68, P69 fertig; alle F1 bis F42 erledigt. Starten: ganze Serie, P68 Teil 2 (Gebäude und Anlagen), P70 Stufe 7 Hafenstadt. |
 | 28.11.2026, 22:25 Uhr | P45 gemergt (PR 464). Starten: P42 in drei Teilen, P67 Teil 2. |
 | 28.11.2026, 22:15 Uhr | P67 Teil 1 gemergt (PR 463). Starten: P68 Leistung, P69 Bedienung großer Häfen. |

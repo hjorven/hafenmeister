@@ -39,7 +39,7 @@ const zahl = (ist, soll) => ({ ist: Math.min(ist, soll), soll });
 const Z = ECONOMY.erfolge;
 const tsd = (n) => n.toLocaleString('de-DE');
 // Stufe 3 und der Pokal heißen nach dem Revier des laufenden Spiels (P57 Teil 5)
-const STUFEN_NAME = { 2: 'Dorfhafen', get 3() { return aktuellesRevier() === 'nordsee' ? 'Zur Nordsee' : 'Zur Ostsee'; }, 4: 'Marina', 5: 'Küstenmarina', 6: 'Seehafen' };
+const STUFEN_NAME = { 2: 'Dorfhafen', get 3() { return aktuellesRevier() === 'nordsee' ? 'Zur Nordsee' : 'Zur Ostsee'; }, 4: 'Marina', 5: 'Küstenmarina', 6: 'Seehafen', 7: 'Hafenstadt', 8: 'Fährhafen' };
 
 export const ERFOLGE = [
   // ---------------------------------------------------------------- Hafenbetrieb
@@ -80,7 +80,7 @@ export const ERFOLGE = [
   // ---------------------------------------------------------------- Ausbau
   { id: 'grundstein', gruppe: 'ausbau', ding: 'wimpel', titel: 'Grundstein', text: 'Das erste Bauwerk steht.',
     stand: (s) => Object.values(s.facilities || {}).some((n) => n > 0) || Object.keys(s.buildings || {}).length > 0 || (s.office || 0) > 0 || (s.stage || 1) > 1 },
-  ...[2, 3, 4, 5, 6].map((n) => ({
+  ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({
     id: `stufe-${n}`, gruppe: 'ausbau', ding: 'schild', stufeSchild: n, get titel() { return STUFEN_NAME[n]; }, text: `Ausbaustufe ${n} erreicht.`,
     stand: (s) => zahl(s.stage || 1, n),
   })),
@@ -99,7 +99,8 @@ export const ERFOLGE = [
     stand: (s) => besucherFort(s).ehrenplatz > 0 },
   { id: 'seltene-schiffe', gruppe: 'sammeln', ding: 'wimpel', titel: 'Seltene Gäste', text: 'Alle vier besonderen Schiffe waren im Hafen.',
     stand: (s) => zahl(besucherFort(s).schiffe, besucherFort(s).schiffeGesamt) },
-  { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: 'Tierfreund', text: 'Schwäne und Schweinswal fürs Logbuch fotografiert.',
+  { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: 'Tierfreund',
+    get text() { return `${aktuellesRevier() === 'nordsee' ? 'Seehunde' : 'Schwäne'} und Schweinswal fürs Logbuch fotografiert.`; },
     stand: (s) => zahl(besucherFort(s).tierFotos, 2) },
   { id: 'fotoalbum', gruppe: 'sammeln', ding: 'pokal', titel: 'Fotoalbum', text: 'Alle sechs seltenen Besucher fürs Logbuch fotografiert.',
     stand: (s) => zahl(besucherFort(s).fotos, besucherFort(s).gesamt) },
@@ -152,7 +153,7 @@ export function stand(state, erfolg, h = {}) {
 
 /** Hilfsdaten für die Prüfung: Logbuch-Fortschritt und Ruf. */
 export function hilfsdaten(state, { types = null, ruf = null } = {}) {
-  const kat = types ? logbuchKatalog(types) : null;
+  const kat = types ? logbuchKatalog(types, state?.region === 'nordsee' ? 'nordsee' : 'ostsee') : null;
   return { fortschritt: kat ? logbuchFortschritt(state, kat) : null, ruf };
 }
 

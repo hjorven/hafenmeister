@@ -54,7 +54,7 @@ export const ECONOMY = {
   // mit Hafenbüro sofort in die mit den meisten erfüllten Wünschen.
   warten: {
     geduld: 30,
-    plaetze: { 1: 3, 2: 6, 3: 5, 4: 7, 5: 8, 6: 8 },
+    plaetze: { 1: 3, 2: 6, 3: 5, 4: 7, 5: 8, 6: 8, 7: 8 },
     selbstEinfahrenNach: 8,   // Sekunden zum Selbstlenken, dann sucht sich das Boot selbst eine freie Box
     andrangImBildFaktor: 2.5, // bei Andrang mit 3D-Ansicht: so viel länger im Revier, bevor das Boot ohne Boje selbst einfährt
     ueberNacht: true,         // wer abends noch wartet, bleibt über Nacht an der Boje (ohne Bewertung)
@@ -104,6 +104,10 @@ export const ECONOMY = {
   // hinaus und kommen in dieselbe Box zurück (Box bleibt reserviert, Liegegeld zählt weiter).
   // raus und zurueck sind Anteile des Tages.
   tagestoern: { anteil: 0.35, raus: [0.12, 0.3], zurueck: [0.6, 0.85] },
+  // Fangfahrt: Die Fischkutter an ihren festen Plätzen laufen an so vielen Tagen früh am Morgen aus
+  // und kommen mittags mit dem Fang zurück (Prüfwelle 29.11.2026; wie im echten Fischereihafen).
+  // Kein Geld, keine Gäste: nur Leben im Hafen. Nicht im Winter, nicht bei Sturm.
+  fangfahrt: { anteil: 0.8, raus: [0.0, 0.06], zurueck: [0.32, 0.5] },
 
   // Kurzhalt (docs/bootsgeschichten.md 3.2): Boote, die nur kurz anlegen (WC, Brötchen, Tanken, Eis)
   // und am selben Tag wieder ablegen. anteil je Stufe, bleibt = Liegezeit als Tagesanteil [min, max],
@@ -205,6 +209,10 @@ export const ECONOMY = {
       fischmarkt:     { g: 10, kommt: [0.15, 0.6], naechte: [0, 0], bleibt: [0.15, 0.3] },
       holztreffen:    { g: 10, kommt: [0.3, 0.8], naechte: [1, 2] },
       hansegast:      { g: 10, kommt: [0.3, 0.8], naechte: [1, 3] },
+      // Nordsee (P89): wie Mittsommerfeuer, Heringstage und Hanse-Woche
+      krabbenpulen:   { g: 10, kommt: [0.6, 0.95], naechte: [1, 1] },
+      matjes:         { g: 10, kommt: [0.15, 0.6], naechte: [0, 0], bleibt: [0.15, 0.3] },
+      korsogast:      { g: 10, kommt: [0.3, 0.8], naechte: [1, 3] },
     },
   },
 
@@ -266,7 +274,7 @@ export const ECONOMY = {
   // er wie eine Dusche. anteil: so viele Boote haben je Stufe einen solchen Wunsch zusätzlich.
   // Je Wunsch: Service, ab Stufe (gewünscht wird es erst, wenn man es bauen kann), Klassen, nurSegel.
   angebotWunsch: {
-    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5 },
+    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5, 7: 0.55, 8: 0.55 },
     wuensche: {
       broetchen:   { service: 'baecker',        abStufe: 1, klassen: ['S', 'M', 'L', 'XL'] },
       cafe:        { service: 'hafencafe',      abStufe: 2, klassen: ['S', 'M', 'L', 'XL'] },
@@ -280,6 +288,8 @@ export const ECONOMY = {
       werft:       { service: 'travellift',     abStufe: 4, klassen: ['L', 'XL'] },
       segelmacher: { service: 'segelmacher',    abStufe: 4, klassen: ['M', 'L', 'XL'], nurSegel: true },
       barkasse:    { service: 'barkasse',       abStufe: 6, klassen: ['M', 'L', 'XL'] },   // P31: Hafenrundfahrt im Seehafen
+      bummeln:     { service: 'laeden',         abStufe: 7, klassen: ['M', 'L', 'XL'] },   // P70: Läden an der Promenade
+      insel:       { service: 'faehre',         abStufe: 8, klassen: ['M', 'L', 'XL'] },   // P71: mit der Fähre zur Insel
     },
   },
 
@@ -295,6 +305,8 @@ export const ECONOMY = {
     pier:         { gast: false },
     marine:       { gast: false },
     seenotretter: { gast: false },
+    // Stufe 8 (P71): Fähranleger, fest für die Inselfähre (services.faehre), kein Liegegeld
+    faehre:       { gast: false },
   },
   stromAnSteg: { C: true, CS: true, D: true, K: true },  // A und B erst mit bauwerke.strom
 
@@ -397,7 +409,7 @@ export const ECONOMY = {
   // kassieren: Anteil des Liegegelds, das der Spieler heute selbst einstreichen kann (mit allen Nächten).
   // wochenziele: Anteil von sieben Tagen Booten bzw. Liegegeld. gutschein.hoechstens mal geld[stufe].
   tagesziele: {
-    geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150 },
+    geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150, 7: 180 },
     schwere: {
       leicht: { soll: 1, geld: 1 },
       mittel: { soll: 1.6, geld: 2 },
@@ -446,7 +458,8 @@ export const ECONOMY = {
       ziel: { gaeste: 90, ruf: 3.0 },
       // nameOffen: Name auf Küsten, an denen der Hafen schon am offenen Wasser liegt (keine Nehrung am
       // Engpass, data/kuestennamen.js). Dort baut das Projekt Molen und Wellenbrecher statt eines Durchstichs.
-      ausbau: { id: 'durchstich', name: 'Durchstich zur Ostsee', nameOffen: 'Molen und Wellenbrecher', kosten: 2200, bautage: 2,
+      // kosten 1.500 (bis 29.11.: 2.200): beim Gästeziel ist die Kasse leer, vorher 5 bis 7 Tage nur Warten (docs/balancing.md, Prüfwelle 29.11.)
+      ausbau: { id: 'durchstich', name: 'Durchstich zur Ostsee', nameOffen: 'Molen und Wellenbrecher', kosten: 1500, bautage: 2,
         plaetze: ['B23', 'B24', 'B25', 'B26', 'F02'] } },
     { stufe: 3, name: 'Durchstich zur Ostsee', nameOffen: 'Hafen hinter der Mole', ankuenfte: 25, mix: { S: 0.32, M: 0.40, L: 0.28 },
       ziel: { gaeste: 340, ruf: 3.5 },
@@ -469,12 +482,34 @@ export const ECONOMY = {
       // Abschluss der Region: so viele Besuche großer Schiffe (Kreuzfahrtschiff, Flottenbesuch)
       // in Stufe 6, dieser Ruf und alle Plätze gebaut. Alles davon sieht der Spieler im Hafen.
       ziel: { grossschiffBesuche: 6, ruf: 4.5, allePlaetze: true },
+      // P70: Das Projekt der Stufe 7 erscheint erst nach der Regionsfeier (sim.canAdvanceStage). Ziel dafür ist
+      // genau der Regionsabschluss oben, darum kein eigenes Gäste- oder Rufziel (gaeste 0).
+      ausbau: { id: 'yachthafen-ost', name: 'Yachthafen Ost', kosten: 120000, bautage: 3,
+        plaetze: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19'] } },
+    // Stufe 7 Hafenstadt (P70, docs/hafenstadt.md): Yachthafen Ost mit Steg E, Hafenpromenade mit Läden,
+    // Belegungsplan in der Leitstelle. Mehr große Gäste, weil es jetzt Platz für sie gibt.
+    // P71: Ziel 600 Gäste in Stufe 7 und Ruf 4,5, dann der Fähranleger (230.000 €, rund 10 Tage Einnahmen der
+    // Stufe 7, docs/ausbau-stufe-7-20.md Geldrahmen). Er bringt den Platz FA01 an der Westseite der Kreuzfahrtpier;
+    // die Inselfähre (services.faehre Stufe 1) fährt ab dem Morgen nach dem Bau.
+    { stufe: 7, name: 'Hafenstadt', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
+      ziel: { gaeste: 600, ruf: 4.5 },
+      ausbau: { id: 'faehranleger', name: 'Fähranleger', kosten: 230000, bautage: 3, plaetze: ['FA01'] } },
+    // Stufe 8 Fährhafen (P71, docs/faehrhafen.md): Inselfähre nach Fahrplan, Fahrgäste gehen in den Ort.
+    // Gleich viele Boote wie Stufe 7: das Wachstum kommt über die Fähre und ihre Ausbauten (services.faehre).
+    // Letzte Stufe, bis Stufe 9 (P72) gebaut ist: danach geht es mit den Saisonzielen weiter.
+    { stufe: 8, name: 'Fährhafen', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
       ausbau: null },
   ],
   // Hafenverbund (Welle 6, docs/ausbau-stufe-7-20.md): abschlussStufe = Stufe, in der das Abschlussziel
   // der Region (ziel.grossschiffBesuche oben) gilt. Kommen Stufen ab 7 dazu, bleibt der Regionsabschluss
   // hier; der Ausbau über diese Stufe hinaus geht erst nach der Regionsfeier (sim.canAdvanceStage, P67).
   verbund: { abschlussStufe: 6 },
+  // Belegungsplan (P70, features/belegungsplan.js, docs/hafenstadt.md): ab Stufe 7 mit der Hafenleitstelle legt
+  // der Spieler je Steg fest, wer dort liegt. Leitstelle, Vorschläge und Selbst-Einfahren nehmen einen Steg mit
+  // fremdem Plan nur, wenn sonst nichts passt. Gäste an einem Steg, dessen Plan zu ihnen passt, geben anker mehr
+  // (liegen unter Gleichgesinnten). An einem Dauerliegersteg liegen keine Gäste (außer als letzte Wahl).
+  // vorrang und fremd sind Punkte der Platzwahl (ein erfüllter Platz-Wunsch zählt 1000).
+  belegungsplan: { abStufe: 7, office: 4, anker: 0.25, vorrang: 300, fremd: 100000 },
 
   // ---------------------------------------------------------------- Stegausbauten
   // Jeder Liegeplatz gehört genau einem Projekt (Start, Ausbau einer Stufe oder einem Projekt
@@ -522,6 +557,11 @@ export const ECONOMY = {
     // und Traditionssegler (XL). Mehr XL-Plätze bringen mehr XL-Gäste (A10).
     { id: 'yachtsteg',    stufe: 6, name: 'Yachtsteg',                kosten: 13500,
       plaetze: ['Y01', 'Y02'] },
+    // P70, Stufe 7: Steg E im Yachthafen Ost wächst nach Norden, am Kopf zwei Plätze längsseits für XL
+    { id: 'e-lang',       stufe: 7, name: 'Steg E verlängern',        kosten: 38000,
+      plaetze: ['E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26'] },
+    { id: 'e-kopf',       stufe: 7, name: 'Kopf an Steg E',           kosten: 32000,
+      plaetze: ['E27', 'E28'] },
   ],
 
   // ---------------------------------------------------------------- Versorgung
@@ -633,19 +673,19 @@ export const ECONOMY = {
   // Jede Art wird in Abschnitten gebaut (stueck je Abschnitt, ab Ausbaustufe, kosten). Die Stücke suchen
   // sich selbst einen Platz an Land (Bänke am Wasser, Laternen und Bäume an den Wegen, Kübel bei den Häusern).
   // anker: so viel besser bewertet jeder Gast den Hafen je gebautem Abschnitt (alle Arten zusammen).
-  // anstrich: Hafenhäuser in einer Farbe streichen, einmal je Saison (kosten je Ausbaustufe 1 bis 6);
+  // anstrich: Hafenhäuser in einer Farbe streichen, einmal je Saison (kosten je Ausbaustufe 1 bis 8);
   // der erste Anstrich hebt die Bewertung um anker, ein neuer Anstrich ändert nur die Farbe.
   verschoenern: {
     anker: 0.03,
     arten: {
-      baenke:   { name: 'Bänke am Wasser', abschnitte: [{ stueck: 2, abStufe: 1, kosten: 40 }, { stueck: 3, abStufe: 3, kosten: 650 }, { stueck: 3, abStufe: 5, kosten: 3400 }] },
+      baenke:   { name: 'Bänke am Wasser', abschnitte: [{ stueck: 2, abStufe: 1, kosten: 40 }, { stueck: 3, abStufe: 3, kosten: 650 }, { stueck: 3, abStufe: 5, kosten: 3400 }, { stueck: 4, abStufe: 7, kosten: 12000 }] },
       kuebel:   { name: 'Blumenkübel', abschnitte: [{ stueck: 3, abStufe: 1, kosten: 30 }, { stueck: 4, abStufe: 3, kosten: 480 }, { stueck: 4, abStufe: 5, kosten: 2700 }] },
       baeume:   { name: 'Bäume', abschnitte: [{ stueck: 3, abStufe: 2, kosten: 180 }, { stueck: 4, abStufe: 4, kosten: 1600 }, { stueck: 4, abStufe: 6, kosten: 4800 }] },
       laternen: { name: 'Laternen am Weg', abschnitte: [{ stueck: 3, abStufe: 2, kosten: 240 }, { stueck: 4, abStufe: 4, kosten: 1900 }, { stueck: 4, abStufe: 6, kosten: 5200 }] },
     },
     // Bäume wachsen nach dem Pflanzen so viele Spieltage, bis sie ausgewachsen sind
     baumWachsTage: 3,
-    anstrich: { abStufe: 2, anker: 0.04, kosten: [60, 90, 600, 1500, 3000, 4500] },
+    anstrich: { abStufe: 2, anker: 0.04, kosten: [60, 90, 600, 1500, 3000, 4500, 9000, 13500] },
   },
 
   // ---------------------------------------------------------------- Kreativmodus (P45, F24)
@@ -948,6 +988,28 @@ export const ECONOMY = {
       // Barkasse
       { kosten: 4000, braucht: [{ id: 'fahrgastanleger', stufe: 1 }], wirkung: { proTag: 220, wetter: { regen: 0.5, sturm: 0 }, ruf: 0.03 } },
     ] },
+    // P70, Stufe 7: Läden an der Hafenpromenade Ost. Verdienen an den Crews im Hafen (kunden) und an den
+    // Tagesgästen großer Schiffe; Gäste mit dem Wunsch "Bummeln" wollen sie haben.
+    laeden: { abStufe: 7, stufen: [   // Läden an der Promenade
+      // Ladenzeile
+      { kosten: 14000, wirkung: { kunden: { anteil: 0.45, preis: 9, wetter: { regen: 0.7, sturm: 0.3 } }, tagesgaeste: 30, ruf: 0.05 } },
+      // Ladenzeile mit Markthalle
+      { kosten: 32000, ruf: 4.4, wirkung: { kunden: { anteil: 0.7, preis: 11, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },
+    ] },
+    // P71, Stufe 8: Fährhafen. Stufe 1 (Inselfähre) kommt kostenlos mit dem Ausbau Fähranleger (geschenkt), die
+    // weiteren sind die Ausbauten der Stufe 8 (zusammen rund 4,5 Tage Einnahmen). besuch.fahrten: Abfahrten am
+    // Tag; einnahme und gaeste gelten je Abfahrt (Fahrgeldanteil, Liegegeld der Reederei, Fahrgäste in den Ort).
+    // Bei Sturm fällt die Fähre aus (kein Geld, keine Fahrgäste), bei Regen fahren weniger mit.
+    faehre: { abStufe: 8, geschenkt: true, stufen: [   // Fährhafen
+      // Inselfähre
+      { kosten: 0, wirkung: { wetter: { regen: 0.8, sturm: 0 }, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 2, einnahme: 650, gaeste: 150 } } },
+      // Fährterminal mit Wartehalle
+      { kosten: 30000, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.05, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 2, einnahme: 850, gaeste: 190 } } },
+      // Sommerfahrplan
+      { kosten: 40000, ruf: 4.6, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.05, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 850, gaeste: 190 } } },
+      // Autodeck mit Vorstau
+      { kosten: 45000, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.1, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 1200, gaeste: 220 } } },
+    ] },
     kreuzfahrtterminal: { abStufe: 6, stufen: [   // Kreuzfahrtterminal
       // Kreuzfahrtpier
       { kosten: 27000, ruf: 4, braucht: [{ id: 'fahrgastanleger', stufe: 1 }], wirkung: { freischalten: ['kreuzfahrtschiff'], besuch: { art: 'kreuzfahrt', alleTage: 4, ersterNach: 2, dauer: 1, einnahme: 6500, gaeste: 1500 } } },
@@ -1051,6 +1113,30 @@ export const ECONOMY = {
                   bauten: { museumshafen: { proTag: [300, 500], text: 'Museumshafen: Hanse-Markt am Kai' },
                             hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
                   vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
+    // ---- Nordsee (P89): eigene Feste statt Mittsommer, Heringstage und Hanse-Woche ------------------------
+    // Gleiche Zahlen wie das Gegenstück an der Ostsee (Balancing gleich), nur die Bauten passen zur Nordsee.
+    // Welches Revier ein Ereignis hat, steht in data/events.js (revier).
+    // Krabbenfest: am festen Saisontag 7 wie Mittsommer; abends Laternen am Kai (events/laternen.js)
+    krabbenfest: { abStufe: 2, amTag: 7, alleTage: 18, dauer: 1, vorrang: 6, saison: [7, 7],
+                   wirkung: { arrivalFactor: 1.15, visitorFactor: 1.6, serviceIncomeFactor: 1.3, extraNights: 1 },
+                   menschen: { ort: 1.6, strand: 1.5, abends: { ort: 1.8, strand: 1.5 } },
+                   bauten: { fischhalle: { proTag: [60, 100], text: 'Fischhalle: Krabbenpulen um die Wette' },
+                             hafencafe: { proTag: [40, 70], text: 'Hafencafé: Krabbenbrötchen' } } },
+    // Matjestage: der erste Matjes der Saison, nur mit Räucherei (wie die Heringstage)
+    matjestage: { abStufe: 2, braucht: 'raeucherei', amTag: 3, alleTage: 18, dauer: 1, vorrang: 5, saison: [3, 3],
+                  wirkung: { visitorFactor: 1.5, serviceIncomeFactor: 1.2, kindFactor: { M4: 2 } },
+                  menschen: { ort: 1.6 },
+                  bauten: { raeucherei: { proTag: [70, 140], text: 'Räucherei: Matjesbrötchen' },
+                            fischhalle: { proTag: [120, 200], text: 'Fischhalle: Matjesmarkt' } } },
+    // Kutterkorso: groß, einmal im Jahr ab Stufe 5 wie die Hanse-Woche. Die Kutter laufen geschmückt aus
+    // (render/kutterkorso.js), große Gastschiffe kommen; Plätze freihalten wie zur Hanse-Woche.
+    kutterkorso: { abStufe: 5, alleTage: 18, dauer: 2, vorrang: 9, ankuendigen: 5, saison: [11, 15],
+                   wirkung: { arrivalFactor: 1.5, kindFactor: { traditionssegler: 6, M2: 2 }, sizeFactor: { XL: 2, L: 1.3 },
+                     visitorFactor: 2.2, serviceIncomeFactor: 1.6, ratingBonus: 0.3 },
+                   menschen: { ort: 2, strand: 1.4, abends: { ort: 1.6 } },
+                   bauten: { fischhalle: { proTag: [300, 500], text: 'Fischhalle: Krabbenmarkt am Kai' },
+                             hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
+                   vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
     // Nachspiel (G3): nach dem letzten Ereignistag wirkt etwas nach (tage, wirkung). Wer vorbereitet war
     // (Sturmklar, Plätze freigehalten), bekommt zusätzlich wirkungVorbereitet. Steht im Wetterbericht.
     nachspiel: {
@@ -1061,6 +1147,8 @@ export const ECONOMY = {
       hafenfest:  { tage: 2, wirkung: { arrivalFactor: 1.15, visitorFactor: 1.3 } },
       hansewoche: { tage: 2, wirkung: { arrivalFactor: 1.2, visitorFactor: 1.4, kindFactor: { traditionssegler: 2 } },
                     wirkungVorbereitet: { ratingBonus: 0.1 } },
+      kutterkorso: { tage: 2, wirkung: { arrivalFactor: 1.2, visitorFactor: 1.4, kindFactor: { traditionssegler: 2 } },
+                     wirkungVorbereitet: { ratingBonus: 0.1 } },
     },
     // Wintertage: Boote im Winterlager, kaum Gäste
     winter:    { wirkung: { winter: true, arrivalFactor: 0.15, visitorFactor: 0.3, serviceIncomeFactor: 0.5 } },
@@ -1108,6 +1196,8 @@ export const ECONOMY = {
     tiere: {
       schwaene:    { abStufe: 1, anteil: 0.15, saison: [2, 13], zeit: [0.1, 0.55], dauer: 160 },
       schweinswal: { abStufe: 3, anteil: 0.12, saison: [1, 16], zeit: [0.1, 0.6], dauer: 100 },
+      // Seehunde (Nordsee, P89, statt der Schwäne): liegen länger auf der Sandbank, darum längere Dauer
+      seehunde:    { abStufe: 1, anteil: 0.15, saison: [2, 15], zeit: [0.1, 0.5], dauer: 240 },
     },
     // Foto für das Logbuch: das Motiv muss im Bild sein (Mitte des Bildes, Rand frei) und groß genug
     foto: { rand: 0.08, mindestGroesse: 0.06 },
@@ -1187,7 +1277,7 @@ export const ECONOMY = {
   nordsee: {
     // Revierfaktoren (wie Modifikatoren): Hafengeld und Zahl der Ankünfte mal, Bootsarten (type.kind) mal.
     // An der Nordsee liegen mehr Kutter und Mehrrumpfboote (fallen gut trocken), weniger Kielyachten.
-    hafengeld: 1.15,
+    hafengeld: 1.1,
     ankuenfte: 0.9,
     arten: { fischer: 2.0, mehrrumpf: 1.6, motorboot: 1.2, segelyacht: 0.8 },
     // Ebbe und Flut: Wasserstand in Metern über Seekartennull (mittleres Niedrigwasser). Die Tiefen der
@@ -1205,6 +1295,9 @@ export const ECONOMY = {
     // Schleuse (Ausbau zu Stufe 3, im Durchstich oder an offener Küste als Seeschleuse): Das Tor öffnet im Takt. Alle takt Sekunden
     // Spielzeit steht es offen Sekunden lang offen; wer ein- oder ausläuft, wartet auf die nächste Schleusung.
     // namen: Namen der Stufe 3 und ihres Ausbaus an der Nordsee (Küste mit Durchstich / offene Küste).
+    // stufenNamen: Namen der ersten Stufen an der Nordsee. "am See" stimmte dort nicht: Der Hafen liegt von
+    // Anfang an an einem Priel im Watt (Prüfwelle 29.11.); der Ausbau aus Stufe 1 heißt wie Stufe 2.
+    stufenNamen: { 1: 'Bootssteg am Priel', 2: 'Dorfhafen am Priel' },
     schleuse: { abStufe: 3, takt: 16, offen: 7,
       namen: { ausbau: 'Durchstich mit Schleuse', ausbauOffen: 'Seeschleuse zwischen den Molen', stufe: 'Hafen mit Schleuse', stufeOffen: 'Hafen mit Seeschleuse' } },
     // Freischalten und Start (Teil 5): Die Nordsee wird frei, sobald ein Ostsee-Hafen Stufe abStufe erreicht.
@@ -1215,7 +1308,7 @@ export const ECONOMY = {
     // Zufahrt (Priel durchs Watt, ab Stufe 3 Fahrrinne und Schleuse): Wassertiefe bei Niedrigwasser je Stufe.
     // Ein- und Auslaufen geht nur, wenn zufahrt + Wasserstand >= Tiefgang + passregel.wasserUnterKiel.
     // Wer nicht hindurch kann, wartet an der Boje (ohne Geduldverlust) oder bleibt in der Box, bis die Flut kommt.
-    zufahrt: { 1: 0.3, 2: 0.5, 3: 1.4, 4: 1.8, 5: 2.4, 6: 2.8 },
+    zufahrt: { 1: 0, 2: 0.2, 3: 1.2, 4: 1.6, 5: 2.4, 6: 2.8 },
     // So viele der Boote, deren Ankunft bei Niedrigwasser läge, legen sie ins Tidenfenster (Skipper planen
     // mit dem Tidenkalender); die übrigen kommen zu früh und warten an der Boje auf die Flut.
     planen: 0.75,
@@ -1224,13 +1317,13 @@ export const ECONOMY = {
   endlos: {
     mindestTage: 4,
     ziele: {
-      gaeste:       { start: 450,    jeSaison: 30,    max: 650 },
-      ruf:          { start: 4.4,    jeSaison: 0.05,  max: 4.8 },
-      grossschiffe: { start: 5,      jeSaison: 1,     max: 9 },
-      einnahmen:    { start: 150000, jeSaison: 10000, max: 230000 },   // in ungeraden Saisons
-      xl:           { start: 40,     jeSaison: 5,     max: 80 },       // in geraden Saisons
+      gaeste:       { start: 450,    jeSaison: 30,    max: 600 },
+      ruf:          { start: 4.5,    jeSaison: 0.05,  max: 4.8 },
+      grossschiffe: { start: 5,      jeSaison: 1,     max: 8 },
+      einnahmen:    { start: 300000, jeSaison: 10000, max: 360000 },   // in ungeraden Saisons
+      xl:           { start: 15,     jeSaison: 1,     max: 25 },       // in geraden Saisons, Ziel auf 5 gerundet: 20, ab Saison 8 25
     },
-    belohnung: { jeZiel: 2300, alleZiele: 4500 },
+    belohnung: { jeZiel: 7000, alleZiele: 14000 },
     // Rang nach gesammelten Sternen (ein Stern je erreichtem Saisonziel)
     raenge: [
       { sterne: 0,  titel: 'Hafenmeister' },

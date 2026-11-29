@@ -21,15 +21,15 @@ Nach dem Abschluss der Region bekommt jede Saison vier Ziele:
 
 | Ziel | Wert in Saison 1 | je weitere Saison | höchstens |
 |---|---|---|---|
-| Gäste in dieser Saison | 900 | +60 | 1.300 |
-| Ruf am Saisonende | 4,4 | +0,05 | 4,8 |
-| Besuche großer Schiffe | 5 | +1 | 9 |
-| Einnahmen (ungerade Saisons) | 150.000 € | +10.000 € | 230.000 € |
-| Gäste der Größe XL (gerade Saisons) | 40 | +5 | 80 |
+| Gäste in dieser Saison | 450 | +30 | 600 |
+| Ruf am Saisonende | 4,5 | +0,05 | 4,8 |
+| Besuche großer Schiffe | 5 | +1 | 8 |
+| Einnahmen (ungerade Saisons) | 300.000 € | +10.000 € | 360.000 € |
+| Gäste der Größe XL (gerade Saisons, auf 5 gerundet) | 15 (also 20) | +1 | 25 |
 
-Gemessen mit `node tools/balance.mjs --verlauf 1`: In Stufe 6 kommen etwa 45 Gäste und 8.000 € am Tag. Beginnt das Endlosspiel mitten in der Saison, gelten die Zählziele anteilig; bei weniger als 8 Resttagen beginnen die Ziele mit der nächsten Saison. Gewertet wird in der Nacht des letzten Saisontags, die nächste Saison beginnt nach dem Winter.
+Stand 29.11.2026, gemessen mit `node tools/balance.mjs --langzeit 5` ([balancing.md](balancing.md#langzeitspiel-stufe-7-und-saisonziele-29112026)): In Stufe 6 und 7 kommen in einer Saison 500 bis 650 Gäste, 9 bis 11 große Schiffe, 15 bis 28 XL-Gäste und 300.000 bis 400.000 €. Ein geschickter Spieler schafft jedes Ziel in zwei Dritteln bis allen Saisons, ein gemütlicher das Einnahmen-Ziel nur in jeder fünften. Beginnt das Endlosspiel mitten in der Saison, gelten die Zählziele anteilig; bei weniger als 4 Resttagen (`endlos.mindestTage`) beginnen die Ziele mit der nächsten Saison. Gewertet wird in der Nacht des letzten Saisontags, die nächste Saison beginnt nach dem Winter.
 
-Belohnung: 5.000 € je erreichtem Ziel, 10.000 € dazu, wenn alle vier erreicht sind. Jedes erreichte Ziel gibt einen Stern. Ränge: Hafenmeister (0), Leitender Hafenmeister (4), Hafenkapitän (10), Hafendirektor (18), Ehrenhafenmeister (28 Sterne).
+Belohnung: 7.000 € je erreichtem Ziel, 14.000 € dazu, wenn alle vier erreicht sind (`endlos.belohnung`). Jedes erreichte Ziel gibt einen Stern. Ränge: Hafenmeister (0), Leitender Hafenmeister (4), Hafenkapitän (10), Hafendirektor (18), Ehrenhafenmeister (28 Sterne).
 
 ## Schnittstellen
 

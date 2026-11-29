@@ -4,9 +4,9 @@ Stand: 28.11.2026. Status: gebaut. Freies Bauen und Gestalten ohne Geld- und Zei
 
 ## So spielt es sich
 
-- **Anlegen:** Menü, "Neues Spiel", Spielart **Kreativ** statt Hafenmeister. Dazu eine **Startstufe** von 1 (Badesteg) bis 6 (Seehafen); alle Ausbauten bis dahin stehen schon. Beide Reviere (Ostsee und Nordsee) sind sofort wählbar, ohne die Ostsee erst auszubauen. Die Einführung entfällt.
+- **Anlegen:** Menü, "Neues Spiel", Spielart **Kreativ** statt Hafenmeister. Dazu eine **Startstufe** von 1 (Badesteg) bis 7 (Hafenstadt); alle Ausbauten bis dahin stehen schon. Beide Reviere (Ostsee und Nordsee) sind sofort wählbar, ohne die Ostsee erst auszubauen. Die Einführung entfällt.
 - **Kasse:** steht immer voll (`ECONOMY.kreativ.kasse`). Oben steht statt Geld "Kreativ". Alles im Baumenü kostet nichts ("frei", Knopf "Bauen", Zeile "Kostenlos im Kreativmodus").
-- **Ausbau:** jede nächste Stufe ist frei, ohne Gäste- und Rufziel und ohne Bautage. Kein "Als Nächstes", kein Sparziel, kein Geschenk. Der Chip links zeigt "Ausbau frei", auf Stufe 6 "Kreativ frei".
+- **Ausbau:** jede nächste Stufe ist frei, ohne Gäste- und Rufziel und ohne Bautage. Kein "Als Nächstes", kein Sparziel, kein Geschenk. Der Chip links zeigt "Ausbau frei", auf der höchsten Stufe "Kreativ frei".
 - **Kein Zeitdruck:** keine Tagesziele (Tafel ausgeblendet), Erfolge zählen nicht (Logbuch-Reiter Erfolge sagt das). Boote, Gäste, Wetter, Tag und Nacht laufen weiter, damit der Hafen lebt; Tempo und Pause wie immer.
 - **Gestalten:** Chip "Gestalten" links unter dem Ausbau-Chip öffnet eine kleine Tafel mit acht Stücken: Bank, Baum, Kübel, Laterne, Ring (Rettungsring), Anker, Kisten (Fischkisten), Tonne.
   - Stück wählen, aufs Land tippen: es steht dort. Bänke und Rettungsringe drehen sich selbst zum Wasser.
@@ -21,7 +21,7 @@ Stand: 28.11.2026. Status: gebaut. Freies Bauen und Gestalten ohne Geld- und Zei
 
 - Kennzeichen: `state.modules.kreativ = { an: true, startStufe, deko: [{ a, x, z, d }] }` (Weltmeter, Winkel im Bogenmaß). Kein neuer `SAVE_VERSION`: ältere Stände haben das Modul nicht und sind normale Häfen; kaputte Einträge fallen beim Laden weg (`kreativState`).
 - Kasse: `kasseAuffuellen` setzt das Geld jeden Takt zurück auf die Kreativ-Kasse. So bleiben alle Preisprüfungen im Spiel unverändert.
-- Ausbau: `sim.canAdvanceStage` lässt im Kreativ-Hafen Gäste- und Rufziel weg; Höchststufe bleibt 6.
+- Ausbau: `sim.canAdvanceStage` lässt im Kreativ-Hafen Gäste- und Rufziel weg; Höchststufe ist die höchste Stufe der Regeln (seit P70 Stufe 7).
 - Ein Kreativ-Hafen schaltet die Nordsee im normalen Spiel **nicht** frei (`save/reviere.js`), sonst wäre der Aufstieg geschenkt.
 - Nach einem Ausbau werden Stücke entfernt, wo jetzt ein neues Gebäude oder ein Weg liegt; eine Meldung sagt, wie viele.
 - Stücke stehen in der Szenengruppe `kreativ-deko` unter `verschoenern`. Leute laufen um sie herum, freie Bänke sind Ziele für Spaziergänger, die automatische Deko aus "Verschönern" (P60) hält Abstand. Freie Stücke heben die Bewertung nicht (es gibt ohnehin kein Ziel).

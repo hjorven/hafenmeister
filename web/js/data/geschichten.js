@@ -11,7 +11,7 @@
 //             'besonders' (nur an Ereignistagen, siehe ereignis)
 //   titel     kurzer Name für das Logbuch ("Geschichten")
 //   groessen  Größenklassen, die so etwas tun
-//   abStufe   ab welcher Hafenstufe (Stufe 1 und 2 liegen am See, ab 3 geht es zur Ostsee)
+//   abStufe   ab welcher Hafenstufe (Stufe 1 und 2 liegen am See oder an der Küste, ab 3 geht es zur Ostsee)
 //   arten     optional: nur diese Bootsarten (kind aus data/boat-catalog.js)
 //   segel / motor  optional true: nur Segel- bzw. Motorboote
 //   braucht   optional { service: id } oder { bauwerk: id }: kommt nur vor, wenn es gebaut ist
@@ -32,6 +32,12 @@ export const HAEFEN = {
   see: {
     nach: ['zum Nordufer', 'ins Nachbardorf', 'zur Badestelle', 'zurück zum Verleih', 'in den Kanal', 'zur Insel im See',
       'zum Gasthof an der Brücke', 'zur Schilfbucht', 'ans andere Ende des Sees', 'zum Campingplatz'],
+  },
+  // Stufe 1 und 2 an offenen Küsten und an der Nordsee (kein See, Kartenprüfung 29.11.2026). Gleich viele Ziele
+  // wie see, damit dieselben Zufallszüge dieselbe Stelle treffen (Balancing bleibt gleich).
+  kueste: {
+    nach: ['zum Nachbarstrand', 'ins Nachbardorf', 'zur Badestelle', 'zurück zum Verleih', 'zur Landspitze', 'zur Sandbank',
+      'zum Gasthof am Ufer', 'zur Schilfbucht', 'die Küste entlang', 'zum Campingplatz'],
   },
   ostsee: {
     nach: ['nach Kappeln', 'nach Schleimünde', 'nach Eckernförde', 'nach Kiel', 'nach Heiligenhafen', 'nach Fehmarn', 'nach Travemünde',
@@ -344,6 +350,19 @@ export const GESCHICHTEN = [
     landgang: { ort: 12, restaurant: 8, aussicht: 8 },
     texte: ['Zur Hanse-Woche: Großsegler gucken und mitfeiern.', 'Kommt für die Hanse-Woche und bleibt bis zum Ende.'],
     logbuch: 'Zur Hanse-Woche war der Hafen voller Gäste.' },
+  // Nordsee (P89): Geschichten zu den Festen der Nordsee
+  { id: 'krabbenpulen', art: 'besonders', ereignis: 'krabbenfest', titel: 'Krabbenfest', groessen: ['S', 'M', 'L'], abStufe: 2,
+    landgang: { kiosk: 15, hafencafe: 10, ort: 6 },
+    texte: ['Will beim Krabbenpulen mitmachen und bleibt bis die Laternen brennen.', 'Krabbenfest: die Crew holt sich eine Tüte Krabben.'],
+    logbuch: 'Beim Krabbenfest pulten auch Crews von Gastbooten mit.' },
+  { id: 'matjes', art: 'besonders', ereignis: 'matjestage', titel: 'Matjestage', groessen: ['S', 'M', 'L'], abStufe: 2,
+    landgang: { raeucherei: 30 },
+    texte: ['Kommt für den ersten Matjes der Saison.', 'Kauft Matjesbrötchen für die ganze Crew.'],
+    logbuch: 'Zu den Matjestagen kamen Boote nur für den ersten Matjes.' },
+  { id: 'korsogast', art: 'besonders', ereignis: 'kutterkorso', titel: 'Zum Kutterkorso', groessen: ['M', 'L', 'XL'], abStufe: 5,
+    landgang: { ort: 12, restaurant: 8, aussicht: 8 },
+    texte: ['Zum Kutterkorso: die geschmückten Kutter sehen und mitfeiern.', 'Kommt für den Kutterkorso und bleibt bis zum Ende.'],
+    logbuch: 'Zum Kutterkorso war der Hafen voller Gäste.' },
 ];
 
 /** Ersatz für Boote ohne passende Geschichte (alte Spielstände, seltene Fälle). */

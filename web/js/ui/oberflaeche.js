@@ -187,10 +187,13 @@ export function init(game) {
     // Kreativmodus (P45, features/kreativ.js): kein Gäste-, Ruf- oder Kassenziel, Ausbau jederzeit
     const kreativ = game.kreativ?.zielDaten?.();
     if (kreativ) return kreativ;
-    // Nach dem Abschluss der Region: Saisonziele des Endlosspiels (features/aufstieg.js, P16)
-    const endlos = sim.state.regionDone ? game.aufstieg?.zielDaten?.() : null;
+    // Nach dem Abschluss der Region: erst der nächste Ausbau (Stufe 7 Hafenstadt, P70), dann die Saisonziele
+    // des Endlosspiels (features/aufstieg.js, P16)
+    const nachRegion = sim.state.regionDone ? sim.canAdvanceStage?.() : null;
+    const ausbauNachRegion = !!nachRegion?.goal;
+    const endlos = sim.state.regionDone && !ausbauNachRegion ? game.aufstieg?.zielDaten?.() : null;
     if (endlos) return endlos;
-    const rg = sim.regionGoal?.();
+    const rg = ausbauNachRegion ? null : sim.regionGoal?.();
     if (rg?.active) {
       const g = rg.goal;
       const zeilen = [
@@ -199,7 +202,7 @@ export function init(game) {
       ];
       if (g.allBerths) zeilen.push({ name: 'Alle Plätze gebaut', ist: rg.openBerths ? 0 : 1, soll: 1, text: rg.openBerths ? `noch ${rg.openBerths}` : 'fertig' });
       const fertig = rg.done || rg.ok;
-      return { titel: fertig ? 'Geschafft' : 'Hafenziel', kopf: fertig ? 'Dein Seehafen ist fertig ausgebaut.' : 'Letztes Ziel der Region', zeilen, fertig, aktion: null };
+      return { titel: fertig ? 'Geschafft' : 'Hafenziel', kopf: fertig ? 'Dein Hafen ist fertig ausgebaut.' : 'Letztes Ziel der Region', zeilen, fertig, aktion: null };
     }
     const adv = sim.canAdvanceStage?.();
     if (!adv?.goal) return null;
@@ -218,10 +221,11 @@ export function init(game) {
         ab.imBau ? { name: 'Baustelle', ist: 0, soll: 1, text: 'morgen früh fertig' } : kasse,
       ]
       : [
-        { name: 'Gäste', ist: Math.min(adv.guests, g.guests), soll: g.guests, text: `${ganz(Math.min(adv.guests, g.guests))} von ${ganz(g.guests)}` },
+        // Ausbau nach der Regionsfeier (Yachthafen Ost) hat kein Gästeziel
+        g.guests > 0 ? { name: 'Gäste', ist: Math.min(adv.guests, g.guests), soll: g.guests, text: `${ganz(Math.min(adv.guests, g.guests))} von ${ganz(g.guests)}` } : null,
         { name: 'Ruf', ist: Math.min(adv.reputation, g.reputation), soll: g.reputation, text: `${num1(adv.reputation)} von ${num1(g.reputation)}` },
         kasse,
-      ];
+      ].filter(Boolean);
     const bereit = begonnen ? !ab.imBau && geld >= preis
       : abschnitte ? adv.missing.every((m) => m === 'money') && geld >= preis : adv.ok;
     return {

@@ -2,7 +2,7 @@
 //
 // Ein eigener Spielstand zum freien Bauen und Gestalten, ohne Geld und ohne Zeitdruck:
 // - Angelegt unter Spielstände, Neues Spiel, Spielart "Kreativ" (save/save-panel.js, save/index.js) mit
-//   frei gewählter Startstufe 1 bis 6 und beiden Revieren.
+//   frei gewählter Startstufe 1 bis 7 und beiden Revieren.
 // - Die Kasse steht immer auf ECONOMY.kreativ.kasse: Alles im Baumenü ist kostenlos, nichts muss angespart werden.
 // - Ausbaustufen gehen jederzeit, ohne Gäste- und Rufziel und ohne Bauabschnitte über Nacht (sim.canAdvanceStage,
 //   ui/bauen.js).
@@ -40,7 +40,7 @@ export const STUECKE = [
 export const stueckDef = (art) => STUECKE.find((s) => s.id === art) ?? null;
 
 /** Startstufen, die das Fenster "Neues Spiel" anbietet. */
-export const START_STUFEN = [1, 2, 3, 4, 5, 6];
+export const START_STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];   // Stufe 7 Hafenstadt seit P70, Stufe 8 Fährhafen seit P71
 
 /** Ist dieser Spielstand ein Kreativ-Hafen? */
 export const istKreativ = (state) => state?.modules?.kreativ?.an === true;

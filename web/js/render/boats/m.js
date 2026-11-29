@@ -860,6 +860,47 @@ function buildExtras(p, named, extras, st, L, B, pal, info) {
         }
         break;
       }
+      case 'ausleger': {
+        // Krabbenkutter (Nordsee, P89): Mast mit zwei Auslegern (Kurrbäume), im Hafen hochgeklappt wie ein V.
+        // An den Spitzen hängen die Baumkurren: quer liegender Baum und das grüne Netz darunter.
+        const x = (e.x ?? 0.05) * L;
+        const d = deckAt(st, x);
+        const y0 = d.y + (info.bulwark ?? 0);
+        const h = e.height ?? 5.2;
+        const lang = e.laenge ?? 0.55 * L;
+        const w = (e.winkel ?? 62) * Math.PI / 180;
+        const farbe = e.farbe ?? pal.trim;
+        p.rod(farbe, [x, y0, 0], [x, y0 + h, 0], 0.07, 6);
+        p.box(farbe, x, y0 + h * 0.62, 0, 0.12, 0.08, 0.9);          // Querholz für die Blöcke
+        for (const sgn of [1, -1]) {
+          const fuss = [x, y0 + 0.7, sgn * 0.22];
+          const spitze = [x, y0 + 0.7 + lang * Math.sin(w), sgn * (0.22 + lang * Math.cos(w))];
+          p.rod(farbe, fuss, spitze, 0.055, 5);
+          p.line([x, y0 + h, 0], spitze);                              // Toppnant vom Mast zur Spitze
+          p.line([x, y0 + h * 0.62, sgn * 0.4], [x, y0 + 0.2, sgn * d.w * 0.8]);
+          // Baumkurre: Baum längs zum Schiff, darunter das Netz als hängender Kegel
+          const by = spitze[1] - 0.5;
+          p.rod(dark, [x - 1.0, by, spitze[2]], [x + 1.0, by, spitze[2]], 0.05, 5);
+          p.line(spitze, [x - 0.9, by, spitze[2]]);
+          p.line(spitze, [x + 0.9, by, spitze[2]]);
+          const netz = new THREE.ConeGeometry(0.55, 2.2, 6, 1, true);
+          netz.rotateX(Math.PI);
+          netz.translate(x, by - 1.15, spitze[2]);
+          p.geom('#3f6b54', netz);
+          for (const k of [-0.7, 0.7]) p.box('#9a9ea4', x + k, by - 0.12, spitze[2], 0.08, 0.24, 0.3);   // Kufen
+        }
+        info.flagAt = [x, y0 + h];
+        break;
+      }
+      case 'kocher': {
+        // Krabbenkocher (P89): die Krabben werden an Bord in Seewasser gekocht, Kessel mit kurzem Schornstein
+        const x = (e.x ?? -0.15) * L;
+        const d = deckAt(st, x);
+        const y = info.floorAt(x);
+        p.cylX('#c9ccd0', x, y + 0.35, -d.w * 0.4, 0.3, 0.7, 8);
+        p.rod('#2b2f36', [x, y + 0.6, -d.w * 0.4], [x, y + 1.4, -d.w * 0.4], 0.07, 6);
+        break;
+      }
       case 'netzholer': {
         const x = bow.x - 0.9;
         const d = deckAt(st, x);

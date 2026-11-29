@@ -79,7 +79,7 @@ test('Voll ausgebauter Hafen: Ausbau vollständig im Code, Länge bleibt teilbar
   assert.deepEqual(a.services, alleServices());
   for (const id of BAUTEN_V1) assert.equal(!!a.bauten[id], (s.buildings[id] ?? 0) > 0, id);
   for (const id of VERSORGUNG_V1) assert.equal(a.versorgung[id] ?? 0, s.facilities[id] ?? 0, id);
-  assert.match(codeBeschreibung(r.hafen), /Stufe 6/);
+  assert.match(codeBeschreibung(r.hafen), new RegExp(`Stufe ${RULES.maxStage}`));
 });
 
 test('Nordsee-Hafen und Deko aus dem Kreativmodus', () => {
@@ -195,7 +195,8 @@ test('Präparierte Codes mit gültiger Prüfsumme, aber unmöglichen Werten werd
     if (grund) assert.equal(r.grund, grund, was);
   }
   // Prüfregel selbst
-  assert.equal(ausbauFehler(6, { ...leer, services: alleServices() }), null);
+  assert.equal(ausbauFehler(RULES.maxStage, { ...leer, services: alleServices() }), null);
+  assert.equal(ausbauFehler(6, { ...leer, services: { laeden: 1 } }), 'ausbau', 'Läden erst ab Stufe 7');
   assert.equal(ausbauFehler(1, { ...leer, bauten: { 'a-haken': 1 } }), null);
 });
 

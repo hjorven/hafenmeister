@@ -51,6 +51,7 @@ import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { pixelBild } from './pixel-symbole.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { regelAn } from '../data/herausforderungen.js';
+import { wort } from '../core/geraet.js';
 
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const num1 = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -651,7 +652,7 @@ export function init(game) {
     doneShown = true;
     goalLine.hidden = false;
     goalLine.classList.add('done');
-    goalLine.textContent = 'Geschafft: Dein Seehafen ist fertig ausgebaut. Antippen zum Schließen.';
+    goalLine.textContent = `Geschafft: Das Ziel der Region ist erreicht. ${wort('Antippen', 'Anklicken')} zum Schließen.`;
   });
   game.on('sim:select', ({ boatId, berths }) => {
     note = '';

@@ -72,7 +72,7 @@ test('Wasserstand: zwischen Spring-Niedrigwasser und Spring-Hochwasser, Hochwass
   assert.deepEqual(G.scheitel(state, ctx), []);
 });
 
-test('Zufahrt: tiefes Boot wartet bei Niedrigwasser, läuft bei Hochwasser ein; flaches Boot kommt immer', () => {
+test('Zufahrt: tiefes Boot wartet bei Niedrigwasser, läuft bei Hochwasser ein; flaches Boot kommt bei Hochwasser und ab Stufe 3 immer', () => {
   const { ctx, state } = neu({ stage: 2 });
   state.day = 4;
   const { lo, hi } = extrem(state, ctx);
@@ -83,7 +83,10 @@ test('Zufahrt: tiefes Boot wartet bei Niedrigwasser, läuft bei Hochwasser ein; 
   state.clock = lo;
   assert.equal(G.zufahrtOffen(state, ctx, tief), false);
   assert.equal(sim.hookWhyNotFit(state, ctx, tief, box), 'tide');
-  assert.equal(sim.hookWhyNotFit(state, ctx, flach, box), null);
+  // Flache Boote: bis Stufe 2 fällt der Priel bei Niedrigwasser fast trocken (Prüfwelle 29.11.), bei Hochwasser
+  // und ab Stufe 3 (Fahrrinne und Schleuse) kommen sie immer durch die Zufahrt
+  assert.equal(G.zufahrtOffen(state, ctx, flach, hi), true);
+  assert.equal(G.zufahrtOffen({ ...state, stage: 3 }, ctx, flach), true);
   assert.equal(sim.holdsForHook(state, ctx, tief), true);
   // Zuweisen von Hand scheitert mit Grund 'tide'
   const r = sim.assign(state, ctx, tief.id, box.id);
@@ -262,4 +265,45 @@ test('Schleuse: ab Stufe 3 öffnet das Tor im Takt, Ankommende warten, Ablegen f
   assert.equal(G.ablegenBeiFlut({ state, ctx, boat: flach, at: zu, tag: state.day }), auf);
   // Großschiffe und Havaristen haben eigene Abläufe
   assert.equal(G.kommtDurch(state, ctx, { ...flach, size: 'XXL', berthId: null }, zu), true);
+});
+
+test('Prüfwelle 29.11.: Priel in Stufe 1 und 2 bei Niedrigwasser zu, ab Stufe 3 für kleine Boote immer offen', () => {
+  const { ctx, state } = neu({ stage: 1 });
+  const klein = [0.1, 0.2, 0.4];
+  for (const stage of [1, 2, 3]) {
+    let zu = 0, n = 0;
+    for (let tag = 1; tag <= 32; tag++) for (let t = 0; t < ctx.rules.dayLength; t += 2) for (const d of klein) {
+      n++;
+      if (!G.zufahrtOffen({ ...state, stage, day: tag }, ctx, { draft: d }, t, tag)) zu++;
+    }
+    if (stage < 3) assert.ok(zu / n > 0.1 && zu / n < 0.4, `Stufe ${stage}: ${Math.round((100 * zu) / n)} % zu`);
+    else assert.equal(zu, 0, 'ab Stufe 3 kommen kleine Boote immer durch');
+  }
+});
+
+test('Pegel im Wetterknopf: am Scheitel Hoch- oder Niedrigwasser, dazwischen Flut oder Ebbe', () => {
+  const { ctx, state } = neu();
+  state.day = 3;
+  for (const s of G.scheitel(state, ctx).filter((x) => x.clock <= ctx.rules.dayLength)) {
+    assert.equal(G.phase(state, ctx, s.clock), s.art, `${s.art} um ${s.clock}`);
+  }
+  // Zwischen zwei Scheiteln: steigt das Wasser, heißt es Flut, sonst Ebbe
+  for (let t = 0; t <= ctx.rules.dayLength; t += 3) {
+    const p = G.phase(state, ctx, t);
+    if (p === 'flut') assert.ok(G.steigt(state, ctx, t));
+    if (p === 'ebbe') assert.ok(!G.steigt(state, ctx, t));
+  }
+});
+
+test('Prüfwelle 29.11.: Namen der ersten Stufen und Ausbauten an der Nordsee, auch nach createContext', async () => {
+  const K = await import('../web/js/data/kuestennamen.js');
+  const { ctx } = neu({ stage: 1 });
+  K.setzeRevier('nordsee');
+  try {
+    assert.equal(K.stufenName(1), N.stufenNamen[1]);
+    assert.equal(K.stufenName(2), N.stufenNamen[2]);
+    assert.equal(ctx.rules.stageGoals[1].name, N.stufenNamen[2], 'Getter überlebt structuredClone');
+    assert.ok(!/See\b/.test(ctx.rules.stageGoals[1].name));
+  } finally { K.setzeRevier('ostsee'); }
+  assert.equal(ctx.rules.stageGoals[1].name, 'Dorfhafen am See');
 });

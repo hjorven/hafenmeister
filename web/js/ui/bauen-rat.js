@@ -115,7 +115,9 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
     if (stufe.missing.includes('money')) return { text: `Noch ${euro(stufe.goal.cost - geld)} sparen für ${name}.`, ziel: e?.key ?? null, leistbar: false };
   }
   // Letzte Stufe: das Abschlussziel der Region geht Kleinkram vor
-  const rs = regionsSchritt(region);
+  // (geschafft: kein Hinweis hier, damit Neues wie die Läden der Hafenstadt noch vorgeschlagen wird;
+  // ui/bauen.js zeigt "fertig ausgebaut" nur, wenn es sonst nichts gibt)
+  const rs = region?.done || region?.ok ? null : regionsSchritt(region);
   if (rs) return rs;
   // 6. Etwas Neues, das sich leisten laesst
   const neu = offen.filter((e) => leistbar(e)).sort((a, b) => a.kosten - b.kosten)[0];
@@ -128,7 +130,7 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
 // Letzte Stufe, nichts mehr zu bauen: das Abschlussziel der Region (sim.regionGoal) als Hinweis
 export function regionsSchritt(rg) {
   if (!rg?.active) return null;
-  if (rg.done || rg.ok) return { text: 'Dein Seehafen ist fertig ausgebaut. Genieß den Trubel.', ziel: null, leistbar: false };
+  if (rg.done || rg.ok) return { text: 'Dein Hafen ist fertig ausgebaut. Genieß den Trubel.', ziel: null, leistbar: false };
   const g = rg.goal ?? {};
   if (rg.missing.includes('berths')) return { text: `Noch ${rg.openBerths} ${rg.openBerths === 1 ? 'Platz' : 'Plätze'} bauen, dann ist der Hafen komplett.`, ziel: null, leistbar: false };
   if (rg.missing.includes('bigVisits')) {

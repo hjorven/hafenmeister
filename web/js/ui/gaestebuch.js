@@ -17,6 +17,7 @@ import {
 import { VORRANG } from './meldungen.js';
 import { ANGEBOT_BILDER, NEUE_BILDER } from './wunsch-bilder.js';
 import { ANGEBOT_TEXTE } from '../data/wuensche-texte.js';
+import { einFenster } from './fenster.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12, wie ui/oberflaeche.js)
 const FARBE = { s: '#e0962a', y: '#ffd95a', o: '#7a5212' };
@@ -120,9 +121,12 @@ export function init(game) {
     if (pos?.sichtbar) warteschlange.push({ id, eintrag, grund, gut, anim, seit: performance.now() });
     else meldung(eintrag, grund, gut);       // Boot nicht im Bild: kurze Meldung am Rand
     const jetzt = performance.now();
-    if (jetzt - letzterTon > 700) {
+    // Ton: Boot im Bild höchstens alle 1,5 s, Boot außerhalb leiser und höchstens alle 6 s (bei 8x legt
+    // morgens der halbe Hafen ab, sonst klingelt es pausenlos)
+    const imBild = !!pos?.sichtbar;
+    if (jetzt - letzterTon > (imBild ? 1500 : 6000)) {
       letzterTon = jetzt;
-      game.audio?.sfx?.('bewertung', { anker: eintrag.note });
+      game.audio?.sfx?.('bewertung', { anker: eintrag.note, volume: imBild ? 1 : 0.5 });
     }
     game.emit('gaestebuch:bewertung', { id, note: eintrag.note, grund, zufrieden: gut, imBild: !!pos?.sichtbar });
     if (!rafLaeuft) { rafLaeuft = true; letztesBild = performance.now(); requestAnimationFrame(schritt); }
@@ -296,6 +300,7 @@ export function init(game) {
 
   function oeffnen() {
     if (!state()) return;
+    if (!offen) fensterAuf();
     fokusVorher = document.activeElement;
     offen = true;
     zeichne();
@@ -463,6 +468,7 @@ export function init(game) {
   game.on('ready', () => { rufKnopf(); menueEinhaengen(); setTimeout(() => { rufKnopf(); menueEinhaengen(); }, 0); });
   game.on('tap', ({ pick } = {}) => { if (pick?.type === 'building' && BUERO.has(pick.id)) oeffnen(); });
   game.on('ui:cancel', schliessen);
+  const fensterAuf = einFenster(game, 'gaestebuch', schliessen);
   window.addEventListener('keydown', (e) => {
     if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return;
     if (offen && e.key === 'Escape') { schliessen(); e.preventDefault(); return; }
