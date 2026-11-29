@@ -42,18 +42,20 @@ Alle in `web/js/data/economy.js`, Übersicht in [zahlen.md](zahlen.md): `stufen[
 - `node tools/seeds-pruefen.mjs 20 1` (Ostsee und Nordsee, 15 Küsten, Stufe 1 bis 7): 300 Seeds, 0 durchgefallen.
 - Im Spiel an Handy und PC: `?stufe=7&services=alle`, Steg E füllt sich, Belegungsplan im Baumenü, Ziel „Yachthafen Ost“ nach der Regionsfeier. Bilder in `/mnt/project-files/stufe7-p70/`.
 
-## Leistung am Handy (Messung 29.11.2026, vor P68 Teil 2)
+## Leistung am Handy (Messung 29.11.2026, nach P68 Teil 2, PR 473, 479)
 
-`/mnt/project-files/leistung-p68/vergleich.cjs`, iPhone 13, `?stufe=6|7&services=alle&testtempo=150&seed=3`, Startansicht, Detailstufen der Boote an:
+`/mnt/project-files/leistung-p68/vergleich.cjs`, iPhone 13, `?stufe=6|7&services=alle&testtempo=150&seed=3`, Startansicht, Detailstufen der Boote an, Sammeln an. Startansicht je Stufe viermal gemessen, voller Hafen einmal (Software-Grafik, Schwankung rund ±5 %):
 
-| Szene | Dreiecke | Aufrufe | davon Boote (Dreiecke / Aufrufe) | CPU je Bild | Boote |
+| Szene | Dreiecke | Aufrufe | davon Boote | CPU je Bild | Boote |
 |---|---|---|---|---|---|
-| Stufe 6, voller Hafen | 182.566 | 1.694 | 63.333 / 781 | 6,18 ms | 140 |
-| Stufe 7, voller Hafen | 213.420 | 1.925 | 86.338 / 871 | 6,59 ms (+7 %) | 164 |
-| Stufe 6, nach 30 s Spiel | 162.034 | 1.401 | 40.551 / 484 | 4,6 bis 5,4 ms | 79 |
-| Stufe 7, nach 30 s Spiel | 191.519 | 1.854 | 64.530 / 773 | 7,5 ms | 106 |
+| Stufe 6, voller Hafen | 176.398 | 395 | 132 | 4,69 ms | 143 |
+| Stufe 7, voller Hafen | 211.085 | 497 | 176 | 4,90 ms (+4 %) | 170 |
+| Stufe 6, nach 30 s Spiel (4 Läufe) | 163.000 bis 179.000 | 383 bis 397 | 131 bis 138 | 3,50 bis 3,72 ms, Mittel 3,60 | 63 bis 76 |
+| Stufe 7, nach 30 s Spiel (4 Läufe) | 194.000 bis 207.000 | 505 bis 590 | 179 bis 245 | 3,97 bis 4,78 ms, Mittel 4,25 (+18 %, Median +15 %) | 75 bis 90 |
 
-Ohne Boote kommt Stufe 7 auf rund 5.000 Dreiecke und 165 Aufrufe mehr (Steg E, Grün-Rot-Schilder der 28 Plätze, Läden, höhere Häuser). Der Rest ist die größere Zahl Boote: In den ersten Sekunden laufen in Stufe 7 viel mehr Boote zugleich ein, und fahrende Boote werden noch einzeln gezeichnet. Im vollen Hafen liegt die Bildzeit 7 % über Stufe 6 und damit im Budget.
+Vor P68 Teil 2 lag Stufe 7 nach 30 s bei 1.854 Aufrufen und 7,5 ms; das Sammeln der festen Teile und das Fahrbild der fahrenden Boote haben das auf rund 520 Aufrufe und 4,2 ms gedrückt.
+
+**Entscheidung (P70):** Maßgeblich ist der volle Hafen in der Startansicht, so sieht ein Spieler Stufe 7 wirklich (er kommt mit vollem Hafen aus Stufe 6): +4 %, im Budget von 10 %. Die ersten 30 Sekunden mit Testtempo 150 sind ein künstlicher Ansturm; dort liegt Stufe 7 noch 15 bis 18 % über Stufe 6. Das kommt fast nur von mehr Booten zugleich (Stufe 7 hat 36 statt 31 Gäste am Tag, dazu Steg E zum Füllen), die neuen Teile selbst (Steg E, 28 Schilder, Läden, höhere Häuser) kosten nach dem Sammeln nur wenige Aufrufe. Weiter drücken lässt sich das bei den Booten (P68, Detailstufen), nicht bei Stufe 7.
 
 ## Zum Ausprobieren
 
