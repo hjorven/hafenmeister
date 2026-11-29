@@ -404,3 +404,24 @@ Berührungspunkte für andere Threads:
 - `sim.holdBoat(state, id, held, { geduld: false })` lässt die Geduld ruhen (`boat.geduldRuht`), `sim.patienceFrom` liefert dann `Infinity`. Nur der Einstieg nutzt das. Ausgewählte Boote (Bootskarte offen) behalten ihre Geduld wie bisher.
 - Wer ein neues Fenster über allem baut, das den Einstieg aufhalten soll, nimmt `.hm-save-backdrop` oder meldet sich bei `game.meldungen` an.
 - Beobachtet, nicht geändert: In Pixelify Sans sieht die 5 auf kleinen Bildschirmen der 8 ähnlich ("35 €" las sich im Bild wie "38 €"). Betrifft alle Zahlen im Spiel; wer die Schrift anfasst, kann das prüfen.
+
+## Handy-Bedienung (Prüfwelle 29.11.2026)
+
+Ein Thread der Prüfwelle hat das Spiel am Handy hochkant und quer (iPhone 13, iPhone SE, iPhone 14 Pro Max) mit echten Fingergesten durchgespielt: erstes Boot im frischen Spiel per Schleppleine, Boot antippen und einfahren lassen, Bauen über Liste und Bauplatz-Schilder, Kneifen, Drehen, Wischen, Stegschilder, Menü und alle Tafeln in Stufe 1, 2, 3, 5 und 7. Dazu `node tools/zusammenspiel/oberflaeche.cjs` (jede Taste bis zwei Ebenen, Stufe 1 und 7, hoch und quer) und `node tools/verdeckung/messen.cjs <ordner> handy,handy-quer`. Bilder: `/mnt/project-files/pruefwelle/handy/`. Browser-Test: `tests/specs/handy-bedienung.spec.mjs`.
+
+### Funde und was damit passiert ist
+
+| Fund | Behoben |
+|---|---|
+| Ab Stufe 7 stehen elf Stegschilder mitten im Hafen. Landete der Finger auf einem Schild, bewegte Wischen die Karte gar nicht, Kneifen zoomte nicht (das Schild schluckte den Finger, `.hm-neu button` setzt `touch-action: manipulation`, der Browser brach den Finger ab) | Schild gibt den Finger nach 10 px oder beim zweiten Finger an die Karte ab (`game.input.uebernehmen`, `ui/stegschilder.js`), `touch-action: none` auf den Schildern. Kurz antippen fährt weiter hin |
+| Stegschilder nur 17 bis 25 px hoch, "P" 12 px breit | Unsichtbar größere Tippfläche am Touchgerät (`::before`, 10 px oben und unten, 6 px seitlich) |
+| Stegschilder überlappten ("F 0" unter "B 28"): versteckte Schilder maßen 0 px, der Ersatzwert 34 x 18 blieb hängen | Maße werden geschätzt und gemessen, sobald das Schild steht |
+| Hohe Reihen standen halb über dem oberen Rand, lange Stiele liefen quer über die Zahl des Schilds darunter ("Y 8" unter "FK" und "Kai") | Nur ganz sichtbare Schilder; untere Reihen liegen über den Stielen der oberen |
+| Quer: Die Einstiegsblase "Ein Boot wartet" lag halb über dem leuchtenden Boot, wenn es knapp links der Mitte wartete | Blase steht quer immer ganz neben dem Kreis, lieber etwas schmaler (`lege` in `features/einstieg.js`) |
+| Quer: Boot antippen öffnete die Bootskarte rechts, das Boot lag darunter | Liegt das Boot unter der Karte, rückt die Ansicht es in die Mitte der freien Fläche; hochkant zusätzlich, falls das Boot nach dem üblichen Verschieben noch unter der Karte läge (`ui/input-touch.js`). Beim Schließen geht die Ansicht zurück |
+
+Geprüft und in Ordnung: Schleppleine vom ersten Boot zur Box (hoch und quer), Bauen über Liste mit Vorschau, Bestätigen und "Rückgängig", Bauplatz-Schilder (22 px sichtbar, 40 px Tippfläche über `::after`), Menü am iPhone SE mit "weiter unten", Kneifen und Drehen (60 Grad) mit zwei Fingern. Bewusst kleiner bleiben wie bisher: Bau-Reiter quer 36 px, Ruf oben 25 px hoch (Tippfläche über `::after` größer).
+
+Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Bootskarte Handy 50,6, quer 61,3; Baumenü Handy 64,4, quer 62,1. Die Stegschild-Ebene zählt mit ihrer Tippfläche jetzt 3 bis 4 % statt 2 % (das Werkzeug misst Tippflächen, nicht Sichtbares).
+
+Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
