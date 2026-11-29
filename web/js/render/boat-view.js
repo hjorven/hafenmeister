@@ -39,10 +39,7 @@ export function init(game) {
   game.scene.add(bojenGruppe);
   let bojenStufe = 0;
 
-  // Vor dem ersten Spielstand wie render/boats/verkehr.js die Stufe aus ?stufe=: sonst plante ein Vorbeifahrer
-  // im Testmodus Stufe 6/7 auf der Karte der Stufe 1 und fuhr durch die Pieren P und MA (Pruefwelle 29.11.)
-  const urlStufe = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('stufe')) || null : null;
-  const stufe = () => game.state?.stage ?? game.state?.stufe ?? urlStufe ?? 1;
+  const stufe = () => game.state?.stage ?? game.state?.stufe ?? 1;
   const windFrom = () => ((game.boatAnim?.wind?.fromDeg ?? 250) * Math.PI) / 180;
 
   // Wartebojen der Landschaft (render/landschaft) haben Vorrang, dann zeichnet dieses Modul keine eigenen
@@ -1153,6 +1150,10 @@ export function init(game) {
    * mit Abstand zu allen Liegeplaetzen. Ergebnis { start, punkte } oder null.
    */
   function vorbeiWeg(info) {
+    // Vor dem ersten Spielstand noch keinen Weg: im Testmodus (?stufe=6/7) plante ein Vorbeifahrer sonst auf
+    // der Karte der Stufe 1 und fuhr durch die Pieren P und MA (Pruefwelle 29.11.). Die Karte nicht mit der
+    // Stufe aus der Adresse vorab rechnen: das kostete auf grossen Kuesten rund 20 s beim Laden.
+    if (!game.state) return null;
     const k = karteJetzt();
     // Randabschnitte, die mit dem Hafen verbunden sind (fuer ein kleines Boot); ob das grosse Schiff
     // durchpasst, entscheidet die Wegsuche mit seinem eigenen Mass
