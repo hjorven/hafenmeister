@@ -28,6 +28,8 @@ import { regelAn } from '../data/herausforderungen.js';
 import { umbauText, euro, num1, WUNSCH, WUNSCH_KURZ, FREI, leer, wirkungText, waehleSchritt, regionsSchritt } from './bauen-rat.js';
 import { WUNSCH_TEXTE, wunschFuerService } from '../data/wuensche-texte.js';
 import { SERVICES } from '../data/services.js';
+import { wort } from '../core/geraet.js';
+import { einFenster } from './fenster.js';
 const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
 
 const U = 0.62;
@@ -1245,6 +1247,7 @@ export function init(game) {
     if (!game.sim?.state) return;
     if (game.sim.selected != null) game.sim.select(null);
     if (!offen) {
+      fensterAuf();
       offen = true;
       warPausiert = game.paused;
       if (!game.paused) game.setPaused?.(true);
@@ -1479,7 +1482,7 @@ export function init(game) {
       ...['S', 'M', 'L'].map((k) => {
         const an = sim.bueroAutomatik(k);
         return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': an ? 'true' : 'false',
-          title: an ? `Größe ${k}: Das Büro weist zu. Tippen: selbst zuweisen` : `Größe ${k}: Du weist selbst zu. Tippen: Büro übernimmt`,
+          title: an ? `Größe ${k}: Das Büro weist zu. ${wort('Tippen', 'Klicken')}: selbst zuweisen` : `Größe ${k}: Du weist selbst zu. ${wort('Tippen', 'Klicken')}: Büro übernimmt`,
           onclick: () => { sim.setBueroAutomatik(k, !an); zeichne(); } }, `${k} ${an ? 'an' : 'aus'}`);
       }));
   }
@@ -1501,7 +1504,7 @@ export function init(game) {
         // kurz wie auf den Stegschildern im Hafen (A, CS, Y, E, Kai), der volle Name steht im Titel
         const kurz = s.steg === 'K' ? 'Kai' : s.steg;
         return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': plan === 'alle' ? 'false' : 'true',
-          title: `${s.name}: ${p.lang}. Tippen: nächster Plan`,
+          title: `${s.name}: ${p.lang}. ${wort('Tippen', 'Klicken')}: nächster Plan`,
           onclick: () => { bp.weiter(s.steg); zeichne(); } }, `${kurz}: ${p.name}`);
       }),
       fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? '1 Boot liegt gerade gegen den Plan.' : `${fremd} Boote liegen gerade gegen den Plan.`) : null);
@@ -1547,7 +1550,7 @@ export function init(game) {
       el('p', { class: 'bau-preis' }, kreativ() ? 'Kostenlos im Kreativmodus.' : teuer || e.gesperrt ? `Preis ${euro(e.kosten)}` : `Preis ${euro(e.kosten)}, danach in der Kasse ${euro(geld - e.kosten)}`),
       meldung ? el('p', { class: 'card-note', role: 'status' }, meldung) : null,
       teuer && !e.gesperrt ? el('button', { type: 'button', class: `bau-spar${speicher()?.sparziel === e.key ? ' an' : ''}`, 'aria-pressed': speicher()?.sparziel === e.key ? 'true' : 'false', onclick: () => setzeSparziel(e.key) },
-        speicher()?.sparziel === e.key ? 'Sparziel gemerkt (tippen zum Lösen)' : 'Als Sparziel merken') : null,
+        speicher()?.sparziel === e.key ? `Sparziel gemerkt (${wort('tippen', 'klicken')} zum Lösen)` : 'Als Sparziel merken') : null,
       el('div', { class: 'card-actions' },
         knopf,
         el('button', { type: 'button', class: 'hud-btn', onclick: () => { aktiv = null; meldung = ''; entferneGeist(); zeichne(); requestAnimationFrame(uebersicht); game.audio?.sfx?.('abbrechen'); } }, 'Zurück')),
@@ -1573,6 +1576,7 @@ export function init(game) {
     if (offen && pick?.type === 'buildsite' && String(pick.id).includes(':')) vorschau(pick.id);
   });
   game.on('ui:cancel', () => { if (offen) schliessen(); });
+  const fensterAuf = einFenster(game, 'bauen', () => { if (offen) schliessen(); });
   game.on('sim:select', ({ boatId } = {}) => { if (offen && boatId != null) { offen = false; aktiv = null; entferneGeist(); entferneUmrisse(); schilder.replaceChildren(); schildListe = []; card.classList.remove('bau-karte'); document.body.classList.remove('building'); grenzeZurueck(); buildBtn.setAttribute('aria-pressed', 'false'); if (!warPausiert) game.setPaused?.(false); } });
   game.on('services:karte', () => { if (offen) schliessen(); });
   game.on('spielstand-geladen', () => { if (offen) schliessen(); rueck = null; setzeTipp(); setTimeout(zeigeSparziel, 0); });

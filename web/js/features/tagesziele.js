@@ -25,6 +25,7 @@ import { heimathaefen } from '../data/bootsnamen.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { stufenWert } from '../data/stufen-werte.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
+import { wort } from '../core/geraet.js';
 
 export const ZAHLEN = ECONOMY.tagesziele;
 export const SCHWEREN = ['leicht', 'mittel', 'schwer'];
@@ -247,7 +248,7 @@ export const VORLAGEN = {
     soll: (h, s) => Math.min(runde5(h.geld * Z.kassieren.anteil * ZAHLEN.schwere[s].soll), runde5(h.geld * Z.kassieren.maxAnteil)),
     zaehlt: ({ e }) => (e.type === 'collected' && e.hand ? e.amount || 0 : 0),
     text: (z) => `${z.soll} € Liegegeld selbst einstreichen`,
-    hinweis: 'Münzen antippen oder mit einem Strich einsammeln.',
+    get hinweis() { return wort('Münzen antippen oder mit einem Strich einsammeln.', 'Münzen anklicken oder mit gedrückter Maustaste darüberfahren.'); },
   },
 };
 
