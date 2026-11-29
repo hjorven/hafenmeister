@@ -340,6 +340,8 @@ if (require.main !== module) return;
   const ctx = await browser.newContext({ ...GERAETE[GERAET], deviceScaleFactor: 1, serviceWorkers: 'block' });
   await ctx.addInitScript(require('./bildwasser.cjs').BILDWASSER);   // window.__bildWasser für PROBE
   const page = await ctx.newPage();
+  // Bei mehreren Läufen gleichzeitig kann das Laden länger als 30 s dauern
+  page.setDefaultNavigationTimeout(120000);
   const fehler = []; const warnungen = []; const fehlendeDateien = [];
   let R = null;
   const tz = () => (R && R.verlauf.length ? R.verlauf[R.verlauf.length - 1] : null);
@@ -358,7 +360,9 @@ if (require.main !== module) return;
   try { R.commit = fs.readFileSync(path.join(WEB, 'version.txt'), 'utf8').trim(); } catch { /* lokal */ }
 
   const laden = async (q) => {
-    await page.goto(url + q);
+    // Ein zweiter Versuch, falls das Laden trotz langer Frist abläuft
+    try { await page.goto(url + q); }
+    catch (e) { if (e.name !== 'TimeoutError') throw e; await page.goto(url + q); }
     await page.waitForFunction(() => window.hafenmeister?.sim && window.hafenmeister?.boatAnim && document.getElementById('boot')?.classList.contains('done'), null, { timeout: 60000 });
     await page.evaluate(() => { const G = window.hafenmeister; G.einstieg?.beenden?.(); G.camera.reset(); if (G.paused) G.setPaused(false);
       const W = window.__zrp ||= {}; W.frames = 0; W.f0 = performance.now(); W.raf = true;
@@ -417,7 +421,8 @@ if (require.main !== module) return;
     // Was steht wirklich im Speicher? (zeigt, ob eine Abweichung beim Speichern oder beim Laden entsteht)
     const gespeichert = await page.evaluate(() => { try { const r = JSON.parse(localStorage.getItem('hafenmeister.spielstand')); const g = r.spiel ?? r.game ?? r; return { geld: Math.round(g.money), tag: g.day, phase: g.phase, uhr: g.clock }; } catch (e) { return { fehler: e.message }; } });
     // Fast angehaltene Zeit (testtempo=0.001), damit zwischen Laden und Vergleich nichts passiert
-    await page.goto(url + '?testtempo=0.001' + EXTRA);
+    try { await page.goto(url + '?testtempo=0.001' + EXTRA); }
+    catch (e) { if (e.name !== 'TimeoutError') throw e; await page.goto(url + '?testtempo=0.001' + EXTRA); }
     // So früh wie möglich anhalten, sonst laufen Hafenbüro und Services schon weiter
     await page.waitForFunction(() => { const G = window.hafenmeister; if (G?.sim && G.setPaused) { G.setPaused(true); return true; } return false; }, null, { timeout: 60000, polling: 5 });
     await page.waitForFunction(() => document.getElementById('boot')?.classList.contains('done'), null, { timeout: 60000 });
