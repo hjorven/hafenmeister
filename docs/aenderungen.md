@@ -6,6 +6,9 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Anlegen am Stegkopf und am Kai: Kleine und mittlere Boote kommen jetzt parallel neben ihren Platz und schieben sich das letzte Stück seitlich an den Steg. Vorher blieben sie schräg liegen, mit dem Bug im Steg. Beim Ablegen gehen sie erst ein Stück seitlich frei, bevor sie drehen.
+- Nordsee: Boote und Schiffe planen ihre Wege für Niedrigwasser. Vorher fuhren bei Ebbe manche Boote über trockenes Watt, weil ihr Weg bei Flut geplant war.
+- Die beiden kurzen Stege am Travellift reichen nicht mehr in die Gasse vor Steg D; große Yachten streifen sie beim Einparken nicht mehr.
 - Landschaft: Liegt hinter dem Hafenort eine Lagune, steht der Ort nicht mehr auf einer Insel. Ein Damm mit Straße führt zum Festland. Landschaften, in denen der Ort hinter einem Flussarm ohne Weg an Land läge, kommen in neuen Spielen nicht mehr vor.
 - Küsten ohne Nehrung: Der erste Hafen heißt nicht mehr überall "am See", sondern passend zur Küste, zum Beispiel "Bootssteg an der Förde", "Dorfhafen am Priel" oder "hinter dem Haken". Auch das Bojenfeld und die Ausflugsziele der ersten Gäste reden dort nicht mehr von einem See. In Shilshole Bay heißt der Ausbau zu Stufe 3 "Einfahrt im Wellenbrecher".
 - Offene Küsten ab Stufe 3: Neben der Hafeneinfahrt stehen keine einzelnen Mauerstücke mehr im Wasser, und lange Wellenbrecher enden sauber statt mit einer grauen Platte vor der Einfahrt.

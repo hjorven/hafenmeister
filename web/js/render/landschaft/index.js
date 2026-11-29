@@ -175,6 +175,10 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     hoeheBei: (x, z) => abfrage.hoeheBei(x, z),
     /** Wassertiefe in Metern beim aktuellen Pegel (0 an Land oder trockengefallen). */
     tiefeBei: (x, z) => Math.max(0, abfrage.tiefeBei(x, z) + pegel),
+    /** Wassertiefe bei Niedrigwasser (Nordsee: tiefster Pegel, Ostsee wie tiefeBei ohne Pegel). Für Wege,
+     *  die länger gelten als ein Augenblick (Fahrwasserkarte, Seewege): sonst fuhren Boote, deren Weg bei
+     *  Flut geplant war, bei Ebbe über trockenes Watt (Prüfwelle 29.11.2026). */
+    tiefeNiedrig: (x, z) => Math.max(0, abfrage.tiefeBei(x, z) - (reg.gelaende?.gezeiten || 0)),
     istWasser: (x, z) => abfrage.hoeheBei(x, z) < pegel,
     setzeStufe(n) {
       n = bildStufe(n);   // Stufe 6: wie 5, dazu die Liegewanne an der Grossschiffspier
