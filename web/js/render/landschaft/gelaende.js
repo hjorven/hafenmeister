@@ -172,9 +172,16 @@ function flaechenCache(stufe) {
 }
 
 /**
- * Nehrungsstraße ab Stufe 6: vom Westland auf die Nehrung und auf der Seeseite des Binnensees nach Osten
- * bis zum Kai des Außenhafens. Die Anlagen (Marine, Kreuzfahrt, Fischhalle) stehen nördlich davon.
+ * Nehrungsstraße ab Stufe 5: vom Westland auf die Nehrung und auf der Seeseite des Binnensees nach Osten
+ * bis zum Kai des Außenhafens. Die Anlagen (Marine, Kreuzfahrt, Fischhalle) stehen ab Stufe 6 nördlich davon.
+ * Wo keine Nehrung ist (die meisten Küsten), läuft sie als Straßendamm durchs Wasser, sonst wären Kai und
+ * Pieranlagen eine Insel ohne Zufahrt (Kartenprüfung 29.11.2026, docs/zusammenspiel.md).
  */
+/** Breite der Steinböschung neben dem Straßendamm (Planeinheiten). */
+const DAMM_BOESCHUNG = 4;
+/** Westliches Stück der Landstraße (wegePlan, id 'strasse'), an das der Straßendamm anschließt. */
+const DAMM_ANSCHLUSS = [[-330, -88], [-200, -88]];
+
 export function strasseNehrung() {
   return { id: 'nehrungsstrasse', typ: 'strasse', punkte: [[-330, -88], [-366, -40], [-378, 100], [-370, 182], [-350, 192], [0, 192]], breite: 7 };
 }
@@ -262,7 +269,7 @@ export function wegePlan(stufe) {
     for (const x of [-120, 20, 160]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
   }
   if (stufe >= 5) w.push({ id: 'kai-aussenhafen', typ: 'promenade', punkte: [[2, 222], [150, 222]], breite: 13 });
-  if (stufe >= 6) w.push(strasseNehrung());
+  if (stufe >= 5) w.push(strasseNehrung());
   if (stufe >= 7) {
     // Hafenpromenade Ost (P70) mit zwei Zugängen von der Landstraße
     w.push({ id: 'promenade-ost', typ: 'promenade', punkte: [[202, -3], [358, -3]], breite: 19 });
@@ -769,14 +776,25 @@ export function punkt(px, py, stufe, region) {
     if (px < f.bb[0] || px > f.bb[2] || py < f.bb[1] || py > f.bb[3]) continue;
     if (inPoly(px, py, f.poly)) { h = f.hoehe ?? 1.2; typ = f.typ ?? 'pflaster'; }
   }
-  if (stufe >= 6 && px < 4 && (h >= 0 || py > 150)) {
+  if (stufe >= 5 && px < 8 && px > -400) {
     const w = strasseNehrung();
+    // Der Damm reicht ein Stück unter den Kai (ab x -4), damit kein Wasserspalt an der Straßenspitze bleibt
+    // (nur zur See hin, hafenseitig bleibt die Spitze bei x 0: dort fahren die Boote zu Steg C)
+    const punkte = py >= 192 ? [...w.punkte.slice(0, -1), [6, 192]] : w.punkte;
+    // Damm bis an die Landstraße heran: ihr Westende bei x -330 liegt auf manchen Küsten noch im Wasser
+    const dw = Math.min(abstandZuLinie(px, py, punkte), py < -60 ? abstandZuLinie(px, py, DAMM_ANSCHLUSS) : Infinity);
     // Auf der Seeseite eine Einheit breiter als gezeichnet: schließt den Spalt zu den Anlagenflächen, die bei
     // y 196 beginnen. Zum Hafen hin bleibt es bei der gezeichneten Breite (dort liegen Gassen vor den Boxen)
-    if (abstandZuLinie(px, py, w.punkte) < w.breite / 2 + (py > 194 ? 1 : 0)) {
-      typ = 'weg';
-      if (py > 150) h = Math.max(0.6, Math.min(h, 1.0));   // auf der Nehrung eben, am Seeufer aufgeschüttet
-    } else if (h < 0 && py > 194 && abstandZuLinie(px, py, w.punkte) < w.breite / 2 + 9 && q.L > -5) {
+    if (dw < w.breite / 2 + (py > 194 ? 1 : 0)) {
+      if (h >= 0 || py > 150) typ = 'weg';
+      // auf der Nehrung eben, am Seeufer und über offenem Wasser als Damm aufgeschüttet
+      if (py > 150 || h < 0.6) { h = Math.max(0.6, Math.min(h, 1.0)); typ = 'weg'; }
+    } else if (h < 0 && (px < -340 || py < -60) && dw < w.breite / 2 + DAMM_BOESCHUNG) {
+      // Böschung des Straßendamms: Steinschüttung bis knapp unter Wasser. Nur am Stück nach Süden; längs des
+      // Hafens (y 192) endet der Damm mit gerader Kante, dort liegen die Gassen vor den Boxen von Steg C
+      h = Math.max(h, 0.5 - (dw - w.breite / 2) * (1.3 / DAMM_BOESCHUNG));
+      typ = 'steinschuettung';
+    } else if (h < 0 && py > 194 && dw < w.breite / 2 + 9 && q.L > -5) {
       // Flache Wasserpfütze zwischen Straße und dem Naturland gleich dahinter: als Strand verfüllt
       h = 0.3; typ = 'sand';
     }
