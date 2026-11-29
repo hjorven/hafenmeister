@@ -413,6 +413,15 @@ Thread "PC- und Tablet-Bedienung durchspielen", Stand `main` vom 29.11. (nach P7
 - Neue Texte mit "tippen" bitte über `wort()` aus `web/js/core/geraet.js`.
 - Eigene Tasten, die auch in `ui/input-pc.js` belegt sind (W A S D, Q E R V, Pfeile, Zahlen), mit `e.preventDefault()` als benutzt markieren; Listener auf `document` laufen vor `input-pc.js`.
 
+## Prüfwelle 29.11.2026: Balancing Stufe 1 bis 3
+
+Durchstich zur Ostsee (Ausbau von Stufe 2 auf 3) kostet 1.500 statt 2.200 € (Abschnitte 800 und 700 €), Begründung und Messung in [balancing.md](balancing.md), Abschnitt "Prüfwelle 29.11.2026". Berührt:
+
+- **Nordsee (P57):** Die Nordsee nutzt dieselben Stufen aus `ECONOMY.stufen`; der Ausbau zu Stufe 3 wird im gleichen Maß billiger. Der Nordsee-Thread der Prüfwelle misst mit `node tools/balance.mjs --revier nordsee` nach.
+- **Balancing Stufe 4 bis 7:** Stufe 3 beginnt im Mittel 2 bis 3 Tage früher; der erste Winter fällt dadurch öfter in Stufe 3 statt an das Ende von Stufe 2. Gesamtdauer geschickt 103 auf 102, zeitraffer 107 auf 106 Spieltage.
+- **Zeitraffer-Abnahme:** Stufe 2 endet im Zeitraffer früher; Vergleichswerte in `docs/balancing.md` ("Rechnung und Spiel") gelten bis zur nächsten Messung mit diesem Stand.
+- **Tests:** `tests/bauen.test.mjs` benutzt eigene Beispielpreise und ist nicht betroffen.
+
 ## Handy-Bedienung (Prüfwelle 29.11.2026)
 
 Ein Thread der Prüfwelle hat das Spiel am Handy hochkant und quer (iPhone 13, iPhone SE, iPhone 14 Pro Max) mit echten Fingergesten durchgespielt: erstes Boot im frischen Spiel per Schleppleine, Boot antippen und einfahren lassen, Bauen über Liste und Bauplatz-Schilder, Kneifen, Drehen, Wischen, Stegschilder, Menü und alle Tafeln in Stufe 1, 2, 3, 5 und 7. Dazu `node tools/zusammenspiel/oberflaeche.cjs` (jede Taste bis zwei Ebenen, Stufe 1 und 7, hoch und quer) und `node tools/verdeckung/messen.cjs <ordner> handy,handy-quer`. Bilder: `/mnt/project-files/pruefwelle/handy/`. Browser-Test: `tests/specs/handy-bedienung.spec.mjs`.
