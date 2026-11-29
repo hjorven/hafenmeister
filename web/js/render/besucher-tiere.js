@@ -315,8 +315,14 @@ export function init(game) {
     for (let i = 0; i < n; i++) {
       const jung = i >= n - 1 && rnd() < 0.6;
       const obj = baueSeehund(jung ? 0.75 : 1.1 + rnd() * 0.2, rnd() < 0.3 ? 0x6f7378 : 0x8c8f94);
-      const a = rnd() * Math.PI * 2, r = 0.6 + rnd() * 2.6;
-      liste.push({ obj, x: ort.x + Math.cos(a) * r, z: ort.z + Math.sin(a) * r, dreh: rnd() * Math.PI * 2, phase: rnd() * 10, drift: rnd() * Math.PI * 2 });
+      // nicht ineinander: bis zu acht Versuche für einen Platz mit 1,8 m Abstand zu den anderen
+      let px = ort.x, pz = ort.z;
+      for (let v = 0; v < 8; v++) {
+        const a = rnd() * Math.PI * 2, r = 0.6 + rnd() * 2.8;
+        px = ort.x + Math.cos(a) * r; pz = ort.z + Math.sin(a) * r;
+        if (liste.every((o) => Math.hypot(o.x - px, o.z - pz) > 1.8)) break;
+      }
+      liste.push({ obj, x: px, z: pz, dreh: rnd() * Math.PI * 2, phase: rnd() * 10, drift: rnd() * Math.PI * 2 });
       gruppe.add(obj);
     }
     wurzel.add(gruppe);

@@ -2,8 +2,9 @@
 // langem roten Schnabel stochert im Watt am Rand des Hafens. Nur Bild und Ton, keine Regeln.
 //
 // Wo: auf Grund, der gerade trocken liegt (bis 0,9 m über dem Wasser, also Watt und Strand, nicht der Deich), in
-// Sichtweite des Hafens. Läuft die Flut auf und der Platz wird nass, fliegt der Trupp laut rufend zu einem
-// anderen trockenen Fleck; ebenso, wenn ein Boot zu nah kommt. Nachts, bei Sturm und im Winter sind sie fort.
+// Sichtweite des Hafens, nah an der Wasserkante. Läuft die Flut auf und der Platz wird nass, oder fällt das Watt
+// so weit trocken, dass das Wasser fern ist, fliegt der Trupp laut rufend zu einem anderen Fleck an der Kante;
+// ebenso, wenn ein Boot zu nah kommt. Nachts, bei Sturm und im Winter sind sie fort.
 // Geladen von features/nordsee-leben.js (braucht Three.js).
 //
 // Schnittstelle: game.austernfischer = { stand(), aufscheuchen() }
@@ -97,7 +98,7 @@ export function init(game) {
   const trockenBei = (x, z) => { const h = boden(x, z); return h > pegel() + 0.06 && h < Math.max(0, pegel()) + 0.9 && h > -1.3; };
   // Watt: Zone "flach" (bei Flut Wasser unter 1 m), oder Strand direkt an der Wasserlinie. Keine Wiese.
   const zone = (x, z) => game.gelaende?.zone?.(x, z) ?? null;
-  const nassNah = (x, z) => [[6, 0], [-6, 0], [0, 6], [0, -6]].some(([dx, dz]) => boden(x + dx, z + dz) < pegel());
+  const nassNah = (x, z, r = 6) => [[r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, -r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, r * 0.7]].some(([dx, dz]) => boden(x + dx, z + dz) < pegel());
   const wattBei = (x, z) => zone(x, z) === 1 || (boden(x, z) < pegel() + 0.35 && nassNah(x, z));
   function sucheOrt(weg = null) {
     const f = feld();
@@ -107,7 +108,7 @@ export function init(game) {
       if (!wattBei(x, z) || !trockenBei(x, z) || !trockenBei(x + 2.5, z) || !trockenBei(x - 2.5, z) || !trockenBei(x, z + 2.5) || !trockenBei(x, z - 2.5)) continue;
       if (weg && Math.hypot(x - weg.x, z - weg.z) < 25) continue;
       // lieber nah am Hafen, damit man sie findet
-      const wert = Math.hypot(x - f.mx, z - f.mz) + Math.random() * 60;
+      const wert = Math.hypot(x - f.mx, z - f.mz) + Math.random() * 60 + (nassNah(x, z, 14) ? 0 : 200);
       if (!best || wert < best.wert) best = { x, z, h: boden(x, z), wert };
       if (best && i > 400) break;
     }
@@ -163,7 +164,9 @@ export function init(game) {
           const p = (b.anim?.model ?? b.anim?.group)?.position;
           if (p && Math.hypot(p.x - ort.x, p.z - ort.z) < NAH_BOOT + (b.anim?.info?.length ?? 6) / 2) { boot = true; break; }
         }
-        if (!trockenBei(ort.x, ort.z) || boot || wechsel <= 0) { wechsel = zuf(70, 140); auffliegen(boot ? 'boot' : 'flut'); }
+        // Austernfischer folgen der Wasserkante: fällt das Watt weit trocken, ziehen sie zum Wasser nach
+        const kanteWeg = !nassNah(ort.x, ort.z, 30);
+        if (!trockenBei(ort.x, ort.z) || boot || kanteWeg || wechsel <= 0) { wechsel = zuf(70, 140); auffliegen(boot ? 'boot' : kanteWeg ? 'ebbe' : 'flut'); }
       }
     }
     if (zustand === 'weg' || !ort) return;
