@@ -176,13 +176,13 @@ let REVIER = 'ostsee';
 
 // weiter: so viele Spieltage nach dem Regionsabschluss weiterspielen (Langzeitspiel: Stufe 7, Saisonziele des
 // Endlosspiels aus features/aufstieg.js). 0 = die Partie endet mit dem Abschluss.
-export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll = null, mitEreignissen = true, beobachter = null, ansicht = MIT_ANSICHT, weiter = 0 } = {}) {
+export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll = null, mitEreignissen = true, beobachter = null, ansicht = MIT_ANSICHT, weiter = 0, revier = REVIER } = {}) {
   const prof = PROFILE[profilName];
   // Mit Ansicht: eigene Warteschlangen-Regeln je Spiel, die Anfahrt folgt der Stufe (siehe ablegen())
   const regeln = ansicht ? { ...RULES, queue: { ...RULES.queue, approachMax: ANSICHT.anfahrt[1] } } : RULES;
   const ctx = sim.createContext({ boatTypes: BOAT_CATALOG, harbor: HAFEN, rules: regeln });
   const state = createState({ seed, rules: regeln });
-  state.region = REVIER;
+  state.region = revier;
   // Wie die Ansicht im Spiel: abreisende Boote melden 'boot:noch-in-box', bis ihre Ablegezeit um ist
   const ablegen = () => {
     if (!ansicht) return;
