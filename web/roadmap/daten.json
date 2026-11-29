@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "09351ab"
+  "commit": "cacd093"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1509,13 +1509,17 @@
    "id": "P68",
    "titel": "Leistung für große Häfen",
    "inhalt": "Detailstufen für liegende Boote, gesammeltes Zeichnen, Leistungsbudget je Szene (Abschnitt 6.6 des Plans)",
-   "thread": "neu (mit Kamera-Thread)",
+   "thread": "erledigt (PR 473)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    473
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    135
+   ]
   },
   {
    "id": "P69",
@@ -4797,22 +4801,22 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 2,
+    "erledigt": 3,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 14,
+    "offen": 13,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 71,
+  "erledigt": 72,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 15,
+  "offen": 14,
   "entfaellt": 1,
   "alle": 87
  },
@@ -6445,9 +6449,22 @@
    "datum": "2026-11-28",
    "quelle": "bedienung-p69/pc-1-stufe6-stegschilder.png",
    "nr": 134
+  },
+  {
+   "datei": "p68-pr473-pc-voller-hafen.jpg",
+   "pakete": [
+    "P68"
+   ],
+   "titel": "Voller Seehafen mit Detailstufen für liegende Boote",
+   "pr": 473,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "leistung-p68/pc-lod.png",
+   "nr": 135
   }
  ],
  "neueBilder": [
+  135,
   134,
   133,
   131,
@@ -6455,10 +6472,36 @@
   128,
   127,
   126,
-  124,
-  123
+  124
  ],
  "merges": [
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bild für P68 Leistung (PR 473)",
+   "pr": 476,
+   "pakete": [
+    "P68"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Arbeitsplan: Welle 4 und P67-P69 fertig; P68 Teil 2 und P70 Stufe 7 starten",
+   "pr": 475,
+   "pakete": [
+    "P67",
+    "P69",
+    "P68",
+    "P70"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "P68: Detailstufen und Sammelzeichnen für liegende Boote",
+   "pr": 473,
+   "pakete": [
+    "P68"
+   ]
+  },
   {
    "datum": "2026-11-29",
    "titel": "Roadmap-Pflege: P42 (PR 468, 471) und P69 (PR 470) mit Bildern",
@@ -6529,34 +6572,6 @@
    "titel": "Kreativmodus (P45): eigener Spielstand ohne Geld- und Zeitdruck, freies Gestalten",
    "pr": 464,
    "pakete": [
-    "P45"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Arbeitsplan: P67 Teil 1, P68 und P69 starten",
-   "pr": 465,
-   "pakete": [
-    "P67",
-    "P68",
-    "P69"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "P67 Teil 1: Stufe-6-Annahmen lösen (unsichtbar)",
-   "pr": 463,
-   "pakete": [
-    "P67"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Arbeitsplan: Nordsee und P43 fertig; Welle 6 beginnt mit P67, dazu P45 und ganze Serie",
-   "pr": 462,
-   "pakete": [
-    "P43",
-    "P67",
     "P45"
    ]
   }
