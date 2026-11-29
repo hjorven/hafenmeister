@@ -126,7 +126,7 @@ const PRUEFPUNKTE = [[-80, 60], [-25, 102], [42, 130], [178, 200], [178, 262], [
 /** Hält die Landschaft für Typ nr und Seed die Pflichtbereiche ein? (Die Tests prüfen gründlicher.) */
 export function seedTauglich(nr, seed) {
   const N = naturFuer(nr, seed);
-  return PRUEFPUNKTE.every(([x, y]) => N.landig(x, y) < -3) && N.landig(0, -60) > 5;
+  return PRUEFPUNKTE.every(([x, y]) => N.landig(x, y) < -3) && N.landig(0, -60) > 5 && !N.ohneLandweg;
 }
 
 /** Neuer Seed für ein neues Spiel. Mit nr: so lange der nächste, bis die Landschaft taugt (höchstens 20 Versuche). */

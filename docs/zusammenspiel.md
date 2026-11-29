@@ -477,6 +477,22 @@ Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Boo
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
 
+## Kartenprüfung Küste 1 bis 3 (29.11.2026)
+
+Thread "Karten 1 bis 3 mit Screenshots prüfen" (Jorven: alle Karten mit Bildern prüfen, weil zum Beispiel der Durchstich nicht überall gebraucht wird). Geprüft: Küste 1 Nehrung, 2 Offene Bucht, 3 Flussmündung, Seeds 1 und 5, Ostsee und Nordsee (Nordsee nur 1 und 3, `REVIERE.nordsee.kuesten`), Stufen 1 bis 7 (Stufe 8 ist noch nicht auf main), PC und Handy: 280 Bilder, je Lage Startansicht und Draufsicht. Dazu Geländekarten aus `punkt()` für 24 bis 100 Seeds. Bilder: `/mnt/project-files/kartenpruefung/kueste-1/` bis `kueste-3/`.
+
+| Was | Ergebnis |
+|---|---|
+| Ausbau zu Stufe 3 je Küste | Küste 1: Durchstich auf 20 von 24 Seeds, sonst Molen; Küste 2: immer Molen und Wellenbrecher; Küste 3: Molen auf 20 von 24, Durchstich auf 4 (dort schneidet er eine Sandbank vor dem Becken). Name und Bild passen (`engpassArt()`). |
+| Stege, Bojen, Seezugänge, Wellenbrecher | in allen Bildern im Wasser, Einfahrt frei; `node tools/seeds-pruefen.mjs 30 1 1,2,3,4`: 120 Seeds, 0 durchgefallen |
+| Hafenort am Festland | **Fund L1**, siehe unten |
+| Außenhafen und Pierfläche ab Stufe 5/6 als Insel (Küste 3) | an den Thread "Karten 10 bis 12" (behebt es zentral in `gelaende.js`) |
+| Nehrungsstraße ab Stufe 6 führt auf Küste 1 Seed 5 über das Wasser der Lagune (x -378, y -40 bis 182) | an den Thread "Karten 10 bis 12" (`strasseNehrung`) |
+| Handy: Schilder, Leisten, Baumenü | nichts verdeckt die Stege |
+
+**Fund L1, behoben: Hafenort auf einer Insel.** Die Pflicht-Landschaft (`natur.js` BEDARF) verlangt Land nur für Ort, Gebäude und Landstraße. Lag dahinter Wasser, stand der Hafenort auf einer Insel und die Landstraße endete an beiden Enden im Wasser: Küste 1 Seed 5 (Lagune hinter dem Ort), Küste 3 Seeds 21, 24, 53, 63 (Ort zwischen zwei Flussarmen), Küste 4 Seed 33 (Seeds 1 bis 100 geprüft). Jetzt sucht `bauen()` nach dem Vermessen, ob der Ort über Land (mindestens 5 m breit) mit dem Südrand der Welt zusammenhängt. Wenn nicht, führt ein Damm mit Straße vom Ort (0, -88) zum nächsten Festland (`natur().landweg = { punkte, halb: 16 }`, Richtung Süden bis 90 Grad zur Seite, kürzester Weg über Wasser). Über einen Flussarm führt kein Damm, weil er den Fluss abschneiden würde; dann ist `natur().ohneLandweg` wahr, und ein neues Spiel nimmt diesen Seed nicht (`seedTauglich`). Alte Spielstände behalten ihre Landschaft. Der Inselhafen (Küste 10) liegt mit Absicht auf einer Insel (`insel: true` im Typ), echte Karten (11 bis 15) bekommen keinen Damm. Test: `tests/landweg.test.mjs`.
+
+![Küste 1 Seed 5, Stufe 1: Damm mit Straße vom Hafenort zum Festland](zusammenspiel/landweg-k1-s5-pc.jpg)
 ## Kartenprüfung Küste 7 bis 9 (29.11.2026)
 
 Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Strandhaken, je Seed 1 bis 3, Ostsee und Nordsee, Stufe 1 bis 7 (Stufe 8 war noch nicht auf main), PC und Handy: 252 Ladevorgänge, je drei Bilder am PC (Startansicht, Hafen, Draufsicht), Bilder unter `/mnt/project-files/kartenpruefung/kueste-7/` bis `kueste-9/`. Werkzeug: `node tools/kartenpruefung/bilder.cjs <ordner> --kuesten 7,8,9 --seeds 1,2,3 --stufen 1-7 --reviere ostsee,nordsee --geraete pc,handy` (Server wie bei `tools/zusammenspiel/bilder.cjs`, rund 70 min). Dazu `node tools/liegeplaetze/pruefen.mjs --form N --seed S` (9 Läufe, 0 Funde) und `node tools/grossschiffe/pruefen.cjs`.
@@ -493,6 +509,7 @@ Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Stra
 | K8 | Küste 9 Seed 2 und 3: auch dort kommt das Kreuzfahrtschiff schräg (Hinweis 4 bzw. 30 Rumpfpunkte, beim Verholen achteraus); nördlich liegt aber der Haken selbst (Land bis 7 m) | bleibt; eine Rinne durch den Haken würde die Küste zerschneiden. Weiter beim Großschiff-Thema |
 | K9 | Ab Stufe 5/6 liegen Kai und Pierfläche als Insel ohne Landverbindung, die Nehrungsstraße endet über Wasser (auch Küste 7 bis 9) | Thread Karten 10 bis 12 (`gelaende.js` strasseNehrung, Stufe-6-Block) |
 | K10 | Nordsee, offene Küste: Die geöffneten Schleusentore fahren in Torkammern östlich der Ostmole, die im Wasser stehen | so gelassen (Entscheidung P57: Kammer zwischen den Molen, Torkammer daneben) |
+| K11 | Offene Küsten (vor allem Nordsee mit Seeschleuse): Die Wellenbrecher auf y 212 endeten frei im Wasser, Boote hätten Schleuse und Einfahrt umfahren können | behoben: `wellenbrecher()` in gelaende.js führt ein frei endendes Wallende weiter bis Land oder schwenkt mit einem Schenkel zum Ufer; findet es keins, schließt ein Anschluss weiter innen. Teilstücke hinter einer Landzunge, die den Wall berührt, bekommen keinen Schenkel (dort liegt eine Bucht außerhalb des Hafens, Seebrücke und Naturecke behalten ihren Platz). Ab Stufe 7 schwenkt der Ostwall erst östlich von x 370 (Becken Ost bleibt frei). Durchlass-, Boot- und Landmessung (`tools/fahrwasser-pruefen.cjs`) ohne neue Treffer; Land-Treffer an FK01/FK02 (Kutter am Kai, Stufe 5) bestanden schon vorher |
 
 Geprüft und in Ordnung: Namen und Texte der Küsten (Watt mit Prielen und Halligen, Förde mit Hafen am inneren Ende, Haken mit Leuchtturm), Molen und Wellenbrecher statt Durchstich auf allen 3 x 3 Karten, Stege und Liegeplätze im Wasser, Bojen und Ankerplätze, Seezugänge, Großschiffpiers im tiefen Wasser, Großschiffe 0 Funde auf 7 bis 9 (Seeds 1 bis 3).
 
