@@ -91,7 +91,7 @@ node --test tests/*.test.mjs
 | Stufe | Boote pro Tag bei Ruf 3 | Ziel für die nächste Stufe | Großes Bauprojekt | Kosten |
 |---|---|---|---|---|
 | 1 Bootssteg am See | 8 (nur S) | 20 Gäste, Ruf 2,5 | Dorfhafen am See | 140 € |
-| 2 Dorfhafen am See | 18 | 90 Gäste, Ruf 3,0 | Durchstich zur Ostsee | 2.200 € |
+| 2 Dorfhafen am See | 18 | 90 Gäste, Ruf 3,0 | Durchstich zur Ostsee | 1.500 € (bis 29.11.: 2.200 €) |
 | 3 Durchstich zur Ostsee | 25 | 340 Gäste, Ruf 3,5 | Schwimmsteg D | 9.000 € |
 | 4 Marina | 29 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai | 19.000 € |
 | 5 Küstenmarina | 31 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe (P01, MA01, MA02, SK01) | 31.500 € |
@@ -171,6 +171,36 @@ Ein Tag dauert seit PR 319 rund 5 statt 2 Minuten, es kommen 2,5-mal so viele Bo
 | Dauerlieger | Bewerber warten 5 Tage, Törns 1 bis 2 Tage | Saison kürzer |
 | Endlosspiel | Gästeziel 450 (+30, höchstens 650), Belohnung 2.300 / 4.500 €, mindestens 4 Resttage | 16-Tage-Saison, Kosten x0,45 |
 | Gästeziele der Stufen | unverändert 20 / 90 / 360 / 560 / 840 (seit 20.11.: 20 / 90 / 340 / 530 / 740, siehe Bauabschnitte unten) | Die Stufen dauern jetzt etwa so lange wie geplant; mehr Gäste am Tag gleichen die kürzere Stufe aus |
+
+## Prüfwelle 29.11.2026: Stufe 1 bis 3 (Ostsee)
+
+Nachgemessen auf `main` 1362183 mit `tools/balance.mjs` (30 Läufe je Spielertyp) und einem eigenen Beobachter je Stufe (Ankünfte, Abfahrten nach Grund und Größe, Tag des Gästeziels, Tag des Aufstiegs).
+
+| Stufe | Ankünfte je Tag | weggefahren je Tag (geschickt) | Einnahmen je Tag | Gästeziel erreicht nach | Aufstieg nach |
+|---|---|---|---|---|---|
+| 1 | 6,6 (nur S) | 1,9 (Geduld 1,6, Bojen voll 0,3) | rund 50 € | 5 Tagen | 5 bis 6 Tagen |
+| 2 | 16,7 (S 11, M 4,6) | 5,4 (vor allem S: alle S-Boxen voll) | rund 350 € | 7 bis 9 Tagen | 11 bis 16 Tagen (vorher) |
+| 3 | 27,2 (S 12, M 10, L 3) | 8,7 (Bojen voll 5,4) | rund 1.400 € | 14 bis 16 Tagen | 19 bis 22 Tagen |
+
+**Fund:** Stufe 2 war auf 15 Tage gewachsen (Tabelle oben: 11). Das Gästeziel war nach 7 bis 9 Tagen erreicht, danach wartete man 5 bis 7 Tage (25 bis 35 Minuten bei 1x) nur auf das Geld für den Durchstich (2.200 € in zwei Abschnitten zu 1.100 €), oft über den ersten Winter hinweg. Seit Tagestörn, Wasserhähnen (P31), Preisstufe und Bojenfeld gibt es in Stufe 2 mehr Dinge zu kaufen, die Kasse ist beim Gästeziel leer.
+
+**Änderung:** Durchstich zur Ostsee (und Molen und Wellenbrecher an offenen Küsten) 2.200 € auf 1.500 € (Abschnitte 800 € und 700 €). Ruf, Gästeziele, Stegpreise und Ankünfte bleiben.
+
+| Rechnung (30 Läufe, Median) | Stufe 1 / 2 / 3 vorher | nachher | Gesamt vorher | nachher |
+|---|---|---|---|---|
+| geschickt | 6 / 15 / 21 | 6 / 12 / 20 | 103 | 102 |
+| gemütlich | 5 / 18 / 24 | 5 / 16 / 24 | 125 | 123 |
+| `--spieler zeitraffer` | 5 / 15 / 21 | 5 / 13 / 21 | 107 | 106 |
+
+Zwischen Gästeziel und Aufstieg liegen jetzt 3 bis 5 Tage: zwei Bauabschnitte brauchen mindestens drei Morgen, dazu der Winter, wenn er dazwischen fällt. Spätere Stufen verschieben sich kaum (der gesparte Tag in Stufe 2 geht in Stufe 3 bis 6 zum Teil wieder verloren, weil der Winter anders fällt).
+
+**Im Spiel (Zeitraffer im Browser, `tools/zeitraffer/lauf.cjs`, mit 1.500 €):** PC Küste 1 Seed 11: Stufe 2 / 3 / 4 an Tag 6 / 21 / 43, Ziel Stufe 6 an Tag 110. Handy Küste 3 Seed 5: Tag 6 / 16 / 40, Ziel an Tag 104. 0 Fehler. Am PC kam das Gästeziel erst an Tag 16 und der erste Winter (Tag 17 bis 18) lag zwischen den Abschnitten; dort war das Geld nicht mehr die Hürde (Kasse 1.177 € am Tag des Gästeziels).
+
+**Geprüft und gelassen:**
+- Stufe 1 (5 bis 6 Tage, rund 25 Minuten) passt: ein Kauf fast jeden Tag (Brötchenservice, Toilette, Bootsverleih), der Ausbau für 140 € kommt mit dem Gästeziel.
+- Ruf ist in Stufe 1 bis 3 nie die Hürde (geschickt 4,0 bis 5,0, Ziele 2,5 / 3,0 / 3,5). Für den gemütlichen Einstieg gewollt; erst ab Stufe 5 zählt der Ruf (Bereich Balancing 4 bis 7).
+- Schwimmsteg D 9.000 €: zum Vergleich mit 7.600 € gerechnet, spart im Mittel nur einen halben Tag, weil das Warten am Ende von Stufe 3 vor allem der Winter ist. Bleibt.
+- Weggefahrene Boote: Rund ein Drittel der Ankünfte findet in Stufe 1 bis 3 keinen Platz, auch beim geschickten Spieler. In Stufe 1 und 2 sind es fast nur S-Boote (die S-Boxen sind abends voll), in Stufe 3 drehen sie meist ab, weil alle fünf Wartebojen belegt sind (ohne Bewertung). Das ist der Zug zum nächsten Steg und bleibt so; die Zahl der Wartebojen hängt an der Landschaft (Bereich Boote und Verkehr).
 
 ## Preisstufe (P35, 22.11.2026)
 
