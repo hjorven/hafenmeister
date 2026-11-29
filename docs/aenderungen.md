@@ -12,6 +12,9 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 - Die Einführung wartet, solange ein Fenster der Spielstände offen ist (zum Beispiel die Meldung über einen beschädigten Spielstand).
 - Wochenhafen: Der Chip links hat ein eigenes Symbol und sieht nicht mehr aus wie der Tagesziele-Chip.
 
+- Fischkutter fahren jetzt zum Fang: An den meisten Tagen laufen die Kutter an ihren festen Plätzen früh am Morgen aus und kommen mittags zurück, nicht im Winter und nicht bei Sturm. Vorher lagen sie die ganze Saison still.
+- Die Seenotretter fahren an jedem vierten Tag gegen Mittag eine kurze Übungsfahrt vor dem Hafen, nicht nur bei Sturm.
+- Mehr Hafenklänge: Bei der Sturmwarnung ertönt ein Warnsignal, beim Auslaufen der Seenotretter ihr Signal, große Schiffe geben beim Ablegen einen langen Ton mit dem Horn, und nah im Bild hört man den Motor ablegender Boote. Die Klänge gab es schon, sie wurden nur nie abgespielt.
 - Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (54.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
 - Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
 - Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.
