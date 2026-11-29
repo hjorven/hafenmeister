@@ -65,6 +65,21 @@ export function steigt(state, ctx, clock = uhr(state), tag = state.day) {
   return wasserstandBei(h + 0.05) > wasserstandBei(h);
 }
 
+/**
+ * Wie die Tide gerade steht: 'hw' (Hochwasser) oder 'nw' (Niedrigwasser), wenn der Scheitel höchstens eine
+ * Dreiviertelstunde entfernt ist (das Wasser steht dann fast still), sonst 'flut' (steigt) oder 'ebbe' (fällt).
+ * Für den Pegel im Wetterknopf: "Ebbe 3,0 m" direkt nach dem Hochwasser oder "Flut -0,1 m" am Niedrigwasser
+ * lasen sich falsch (Prüfwelle 29.11.).
+ */
+export function phase(state, ctx, clock = uhr(state), tag = state.day) {
+  const h = stunden(ctx, tag, clock);
+  const vor = wasserstandBei(h) - wasserstandBei(h - 0.75);
+  const nach = wasserstandBei(h + 0.75) - wasserstandBei(h);
+  if (vor > 0 && nach <= 0) return 'hw';
+  if (vor < 0 && nach >= 0) return 'nw';
+  return nach > 0 ? 'flut' : 'ebbe';
+}
+
 /** Tiefe der Zufahrt bei Niedrigwasser in der aktuellen Stufe (Meter). */
 export function zufahrtTiefe(state) {
   const z = NORDSEE?.zufahrt ?? {};
