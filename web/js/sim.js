@@ -3383,6 +3383,8 @@ export function regionStage(ctx) {
 
 /** true, solange der Spielstand in (oder über) der Abschlussstufe steht und die Region noch nicht abgeschlossen ist. */
 function regionOffen(state, ctx) {
+  // Kreativmodus (P45): keine Ziele, also auch keine Sperre bis zum Regionsabschluss (Entscheidung P70)
+  if (state.modules?.kreativ?.an === true) return false;
   return !!ctx.rules.regionGoal && state.stage >= regionStage(ctx) && !state.regionDone;
 }
 

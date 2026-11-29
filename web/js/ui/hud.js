@@ -651,7 +651,7 @@ export function init(game) {
     doneShown = true;
     goalLine.hidden = false;
     goalLine.classList.add('done');
-    goalLine.textContent = 'Geschafft: Dein Seehafen ist fertig ausgebaut. Antippen zum Schließen.';
+    goalLine.textContent = 'Geschafft: Das Ziel der Region ist erreicht. Antippen zum Schließen.';
   });
   game.on('sim:select', ({ boatId, berths }) => {
     note = '';

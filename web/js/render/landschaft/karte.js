@@ -81,8 +81,9 @@ export function bauflaechen(stufe) {
   if (stufe >= 3) out.push(r('hafen', HAFENFLAECHE.x0, HAFENFLAECHE.y0, HAFENFLAECHE.x1, -13, 1.2));
   else out.push(r('hafen', -165, -86, 60, -24, null));
   out.push(r('hinterland-west', -330, -84, -170, -20, null));
-  out.push(r('hinterland-ost', 220, -84, 340, -20, null));
+  out.push(r('hinterland-ost', 220, -84, 340, stufe >= 7 ? -52 : -20, null));   // ab Stufe 7 stehen davor die Läden (P70)
   if (stufe >= 5) out.push(r('aussenkai', 2, 214, 150, 229, 1.3));
+  if (stufe >= 7) out.push(r('promenade-ost', 202, -48, 358, -13, 1.2));   // P70: Läden an der Promenade
   return out;
 }
 

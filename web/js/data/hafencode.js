@@ -34,11 +34,12 @@ const PRUEF_BITS = 15;
 // Feste Reihenfolgen (Version 1). Neue Einträge nur hinten anhängen, nie umsortieren oder löschen.
 export const REVIERE_V1 = ['ostsee', 'nordsee'];
 export const BAUTEN_V1 = ['a-haken', 'a-knick', 'b-steg', 'b-lang', 'b-tkopf', 'a-ausbau', 'c-steg', 'c-lang', 'c-tkopf',
-  'c-knick', 'c-stich', 'd-lang', 'd-stirn', 'kai-lang', 'd-gabel', 'b-neu', 'yachtsteg', 'bojenfeld-1', 'bojenfeld-2'];
+  'c-knick', 'c-stich', 'd-lang', 'd-stirn', 'kai-lang', 'd-gabel', 'b-neu', 'yachtsteg', 'bojenfeld-1', 'bojenfeld-2',
+  'e-lang', 'e-kopf'];
 export const VERSORGUNG_V1 = ['wc', 'dusche', 'essen', 'diesel', 'wlan', 'waesche', 'absaugen', 'strom'];
 export const SERVICES_V1 = ['bootsverleih', 'slip', 'raeucherei', 'fischhalle', 'baecker', 'hafencafe', 'grillplatz',
   'fahrradverleih', 'eisdiele', 'segelclub', 'mastenkran', 'ausruester', 'travellift', 'winterlager', 'segelmacher',
-  'seenotretter', 'fahrgastanleger', 'museumshafen', 'barkasse', 'kreuzfahrtterminal', 'marineanleger'];
+  'seenotretter', 'fahrgastanleger', 'museumshafen', 'barkasse', 'kreuzfahrtterminal', 'marineanleger', 'laeden'];
 /** Deko-Stücke des Kreativmodus (features/kreativ.js STUECKE). */
 export const DEKO_V1 = ['baenke', 'baeume', 'kuebel', 'laternen', 'rettungsring', 'anker', 'fischkisten', 'tonne'];
 export const DEKO_MAX = ECONOMY.kreativ?.maxStuecke ?? 150;
