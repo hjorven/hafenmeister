@@ -41,7 +41,7 @@ Namen (Stufe 1 und 2 "am See") übernimmt der Thread "Karten 7 bis 9" in `data/k
 | Nr | Fund | Was passiert ist |
 |---|---|---|
 | K46-1 | Bodden und Schären: Die Pflicht-See vor der Einfahrt (`SEE_NORD`, mindestens 4,6 m) lag im flachen Wasser als scharf begrenztes dunkles Rechteck, wie ein Schwimmbecken (Bodden Seed 4 am deutlichsten, Seed 3 und Schären schwächer) | behoben in `render/landschaft/gelaende.js` `punkt()`: Die Reede läuft nach Westen, Osten und Norden unregelmäßig 30 bis 150 Einheiten weit aus, weich zum Ufer hin; an der Südkante höchstens 60 Einheiten und nicht am Engpass (Seegatt, Durchstich, Nehrung unverändert). Innen wird nichts flacher. Bild unten |
-| K46-2 | Kreuzfahrtschiff streift beim Wenden nach dem Ablegen auf Küste 4 Seed 28 Land nördlich der Liegewanne (bekannter Rest aus P84) | Zählung siehe unten; nicht geändert, weil `pflicht()` in `natur.js` gerade der Thread "Karten 1 bis 3" umbaut |
+| K46-2 | Kreuzfahrtschiff streift beim Wenden nach dem Ablegen auf Küste 4 Seed 28 Land nördlich der Liegewanne (bekannter Rest aus P84) | Gezählt mit `pruefen.cjs --kuesten 4 --seeds 1-30`: 3 von 30 Bodden-Seeds (18 beim Einlaufen weit draußen im Seegatt, 27 und 28 beim Wenden nach dem Ablegen, 15 bis 24 von 336 Rumpfpunkten). Ursache: Land oder Flachwasser kurz hinter dem Nordrand der Pflicht-See, an einer Stelle, die eine einfache Tiefenregel nicht von harmlosen Seeds trennt. Nicht geändert, weil `pflicht()` und `seedTauglich` gerade der Thread "Karten 1 bis 3" umbaut; offen als Rest P84 |
 | K46-3 | Vorbeifahrer-Großschiffe im Bodden ziehen ein sehr langes Kielwasser, das auch über Inseln gezeichnet wird | nicht geändert (gilt für alle Küsten, nur Bild) |
 | K46-4 | Fährweg der Inselfähre (P71) als gerade Linie gemessen über Land | kein Fund: Nur der Hafenteil ist fest, der Weg hinaus kommt aus `game.fahrwasser.seeWeg`; P71 hat mit `pruefen.cjs --stufe 8` nachgemessen, 0 Funde für die Fähre |
 | K46-5 | Hafennamen-Vorschlag ("Nehrungshafen", "Dünenhafen") passt nicht zu jeder Küste | bewusst so gelassen: Der Name wird beim neuen Spiel vorgeschlagen, bevor die Küste gewürfelt ist; ein Name darf auch einfach ein Name sein |
@@ -49,7 +49,7 @@ Namen (Stufe 1 und 2 "am See") übernimmt der Thread "Karten 7 bis 9" in `data/k
 ![Bodden Seed 4 und Seed 3, Stufe 1, vorher (links) und nachher (rechts)](zusammenspiel/kartenpruefung-reede-bodden.jpg)
 
 Gegenproben nach K46-1: Tests ohne Browser 916 von 916 grün, `seeds-pruefen.mjs 12 1` über alle 15 Küsten (180 Seeds,
-0 durchgefallen), Stegbilder x Küste 1 bis 15 Seeds 1 bis 3 ohne Fund, Großschiffe Küste 4 bis 6 Seeds 1 bis 8 ohne Fund.
+0 durchgefallen), Stegbilder x Küste 1 bis 15 Seeds 1 bis 3 ohne Fund, Großschiffe Küste 4 bis 6 Seeds 1 bis 8 ohne Fund, Küste 1 bis 3 und 7 bis 15 Seeds 1 und 3 ohne Fund.
 
 ## Kollisionen mit anderen Threads
 
