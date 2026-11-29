@@ -397,6 +397,7 @@ export function init(game) {
   }
   const frac = (v) => v - Math.floor(v);
   const _ray = new THREE.Raycaster();
+  _ray.layers.enable(30);   // gesammelte Gebäudeteile (render/sammler.js)
   function dachHoehe(m, x, z, oben) {
     _ray.set(new THREE.Vector3(x, oben + 5, z), new THREE.Vector3(0, -1, 0));
     const hit = _ray.intersectObject(m, true)[0];
