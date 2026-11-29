@@ -6,7 +6,8 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
-- Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (54.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
+- Hafenstadt und Saisonziele nachjustiert: Der Yachthafen Ost kostet jetzt 120.000 € (Steg E verlängern 38.000 €, Kopf an Steg E 32.000 €, Läden 14.000 € und 32.000 €), damit Stufe 7 nicht schon am ersten Tag fertig gekauft ist. Saisonziele passen jetzt zu einem großen Hafen: XL-Gäste sind erreichbar (20 statt 45), das Einnahmen-Ziel ist höher (ab 300.000 €), Ruf ab 4,5, höchstens 8 große Schiffe. Erreichte Saisonziele bringen 7.000 € statt 2.300 €.
+- Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (heute 120.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
 - Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
 - Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.
 - Kreativmodus: Startstufe jetzt bis zur Hafenstadt (Stufe 7). Ehrentafel mit sechstem Schild „Hafenstadt“.
