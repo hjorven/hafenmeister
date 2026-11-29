@@ -610,6 +610,8 @@ export function punkt(px, py, stufe, region) {
         }
       }
     }
+    // Straße über den Damm zum Festland, wenn der Hafenort sonst auf einer Insel läge (natur.js landweg)
+    if (N.landweg && abstandZuLinie(px, py, N.landweg.punkte) < 4.5) typ = 'weg';
   } else {
     // ---------------- Wasser: Lagune, Bodden, Fluss, Förde oder offene See
     const dw = Math.max(0, -q.d);

@@ -74,6 +74,7 @@ Jedes Spiel bekommt einen von 15 Küstentypen und dazu einen eigenen Zufallswert
 - Land unter Gebäuden, Diensten, Straße und Stegzugängen der Stufen 1 und 2 (Kreise und Linien in `BEDARF.land`),
 - die Zufahrt durch das Seegatt bei x 178,
 - offenes, mindestens 4,6 m tiefes Wasser vor der Einfahrt (`SEE_NORD`, x -400 bis 440, y 245 bis 600): Reedebojen, Ankerfelder, Piers und Liegeplätze der großen Gäste. Dahinter gestaltet der Küstentyp. Schließt die Natur die Reede ein (zweite Nehrung, Haken, Bodden), führt ein Seeweg hinaus: `natur().seeweg = { punkte, halb: 80 }`, in der Richtung mit dem wenigsten Land bis in die offene See, gleich tief wie die Reede. Ein ganz geschlossener Bodden ohne offene See in der Nähe bleibt für sich (`seeweg` ist dann `null`), Schiffe kommen dort über den Bodden.
+- Landweg (29.11.2026): Hängt der Hafenort nicht über Land am Festland (Lagune oder Flussarm hinter dem Ort), führt ein Damm mit Straße zum nächsten Festland: `natur().landweg = { punkte, halb: 16 }`. Über einen Flussarm gibt es keinen Damm (`natur().ohneLandweg`), solche Seeds nimmt ein neues Spiel nicht. Der Inselhafen (Typ 10, `insel: true`) bleibt eine Insel. Test `tests/landweg.test.mjs`, Einzelheiten docs/zusammenspiel.md (Kartenprüfung Küste 1 bis 3).
 
 Die Kaifläche (`KAIFLAECHE`, x -150 bis 202, y -92 bis 6) schüttet der Ausbau erst ab Stufe 3 auf. Alle Pflichtbereiche gehen weich in die Natur über (kein Kasten). Watt hält Abstand zu ihnen.
 
