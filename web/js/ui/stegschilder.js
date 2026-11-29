@@ -88,6 +88,11 @@ body.foto #hm-stegschild-ebene, body.building #hm-stegschild-ebene, body.hm-uebe
   box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); pointer-events: auto; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent; will-change: transform; }
 .hm-stegschild[hidden] { display: none; }
+/* Wischen und Kneifen auf einem Schild übernimmt die Karte (druckAn/uebergeben), nicht der Browser.
+   Mit Kennung, weil .hm-neu button sonst manipulation setzt und der Browser den Finger abbricht. */
+#hm-stegschild-ebene .hm-stegschild { touch-action: none; }
+/* Am Touchgerät ist das Schild kleiner als ein Finger: unsichtbar größere Tippfläche (mind. 40 px hoch) */
+@media (pointer: coarse) { .hm-stegschild::before { content: ""; position: absolute; inset: -10px -6px; } }
 .hm-stegschild b { font-weight: 700; }
 .hm-stegschild i { display: block; width: 8px; height: 8px; background: #2fb24c; box-shadow: 0 0 0 1px #24364a; }
 .hm-stegschild.voll i { background: #e0453a; }
@@ -134,6 +139,35 @@ export function init(game) {
 
   const name = (id) => stegNamen[id] ?? `Steg ${id}`;
 
+  // ---------------------------------------------------------------- Wischen über ein Schild
+  // Ab Stufe 7 stehen viele Schilder mitten im Hafen. Ein Finger, der auf einem Schild landet und
+  // dann wischt (oder zu dem ein zweiter Finger kommt), gehört der Karte: Er wird an core/input.js
+  // übergeben (game.input.uebernehmen), sonst bleibt die Karte stehen und Kneifen zoomt nicht.
+  const WISCH_PX = 10;   // wie TAP_SLOP in core/input.js
+  let druck = null;      // { id, x, y, node } Finger auf einem Schild, noch ein möglicher Tipp
+  let klickSperre = 0;
+  function druckAn(ev) {
+    if (ev.button !== undefined && ev.button > 0) return;
+    druck = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, node: ev.currentTarget };
+  }
+  function uebergeben() {
+    const d = druck; druck = null;
+    const canvas = game.renderer?.domElement ?? game.canvas;
+    if (!d || !canvas || !game.input?.uebernehmen) return;
+    klickSperre = performance.now() + 600;
+    try { d.node.releasePointerCapture?.(d.id); } catch { /* schon frei */ }
+    try { canvas.setPointerCapture(d.id); } catch { /* Finger schon weg */ }
+    const r = canvas.getBoundingClientRect();
+    game.input.uebernehmen(d.id, { x: d.x - r.left, y: d.y - r.top });
+  }
+  function druckBewegt(ev) {
+    if (!druck || ev.pointerId !== druck.id) return;
+    if (Math.hypot(ev.clientX - druck.x, ev.clientY - druck.y) >= WISCH_PX) uebergeben();
+  }
+  function druckEnde(ev) { if (druck && ev.pointerId === druck.id) druck = null; }
+  // Zweiter Finger irgendwo (meist auf der Karte): den ersten mitnehmen, bevor core/input.js zählt
+  window.addEventListener('pointerdown', (ev) => { if (druck && ev.pointerId !== druck.id) uebergeben(); }, true);
+
   function abgleichen() {
     const g = game.stege?.gebaut?.();
     const s = game.sim?.state;
@@ -154,8 +188,15 @@ export function init(game) {
           const zahl = el('span', 'hm-stegschild-zahl');
           node.append(kurz, punkt, zahl);
           node.hidden = true;
-          node.addEventListener('pointerdown', (ev) => ev.stopPropagation());
-          node.addEventListener('click', (ev) => { ev.stopPropagation(); antippen(e.steg); });
+          node.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); druckAn(ev); });
+          node.addEventListener('pointermove', druckBewegt);
+          node.addEventListener('pointerup', druckEnde);
+          node.addEventListener('pointercancel', druckEnde);
+          node.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (performance.now() < klickSperre) return;   // war ein Wischen, das die Karte bekam
+            antippen(e.steg);
+          });
           ebene.append(node);
           sch = { node, zahl, text: null };
           schilder.set(e.steg, sch);
@@ -282,6 +323,14 @@ export function init(game) {
     if (e.closest('#hm-stegschild-ebene') || e.closest('#hm-zeiger-ebene') || e.closest('#hm-auslastung-ebene')) return false;
     return true;
   }
+  function masseVon(sch) {
+    const w = sch.node.offsetWidth, h = sch.node.offsetHeight;
+    if (w > 0 && h > 0) return { w, h };
+    const z = sch.klein ? 7 : 8.5;   // Pixelify Sans, 11 oder 13 px
+    const kurz = stegKurz(sch.node.dataset.steg).length;
+    const zahl = sch.text ? sch.text.length : 0;
+    return { w: Math.round(7 + z * kurz + (zahl ? 11 + z * zahl : 0)), h: sch.klein ? 15 : 17, geschaetzt: true };
+  }
   function verdeckungPruefen() {
     const stage = document.getElementById('stage');
     const canvas = game.renderer?.domElement;
@@ -331,18 +380,22 @@ export function init(game) {
     liste.sort((a, b) => a.p.x - b.p.x);
     const belegtRe = [];   // schon gesetzte Schilder als Rechtecke { l, r, t, b }
     for (const { sch, p } of liste) {
-      if (!sch.masse) sch.masse = { w: sch.node.offsetWidth || 34, h: sch.node.offsetHeight || 18 };
+      // Versteckte Schilder haben keine Maße (offsetWidth 0): dann schätzen und messen, sobald es steht.
+      // Früher blieb der Ersatzwert 34 x 18 hängen, dann überlappten Schilder wie "F 0" und "B 28".
+      if (!sch.masse || (sch.masse.geschaetzt && !sch.node.hidden)) sch.masse = masseVon(sch);
       const { w, h } = sch.masse;
       // Versuche: Reihe für Reihe höher, je Reihe gerade darüber, dann etwas nach rechts oder links
       // (der Stiel bleibt am Steg)
-      let stiel = 6, y = 0, x = p.x, re = null, passt = false;
+      let stiel = 6, y = 0, x = p.x, re = null, passt = false, zeile = 0;
       for (let reihe = 0; reihe < REIHEN && !passt; reihe++) {
         for (const seite of [0, 1, -1]) {
           stiel = 6 + reihe * (h + 5);
           y = p.y - stiel - 2;
           x = p.x + seite * (w / 2 - 6);
           re = { l: x - w / 2 - 2, r: x + w / 2 + 2, t: y - h - 2, b: y + 2 };
-          if (!belegtRe.some((q) => re.l < q.r && re.r > q.l && re.t < q.b && re.b > q.t)) { passt = true; break; }
+          // Halb aus dem Bild ragende Schilder (oben über den Rand geschoben) lassen sich nicht sicher tippen
+          const imBild = re.t >= 0 && re.l >= -2 && re.r <= rr.width + 2;
+          if (imBild && !belegtRe.some((q) => re.l < q.r && re.r > q.l && re.t < q.b && re.b > q.t)) { passt = true; zeile = reihe; break; }
         }
       }
       sch.soll = passt ? [x + rr.left, y + rr.top] : null;
@@ -351,6 +404,9 @@ export function init(game) {
       if (!zeigen) continue;
       belegtRe.push(re);
       if (sch.stiel !== stiel) { sch.stiel = stiel; sch.node.style.setProperty('--stiel', `${stiel}px`); }
+      // Untere Reihen liegen oben: Der lange Stiel eines höheren Schilds läuft sonst quer über die Zahl darunter
+      const zi = String(REIHEN - zeile);
+      if (sch.node.style.zIndex !== zi) sch.node.style.zIndex = zi;
       const sx = Math.round(x - p.x);
       if (sch.stielX !== sx) { sch.stielX = sx; sch.node.style.setProperty('--stiel-x', `${sx}px`); }
       const tr = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;

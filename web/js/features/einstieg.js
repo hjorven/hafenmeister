@@ -555,6 +555,21 @@ export async function init(game) {
     const rechtsStehen = h.height < 500 && k && k.x < h.width * 0.6;
     let breite = rechtsStehen ? Math.min(300, rechts - 12) : Math.min(360, rechts - 12);
     let links = rechtsStehen ? rechts - breite : null;
+    // Querformat: Die Blase steht ganz neben dem Kreis, nie halb darüber (iPhone quer: wartendes Boot
+    // knapp links der Mitte lag sonst halb unter der rechten Blase). Lieber etwas schmaler auf der
+    // gewohnten Seite (rechts, dort liegen selten die Stege), sonst links daneben.
+    if (h.height < 500 && k && !nebenSeite) {
+      const frei = { rechts: rechts - (k.x + k.w / 2 + 10), links: k.x - k.w / 2 - 10 - 12 };
+      const deckt = (lx, b) => k.x + k.w / 2 > lx - 6 && k.x - k.w / 2 < lx + b + 6;
+      if (deckt(links ?? 12, breite)) {
+        const seite = rechtsStehen ? (frei.rechts >= 220 ? 'rechts' : frei.links >= 220 ? 'links' : null)
+          : (frei.links >= 220 ? 'links' : frei.rechts >= 220 ? 'rechts' : null);
+        if (seite) {
+          breite = Math.min(breite, frei[seite]);
+          links = seite === 'rechts' ? rechts - breite : null;
+        }
+      }
+    }
     if (nebenSeite) {
       links = seite + 10;
       breite = Math.min(rechtsStehen ? 300 : 360, rechts - links - 10);

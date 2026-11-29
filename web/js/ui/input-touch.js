@@ -133,11 +133,27 @@ export function init(game) {
   // Waehrend einer Schleppleine (gesten.js: ui:tow ... ui:tow-end) bleibt die
   // Ansicht stehen und die Karte verborgen (Klasse hm-leine), sonst wandern die
   // Ringe unter dem Finger weg. Erst nach dem Loslassen geht es weiter.
-  let shifted = 0;
+  // Hochkant: um die halbe Kartenhöhe nach oben, und weiter, falls das Boot sonst noch unter der Karte
+  // läge. Quer (Karte rechts daneben): nur wenn das Boot unter der Karte liegt, so weit nach links,
+  // dass es mitten in der freien Fläche steht (früher blieb es dort halb verdeckt).
+  let shifted = null;   // { x, y } in Pixeln, um die die Ansicht verschoben wurde
   let towing = false;
   const release = () => {
     document.body.classList.remove('hm-boot-gewaehlt');
-    if (shifted) { cam.panBy(0, shifted); shifted = 0; }
+    if (shifted) { cam.panBy(shifted.x, shifted.y); shifted = null; }
+  };
+  // Bildschirmpunkt des gewählten Boots (Pixel relativ zur Leinwand), null wenn nicht im Bild
+  const bootPunkt = (boatId) => {
+    const T = game.THREE;
+    if (!T || !game.scene || !cam.camera) return null;
+    const id = String(boatId).replace(/^b/, '');
+    let obj = null;
+    game.scene.traverse((o) => { const pk = o.userData?.pick; if (!obj && pk?.type === 'boat' && String(pk.id).replace(/^b/, '') === id) obj = o; });
+    if (!obj) return null;
+    const v = obj.getWorldPosition(new T.Vector3()).project(cam.camera);
+    if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) return null;
+    const c = el.getBoundingClientRect();
+    return { x: (v.x + 1) / 2 * c.width, y: (1 - v.y) / 2 * c.height, links: c.left, oben: c.top };
   };
   // Nach dem Zuweisen kommt kein sim:select mehr, die Karte schliesst sich aber
   const cardEl = document.getElementById('card');
@@ -152,11 +168,22 @@ export function init(game) {
     // Erst nach dem Rendern der Karte messen
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const card = document.getElementById('card');
-      if (towing || !card || card.hidden || !document.body.classList.contains('hm-boot-gewaehlt')) return;
+      if (towing || shifted || !card || card.hidden || !document.body.classList.contains('hm-boot-gewaehlt')) return;
+      const r = card.getBoundingClientRect();
+      const p = bootPunkt(boatId);
       const portrait = innerHeight >= innerWidth;
-      if (!portrait) return;   // quer liegt die Karte rechts daneben
-      shifted = Math.round(card.getBoundingClientRect().height / 2);
-      cam.panBy(0, -shifted);
+      let dx = 0, dy = 0;
+      if (portrait) {
+        dy = Math.round(r.height / 2);
+        const oben = p ? r.top - p.oben : 0;   // Oberkante der Karte relativ zur Leinwand
+        if (p && p.y - dy > oben - 50) dy = Math.round(p.y - oben * 0.55);
+      } else if (p) {
+        const links = r.left - p.links;       // linke Kante der Karte relativ zur Leinwand
+        if (p.x > links - 40 && r.top - p.oben < p.y + 30) dx = Math.round(p.x - links / 2);
+      }
+      if (!dx && !dy) return;
+      shifted = { x: dx, y: dy };
+      cam.panBy(-dx, -dy);
     }));
   };
   game.on('sim:select', ({ boatId } = {}) => onSelect(boatId));
