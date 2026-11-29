@@ -110,6 +110,28 @@ test('Tag 1: nur Boote der Stufe 1 kommen, verteilt auf den Tag', () => {
   assert.equal(s.upcoming.length, 0);
 });
 
+test('Einstieg hält ein Boot mit ruhender Geduld: es fährt nicht weg, nach dem Loslassen zählt die Geduld neu', () => {
+  const s = quietState();
+  const b = waitingBoat(s);
+  sim.holdBoat(s, b.id, true, { geduld: false });
+  let ev = sim.tick(s, ctx, RULES.queue.patience * 3);
+  assert.ok(!ev.some((e) => e.type === 'turnedAway'), 'gehaltenes Boot fährt nicht aus Ungeduld weg');
+  assert.equal(sim.patienceLeft(s, ctx, b.id), RULES.queue.patience);
+  assert.equal(sim.patienceRunning(s, ctx, b.id), false);
+  sim.holdBoat(s, b.id, false);
+  assert.equal(s.boats[b.id].geduldRuht, undefined);
+  assert.equal(sim.patienceLeft(s, ctx, b.id), RULES.queue.patience, 'nach dem Loslassen volle Geduld');
+  ev = sim.tick(s, ctx, RULES.queue.patience - 2);
+  assert.ok(!ev.some((e) => e.type === 'turnedAway'));
+  ev = sim.tick(s, ctx, 3);
+  assert.ok(ev.some((e) => e.type === 'turnedAway' && e.boatId === b.id && e.reason === 'patience'));
+  // Ausgewählt (ohne Option) bleibt die Geduld wie bisher
+  const s2 = quietState();
+  const b2 = waitingBoat(s2);
+  sim.holdBoat(s2, b2.id, true);
+  assert.ok(sim.tick(s2, ctx, RULES.queue.patience + 1).some((e) => e.type === 'turnedAway' && e.boatId === b2.id));
+});
+
 test('Warten: wer zu lange wartet oder keinen Platz in der Schlange hat, fährt weiter', () => {
   const s = quietState();
   const b = waitingBoat(s);

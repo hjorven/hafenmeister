@@ -629,7 +629,8 @@ export async function init(game) {
   function halte(an) {
     if (!api.holdBoat) return;
     if (an) {
-      for (const b of api.waitingBoats()) if (!b.held) { api.holdBoat(b.id, true); gehalten.add(b.id); }
+      // Auch die Geduld ruht: Wer den Text noch liest, soll das erste Boot nicht wegfahren sehen
+      for (const b of api.waitingBoats()) if (!gehalten.has(b.id)) { api.holdBoat(b.id, true, { geduld: false }); gehalten.add(b.id); }
     } else if (gehalten.size) {
       for (const id of gehalten) if (id !== api.selected) api.holdBoat(id, false);
       gehalten.clear();
@@ -687,7 +688,14 @@ export async function init(game) {
     // Flaches Querformat: immer mittig rahmen, der Steg liegt dort sonst knapp über dem Rand
     const f = freieFlaeche(60);
     if (!QUER.matches && imBild(punktAufBildschirm(best.w), f)) return;
-    game.camera.flyTo((bp.x + mx) / 2, (bp.z + mz) / 2);
+    // Liegt das Boot noch weit draußen (PC: die Kamera ist zum anfahrenden Boot gefahren), passt die Mitte
+    // allein nicht: dann so weit herauszoomen, dass Boot und Steg beide im Bild sind (nie hinein, gedeckelt).
+    const cam = game.camera;
+    const seite = (cam.screenW || 1) / (cam.screenH || 1);
+    const noetig = Math.max(Math.abs(bp.x - mx), Math.abs(bp.z - mz) * seite) * 1.5 + 20;
+    const breite = Number.isFinite(cam.viewWidth) && noetig > cam.viewWidth
+      ? Math.min(noetig, cam.viewWidth * 2.2) : undefined;
+    cam.flyTo((bp.x + mx) / 2, (bp.z + mz) / 2, breite);
   }
 
   function setzeKreis() {
@@ -721,7 +729,7 @@ export async function init(game) {
   }
   const darf = () => !game.meldungen || game.meldungen.darf('einstieg');
   function hinweisTakt(e) {
-    const ruhig = !document.body.classList.contains('card-open') && !document.body.classList.contains('building') && !document.body.classList.contains('foto') && !document.body.classList.contains('hm-feier-an');
+    const ruhig = !document.body.classList.contains('card-open') && !document.body.classList.contains('building') && !document.body.classList.contains('foto') && !document.body.classList.contains('hm-feier-an') && !document.querySelector('.hm-save-backdrop');
     if (aktuell?.startsWith('hinweis:')) {
       const jetzt = performance.now();
       const dt = Math.min(250, Math.max(0, jetzt - hinweisTaktZuletzt));
@@ -773,7 +781,8 @@ export async function init(game) {
 
   function entscheide() {
     // Überblicksflug beim Laden (main.js, body.hm-ueberblick): nichts zeigen, Willkommen zählt erst danach
-    if (document.body.classList.contains('hm-ueberblick')) {
+    // Ebenso solange ein Fenster der Spielstände über allem liegt (Start-Karte, beschädigter Stand)
+    if (document.body.classList.contains('hm-ueberblick') || document.querySelector('.hm-save-backdrop')) {
       tipp.hidden = true; ring.hidden = true; k = null;
       willkommenSeit = performance.now();
       return;
