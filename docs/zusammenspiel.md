@@ -476,3 +476,35 @@ Geprüft und in Ordnung: Schleppleine vom ersten Boot zur Box (hoch und quer), B
 Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Bootskarte Handy 50,6, quer 61,3; Baumenü Handy 64,4, quer 62,1. Die Stegschild-Ebene zählt mit ihrer Tippfläche jetzt 3 bis 4 % statt 2 % (das Werkzeug misst Tippflächen, nicht Sichtbares).
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
+
+## Karten 13 bis 15 (Prüfwelle 29.11.2026)
+
+Thread "Karten 13 bis 15 mit Screenshots prüfen". Shilshole Bay (13), Bucht von Kotor (14) und Porto Cervo (15), je Ostsee und Nordsee (`?revier=nordsee`), Stufe 1 bis 7, Handy und PC, Seed 1: 84 Lagen, je ein Bild der Startansicht und eins der ganzen Küste von oben. Stufe 8 (Fährhafen, P71) war noch nicht auf main.
+
+```bash
+bash tools/build-pages.sh && (cd tests && node server.mjs 4180) &
+node tools/zusammenspiel/karten-bilder.cjs /tmp/karten --kuesten 13-15 --stufen 1-7 --reviere ostsee,nordsee --geraete handy,pc
+```
+
+Bilder: `/mnt/project-files/kartenpruefung/kueste-13/` bis `kueste-15/` (je Küste eine Übersicht Stufe 1 bis 7 je Revier, `daten.json` mit Stufenname, Ausbauname und Engpassart je Lage).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Konsolenfehler in 84 Lagen | keine |
+| `node tools/seeds-pruefen.mjs 30 1 13,14,15` (Fahrwasser, Bojen, Anker, Liegeplätze, Leuchttürme, Seeweg) | 90 Seeds, 0 durchgefallen |
+| Fahrwasser Stufe 3 und 4, Küste 14 und 15, Stegbild 0 und 5 (`tools/fahrwasser-pruefen.cjs`) | 61 Verstöße vorher, 53 nachher; dieselben Arten wie auf allen Küsten (Anlegen am Steg), nichts Neues |
+| Engpass | 13 Durchstich (Lücke im Wellenbrecher), 14 und 15 Molen |
+| Nordsee | Küste 13 bis 15 sind nicht in der Nordsee-Auswahl (`data/regions.js` kuesten 7, 3, 1, 10, 9); nur über die Adresse erreichbar |
+
+### Funde
+
+| Nr | Fund | Was passiert ist |
+|---|---|---|
+| K13-1 | Bucht von Kotor und Porto Cervo sind tiefe, stille Buchten. Der Ausbau "Molen und Wellenbrecher" zog in Stufe 3 und 4 trotzdem einen rund 250 m langen Steinwall quer durch die Bucht, an beiden Enden offen im Wasser. Dort läuft kein Seegang auf den Hafen zu; ein solcher Wall ergibt keinen Sinn. | behoben: `stil.wellenbrecher: 'kurz'` in `natur.js` (Küste 14, 15), `wellenbrecher()` in `gelaende.js` baut dort in Stufe 3 und 4 nur kurze Molenflügel an der Einfahrt. Ab Stufe 5 unverändert, weil der Wall dann Kai und Piers trägt. Wirkung des Ausbaus (Einfahrt 4 m, Plätze, Stufe 3) bleibt. |
+| K13-2 | Küste 13: Ausbau "Durchstich zur Ostsee", obwohl dort eine schon vorhandene Lücke im Wellenbrecher ausgebaut wird; Küste 14 und 15 "Bootssteg am See". | an Thread "Karten 7 bis 9" gegeben, der die Namen in `data/kuestennamen.js` zentral setzt ("Einfahrt im Wellenbrecher", "in der Bucht") |
+| K13-3 | Ab Stufe 5 liegen Kai und Piers auf 14 und 15 frei im Wasser (auf 13 hängt der Wall im Westen am Land). | gemeldet an Thread "Karten 10 bis 12", der das zentral in `gelaende.js` behebt |
+| K13-4 | Nordsee an offenen Küsten: Die "Seeschleuse zwischen den Molen" sitzt zwischen Wällen, die an ihren Enden offen sind; Boote könnten außen herum fahren. Auf 13 bis 15 nur über die Adresse zu sehen, betrifft aber die Nordsee-Küsten 9 und 10. | an den Koordinator gemeldet |
+
+Geprüft und in Ordnung: Stege, Gebäude und Bojen an Land beziehungsweise im Wasser auf allen drei Küsten, Ankerfeld und Wartebojen im freien Wasser, Großschiffpiers ab Stufe 6 im tiefen Wasser, Steg E (Stufe 7) im Becken Ost. Auf Shilshole Bay trägt der natürliche Wellenbrecher ab Stufe 5 Kai und Piers mit Landanschluss im Westen, das passt zum echten Vorbild.
+
+![Küste 14 und 15, Stufe 3: links vorher, rechts nachher](zusammenspiel/karten-14-15-wellenbrecher.jpg)

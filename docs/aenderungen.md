@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Bucht von Kotor und Porto Cervo: Der Ausbau "Molen und Wellenbrecher" baut dort in den stillen Buchten nur noch kurze Molenflügel an der Einfahrt statt eines langen Steinwalls quer durchs Wasser.
 - Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
 - Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
 - Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
