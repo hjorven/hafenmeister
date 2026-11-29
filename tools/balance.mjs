@@ -17,6 +17,7 @@
 //   node tools/balance.mjs --ohne-ansicht         nur die Regeln, ohne Zeit der 3D-Ansicht
 //   node tools/balance.mjs --preis gehoben        Preisstufe für alle so wählen (P35; sonst je Profil, siehe PROFILE)
 //   node tools/balance.mjs --revier nordsee       Nordsee-Hafen mit Ebbe und Flut (P57, docs/nordsee.md)
+//   node tools/balance.mjs --langzeit 4           nach dem Abschluss 4 Saisons weiter: Stufe 7, Saisonziele, Leerlauf
 //
 // Services kommen aus web/js/services/rules.js, Ereignisse sind nicht eingerechnet
 // (siehe docs/balancing.md).
@@ -39,6 +40,7 @@ import { haengeEin as postEinhaengen } from '../web/js/features/gaestepost.js';
 import { haengeEin as preisEinhaengen, waehle as preisWaehlen, darfWaehlen as preisDarf, klugeWahl as preisKlug } from '../web/js/features/preisstufe-regeln.js';
 import { haengeEin as besucherEinhaengen } from '../web/js/features/besucher-regeln.js';
 import { haengeEin as nachruestEinhaengen, angebote as nachruestAngebote, kaufen as nachruestKaufen } from '../web/js/features/nachruesten.js';
+import { nacht as aufstiegNacht, aufstiegState } from '../web/js/features/aufstieg.js';
 import { angebote as baggerAngebote, kaufen as baggerKaufen, merken as baggerMerken, haengeEin as baggerEinhaengen } from '../web/js/features/baggern.js';
 
 // Hat harbor.js für eine Stufe aus economy.js noch keine Plätze (Stufe 6 vor dem Export der
@@ -172,7 +174,9 @@ let PREIS = null;
 // Revier (P57): 'ostsee' (Standard) oder 'nordsee' (Ebbe und Flut, features/gezeiten-regeln.js)
 let REVIER = 'ostsee';
 
-export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll = null, mitEreignissen = true, beobachter = null, ansicht = MIT_ANSICHT } = {}) {
+// weiter: so viele Spieltage nach dem Regionsabschluss weiterspielen (Langzeitspiel: Stufe 7, Saisonziele des
+// Endlosspiels aus features/aufstieg.js). 0 = die Partie endet mit dem Abschluss.
+export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll = null, mitEreignissen = true, beobachter = null, ansicht = MIT_ANSICHT, weiter = 0 } = {}) {
   const prof = PROFILE[profilName];
   // Mit Ansicht: eigene Warteschlangen-Regeln je Spiel, die Anfahrt folgt der Stufe (siehe ablegen())
   const regeln = ansicht ? { ...RULES, queue: { ...RULES.queue, approachMax: ANSICHT.anfahrt[1] } } : RULES;
@@ -237,9 +241,13 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
 
   // Ebbe und Flut wie im Spiel (features/gezeiten.js): als Letztes, nach den Bootsgeschichten (Hook 'arrivals')
   gezeitenEinhaengen((n, f) => sim.addHook(ctx, n, f));
+  // Endlosspiel nach dem Abschluss wie im Spiel (features/aufstieg.js, Hook 'night'): Saisonziele, Sterne, Belohnung
+  if (weiter) sim.addHook(ctx, 'night', aufstiegNacht);
 
   const lauf = { stufeTag: { 1: 1 }, zielTag: {}, sparTage: {}, pausen: [], letzterKauf: 1, kaeufe: 0,
-    einStufe: {}, ende: null, grossschiffBesuche: 0, leerlauf: {}, geldAmTag: {} };
+    einStufe: {}, ende: null, grossschiffBesuche: 0, leerlauf: {}, geldAmTag: {},
+    quellen: {},   // [stufe][quelle oder service-id] = Summe (Einnahmen je Quelle, Bericht --langzeit)
+    nach: { geldBeiAbschluss: null, leerTage: 0, saisonTage: 0, letzterKaufTag: null, geldAmEnde: null } };
   let abgewiesen = {}; let unerfuellt = {};
   const rufWert = () => sim.reputation(state);
 
@@ -248,6 +256,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     lauf.kaeufe++;
     if (state.day - lauf.letzterKauf > 0) lauf.pausen.push([state.day - lauf.letzterKauf, state.stage]);
     lauf.letzterKauf = state.day;
+    if (lauf.ende) lauf.nach.letzterKaufTag = state.day;
     protokoll?.push(`Tag ${state.day}: kauft ${art} ${id} für ${kosten} €`);
     return true;
   };
@@ -398,6 +407,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
   };
 
   const zielErreicht = () => {
+    if (lauf.ende) return false;
     const z = E.stufen[state.stage - 1].ziel;
     if (!inLetzterStufe()) return false;
     if (rufWert() < z.ruf) return false;
@@ -438,6 +448,11 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
         } else if (ev.type === 'feeReady') {
           const b = state.boats[ev.boatId];
           for (const w of b?.wishes ?? []) if (!ev.wishesMet.includes(w)) unerfuellt[w] = (unerfuellt[w] || 0) + 1;
+        } else if (ev.type === 'seasonEnd') {
+          lauf.nach.saisons = [...(lauf.nach.saisons || []), { saison: ev.saison, ziele: ev.ziele.map((z) => ({ art: z.art, soll: z.soll, ist: z.ist, ok: z.ok })) }];
+        } else if (ev.type === 'dayEnd' && weiter) {
+          const q = (lauf.quellen[stufe] ||= {});
+          for (const [k, v] of Object.entries(ev.bericht?.einnahmen ?? {})) if (k !== 'sonstiges') q[k] = (q[k] || 0) + v;
         } else if (ev.type === 'evening') {
           liegend = sim.mooredBoats(state).filter((b) => !b.stationed)
             .map((b) => ({ id: b.id, klasse: b.size, antrieb: b.motor ? 'motor' : 'segel', ...(b.dienste ? { dienste: { ...b.dienste } } : {}) }));
@@ -455,13 +470,25 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     const abschluss = SVC.tagesabschluss(svc, { tag, winter, wetter, boote: liegend }, r);
     for (const d of abschluss.dienstBezahlt) { const b = state.boats[d.boatId]; if (b?.dienste?.[d.id] === 'offen') b.dienste[d.id] = 'bezahlt'; }
     sim.addIncome(state, abschluss.summe);
+    if (weiter) { const q = (lauf.quellen[stufe] ||= {}); for (const e of abschluss.einnahmen) q[`svc:${e.id}`] = (q[`svc:${e.id}`] || 0) + e.betrag; }
     // Besuche großer Schiffe (Kreuzfahrtschiff, Flottenbesuch) zählen in der letzten Stufe
     if (inLetzterStufe()) {
-      lauf.grossschiffBesuche += abschluss.besuche.filter((b) => GROSSSCHIFF_BESUCHE.includes(b.art)).length;
+      const n = abschluss.besuche.filter((b) => GROSSSCHIFF_BESUCHE.includes(b.art)).length;
+      lauf.grossschiffBesuche += n;
+      // wie im Spiel (render/services.js): state.bigVisits zählt für Abschluss und Saisonziele
+      if (weiter && n) sim.addBigVisit(state, ctx, n);
     }
     lauf.einStufe[stufe] = (lauf.einStufe[stufe] || 0) + state.stats.totalIncome - geldVorher;
 
-    if (zielErreicht()) { lauf.ende = state.day; break; }
+    if (zielErreicht()) {
+      lauf.ende = state.day;
+      if (!weiter) break;
+      // Weiterspielen nach der Regionsfeier: der Ausbau zu Stufe 7 wird frei (sim.canAdvanceStage)
+      state.regionDone = true;
+      lauf.nach.geldBeiAbschluss = Math.round(state.money);
+      protokoll?.push(`Tag ${state.day}: Regionsabschluss, Geld ${Math.round(state.money)}`);
+    }
+    if (lauf.ende && state.day >= lauf.ende + weiter) break;
     const kaeufeVorher = lauf.kaeufe;
     if (state.day % prof.kaufAlleTage === 0) einkaufen();
     const preisArt = PREIS ?? prof.preis ?? 'normal';
@@ -475,11 +502,19 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     // Leerlauf: ein Saisontag, an dem der Spieler nichts kaufen konnte (nur zuweisen, kassieren, warten)
     if (!prof.nichts && !winter && lauf.kaeufe === kaeufeVorher) {
       lauf.leerlauf[state.stage] = (lauf.leerlauf[state.stage] || 0) + 1;
+      if (lauf.ende) lauf.nach.leerTage++;
     }
+    if (lauf.ende && !winter) lauf.nach.saisonTage++;
     lauf.geldAmTag[state.day] = Math.round(state.stats.totalIncome);
     protokoll?.push(`Tag ${state.day}${winter ? ' (Winter)' : ''}: Stufe ${state.stage}, Geld ${Math.round(state.money)}, Ruf ${rufWert().toFixed(2)}, Gäste ${state.stageGuests}, Boote ${sim.mooredBoats(state).length}, abgewiesen ${state.stats.turnedAway}`);
   }
+  if (weiter) {
+    lauf.nach.geldAmEnde = Math.round(state.money);
+    lauf.nach.endlos = aufstiegState(state).endlos;
+    lauf.nach.offen = optionen().map((o) => `${o.art}:${o.id}:${o.kosten}`);
+  }
   return {
+    nach: weiter ? lauf.nach : null, quellen: lauf.quellen,
     seed, profil: profilName, stufeTag: lauf.stufeTag, ende: lauf.ende, stufe: state.stage, ruf: rufWert(),
     kaeufe: lauf.kaeufe, laengstePause: Math.max(0, ...lauf.pausen.map((x) => x[0])),
     pauseJeStufe: Object.fromEntries(E.stufen.map((x) => [x.stufe, Math.max(0, ...lauf.pausen.filter((p) => p[1] === x.stufe).map((p) => p[0]))])),
@@ -501,7 +536,8 @@ function bericht(laeufe, json) {
   for (const profil of SPIELER) {
     const res = Array.from({ length: laeufe }, (_, i) => spiel(i + 1, profil));
     const stufen = {};
-    const N = E.stufen.length;
+    // Gerechnet wird bis zum Regionsabschluss (Stufe 6); Stufen darüber zeigt --langzeit
+    const N = RULES.regionStage ?? E.stufen.length;
     for (let n = 1; n <= N; n++) {
       const dauer = res.map((x) => {
         const a = x.stufeTag[n]; const b = n < N ? x.stufeTag[n + 1] : x.ende;
@@ -532,18 +568,53 @@ function bericht(laeufe, json) {
     console.log(`\nSpielertyp ${profil} (${o.laeufe} Läufe, ${o.fertig} bis zum Regionsabschluss)`);
     console.log('| Stufe | Name | Spieltage Median | 10 % bis 90 % | davon Sparen | Leerlauf | längste Pause ohne Kauf | Echtzeit bei 1x | mit Vorspulen |');
     console.log('|---|---|---|---|---|---|---|---|---|');
-    for (let n = 1; n <= E.stufen.length; n++) {
+    for (let n = 1; n <= (RULES.regionStage ?? E.stufen.length); n++) {
       const s = o.stufen[n];
       console.log(`| ${n} | ${E.stufen[n - 1].name} | ${s.median ?? '-'} | ${s.p10 ?? '-'} bis ${s.p90 ?? '-'} | ${s.sparen ?? '-'} | ${s.leerlauf} | ${s.pause} | ${s.median != null ? fmtZeit(s.median * tagMin) : '-'} | ${s.median != null ? fmtZeit(s.median * tagMin * typisch(n)) : '-'} |`);
     }
     const g = o.gesamt;
-    let typ = 0; for (let n = 1; n <= E.stufen.length; n++) typ += (o.stufen[n].median || 0) * tagMin * typisch(n);
+    let typ = 0; for (let n = 1; n <= (RULES.regionStage ?? E.stufen.length); n++) typ += (o.stufen[n].median || 0) * tagMin * typisch(n);
     console.log(`| | **Gesamt** | **${g.median ?? '-'}** | ${g.p10 ?? '-'} bis ${g.p90 ?? '-'} | | | | **${g.median != null ? fmtZeit(g.median * tagMin) : '-'}** | **${fmtZeit(typ)}** |`);
     console.log(`Käufe (Median): ${o.kaeufe}, längste Pause ohne Kauf (Median): ${o.laengstePause} Tage, Einnahmen bis Tag 30: ${o.einnahmenTag30} €`);
   }
   const u = out.untaetig;
   console.log(`\nZum Vergleich, Spielertyp untätig (${u.laeufe} Läufe, weist nie zu, kassiert nie, kauft nichts): Einnahmen bis Tag 30 ${u.einnahmenTag30} €, Gäste ${u.gaeste}, Ruf ${zahl(u.ruf)}`);
   console.log('Leerlauf = Saisontage der Stufe ohne Kauf (Median, nur zuweisen, kassieren, warten).');
+}
+
+// ------------------------------------------------------------------ Langzeitspiel (--langzeit)
+// Spielt nach dem Regionsabschluss weiter (Ausbau Stufe 7, Saisonziele des Endlosspiels) und zeigt, ob es
+// danach noch etwas zu tun gibt: Geld beim Abschluss, wann Stufe 7 steht, wann der letzte Kauf war, wie viele
+// Saisontage ohne Kauf bleiben, Einnahmen je Tag und wie oft jedes Saisonziel erreicht wird.
+function langzeit(laeufe, saisons) {
+  const weiter = saisons * (E.zeit.saisonTage + E.zeit.winterTage);
+  const ab = RULES.regionStage ?? 6;
+  for (const profil of SPIELER) {
+    const res = Array.from({ length: laeufe }, (_, i) => spiel(i + 1, profil, { weiter, maxTage: 900 }));
+    const ok = res.filter((x) => x.ende);
+    const q = (f) => quantil(ok.map(f).filter((v) => v != null), 0.5);
+    console.log(`\nLangzeit ${profil} (${ok.length} von ${laeufe} Läufen bis zum Abschluss, danach ${weiter} Tage = ${saisons} Saisons)`);
+    console.log(`Abschluss an Tag ${q((x) => x.ende)}, Geld dabei ${q((x) => x.nach.geldBeiAbschluss)} €, Stufe ${ab + 1} ${q((x) => x.stufeTag[ab + 1] != null ? x.stufeTag[ab + 1] - x.ende : null)} Tage danach, letzter Kauf ${q((x) => (x.nach.letzterKaufTag ?? x.ende) - x.ende)} Tage danach`);
+    console.log(`Saisontage ohne Kauf nach dem Abschluss: ${q((x) => x.nach.leerTage)} von ${q((x) => x.nach.saisonTage)}, Geld am Ende ${q((x) => x.nach.geldAmEnde)} €`);
+    const tage = {}; const summe = {};
+    for (const x of ok) {
+      for (const [st, quellen] of Object.entries(x.quellen)) {
+        const n = Number(st);
+        const bis = x.stufeTag[n + 1] ?? (x.ende + weiter);
+        if (x.stufeTag[n] == null) continue;
+        tage[n] = (tage[n] || 0) + (bis - x.stufeTag[n]);
+        summe[n] = (summe[n] || 0) + Object.values(quellen).reduce((a, b) => a + b, 0);
+      }
+    }
+    console.log('Einnahmen je Tag (Mittel): ' + Object.keys(tage).map((n) => `Stufe ${n} ${Math.round(summe[n] / tage[n])} €`).join(', '));
+    const ziele = {};
+    for (const x of ok) for (const s of x.nach.saisons || []) {
+      if (s.saison === 1) continue;   // erste Saison oft nur anteilig
+      for (const z of s.ziele) { const e = (ziele[z.art] ||= { ok: 0, n: 0, ist: [], soll: [] }); e.n++; if (z.ok) e.ok++; e.ist.push(z.ist); e.soll.push(z.soll); }
+    }
+    console.log('Saisonziele ab Saison 2 (erreicht, Median ist / soll): ' + Object.entries(ziele).map(([k, e]) =>
+      `${k} ${Math.round(100 * e.ok / e.n)} % (${Math.round(quantil(e.ist, 0.5) * 100) / 100} / ${quantil(e.soll, 0.5)})`).join(', '));
+  }
 }
 
 // ------------------------------------------------------------------ Aufruf
@@ -568,6 +639,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (HAFEN_ERGAENZT) console.warn(`Hinweis: harbor.js kennt nur Stufen bis ${HAFEN_STUFEN}, gerechnet wird dort mit den Plätzen der Stufe ${HAFEN_STUFEN}.`);
   if (args.includes('--pruefen')) {
     console.log(`Daten in Ordnung: ${HAFEN.plaetze.length} Plätze, ${E.stegprojekte.length} Stegprojekte, ${Object.keys(E.bauwerke).length} Bauwerke, ${Object.keys(E.services).length} Services.`);
+  } else if (args.includes('--langzeit')) {
+    langzeit(wert('--laeufe', 12), wert('--langzeit', 4) || 4);
   } else if (args.includes('--verlauf')) {
     const log = [];
     const res = spiel(wert('--verlauf', 1), args.includes('--gemuetlich') ? 'gemuetlich' : 'geschickt', { protokoll: log });
