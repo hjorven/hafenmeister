@@ -10,6 +10,7 @@
 // Die Plätze prüft render/verschoenern-bild.js (game.verschoenern.platzFrei), dort stehen auch die Modelle.
 import { PIXEL, pixelSvg } from './pixel-symbole.js';
 import { STUECKE, stueckDef } from '../features/kreativ.js';
+import { wort } from '../core/geraet.js';
 
 const GRUND = {
   wasser: 'Hier ist Wasser. Stücke stehen an Land.',
@@ -93,8 +94,8 @@ export function init(game) {
           el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-zu)' }), 'Weg'),
         el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer kg-fertig', onclick: (e) => { e.stopPropagation(); auf(false); } }, 'Fertig')),
       el('p', { class: `kg-zeile${zeileFehler && zeile ? ' fehler' : ''}`, role: 'status' },
-        zeile || (sel ? `${stueckDef(sel.a)?.name ?? 'Stück'} gewählt: drehen, wegnehmen oder woandershin tippen.`
-          : `Tippe aufs Land: ${stueckDef(wahl)?.name ?? 'Stück'} setzen.`),
+        zeile || (sel ? `${stueckDef(sel.a)?.name ?? 'Stück'} gewählt: drehen, wegnehmen oder woandershin ${wort('tippen', 'klicken')}.`
+          : `${wort('Tippe', 'Klicke')} aufs Land: ${stueckDef(wahl)?.name ?? 'Stück'} setzen.`),
         el('span', { class: 'kg-zahl' }, `${n}/${max}`)),
     );
   }
@@ -225,7 +226,8 @@ export function init(game) {
   document.addEventListener('keydown', (e) => {
     if (!offen()) return;
     if (e.key === 'Escape') auf(false);
-    else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) drehe();
+    // preventDefault: ui/input-pc.js neigt sonst mit R zugleich die Kamera
+    else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) { drehe(); e.preventDefault(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && gewaehlt >= 0) wegnehmen();
   });
 
