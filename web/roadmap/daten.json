@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "cacd093"
+  "commit": "7ff386a"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1508,11 +1508,12 @@
   {
    "id": "P68",
    "titel": "Leistung für große Häfen",
-   "inhalt": "Detailstufen für liegende Boote, gesammeltes Zeichnen, Leistungsbudget je Szene (Abschnitt 6.6 des Plans)",
-   "thread": "erledigt (PR 473)",
+   "inhalt": "Detailstufen für liegende Boote, gesammeltes Zeichnen, Leistungsbudget je Szene (Abschnitt 6.6 des Plans); Teil 2: feste Teile an Land gesammelt (leistung-gebaeude.md)",
+   "thread": "erledigt (PR 473, Teil 2 PR 478)",
    "welle": 6,
    "prs": [
-    473
+    473,
+    478
    ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
@@ -6477,6 +6478,14 @@
  "merges": [
   {
    "datum": "2026-11-29",
+   "titel": "P68 Teil 2: feste Teile an Land gesammelt zeichnen",
+   "pr": 478,
+   "pakete": [
+    "P68"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
    "titel": "Roadmap-Pflege: Bild für P68 Leistung (PR 473)",
    "pr": 476,
    "pakete": [
@@ -6565,14 +6574,6 @@
     "P45",
     "P42",
     "P67"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Kreativmodus (P45): eigener Spielstand ohne Geld- und Zeitdruck, freies Gestalten",
-   "pr": 464,
-   "pakete": [
-    "P45"
    ]
   }
  ]
