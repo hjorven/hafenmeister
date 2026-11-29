@@ -391,6 +391,40 @@ export const MODELS = [
       { hull: C.dunkelrot, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningBlau, under: C.antifouling, accent: C.gelb },
     ],
   },
+  // Krabbenkutter (Nordsee, P89): nur in Nordsee-Häfen (revier), dort bekommen die Fischerplätze zuerst sie
+  // (sim.js fillReservedBerths). Vorbild: Krabbenkutter in Neuharlingersiel, Greetsiel und Büsum, kleiner
+  // gezeichnet (Klasse M), mit den hochgeklappten Auslegern, an denen die Baumkurren hängen.
+  {
+    id: 'M4-6', typeId: 'M4', name: 'Kleiner Krabbenkutter', fromStage: 2, revier: 'nordsee',
+    length: 7.4, beam: 2.6, draft: 0.6, airDraft: 5.6, mooring: 'fischer',
+    form: 'Steuerhaus achtern, Mast mit zwei Auslegern, Baumkurren, Krabbenkocher',
+    look: {
+      hull: { bowWidth: 0, sternWidth: 0.7, fullness: 0.7, freeboard: 0.95, sheerBow: 0.35, sheerStern: 0.1, depth: 0.5, bottom: 'flach', bowOver: 0.03, sternOver: 0.02, keelPow: 4, keel: 'kurz', rudder: 'angehaengt', bulwark: 0.35 },
+      cabins: [{ x0: -0.42, x1: -0.2, hw: 0.36, h: 1.45, inset: 0.02, rakeAft: 0.0, rakeFore: 0.04, taper: 0.0, windows: { kind: 'band', from: 0.55, to: 0.85 }, roof: 'trim' }],
+      rig: { kind: 'keins' },
+      extras: [{ kind: 'ausleger', x: 0.08, height: 4.8 }, { kind: 'kocher', x: -0.1 }, { kind: 'netzkisten', count: 2 }, { kind: 'reifenfender', count: 4 }],
+    },
+    palettes: [
+      { hull: C.dunkelgruen, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningSand, under: C.antifoulingRot, accent: C.gelb },
+      { hull: C.blau, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningSand, under: C.antifoulingRot, accent: C.gelb },
+      { hull: C.dunkelrot, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningSand, under: C.antifouling, accent: C.gelb },
+    ],
+  },
+  {
+    id: 'M4-7', typeId: 'M4', name: 'Krabbenkutter', fromStage: 3, revier: 'nordsee',
+    length: 9.0, beam: 3.2, draft: 0.9, airDraft: 6.8, mooring: 'fischer',
+    form: 'Ruderhaus vorn, lange Ausleger, Arbeitsdeck achtern',
+    look: {
+      hull: { bowWidth: 0, sternWidth: 0.72, fullness: 0.7, freeboard: 1.0, sheerBow: 0.4, sheerStern: 0.08, depth: 0.55, bottom: 'flach', bowOver: 0.03, sternOver: 0.02, keelPow: 4, keel: 'kurz', rudder: 'angehaengt', bulwark: 0.35 },
+      cabins: [{ x0: 0.1, x1: 0.32, hw: 0.36, h: 1.5, inset: 0.02, rakeAft: 0.0, rakeFore: 0.05, taper: 0.1, windows: { kind: 'band', from: 0.55, to: 0.88 }, roof: 'trim' }],
+      rig: { kind: 'keins' },
+      extras: [{ kind: 'ausleger', x: -0.05, height: 5.8, laenge: 5.4 }, { kind: 'kocher', x: -0.3 }, { kind: 'fischkoerbe', count: 3 }, { kind: 'reifenfender', count: 4 }],
+    },
+    palettes: [
+      { hull: C.marine, deck: C.hellgrau, cabin: C.weiss, trim: C.gelb, cover: C.persenningSand, under: C.antifoulingRot, accent: C.rot },
+      { hull: C.dunkelgruen, deck: C.hellgrau, cabin: C.weiss, trim: C.rot, cover: C.persenningSand, under: C.antifoulingRot, accent: C.gelb },
+    ],
+  },
 ];
 
 /** Modell per Kennung, zum Beispiel getModel('M2-5'). */

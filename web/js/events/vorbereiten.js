@@ -31,6 +31,8 @@ import { ECONOMY } from '../data/economy.js';
 
 export const REGATTA = ECONOMY.ereignisse.regatta?.vorbereiten ?? { plaetze: {}, startgeld: {} };
 export const HANSE = ECONOMY.ereignisse.hansewoche?.vorbereiten ?? { plaetze: {}, festgeld: {} };
+// Kutterkorso (P89): das große Fest der Nordsee, Plätze freihalten wie zur Hanse-Woche
+export const KORSO = ECONOMY.ereignisse.kutterkorso?.vorbereiten ?? { plaetze: {}, festgeld: {} };
 /** Bauten je Ereignis (G7): { id: { proTag: [je Ausbaustufe], text, wirkung? } } */
 export const BAUTEN = Object.fromEntries(Object.entries(ECONOMY.ereignisse).filter(([, z]) => z?.bauten).map(([id, z]) => [id, z.bauten]));
 
@@ -50,7 +52,10 @@ const GROSS = new Set(['L', 'XL']);
 export const FREIHALTEN = {
   regatta: { cfg: REGATTA, geld: REGATTA.startgeld ?? {}, typ: (t) => !!t?.sail, quelle: 'regatta' },
   hansewoche: { cfg: HANSE, geld: HANSE.festgeld ?? {}, typ: (t) => GROSS.has(t?.size), quelle: 'hansewoche' },
+  kutterkorso: { cfg: KORSO, geld: KORSO.festgeld ?? {}, typ: (t) => GROSS.has(t?.size), quelle: 'kutterkorso' },
 };
+/** Große Feste mit großen Plätzen zum Freihalten (Hanse-Woche an der Ostsee, Kutterkorso an der Nordsee) */
+export const GROSSE_FESTE = ['hansewoche', 'kutterkorso'];
 const darfAufPlatz = (art, ctx, boat) => FREIHALTEN[art].typ(ctx.typeById[boat?.typeId] ?? boat);
 
 /** Gäste, die gerade an offenen Plätzen liegen (auch die auf Tagestörn). */
@@ -127,7 +132,7 @@ export function freihaltenKandidaten(art, state, ctx) {
   const v = vState(state);
   const schon = new Set(Object.keys(FREIHALTEN).flatMap((k) => v[k]?.plaetze ?? []));
   // Große Plätze für die Hanse-Woche: die größten zuerst, sonst die knappsten
-  const ordnung = art === 'hansewoche' ? -1 : 1;
+  const ordnung = GROSSE_FESTE.includes(art) ? -1 : 1;
   return sim.availableBerths(state, ctx)
     .filter((b) => !b.exposed && !b.reserved && !schon.has(b.id) && sim.isFree(state, b.id))
     .filter((b) => proben.some((p) => sim.fits(p, b, ctx.rules, state.stage) && !sim.hookWhyNotFit(state, ctx, p, b)))
@@ -296,11 +301,13 @@ export function haengeEin(addHook, { laufend, geplant, outer, bauStufe } = {}) {
 const plural = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 
-const NAMEN = {
+export const NAMEN = {
   sturm: 'Sturm', regatta: 'Regatta', hansewoche: 'Hanse-Woche', mittsommer: 'Mittsommer',
   heringstage: 'Heringstage', holzboote: 'Holzboot-Treffen', hafenfest: 'Hafenfest',
+  krabbenfest: 'Krabbenfest', matjestage: 'Matjestage', kutterkorso: 'Kutterkorso',
 };
-const SYMBOL = { regatta: 'regatta', hansewoche: 'kogge', mittsommer: 'feuer', heringstage: 'fisch', holzboote: 'holzboot', hafenfest: 'fest' };
+export const SYMBOL = { regatta: 'regatta', hansewoche: 'kogge', mittsommer: 'feuer', heringstage: 'fisch', holzboote: 'holzboot', hafenfest: 'fest',
+  krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter' };
 
 /** Was die Bauten gebracht haben, als kurzer Satz (oder '') */
 export function bauSatz(eventId, bau = {}, fehlt = [], name = (id) => id) {
@@ -314,7 +321,7 @@ export function bauSatz(eventId, bau = {}, fehlt = [], name = (id) => id) {
 export function ergebnisText(e, name = (id) => id) {
   const bau = bauSatz(e.art, e.bau, e.fehlt, name);
   const mit = (t) => [t, bau].filter(Boolean).join(' ');
-  if (e.art === 'regatta' || e.art === 'hansewoche') {
+  if (e.art === 'regatta' || GROSSE_FESTE.includes(e.art)) {
     const titel = `${NAMEN[e.art]} vorbei`;
     const boot = e.art === 'regatta' ? ['Regattaboot lag', 'Regattaboote lagen'] : ['großes Schiff lag', 'große Schiffe lagen'];
     const geld = e.art === 'regatta' ? 'Startgeld' : 'Festgeld';

@@ -23,8 +23,11 @@ const MELDUNG_VORRANG = 58;           // zwischen Funk (57) und Ereignis (60), s
 const STEHT_SEKUNDEN = { angebot: 16, vorabend: 9, ergebnis: 12, info: 6 };
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const PART_NAME = { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst' };
+// Feste der Nordsee (P89), die der Ort selbst schmückt: Teile wie beim eigenen Hafenfest (render/fest-deko.js)
+const REVIERFEST = { krabbenfest: ['schmuck', 'markt', 'laternen'], kutterkorso: ['schmuck', 'markt', 'musik'] };
 const EVENT_ICON = { mittsommer: 'feuer', heringstage: 'fisch', hansewoche: 'kogge', sturm: 'sturm', regatta: 'regatta',
-  nebel: 'nebel', sommertag: 'sonne', holzboote: 'holzboot', hafenfest: 'fest' };
+  nebel: 'nebel', sommertag: 'sonne', holzboote: 'holzboot', hafenfest: 'fest',
+  krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter' };
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -60,6 +63,8 @@ export async function init(game) {
     if (!s || !p) return null;
     const cur = p.current;
     if (F.heuteFest(cur, s.day)) return F.ordne(cur.teile);
+    // Feste der Nordsee (P89): der Ort schmückt den Hafen selbst, ohne Kosten
+    if (cur && REVIERFEST[cur.id] && s.day >= cur.startDay && s.day <= cur.endDay) return REVIERFEST[cur.id];
     const e = p.eigen;
     if (e?.id === 'hafenfest' && e.startDay === s.day + 1 && s.phase === 'evening') return F.ordne(e.teile);
     return null;
@@ -68,7 +73,8 @@ export async function init(game) {
   function pruefeAufbau() {
     const t = aufgebaut();
     // Festmusik nur am Festtag und nur mit Musik
-    const musik = !!(t && F.heuteFest(plan()?.current, st()?.day) && t.includes('musik'));
+    const cur = plan()?.current;
+    const musik = !!(t && (F.heuteFest(cur, st()?.day) || REVIERFEST[cur?.id]) && t.includes('musik'));
     const sig = t ? `${t.join(',') || '-'}|${musik}` : null;
     if (sig === aufbauStand) return;
     aufbauStand = sig;

@@ -17,7 +17,9 @@
 //               Abends, wenn die Schiffsglocke den Tag beendet, schwingt sie mit.
 //
 // Schnittstelle: game.hafengesten = { moewen(), aufscheuchen(), hafenhorn(), fernglas: { start(id), ende(),
-//   get aktiv }, glocke(), wellenring(x, z) }. Ereignisse: 'gesten:hafenhorn' { muenzen, betrag },
+//   get aktiv }, glocke(), wellenring(x, z), begleite(ort, { anzahl, dauer }) }.
+//   begleite (P89): ein Möwenschwarm kreist kreischend über einem fahrenden Kutter mit Fang. ort() liefert
+//   die Lage { x, y, z } (oder null, dann fliegen sie weg), dauer in Sekunden echter Zeit. Ereignisse: 'gesten:hafenhorn' { muenzen, betrag },
 //   'gesten:fernglas' { boot, an }, 'gesten:moewen' { anzahl }, 'gesten:glocke', 'gesten:wellenring' { x, z }.
 // Klänge über game.audio.sfx: hafenhorn (über 'ui:collect' { horn: true }), muenze, kasse, moewen,
 // plaetschern, glockenschlag, fernglas (web/js/audio/audio.js).
@@ -613,6 +615,24 @@ export function init(game) {
         mw.pos.copy(ziel);
         schlag = k > 0.8 ? 1 : 0.4;
         if (k >= 1) { mw.zustand = 'sitzt'; mw.blick = g.rotation.y; mw.t = 0; }
+      } else if (mw.zustand === 'folgt') {
+        // Schwarm über dem Kutter (P89): Kreise um das Heck, folgt ihm mit etwas Verzug
+        const p = mw.ort?.();
+        if (!p || mw.t > mw.folgtBis) {
+          const a = mw.kreisA ?? 0;
+          mw.zustand = 'weg';
+          mw.vel = new THREE.Vector3(Math.cos(a) * 8, 3, Math.sin(a) * 8);
+          mw.t = 0;
+        } else {
+          mw.kreisA += mw.kreisW * dt;
+          const ziel = new THREE.Vector3(p.x + Math.cos(mw.kreisA) * mw.kreisR, (p.y ?? 0) + mw.kreisH + Math.sin(jetzt * 1.3 + mw.seed) * 0.8,
+            p.z + Math.sin(mw.kreisA) * mw.kreisR);
+          ziel.lerp(mw.pos, Math.max(0, 1 - dt * 3));
+          richteAus(mw, ziel, dt, -Math.sign(mw.kreisW) * 0.4);
+          mw.pos.copy(ziel);
+          g.visible = true;
+          schlag = Math.max(0.2, Math.sin(jetzt * 1.1 + mw.seed * 2));
+        }
       } else if (mw.zustand === 'weg') {
         if (mw.t < 0) { g.visible = false; continue; }
         g.visible = true;
@@ -1073,7 +1093,27 @@ export function init(game) {
   });
   game.on('stufe', () => { plaetzeCache = null; });
 
+  // Möwenschwarm über einem fahrenden Boot (P89, Fangfahrt): neue Möwen, die nach dauer wegfliegen
+  function begleite(ort, { anzahl = 7, dauer = 40, ton = true } = {}) {
+    const p0 = ort?.();
+    if (!p0) return 0;
+    const s = groesse();
+    for (let i = 0; i < anzahl; i++) {
+      const g = moewenModell();
+      moewenGruppe.add(g);
+      const a = Math.random() * Math.PI * 2;
+      const mw = { g, zustand: 'folgt', ort, t: 0, seed: Math.random() * 10, folgtBis: dauer * zufall(0.8, 1.1),
+        kreisA: a, kreisW: (Math.random() < 0.5 ? -1 : 1) * zufall(0.6, 1.1), kreisR: zufall(2.5, 6) * Math.max(1, s * 0.5),
+        kreisH: zufall(3, 7) * Math.max(1, s * 0.4) };
+      mw.pos = new THREE.Vector3(p0.x + Math.cos(a) * 20, (p0.y ?? 0) + 12, p0.z + Math.sin(a) * 20);
+      moewen.push(mw);
+    }
+    if (ton) sfx('moewen', { anzahl, pan: panVon(p0.x, p0.z) });
+    return anzahl;
+  }
+
   const api = {
+    begleite,
     moewen: () => moewen.map((m) => ({ zustand: m.zustand, x: m.pos.x, y: m.pos.y, z: m.pos.z, art: m.platz?.art ?? null })),
     aufscheuchen,
     hafenhorn,

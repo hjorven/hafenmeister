@@ -873,10 +873,17 @@ export function season(state, ctx) {
   return { year: Math.floor((state.day - 1) / len) + 1, day: i + 1, winter: i >= seasonDays };
 }
 
+/** Modelle einer Bootsart, die es im Revier des Hafens gibt (P89: Krabbenkutter nur an der Nordsee). */
+export function modelleImRevier(type, state) {
+  const r = state?.region === 'nordsee' ? 'nordsee' : 'ostsee';
+  return (type?.models || []).filter((m) => !m.revier || m.revier === r);
+}
+
 /**
  * Fest vergebene Plätze (Fischer) bekommen ihr Boot, sobald es den Platz gibt. Welcher Kutter: zuerst
  * einer, der noch nicht im Logbuch steht (in der Reihenfolge der Bootsdaten), sonst der erste, der passt.
- * So kommen über die Stufen und Jahre alle Fischkutter einmal in den Hafen.
+ * So kommen über die Stufen und Jahre alle Fischkutter einmal in den Hafen. Modelle des eigenen Reviers
+ * (Krabbenkutter an der Nordsee, P89) kommen vor allen anderen, wie im echten Krabbenhafen.
  */
 function fillReservedBerths(state, ctx, events) {
   for (const berth of availableBerths(state, ctx)) {
@@ -884,8 +891,11 @@ function fillReservedBerths(state, ctx, events) {
     const type = ctx.types.find((t) => t.stationed && t.kind === berth.kind && t.minStage <= state.stage);
     if (!type) continue;
     const seen = state.logbook?.[type.id] || [];
-    const models = (type.models || []).filter((m) => (m.fromStage ?? 1) <= state.stage);
-    const order = [...models.filter((m) => !seen.includes(m.id)), ...models.filter((m) => seen.includes(m.id))];
+    const models = modelleImRevier(type, state).filter((m) => (m.fromStage ?? 1) <= state.stage);
+    const neu = (m) => !seen.includes(m.id);
+    const eigene = models.filter((m) => m.revier);
+    const andere = models.filter((m) => !m.revier);
+    const order = [...eigene.filter(neu), ...eigene.filter((m) => !neu(m)), ...andere.filter(neu), ...andere.filter((m) => !neu(m))];
     let r = { ok: false, events: [] };
     for (const m of order) { r = stationBoat(state, ctx, type.id, berth.id, m.id); if (r.ok) break; }
     if (!r.ok) r = stationBoat(state, ctx, type.id, berth.id);
@@ -898,7 +908,7 @@ function rotateStationed(state, ctx, events) {
   for (const boat of Object.values(state.boats)) {
     if (!boat?.stationed || !ctx.berthById[boat.berthId]?.reserved) continue;
     const type = ctx.typeById[boat.typeId];
-    if (!type || !(type.models || []).some((m) => m.id !== boat.modelId && (m.fromStage ?? 1) <= state.stage)) continue;
+    if (!type || !modelleImRevier(type, state).some((m) => m.id !== boat.modelId && (m.fromStage ?? 1) <= state.stage)) continue;
     events.push(...unstationBoat(state, ctx, boat.id).events);
   }
 }

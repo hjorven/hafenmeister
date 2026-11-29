@@ -174,6 +174,7 @@ Am Hafenbüro ab Hafenbüro-Stufe 1, eine Wahl je Saison (im Winter für die kom
 | Schaulustige am Ehrenplatz | je Abend Stufe 1: 0 €, Stufe 2: 30 €, Stufe 3: 60 €, Stufe 4: 110 €, Stufe 5: 180 €, Stufe 6: 260 €; koenigsyacht ×2, museumsschiff ×1,5; 10 Leute |
 | schwaene | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 13, 0,1 bis 0,55 des Tages, 160 s im Bild |
 | schweinswal | ab Stufe 3, an 12 % der Tage, Saisontag 1 bis 16, 0,1 bis 0,6 des Tages, 100 s im Bild |
+| seehunde | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 15, 0,1 bis 0,5 des Tages, 240 s im Bild |
 | Foto | Motiv mindestens 6 % der kürzeren Bildseite, 8 % Rand frei |
 
 ## Naturecke am Schilf
@@ -257,4 +258,7 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 | Heringstage | 2 | 18 | 1 | 3 bis 3 | visitorFactor 1,5; serviceIncomeFactor 1,2; kindFactor {M4:2} |
 | Holzboot-Treffen | 3 | 11 | 1 | 3 bis 15 | arrivalFactor 1,2; kindFactor {M2:5, S1:2}; visitorFactor 1,3; ratingBonus 0,15 |
 | Hanse-Woche | 5 | 18 | 2 | 11 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6, M2:2}; sizeFactor {XL:2, L:1.3}; visitorFactor 2,2; serviceIncomeFactor 1,6; ratingBonus 0,3 |
+| Krabbenfest | 2 | 18 | 1 | 7 bis 7 | arrivalFactor 1,15; visitorFactor 1,6; serviceIncomeFactor 1,3; extraNights 1 |
+| Matjestage | 2 | 18 | 1 | 3 bis 3 | visitorFactor 1,5; serviceIncomeFactor 1,2; kindFactor {M4:2} |
+| Kutterkorso | 5 | 18 | 2 | 11 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6, M2:2}; sizeFactor {XL:2, L:1.3}; visitorFactor 2,2; serviceIncomeFactor 1,6; ratingBonus 0,3 |
 

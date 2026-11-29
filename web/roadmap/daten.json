@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "2a573eb"
+  "commit": "b3d079f"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1816,12 +1816,12 @@
    "id": "P89",
    "titel": "Eigenes Hafenleben Nordsee",
    "inhalt": "Lücke aus der Prüfwelle 29.11. (arbeitsplan.md Abschnitt 2a): eigene Ereignisse statt Mittsommer, Heringstage und Hanse-Woche, Ereignisse und Planer kennen das Revier; eigene Tiere (Seehunde, Austernfischer); Krabbenkutter mit Fangfahrt; eigene Musikfarbe; Fang mit Folge am Kai; data/regions.js auf Gebautes kürzen",
-   "thread": "offen",
+   "thread": "gebaut 29.11.: Krabbenfest, Matjestage, Kutterkorso, Sturm mit Windstau; Krabbenkutter; Seehunde, Austernfischer; Musik mit Akkordeon; Möwen und Leute am Kutter; regions.js mit Feld eigenes (nordsee.md)",
    "welle": 5,
    "prs": [],
    "abschnitt": "Pakete aus den Funden vom 15.11.2026",
    "punkte": [],
-   "status": "teilweise",
+   "status": "erledigt",
    "bilder": []
   }
  ],
@@ -4794,8 +4794,8 @@
     "P89"
    ],
    "zaehler": {
-    "erledigt": 1,
-    "teilweise": 1,
+    "erledigt": 2,
+    "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
     "offen": 1,
@@ -4836,8 +4836,8 @@
   }
  ],
  "gesamt": {
-  "erledigt": 73,
-  "teilweise": 1,
+  "erledigt": 74,
+  "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
   "offen": 13,
@@ -6549,14 +6549,6 @@
  "merges": [
   {
    "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: P69 Handy-Stegschilder (PR 488) mit Bild",
-   "pr": 494,
-   "pakete": [
-    "P69"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
    "titel": "Ton und Stimmung: weniger Dauerklicks, Feuerwerk und Donner, Nacht und belebter Hafen, Schilder ohne Überlappung",
    "pr": 483,
    "pakete": []
@@ -6630,6 +6622,14 @@
    "pr": 477,
    "pakete": [
     "P70"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: P68 Fahrbild (PR 479) nachgetragen",
+   "pr": 480,
+   "pakete": [
+    "P68"
    ]
   }
  ]

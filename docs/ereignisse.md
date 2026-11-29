@@ -15,8 +15,13 @@ Stand: 14.11.2026. Status: gebaut. P24 fertig: Vorbereiten für Sturm und Regatt
 | Mittsommer | 2 | 1 Tag | einmal im Jahr, fest am Saisontag 7 | 1,6x Besucher, doppelt so viele Badegäste, abends bleiben sie am Strand; Gäste bleiben eine Nacht länger; mit Grillplatz brennt abends das Mittsommerfeuer |
 | Holzboot-Treffen | 3 | 1 Tag | 11 Tage (Saisontag 3 bis 15) | Klassiker aus Holz (5x) und Ruderboote, Gäste bewerten etwas besser; mit Museumshafen auch Traditionssegler |
 | Hanse-Woche | 5 | 2 Tage, 5 Tage vorher angekündigt | einmal im Jahr (Saisontag 11 bis 15) | großes Fest: Traditionssegler, große Schiffe, 2,2x Besucher, Ruf, abends Feuerwerk |
+| Krabbenfest (nur Nordsee, statt Mittsommer) | 2 | 1 Tag | einmal im Jahr, fest am Saisontag 7 | wie Mittsommer; die Kutter bleiben geflaggt im Hafen, abends Laternen an den Leinen; Fischhalle und Hafencafé verdienen extra |
+| Matjestage (nur Nordsee, statt Heringstage) | 2, mit Räucherei | 1 Tag | einmal im Jahr, fest am Saisontag 3 | wie Heringstage, mit Räucherei und Fischhalle |
+| Kutterkorso (nur Nordsee, statt Hanse-Woche) | 5 | 2 Tage, 5 Tage vorher angekündigt | einmal im Jahr (Saisontag 11 bis 15) | wie Hanse-Woche; mittags laufen alle Kutter geschmückt zum Korso aus, Plätze freihalten wie zur Hanse-Woche, Fischhalle verdient extra |
 
 Kreuzfahrtschiffe, Marinebesuche und Ausflugsfahrten plant das Services-Modul als regelmäßige Besuche.
+
+**Je Revier (P89):** Ein Ereignis mit `revier` gibt es nur dort. Mittsommer, Heringstage und Hanse-Woche sind Ostsee-Feste; an der Nordsee stehen an ihrer Stelle Krabbenfest, Matjestage und Kutterkorso (`statt` in `data/events.js`) mit denselben Zahlen, damit das Balancing gleich bleibt. Ein Ereignis kann je Revier eigene Texte haben (`fassung`): An der Nordsee heißt der Sturm "Sturm mit Windstau", das Wasser steht dann sichtbar bis 0,8 m höher (`features/gezeiten.js`, nur Bild). Der Planer (`createScheduler({ revier })`, `setRevier`) zieht nur Ereignisse des Reviers; die Ostsee-Reihenfolge ist dieselbe wie vorher (Test `tests/ereignisse.test.mjs`).
 
 **Leitlinien:** jedes Ereignis wird angekündigt, keins kostet Geld oder zerstört etwas, nie zwei gleichzeitig, danach mindestens ein ruhiger Tag. Ausnahme seit P38: Das Hafenfest kommt nicht von selbst (`selbst: true`), der Spieler setzt es an und bezahlt die Vorbereitung; die anderen Ereignisse halten Abstand dazu (eigener Platz `eigen` im Planer). Seit P17 (16 Saisontage zu rund 5 Minuten) kommen ab Stufe 6 mit allen Bauten im Schnitt knapp 8 Ereignisse je Saison (Mittsommer, Heringstage und Hanse-Woche jedes Jahr, Regatta etwa zweimal, Sturm, Nebel, Sommertag, Holzboote und Hafenfest je etwa einmal; 20 Samen, 10 Jahre). Abstände in der Tabelle sind Spieltage, Stand P17.
 

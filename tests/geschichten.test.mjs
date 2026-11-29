@@ -18,11 +18,11 @@ function kontext(umfeld = () => ({})) {
   return ctx;
 }
 
-test('Katalog: 50 Alltagsgeschichten, 14 für besondere Tage, Zahlen in economy.js, Texte gültig', () => {
+test('Katalog: 50 Alltagsgeschichten, 17 für besondere Tage (3 davon Nordsee, P89), Zahlen in economy.js, Texte gültig', () => {
   const alltag = GESCHICHTEN.filter((g) => g.art !== 'besonders');
   const besonders = GESCHICHTEN.filter((g) => g.art === 'besonders');
   assert.ok(alltag.length >= 50, `${alltag.length} Alltagsgeschichten`);
-  assert.equal(besonders.length, 14);
+  assert.equal(besonders.length, 17);
   assert.equal(new Set(GESCHICHTEN.map((g) => g.id)).size, GESCHICHTEN.length, 'ids eindeutig');
   const ereignisse = Object.keys(ECONOMY.ereignisse);
   for (const g of GESCHICHTEN) {

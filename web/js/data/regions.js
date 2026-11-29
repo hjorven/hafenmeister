@@ -8,10 +8,12 @@
 // 2 (P57): wasser.tide ist nur noch true/null, die Zahlen stehen in ECONOMY.nordsee
 // 3 (P57 Teil 6): kuesten neu; spiel und schiffe entfernt (die Zahlen stehen in ECONOMY.nordsee: Revierfaktoren,
 //   Bootsarten, Startgeld), freischalten.stufe steht in ECONOMY.nordsee.start.
-// Das Spiel liest: id, name, hafenname, freischalten, kuesten, farben, licht, wasser. Die übrigen Felder
-// (vorbilder, karte, kueste, bauweise, natur, wetter, platzarten, dienste, bauprojekte, ereignisse, musik)
-// beschreiben das Revier für Ideen und Modelle, das Spiel liest sie nicht (docs/regionen.md).
-export const REVIER_FORMAT = 3;
+// 4 (P89): natur, wetter, platzarten, dienste, bauprojekte, ereignisse und musik entfernt (Ideen, die das Spiel
+//   nicht kannte). Neu "eigenes": was das Revier im Spiel wirklich anders macht, mit Verweis auf die Daten;
+//   tests/regionen.test.mjs prüft, dass jeder Eintrag dort existiert.
+// Das Spiel liest: id, name, hafenname, freischalten, kuesten, farben, licht, wasser. vorbilder, karte, kueste
+// und bauweise beschreiben das Revier für Modelle (docs/regionen.md), eigenes ist die Übersicht.
+export const REVIER_FORMAT = 4;
 
 export const REVIER_REIHENFOLGE = ['ostsee', 'nordsee'];
 
@@ -41,21 +43,17 @@ export const REVIERE = {
       typisch: ['Bäderarchitektur mit weißen Balkonen', 'Backstein mit roten Ziegeln', 'Fischerkate mit Reetdach',
         'gelbes Fachwerk mit schwarzen Balken', 'falunrote Holzhäuser mit weißen Ecken', 'Bootsschuppen in Reihe an einer Holzpromenade'],
     },
-    natur: {
-      baeume: ['kiefer', 'birke', 'buche'],
-      pflanzen: ['strandhafer', 'kartoffelrose', 'heckenrose', 'heidekraut'],
-      tiere: ['moewe', 'schwan', 'eiderente'],
-      deko: ['strandkorb-blau', 'strandkorb-gruen', 'duenenzaun', 'rettungsring', 'findling', 'fahrrad', 'fahnenmast', 'mittsommerbaum'],
-    },
     wasser: { wellen: 0.3, farbeSchaum: '#ffffff', tide: null },
-    wetter: { windMittel: 3, sturm: 0.03, nebel: 0.03, regen: 0.12 },
     // Küstentypen (render/landschaft/natur.js), aus denen ein neuer Hafen hier wählt: alle
     kuesten: null,
-    platzarten: ['fels', 'boje'],
-    dienste: ['strandkorbvermietung', 'eisdiele', 'fischbroetchen', 'raeucherei', 'fahrradverleih', 'saunafloss'],
-    bauprojekte: ['durchstich', 'seebruecke', 'bojenfeld'],
-    ereignisse: ['segelwoche', 'hafenfest', 'holzbootfestival', 'mittsommerfest', 'sommergewitter', 'kreuzfahrttag'],
-    musik: { stimmung: 'sonnig, leicht, gemütlich', instrumente: ['akustikgitarre', 'akkordeon', 'glockenspiel', 'geige'], geraeusche: ['moewen', 'brandung-leise', 'fallen-klappern', 'fahnenleine'] },
+    // Was es nur hier gibt: Feste (data/events.js revier), Tiere (data/besucher.js revier),
+    // Musik (audio/audio.js MUSIK)
+    eigenes: {
+      feste: ['mittsommer', 'heringstage', 'hansewoche'],
+      tiere: ['schwaene'],
+      boote: [],
+      musik: 'MUSIK',
+    },
   },
 
   nordsee: {
@@ -82,12 +80,6 @@ export const REVIERE = {
       holz: '#d7b98a', akzent: '#c8393b', fensterAbend: '#ffd27a', fahne: ['#000000', '#dd0000', '#ffce00'],
       typisch: ['dunkelroter Klinker', 'Giebelhäuser am Hafen', 'rot-weißer Leuchtturm', 'Siel mit Tor im Deich'],
     },
-    natur: {
-      baeume: ['weissdorn-windschief', 'pappel'],
-      pflanzen: ['strandflieder', 'queller', 'salzwiese'],
-      tiere: ['schaf', 'austernfischer', 'seehund-fern'],
-      deko: ['leuchtturm', 'pegel', 'krabbenkorb', 'kutternetz', 'deichtor'],
-    },
     wasser: {
       wellen: 0.45,
       farbeSchaum: '#f1f0e8',
@@ -95,15 +87,19 @@ export const REVIERE = {
       // features/gezeiten-regeln.js (P57, docs/nordsee.md)
       tide: true,
     },
-    wetter: { windMittel: 5, sturm: 0.07, nebel: 0.1, regen: 0.18 },
     // Küstentypen der Nordsee (P57 Teil 6): Watt mit Halligen, Flussmündung (Sielhafen an Ems, Weser, Elbe),
     // Nehrung (Barriereinseln wie die Ostfriesischen Inseln), Inselhafen, Strandhaken (wie der Ellenbogen auf Sylt).
     // Schären, Förde, Bodden, Steilküste und die echten Karten 11 bis 15 gibt es nur an der Ostsee.
     kuesten: [7, 3, 1, 10, 9],
-    platzarten: ['trockenfallen'],
-    dienste: ['fischbroetchen', 'krabbenverkauf', 'wattfuehrung', 'inselfaehre'],
-    bauprojekte: ['schleuse', 'deichtor'],
-    ereignisse: ['sturmflut', 'kutterkorso', 'krabbenfest', 'kreuzfahrttag'],
-    musik: { stimmung: 'rau, weit, warm', instrumente: ['akkordeon', 'tinwhistle', 'kontrabass'], geraeusche: ['austernfischer', 'wind', 'kutterdiesel', 'wattknistern'] },
+    // Was es nur hier gibt (P57, P89, docs/nordsee.md): Ebbe und Flut mit Siel (wasser.tide), eigene Feste
+    // (data/events.js revier, statt der Ostsee-Feste), Seehunde als seltener Besuch (data/besucher.js),
+    // Austernfischer im Watt (render/austernfischer.js), Krabbenkutter (data/boats/m.js revier),
+    // Musik mit Akkordeon und Bordun (audio/audio.js MUSIK_NORDSEE)
+    eigenes: {
+      feste: ['krabbenfest', 'matjestage', 'kutterkorso'],
+      tiere: ['seehunde', 'austernfischer'],
+      boote: ['M4-6', 'M4-7'],
+      musik: 'MUSIK_NORDSEE',
+    },
   },
 };

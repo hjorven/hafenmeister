@@ -22,7 +22,7 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { stufenWert } from '../data/stufen-werte.js';
 import { MODELL_VON } from '../data/boats/besucher.js';
-import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, ALLE_MOTIVE, HAFENTIERE, istTier } from '../data/besucher.js';
+import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, ALLE_MOTIVE, HAFENTIERE, istTier, imRevier, motiveIm } from '../data/besucher.js';
 
 export const BES = ECONOMY.seltenerBesuch;
 export const EHRENPLATZ = 'ehrenplatz';
@@ -234,7 +234,8 @@ export function tierePlanen(state, ctx, { erzwingen = null } = {}) {
   const L = ctx.rules.dayLength;
   for (const [art, d] of Object.entries(BES.tiere)) {
     if (erzwingen && art !== erzwingen) continue;
-    const r = zufall(state.seed ?? 1, state.day, art === 'schwaene' ? 51 : 52);
+    if (!imRevier(art, state.region)) continue;          // Schwäne nur an der Ostsee, Seehunde an der Nordsee (P89)
+    const r = zufall(state.seed ?? 1, state.day, art === 'schwaene' ? 51 : art === 'seehunde' ? 53 : 52);
     const kommt = erzwingen === art || (!sea.winter && d.abStufe <= state.stage && state.day > 1
       && sea.day >= d.saison[0] && sea.day <= d.saison[1] && r() < d.anteil);
     if (!kommt) continue;
@@ -386,14 +387,15 @@ export function ausloesen(state, ctx, art = null) {
 export function fortschritt(state) {
   const s = besState(state);
   const schiffe = Object.keys(BES.schiffe);
+  const motive = motiveIm(state.region);     // P89: die Tiere des eigenen Reviers
   return {
-    gesehen: MOTIVE.filter((a) => s.gesehen[a]).length,
-    fotos: MOTIVE.filter((a) => s.fotos[a]).length,
-    gesamt: MOTIVE.length,
+    gesehen: motive.filter((a) => s.gesehen[a]).length,
+    fotos: motive.filter((a) => s.fotos[a]).length,
+    gesamt: motive.length,
     schiffe: schiffe.filter((a) => s.gesehen[a]).length,
     schiffeGesamt: schiffe.length,
     ehrenplatz: schiffe.filter((a) => s.gesehen[a]?.ehrenplatz).length,
-    tierFotos: MOTIVE.filter((a) => istTier(a) && s.fotos[a]).length,
+    tierFotos: motive.filter((a) => istTier(a) && s.fotos[a]).length,
     // Hafentiere (P51): eigene Zählung, das Fotoalbum bleibt bei den sechs seltenen Besuchern
     hafentiere: HAFENTIERE.filter((a) => s.gesehen[a]).length,
     hafentierFotos: HAFENTIERE.filter((a) => s.fotos[a]).length,

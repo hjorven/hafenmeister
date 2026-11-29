@@ -19,17 +19,17 @@ export async function initVorbereiten(game) {
   // (Hanse-Woche) hat einen eigenen Platz: geplantGross().
   const geplant = () => {
     const p = game.events?.planned;
-    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay } : null;
+    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay, event: p.event } : null;
   };
   const geplantGross = () => {
     const p = game.events?.gross;
-    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay } : null;
+    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay, event: p.event } : null;
   };
   const serviceName = (id) => game.services?.katalog?.find?.((x) => x.id === id)?.name ?? id;
   const bauStufe = (id) => game.events?.bauStufe?.(id) ?? 0;
   const laufend = () => {
     const c = game.events?.current;
-    return c ? { id: c.id, startDay: c.startDay, endDay: c.endDay } : null;
+    return c ? { id: c.id, startDay: c.startDay, endDay: c.endDay, event: c.event } : null;
   };
   const outer = () => game.events?.modifiers?.()?.satisfaction?.outer ?? 0;
   V.haengeEin(api.addHook, { laufend, geplant, outer, bauStufe });
@@ -82,30 +82,36 @@ export async function initVorbereiten(game) {
         knopf: 'Sturmklar machen' };
     }
     const r = p?.id === 'regatta' ? p : (laufend()?.id === 'regatta' ? laufend() : null);
-    const g = geplantGross()?.id === 'hansewoche' ? geplantGross() : (laufend()?.id === 'hansewoche' ? laufend() : null);
+    // Großes Fest (Hanse-Woche, an der Nordsee Kutterkorso): lange vorher angekündigt; große Plätze freihalten
+    // erst ab zwei Tagen vorher
+    const istGross = (x) => V.GROSSE_FESTE.includes(x?.id);
+    const g = istGross(geplantGross()) ? geplantGross() : (istGross(laufend()) ? laufend() : null);
     if (!r && g && s.stage >= 5) {
-      // Hanse-Woche: lange vorher angekündigt; große Plätze freihalten erst ab zwei Tagen vorher
-      const v = s.modules?.vorbereitung?.hansewoche;
+      const art = g.id;
+      const name = g.event?.title ?? V.NAMEN?.[art] ?? 'Fest';
+      const v = s.modules?.vorbereitung?.[art];
       const haben = v && v.startDay === g.startDay ? v.plaetze.length : 0;
-      const n = V.freihaltenAnzahl('hansewoche', s.stage);
+      const n = V.freihaltenAnzahl(art, s.stage);
       const tage = g.startDay - s.day;
       if (haben > 0) {
-        const mehr = haben < n && V.freihaltenKandidaten('hansewoche', s, ctx).length > 0;
-        return { art: 'hansewoche', plan: g, erledigt: true, titel: `${haben} große ${haben === 1 ? 'Platz' : 'Plätze'} freigehalten`,
+        const mehr = haben < n && V.freihaltenKandidaten(art, s, ctx).length > 0;
+        return { art, plan: g, erledigt: true, titel: `${haben} große ${haben === 1 ? 'Platz' : 'Plätze'} freigehalten`,
           text: 'Ab dem Start nur für große Schiffe, jedes zahlt Festgeld.',
           knopf: mehr ? 'Mehr freihalten' : null, zurueck: 'Plätze freigeben' };
       }
       const wann = tage <= 0 ? 'Heute' : tage === 1 ? 'Morgen' : tage === 2 ? 'Übermorgen' : `In ${tage} Tagen`;
       if (tage > 2) {
-        return { art: 'hansewoche', plan: g, erledigt: false, nurInfo: true, titel: `${wann}: Hanse-Woche`,
-          text: 'Vier Tage Fest mit Traditionsseglern. Zwei Tage vorher große Plätze freihalten.' };
+        return { art, plan: g, erledigt: false, nurInfo: true, titel: `${wann}: ${name}`,
+          text: art === 'kutterkorso'
+            ? 'Zwei Tage Fest, die Kutter fahren geschmückt hinaus. Zwei Tage vorher große Plätze für Gastschiffe freihalten.'
+            : 'Zwei Tage Fest mit Traditionsseglern. Zwei Tage vorher große Plätze freihalten.' };
       }
       if (n <= 0) return null;
-      if (!V.freihaltenKandidaten('hansewoche', s, ctx).length) {
-        return { art: 'hansewoche', plan: g, erledigt: false, nurInfo: true, titel: `${wann}: Hanse-Woche`,
+      if (!V.freihaltenKandidaten(art, s, ctx).length) {
+        return { art, plan: g, erledigt: false, nurInfo: true, titel: `${wann}: ${name}`,
           text: 'Alle großen Plätze sind belegt. Wird einer frei, kannst du ihn im Wetterbericht freihalten.' };
       }
-      return { art: 'hansewoche', plan: g, erledigt: false, titel: `${wann}: Hanse-Woche`,
+      return { art, plan: g, erledigt: false, titel: `${wann}: ${name}`,
         text: `${n} große Plätze freihalten? Jedes große Schiff darauf zahlt Festgeld.`,
         knopf: 'Plätze freihalten' };
     }
@@ -224,7 +230,7 @@ export async function initVorbereiten(game) {
     ordne();
   }
 
-  const SYMBOL = { sturm: 'sturm', regatta: 'regatta', hansewoche: 'kogge', mittsommer: 'feuer', heringstage: 'fisch', holzboote: 'holzboot', hafenfest: 'fest' };
+  const SYMBOL = { sturm: 'sturm', ...V.SYMBOL };
   function zeigeAngebot() {
     const a = angebot();
     if (!a) return false;
@@ -361,7 +367,7 @@ export async function initVorbereiten(game) {
   game.on('sim:dayStart', () => {
     const g = geplantGross();
     const s = st();
-    if (g?.id === 'hansewoche' && s && g.startDay - s.day === 2) setTimeout(() => { if (gezeigt !== 'nachspiel') zeigeAngebot(); }, 0);
+    if (V.GROSSE_FESTE.includes(g?.id) && s && g.startDay - s.day === 2) setTimeout(() => { if (gezeigt !== 'nachspiel') zeigeAngebot(); }, 0);
   });
   // Am Abend vor dem Sturm oder der Regatta noch einmal erinnern, wenn nichts vorbereitet ist
   game.on('sim:evening', () => {

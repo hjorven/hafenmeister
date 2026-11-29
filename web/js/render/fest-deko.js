@@ -4,7 +4,10 @@
 //   'hafenfest:aufbau' { teile }   und   'hafenfest:abbau'
 // Bühne und Stände stehen über game.zielDeko.zusatz (features/ziel-deko.js) auf einem freien Platz an Land,
 // nie auf Wegen, in Gebäuden oder im Wasser. Die Wimpelketten folgen game.stege.gebaut() (nur Gebautes).
-// Prüfen: game.festDeko.stand() -> { teile, wimpel, masten, buehne, markt }
+// Laternen (P89, Krabbenfest an der Nordsee): Teil 'laternen' hängt Papierlaternen an die Wimpelketten, sie
+// leuchten nur abends (game.events.phase 'abend'). Die Revierfeste der Nordsee bauen über features/hafenfest.js
+// auf (Krabbenfest: Schmuck, Markt, Laternen; Kutterkorso: Schmuck, Markt, Musik).
+// Prüfen: game.festDeko.stand() -> { teile, wimpel, masten, buehne, markt, laternen }
 import * as THREE from 'three';
 
 const U = 0.62;                    // Planeinheit in Metern (data/harbor.js)
@@ -15,6 +18,8 @@ const WIMPEL_ABSTAND = 0.8;        // m
 const MAX_WIMPEL = 1400;
 const SEITE = 0.85;                // m neben der Mittellinie des Stegs
 const FARBEN = ['#d8443a', '#f2c14e', '#2f6f8f', '#f4f1ea', '#4f8a4b', '#e47a3c'];
+const MAX_LATERNEN = 400;
+const LATERNE_FARBEN = ['#ffcf6a', '#ff9a4a', '#ffe29a'];
 
 export function init(game) {
   if (!game.scene) return null;
@@ -50,6 +55,14 @@ export function init(game) {
   const kette = new THREE.Group();
   kette.add(wimpel, masten, leinen);
   gruppe.add(kette);
+  // Laternen (P89): leuchtende Kugeln an der Leine, eine Farbe je Laterne
+  const laternen = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 7, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), MAX_LATERNEN);
+  laternen.name = 'fest-laternen';
+  laternen.count = 0;
+  laternen.visible = false;
+  laternen.frustumCulled = false;
+  laternen.raycast = () => {};
+  kette.add(laternen);
 
   const mastGeo = new THREE.CylinderGeometry(0.06, 0.08, MAST_HOEHE, 5);
   const knaufGeo = new THREE.SphereGeometry(0.13, 6, 4);
@@ -70,8 +83,9 @@ export function init(game) {
     for (const l of leinen.children) l.geometry.dispose();
     leinen.clear();
     basis = [];
-    if (!g) { wimpel.count = 0; return; }
+    if (!g) { wimpel.count = 0; laternen.count = 0; return; }
     let n = 0;
+    let nl = 0;
     for (const linie of g.stege) {
       const p = linie.punkte.map(([x, y]) => new THREE.Vector2(x * U, -y * U));
       if (p.length < 2) continue;
@@ -115,6 +129,13 @@ export function init(game) {
           punkte.push(new THREE.Vector3(a.x + (b.x - a.x) * t, oben - Math.sin(t * Math.PI) * DURCHHANG, a.y + (b.y - a.y) * t));
         }
         leinen.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(punkte), leineMat));
+        for (const t of [0.25, 0.5, 0.75]) {
+          if (nl >= MAX_LATERNEN) break;
+          _m.makeTranslation(a.x + (b.x - a.x) * t, oben - Math.sin(t * Math.PI) * DURCHHANG - 0.3, a.y + (b.y - a.y) * t);
+          laternen.setMatrixAt(nl, _m);
+          laternen.setColorAt(nl, farbe.set(LATERNE_FARBEN[nl % LATERNE_FARBEN.length]));
+          nl++;
+        }
         const dreh = Math.atan2(-(b.y - a.y), b.x - a.x);
         const w = Math.max(1, Math.floor(d / WIMPEL_ABSTAND));
         for (let j = 1; j < w && n < MAX_WIMPEL; j++) {
@@ -127,6 +148,9 @@ export function init(game) {
       }
     }
     wimpel.count = n;
+    laternen.count = nl;
+    laternen.instanceMatrix.needsUpdate = true;
+    if (laternen.instanceColor) laternen.instanceColor.needsUpdate = true;
     setzeWimpel(0);
     if (wimpel.instanceColor) wimpel.instanceColor.needsUpdate = true;
   }
@@ -217,6 +241,7 @@ export function init(game) {
   let takt = 0;
   game.onTick?.((dt) => {
     if (!kette.visible || !basis.length) return;
+    laternen.visible = an('laternen') && game.events?.phase === 'abend';
     zeit += Math.min(0.1, dt || 0);
     if (++takt % 3) return;      // jedes dritte Bild reicht fürs Flattern
     setzeWimpel(zeit);
@@ -225,7 +250,8 @@ export function init(game) {
   game.festDeko = {
     gruppe,
     stand: () => ({
-      teile: [...teile], wimpel: kette.visible ? wimpel.count : 0, masten: kette.visible ? masten.children.length / 2 : 0,
+      teile: [...teile], wimpel: kette.visible ? wimpel.count : 0, laternen: kette.visible && an('laternen') ? laternen.count : 0,
+      laterneLeuchtet: kette.visible && laternen.visible, masten: kette.visible ? masten.children.length / 2 : 0,
       buehne: !!buehneObj.visible && !!buehneObj.parent && an('musik'), markt: markt.filter((m) => m.visible && m.parent).length * (an('markt') ? 1 : 0),
       lagen: { buehne: buehneObj.visible ? buehneObj.position.toArray() : null, markt: markt.map((m) => (m.visible ? m.position.toArray() : null)) },
     }),

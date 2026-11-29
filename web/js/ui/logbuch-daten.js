@@ -113,7 +113,8 @@ export function kommtVor(mo) {
   if (mo.size !== 'XXL') return true;
   return XXL_BESUCH.has(mo.id) || XXL_VERKEHR.has(mo.id) || !!XXL_STATION[mo.id];
 }
-export function katalog(types) {
+/** Katalog fürs Logbuch. revier: nur Modelle dieses Reviers (Modelle mit revier, P89), ohne Angabe alle. */
+export function katalog(types, revier = null) {
   const liste = Array.isArray(types) ? types : Object.values(types || {});
   const out = [];
   for (const g of GROESSEN) {
@@ -131,7 +132,8 @@ export function katalog(types) {
             minStage: mo.minStage ?? mo.fromStage ?? t.minStage ?? 1,
             length: zahl(mo.length ?? t.length), beam: zahl(mo.beam ?? t.beam), draft: zahl(mo.draft ?? t.draft),
             shape: mo.shape ?? null,
-          })).filter((mo) => kommtVor(mo)),
+            revier: mo.revier ?? null,
+          })).filter((mo) => kommtVor(mo) && (!revier || !mo.revier || mo.revier === revier)),
         };
       })
       .filter((art) => art.modelle.length);

@@ -11,6 +11,7 @@ const EVENT_ICON = {
   nebel: 'nebel', sommertag: 'sonne', sturm: 'sturm', regatta: 'regatta',
   hafenfest: 'fest', kreuzfahrttag: 'schiff',
   mittsommer: 'feuer', heringstage: 'fisch', holzboote: 'holzboot', hansewoche: 'kogge',
+  krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter',
 };
 
 const PART_NAME = { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst', winter: 'Winter' };

@@ -170,3 +170,36 @@ Nordsee an Handy und PC gespielt (`?revier=nordsee`, Stufe 1 bis 4, Niedrigwasse
 | Ausbau-Namen nie revierabhängig | `createContext` kopierte die Regeln mit `structuredClone`, das den Getter `stageGoals[n].name` einmal auslas: An der Nordsee stand "Nächster Ausbau: Dorfhafen am See" und statt "Durchstich mit Schleuse" der Ostsee-Name. | `sim.createContext` hängt den Getter wieder an (Test in `tests/gezeiten.test.mjs`). |
 
 Geprüft und in Ordnung: Startgeld (1.300 € bei 4,2 Ankern), Erklär-Meldung beim ersten Warten, Bootskarte "ab etwa ... Uhr", Trockenfallplätze bei Ebbe, Schleusentakt (höchstens 9 s), Großschiffe in Stufe 5 und 6 (XL mit 3,5 m Tiefgang kommen gut die Hälfte des Tages).
+
+## 11. Eigenes Hafenleben (P89)
+
+Bis P89 hatte die Nordsee eigene Tide, Schleuse und Küsten, aber dieselben Feste, Tiere und dieselbe Musik wie die Ostsee (Fund aus PR 482). Jetzt:
+
+| Was | Wie | Wo |
+|---|---|---|
+| Eigene Feste | Krabbenfest (statt Mittsommer), Matjestage (statt Heringstage), Kutterkorso (statt Hanse-Woche), gleiche Zahlen wie die Ostsee-Feste. Sturm heißt "Sturm mit Windstau", das Wasser steht dann sichtbar höher. | `data/events.js` (`revier`, `statt`, `fassung`), `events/scheduler.js`, [ereignisse.md](ereignisse.md) |
+| Krabbenkutter | Zwei Modelle mit Auslegern, Baumkurren und Kocher: Kleiner Krabbenkutter (ab Stufe 2), Krabbenkutter (ab Stufe 3). Auf den Fischerplätzen liegen an der Nordsee zuerst sie, an der Ostsee nie. | `data/boats/m.js` (`revier`), `render/boats/m.js` (`ausleger`, `kocher`), `sim.js` `modelleImRevier` |
+| Fang mit Folge | Kutter laufen wie in PR 482 auf Fangfahrt. Zurück kreist ein Möwenschwarm über ihnen; nach dem Festmachen kommen Leute zum Kutter (Krabben frisch vom Kutter), mit Fischhalle und Räucherei gehen ein paar dorthin. Gilt in beiden Revieren. | `features/nordsee-leben.js`, `ui/hafengesten.js` `begleite` |
+| Krabbenfest und Kutterkorso im Bild | Am Krabbenfest bleiben die Kutter über die Toppen geflaggt im Hafen, abends leuchten Laternen an den Festleinen. Am Kutterkorso laufen mittags alle Kutter nacheinander geschmückt aus und kommen am Nachmittag zurück. | `features/nordsee-leben.js`, `features/hafenfest.js` `REVIERFEST`, `render/fest-deko.js` |
+| Seehunde | Seltener Besuch statt der Schwanenfamilie: Bei Ebbe liegen 3 bis 6 Seehunde auf einer Sandbank vor dem Hafen, bei Flut schauen nur die Köpfe heraus. Fotomotiv im Logbuch. | `data/besucher.js`, `render/besucher-tiere.js`, `ECONOMY.seltenerBesuch.tiere.seehunde` |
+| Austernfischer | Ein Trupp von 6 bis 10 Vögeln stochert im trockenen Watt am Hafen. Läuft die Flut auf oder kommt ein Boot zu nah, fliegen sie rufend weiter. Nachts, bei Sturm und im Winter sind sie fort. | `render/austernfischer.js` |
+| Musik und Ton | Eigene Musikfarbe: G-Dur, Akkordeon-Stimme über einem Bordun, ruhiger. Austernfischer rufen statt eines Teils der Möwen, der Kutter tuckert beim Auslaufen. | `audio/audio.js` `MUSIK_NORDSEE`, Klänge `austernfischer`, `kutter` |
+| Revierdaten | `data/regions.js` verspricht nur noch, was es gibt: Feld `eigenes`, vom Test geprüft (`REVIER_FORMAT` 4). | [regionen.md](regionen.md) |
+
+Alles außer den Festen ist nur Bild und Ton: Pacht, Liegegeld und Balancing bleiben gleich. Die Ostsee spielt genau wie vorher (gleiche Ereignisfolge, gleiche Boote).
+
+Ausprobieren: `?revier=nordsee&stufe=3`, in der Konsole:
+
+```js
+hafenmeister.nordseeLeben.fangZurueck(hafenmeister.nordseeLeben.geschmueckt()[0] ?? 1)
+hafenmeister.besucherTiere.zeige('seehunde', { seed: 1, dauer: 240 })
+hafenmeister.austernfischer.stand()
+```
+
+Entscheidungen (selbst getroffen):
+
+| Frage | Entscheidung | Warum |
+|---|---|---|
+| Neue Feste mit eigenen Zahlen? | Nein, dieselben Zahlen wie das Ostsee-Fest, das sie ersetzen. | Das Balancing beider Reviere bleibt vergleichbar; Unterschiede kommen aus Bild und Ton. |
+| Fang mit Folge nur an der Nordsee? | In beiden Revieren, an der Nordsee mit mehr Leuten. | Fischkutter gibt es an beiden Küsten, die Folge am Kai ist an der Ostsee genauso echt. |
+| Schafe auf dem Deich? | Nicht in P89. | Der Deich ist je Küste anders geformt; lieber zwei Tiere, die sicher stimmen. |

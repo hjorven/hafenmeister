@@ -2,15 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createScheduler, seasonOf } from '../web/js/events/scheduler.js';
-import { EVENTS, DEFAULT_MODS } from '../web/js/data/events.js';
+import { EVENTS, DEFAULT_MODS, imRevier } from '../web/js/data/events.js';
 import { ECONOMY } from '../web/js/data/economy.js';
 
 // Saison und Winter aus economy.js (P17: 16 + 2 Tage)
 const S = ECONOMY.zeit.saisonTage, W = ECONOMY.zeit.winterTage, Y = S + W;
 const EV = ECONOMY.ereignisse;
 
-function run(seed, days, ctx) {
-  const s = createScheduler({ seed });
+function run(seed, days, ctx, revier) {
+  const s = createScheduler({ seed, revier });
   const log = [];
   for (let d = 1; d <= days; d++) {
     const c = typeof ctx === 'function' ? ctx(d) : ctx;
@@ -75,17 +75,68 @@ test('Stufen und Bauwerke schalten Ereignisse frei', () => {
   assert.ok(r3b.log.some((c) => c.type === 'start' && c.event.id === 'regatta'));
 });
 
-test('Häufigkeit: alle Ereignisse kommen vor, keins dominiert', () => {
-  const count = {};
-  for (let seed = 1; seed <= 20; seed++) {
-    const { log } = run(seed, Y * 10, { stage: 6, buildings: { segelclub: 1, raeucherei: 1 } });
-    for (const c of log) if (c.type === 'start') count[c.event.id] = (count[c.event.id] ?? 0) + 1;
+test('Häufigkeit: alle Ereignisse des Reviers kommen vor, keins dominiert, keins aus dem anderen Revier', () => {
+  for (const revier of ['ostsee', 'nordsee']) {
+    const count = {};
+    for (let seed = 1; seed <= 20; seed++) {
+      const { log } = run(seed, Y * 10, { stage: 6, buildings: { segelclub: 1, raeucherei: 1 } }, revier);
+      for (const c of log) if (c.type === 'start') count[c.event.id] = (count[c.event.id] ?? 0) + 1;
+    }
+    // Das Hafenfest setzt der Spieler selbst an (P38, tests/hafenfest.test.mjs)
+    for (const def of EVENTS.filter((d) => !d.selbst)) {
+      if (imRevier(def, revier)) assert.ok((count[def.id] ?? 0) > 0, `${revier}: ${def.id} kommt vor`);
+      else assert.equal(count[def.id] ?? 0, 0, `${revier}: ${def.id} kommt nicht vor`);
+    }
+    assert.equal(count.hafenfest ?? 0, 0, 'Hafenfest kommt nicht von selbst');
+    const perSeason = Object.values(count).reduce((a, b) => a + b, 0) / 20 / 10;
+    assert.ok(perSeason >= 4 && perSeason <= 10, `${revier}: Ereignisse pro Saison: ${perSeason}`);
   }
-  // Das Hafenfest setzt der Spieler selbst an (P38, tests/hafenfest.test.mjs)
-  for (const def of EVENTS.filter((d) => !d.selbst)) assert.ok((count[def.id] ?? 0) > 0, `${def.id} kommt vor`);
-  assert.equal(count.hafenfest ?? 0, 0, 'Hafenfest kommt nicht von selbst');
-  const perSeason = Object.values(count).reduce((a, b) => a + b, 0) / 20 / 10;
-  assert.ok(perSeason >= 4 && perSeason <= 10, `Ereignisse pro Saison: ${perSeason}`);
+});
+
+test('Nordsee (P89): Krabbenfest, Matjestage und Kutterkorso statt Mittsommer, Heringstage und Hanse-Woche', () => {
+  const nord = EVENTS.filter((d) => d.revier === 'nordsee');
+  assert.deepEqual(nord.map((d) => d.id).sort(), ['krabbenfest', 'kutterkorso', 'matjestage']);
+  for (const d of nord) {
+    const gegen = EVENTS.find((e) => e.id === d.statt);
+    assert.equal(gegen.revier, 'ostsee', `${d.id} ersetzt ein Ostsee-Ereignis`);
+    // gleiche Zahlen wie das Gegenstück: das Balancing bleibt gleich
+    for (const k of ['stage', 'every', 'duration', 'weight', 'amTag', 'requires', 'announceDays', 'gross']) assert.deepEqual(d[k], gegen[k], `${d.id}.${k}`);
+    assert.deepEqual(d.mods, gegen.mods, `${d.id}: Wirkung`);
+    assert.deepEqual(d.season, gegen.season, `${d.id}: Saison`);
+  }
+  // Krabbenfest am festen Tag wie Mittsommer, Kutterkorso lange vorher angekündigt
+  const { log } = run(4, Y * 2, { stage: 6, buildings: { raeucherei: 1 } }, 'nordsee');
+  const start = (id) => log.filter((c) => c.type === 'start' && c.event.id === id).map((c) => seasonOf(c.day).seasonDay);
+  assert.deepEqual(start('krabbenfest'), [7, 7]);
+  assert.deepEqual(start('matjestage'), [3, 3]);
+  const k = log.find((c) => c.type === 'announce' && c.event.id === 'kutterkorso');
+  assert.ok(k && k.startDay - k.day >= 5, 'Kutterkorso lange vorher angekündigt');
+});
+
+test('Nordsee (P89): Sturm mit Windstau-Text, Revier wechseln streicht fremde Ankündigungen', () => {
+  const s = createScheduler({ seed: 3, revier: 'nordsee' });
+  let sturm = null;
+  for (let d = 1; d < 400 && !sturm; d++) for (const c of s.advanceTo(d, { stage: 3 })) if (c.type === 'start' && c.event.id === 'sturm') sturm = c.event;
+  assert.ok(sturm, 'Sturm kommt');
+  assert.equal(sturm.title, 'Sturm mit Windstau');
+  assert.equal(s.current.event.title, 'Sturm mit Windstau');
+  assert.equal(EVENTS.find((e) => e.id === 'sturm').title, 'Sturm', 'Ostsee-Text bleibt');
+  // Ostsee-Planer mit angekündigter Hanse-Woche wechselt an die Nordsee: die Hanse-Woche fällt weg
+  const o = createScheduler({ seed: 5 });
+  for (let d = 1; d < 400 && o.gross?.id !== 'hansewoche'; d++) o.advanceTo(d, { stage: 6 });
+  assert.equal(o.gross?.id, 'hansewoche');
+  assert.equal(o.setRevier('nordsee'), true);
+  assert.equal(o.gross, null);
+  assert.equal(o.revier, 'nordsee');
+  const geladen = createScheduler({ seed: 5 });
+  geladen.load(o.save());
+  assert.equal(geladen.revier, 'nordsee', 'Revier wird gespeichert');
+});
+
+test('Ostsee: Verlauf ohne Revierangabe wie mit revier ostsee (alte Spielstände, Balancing)', () => {
+  const a = run(7, Y * 3, { stage: 6, buildings: { segelclub: 1, raeucherei: 1 } }).log.map((c) => `${c.type}:${c.event.id}:${c.day}`);
+  const b = run(7, Y * 3, { stage: 6, buildings: { segelclub: 1, raeucherei: 1 } }, 'ostsee').log.map((c) => `${c.type}:${c.event.id}:${c.day}`);
+  assert.deepEqual(a, b);
 });
 
 test('Sturm: Seenotretter-Station mindert die Folgen', () => {

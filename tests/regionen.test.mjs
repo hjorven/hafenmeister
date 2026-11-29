@@ -6,7 +6,7 @@ import { REVIERE, REVIER_REIHENFOLGE } from '../web/js/data/regions.js';
 import { istFrei } from '../web/js/world/region.js';
 
 const farbe = /^#[0-9a-f]{6}$/i;
-const pflicht = ['id', 'name', 'hafenname', 'vorbilder', 'freischalten', 'kueste', 'farben', 'licht', 'bauweise', 'natur', 'wasser', 'musik'];
+const pflicht = ['id', 'name', 'hafenname', 'vorbilder', 'freischalten', 'kueste', 'farben', 'licht', 'bauweise', 'wasser', 'eigenes'];
 
 test('Reviere: Pflichtfelder, Farben, Reihenfolge', () => {
   assert.deepEqual(Object.keys(REVIERE), ['ostsee', 'nordsee'], 'nur zwei Reviere (Entscheidung Jorven, 11.11.2026)');
@@ -23,6 +23,31 @@ test('Reviere: Pflichtfelder, Farben, Reihenfolge', () => {
   }
   assert.equal(REVIERE.ostsee.wasser.tide, null, 'Ostsee ohne Tide');
   assert.ok(REVIERE.nordsee.wasser.tide, 'Nordsee mit Tide');
+});
+
+test('Eigenes je Revier: jeder Eintrag gibt es im Spiel wirklich (P89)', async () => {
+  const { EVENTS, revierVon } = await import('../web/js/data/events.js');
+  const { TIER_TEXTE } = await import('../web/js/data/besucher.js');
+  const { readFileSync } = await import('node:fs');
+  const audio = readFileSync(new URL('../web/js/audio/audio.js', import.meta.url), 'utf8');
+  const boote = readFileSync(new URL('../web/js/data/boats/m.js', import.meta.url), 'utf8');
+  const tiereNurDort = { austernfischer: 'render/austernfischer.js' };
+  for (const [id, r] of Object.entries(REVIERE)) {
+    const e = r.eigenes;
+    for (const f of e.feste) {
+      const def = EVENTS.find((x) => x.id === f);
+      assert.ok(def, `${id}: Fest ${f} fehlt in data/events.js`);
+      assert.equal(revierVon(def.revier), id, `${id}: Fest ${f} gehört zu einem anderen Revier`);
+    }
+    // und umgekehrt: jedes Fest mit diesem Revier steht in eigenes.feste
+    for (const def of EVENTS) if (def.revier === id) assert.ok(e.feste.includes(def.id), `${id}: ${def.id} fehlt in eigenes.feste`);
+    for (const t of e.tiere) {
+      if (tiereNurDort[t]) { readFileSync(new URL('../web/js/' + tiereNurDort[t], import.meta.url)); continue; }
+      assert.equal(TIER_TEXTE[t]?.revier, id, `${id}: Tier ${t}`);
+    }
+    for (const m of e.boote) assert.match(boote, new RegExp(`id: '${m}',[^\\n]*revier: '${id}'`), `${id}: Boot ${m}`);
+    assert.match(audio, new RegExp(`const ${e.musik} = `), `${id}: Musik ${e.musik}`);
+  }
 });
 
 test('Freischalten: Ostsee von Anfang an, Nordsee ab Ostsee Stufe 5', () => {

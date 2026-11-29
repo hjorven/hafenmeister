@@ -1,7 +1,7 @@
 // Ereignis-Planer: reine Logik ohne Three.js und ohne DOM, läuft auch in Node (Tests, Balancing).
 //
 //   const s = createScheduler({ seed: 42 });
-//   const changes = s.advanceTo(day, { stage, buildings });   // einmal pro neuem Tag
+//   const changes = s.advanceTo(day, { stage, buildings, revier });   // einmal pro neuem Tag
 //   s.modifiers()      // Wirkung heute auf die Spielregeln (immer vollständig, siehe DEFAULT_MODS)
 //   s.weather(day)     // Wetter für Landschaft und Ton
 //   s.forecast(3)      // Wetterbericht für die nächsten Tage
@@ -22,9 +22,14 @@
 //   s.eigen           angesetztes Fest { id, startDay, endDay, extra, evening, teile, event } oder null
 // Die anderen Ereignisse halten Abstand zum eigenen Fest.
 //
+// Reviere (P89): Ereignisse mit def.revier gibt es nur dort (Mittsommer an der Ostsee, Krabbenfest an der
+// Nordsee). revier kommt aus createScheduler({ revier }), advanceTo(day, { revier }) oder setRevier(revier);
+// ohne Angabe gilt die Ostsee. Ereignisse, die der Planer liefert (Änderungen, current, forecast), tragen die
+// Texte ihres Reviers (data/events.js fuerRevier, Sturm mit Windstau an der Nordsee).
+//
 // Große Ereignisse (def.gross, z. B. Hanse-Woche) haben einen eigenen Platz im Planer: Sie werden lange
 // vorher angekündigt, die kleinen laufen bis kurz davor weiter und halten Abstand (minGapDays).
-import { EVENTS, DEFAULT_MODS, SCHEDULE, YEAR } from '../data/events.js';
+import { EVENTS, DEFAULT_MODS, SCHEDULE, YEAR, revierVon, imRevier, fuerRevier } from '../data/events.js';
 import { random } from '../random.js';
 import { windRichtung } from '../world/wind.js';
 
@@ -73,7 +78,7 @@ export function mergeMods(base, extra, scale = 1) {
   return out;
 }
 
-export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, year = YEAR } = {}) {
+export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, year = YEAR, revier = 'ostsee' } = {}) {
   const byId = new Map(defs.map((d) => [d.id, d]));
 
   let st = {
@@ -90,7 +95,11 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     eigen: null,         // vom Spieler angesetztes Fest (P38): { id, startDay, endDay, extra, evening, teile }
     lastEndDay: -Infinity,
     count: {},           // id -> wie oft schon
+    revier: revierVon(revier),   // 'ostsee' oder 'nordsee' (P89)
   };
+  // Gibt es das Ereignis im Revier dieses Planers? Ereignis mit den Texten des Reviers
+  const aktiv = (def) => imRevier(def, st.revier);
+  const ev = (id) => { const d = byId.get(id); return d ? fuerRevier(d, st.revier) : d; };
 
   const announceDays = (def) => def.announceDays ?? 1;
   const rand = (a, b) => a + (b - a) * nextRandom(st);
@@ -105,6 +114,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
 
   function unlock(day) {
     for (const def of defs) {
+      if (!aktiv(def)) continue;
       if (def.stage <= st.stage && st.nextDue[def.id] === undefined) {
         // Das erste Mal kommt ein neues Ereignis bald, damit man es kennenlernt.
         // Feste Tage (Mittsommer) gleich ab dem nächsten passenden Saisontag
@@ -158,6 +168,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
   }
   function nebenFesten(s, e, day) {
     for (const def of festeDefs) {
+      if (!aktiv(def)) continue;
       if (def.stage > st.stage || (def.requires && !((st.buildings?.[def.requires] ?? 0) > 0))) continue;
       if ((st.nextDue[def.id] ?? Infinity) > festerTag(def, day)) continue;   // dieses Jahr schon gewesen
       const f = festerTag(def, day + 1);
@@ -172,6 +183,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     for (const def of defs) {
       if (!!def.gross !== gross) continue;
       if (def.selbst) continue;              // eigenes Fest: setzt der Spieler an (P38)
+      if (!aktiv(def)) continue;             // anderes Revier (P89)
       if (def.stage > st.stage) continue;
       if (def.requires && !((st.buildings?.[def.requires] ?? 0) > 0)) continue;
       const startDay = day + announceDays(def);
@@ -203,7 +215,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     const { def, startDay } = best;
     st.gross = { id: def.id, startDay, endDay: startDay + def.duration - 1, announcedDay: day };
     st.nextDue[def.id] = naechsteFaelligkeit(def, startDay);
-    return { type: 'announce', event: def, day, startDay, endDay: st.gross.endDay };
+    return { type: 'announce', event: ev(def.id), day, startDay, endDay: st.gross.endDay };
   }
 
   function tryPlan(day) {
@@ -215,7 +227,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     st.planned = { id: def.id, startDay, endDay: startDay + def.duration - 1, announcedDay: day };
     st.nextDue[def.id] = naechsteFaelligkeit(def, startDay);
     // Andere Ereignisse rücken nicht direkt dahinter: kurze Ruhe nach jedem Ereignis.
-    return { type: 'announce', event: def, day, startDay, endDay: st.planned.endDay };
+    return { type: 'announce', event: ev(def.id), day, startDay, endDay: st.planned.endDay };
   }
 
   function step(day) {
@@ -223,7 +235,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     unlock(day);
     if (st.nachspiel && day > st.nachspiel.endDay) st.nachspiel = null;
     if (st.current && day > st.current.endDay) {
-      const def = byId.get(st.current.id);
+      const def = ev(st.current.id);
       changes.push({ type: 'end', event: def, day });
       st.lastEndDay = st.current.endDay;
       st.current = null;
@@ -234,7 +246,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       }
     }
     if (!st.current && st.gross && day >= st.gross.startDay) {
-      const def = byId.get(st.gross.id);
+      const def = ev(st.gross.id);
       st.current = { id: def.id, startDay: st.gross.startDay, endDay: st.gross.endDay };
       st.gross = null;
       st.nachspiel = null;
@@ -243,7 +255,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     }
     if (!st.current && st.eigen && day >= st.eigen.startDay) {
       const f = st.eigen;
-      const def = byId.get(f.id);
+      const def = ev(f.id);
       st.eigen = null;
       if (def && day <= f.endDay) {
         st.current = { id: def.id, startDay: f.startDay, endDay: f.endDay, eigen: true, extra: f.extra ?? null, evening: f.evening ?? null,
@@ -254,7 +266,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       }
     }
     if (!st.current && st.planned && day >= st.planned.startDay) {
-      const def = byId.get(st.planned.id);
+      const def = ev(st.planned.id);
       st.current = { id: def.id, startDay: st.planned.startDay, endDay: st.planned.endDay };
       st.planned = null;
       st.nachspiel = null;
@@ -271,20 +283,23 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
 
   const api = {
     get day() { return st.day; },
-    get current() { return st.current ? { ...st.current, event: byId.get(st.current.id) } : null; },
-    get planned() { return st.planned ? { ...st.planned, event: byId.get(st.planned.id) } : null; },
+    get current() { return st.current ? { ...st.current, event: ev(st.current.id) } : null; },
+    get planned() { return st.planned ? { ...st.planned, event: ev(st.planned.id) } : null; },
     /** Angekündigtes großes Ereignis (Hanse-Woche) oder null */
-    get gross() { return st.gross ? { ...st.gross, event: byId.get(st.gross.id) } : null; },
+    get gross() { return st.gross ? { ...st.gross, event: ev(st.gross.id) } : null; },
     /** Vom Spieler angesetztes Fest (P38), solange es noch nicht begonnen hat, oder null */
-    get eigen() { return st.eigen ? { ...st.eigen, teile: [...(st.eigen.teile ?? [])], event: byId.get(st.eigen.id) } : null; },
+    get eigen() { return st.eigen ? { ...st.eigen, teile: [...(st.eigen.teile ?? [])], event: ev(st.eigen.id) } : null; },
+    /** Revier des Planers: 'ostsee' oder 'nordsee' (P89) */
+    get revier() { return st.revier; },
     /** Nachspiel heute (G3) oder null: { id, startDay, endDay, event } */
     get nachspiel() {
       const n = st.nachspiel;
-      return n && !st.current && st.day >= n.startDay && st.day <= n.endDay ? { ...n, event: byId.get(n.id) } : null;
+      return n && !st.current && st.day >= n.startDay && st.day <= n.endDay ? { ...n, event: ev(n.id) } : null;
     },
 
     // Bis zu diesem Tag weiterrechnen (übersprungene Tage werden nachgeholt).
-    advanceTo(day, { stage, buildings } = {}) {
+    advanceTo(day, { stage, buildings, revier } = {}) {
+      if (revier !== undefined) api.setRevier(revier);
       if (stage !== undefined) st.stage = stage;
       if (buildings !== undefined) st.buildings = { ...buildings };
       const changes = [];
@@ -295,6 +310,20 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     },
 
     setStage(stage) { st.stage = stage; unlock(st.day); },
+
+    /**
+     * Revier wechseln (P89, neuer Hafen an der Nordsee). Angekündigte Ereignisse, die es im neuen Revier nicht
+     * gibt, fallen weg; ein laufendes darf zu Ende gehen. Gibt true zurück, wenn sich etwas geändert hat.
+     */
+    setRevier(revier) {
+      const r = revierVon(revier);
+      if (r === st.revier) return false;
+      st.revier = r;
+      if (st.planned && !aktiv(byId.get(st.planned.id))) st.planned = null;
+      if (st.gross && !aktiv(byId.get(st.gross.id))) st.gross = null;
+      unlock(st.day);
+      return true;
+    },
 
     // ---- Eigenes Fest (P38) ------------------------------------------------------------------
     /**
@@ -317,6 +346,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       }
       // Feste Tage (Mittsommer, Heringstage), die dieses Jahr noch kommen
       for (const d of festeDefs) {
+        if (!aktiv(d)) continue;
         if (d.stage > st.stage || (d.requires && !((st.buildings?.[d.requires] ?? 0) > 0))) continue;
         const f = festerTag(d, Math.max(1, heute));
         if (seasonOf(f, year).year !== seasonOf(s, year).year) continue;
@@ -328,7 +358,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       const len = year.seasonDays + year.winterDays;
       const jahrStart = Math.floor((Math.max(1, heute) - 1) / len) * len;
       for (const d of defs) {
-        if (!d.gross || d.selbst || d.stage > st.stage) continue;
+        if (!d.gross || d.selbst || d.stage > st.stage || !aktiv(d)) continue;
         if (d.requires && !((st.buildings?.[d.requires] ?? 0) > 0)) continue;
         if (st.gross?.id === d.id || st.current?.id === d.id) continue;   // steht schon fest, siehe oben
         const due = st.nextDue[d.id];
@@ -385,7 +415,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       const season = seasonOf(day || 1, year);
       // Windrichtung (P34): aus Seed und Tag, Wetterlagen über mehrere Tage, Sturm aus West bis Nordwest
       const richtung = windRichtung(st.seed, day || 1, year.windRichtung ?? {}, id);
-      if (id) return { snow: 0, ...byId.get(id).weather, event: id, part: season.part, richtung };
+      if (id) return { snow: 0, ...byId.get(id).weather, event: id, part: season.part, richtung, revier: st.revier };
       if (season.winter) return { ...year.winterWeather, event: null, part: 'winter', richtung };
       const r = hashDay(st.seed, day);
       // Frühling und Herbst etwas windiger und trüber als der Sommer, der Herbst am windigsten (P20 G5)
@@ -399,7 +429,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       const out = [];
       for (let d = st.day; d <= st.day + n; d++) {
         const id = eventOn(d);
-        out.push({ day: d, event: id ? byId.get(id) : null, weather: api.weather(d), season: seasonOf(d || 1, year) });
+        out.push({ day: d, event: id ? ev(id) : null, weather: api.weather(d), season: seasonOf(d || 1, year) });
       }
       return out;
     },
@@ -413,6 +443,8 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
         lastEndDay: data.lastEndDay ?? -Infinity,
         nextDue: { ...(data.nextDue ?? {}) },
         count: { ...(data.count ?? {}) },
+        // Alte Spielstände ohne Revier: das Revier des Planers bleibt (events.js setzt es aus state.region)
+        revier: data.revier ? revierVon(data.revier) : st.revier,
       };
       // Unbekannte Ereignisse aus alten Spielständen verwerfen
       if (st.current && !byId.has(st.current.id)) st.current = null;
