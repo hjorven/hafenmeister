@@ -2255,6 +2255,25 @@ function planTrips(state, ctx, mods, winter) {
     boat.trip = { out: at(p.out ?? t.out), back: at(p.back ?? t.back), away: false };
     if (p.regatta) boat.trip.regatta = true;
   }
+  planFishing(state, ctx);
+}
+
+/**
+ * Fangfahrt: Fischkutter an fest vergebenen Plätzen laufen früh aus und kommen mittags zurück
+ * (rules.fishing aus ECONOMY.fangfahrt). Der Platz bleibt ihrer, Pacht und Geld ändern sich nicht.
+ * Die Auswahl verbraucht keinen Spielzufall (hash01), damit Spielstände und das Balancing gleich bleiben.
+ */
+function planFishing(state, ctx) {
+  const f = ctx.rules.fishing;
+  if (!f) return;
+  for (const boat of mooredBoats(state)) {
+    if (!boat.stationed || boat.dauer || ctx.typeById[boat.typeId]?.kind !== 'fischer') continue;
+    if (!ctx.berthById[boat.berthId]?.reserved) continue;
+    const n = Number(String(boat.id).replace(/\D/g, '')) || 0;
+    if (hash01(state, 5000 + n) >= f.chance) continue;
+    const at = (range, salt) => Math.round((range[0] + hash01(state, salt + n) * (range[1] - range[0])) * ctx.rules.dayLength);
+    boat.trip = { out: at(f.out, 6000), back: at(f.back, 7000), away: false, fang: true };
+  }
 }
 
 function tripStep(state, ctx, events) {

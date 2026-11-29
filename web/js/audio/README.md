@@ -48,6 +48,10 @@ Optionen für jeden Effekt: `pan` (-1 links bis 1 rechts), `volume` (0 bis 1,5),
 | `ui:mute` | ohne Daten umschalten, mit `true`/`false` oder `{ stumm }` gezielt |
 | `ui:collect` mit `{ horn: true }` | Hafenhorn (gesendet von `ui/hafengesten.js`, wenn das Hafenmeisterhaus gedrückt gehalten wird) |
 | `ui:tow`, `ui:tow-end` | nichts, die Gesten-Module rufen ihre Klänge selbst auf |
+| `event:announce` (Sturm) | Sturmwarnung |
+| `services:einsatz` und `havarie:helfer` mit Seenotrettern | `seenot`, höchstens alle 20 s |
+| `boat:horn` `{ reason: 'leave' }` | großes Schiff (XL, XXL) legt ab: ein langer Ton, nur im Bild, höchstens alle 6 s |
+| `boat:cast-off` (S bis L) | `ablegen` (Außenborder), nur nah im Bild, höchstens alle 2,5 s |
 
 **Knopf:** `init` legt einen Knopf „Ton“ (`#btn-sound`) in `#hud-top`, der Stummschalter und Regler öffnet. Wer den Knopf selbst bauen will, ruft `init(game, { button: false })` auf und nutzt `game.audio.createPanel()` oder `game.audio.toggleMute()`.
 
