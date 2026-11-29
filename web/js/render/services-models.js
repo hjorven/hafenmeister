@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HAFEN } from '../data/harbor.js';
-import { seenotPlatz, seenotEinsatzWeg, faehrplan } from '../data/besuchswege.js';
+import { seenotPlatz, seenotEinsatzWeg, faehrplan, AUFTRITTE } from '../data/besuchswege.js';
 
 export const LAND_Y = 0.3;
 const U = 0.62;                       // Meter je Planeinheit
@@ -677,13 +677,13 @@ export function barkasseBoot() {
   return { group: g, laenge: 16, breite: 4.2, fl };
 }
 
-// Inselfähre (P71, Stufe 8): Doppelendfähre 60 x 12,5 m wie die Fähren zu den Inseln in Ost- und Nordsee.
+// Inselfähre (P71, Stufe 8): Doppelendfähre 52 x 12 m wie die Fähren zu den Inseln in Ost- und Nordsee.
 // Beide Enden gleich (sie dreht nie, fährt mal mit dem einen, mal mit dem anderen Ende voraus), offenes Autodeck
 // mit Klappen an beiden Enden, Aufbau mit Fahrgastdeck und Brücke mittig auf Stützen über dem Autodeck.
 // autos: Gruppe mit Autos auf dem Deck (sichtbar mit dem Ausbau Autodeck, render/services-besuch.js).
 export function inselfaehre() {
   const g = new THREE.Group();
-  const L = 60, B = 12.5;
+  const L = 52, B = 12;
   // Rumpf: Mittelteil und an beiden Enden schmaler werdende Teile (spiegelgleich)
   box(g, L - 8, 3.4, B, FARBE.navy, 0, -2.2, 0);
   for (const s of [-1, 1]) {
@@ -728,7 +728,7 @@ export function inselfaehre() {
   autos.name = 'autos';
   const aFarben = [FARBE.red, FARBE.white, FARBE.blue, FARBE.yellow, FARBE.grey, FARBE.green, FARBE.navy, FARBE.creme];
   let i = 0;
-  for (const z of [-3.9, -1.3, 1.3, 3.9]) for (let x = -24; x <= 24; x += 5.2) {
+  for (const z of [-3.9, -1.3, 1.3, 3.9]) for (let x = -20.8; x <= 20.9; x += 5.2) {
     if (Math.abs(x) < 3 && Math.abs(z) < 2) continue;
     const c = aFarben[(i++ * 5) % aFarben.length];
     box(autos, 4.2, 1.1, 1.8, c, x, 1.25, z);
@@ -1186,7 +1186,8 @@ function faehre(stufe, { lage = { x: -210, y: 211 }, uhr } = {}) {
   const g = new THREE.Group();
   const fa = HAFEN.plaetze?.find((q) => q.id === 'FA01');
   const [fx, fy] = fa?.lage?.['8'] ?? [-164.8, 278.3];
-  const heck = fy - (fa?.laenge ?? 96.8) / 2;           // Ende der Fähre an der Rampe (Planeinheiten)
+  const faehreL = (AUFTRITTE.faehre?.schiffe?.[0]?.masse?.[0] ?? 52) / U;   // Länge der Fähre in Planeinheiten
+  const heck = fy - faehreL / 2;                        // Ende der Fähre an der Rampe (Planeinheiten)
   flaeche(g, 32, 18, FARBE.pave, 0, 0);
   // Weg vom Terminal zur Rampe (nördlich am Kreuzfahrtterminal vorbei)
   const [rx, rz] = P(fx - lage.x, heck - 4 - lage.y);

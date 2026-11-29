@@ -58,8 +58,11 @@ function fahrten(d, lage, nurHafenteil = false) {
     weg = weg.slice(0, -1); ankunft = ankunft.slice(1);
     if (weg.length < 2 || ankunft.length < 2) return { platz, liegen: { x: platz[0], y: platz[1], kurs: d.liegeKurs }, raus: [], rein: [] };
   }
-  const raus = lagen(weg, (seg, fahrt) => (d.raus === 'rueckwaerts' || seg === 0 ? d.liegeKurs : fahrt));
-  const rein = lagen(ankunft, (seg, fahrt) => (d.rein === 'rueckwaerts' || seg === ankunft.length - 2 ? d.liegeKurs : fahrt));
+  // Die Doppelendfähre (P71) hält im ganzen Hafenteil ihren Liegekurs und fährt quer (QUER in
+  // services-besuch.js: frühestens 160 m vom Anleger dreht sie ein, der Hafenteil ist 150 m lang)
+  const quer = (hafen) => d.doppelend && (nurHafenteil || hafen);
+  const raus = lagen(weg, (seg, fahrt) => (d.raus === 'rueckwaerts' || seg === 0 || quer(seg < weg.length - 2) ? d.liegeKurs : fahrt));
+  const rein = lagen(ankunft, (seg, fahrt) => (d.rein === 'rueckwaerts' || seg === ankunft.length - 2 || quer(seg > 0) ? d.liegeKurs : fahrt));
   return { platz, liegen: { x: platz[0], y: platz[1], kurs: d.liegeKurs }, raus, rein };
 }
 
