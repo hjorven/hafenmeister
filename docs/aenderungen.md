@@ -6,6 +6,9 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Küsten ohne Nehrung: Der erste Hafen heißt nicht mehr überall "am See", sondern passend zur Küste, zum Beispiel "Bootssteg an der Förde", "Dorfhafen am Priel" oder "hinter dem Haken". Auch das Bojenfeld und die Ausflugsziele der ersten Gäste reden dort nicht mehr von einem See. In Shilshole Bay heißt der Ausbau zu Stufe 3 "Einfahrt im Wellenbrecher".
+- Offene Küsten ab Stufe 3: Neben der Hafeneinfahrt stehen keine einzelnen Mauerstücke mehr im Wasser, und lange Wellenbrecher enden sauber statt mit einer grauen Platte vor der Einfahrt.
+- Watt vor dem Kreuzfahrtplatz: Liegt nördlich der Großschiffpier flaches Watt, wird ab Stufe 6 eine Rinne gebaggert. Das Kreuzfahrtschiff kommt dann gerade herein, statt quer über die Pier zu schwenken.
 - Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
 - Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
 - Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
