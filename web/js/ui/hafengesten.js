@@ -98,10 +98,10 @@ export function init(game) {
     const p = lokal(e);
     const pk = game.pick?.(p.x, p.y);
     if (pk?.type === 'building' && BUERO.has(pk.id) && hornErlaubt()) {
-      halten = { id: e.pointerId, start: p, art: 'horn', client: { x: e.clientX, y: e.clientY } };
+      halten = { id: e.pointerId, start: p, art: 'horn', client: { x: e.clientX, y: e.clientY }, t0: performance.now() };
       // Ring erst nach einem Moment zeigen, damit ein kurzer Tipp (Gästebuch) nicht flackert
       halten.zeigen = setTimeout(() => zeigeHornRing(halten?.client), 120);
-      halten.timer = setTimeout(() => { if (halten?.art === 'horn') { versteckeHornRing(); halten = null; hafenhorn(); } }, HALTEN_MS);
+      halten.timer = setTimeout(hornWennGehalten, HALTEN_MS);
       return;
     }
     if (pk) return;   // Boot, Steg, Münze, Boje ... gehören anderen Gesten
@@ -120,9 +120,19 @@ export function init(game) {
     const p = lokal(e);
     if (Math.hypot(p.x - halten.start.x, p.y - halten.start.y) > SLOP) abbrechenHalten();
   });
+  // Zählt die echte Haltezeit, nicht den Zeitgeber: Auf langsamen Geräten (ein Bild 0,5 s) kam der Zeitgeber
+  // erst nach dem Loslassen dran, und das Horn blieb trotz langem Drücken stumm.
+  function hornWennGehalten() {
+    if (halten?.art !== 'horn' || performance.now() - halten.t0 < HALTEN_MS) return false;
+    abbrechenHalten();
+    hafenhorn();
+    return true;
+  }
   const los = (e) => {
     finger.delete(e.pointerId);
-    if (halten && halten.id === e.pointerId) abbrechenHalten();
+    if (!halten || halten.id !== e.pointerId) return;
+    if (e.type === 'pointerup' && hornWennGehalten()) return;
+    abbrechenHalten();
   };
   canvas.addEventListener('pointerup', los);
   canvas.addEventListener('pointercancel', los);
@@ -267,6 +277,7 @@ export function init(game) {
     game.emit('gesten:wellenring', { x, z });
   }
   function tickRinge(dt) {
+    if (halten?.art === 'horn') hornWennGehalten();
     if (halten?.aktiv && halten.art === 'wasser' && jetzt >= halten.naechster) {
       halten.naechster = performance.now() / 1000 + RING_TAKT;   // jetzt stammt vom letzten Bild
       wellenring(halten.welt.x, halten.welt.z, 0.7);
