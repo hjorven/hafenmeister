@@ -146,9 +146,14 @@ export function wellenbrecher(stufe) {
     }
     fertig();
   };
+  // Küsten in geschützten Buchten (natur.js stil.wellenbrecher 'kurz', z. B. Bucht von Kotor, Porto Cervo):
+  // Dort läuft kein Seegang auf den Hafen zu, in Stufe 3 und 4 reichen kurze Molenflügel an der Einfahrt.
+  // Ein langer Wall quer durch die stille Bucht, an beiden Enden offen, ergäbe dort keinen Sinn
+  // (Kartenprüfung 29.11.2026, docs/zusammenspiel.md). Ab Stufe 5 trägt der Wall Kai und Piers, dann voll.
+  const kurz = stufe < 5 && N.stil?.wellenbrecher === 'kurz';
   if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
-  else zug('Wellenbrecher West', [146, 222], -1, -250, 212);
-  zug('Wellenbrecher Ost', [210, 222], 1, 300, 212);
+  else zug('Wellenbrecher West', [146, 222], -1, kurz ? 90 : -250, 212);
+  zug('Wellenbrecher Ost', [210, 222], 1, kurz ? 258 : 300, 212);
   return out;
 }
 
