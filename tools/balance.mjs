@@ -122,7 +122,8 @@ export function pruefen() {
   }
   for (const [k, s] of Object.entries(E.services)) {
     s.stufen.forEach((st, i) => {
-      if (!(st.kosten > 0)) fehler.push(`services.${k}[${i}]: kosten fehlt`);
+      // geschenkt (P71 Fährhafen): die erste Stufe kommt mit dem Ausbau und kostet nichts
+      if (!(st.kosten > 0) && !(s.geschenkt && i === 0 && st.kosten === 0)) fehler.push(`services.${k}[${i}]: kosten fehlt`);
       if (st.unterhalt) fehler.push(`services.${k}[${i}]: unterhalt ist verboten (keine laufenden Kosten)`);
     });
   }
@@ -350,6 +351,8 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
   const stufeErreicht = () => {
     lauf.stufeTag[state.stage] = state.day;
     protokoll?.push(`Tag ${state.day}: Stufe ${state.stage} erreicht`);
+    // Geschenkte Services kommen mit dem Ausbau (P71: Inselfähre mit dem Fähranleger, wie render/services.js)
+    if (SVC.geschenke(svc, { stufe: state.stage, tag: state.day }).length) effekte = SVC.effekte(svc);
   };
   // Morgens: der Abschnitt von gestern ist fertig, der letzte schließt den Ausbau ab
   const bauMorgens = () => {
@@ -605,7 +608,7 @@ function langzeit(laeufe, saisons) {
     const ok = res.filter((x) => x.ende);
     const q = (f) => quantil(ok.map(f).filter((v) => v != null), 0.5);
     console.log(`\nLangzeit ${profil} (${ok.length} von ${laeufe} Läufen bis zum Abschluss, danach ${weiter} Tage = ${saisons} Saisons)`);
-    console.log(`Abschluss an Tag ${q((x) => x.ende)}, Geld dabei ${q((x) => x.nach.geldBeiAbschluss)} €, Stufe ${ab + 1} ${q((x) => x.stufeTag[ab + 1] != null ? x.stufeTag[ab + 1] - x.ende : null)} Tage danach, letzter Kauf ${q((x) => (x.nach.letzterKaufTag ?? x.ende) - x.ende)} Tage danach`);
+    console.log(`Abschluss an Tag ${q((x) => x.ende)}, Geld dabei ${q((x) => x.nach.geldBeiAbschluss)} €, ${[ab + 1, ab + 2].filter((n) => n <= RULES.maxStage).map((n) => `Stufe ${n} ${q((x) => x.stufeTag[n] != null ? x.stufeTag[n] - x.ende : null)} Tage danach`).join(', ')}, letzter Kauf ${q((x) => (x.nach.letzterKaufTag ?? x.ende) - x.ende)} Tage danach`);
     console.log(`Saisontage ohne Kauf nach dem Abschluss: ${q((x) => x.nach.leerTage)} von ${q((x) => x.nach.saisonTage)}, Geld am Ende ${q((x) => x.nach.geldAmEnde)} €`);
     const tage = {}; const summe = {};
     for (const x of ok) {

@@ -88,6 +88,7 @@ export const SIGNALBUCH = {
   K: { name: 'Kilo', echt: 'Ich möchte mit Ihnen Verbindung aufnehmen.' },
   L: { name: 'Lima', echt: 'Stoppen Sie Ihr Schiff sofort.' },
   M: { name: 'Mike', echt: 'Meine Maschine ist gestoppt, ich mache keine Fahrt durchs Wasser.' },
+  N: { name: 'November', echt: 'Nein.' },
   O: { name: 'Oscar', echt: 'Mensch über Bord!' },
   P: { name: 'Papa', echt: 'Im Hafen: Alle an Bord, das Schiff läuft gleich aus. Seeleute nennen sie den Blauen Peter.' },
   Q: { name: 'Quebec', echt: 'Mein Schiff ist gesund, ich bitte um freie Verkehrserlaubnis.' },
@@ -128,6 +129,7 @@ export const WUNSCH_FLAGGE = {
   segelmacher: { flagge: 'Y', merk: 'Y wie Yachtsegel: das Segel ist eingerissen' },
   barkasse:    { flagge: 'H', merk: 'H wie Hafenrundfahrt' },
   bummeln:     { flagge: 'U', merk: 'U wie Umschauen: Bummeln in den Läden' },   // P70, Stufe 7
+  insel:       { flagge: 'N', merk: 'N wie Nachbarinsel: mit der Fähre hinüber' },   // P71, Stufe 8
 };
 
 /** Flagge vor dem Auslaufen (Blauer Peter). */

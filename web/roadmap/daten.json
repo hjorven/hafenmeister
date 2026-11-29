@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "b3d079f"
+  "commit": "db16ce7"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1816,13 +1816,19 @@
    "id": "P89",
    "titel": "Eigenes Hafenleben Nordsee",
    "inhalt": "Lücke aus der Prüfwelle 29.11. (arbeitsplan.md Abschnitt 2a): eigene Ereignisse statt Mittsommer, Heringstage und Hanse-Woche, Ereignisse und Planer kennen das Revier; eigene Tiere (Seehunde, Austernfischer); Krabbenkutter mit Fangfahrt; eigene Musikfarbe; Fang mit Folge am Kai; data/regions.js auf Gebautes kürzen",
-   "thread": "gebaut 29.11.: Krabbenfest, Matjestage, Kutterkorso, Sturm mit Windstau; Krabbenkutter; Seehunde, Austernfischer; Musik mit Akkordeon; Möwen und Leute am Kutter; regions.js mit Feld eigenes (nordsee.md)",
+   "thread": "gebaut 29.11. (PR 496): Krabbenfest, Matjestage, Kutterkorso, Sturm mit Windstau; Krabbenkutter; Seehunde, Austernfischer; Musik mit Akkordeon; Möwen und Leute am Kutter; regions.js mit Feld eigenes (nordsee.md)",
    "welle": 5,
-   "prs": [],
+   "prs": [
+    496
+   ],
    "abschnitt": "Pakete aus den Funden vom 15.11.2026",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    140,
+    141,
+    142
+   ]
   }
  ],
  "punkte": [
@@ -6533,9 +6539,46 @@
    "datum": "2026-11-29",
    "quelle": "pruefwelle/handy/handy-stufe7-stegschilder.png",
    "nr": 139
+  },
+  {
+   "datei": "p89-pr496-pc-seehunde.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Seehunde auf der Sandbank bei Niedrigwasser",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/seehunde-pc.png",
+   "nr": 140
+  },
+  {
+   "datei": "p89-pr496-handy-krabbenkutter.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenkutter am Steg",
+   "pr": 496,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/kutter-handy.png",
+   "nr": 141
+  },
+  {
+   "datei": "p89-pr496-pc-krabbenfest.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenfest als eigenes Nordsee-Ereignis",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/krabbenfest-pc.png",
+   "nr": 142
   }
  ],
  "neueBilder": [
+  142,
   139,
   138,
   135,
@@ -6543,10 +6586,57 @@
   133,
   131,
   130,
-  128,
-  127
+  128
  ],
  "merges": [
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bilder und PR 496 für P89 Eigenes Hafenleben Nordsee",
+   "pr": 500,
+   "pakete": [
+    "P89"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Hafenhorn zählt die echte Haltezeit (Wackeltest am PC behoben)",
+   "pr": 499,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Fernglas-Test am Handy stabil: echte Ursachen behoben",
+   "pr": 498,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Prüfwelle Einstieg und Spielarten: Geduld im Einstieg, Kamera, Einführung nach Kreativ",
+   "pr": 484,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "P89: Nordsee mit eigenem Hafenleben",
+   "pr": 496,
+   "pakete": [
+    "P89"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "PC und Tablet: ein Fenster zur Zeit, Pfeile und Tasten ohne Doppelwirkung, Logbuch-Reiter, Klicken statt Tippen am PC",
+   "pr": 487,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: P69 Handy-Stegschilder (PR 488) mit Bild",
+   "pr": 494,
+   "pakete": [
+    "P69"
+   ]
+  },
   {
    "datum": "2026-11-29",
    "titel": "Ton und Stimmung: weniger Dauerklicks, Feuerwerk und Donner, Nacht und belebter Hafen, Schilder ohne Überlappung",
@@ -6576,61 +6666,6 @@
    "titel": "Balancing Stufe 7 und Saisonziele nach Langzeitmessung",
    "pr": 489,
    "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Handy-Bedienung: Stegschilder lassen Wischen und Kneifen durch, Boot quer nicht mehr verdeckt",
-   "pr": 488,
-   "pakete": [
-    "P69"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Arbeitsplan: Geldrahmen ab Stufe 7 vor P71",
-   "pr": 490,
-   "pakete": [
-    "P71"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Arbeitsplan: Prüfwelle, P71 und neues Paket P89 Eigenes Hafenleben Nordsee",
-   "pr": 486,
-   "pakete": [
-    "P71",
-    "P89"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Prüfwelle Lücken: Fangfahrt der Kutter, Übungsfahrt der Seenotretter, stumme Hafenklänge angeschlossen, Lückenliste im Arbeitsplan",
-   "pr": 482,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: Bilder und PR 477 für P70 Stufe 7 Hafenstadt",
-   "pr": 481,
-   "pakete": [
-    "P70"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Stufe 7 Hafenstadt: Yachthafen Ost mit Steg E, Läden, Belegungsplan (P70)",
-   "pr": 477,
-   "pakete": [
-    "P70"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: P68 Fahrbild (PR 479) nachgetragen",
-   "pr": 480,
-   "pakete": [
-    "P68"
-   ]
   }
  ]
 }

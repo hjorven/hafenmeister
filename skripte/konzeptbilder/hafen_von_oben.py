@@ -96,6 +96,10 @@ def boat(d, cx, cy, ang, kind, L, B, col, rnd):
         rect(-L * .44, L * .32, B * .38, (255, 255, 255)); rect(-L * .38, L * .26, B * .3, (236, 240, 244))
         for i in range(12): ln((-L * .4 + i * L * .055, -B * .37), (-L * .4 + i * L * .055, B * .37), (198, 212, 224), .35)
         rect(-L * .06, L * .06, B * .14, (96, 196, 222)); rect(-L * .3, -L * .2, B * .12, C['coral']); rect(L * .2, L * .28, B * .26, C['glass'])
+    elif kind == 'ferry':    # Inselfaehre (Doppelendfaehre, P71): beide Enden gleich, Autodeck offen, Aufbau mittig
+        rect(-L * .5, L * .5, B * .5, (250, 250, 250)); rect(-L * .46, L * .46, B * .4, (176, 182, 190))
+        for i in range(6): rect(-L * .4 + i * L * .07, -L * .36 + i * L * .07, B * .18, C['coral'] if i % 2 else C['navy'])
+        rect(-L * .18, L * .18, B * .46, (255, 255, 255)); rect(-L * .04, L * .04, B * .5, C['glass']); rect(-L * .14, -L * .08, B * .1, C['coral'])
     elif kind == 'navy':     # Marineschiff (Korvette)
         pg(poly_uv(HULLS['slim'], L, B), (126, 136, 148)); pg(poly_uv(HULLS['slim'], L, B, .9, .8), (150, 160, 170))
         rect(-L * .14, L * .16, B * .3, (176, 184, 192)); rect(L * .06, L * .14, B * .24, C['glass']); dot(L * .3, 0, B * .09, (96, 104, 114))
@@ -261,7 +265,8 @@ TITLES = {1: ('Stufe 1: Bootssteg am See', 'Ein kurzer Holzsteg am Binnensee. Ru
           4: ('Stufe 4: Marina', 'Hauptsteg C wird länger und bekommt einen Stichsteg, dazu Schwimmsteg D mit Fingerstegen. Tankstelle am Durchstich, Seenotretter, Travellift und Winterlager.'),
           5: ('Stufe 5: Küstenmarina', 'Vor der Nehrung entsteht der Außenhafen: zwei lange Molen, Kai für große Schiffe, Fahrgastanleger und Fischereikai. Schwimmsteg D gabelt sich.'),
           6: ('Stufe 6: Seehafen', 'Westlich der Molen entsteht im tiefen Wasser eine lange T-Pier: außen legen Kreuzfahrtschiffe an, innen besuchen Marineschiffe den Hafen. An der Westmole liegt der Seenotrettungskreuzer.'),
-          7: ('Stufe 7: Hafenstadt', 'Östlich des Durchstichs wird der Yachthafen Ost ins Land gegraben: Schwimmsteg E mit Fingerstegen für große Yachten, am Kopf zwei Plätze längsseits für XL. Am Ufer entsteht die Hafenpromenade mit Läden.')}
+          7: ('Stufe 7: Hafenstadt', 'Östlich des Durchstichs wird der Yachthafen Ost ins Land gegraben: Schwimmsteg E mit Fingerstegen für große Yachten, am Kopf zwei Plätze längsseits für XL. Am Ufer entsteht die Hafenpromenade mit Läden.'),
+          8: ('Stufe 8: Fährhafen', 'An der Westseite der Kreuzfahrtpier legt die Inselfähre an: Rampe an Land, Fährterminal mit Vorstau. Sie fährt nach Fahrplan zur Insel und zurück, ihre Fahrgäste gehen in den Ort.')}
 
 # Stufe 6: zwei Piers Nord-Sued westlich der Westmole, damit die grossen Schiffe gerade ein- und auslaufen
 # koennen, ohne zu drehen: Kreuzfahrtpier bei x -150 (Schiff an der Ostseite), Marinepier bei x -310
@@ -275,6 +280,9 @@ YACHT_X, YACHT_Y = -30, 338
 # web/js/render/landschaft/gelaende.js). Steg E vom Ufer nach Norden, Fingerstege an beiden Seiten (L),
 # Kopf mit zwei Plaetzen laengsseits an der Nordseite (XL). Promenade mit Laeden am Ufer davor.
 STEG_E_X, STEG_E_Y, KOPF_E = 300, 128, (256, 344)
+# Stufe 8 (P71): Faehranleger an der Westseite der Kreuzfahrtpier, Rampe an der Pierwurzel. Die Inselfaehre
+# (60 x 12,5 m, Doppelendfaehre) liegt Bug nach Norden; das Kreuzfahrtschiff liegt weiter an der Ostseite.
+FAEHRE_START = 12
 BECKEN7 = [(226, 0), (358, 0), (362, 100), (360, 220), (226, 220)]
 
 def render(stage, seed=5):
@@ -382,7 +390,7 @@ def render(stage, seed=5):
         A = [r0, (-110, 40), (-113, 58)] if stage == 2 else [r0, (-110, 40), (-117, 74)]
         H_.line(A + [(A[2][0] + 17, A[2][1] + 4)], 'wood', 2.4)
         H_.boxes(A[0], A[1], -1, 'S', a0=13, a1=1); H_.boxes(A[1], A[2], 1, 'S', a0=2, a1=2); H_.boxes(A[1], A[2], -1, 'S', a0=2, a1=2)
-        top = {2: 62, 3: 84, 4: 84, 5: 100, 6: 100, 7: 100}[stage]
+        top = {2: 62, 3: 84, 4: 84, 5: 100, 6: 100, 7: 100, 8: 100}[stage]
         B = [(-55, shore(-55) - 4), (-55, top)]; H_.line(B, 'wood', 2.4); H_.line([(-74, top), (-36, top)], 'wood', 2.4)
         H_.boxes(B[0], B[1], 1, 'M', a0=12, a1=4); H_.boxes(B[0], B[1], -1, 'M', a0=12, a1=4)
         H_.along((-74, top), (-36, top), 1, [('klassik', 10, 2.6, 'navy', True), ('motor', 9, 3.2, 'white', stage > 2)], cls='M', start=1)
@@ -435,6 +443,10 @@ def render(stage, seed=5):
         H_.boxes(E[0], E[1], 1, 'L', a0=10, a1=8, jw=3.0, fingers=True); H_.boxes(E[0], E[1], -1, 'L', a0=10, a1=8, jw=3.0, fingers=True)
         KE = [(KOPF_E[0], STEG_E_Y), (KOPF_E[1], STEG_E_Y)]; H_.line(KE, 'float', 3.5)
         H_.along(KE[0], KE[1], 1, [('super', 26, 7.4, 'white', True), ('tall', 26, 7.4, 'navy', False)], jw=3.5, cls='XL', start=1.5, gap=3)
+    if stage >= 8:
+        # Faehranleger (P71): Inselfaehre an der Westseite der Kreuzfahrtpier, Heck an der Rampe
+        PW = (PIER_X, sea_s(PIER_X) - 4)
+        H_.along(PW, (PIER_X, PIER_Y), 1, [('ferry', 60, 12.5, 'white', True)], jw=5.0, cls='XXL', start=FAEHRE_START)
     H_.render()
     berths = {k: v for k, v in H_.count.items() if k != 'T'}
     # ---------------- Land-Objekte
@@ -533,6 +545,8 @@ def render(stage, seed=5):
         lb('Außenhafen', 96, 276, n_(5)); lb('Kai', 76, 208, n_(5)); lb('Fahrgastanleger', 62, 256, n_(5)); lb('Ostmole', 226, 284, n_(5))
         lb('Fischereikai', -52 if stage < 6 else 26, 262 if stage < 6 else 270, n_(5)); lb('Westmole', -34 if stage < 6 else -40, 318 if stage < 6 else 336, n_(5))
         lb('Ansteuerungstonne', 226, 344, n_(5)); lb('Gabelung', 150, 118, n_(5)); lb('Fischhalle', -30, 190, n_(5))
+    if stage == 8:
+        lb('Fähranleger', -200, 250, True); lb('Fährterminal', -200, 206, True)
     if stage == 6:
         lb('Kreuzfahrtpier', -180, 300, True); lb('Marinepier', -270, 300, True); lb('Kreuzfahrtterminal', -150, 216, True); lb('Seenotkreuzer', 46, 290, True)
     # Wassertiefen aus dem Tiefenfeld

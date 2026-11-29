@@ -7,6 +7,9 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 ## 29.11.2026
 
 - Bucht von Kotor und Porto Cervo: Der Ausbau "Molen und Wellenbrecher" baut dort in den stillen Buchten nur noch kurze Molenflügel an der Einfahrt statt eines langen Steinwalls quer durchs Wasser.
+- Neue Ausbaustufe 8, der Fährhafen: In der Hafenstadt steht nach 600 Gästen und Ruf 4,5 der Ausbau „Fähranleger“ (230.000 €, drei Abschnitte) im Baumenü. An der Kreuzfahrtpier legt dann eine Inselfähre an und fährt nach Fahrplan zweimal am Tag hinaus, mit Horn beim Ablegen und Tagesgästen am Anleger. Bei Sturm bleibt sie im Hafen. Ausbauen lässt sie sich mit Wartehalle, Sommerfahrplan (drei Abfahrten) und Autodeck mit Vorstau.
+- Manche Gäste wünschen sich im Fährhafen einen Inselausflug mit der Fähre (Signalflagge N). Ehrentafel mit siebtem Schild „Fährhafen“, Kreativmodus startet bis Stufe 8, der Hafenort wird noch höher.
+- Hafenhorn: Wer das Büro lange genug gedrückt hält, bekommt das Horn jetzt sicher, auch auf langsamen Geräten. Vorher zählte ein Zeitgeber, der bei ruckelndem Bild erst nach dem Loslassen drankam, und das Horn blieb trotz langem Drücken stumm.
 - Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
 - Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
 - Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
