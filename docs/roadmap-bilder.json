@@ -1529,6 +1529,17 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "stufe7-p70/handy-4-belegungsplan.png"
+  },
+  {
+   "datei": "p69-pr488-handy-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Stegschilder mit freien Plätzen am Handy (Stufe 7)",
+   "pr": 488,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "pruefwelle/handy/handy-stufe7-stegschilder.png"
   }
  ]
 }
