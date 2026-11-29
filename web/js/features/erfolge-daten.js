@@ -39,7 +39,7 @@ const zahl = (ist, soll) => ({ ist: Math.min(ist, soll), soll });
 const Z = ECONOMY.erfolge;
 const tsd = (n) => n.toLocaleString('de-DE');
 // Stufe 3 und der Pokal heißen nach dem Revier des laufenden Spiels (P57 Teil 5)
-const STUFEN_NAME = { 2: 'Dorfhafen', get 3() { return aktuellesRevier() === 'nordsee' ? 'Zur Nordsee' : 'Zur Ostsee'; }, 4: 'Marina', 5: 'Küstenmarina', 6: 'Seehafen', 7: 'Hafenstadt' };
+const STUFEN_NAME = { 2: 'Dorfhafen', get 3() { return aktuellesRevier() === 'nordsee' ? 'Zur Nordsee' : 'Zur Ostsee'; }, 4: 'Marina', 5: 'Küstenmarina', 6: 'Seehafen', 7: 'Hafenstadt', 8: 'Fährhafen' };
 
 export const ERFOLGE = [
   // ---------------------------------------------------------------- Hafenbetrieb
@@ -80,7 +80,7 @@ export const ERFOLGE = [
   // ---------------------------------------------------------------- Ausbau
   { id: 'grundstein', gruppe: 'ausbau', ding: 'wimpel', titel: 'Grundstein', text: 'Das erste Bauwerk steht.',
     stand: (s) => Object.values(s.facilities || {}).some((n) => n > 0) || Object.keys(s.buildings || {}).length > 0 || (s.office || 0) > 0 || (s.stage || 1) > 1 },
-  ...[2, 3, 4, 5, 6, 7].map((n) => ({
+  ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({
     id: `stufe-${n}`, gruppe: 'ausbau', ding: 'schild', stufeSchild: n, get titel() { return STUFEN_NAME[n]; }, text: `Ausbaustufe ${n} erreicht.`,
     stand: (s) => zahl(s.stage || 1, n),
   })),
