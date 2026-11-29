@@ -33,7 +33,7 @@ Nach der Balancing-Rechnung (P17, PR 331) dauert die Ostsee 99 bis 113 Spieltage
 
 **[Roadmap interaktiv ansehen](https://hjorven.github.io/hafenmeister/roadmap/)**: alle Pakete mit Filter nach Welle und Status, Suche und den Einzelpunkten je Paket. Quelle ist [docs/roadmap.md](docs/roadmap.md).
 
-<a href="https://hjorven.github.io/hafenmeister/roadmap/"><img src="docs/roadmap-fortschritt.svg" alt="Fortschritt der Roadmap: 71 von 86 Paketen erledigt" width="100%"></a>
+<a href="https://hjorven.github.io/hafenmeister/roadmap/"><img src="docs/roadmap-fortschritt.svg" alt="Fortschritt der Roadmap: 72 von 86 Paketen erledigt" width="100%"></a>
 
 | Welle | Thema | Fortschritt | erledigt | angefangen | offen |
 |---|---|---|---|---|---|
@@ -43,18 +43,18 @@ Nach der Balancing-Rechnung (P17, PR 331) dauert die Ostsee 99 bis 113 Spieltage
 | [3](https://hjorven.github.io/hafenmeister/roadmap/#welle=3) | Tiefe und Hafenleben | `██████████` 100 % | 21 | 0 | 0 |
 | [4](https://hjorven.github.io/hafenmeister/roadmap/#welle=4) | Langzeit, Spielgefühl, Welt | `██████████` 100 % | 14 | 0 | 0 |
 | [5](https://hjorven.github.io/hafenmeister/roadmap/#welle=5) | Regionen und Online | `█████░░░░░` 50 % | 1 | 0 | 1 |
-| [6](https://hjorven.github.io/hafenmeister/roadmap/#welle=6) | Ausbau Stufe 7 bis 20 | `█░░░░░░░░░` 13 % | 2 | 0 | 14 |
+| [6](https://hjorven.github.io/hafenmeister/roadmap/#welle=6) | Ausbau Stufe 7 bis 20 | `██░░░░░░░░` 19 % | 3 | 0 | 13 |
 
 **Neueste Bilder aus dem Spiel** (antippen öffnet das Paket):
 
 <table><tr>
+<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P68"><img src="web/roadmap/bilder/p68-pr473-pc-voller-hafen.jpg" alt="Voller Seehafen mit Detailstufen für liegende Boote" width="100%"></a><br><sub>P68 · Voller Seehafen mit Detailstufen für liegende Boote · PR 473</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P69"><img src="web/roadmap/bilder/p69-pr470-pc-stegschilder.jpg" alt="Großer Hafen: Stegschilder mit freien Plätzen" width="100%"></a><br><sub>P69 · Großer Hafen: Stegschilder mit freien Plätzen · PR 470</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P42"><img src="web/roadmap/bilder/p42-pr471-pc-wochenhafen.jpg" alt="Wochenhafen: Ergebniskarte nach der Woche" width="100%"></a><br><sub>P42 · Wochenhafen: Ergebniskarte nach der Woche · PR 471</sub></td>
-<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P42"><img src="web/roadmap/bilder/p42-pr468-handy-hafencode.jpg" alt="Hafen als Code: Code kopieren und teilen" width="100%"></a><br><sub>P42 · Hafen als Code: Code kopieren und teilen · PR 468</sub></td>
 </tr><tr>
+<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P42"><img src="web/roadmap/bilder/p42-pr468-handy-hafencode.jpg" alt="Hafen als Code: Code kopieren und teilen" width="100%"></a><br><sub>P42 · Hafen als Code: Code kopieren und teilen · PR 468</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P45"><img src="web/roadmap/bilder/p45-pr464-handy-gestalten.jpg" alt="Kreativmodus: Gestalten-Menü mit Bank, Baum, Laterne und mehr" width="100%"></a><br><sub>P45 · Kreativmodus: Gestalten-Menü mit Bank, Baum, Laterne und mehr · PR 464</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P57"><img src="web/roadmap/bilder/p57-pr453-pc-seekarte.jpg" alt="Neues Spiel: Seekarte mit Ostsee und freigeschalteter Nordsee" width="100%"></a><br><sub>P57 · Neues Spiel: Seekarte mit Ostsee und freigeschalteter Nordsee · PR 453</sub></td>
-<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P57"><img src="web/roadmap/bilder/p57-pr452-pc-schleuse.jpg" alt="Nordsee: Schleuse an der Hafeneinfahrt, Ausbau zu Stufe 3" width="100%"></a><br><sub>P57 · Nordsee: Schleuse an der Hafeneinfahrt, Ausbau zu Stufe 3 · PR 452</sub></td>
 </tr></table>
 
 <details><summary><b>Welle 0: Gelände und Bootswege</b> (6 von 6 erledigt)</summary>
@@ -170,12 +170,12 @@ Nach der Balancing-Rechnung (P17, PR 331) dauert die Ostsee 99 bis 113 Spieltage
 
 </details>
 
-<details><summary><b>Welle 6: Ausbau Stufe 7 bis 20</b> (2 von 16 erledigt)</summary>
+<details><summary><b>Welle 6: Ausbau Stufe 7 bis 20</b> (3 von 16 erledigt)</summary>
 
 | Paket | Titel | Status | PRs |
 |---|---|---|---|
 | [P67](https://hjorven.github.io/hafenmeister/roadmap/#paket=P67) | Stufe-6-Annahmen lösen | **erledigt** | [#28](https://github.com/hjorven/hafenmeister/pull/28) [#463](https://github.com/hjorven/hafenmeister/pull/463) [#467](https://github.com/hjorven/hafenmeister/pull/467) |
-| [P68](https://hjorven.github.io/hafenmeister/roadmap/#paket=P68) | Leistung für große Häfen | offen |  |
+| [P68](https://hjorven.github.io/hafenmeister/roadmap/#paket=P68) | Leistung für große Häfen | **erledigt** | [#473](https://github.com/hjorven/hafenmeister/pull/473) |
 | [P69](https://hjorven.github.io/hafenmeister/roadmap/#paket=P69) | Bedienung großer Häfen | **erledigt** | [#470](https://github.com/hjorven/hafenmeister/pull/470) |
 | [P70](https://hjorven.github.io/hafenmeister/roadmap/#paket=P70) | Stufe 7 Hafenstadt | offen |  |
 | [P71](https://hjorven.github.io/hafenmeister/roadmap/#paket=P71) | Stufe 8 Fährhafen | offen |  |
