@@ -408,4 +408,4 @@ node tools/anlegen-pruefen.cjs --stufen 4-7 --seed 3 --sekunden 150
 Offen (klein, nicht behoben):
 
 - Nordsee Küste 9 und 10 Stufe 7: ein L-Boot streift beim Anlegen an Y01 (Wurzel des Yachtstegs) bei Niedrigwasser den Grund.
-- Fahrende ineinander ("boot") bleiben auf Küste 14 und Nordsee Küste 3 Stufe 7 am höchsten (7 bis 20 Paare in 45 s Testtempo), wie in [abfahrtsgrenze](#) beschrieben.
+- Fahrende ineinander ("boot") bleiben auf Küste 14 und Nordsee Küste 3 Stufe 7 am höchsten (7 bis 20 Paare in 45 s Testtempo); siehe Abfahrtsgrenze (PR 461) und den offenen Stau-Thread.
