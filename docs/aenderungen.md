@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Inselfähre im Fährhafen: Sie fährt jetzt bis hinter die Kreuzfahrtpier, bevor sie eindreht, und rutscht dafür notfalls quer. Vorher schwenkte ihr Rumpf beim Ein- und Auslaufen über die Pierspitze und auf manchen Küsten durch den Liegeplatz des Kreuzfahrtschiffs. Die Fähre ist mit 52 m etwas kürzer geworden.
 - Küsten ohne Nehrung: Der erste Hafen heißt nicht mehr überall "am See", sondern passend zur Küste, zum Beispiel "Bootssteg an der Förde", "Dorfhafen am Priel" oder "hinter dem Haken". Auch das Bojenfeld und die Ausflugsziele der ersten Gäste reden dort nicht mehr von einem See. In Shilshole Bay heißt der Ausbau zu Stufe 3 "Einfahrt im Wellenbrecher".
 - Offene Küsten ab Stufe 3: Neben der Hafeneinfahrt stehen keine einzelnen Mauerstücke mehr im Wasser, und lange Wellenbrecher enden sauber statt mit einer grauen Platte vor der Einfahrt.
 - Watt vor dem Kreuzfahrtplatz: Liegt nördlich der Großschiffpier flaches Watt, wird ab Stufe 6 eine Rinne gebaggert. Das Kreuzfahrtschiff kommt dann gerade herein, statt quer über die Pier zu schwenken.
