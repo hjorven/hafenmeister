@@ -218,6 +218,8 @@ export function rulesFromEconomy(E = ECONOMY) {
   // Tagestörn
   const t = E.tagestoern;
   r.trips = t ? { chance: t.anteil, out: t.raus, back: t.zurueck } : null;
+  const ff = E.fangfahrt;
+  r.fishing = ff ? { chance: ff.anteil, out: ff.raus, back: ff.zurueck } : null;
 
   // Hafenbüro (docs/spielregeln.md, Punkt 3b). Fehlt eine Wirkung in den Stufen, gibt es sie nie;
   // nur der Knopf "Kassieren" ist dann von Anfang an da.

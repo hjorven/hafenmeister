@@ -472,6 +472,16 @@ export function init(game) {
     const a = anlagen.get('seenotretter');
     if (a?.einsatz) { a.einsatz(game.time); game.emit('services:einsatz', { id: 'seenotretter' }); }
   });
+  // Übungsfahrt (Prüfwelle 29.11.2026): An jedem vierten Saisontag läuft das Rettungsboot gegen
+  // Mittag ohne Alarm zu einer kurzen Übung aus, damit die Station nicht nur bei Sturm lebt. Nur Optik,
+  // ohne Ton und ohne Regeln; nicht im Winter und nicht am Sturmtag (da rückt es ohnehin aus).
+  let uebungUm = -1;
+  game.on('day:start', (d) => {
+    uebungUm = -1;
+    if (d?.winter || !Number.isFinite(d?.day) || d.day % 4 !== 2) return;
+    const tag = game.sim?.ctx?.rules?.dayLength ?? 270;
+    uebungUm = game.time + tag * 0.4;
+  });
   game.on('spielstand-geladen', (st) => {
     if (st?.modules?.services) eigenerZustand = st.modules.services;
     if (st?.stufe && !testStufe) stufe = st.stufe;
@@ -481,6 +491,14 @@ export function init(game) {
   // ------------------------------------------------------------------ Animation
   game.onTick((dt, g) => {
     const t = g.time;
+    if (uebungUm >= 0 && t >= uebungUm) {
+      uebungUm = -1;
+      const a = anlagen.get('seenotretter');
+      if (a?.einsatz && !winter && game.events?.current?.id !== 'sturm') {
+        a.einsatz(t);
+        game.emit('services:einsatz', { id: 'seenotretter', uebung: true });
+      }
+    }
     for (const x of [tank, absaug]) {
       if (!x) continue;
       x.update(dt, t);
