@@ -150,8 +150,11 @@ export function wellenbrecher(stufe) {
     // zum Ufer schwenken kann. Geht beides nicht (Inselhafen, Stufe 6 weit im Westen), schließt ein eigener
     // Anschluss weiter innen das Becken zum Ufer hin; der Rest des Walls bleibt als Schutz davor.
     let anschluss = null;
-    if (teil && teil.length >= 2) {
-      const ufer = (xe) => { let yy = y - 8; while (yy > -150 && wasser(xe, yy)) yy -= 8; return wasser(xe, yy) ? null : yy + 4; };
+    const ufer = (xe) => { let yy = y - 8; while (yy > -150 && wasser(xe, yy)) yy -= 8; return wasser(xe, yy) ? null : yy + 4; };
+    // Ein Teilstück hinter einer Landzunge (nr > 1), deren Ufer den Wall berührt, schützt nur eine Bucht außerhalb
+    // des Hafens: kein Schenkel (dort sucht die Seebrücke ihren Strand)
+    const angebunden = nr > 1 && teil && (() => { const yu0 = ufer(teil[0][0]); return yu0 != null && y - yu0 <= 16; })();
+    if (teil && teil.length >= 2 && !angebunden) {
       const ende0 = teil[teil.length - 1][0];
       // Ab Stufe 7 liegt der Yachthafen Ost (BECKEN7, x 226 bis 362) südlich des Walls: Der Ostwall schwenkt
       // erst östlich davon zum Ufer, sonst ginge er mitten durch das Becken
