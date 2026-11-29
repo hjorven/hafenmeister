@@ -11,7 +11,6 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 - Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
 - Die Einführung wartet, solange ein Fenster der Spielstände offen ist (zum Beispiel die Meldung über einen beschädigten Spielstand).
 - Wochenhafen: Der Chip links hat ein eigenes Symbol und sieht nicht mehr aus wie der Tagesziele-Chip.
-
 - Fischkutter fahren jetzt zum Fang: An den meisten Tagen laufen die Kutter an ihren festen Plätzen früh am Morgen aus und kommen mittags zurück, nicht im Winter und nicht bei Sturm. Vorher lagen sie die ganze Saison still.
 - Die Seenotretter fahren an jedem vierten Tag gegen Mittag eine kurze Übungsfahrt vor dem Hafen, nicht nur bei Sturm.
 - Mehr Hafenklänge: Bei der Sturmwarnung ertönt ein Warnsignal, beim Auslaufen der Seenotretter ihr Signal, große Schiffe geben beim Ablegen einen langen Ton mit dem Horn, und nah im Bild hört man den Motor ablegender Boote. Die Klänge gab es schon, sie wurden nur nie abgespielt.
