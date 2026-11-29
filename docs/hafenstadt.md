@@ -42,6 +42,19 @@ Alle in `web/js/data/economy.js`, Übersicht in [zahlen.md](zahlen.md): `stufen[
 - `node tools/seeds-pruefen.mjs 20 1` (Ostsee und Nordsee, 15 Küsten, Stufe 1 bis 7): 300 Seeds, 0 durchgefallen.
 - Im Spiel an Handy und PC: `?stufe=7&services=alle`, Steg E füllt sich, Belegungsplan im Baumenü, Ziel „Yachthafen Ost“ nach der Regionsfeier. Bilder in `/mnt/project-files/stufe7-p70/`.
 
+## Leistung am Handy (Messung 29.11.2026, vor P68 Teil 2)
+
+`/mnt/project-files/leistung-p68/vergleich.cjs`, iPhone 13, `?stufe=6|7&services=alle&testtempo=150&seed=3`, Startansicht, Detailstufen der Boote an:
+
+| Szene | Dreiecke | Aufrufe | davon Boote (Dreiecke / Aufrufe) | CPU je Bild | Boote |
+|---|---|---|---|---|---|
+| Stufe 6, voller Hafen | 182.566 | 1.694 | 63.333 / 781 | 6,18 ms | 140 |
+| Stufe 7, voller Hafen | 213.420 | 1.925 | 86.338 / 871 | 6,59 ms (+7 %) | 164 |
+| Stufe 6, nach 30 s Spiel | 162.034 | 1.401 | 40.551 / 484 | 4,6 bis 5,4 ms | 79 |
+| Stufe 7, nach 30 s Spiel | 191.519 | 1.854 | 64.530 / 773 | 7,5 ms | 106 |
+
+Ohne Boote kommt Stufe 7 auf rund 5.000 Dreiecke und 165 Aufrufe mehr (Steg E, Grün-Rot-Schilder der 28 Plätze, Läden, höhere Häuser). Der Rest ist die größere Zahl Boote: In den ersten Sekunden laufen in Stufe 7 viel mehr Boote zugleich ein, und fahrende Boote werden noch einzeln gezeichnet. Im vollen Hafen liegt die Bildzeit 7 % über Stufe 6 und damit im Budget.
+
 ## Zum Ausprobieren
 
 - `?stufe=7` Hafenstadt im Testmodus (Region gilt als geschafft), dazu `&services=alle`.
