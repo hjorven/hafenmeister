@@ -1496,6 +1496,39 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "leistung-p68/pc-lod.png"
+  },
+  {
+   "datei": "p70-pr477-pc-steg-e.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Steg E im Yachthafen Ost voll belegt",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-6-steg-e-belebt.png"
+  },
+  {
+   "datei": "p70-pr477-pc-promenade.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Läden an der Promenade",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-3-promenade-laeden.png"
+  },
+  {
+   "datei": "p70-pr477-handy-belegungsplan.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Belegungsplan je Steg",
+   "pr": 477,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/handy-4-belegungsplan.png"
   }
  ]
 }
