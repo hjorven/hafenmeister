@@ -26,6 +26,7 @@ const MODULES = [
   './render/boat-anim.js',
   './render/boat-view.js',
   './render/boot-lod.js',              // P68: Detailstufen und Sammelzeichnen für Boote (docs/leistung-boote.md)
+  './render/sammler.js',               // P68 Teil 2: feste Teile an Land gesammelt zeichnen (docs/leistung-gebaeude.md)
   './render/paeckchen.js',             // P27: Päckchen, Boote längsseits an anderen Booten
   './render/stammgast-zeichen.js',     // P25: Treuewimpel am Heck, Lieblingsplatz eines Stammgasts
   './render/people.js',
