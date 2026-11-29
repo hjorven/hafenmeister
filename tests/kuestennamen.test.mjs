@@ -8,8 +8,8 @@ import { RULES } from '../web/js/data/rules.js';
 
 const stufe2 = ECONOMY.stufen.find((s) => s.stufe === 2);
 
-test('Nehrung und Shilshole Bay: Durchstich zur Ostsee', () => {
-  for (const [nr, seed] of [[1, 1], [1, 2], [13, 1], [13, 7]]) {
+test('Nehrung: Durchstich zur Ostsee (Shilshole Bay: tests/kuestennamen-stufe12.test.mjs)', () => {
+  for (const [nr, seed] of [[1, 1], [1, 2]]) {
     formSetzen(nr, seed);
     assert.equal(engpassArt(), 'durchstich', `Küste ${nr}, Seed ${seed}`);
     assert.equal(ausbauName(stufe2), 'Durchstich zur Ostsee');
@@ -31,6 +31,7 @@ test('Offene Küsten: Molen und Wellenbrecher statt Durchstich', () => {
 
 test('Andere Stufen behalten ihren Namen', () => {
   formSetzen(2, 1);
-  for (const s of ECONOMY.stufen) if (s.stufe !== 3) assert.equal(stufenName(s.stufe), s.name);
+  // Stufe 1 und 2 heißen an offenen Küsten nach dem Wasser (tests/kuestennamen-stufe12.test.mjs)
+  for (const s of ECONOMY.stufen) if (s.stufe > 3) assert.equal(stufenName(s.stufe), s.name);
   formSetzen(1, 1);
 });

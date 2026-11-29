@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { vereinfacheRaster } from './netz.js';
 import { punkt, BEREICH, KERN, PLAN_M, molen, buhnen, rauschen, DURCHSTICH, SLIP, pricken, leuchttuerme } from './gelaende.js';
 import { erzeugeLeuchtfeuer } from './tageslicht.js';
+import { engpassArt } from './formen.js';
 import { setzeBewuchs } from './bewuchs.js';
 import { JAHRESZEIT_FARBEN, JAHRESZEIT_TYPEN } from './vielfalt.js';
 
@@ -200,8 +201,14 @@ function baueMolen(region, stufe, gruppe, schatten) {
       const ang = Math.atan2(b.x - a.x, b.z - a.z);
       // Kern: Schüttung mit schrägen Seiten (Trapez)
       // Vier Seiten mit 45 Grad Versatz: Halbbreite oben 0,32 w, unten 0,42 w
-      const kern = new THREE.CylinderGeometry(w * 0.45, w * 0.6, 2.6 + 2 * plus, 4, 1, false, Math.PI / 4);
-      kern.scale(1, 1, (len / 2 + w * 0.05) / (w * 0.32));
+      // Früher ein 4-seitiger Kegelstumpf, der in Längsrichtung gestreckt wurde: Dabei streckte sich auch die
+      // schräge Stirnseite mit, bei langen Wellenbrechern (200 m) ragte der Fuß 30 bis 40 m über das Ende hinaus
+      // und tauchte vor der Einfahrt als graue Platte auf (Kartenprüfung 29.11.2026). Jetzt ein Kasten, dessen
+      // Oberseite nur quer eingezogen wird: Länge genau wie das Teilstück.
+      const kern = new THREE.BoxGeometry(w * 0.85, 2.6 + 2 * plus, len + w * 0.1);
+      const pos = kern.attributes.position;
+      for (let v = 0; v < pos.count; v++) if (pos.getY(v) > 0) pos.setX(v, pos.getX(v) * 0.75);
+      kern.computeVertexNormals();
       const mk = new THREE.Mesh(kern, mKern);
       mk.position.set((a.x + b.x) / 2, 0.1, (a.z + b.z) / 2);
       mk.rotation.y = ang;
@@ -280,8 +287,12 @@ function baueKaimauern(region, stufe, gruppe, schatten) {
     // Promenade am See, mit Lücke für die Slipanlage
     mauern.push({ x0: -150, x1: SLIP.x0, y: 6, nach: 1, hoehe: 1.2 });
     mauern.push({ x0: SLIP.x1, x1: 202, y: 6, nach: 1, hoehe: 1.2 });
-    mauern.push({ xKante: DURCHSTICH[0], y0: 196, y1: 228, nach: 1, hoehe: 1.0 });                    // Durchstich West
-    mauern.push({ xKante: DURCHSTICH[1], y0: 196, y1: 228, nach: -1, hoehe: 1.0 });                   // Durchstich Ost
+    // Kaimauern im Durchstich nur, wo eine Nehrung durchstochen wird. An offenen Küsten standen sie als zwei
+    // Mauerstücke frei im Wasser hinter den Molenköpfen (Kartenprüfung 29.11.2026, Küste 7 bis 9).
+    if (engpassArt() === 'durchstich') {
+      mauern.push({ xKante: DURCHSTICH[0], y0: 196, y1: 228, nach: 1, hoehe: 1.0 });                  // Durchstich West
+      mauern.push({ xKante: DURCHSTICH[1], y0: 196, y1: 228, nach: -1, hoehe: 1.0 });                 // Durchstich Ost
+    }
   }
   if (stufe >= 5) mauern.push({ x0: 2, x1: 150, y: 229, nach: 1, hoehe: 1.3 });                        // Kai im Außenhafen
   const mWand = new THREE.MeshLambertMaterial({ color: region.farben.steinschuettung, flatShading: true });

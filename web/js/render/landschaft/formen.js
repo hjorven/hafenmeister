@@ -19,7 +19,7 @@
 import { TYPEN, bauen, WELT, BEREICH } from './natur.js';
 import { zonenRaster, seezugaenge, fahrrinneWelt, ZONE, ZONE_NAME } from './zonen.js';
 import { HAFEN } from '../../data/harbor.js';
-import { engpassQuelle } from '../../data/kuestennamen.js';
+import { engpassQuelle, kuesteQuelle } from '../../data/kuestennamen.js';
 
 export const FORMEN = TYPEN.map(({ nr, name, idee }) => ({ nr, name, idee }));
 /** Höchster Seed, den das Spiel auswürfelt (jeder ganzzahlige Seed ab 1 ist gültig). */
@@ -88,6 +88,7 @@ export function engpassArt(f = form) {
   return f._engpass;
 }
 engpassQuelle(() => engpassArt());
+kuesteQuelle(() => aktiv.nr);
 
 /** Setzt Form und Seed direkt (Tests, Vorschau, Werkzeuge). Unbekannte Nummern geben Form 1. */
 export function formSetzen(nr, seed = 1) {
