@@ -55,6 +55,6 @@ test('Signalflaggen wehen, ein Bau holt sie ein, das Lexikon zeigt sie', async (
   await expect(panel.locator('#hm-lb-tab-wissen')).toHaveAttribute('aria-selected', 'true');
   await expect(panel).toContainText('Papa');
   await panel.locator('.hm-lb-zurueck').click();
-  await expect(panel.locator('.hm-hw-raster .hm-lb-karte')).toHaveCount(36);
+  await expect(panel.locator('.hm-hw-raster .hm-lb-karte')).toHaveCount(37);   // 37 Einträge seit P70 (Flagge U für den Wunsch Bummeln)
   await page.keyboard.press('Escape');
 });
