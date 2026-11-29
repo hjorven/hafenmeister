@@ -172,7 +172,7 @@ test.describe('Detailstufen der Boote', () => {
       return d && d.teile === vorher - 1;
     }, vorher, { timeout: 10_000 });
 
-    // 3. Ablegen: sofort wieder ein echtes Modell, alle Teile wieder auf der normalen Ebene
+    // 3. Ablegen: sofort nicht mehr gesammelt (echtes Modell oder in der Ferne das Fahrbild)
     const wach = await page.evaluate(async () => {
       const g = window.hafenmeister, a = window.__lodBoot;
       a.undock([{ x: a.x + Math.cos(a.heading) * -20, z: a.z + Math.sin(a.heading) * 20 }]);
@@ -180,9 +180,11 @@ test.describe('Detailstufen der Boote', () => {
       const cam = g.camera.camera;
       let aus = 0;
       a.model.traverse((o) => { if ((o.isMesh || o.isLine) && o.name !== 'lod-treffer' && !o.layers.test(cam.layers)) aus++; });
-      return { gesammelt: g.bootLod.gesammelt(a), ruht: !!a.lodRuht, aus, lineAus: !a.lineObj.layers.test(cam.layers) };
+      // In der Ferne zeigt ein fahrendes Boot sein Fahrbild (gebackene Teile versteckt), sonst alle Teile
+      const fahrbild = a.model.children.some((k) => k.userData.lodFahrbild);
+      return { gesammelt: g.bootLod.gesammelt(a), ruht: !!a.lodRuht, sichtbar: fahrbild || aus === 0, lineAus: !a.lineObj.layers.test(cam.layers) };
     });
-    expect(wach).toEqual({ gesammelt: false, ruht: false, aus: 0, lineAus: false });
+    expect(wach).toEqual({ gesammelt: false, ruht: false, sichtbar: true, lineAus: false });
 
     // 4. Pixel-Fassung (orthografisch): alle Boote echte Modelle
     const ortho = await page.evaluate(async () => {
@@ -196,5 +198,53 @@ test.describe('Detailstufen der Boote', () => {
       return n;
     });
     expect(ortho, 'orthografisch nichts gesammelt').toBe(0);
+  });
+
+  test('Fahrende Boote in der Ferne: ein Netz je Art, antippbar, nah wieder echtes Modell', async ({ page, problems }, testInfo) => {
+    test.skip(testInfo.project.name !== 'pc', 'Regel ohne Bedienung, ein Gerät reicht');
+    test.setTimeout(120_000);
+    void problems;
+    await page.goto('./?stufe=6&services=alle&testtempo=150');
+    await page.waitForFunction(() => window.hafenmeister?.bootLod?.stand().fahrbild > 3, null, { timeout: 60_000, polling: 250 });
+    await page.evaluate(() => { const g = window.hafenmeister; g.setPaused(true); g.camera.reset(); });
+    await warte(page, 1200);
+    const r = await page.evaluate(() => {
+      const g = window.hafenmeister, cam = g.camera.camera, v = new g.THREE.Vector3();
+      const fahrend = g.boatAnim.boats.filter((a) => a.model.children.some((k) => k.userData.lodFahrbild));
+      let geprueft = 0, treffer = 0, fehler = [];
+      for (const a of fahrend) {
+        // Jedes sichtbare Teil ist entweder im Fahrbild (versteckt) oder nicht backbar (Heckwelle)
+        let bild = 0, offen = 0;
+        a.model.traverse((o) => {
+          if (o.userData.lodFahrbild) { bild++; return; }
+          if ((o.isMesh || o.isLine) && o.layers.mask & 1 && o.name !== 'lod-treffer') {
+            const m = o.material;
+            let sichtbar = true; for (let p = o; p && p !== a.model; p = p.parent) if (!p.visible) sichtbar = false;
+            if (sichtbar && m && !m.transparent && !Array.isArray(m)) offen++;
+          }
+        });
+        if (bild > 3 || offen > 0) fehler.push(`${a.id}: ${bild} Netze, ${offen} Teile doppelt`);
+        if (geprueft >= 8) continue;
+        v.set(a.x, 0.6, a.z).project(cam);
+        if (Math.abs(v.x) > 0.9 || Math.abs(v.y) > 0.9) continue;
+        const x = (v.x + 1) / 2 * g.camera.screenW, y = (1 - v.y) / 2 * g.camera.screenH;
+        const p = g.pick(x, y, { types: ['boat'] });
+        geprueft++;
+        if (p?.id === a.id) treffer++;
+      }
+      return { n: fahrend.length, geprueft, treffer, fehler, ziel: fahrend[0] && { x: fahrend[0].x, z: fahrend[0].z, id: fahrend[0].id } };
+    });
+    expect(r.n, 'fahrende Boote mit Fahrbild').toBeGreaterThan(3);
+    expect(r.fehler).toEqual([]);
+    expect(r.treffer, `antippbar (${r.geprueft} geprüft)`).toBeGreaterThanOrEqual(Math.max(1, r.geprueft - 1));
+    // Ganz nah: wieder das echte Modell, alle Teile auf der normalen Ebene
+    await page.evaluate((z) => window.hafenmeister.camera.flyTo(z.x, z.z, 12), r.ziel);
+    await page.waitForFunction((id) => {
+      const g = window.hafenmeister, a = g.boatAnim.boats.find((b) => b.id === id);
+      if (!a) return true;
+      if (a.model.children.some((k) => k.userData.lodFahrbild)) return false;
+      let versteckt = 0; a.model.traverse((o) => { if ((o.isMesh || o.isLine) && o.name !== 'lod-treffer' && !(o.layers.mask & 1)) versteckt++; });
+      return versteckt === 0;
+    }, r.ziel.id, { timeout: 10_000 });
   });
 });

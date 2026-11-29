@@ -14,7 +14,8 @@
 // Wasserhöhe). Darum springt nichts, wenn ein Boot zwischen den Stufen wechselt. Während es
 // gesammelt ist, rechnet boat-anim.js für dieses Boot nichts (BoatAnim.lodRuht).
 //
-// Fahrende Boote bleiben immer echte Modelle; in der Ferne fehlen ihnen nur die Kleinteile.
+// Fahrende Boote sind nah echte Modelle; in mittlerer und ferner Stufe zeichnen sie ein Fahrbild
+// (ein gebackenes Netz je Art als Kind des Modells, fern ohne Kleinteile, siehe fahrbild()).
 // Große Schiffe (XL, XXL, Besuchsschiffe der Services) zeigen schon in mittlerer Entfernung
 // keine Kleinteile mehr.
 //
@@ -154,6 +155,19 @@ function patchen(material, U, block = false) {
   return material;
 }
 
+// Lambert mit Leuchtfarbe je Ecke (Attribut emissiv), ohne Schaukeln: für das Fahrbild
+function leuchtend(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'attribute vec3 emissiv;\nvarying vec3 vEmissiv;\nvoid main() {\n vEmissiv = emissiv;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'varying vec3 vEmissiv;\nvoid main() {')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vEmissiv;');
+  };
+  material.customProgramCacheKey = () => 'hm-boot-lod-fahrbild';
+  return material;
+}
+
 // ------------------------------------------------------------------------------------------
 // Netze backen
 
@@ -176,14 +190,16 @@ function artVon(o) {
 }
 
 // Liefert Arrays je Art im Modellraum, die gebackenen Teile und eine Prüfsumme je Art
-function backe(model, ausnahme) {
+// weg(o): true für Teile, die nicht mitgebacken werden (Kleinteile ferner fahrender Boote)
+function backe(model, ausnahme, weg = null) {
   model.updateMatrixWorld(true);
   _inv.copy(model.matrixWorld).invert();
   const roh = { licht: [], basis: [], linie: [] };
   const teile = [];
   model.traverse((o) => {
-    if (o === model || o === ausnahme || !(o.isMesh || o.isLine)) return;
+    if (o === model || o === ausnahme || o.userData.lodFahrbild || !(o.isMesh || o.isLine)) return;
     if (!sichtbarIn(o, model)) return;
+    if (weg?.(o)) return;
     const art = artVon(o);
     if (!art || !o.geometry?.attributes?.position) return;
     roh[art].push(o);
@@ -453,6 +469,12 @@ export function init(game) {
     block: patchen(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), U, true),
     mast: patchen(new THREE.LineBasicMaterial({ vertexColors: true }), U, true),
   };
+  // Fahrbild: fahrende Boote in der Ferne als ein Netz je Art, als Kind des Modells (bewegt sich mit ihm)
+  const fahrMat = {
+    licht: leuchtend(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })),
+    basis: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    linie: new THREE.LineBasicMaterial({ vertexColors: true }),
+  };
   const tiefe = patchen(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U);
   const tiefeBlock = patchen(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U, true);
   const sammlungen = new Map();      // key -> Sammlung
@@ -575,7 +597,7 @@ export function init(game) {
   function kennung(model, ausnahme) {
     let h = 7;
     model.traverse((o) => {
-      if (o === model || o === ausnahme || !(o.isMesh || o.isLine)) return;
+      if (o === model || o === ausnahme || o.userData.lodFahrbild || !(o.isMesh || o.isLine)) return;
       const v = sichtbarIn(o, model) ? 1 : 0;
       h = (Math.imul(h, 31) + v + (o.material?.id ?? 0) * 3 + (o.geometry?.id ?? 0) * 7) | 0;
     });
@@ -617,7 +639,7 @@ export function init(game) {
       rec.in = [b];
       if (bd.mass[3] > 0) { const m = mastSammlung(); m.rein(rec, daten); rec.in.push(m); }
       // alles am Boot aus (die Festmacher zeichnet die gemeinsame Leinen-Linie)
-      a.model.traverse((o) => { if (o !== a.model && o !== rec.treffer && (o.isMesh || o.isLine || o.isSprite || o.isPoints)) verstecke(rec, o); });
+      a.model.traverse((o) => { if (o !== a.model && o !== rec.treffer && !o.userData.lodFahrbild && (o.isMesh || o.isLine || o.isSprite || o.isPoints)) verstecke(rec, o); });
     } else {
       rec.in = [];
       for (const netz of Object.values(rec.netze)) {
@@ -662,7 +684,7 @@ export function init(game) {
     _inv.copy(model.matrixWorld).invert();
     const grenze = laenge * anteil;
     model.traverse((o) => {
-      if (o === model || o === rec.treffer || !(o.isMesh || o.isLine)) return;
+      if (o === model || o === rec.treffer || o.userData.lodFahrbild || !(o.isMesh || o.isLine)) return;
       // Linien und Lichter (unbeleuchtetes Material: Positionslichter, Laternen) bleiben immer
       if (o.isLine || o.material?.isMeshBasicMaterial) return;
       const g = o.geometry;
@@ -672,6 +694,106 @@ export function init(game) {
       const r = g.boundingSphere.radius * _m.getMaxScaleOnAxis();
       if (r < grenze) verstecke(rec, o);
     });
+  }
+
+  // --- Fahrbild: fahrende (nicht ruhige) Boote in mittlerer und ferner Stufe ------------------
+  // Alle sichtbaren Teile werden zu einem Netz je Art gebacken (meist zwei Aufrufe statt 15 bis 30)
+  // und als Kind ans Modell gehängt: Lage, Kurs, Krängung und Schaukeln kommen so von selbst mit.
+  // Bewegte Unterteile (Großbaum beim Wenden, Segel setzen) werden neu gebacken, sobald sich ihre
+  // Lage spürbar ändert, höchstens einmal je FAHR_NEU Sekunden; Sichtbares (Segel hoch oder runter,
+  // Bändchen, Lichter) sofort. Durchsichtiges (Heckwelle) bleibt einzeln.
+  const FAHR_NEU = 1.5;
+  function fahrKennung(model, ausnahme) {
+    let h = 11;
+    model.traverse((o) => {
+      if (o === model || o === ausnahme || o.userData.lodFahrbild || !(o.isMesh || o.isLine)) return;
+      const m = o.material;
+      h = (Math.imul(h, 31) + (sichtbarIn(o, model) ? 1 : 0) + (m?.id ?? 0) * 3 + (o.geometry?.id ?? 0) * 7) | 0;
+      if (m?.color) h = (Math.imul(h, 31) + m.color.getHex()) | 0;
+      if (m?.emissive) h = (Math.imul(h, 31) + m.emissive.getHex() + Math.round((m.emissiveIntensity ?? 1) * 100)) | 0;
+    });
+    return h;
+  }
+  // Lage der Unterteile im Modell, grob gerundet (kleines Flattern der Segel zählt nicht)
+  // (nur gebackene Teile, also ohne Heckwelle, die mit der Fahrt ständig wächst)
+  function fahrPose(model) {
+    let h = 5;
+    _inv.copy(model.matrixWorld).invert();
+    model.traverse((o) => {
+      if (o === model || o.userData.lodFahrbild || !(o.isMesh || o.isLine) || !artVon(o)) return;
+      _m.multiplyMatrices(_inv, o.matrixWorld);
+      const e = _m.elements;
+      for (let i = 0; i < 15; i++) if (i % 4 !== 3) h = (Math.imul(h, 31) + Math.round(e[i] * 10)) | 0;
+    });
+    return h;
+  }
+  function fahrbildWeg(rec) {
+    if (!rec.fahrbild) return;
+    for (const m of rec.fahrbild) { m.parent?.remove(m); m.geometry.dispose(); }
+    rec.fahrbild = null;
+    zeigeAlle(rec);
+    trefferAn(rec, false);
+  }
+  function fahrbildBacken(rec, stufe) {
+    fahrbildWeg(rec);
+    const a = rec.anim;
+    // Modell noch ohne Größe (taucht gerade auf, Maßstab 0): echtes Modell zeigen, später backen
+    a.model.updateMatrixWorld(true);
+    if (!(Math.abs(a.model.matrixWorld.determinant()) > 1e-9)) return false;
+    const L = a.info.length;
+    const gross = a.info.size === 'XL' || a.info.size === 'XXL';
+    const anteil = stufe === 2 ? KLEIN.fern : gross ? KLEIN.mittel : 0;
+    const klein = [];
+    let weg = null;
+    if (anteil) {
+      a.model.updateMatrixWorld(true);
+      _inv.copy(a.model.matrixWorld).invert();
+      const grenze = L * anteil;
+      weg = (o) => {
+        if (o.isLine || o.material?.isMeshBasicMaterial || !o.geometry) return false;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        _m.multiplyMatrices(_inv, o.matrixWorld);
+        if (o.geometry.boundingSphere.radius * _m.getMaxScaleOnAxis() >= grenze) return false;
+        klein.push(o);
+        return true;
+      };
+    }
+    const { netze, teile } = backe(a.model, rec.treffer, weg);
+    for (const netz of Object.values(netze)) if (netz.pos.some((x) => !Number.isFinite(x))) return false;
+    const meshes = [];
+    for (const netz of Object.values(netze)) {
+      if (netz.pos.length < 9) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(netz.pos, 3));
+      g.setAttribute('color', new THREE.BufferAttribute(netz.col, 3));
+      if (netz.emi) g.setAttribute('emissiv', new THREE.BufferAttribute(netz.emi, 3));
+      g.computeBoundingSphere();
+      const m = netz.art === 'linie' ? new THREE.LineSegments(g, fahrMat.linie) : new THREE.Mesh(g, fahrMat[netz.art]);
+      m.name = `lod-fahrbild-${netz.art}`;
+      m.userData.lodFahrbild = true;
+      m.userData.nichtSammeln = true;
+      m.matrixAutoUpdate = false;
+      m.raycast = () => {};
+      if (netz.art === 'licht') { m.castShadow = true; m.receiveShadow = true; }
+      a.model.add(m);
+      meshes.push(m);
+    }
+    for (const o of teile) verstecke(rec, o);
+    for (const o of klein) verstecke(rec, o);
+    rec.fahrbild = meshes;
+    rec.fahrStufe = stufe;
+    rec.fahrSig = fahrKennung(a.model, rec.treffer);
+    rec.fahrPose = fahrPose(a.model);
+    rec.fahrT = 0;
+    trefferAn(rec, true);
+    return true;
+  }
+  function fahrbild(rec, stufe, dt) {
+    const a = rec.anim;
+    if (!rec.fahrbild || rec.fahrStufe !== stufe) { fahrbildBacken(rec, stufe); return; }
+    rec.fahrT += dt;
+    if (fahrKennung(a.model, rec.treffer) !== rec.fahrSig) { fahrbildBacken(rec, stufe); return; }
+    if (rec.fahrT >= FAHR_NEU && fahrPose(a.model) !== rec.fahrPose) fahrbildBacken(rec, stufe);
   }
 
   // --- Größe auf dem Bildschirm --------------------------------------------------------------
@@ -702,7 +824,7 @@ export function init(game) {
   let camYawAlt = 0;
 
   function allesFrei() {
-    for (const rec of recs.values()) { if (rec.gesammelt) freigeben(rec); else zeigeAlle(rec); rec.stufe = 0; rec.klein = 0; }
+    for (const rec of recs.values()) { if (rec.gesammelt) freigeben(rec); fahrbildWeg(rec); zeigeAlle(rec); rec.stufe = 0; rec.klein = 0; }
     for (const rec of gross.values()) { zeigeAlle(rec); rec.klein = 0; }
   }
 
@@ -750,7 +872,7 @@ export function init(game) {
     zuletztGeprueft = jetzt;
     const boote = game.boatAnim?.boats ?? [];
     const da = new Set(boote);
-    for (const [a, rec] of recs) if (!da.has(a) || !a.model.parent) { freigeben(rec); recs.delete(a); }
+    for (const [a, rec] of recs) if (!da.has(a) || !a.model.parent) { freigeben(rec); fahrbildWeg(rec); recs.delete(a); }
     for (const a of boote) {
       let rec = recs.get(a);
       if (!rec) { rec = { anim: a, stufe: 0, klein: 0, aus: new Map(), in: [], gesammelt: false }; recs.set(a, rec); }
@@ -759,7 +881,7 @@ export function init(game) {
       const px = L * bildpunkteJeMeter(a.x, 0, a.z);
       const soll = stufeVon(px, rec.gesammelt ? rec.stufe : rec.klein);
       if (soll > 0 && ruhig(a)) {
-        if (!rec.gesammelt) { zeigeAlle(rec); rec.klein = 0; sammeln(rec, soll); }
+        if (!rec.gesammelt) { fahrbildWeg(rec); zeigeAlle(rec); rec.klein = 0; sammeln(rec, soll); }
         else {
           // Zustand geändert (Bändchen, Flagge)? Kurz warten, bis Animationen fertig sind, dann neu backen
           const sig = kennung(a.model, rec.treffer);
@@ -779,13 +901,14 @@ export function init(game) {
         continue;
       }
       if (rec.gesammelt) freigeben(rec);
-      // nicht ruhig oder nah: echtes Modell, in der Ferne und bei großen Schiffen ohne Kleinteile
-      const grossSchiff = a.info.size === 'XL' || a.info.size === 'XXL';
-      const stufe = soll === 2 ? 2 : soll === 1 && grossSchiff ? 1 : 0;
-      if (stufe !== rec.klein) {
-        rec.klein = stufe;
-        kleinteile(rec, a.model, L, stufe === 2 ? KLEIN.fern : stufe === 1 ? KLEIN.mittel : 0);
+      // nicht ruhig: nah echtes Modell, sonst Fahrbild (ein Netz je Art, ferne ohne Kleinteile)
+      if (soll > 0 && !a.versteckt) {
+        fahrbild(rec, soll, tickT);
+        rec.klein = soll;
+        continue;
       }
+      fahrbildWeg(rec);
+      if (rec.klein) { zeigeAlle(rec); rec.klein = 0; }
     }
     // 3. Besuchsschiffe der Services
     const schiffe = grosseSchiffe();
@@ -815,8 +938,9 @@ export function init(game) {
     set an(v) { an = !!v; },
     SCHWELLEN,
     stand() {
-      const z = { nah: 0, mittel: 0, fern: 0, gesammelt: 0, sammlungen: 0, aufrufe: 0, grossOhneKleinteile: 0 };
+      const z = { nah: 0, mittel: 0, fern: 0, gesammelt: 0, sammlungen: 0, aufrufe: 0, grossOhneKleinteile: 0, fahrbild: 0 };
       for (const rec of recs.values()) {
+        if (rec.fahrbild) z.fahrbild++;
         const s = rec.gesammelt ? rec.stufe : rec.klein;
         z[['nah', 'mittel', 'fern'][s] ?? 'nah']++;
         if (rec.gesammelt) z.gesammelt++;
