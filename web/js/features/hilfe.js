@@ -12,7 +12,7 @@ const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)'
 export const KARTEN = [
   {
     bild: 'schiff', titel: 'Boote warten an den Bojen',
-    text: 'Gastboote kommen übers Wasser und warten an den gelben Bojen. Nach einer Weile fahren sie selbst in eine freie Box; passt keine, fahren sie weiter. Der Ring über dem Boot zeigt seine Geduld, Pfeile am Rand zeigen Boote außerhalb des Bildes; nach dem Antippen führt derselbe Pfeil zum nächsten wartenden Boot. Ab zwei Stegen zeigen Schilder am Steg die freien Plätze: antippen fährt hin, zweimal zeigt den ganzen Steg.',
+    text: `Gastboote kommen übers Wasser und warten an den gelben Bojen. Nach einer Weile fahren sie selbst in eine freie Box; passt keine, fahren sie weiter. Der Ring über dem Boot zeigt seine Geduld, Pfeile am Rand zeigen Boote außerhalb des Bildes; nach dem ${TOUCH ? 'Antippen' : 'Anklicken'} führt derselbe Pfeil zum nächsten wartenden Boot. Ab zwei Stegen zeigen Schilder am Steg die freien Plätze: ${TOUCH ? 'antippen' : 'anklicken'} fährt hin, zweimal zeigt den ganzen Steg.`,
   },
   {
     bild: 'pfeil', titel: 'Boot einweisen',
@@ -45,7 +45,7 @@ export const KARTEN = [
 /** Im Kreativmodus (P45) ersetzt diese Karte die Tagesziele: dort gibt es nichts zu verdienen. */
 export const KREATIV_KARTE = {
   bild: 'gestalten', titel: 'Kreativmodus',
-  text: 'Alles ist kostenlos, Ausbaustufen gehen jederzeit im Baumenü (Reiter Hafen). Links unter „Gestalten“ setzt du Bänke, Bäume, Laternen und Hafenkram frei aufs Land: Stück wählen, aufs Land tippen; ein gesetztes Stück antippen zum Drehen, Verschieben oder Wegnehmen. Erfolge zählen hier nicht.',
+  text: `Alles ist kostenlos, Ausbaustufen gehen jederzeit im Baumenü (Reiter Hafen). Links unter „Gestalten“ setzt du Bänke, Bäume, Laternen und Hafenkram frei aufs Land: Stück wählen, aufs Land ${TOUCH ? 'tippen' : 'klicken'}; ein gesetztes Stück ${TOUCH ? 'antippen' : 'anklicken'} zum Drehen, Verschieben oder Wegnehmen. Erfolge zählen hier nicht.`,
 };
 
 const CSS = `

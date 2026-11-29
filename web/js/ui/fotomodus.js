@@ -4,6 +4,7 @@
 //
 // Ereignisse: sendet 'foto:an', 'foto:aus', 'foto:bild' (fuer Ton, z. B. Ausloeser), hoert auf 'ui:cancel'.
 // Taste P schaltet den Fotomodus, Escape beendet ihn (F ist Vorspulen, ui/input-pc.js).
+import { einFenster } from './fenster.js';
 
 const CSS = `
 body.hm.foto .hud { display: none !important; }
@@ -89,6 +90,7 @@ export function init(game) {
 
   function an() {
     if (aktiv) return;
+    fensterAuf();
     aktiv = true;
     document.body.classList.add('foto');
     leiste.hidden = false;
@@ -152,6 +154,7 @@ export function init(game) {
   btnBild.addEventListener('click', bildSichern);
   btnFlug.addEventListener('click', () => setFlug(!flug));
   game.on('ui:cancel', aus);
+  const fensterAuf = einFenster(game, 'foto', aus);
 
   // Jede Bewegung des Spielers holt die Leiste zurueck und haelt den Rundflug an
   const wach = () => { ruhe = 0; leiste.classList.remove('leise'); };

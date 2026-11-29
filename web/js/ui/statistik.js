@@ -13,6 +13,7 @@
 
 import * as daten from '../features/statistik-daten.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
+import { einFenster } from './fenster.js';
 
 const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
@@ -69,6 +70,7 @@ export async function init(game) {
 
   function oeffnen(tag = null) {
     if (!st()) return;
+    if (!offen) fensterAuf();
     if (!offen) fokusVorher = document.activeElement;
     offen = true;
     gewaehlt = Number.isInteger(tag) ? tag : null;
@@ -298,6 +300,7 @@ export async function init(game) {
   game.on('sim:collected', spaeter);
   game.on('spielstand-geladen', schliessen);
   game.on('ui:cancel', schliessen);
+  const fensterAuf = einFenster(game, 'statistik', schliessen);
   game.on('feier:auf', () => { if (offen) platziere(); });
 
   window.addEventListener('keydown', (e) => {

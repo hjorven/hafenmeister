@@ -104,6 +104,10 @@
 .hm-lb-reiterleiste::-webkit-scrollbar { display: none; }
 .hm-lb-reiter { flex-shrink: 0; }
 .hm-lb-zu { flex-shrink: 0; }
+/* PC: etwas breiter, damit alle Reiter (bis Besucher) ohne Schieben neben das Kreuz passen */
+@media (min-width: 1024px) and (pointer: fine) { .hm-neu .hm-lb { width: min(960px, 100%); } }
+@media (min-width: 1920px) and (pointer: fine) { .hm-neu .hm-lb { width: min(1160px, 100%); } }
+@media (min-width: 2400px) and (pointer: fine) { .hm-neu .hm-lb { width: min(1400px, 100%); } }
 .hm-lb-reiter, .hm-lb-groesse, .hm-lb-zurueck, .hm-lb-mehr {
   min-height: 40px;
   padding: 0 12px;

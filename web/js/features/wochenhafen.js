@@ -11,6 +11,7 @@ import { regelnBereit } from './regeln-bereit.js';
 import { WOCHE_TAGE, wochenhafenVon, wocheAbschliessen, kennzahlen, wochenTag, wochenName } from '../data/wochenhafen.js';
 import { flaggeZeichnen, flaggeSauber, FLAGGE_B, FLAGGE_H } from '../data/hafenflagge.js';
 import { regelnVon, regelnText } from '../data/herausforderungen.js';
+import { wort } from '../core/geraet.js';
 
 const KARTE_B = 1080;
 const KARTE_H = 1350;
@@ -113,7 +114,7 @@ export async function init(game) {
     const text = w.ergebnis ? `KW ${w.woche} · Ergebnis` : `KW ${w.woche} · Tag ${wochenTag(st())}/${WOCHE_TAGE}`;
     chip.innerHTML = '<i class="hm-sym" aria-hidden="true" style="--sym: var(--px-ziele)"></i><span></span>';
     chip.querySelector('span').textContent = text;
-    chip.title = w.ergebnis ? 'Wochenhafen beendet: Ergebniskarte ansehen' : `Wochenhafen: ${WOCHE_TAGE} Spieltage, dann kommt die Ergebniskarte. Antippen für den Zwischenstand.`;
+    chip.title = w.ergebnis ? 'Wochenhafen beendet: Ergebniskarte ansehen' : `Wochenhafen: ${WOCHE_TAGE} Spieltage, dann kommt die Ergebniskarte. ${wort('Antippen', 'Anklicken')} für den Zwischenstand.`;
     const seite = document.getElementById('hm-seite');
     if (seite && chip.parentNode !== seite) seite.append(chip);
     else if (!seite && !chip.parentNode) document.body.append(chip);

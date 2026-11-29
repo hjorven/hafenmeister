@@ -380,10 +380,40 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Dauerliegern und Tagestörn | Rückkehr nur bei offenem Tor (`wartetAufFlut`), Ablegen auf die nächste Schleusung (`kommtDurch`) | geprüft (Test) |
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
-<<<<<<< HEAD
 | Ausbau-Namen in den Regeln (Prüfwelle 29.11.) | `sim.createContext` klonte `stageGoals[n].name` mit `structuredClone` zu einem festen Wert: an der Nordsee "Nächster Ausbau: Dorfhafen am See", an offenen Küsten blieb der Durchstich-Name möglich. Der Getter wird nach dem Klonen wieder angehängt; Stufe 1 und 2 heißen an der Nordsee "am Priel" | behoben (Test, Bild) |
 | Tide mit Geduld, Abweisen, Balancing (Prüfwelle 29.11.) | wer auf die Flut wartet, verliert keine Geduld und ankert bei vollen Bojen: die Nordsee weist darum weniger ab (25 statt 33 %). Flachere Zufahrt in Stufe 1 bis 4 und Hafengeld 1,1 halten den Aufstieg gleich lang (104 zu 103 Tage, docs/nordsee.md Abschnitt 10) | gerechnet |
-=======
+
+## PC- und Tablet-Bedienung (Prüfwelle 29.11.2026)
+
+Thread "PC- und Tablet-Bedienung durchspielen", Stand `main` vom 29.11. (nach P70). Bilder in den Projektdateien unter `pruefwelle/pc-tablet/`.
+
+### Wie geprüft wurde
+
+- Alle 40 Tasten aus der Tastenhilfe einzeln (`node tools/zusammenspiel/tasten.cjs`): alle wirken.
+- Fenstergrößen am PC 800x600, 960x1040 (halber Bildschirm), 1024x640, 1280x500, 1280x720, 1366x600, 1440x900, 1920x1080, 2560x1440 und Tablets (Galaxy Tab S4, iPad 7, iPad Pro 11, je hoch und quer) in Stufe 1, 3 und 7: kein Knopf ragt aus dem Bild oder ist verdeckt, keine Skriptfehler.
+- Boot mit der Maus und mit dem Finger (Tablet) von der Boje in eine Box gezogen: legt an, Platzwert erscheint beim Einrasten.
+- Jede Fenster-Taste (N, J, T, L, F1, B, P, Menü) geöffnet und darin 16 andere Tasten gedrückt.
+- Startansicht und Übersicht je Stufe 1 bis 7 am PC und Tablet verglichen.
+
+### Funde und was damit passiert ist
+
+| Fund | Was passiert ist | Status |
+|---|---|---|
+| Fenster lagen übereinander: N, J, T, B und P öffneten ihr Fenster auch, wenn schon Gästebuch, Logbuch, Statistik, Baumenü oder Tastenhilfe offen war; die Tastenhilfe blieb dann halb verdeckt darunter | `ui/fenster.js` (`einFenster`): Gästebuch, Logbuch, Statistik, Bauen, Fotomodus und Tastenhilfe schließen sich gegenseitig, Ereignis `fenster:auf` | behoben, Test `tests/specs/tastatur.spec.mjs` |
+| Pfeiltasten in Logbuch (Steckbrief) und Statistik (Tag wählen) schoben zugleich die Karte | `ui/input-pc.js` lässt die Pfeile dort dem Fenster | behoben, Test |
+| Taste 1 im Baumenü drückte "Schließen" | Kreuz (`.hm-zu`) zählt nicht mehr als Kartenknopf; 1 ist jetzt "Als Nächstes" | behoben, Test |
+| Taste R im Gestalten (Kreativmodus) drehte das Stück und neigte zugleich die Kamera | Gestalten setzt `preventDefault`, `ui/input-pc.js` übergeht Tasten, die schon jemand benutzt hat | behoben |
+| Logbuch am PC: von sieben Reitern (bis Geschichten) waren Postkarten und Geschichten nicht zu sehen, mit der Maus nicht erreichbar (kein Wischen, keine Leiste) | Logbuch am PC breiter (960 px, ab 1920 px Bildbreite 1160 px, ab 2400 px 1400 px), Mausrad über den Reitern schiebt die Leiste | behoben |
+| Texte am PC sagten "Tippe", "antippen", "Tippen:" (Dauerlieger-Hinweise, Ziel der Region, Leitstelle und Belegungsplan, Sparziel, Gestalten, Tagesziel Kassieren, Wochenhafen, Spielstände, Probe-Kopie, Hilfe) | `core/geraet.js` (`wort('Tippe', 'Klicke')`), am PC "Klicke", "anklicken", "Klicken:" | behoben, Test |
+| Startansicht ab Stufe 2 zeigt den ganzen Weg bis zu den Wartebojen; der Hafen ist darin klein (PC Stufe 7: 844 m Bildbreite) | so gewollt (Boote kommen von See, Wartebojen müssen im Bild sein); Übersicht-Knopf und Startansicht sind gleich | beobachtet, nicht geändert |
+| PC-Fenster schmaler als 1024 px (halber Bildschirm) bekommt die Tablet-Oberfläche ohne "?"-Knopf; die Tasten gehen trotzdem alle, F1 und ? zeigen die Hilfe | Gerätegrenze aus `docs/ui/oberflaeche.md` bleibt | beobachtet |
+| Platzwert beim Ziehen: "WC" sieht in der Pixelschrift bei 13 px fast wie "WO" aus | Schrift, kein Fehler in der Logik | beobachtet |
+
+### Überschneidungen mit anderen Threads
+
+- Wer ein neues großes Fenster baut, hängt es mit `einFenster(game, 'name', schliessen)` an und ruft die zurückgegebene Funktion in `oeffnen()` auf, bevor es sichtbar wird.
+- Neue Texte mit "tippen" bitte über `wort()` aus `web/js/core/geraet.js`.
+- Eigene Tasten, die auch in `ui/input-pc.js` belegt sind (W A S D, Q E R V, Pfeile, Zahlen), mit `e.preventDefault()` als benutzt markieren; Listener auf `document` laufen vor `input-pc.js`.
 
 ## Ton und Stimmung (Prüfwelle 29.11.)
 
@@ -421,4 +451,3 @@ Geprüft und in Ordnung: Schleppleine vom ersten Boot zur Box (hoch und quer), B
 Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Bootskarte Handy 50,6, quer 61,3; Baumenü Handy 64,4, quer 62,1. Die Stegschild-Ebene zählt mit ihrer Tippfläche jetzt 3 bis 4 % statt 2 % (das Werkzeug misst Tippflächen, nicht Sichtbares).
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
->>>>>>> origin/main

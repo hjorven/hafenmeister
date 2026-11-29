@@ -32,6 +32,7 @@ import { speicher } from './storage.js';
 import { codeLesen, codeVonStand, codeAus, weltSetzen, ausbauSetzen } from '../data/hafencode.js';
 import { isoWoche, wochenWelt, wochenhafenSetzen } from '../data/wochenhafen.js';
 import { regelnSetzen } from '../data/herausforderungen.js';
+import { wort } from '../core/geraet.js';
 
 // Für den Fall, dass index.html die Zeilen noch nicht hat. Doppelt schadet nicht.
 function ensureHeadLinks() {
@@ -363,7 +364,7 @@ export function init(game) {
       probeSchild.id = 'hm-probe';
       probeSchild.className = 'hm-px hm-chip hm-probe-chip';
       probeSchild.innerHTML = '<i class="hm-sym" aria-hidden="true" style="--sym: var(--px-spielstand)"></i><span>Probe-Kopie</span>';
-      probeSchild.title = 'Du spielst eine Probe-Kopie. Tippen zum Übernehmen oder Verwerfen.';
+      probeSchild.title = `Du spielst eine Probe-Kopie. ${wort('Tippen', 'Klicken')} zum Übernehmen oder Verwerfen.`;
       probeSchild.addEventListener('click', () => panel('liste'));
     }
     if (seite && probeSchild.parentNode !== seite) seite.append(probeSchild);

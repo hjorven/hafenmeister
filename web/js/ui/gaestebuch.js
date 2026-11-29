@@ -17,6 +17,7 @@ import {
 import { VORRANG } from './meldungen.js';
 import { ANGEBOT_BILDER, NEUE_BILDER } from './wunsch-bilder.js';
 import { ANGEBOT_TEXTE } from '../data/wuensche-texte.js';
+import { einFenster } from './fenster.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12, wie ui/oberflaeche.js)
 const FARBE = { s: '#e0962a', y: '#ffd95a', o: '#7a5212' };
@@ -299,6 +300,7 @@ export function init(game) {
 
   function oeffnen() {
     if (!state()) return;
+    if (!offen) fensterAuf();
     fokusVorher = document.activeElement;
     offen = true;
     zeichne();
@@ -466,6 +468,7 @@ export function init(game) {
   game.on('ready', () => { rufKnopf(); menueEinhaengen(); setTimeout(() => { rufKnopf(); menueEinhaengen(); }, 0); });
   game.on('tap', ({ pick } = {}) => { if (pick?.type === 'building' && BUERO.has(pick.id)) oeffnen(); });
   game.on('ui:cancel', schliessen);
+  const fensterAuf = einFenster(game, 'gaestebuch', schliessen);
   window.addEventListener('keydown', (e) => {
     if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return;
     if (offen && e.key === 'Escape') { schliessen(); e.preventDefault(); return; }
