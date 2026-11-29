@@ -43,7 +43,8 @@ export function mitZahlen(katalog, ueberschreiben) {
 
 // Besuchsarten, deren Tagesgaeste in den Ort gehen und dort Geld lassen (wirkung.tagesgaeste, P23 F7).
 // Die taegliche Ausflugsfahrt gehoert nicht dazu: ihre Gaeste kommen schon ueber den Kiosk.
-export const TAGESGAESTE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', 'tag-der-seenotretter'];
+// Die Fahrgäste der Inselfähre (P71) gehen auch in den Ort.
+export const TAGESGAESTE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', 'tag-der-seenotretter', 'faehre'];
 // So viele Saisontage merkt sich die Bilanz je Service
 const VERLAUF_TAGE = 6;
 
@@ -123,6 +124,22 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     const besuch = p.def.wirkung?.besuch;
     if (besuch && kontext.tag != null) z.besuche[id] = kontext.tag + (besuch.ersterNach ?? besuch.alleTage);
     return { ...p, ok: true };
+  }
+
+  // Geschenkte erste Stufen (P71, Fährhafen): Services mit geschenkt kommen kostenlos, sobald der Hafen ihre
+  // abStufe erreicht (der Ausbau zu dieser Stufe bringt sie mit). Gibt die ids zurück, die neu dazukamen.
+  function geschenke(z, kontext = {}) {
+    const neu = [];
+    for (const s of katalog) {
+      if (!s.geschenkt || stufeVon(z, s.id) > 0 || (kontext.stufe ?? 1) < s.abStufe) continue;
+      z.gebaut[s.id] = 1;
+      z.bezahlt ??= bezahltAlt(z);
+      z.bezahlt[s.id] = z.bezahlt[s.id] ?? 0;
+      const besuch = s.stufen[0]?.wirkung?.besuch;
+      if (besuch && kontext.tag != null) z.besuche[s.id] = kontext.tag + (besuch.ersterNach ?? besuch.alleTage);
+      neu.push(s.id);
+    }
+    return neu;
   }
 
   // Alte Spielstaende ohne bezahlt: Preise der gebauten Stufen aus dem Katalog
@@ -287,17 +304,21 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
       if (z.besuche[id] <= tag.tag) {
         if (wetter === 'sturm') {
           z.besuche[id] = tag.tag + 1;       // bei Sturm einen Tag spaeter, keine Strafe
+          // Fähre nach Fahrplan (P71): fällt heute aus, morgen fährt sie wieder
+          if (b.fahrten) (out.ausfall ??= []).push({ id, art: b.art, tag: tag.tag, fahrten: b.fahrten });
         } else {
           const f = w.wetter?.[wetter] ?? 1;
-          const ein = Math.round(b.einnahme * f);
-          const gaeste = Math.round((b.gaeste ?? 0) * f);
-          plus(id, ein, b.text);
+          // fahrten (P71, Fähre): mehrere Abfahrten am Tag, einnahme und gaeste gelten je Abfahrt
+          const n = b.fahrten ?? 1;
+          const ein = Math.round(b.einnahme * f * n);
+          const gaeste = Math.round((b.gaeste ?? 0) * f * n);
+          plus(id, ein, b.fahrten ? `${b.text}: ${n} Abfahrten` : b.text);
           out.besuche.push({ id, art: b.art, tag: tag.tag, dauer: b.dauer ?? 1, einnahme: ein,
-            gaeste, ruf: b.ruf ?? 0, text: b.text });
+            gaeste, ruf: b.ruf ?? 0, text: b.text, ...(b.fahrten ? { fahrten: n } : {}) });
           if (TAGESGAESTE_BESUCHE.includes(b.art)) tagesgaeste += gaeste;
           z.besuche[id] = tag.tag + b.alleTage;
           z.anzahl ??= {};
-          z.anzahl[b.art] = (z.anzahl[b.art] ?? 0) + 1;     // Zähler je Besuchsart (Stufenziel)
+          z.anzahl[b.art] = (z.anzahl[b.art] ?? 0) + n;     // Zähler je Besuchsart (Stufenziel); Fähre: Abfahrten
         }
       }
       if (z.besuche[id] === tag.tag + 1 && b.alleTage > 1) {
@@ -420,13 +441,13 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     const mitte = () => 0.5;
     const tg = tag.tagesgaesteSchnitt ?? 0;
     let neu = ertrag(z, id, w, { ...tag, winter: false, erwartet: true }, mitte, tg).betrag;
-    if (w.besuch) neu += (w.besuch.einnahme ?? 0) / Math.max(1, w.besuch.alleTage);
+    if (w.besuch) neu += ((w.besuch.einnahme ?? 0) * (w.besuch.fahrten ?? 1)) / Math.max(1, w.besuch.alleTage);
     if (w.dienst) neu += (tag.ankuenfte ?? []).filter((b) => passt(b, w.dienst.nur)).length * w.dienst.anteil * w.dienst.preis;
     let alt = 0;
     const a = aktiveStufe(z, id)?.wirkung;
     if (a) {
       alt = ertrag(z, id, a, { ...tag, winter: false, erwartet: true }, mitte, tg).betrag;
-      if (a.besuch) alt += (a.besuch.einnahme ?? 0) / Math.max(1, a.besuch.alleTage);
+      if (a.besuch) alt += ((a.besuch.einnahme ?? 0) * (a.besuch.fahrten ?? 1)) / Math.max(1, a.besuch.alleTage);
       if (a.dienst) alt += (tag.ankuenfte ?? []).filter((b) => passt(b, a.dienst.nur)).length * a.dienst.anteil * a.dienst.preis;
     }
     const mehr = Math.max(0, Math.round(neu - alt));
@@ -458,7 +479,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     return st.lage ?? s.lage;
   }
 
-  return { katalog, byId, wahlen, stufeVon, aktiveStufe, pruefe, bauen, liste, effekte, tagesabschluss, naechsteBesuche, planeBesuch, lage,
+  return { katalog, byId, wahlen, stufeVon, aktiveStufe, pruefe, bauen, liste, effekte, tagesabschluss, naechsteBesuche, planeBesuch, lage, geschenke,
     wahlplatz, wahlKonflikt, wahlAlternative, dienstBeiAnkunft, bilanz, schaetzung, mengeHeute };
 }
 

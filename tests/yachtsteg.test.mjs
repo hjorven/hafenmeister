@@ -15,11 +15,11 @@ function neu(stage = 6) {
   return { ctx, state };
 }
 
-test('Hafendaten: Yachtsteg ab Stufe 6 (bleibt in der Hafenstadt), zwei XL-Plätze längsseits im tiefen Wasser', () => {
+test('Hafendaten: Yachtsteg ab Stufe 6 (bleibt in Hafenstadt und Fährhafen), zwei XL-Plätze längsseits im tiefen Wasser', () => {
   const y = HAFEN.plaetze.filter((p) => p.steg === 'Y');
   assert.equal(y.length, 2);
   for (const p of y) {
-    assert.deepEqual(p.stufen, [6, 7]);
+    assert.deepEqual(p.stufen, [6, 7, 8]);
     assert.equal(p.klasse, 'XL');
     assert.ok(p.maxLaenge >= 40 && p.maxBreite >= 8);
     assert.ok(p.tiefe['6'] >= 4 && p.tiefe['7'] >= 4, 'Großyachten mit 3,5 m Tiefgang');

@@ -20,6 +20,8 @@ import { zufahrtTiefe } from '../web/js/features/gezeiten-regeln.js';
 /** economy.js mit einer Test-Stufe 7: Stufe 6 bekommt einen Ausbau, Stufe 7 ein eigenes Ausbauziel nicht. */
 function economyMitStufe7({ verbund = false } = {}) {
   const E = structuredClone(ECONOMY);
+  // Die echten Stufen ab 7 (P70 Hafenstadt, P71 Fährhafen) weg: die Test-Stufe 7 ersetzt sie
+  E.stufen = E.stufen.filter((s) => s.stufe <= 6);
   const s6 = E.stufen.find((s) => s.stufe === 6);
   s6.ziel = { ...s6.ziel, gaeste: 100 };   // ruf gilt für Abschluss und Ausbau zugleich (4,5)
   s6.ausbau = { id: 'test-stufe7', name: 'Test-Ausbau', kosten: 1000, bautage: 0, plaetze: [] };
@@ -31,8 +33,11 @@ function economyMitStufe7({ verbund = false } = {}) {
 /** harbor.js mit Stufe 7 = Stufe 6 (alle Plätze und Stege bleiben, wie es P70 verlangt). */
 function hafenMitStufe7() {
   const H = structuredClone(HAFEN);
+  for (const n of Object.keys(H.stufen)) if (Number(n) > 6) delete H.stufen[n];
   H.stufen[7] = structuredClone(H.stufen[6]);
   for (const p of H.plaetze) {
+    if (p.stufen) p.stufen = p.stufen.filter((n) => n <= 6);
+    for (const n of Object.keys(p.lage ?? {})) if (Number(n) > 6) delete p.lage[n];
     if (p.stufen?.includes(6)) p.stufen.push(7);
     if (p.lage?.[6]) p.lage[7] = p.lage[6];
   }
@@ -60,19 +65,21 @@ function spiele(state, ctx, tage) {
 
 // ---------------------------------------------------------------- Echte Daten: nichts ändert sich
 
-test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 7 (P70 Hafenstadt), Bildgrenze 7', () => {
+test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 8 (P71 Fährhafen), Bildgrenze 8', () => {
   const r = sim.rulesFromEconomy(ECONOMY);
-  assert.equal(r.maxStage, 7);
+  assert.equal(r.maxStage, 8);
   assert.equal(r.regionStage, 6);
   assert.equal(ECONOMY.verbund?.abschlussStufe, 6, 'economy.js nennt die Abschlussstufe selbst');
   assert.deepEqual(r.regionGoal, { bigVisits: 6, reputation: 4.5, allBerths: true });
   assert.equal(r.stageGoals[6].project, 'yachthafen-ost', 'Stufe 6 baut nach der Regionsfeier den Yachthafen Ost');
   assert.equal(r.stageGoals[6].guests, 0, 'kein Gästeziel für den Ausbau');
-  assert.equal(r.stageGoals[7], undefined, 'Stufe 7 hat noch kein Ausbauziel');
-  assert.equal(BILD_MAX_STUFE, 7);
+  assert.equal(r.stageGoals[7].project, 'faehranleger', 'Stufe 7 baut den Fähranleger (P71)');
+  assert.equal(r.stageGoals[7].guests, 600, 'Gästeziel der Hafenstadt');
+  assert.equal(r.stageGoals[8], undefined, 'Stufe 8 hat noch kein Ausbauziel');
+  assert.equal(BILD_MAX_STUFE, 8);
 });
 
-test('Echte Daten: Stufe 6 erst Regionsabschluss, dann Ausbau zur Hafenstadt; ?stufe=99 endet bei 7', () => {
+test('Echte Daten: Stufe 6 erst Regionsabschluss, dann Ausbau zur Hafenstadt; ?stufe=99 endet bei 8', () => {
   const { ctx, state } = neu();
   sim.applyTestStage(state, ctx, 6);
   assert.equal(state.regionDone, undefined, 'Testmodus Stufe 6 hat die Region noch nicht geschafft');
@@ -81,14 +88,14 @@ test('Echte Daten: Stufe 6 erst Regionsabschluss, dann Ausbau zur Hafenstadt; ?s
   state.regionDone = true;
   assert.ok(!sim.canAdvanceStage(state, ctx).missing.includes('guests'), 'kein Gästeziel nach der Regionsfeier');
   sim.applyTestStage(state, ctx, 99);
-  assert.equal(state.stage, 7, '?stufe=99 endet bei der letzten Stufe');
+  assert.equal(state.stage, 8, '?stufe=99 endet bei der letzten Stufe');
   assert.equal(state.regionDone, true, 'über der Abschlussstufe ist die Region geschafft');
   assert.deepEqual(sim.canAdvanceStage(state, ctx).missing, ['max']);
 });
 
 test('bildStufe: ganze Zahl von 1 bis zur höchsten gezeichneten Stufe', () => {
-  assert.equal(bildStufe(7), 7);
-  assert.equal(bildStufe(20), 7);
+  assert.equal(bildStufe(8), 8);
+  assert.equal(bildStufe(20), 8);
   assert.equal(bildStufe(0), 1);
   assert.equal(bildStufe(-3), 1);
   assert.equal(bildStufe(null), 1);
@@ -99,7 +106,7 @@ test('bildStufe: ganze Zahl von 1 bis zur höchsten gezeichneten Stufe', () => {
   assert.equal(bildStufe(3.4), 3);
   assert.equal(bildStufe(5, 4), 4, 'Tabelle mit weniger Stufen begrenzt');
   assert.equal(bildStufe(5, 9), 5, 'Tabelle mit mehr Stufen als harbor.js begrenzt nicht darüber');
-  assert.equal(bildStufe(9, 9), 7, 'nie über die gezeichneten Stufen');
+  assert.equal(bildStufe(9, 9), 8, 'nie über die gezeichneten Stufen');
 });
 
 test('stufenWert: fehlende Stufe nimmt die höchste darunter, nie undefined', () => {

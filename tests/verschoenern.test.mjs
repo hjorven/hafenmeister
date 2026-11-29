@@ -28,7 +28,7 @@ test('Zahlen stehen in economy.js, jede Art hat Abschnitte in steigender Stufe u
     }
     assert.ok(stueckMax(art) <= 12, `${art}: höchstens 12 Stücke`);
   }
-  // ein Preis je Ausbaustufe (seit P70 sieben)
+  // ein Preis je Ausbaustufe (seit P71 acht)
   assert.equal(REGELN.anstrich.kosten.length, ECONOMY.stufen.length);
   assert.ok(REGELN.anker > 0 && REGELN.anker <= 0.05);
 });

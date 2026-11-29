@@ -44,7 +44,7 @@ const FAHREN = () => {
   const k = G.fahrwasser.karte;
   // Liegewannen (data/verkehr.js GROSSE_GAESTE): die eigene zählt nicht, eine fremde ist ein Fund
   // (dort liegt gerade vielleicht ein anderes Großschiff, z. B. die Traditionssegler vor Anker)
-  const GG = [['kreuzfahrtschiff', -146, -98, 234, 527], ['marine', -336, -284, 224, 372], ['xl', -202, -188, 270, 474]].map(([w, x0, x1, y0, y1]) => ({ w, x0: x0 * 0.62 - 2, x1: x1 * 0.62 + 2, z0: -y1 * 0.62 - 2, z1: -y0 * 0.62 + 2 }));
+  const GG = [['kreuzfahrtschiff', -146, -98, 234, 527], ['marine', -336, -284, 224, 372], ['xl', -202, -188, 270, 474], ['inselfaehre', -175, -155, 230, 327]].filter(([w]) => w !== 'inselfaehre' || (G.sim?.state?.stage ?? 0) >= 8).map(([w, x0, x1, y0, y1]) => ({ w, x0: x0 * 0.62 - 2, x1: x1 * 0.62 + 2, z0: -y1 * 0.62 - 2, z1: -y0 * 0.62 + 2 }));
   const wem = (m) => (m === 'korvette' || m === 'minenjagdboot' ? 'marine' : m.startsWith('xl') ? 'xl' : m);
   let modellJetzt = '';
   const steg = (x, z) => {

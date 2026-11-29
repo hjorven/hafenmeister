@@ -17,6 +17,8 @@ import { HAFEN } from './harbor.js';
 //   rein         'vorwaerts' (Standard): Bug voraus, im letzten Stück dreht es auf den liegeKurs;
 //                'rueckwaerts': es hält den liegeKurs die ganze Ankunft
 //   masse        [Länge, Breite] in Metern, für Hindernis und Prüfung
+//   doppelend    true: Doppelendfähre (P71), dreht nie; das Ende in Fahrtrichtung ist vorn
+//   stufe        Hafenstufe, aus der die Lage des Platzes kommt (Standard 6)
 //   liegeVersatz [dx, dy] in Planeinheiten: so weit liegt das Schiff neben der Mitte seines Platzes
 
 // Stufe 6 hat zwei Piers Nord-Sued (harbor.js): Kreuzfahrtpier bei x -150 (Schiff an der Ostseite) und
@@ -72,7 +74,26 @@ export const AUFTRITTE = {
     plan: { an: 0.12, ab: 0.58 },
     fahrt: 0.2,
   },
+  faehre: {
+    art: 'faehre', jedenTag: true,
+    // Inselfähre (P71, Stufe 8) an FA01, Westseite der Kreuzfahrtpier, das Ende mit der Klappe an der Rampe an der
+    // Pierwurzel. Doppelendfähre: sie dreht nie, sondern fährt gerade nach Norden hinaus und kommt auf derselben
+    // Linie zurück (doppelend: das Ende in Fahrtrichtung ist vorn). Liegt nachts, im Winter und bei Sturm am Anleger.
+    // fahrplan: [Abfahrt, Ankunft] als Anteil des Spieltags, je nach Zahl der Abfahrten (services.faehre fahrten).
+    // So gelegt, dass sie nicht mit dem Ein- und Auslaufen des Kreuzfahrtschiffs (0,03 bis 0,15 und 0,68 bis 0,8)
+    // zusammenfällt, solange es zwei Abfahrten sind.
+    schiffe: [{ modell: 'inselfaehre', platz: 'FA01', stufe: 8, liegeKurs: 90, masse: [60, 12.5], doppelend: true,
+      weg: [[-164.8, 278.3], [-165, 470], [-165, 660]] }],
+    fahrplan: { 2: [[0.17, 0.42], [0.46, 0.66]], 3: [[0.12, 0.32], [0.38, 0.58], [0.64, 0.84]] },
+    fahrt: 0.08,
+  },
 };
+
+/** Fahrplan der Inselfähre bei n Abfahrten am Tag (P71): [[Abfahrt, Ankunft], ...] als Anteil des Spieltags. */
+export function faehrplan(n = 2) {
+  const f = AUFTRITTE.faehre.fahrplan;
+  return f[n] ?? f[Math.min(...Object.keys(f).map(Number).filter((k) => k >= n))] ?? f[2];
+}
 
 // Liegepunkt eines Schiffs [x, y]: Platzmitte aus harbor.js plus liegeVersatz, sonst der erste Wegpunkt
 export function liegePunkt(d) {
