@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "db16ce7"
+  "commit": "d491be0"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1564,13 +1564,20 @@
    "id": "P71",
    "titel": "Stufe 8 Fährhafen",
    "inhalt": "Fähranleger, Inselfähre nach Fahrplan",
-   "thread": "neu",
+   "thread": "erledigt (PR 497, 29.11.: Fähranleger an der Kreuzfahrtpier 230.000 €, Inselfähre nach Fahrplan mit drei Ausbauten, Gästewunsch Inselausflug, faehrhafen.md)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    29,
+    497
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    143,
+    144,
+    145
+   ]
   },
   {
    "id": "P72",
@@ -4831,22 +4838,22 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 5,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 12,
+    "offen": 11,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 74,
+  "erledigt": 75,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 13,
+  "offen": 12,
   "entfaellt": 1,
   "alle": 88
  },
@@ -6575,9 +6582,46 @@
    "datum": "2026-11-29",
    "quelle": "nordsee-p89/krabbenfest-pc.png",
    "nr": 142
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre am Fähranleger",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-am-anleger.png",
+   "nr": 143
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre legt nach Fahrplan ab",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-legt-ab.png",
+   "nr": 144
+  },
+  {
+   "datei": "p71-pr497-handy-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Fähre mit Autos am Anleger",
+   "pr": 497,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/handy-faehre-am-anleger.png",
+   "nr": 145
   }
  ],
  "neueBilder": [
+  145,
   142,
   139,
   138,
@@ -6585,10 +6629,31 @@
   134,
   133,
   131,
-  130,
-  128
+  130
  ],
  "merges": [
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bilder und PR 497 für P71 Stufe 8 Fährhafen",
+   "pr": 506,
+   "pakete": [
+    "P71"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Kartenprüfung Küste 7 bis 9: Namen je Küste, Molen und Kaimauern an offenen Küsten, Zufahrt zum Kreuzfahrtplatz im Watt",
+   "pr": 501,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Stufe 8 Fährhafen: Fähranleger und Inselfähre nach Fahrplan (P71)",
+   "pr": 497,
+   "pakete": [
+    "P71"
+   ]
+  },
   {
    "datum": "2026-11-29",
    "titel": "Roadmap-Pflege: Bilder und PR 496 für P89 Eigenes Hafenleben Nordsee",
@@ -6647,24 +6712,6 @@
    "datum": "2026-11-29",
    "titel": "Geldrahmen ab Stufe 7: Kostenspalte Stufe 8 bis 20, einmalige Senken",
    "pr": 495,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Nordsee prüfen: Priel in Stufe 1-2 spürbar, Hafengeld 1,1, Pegel Hoch-/Niedrigwasser, Stufennamen am Priel, Ausbau-Namen nach createContext",
-   "pr": 485,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Balancing Stufe 2: Durchstich 1.500 statt 2.200 € (Prüfwelle)",
-   "pr": 491,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Balancing Stufe 7 und Saisonziele nach Langzeitmessung",
-   "pr": 489,
    "pakete": []
   }
  ]
