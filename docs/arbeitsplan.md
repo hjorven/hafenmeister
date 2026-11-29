@@ -90,13 +90,14 @@ Stand 29.11.2026, 09:30 UTC. Welle 4, Nordsee, P67 bis P70 sind fertig. Zuerst s
 | Nr | Paket | Warum jetzt | Hängt ab von | Kann kollidieren mit |
 |---|---|---|---|---|
 | 1 | **Prüfwelle abschließen**, dazu die ganze Zeitraffer-Serie bis Stufe 7 | Grundprobleme vor neuen Inhalten; Balancing bis Stufe 7 stimmt erst nach P70 | - | `economy.js` (Balancing-Threads) |
-| 2 | **P71 Stufe 8 Fährhafen** | Fähranleger mit Rampe, Inselfähre nach Fahrplan (zwei Abfahrten am Tag), Fahrgäste füllen Promenade und Gastronomie, bei Sturm fällt die Fähre aus; 81.000 €, Ziel 600 Gäste in Stufe 7 und Ruf 4,5 | Balancing-Threads gemergt (`economy.js`) | `harbor.js`, `economy.js`, Gelände, Wegsuche (Fähre als Großschiff, P84) |
-| 3 | **P89 Eigenes Hafenleben Nordsee** (Prio B, neu aus Abschnitt 2a) | eigene Ereignisse statt Mittsommer, Heringstage und Hanse-Woche (zum Beispiel Sturmflutwarnung, Krabbenkutterregatta, Wattwanderer), Ereignisse und Planer kennen das Revier; eigene Tiere (Seehunde auf der Sandbank, Austernfischer statt Schwäne); Krabbenkutter mit Fangfahrt; eigene Musikfarbe. Dazu die kleinen Funde aus 2a: Fang mit Folge (Leute und Möwen am Kutter, Fischhalle und Räucherei), `data/regions.js` auf Gebautes kürzen | "Ton, Musik und Stimmung prüfen" und "Nordsee-Balancing prüfen" gemergt | `data/events.js`, `events/scheduler.js`, `audio/`, Tiere (P51), `render/services.js`; keine eigenen Zahlen in `economy.js`, solange P71 sie hält |
-| 4 | **Kleinkram aus 2a** | Rüttelrückmeldung auf echte Ereignisse umhängen (`ui/input-touch.js`); seltene XL-Modelle ab Ruf 4,5 etwas häufiger | 1 | `ui/`; Balancing (`economy.js`) |
-| 5 | **P72 Stufe 9 Werfthafen** | Werft mit Schiffslift, großes Winterlager | 2 | wie 2 |
-| 6 | **P73 Stufe 10 Hafenverbund** | zweiter Standort, `SAVE_VERSION` 4 | 5 | Speichern, Karte |
+| 2 | **Geldrahmen ab Stufe 7** (Balancing, vor P71) | Befund PR 489: nach dem Regionsabschluss 16.000 bis 23.000 € am Tag; Stufe 7 (54.000 €) und Stufe 8 (81.000 €) wären in 3 bis 4 Tagen bezahlt, der Plan will 10 bis 20 Spieltage je Stufe. Darum: Kosten der Stufen 7 bis 20 an dieses Einkommen anpassen und laufende Geldsenken einführen, die echt wirken (Unterhalt der Anlagen, Personal der Leitstelle, Baggern und Winterlager); Messung mit `node tools/balance.mjs --langzeit 4`, Ziel und Leerlauf in [balancing.md](balancing.md). Zahlen nur in `economy.js`, danach `node tools/zahlen.mjs --schreiben` | Balancing-Threads der Prüfwelle gemergt | `economy.js`, `ausbau-stufe-7-20.md` Abschnitt 3 (Kostenspalte nachziehen) |
+| 3 | **P71 Stufe 8 Fährhafen** | Fähranleger mit Rampe, Inselfähre nach Fahrplan (zwei Abfahrten am Tag), Fahrgäste füllen Promenade und Gastronomie, bei Sturm fällt die Fähre aus; 81.000 €, Ziel 600 Gäste in Stufe 7 und Ruf 4,5 | Geldrahmen ab Stufe 7 gemergt; P71 nutzt dessen Kosten und Senken | `harbor.js`, `economy.js`, Gelände, Wegsuche (Fähre als Großschiff, P84) |
+| 4 | **P89 Eigenes Hafenleben Nordsee** (Prio B, neu aus Abschnitt 2a) | eigene Ereignisse statt Mittsommer, Heringstage und Hanse-Woche (zum Beispiel Sturmflutwarnung, Krabbenkutterregatta, Wattwanderer), Ereignisse und Planer kennen das Revier; eigene Tiere (Seehunde auf der Sandbank, Austernfischer statt Schwäne); Krabbenkutter mit Fangfahrt; eigene Musikfarbe. Dazu die kleinen Funde aus 2a: Fang mit Folge (Leute und Möwen am Kutter, Fischhalle und Räucherei), `data/regions.js` auf Gebautes kürzen | "Ton, Musik und Stimmung prüfen" und "Nordsee-Balancing prüfen" gemergt | `data/events.js`, `events/scheduler.js`, `audio/`, Tiere (P51), `render/services.js`; keine eigenen Zahlen in `economy.js`, solange P71 sie hält |
+| 5 | **Kleinkram aus 2a** | Rüttelrückmeldung auf echte Ereignisse umhängen (`ui/input-touch.js`); seltene XL-Modelle ab Ruf 4,5 etwas häufiger | 1 | `ui/`; Balancing (`economy.js`) |
+| 6 | **P72 Stufe 9 Werfthafen** | Werft mit Schiffslift, großes Winterlager | 3 | wie 3 |
+| 7 | **P73 Stufe 10 Hafenverbund** | zweiter Standort, `SAVE_VERSION` 4 | 6 | Speichern, Karte |
 
-**Startregel:** 1 läuft. Sobald die Balancing-Threads gemergt sind: 2 starten. Sobald Ton- und Nordsee-Balancing-Thread gemergt sind: 3 starten (parallel zu 2). 4 nimmt ein Prüf-Thread mit, der ohnehin dort arbeitet. Jede neue Stufe misst vor dem Merge am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans). Online (P58) bleibt zuletzt, vorher Audit C08.
+**Startregel:** 1 läuft. Sobald die Balancing-Threads gemergt sind: Geldrahmen ab Stufe 7 starten (am besten im Thread "Balancing Stufe 4 bis 7 prüfen", der den Befund hat), danach P71 (3). Sobald Ton- und Nordsee-Balancing-Thread gemergt sind: 4 starten (parallel zu 3). 5 nimmt ein Prüf-Thread mit, der ohnehin dort arbeitet. Jede neue Stufe misst vor dem Merge am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans). Online (P58) bleibt zuletzt, vorher Audit C08.
 
 ---
 
@@ -230,6 +231,7 @@ Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 
 | Datum | Änderung |
 |---|---|
+| 29.11.2026, 09:40 Uhr | Neu vor P71: Geldrahmen ab Stufe 7 (Einkommen 16.000 bis 23.000 € am Tag nach dem Regionsabschluss, PR 489). |
 | 29.11.2026, 09:30 Uhr | P68 Teil 2, P70 Stufe 7 gemergt; Prüfwelle läuft. Neu P89 Eigenes Hafenleben Nordsee. Danach P71 und P89 parallel. |
 | 29.11.2026, 09:30 Uhr | Prüfwelle "Lücken": Abschnitt 2a neu (Klänge, Fangfahrt, Übungsfahrt selbst geschlossen; P89 Nordsee mit eigenem Hafenleben vorgeschlagen). |
 | 29.11.2026, 00:40 Uhr | P42, P67, P68, P69 fertig; alle F1 bis F42 erledigt. Starten: ganze Serie, P68 Teil 2 (Gebäude und Anlagen), P70 Stufe 7 Hafenstadt. |
