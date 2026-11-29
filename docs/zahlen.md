@@ -123,11 +123,11 @@ Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab 
 
 | Was | Wert |
 |---|---|
-| Revierfaktoren | Hafengeld mal 1,1, Ankünfte mal 0,9; Bootsarten mal fischer 2, mehrrumpf 1,6, motorboot 1,2, segelyacht 0,8 |
+| Revierfaktoren | Hafengeld mal 0,9, Ankünfte mal 1; Bootsarten mal fischer 2, mehrrumpf 1,6, motorboot 1,2, segelyacht 0,8 |
 | Tide | Hub 2,8 m, Periode 12,42 h, erstes Hochwasser 9,5 Uhr, Spring und Nipp alle 14,8 Tage (±20 %) |
 | Zufahrt bei Niedrigwasser | Stufe 1: 0 m, Stufe 2: 0,2 m, Stufe 3: 1,2 m, Stufe 4: 1,6 m, Stufe 5: 2,4 m, Stufe 6: 2,8 m |
 | Skipper planen | 75 % der Boote, die bei Ebbe kämen, legen ihre Ankunft ins Tidenfenster |
-| Nordsee freischalten und Startgeld | frei ab Ostsee-Stufe 5; Startgeld 300 € je Anker Ruf, 600 bis 1500 € |
+| Nordsee freischalten und Startgeld | frei ab Ostsee-Stufe 5; Startgeld 200 € je Anker Ruf, 600 bis 1000 € |
 | Schleuse (Ausbau zu Stufe 3, Küsten mit Durchstich) | ab Stufe 3, Tor alle 16 s Spielzeit 7 s offen |
 | Trockenfallplätze (Bojenfeld im Watt) | Plate 0,55 m unter dem mittleren Wasser, Ort mit mindestens 0,2 m Wasser, Schwoikreis 7 m |
 | Trockenfallen dürfen | ruderboot, paddelboot, beiboot, jolle, motorboot, fischer |
