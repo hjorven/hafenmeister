@@ -61,7 +61,8 @@ cd /mnt/project-files/leistung-p68 && FUELLEN=1 node vergleich.cjs http://localh
 
 ## Offen für später
 
-- Gebäude, Anlagen und Bäume am Rand haben noch keine Detailstufen. In der Startansicht Stufe 6 sind das am Handy rund 1.000 Aufrufe und 125.000 Dreiecke.
+- Gebäude, Anlagen, Stege und Schilder werden seit P68 Teil 2 gesammelt gezeichnet: [leistung-gebaeude.md](leistung-gebaeude.md). Bäume und Dorf sind in der Landschaft schon in Kacheln gebacken.
+- Fahrende Boote bleiben einzelne Modelle (in der Ferne nur ohne Kleinteile).
 - Gleiche Modelle teilen sich nur dann einen Aufruf, wenn auch Farbe und Zustand gleich sind. Im echten Spiel ist das selten, darum braucht die mittlere Stufe etwa einen Aufruf je Boot (statt 20 bis 30).
 
 ## Tests

@@ -170,6 +170,7 @@ function hudInsets(canvas, w, h) {
 
 const _ndc = new THREE.Vector2();
 const _ray = new THREE.Raycaster();
+_ray.layers.enable(30);   // gesammelte feste Teile liegen auf Ebene 30 (render/sammler.js), bleiben antippbar
 const _v = new THREE.Vector3();
 
 function pickInfo(obj, types) {
