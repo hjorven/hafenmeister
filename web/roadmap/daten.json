@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "52178c6"
+  "commit": "f601297"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1543,13 +1543,20 @@
    "id": "P70",
    "titel": "Stufe 7 Hafenstadt",
    "inhalt": "Yachthafen Ost (Steg E), Promenade, Belegungsplan je Steg; harbor.js Stufe 7, Gelände und Seeds geprüft",
-   "thread": "neu",
+   "thread": "erledigt (PR 477, 29.11.: Steg E mit 28 Plätzen, Läden an der Promenade, Belegungsplan, Ausbau 54.000 € nach der Regionsfeier, hafenstadt.md)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    29,
+    477
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    136,
+    137,
+    138
+   ]
   },
   {
    "id": "P71",
@@ -4803,22 +4810,22 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 3,
+    "erledigt": 4,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 13,
+    "offen": 12,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 72,
+  "erledigt": 73,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 14,
+  "offen": 13,
   "entfaellt": 1,
   "alle": 87
  },
@@ -6463,9 +6470,46 @@
    "datum": "2026-11-29",
    "quelle": "leistung-p68/pc-lod.png",
    "nr": 135
+  },
+  {
+   "datei": "p70-pr477-pc-steg-e.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Steg E im Yachthafen Ost voll belegt",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-6-steg-e-belebt.png",
+   "nr": 136
+  },
+  {
+   "datei": "p70-pr477-pc-promenade.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Läden an der Promenade",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-3-promenade-laeden.png",
+   "nr": 137
+  },
+  {
+   "datei": "p70-pr477-handy-belegungsplan.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Belegungsplan je Steg",
+   "pr": 477,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/handy-4-belegungsplan.png",
+   "nr": 138
   }
  ],
  "neueBilder": [
+  138,
   135,
   134,
   133,
@@ -6473,10 +6517,25 @@
   130,
   128,
   127,
-  126,
-  124
+  126
  ],
  "merges": [
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bilder und PR 477 für P70 Stufe 7 Hafenstadt",
+   "pr": 481,
+   "pakete": [
+    "P70"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Stufe 7 Hafenstadt: Yachthafen Ost mit Steg E, Läden, Belegungsplan (P70)",
+   "pr": 477,
+   "pakete": [
+    "P70"
+   ]
+  },
   {
    "datum": "2026-11-29",
    "titel": "Roadmap-Pflege: P68 Fahrbild (PR 479) nachgetragen",
@@ -6557,22 +6616,6 @@
    "pr": 469,
    "pakete": [
     "P45"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "P69: Bedienung großer Häfen (Rundgang über die Zeiger, Stegschilder)",
-   "pr": 470,
-   "pakete": [
-    "P69"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Hafen als Code (P42 Teil 1, F41)",
-   "pr": 468,
-   "pakete": [
-    "P42"
    ]
   }
  ]
