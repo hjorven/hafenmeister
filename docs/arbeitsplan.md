@@ -1,6 +1,6 @@
 # Arbeitsplan
 
-Stand: 28.11.2026, 22:25 UTC, abgeglichen mit `main` bei `cc4de91` (PR 464), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
+Stand: 29.11.2026, 00:40 UTC, abgeglichen mit `main` bei `cacd093` (PR 473), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
 **Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P82). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln.
 
@@ -62,18 +62,17 @@ Erledigt seit 14.11.: Großschiffe berühren auf keiner Küste mehr Land (P84), 
 
 ## 3. Die nächsten Pakete, in dieser Reihenfolge
 
-Stand 28.11.2026, 21:10 UTC. Welle 3, Welle 4 bis auf P45 und P42 sowie die Nordsee (Welle 5) sind gebaut. Damit beginnt der Ausbau Stufe 7 bis 20 (Welle 6, Plan [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md)). Zuerst kommen die unsichtbaren Grundlagen, damit keine Stufe sichtbar wird, bevor sie spielbar ist.
+Stand 29.11.2026, 00:40 UTC. Welle 4 ist fertig (P42 PR 468, 471; P45 PR 464), die Grundlagen für Welle 6 auch: P67 (PR 463, 467), P68 (PR 473), P69 (PR 470). Jetzt kommt die erste sichtbare neue Stufe. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md), Abschnitt 3 (Stufe 7), 6.1 (Hinweise aus P67 für P70), 6.3 (Liegeplätze und Gelände) und 6.6 (Leistung).
 
 | Nr | Paket | Warum jetzt | Hängt ab von | Kann kollidieren mit |
 |---|---|---|---|---|
-| 1 | **Zeitraffer: ganze Serie auf aktuellem `main`**, Ostsee und Nordsee | sieben Pakete und die Abfahrtsgrenze seit `f7e42f9`; Abnahme der Nordsee | - | - |
-| 2 | ~~**P45 Kreativmodus** (F24)~~ erledigt (PR 464) | baut auf Bauen, Verschönern (P60) und Stegbildern auf; `economy.js` ist frei, seit P57 fertig ist | - | Speichern, Einstieg, Bauen, `economy.js` |
-| 3 | **P67 Stufe-6-Annahmen lösen**, Teil 1 erledigt (PR 463: Abschlussstufe, `stufenWert`, `bildStufe`, `tests/stufe7.test.mjs`); Teil 2 `verbund.abschlussStufe` in `economy.js` nach P45 | Grundlage für alles ab Stufe 7, ohne sichtbare Änderung: `regionDone` an `verbund.abschlussStufe`, Grenzen in `vielfalt.js`, Schlüssel 7 bis 9 in `economy.js`, Tests mit Test-Stufe 7 | - | fast alles, darum allein im Kern; `economy.js` erst nach 2 |
-| 4 | **P42 Herausforderungen, Wochenhafen, Hafen als Code** (F21, F41, F42), startet jetzt | Abschluss Welle 4. Zuschnitt: Teil 1 Hafen als Code (F41: Startwert, Küste, Stegbild, Ausbau als kurzer Code, Ansicht im Kreativmodus), Teil 2 Herausforderungen mit Seed (F21: nur Segler, kein Hafenbüro, doppelte Ankünfte), Teil 3 Wochenhafen (F42: Startwert je Kalenderwoche, 30 Tage, Ergebniskarte als Bild). Regeln über Schalter im Spielstand, keine neuen Zahlen in `economy.js` außer über P67-Schlüssel abgestimmt | 2 | Speichern, Einstieg |
-| 5 | **P68 Leistung für große Häfen** und **P69 Bedienung großer Häfen** | Detailstufen, gesammeltes Zeichnen, Leistungsbudget; Zeiger und Sprung zu Stegen | 3 | Kamera, Render, Hafenzeichen (P55) |
-| 6 | **P70 Stufe 7 Hafenstadt**, dann P71 und P72 | erste sichtbare neue Stufe | 3, 5, P83 | `harbor.js`, Gelände, Stegbilder |
+| 1 | **Zeitraffer: ganze Serie auf aktuellem `main`**, Ostsee und Nordsee (`--revier nordsee`, PR 472) | seit `f7e42f9` kamen P43, P25, P57, P45, P42, P67 bis P69 und die Abfahrtsgrenze; Abnahme vor der ersten neuen Stufe | - | - |
+| 2 | **P68 Teil 2: Detailstufen für Gebäude, Anlagen und Bäume** | Rest der Szene hat am Handy schon rund 125.000 Dreiecke und 1.000 Aufrufe ([leistung-boote.md](leistung-boote.md)); Budget ab Stufe 7: etwa 80.000 Dreiecke, Bildzeit höchstens 10 % über Stufe 6 | - | `render/landschaft/*`, `buildings.js`, `render/services.js`, Bäume in `vielfalt.js` |
+| 3 | **P70 Stufe 7 Hafenstadt** | erste neue Stufe: Yachthafen Ost mit Steg E (etwa 28 Plätze L und XL), Hafenpromenade mit Läden, Belegungsplan je Steg in der Leitstelle; Projekt 54.000 €, erst nach der Regionsfeier | 2 vor dem Merge (Budget erfüllt) | `harbor.js`, `economy.js`, Gelände, Stegbilder, Liegelage, `buildings.js` |
+| 4 | **P71 Stufe 8 Fährhafen**, danach **P72 Stufe 9 Werfthafen** | nacheinander, gleiche Dateien wie 3 | 3 | wie 3 |
+| 5 | **P73 Stufe 10 Hafenverbund** | zweiter Standort, `SAVE_VERSION` 4 | 4 | Speichern, Karte |
 
-**Startregel:** 2 fertig; 1, 5 (P68, P69) laufen. Jetzt starten: 4 (P42) und P67 Teil 2 (`verbund.abschlussStufe` in `economy.js`, hält `economy.js` als Einziger). P67 darf `economy.js` erst anfassen, wenn P45 gemergt ist (sonst Zahlen-Schlüssel getrennt halten und zuletzt einspielen). 4 nach 2, 5 nach 3, 6 nach 5. Nach P67 eine Zeitraffer-Stichprobe (nichts darf sich sichtbar ändern), nach P70 die ganze Serie bis Stufe 7. Online (P58) bleibt zuletzt, vorher Audit C08.
+**Startregel:** Jetzt starten: 1, 2, 3. P70 baut parallel zu P68 Teil 2, merged aber erst, wenn die Startansicht Stufe 7 am Handy im Budget liegt (Messung im PR). P70 hält `harbor.js` und `economy.js` als Einziger und trägt Stufe 7 in beiden im selben PR ein (Hinweis aus P67). Nach P70 die ganze Serie bis Stufe 7 (Ziel: Stufe 7 in 10 bis 20 Spieltagen nach der Regionsfeier, Leerlauf höchstens drei Viertel). Online (P58) bleibt zuletzt, vorher Audit C08.
 
 ---
 
@@ -170,7 +169,7 @@ Reihenfolge nach Wirkung auf die Kernschleife: erst was jede Ankunft und jedes Z
 | P51, P52, P53 | erledigt (PR 435, 440, 439) | F38, F39, F40 |
 | P60 | Hafen verschönern (erledigt, [verschoenern.md](verschoenern.md)) | D8 |
 | P45 | erledigt (PR 464) | F24 |
-| P42 | Herausforderungen, Wochenhafen, Hafen als Code (nach P09, P45) | F21, F41, F42 |
+| P42 | erledigt (PR 468, 471) | F21, F41, F42 |
 
 ### Abschnitt D: Nordsee (Welle 5)
 
@@ -184,8 +183,8 @@ Nach Abschnitt C und P57. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Ni
 
 | Reihenfolge | Paket | Inhalt |
 |---|---|---|
-| 1 | P67 | Stufe-6-Annahmen im Code lösen (unsichtbar) |
-| 2 | P68, P69 | Leistung und Bedienung großer Häfen |
+| 1 | P67 | erledigt (PR 463, 467) |
+| 2 | P68, P69 | erledigt (PR 473, 470); P68 Teil 2 Gebäude und Anlagen läuft |
 | 3 | P70, P71, P72 | Stufe 7 Hafenstadt, 8 Fährhafen, 9 Werfthafen |
 | 4 | P73 | Stufe 10 Hafenverbund mit Hafenkarten |
 | 5 | P74, P75, P76 | Stufe 11 Gästeweitergabe, 12 Hafenprofile, 13 Regattawoche |
@@ -199,7 +198,7 @@ Nach Abschnitt C und P57. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Ni
 |---|---|
 | P58 | Online mit Supabase (Hafenname, Bestenliste, Gastboote), vorher Sicherheitsreview (Audit C08) |
 
-Schon erledigt aus Jorvens Vorschlägen: F1 bis F20, F22 bis F40. Offen: F21, F41, F42 (P42).
+Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 
 ---
 
@@ -207,6 +206,7 @@ Schon erledigt aus Jorvens Vorschlägen: F1 bis F20, F22 bis F40. Offen: F21, F4
 
 | Datum | Änderung |
 |---|---|
+| 29.11.2026, 00:40 Uhr | P42, P67, P68, P69 fertig; alle F1 bis F42 erledigt. Starten: ganze Serie, P68 Teil 2 (Gebäude und Anlagen), P70 Stufe 7 Hafenstadt. |
 | 28.11.2026, 22:25 Uhr | P45 gemergt (PR 464). Starten: P42 in drei Teilen, P67 Teil 2. |
 | 28.11.2026, 22:15 Uhr | P67 Teil 1 gemergt (PR 463). Starten: P68 Leistung, P69 Bedienung großer Häfen. |
 | 28.11.2026, 21:10 Uhr | P43, P25 H9, P57 Nordsee gemergt, Abfahrtsgrenze nur bei einem Weg nach draußen (PR 461). Starten: ganze Serie, P45, P67 (Beginn Welle 6). |
