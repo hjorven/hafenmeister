@@ -7,12 +7,13 @@
 //   wasserstand()      Meter über Seekartennull (mittleres Niedrigwasser)
 //   pegel()            Meter um das mittlere Wasser (Wasserlinie der 3D-Szene, y = 0)
 //   steigt()           läuft gerade Flut auf?
+//   phase()            'hw', 'nw', 'flut' oder 'ebbe' (am Scheitel Hoch- oder Niedrigwasser), ohne Tide null
 //   zufahrt()          Tiefe der Zufahrt bei Niedrigwasser (Meter)
 //   offen(boatId)      kommt dieses Boot jetzt durch die Zufahrt?
 //   abUhr(boatId)      Uhrzeit (Text), ab der es einlaufen kann, oder null
 //   scheitel()         Hoch- und Niedrigwasser heute: [{ art: 'hw'|'nw', uhr, hoehe }]
 //   tiefgangJetzt()    größter Tiefgang, der jetzt durch die Zufahrt kommt (Meter)
-//   chipText()         kurzer Pegel für den Wetterknopf ("Flut 2,4 m"), sonst ''
+//   chipText()         kurzer Pegel für den Wetterknopf ("Flut 2,4 m", "Hochwasser 3,1 m"), sonst ''
 //   kartenSatz(boat)   Satz für die Bootskarte, solange es auf die Flut wartet, sonst null
 //   berichtZeile()     Zeile "Gezeiten heute" für den Wetterbericht (Element) oder null
 // Ereignisse: 'pegel' (Meter um das Mittel, für die Landschaft) und 'gezeiten' ({ hoehe, steigt, pegel })
@@ -23,10 +24,12 @@ import { uhrzeitText } from '../ui/vorschau.js';
 import { pixelBild } from '../ui/pixel-symbole.js';
 import { setzeRevier } from '../data/kuestennamen.js';
 
+// Pegel im Wetterknopf: am Scheitel Hoch- oder Niedrigwasser, dazwischen Flut (steigt) oder Ebbe (fällt)
+const PHASE_NAME = { hw: 'Hochwasser', nw: 'Niedrigwasser', flut: 'Flut', ebbe: 'Ebbe' };
 const meter = (x) => `${(Math.round(x * 10) / 10).toFixed(1).replace('.', ',')} m`;
 
 export async function init(game) {
-  const leer = { aktiv: () => false, wasserstand: () => 0, pegel: () => 0, steigt: () => false, zufahrt: () => 0,
+  const leer = { aktiv: () => false, wasserstand: () => 0, pegel: () => 0, steigt: () => false, phase: () => null, zufahrt: () => 0,
     offen: () => true, abUhr: () => null, scheitel: () => [], tiefgangJetzt: () => Infinity, chipText: () => '', berichtZeile: () => null, kartenSatz: () => null };
   game.gezeiten = leer;
   const api = await regelnBereit(game);
@@ -51,7 +54,8 @@ export async function init(game) {
     },
     scheitel: () => G.scheitel(st(), ctx()).map((s) => ({ ...s, uhr: uhrzeitText(s.clock, ctx().rules) })),
     tiefgangJetzt: () => G.tiefgangMoeglich(st(), ctx()),
-    chipText: () => (G.hatTide(st()) ? `${game.gezeiten.steigt() ? 'Flut' : 'Ebbe'} ${meter(game.gezeiten.wasserstand())}` : ''),
+    phase: () => (G.hatTide(st()) ? G.phase(st(), ctx()) : null),
+    chipText: () => (G.hatTide(st()) ? `${PHASE_NAME[G.phase(st(), ctx())]} ${meter(game.gezeiten.wasserstand())}` : ''),
     berichtZeile,
     kartenSatz(b) {
       if (!b || !G.hatTide(st()) || b.status !== 'waiting') return null;
@@ -77,7 +81,8 @@ export async function init(game) {
     row.append(pixelBild('welle', 24));
     const txt = document.createElement('div');
     const t = document.createElement('strong');
-    t.textContent = `Gezeiten heute: ${game.gezeiten.chipText()}, ${game.gezeiten.steigt() ? 'steigt' : 'fällt'}`;
+    const ph = G.phase(s, c);
+    t.textContent = `Gezeiten jetzt: ${game.gezeiten.chipText()}${ph === 'flut' ? ', das Wasser steigt' : ph === 'ebbe' ? ', das Wasser fällt' : ''}`;
     txt.append(t, kurve(s, c));
     const sch = game.gezeiten.scheitel().filter((x) => x.clock <= (c.rules.dayLength ?? 90));   // bei Tageslicht
     if (sch.length) {
@@ -86,7 +91,12 @@ export async function init(game) {
       txt.append(p);
     }
     const p2 = document.createElement('span');
-    p2.textContent = `Zufahrt jetzt bis ${meter(game.gezeiten.tiefgangJetzt())} Tiefgang.`;
+    const tg = game.gezeiten.tiefgangJetzt();
+    // Bei Niedrigwasser in Stufe 1 und 2 fällt der Priel fast trocken: dann sagen, wann wieder Boote kommen
+    const ab = tg < 0.1 ? G.naechstesFenster(s, c, { draft: 0.1 }) : null;
+    p2.textContent = tg >= 0.1 ? `Zufahrt jetzt bis ${meter(tg)} Tiefgang.`
+      : ab != null ? `Der Priel ist gerade fast trocken. Ab etwa ${uhrzeitText(ab, c.rules)} Uhr kommen wieder Boote herein.`
+        : 'Der Priel ist gerade fast trocken. Erst die nächste Flut bringt wieder Boote herein.';
     txt.append(p2);
     row.append(txt);
     return row;
