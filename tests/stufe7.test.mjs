@@ -60,29 +60,35 @@ function spiele(state, ctx, tage) {
 
 // ---------------------------------------------------------------- Echte Daten: nichts ändert sich
 
-test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 6, Bildgrenze 6', () => {
+test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 7 (P70 Hafenstadt), Bildgrenze 7', () => {
   const r = sim.rulesFromEconomy(ECONOMY);
-  assert.equal(r.maxStage, 6);
+  assert.equal(r.maxStage, 7);
   assert.equal(r.regionStage, 6);
   assert.equal(ECONOMY.verbund?.abschlussStufe, 6, 'economy.js nennt die Abschlussstufe selbst');
   assert.deepEqual(r.regionGoal, { bigVisits: 6, reputation: 4.5, allBerths: true });
-  assert.equal(r.stageGoals[6], undefined, 'Stufe 6 hat kein Ausbauziel');
-  assert.equal(BILD_MAX_STUFE, 6);
+  assert.equal(r.stageGoals[6].project, 'yachthafen-ost', 'Stufe 6 baut nach der Regionsfeier den Yachthafen Ost');
+  assert.equal(r.stageGoals[6].guests, 0, 'kein Gästeziel für den Ausbau');
+  assert.equal(r.stageGoals[7], undefined, 'Stufe 7 hat noch kein Ausbauziel');
+  assert.equal(BILD_MAX_STUFE, 7);
 });
 
-test('Echte Daten: Stufe 6 verhält sich wie vorher (Abschlussziel, kein Ausbau darüber)', () => {
+test('Echte Daten: Stufe 6 erst Regionsabschluss, dann Ausbau zur Hafenstadt; ?stufe=99 endet bei 7', () => {
   const { ctx, state } = neu();
   sim.applyTestStage(state, ctx, 6);
   assert.equal(state.regionDone, undefined, 'Testmodus Stufe 6 hat die Region noch nicht geschafft');
-  assert.deepEqual(sim.canAdvanceStage(state, ctx).missing, ['max']);
+  assert.deepEqual(sim.canAdvanceStage(state, ctx).missing, ['region']);
   assert.equal(sim.regionGoal(state, ctx).active, true);
+  state.regionDone = true;
+  assert.ok(!sim.canAdvanceStage(state, ctx).missing.includes('guests'), 'kein Gästeziel nach der Regionsfeier');
   sim.applyTestStage(state, ctx, 99);
-  assert.equal(state.stage, 6, '?stufe=99 endet bei der letzten Stufe');
+  assert.equal(state.stage, 7, '?stufe=99 endet bei der letzten Stufe');
+  assert.equal(state.regionDone, true, 'über der Abschlussstufe ist die Region geschafft');
+  assert.deepEqual(sim.canAdvanceStage(state, ctx).missing, ['max']);
 });
 
 test('bildStufe: ganze Zahl von 1 bis zur höchsten gezeichneten Stufe', () => {
-  assert.equal(bildStufe(7), 6);
-  assert.equal(bildStufe(20), 6);
+  assert.equal(bildStufe(7), 7);
+  assert.equal(bildStufe(20), 7);
   assert.equal(bildStufe(0), 1);
   assert.equal(bildStufe(-3), 1);
   assert.equal(bildStufe(null), 1);
@@ -93,6 +99,7 @@ test('bildStufe: ganze Zahl von 1 bis zur höchsten gezeichneten Stufe', () => {
   assert.equal(bildStufe(3.4), 3);
   assert.equal(bildStufe(5, 4), 4, 'Tabelle mit weniger Stufen begrenzt');
   assert.equal(bildStufe(5, 9), 5, 'Tabelle mit mehr Stufen als harbor.js begrenzt nicht darüber');
+  assert.equal(bildStufe(9, 9), 7, 'nie über die gezeichneten Stufen');
 });
 
 test('stufenWert: fehlende Stufe nimmt die höchste darunter, nie undefined', () => {
@@ -130,7 +137,7 @@ test('Alle Tabellen je Stufe in economy.js liefern für Stufe 7 bis 20 eine Zahl
     for (let s = 7; s <= 20; s++) {
       const v = stufenWert(t, s);
       assert.equal(typeof v, 'number', `${name} Stufe ${s}`);
-      assert.equal(v, t[6], `${name} Stufe ${s} wie Stufe 6`);
+      assert.equal(v, t[7] ?? t[6], `${name} Stufe ${s} wie Stufe 7 (oder 6, wenn 7 nichts Eigenes hat)`);
     }
   }
   // Nordsee (P57): die Zufahrt sucht selbst die höchste Stufe darunter
@@ -138,13 +145,24 @@ test('Alle Tabellen je Stufe in economy.js liefern für Stufe 7 bis 20 eine Zahl
   assert.equal(zufahrtTiefe({ stage: 12 }), zufahrtTiefe({ stage: 6 }));
 });
 
-test('Gelände und Dorf: Stufe 7 zeigt bis zum Bau von P70 genau Stufe 6', () => {
-  assert.deepEqual(festePunkte(7), festePunkte(6));
+test('Gelände und Dorf: Stufe 7 behält alles aus Stufe 6 und wächst zur Hafenstadt', () => {
+  const p6 = festePunkte(6), p7 = festePunkte(7);
+  assert.deepEqual(p7.einfahrt, p6.einfahrt, 'Einfahrt bleibt');
+  assert.deepEqual(p7.fahrwasser, p6.fahrwasser, 'Fahrwasser bleibt');
+  assert.deepEqual(p7.engpass, p6.engpass, 'Engpass bleibt');
+  const ids6 = p6.bauflaechen.map((b) => b.id), ids7 = p7.bauflaechen.map((b) => b.id);
+  assert.ok(ids6.every((id) => ids7.includes(id)), 'keine Baufläche fällt weg');
+  assert.ok(ids7.includes('promenade-ost'), 'Hafenpromenade Ost kommt dazu');
   for (const nr of [0, 3, 9]) {
     setzeBild(nr);
     const plan = dorfPlan();
-    assert.deepEqual(dorfWachstum(plan, 7), dorfWachstum(plan, 6), `Stegbild ${nr}: Dorf`);
-    assert.deepEqual(hafenortZeile(7), hafenortZeile(6), `Stegbild ${nr}: Hafenort`);
+    const d6 = dorfWachstum(plan, 6), d7 = dorfWachstum(plan, 7);
+    assert.ok(d7.length >= d6.length, `Stegbild ${nr}: Dorf schrumpft nicht`);
+    const hoch = (l) => l.reduce((n, h) => n + h.geschosse, 0);
+    assert.ok(hoch(d7) > hoch(d6), `Stegbild ${nr}: Dorf wird höher`);
+    const o6 = hafenortZeile(6), o7 = hafenortZeile(7);
+    assert.deepEqual(o7.map((h) => [h.px, h.py]), o6.map((h) => [h.px, h.py]), `Stegbild ${nr}: Hafenort an denselben Plätzen`);
+    assert.ok(o7.every((h, i) => h.geschosse >= o6[i].geschosse) && hoch(o7) > hoch(o6), `Stegbild ${nr}: Hafenort wird höher`);
   }
   setzeBild(0);
 });

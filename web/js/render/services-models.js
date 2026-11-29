@@ -1042,10 +1042,56 @@ export function absaugstation(stufe) {
   };
 }
 
+// ------------------------------------------------------------------ Läden an der Promenade (P70, Stufe 7)
+// Ladenzeile an der Hafenpromenade Ost: schmale Giebelhäuser in Hafenfarben mit Markisen und Auslagen,
+// Schaufenster zum Wasser (lokal -z). Stufe 2 bringt am Ostende eine Markthalle mit Glasfront.
+// Bewusst aus wenigen Quadern (Leistungsbudget Handy, docs/ausbau-stufe-7-20.md 6.6).
+function laeden(stufe, { uhr } = {}) {
+  const g = new THREE.Group();
+  const wand = [FARBE.creme, FARBE.mint, FARBE.rosa, FARBE.white, FARBE.yellow];
+  const dach = [FARBE.coral, FARBE.navy, FARBE.brick, FARBE.green, FARBE.coral];
+  const markiseFarbe = [FARBE.red, FARBE.green, FARBE.navy, FARBE.orange, FARBE.blue];
+  const n = 5, breite = 4.6, x0 = stufe >= 2 ? -15 : -10;
+  const markisen = [];
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (breite + 0.4);
+    haus(g, breite, 3.4 + (i % 2) * 0.6, 5, wand[i], dach[i], x, 0, 0, 2.4);
+    // Markise über dem Schaufenster, tagsüber ausgefahren
+    const m = box(g, breite - 0.4, 0.08, 1.6, markiseFarbe[i], x, LAND_Y + 2.5, -3.2);
+    m.rotation.x = -0.22;
+    m.userData.nichtSammeln = true;   // bewegt sich (P68 Teil 2: render/sammler.js lässt es einzeln)
+    markisen.push(m);
+    // Auslage vor dem Laden: Kisten oder ein Ständer
+    box(g, 1.4, 0.7, 0.7, i % 2 ? FARBE.wood : FARBE.teak, x - 1, LAND_Y, -3.4);
+    if (i % 2 === 0) box(g, 0.5, 1.4, 0.5, FARBE.white, x + 1.3, LAND_Y, -3.3);
+  }
+  if (stufe >= 2) {
+    // Markthalle: lange Halle mit Glasfront und flachem Satteldach
+    const mx = x0 + n * (breite + 0.4) + 6;
+    haus(g, 11, 4.2, 8, FARBE.brick, FARBE.grey, mx, 0.8, 0, 2.2);
+    box(g, 9, 2.6, 0.08, FARBE.glass, mx, LAND_Y + 0.4, -3.25);
+    for (let i = 0; i < 4; i++) {
+      tisch(g, mx - 3.6 + i * 2.4, -5.6);
+      const sm = schirm(g, mx - 3.6 + i * 2.4, -5.6, i % 2 ? FARBE.yellow : FARBE.coral, 1.1);
+      sm.traverse?.((o) => { o.userData.nichtSammeln = true; });
+      markisen.push(sm);
+    }
+  }
+  const fl = flagge(g, x0 - 3.4, -2.8, 4.4, FARBE.coral);
+  return {
+    group: g,
+    update(dt, t) {
+      const auf = offen(uhr, 0.25, 0.8) ? 1 : 0.2;
+      for (const m of markisen) m.scale.z = hin(m.scale.z, auf, dt, 2);
+      wehen(fl, t);
+    },
+  };
+}
+
 export const MODELLE = {
   bootsverleih, slip, raeucherei, fischhalle, segelclub, mastenkran, ausruester, travellift, winterlager,
   segelmacher, seenotretter, fahrgastanleger, museumshafen, kreuzfahrtterminal, marineanleger,
-  baecker, hafencafe, grillplatz, fahrradverleih, eisdiele, barkasse,
+  baecker, hafencafe, grillplatz, fahrradverleih, eisdiele, barkasse, laeden,
 };
 
 // Baut ein Modell. Unbekannte ids bekommen ein schlichtes Haus, damit nichts unsichtbar bleibt.

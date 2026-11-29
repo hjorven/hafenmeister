@@ -114,7 +114,9 @@ export async function init(game) {
   // ---------------------------------------------------------------- Lage (einmal je Spielstand gerechnet)
   // Die Suche dauert am PC 0,2 bis 2 s. Sie läuft kurz nach dem Start (nicht beim Laden der Seite) und das
   // Ergebnis kommt in den Spielstand, damit ein geladener Hafen es nicht noch einmal rechnet.
-  const schluessel = () => { const f = gelaendeform(); return `${f.nr}|${f.seed}|${regionId()}|${HAFEN.stegbild?.nr ?? 0}`; };
+  // Stufe 7 (P70): eigene Lage, falls der Yachthafen Ost die alte Stelle braucht (naturecke-lage.js)
+  const lageStufe = () => ((st()?.stage ?? 1) >= 7 ? 7 : 6);
+  const schluessel = () => { const f = gelaendeform(); return `${f.nr}|${f.seed}|${regionId()}|${HAFEN.stegbild?.nr ?? 0}${lageStufe() >= 7 ? '|7' : ''}`; };
   let lage = null, lageFuer = null, rechenMs = 0;
   function holeLage(rechnen = true) {
     const s = st();
@@ -127,7 +129,7 @@ export async function init(game) {
     } else {
       if (!rechnen) return null;
       const t0 = performance.now();
-      lage = naturLage(regionId());
+      lage = naturLage(regionId(), lageStufe());
       rechenMs = Math.round(performance.now() - t0);
       nState(s).lage = { key: k, wert: lage };
     }
@@ -143,10 +145,10 @@ export async function init(game) {
     const k = schluessel();
     if (!s || (lageFuer === k) || s.modules?.naturecke?.lage?.key === k) { holeLage(); dann(); return; }
     const t0 = performance.now();
-    naturLageSpaeter(regionId()).then(() => {
+    naturLageSpaeter(regionId(), { stufe: lageStufe() }).then(() => {
       if (schluessel() !== k) return;   // inzwischen anderer Hafen: neuLegen kümmert sich
       if (lageFuer !== k) {
-        lage = naturLage(regionId());   // aus dem Zwischenspeicher
+        lage = naturLage(regionId(), lageStufe());   // aus dem Zwischenspeicher
         rechenMs = Math.round(performance.now() - t0);
         nState(s).lage = { key: k, wert: lage };
         lageFuer = k;
@@ -653,7 +655,11 @@ export async function init(game) {
     zeichne();
   });
   game.on('spielstand-geladen', neuLegen);
-  game.on('stufe', () => { setTimeout(() => { zeichne(); frage(); }, 200); });
+  game.on('stufe', () => {
+    // Stufe 7 (P70): zieht die Naturecke für den Yachthafen Ost um, liegt sie danach an der neuen Stelle
+    if (lageFuer && lageFuer !== schluessel()) { neuLegen(); return; }
+    setTimeout(() => { zeichne(); frage(); }, 200);
+  });
   game.on('stege', () => { if (lageFuer && lageFuer !== schluessel()) neuLegen(); });
   // Nach jedem Neubau der Landschaft (Stufe, Jahreszeit nicht) liegt deren Schilf wieder da
   game.on('landschaft:geaendert', () => { if (wahlVon(st()) === 'bebaut') landschaftsSchilfWeg(lageJetzt()); });

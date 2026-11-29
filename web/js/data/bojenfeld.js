@@ -44,7 +44,9 @@ export function bojenfeldAnlegen(hafen) {
   hafen.plaetze = hafen.plaetze.filter((p) => p.art !== 'boje');
   if (!R) return [];
   const stufen = [];
-  for (let s = R.abStufe ?? 2; s <= 6; s++) if (hafen.stufen?.[String(s)]) stufen.push(s);
+  // bis zur höchsten Stufe in harbor.js (Stufe 7 Hafenstadt, P70: das Bojenfeld bleibt)
+  const hoechste = Math.max(6, ...Object.keys(hafen.stufen || {}).map(Number).filter(Number.isFinite));
+  for (let s = R.abStufe ?? 2; s <= hoechste; s++) if (hafen.stufen?.[String(s)]) stufen.push(s);
   const neu = BOJENFELD.ids.map((id, i) => {
     const tiefe = Object.fromEntries(stufen.map((s) => [String(s), R.tiefe]));
     const p = {

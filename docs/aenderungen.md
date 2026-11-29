@@ -4,6 +4,13 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 29.11.2026
+
+- Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (54.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
+- Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
+- Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.
+- Kreativmodus: Startstufe jetzt bis zur Hafenstadt (Stufe 7). Ehrentafel mit sechstem Schild „Hafenstadt“.
+
 ## 28.11.2026
 
 - Große Häfen leichter bedienen: Am Landende jedes Stegs steht ab zwei Stegen ein kleines Schild mit seinem Buchstaben und der Zahl freier Plätze (grünes Kästchen, rot bei null). Einmal antippen fährt die Kamera zum Steg, noch einmal antippen zeigt den ganzen Steg, über jedem freien Platz blinkt dann ein paar Sekunden ein grüner Punkt.

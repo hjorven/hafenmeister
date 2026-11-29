@@ -4,7 +4,7 @@
 //
 // - Erfolgsmast: ein Mast mit Flaggenleinen, je erreichtem Wimpel-Erfolg ein Wimpel in der Farbe seiner Gruppe.
 // - Pokaltreppe: ein Holzpodest mit drei Stufen, je Pokal-Erfolg ein goldener Pokal.
-// - Ehrentafel: eine Tafel mit fünf Plätzen, je erreichter Ausbaustufe (2 bis 6) ein Messingschild.
+// - Ehrentafel: eine Tafel mit sechs Plätzen, je erreichter Ausbaustufe (2 bis 7) ein Messingschild.
 //
 // Jedes Stück erscheint erst mit seinem ersten Ding. Ein neuer Erfolg lässt sein Ding hüpfen.
 import * as THREE from 'three';
@@ -88,9 +88,9 @@ export function init(game, { dinge }) {
   tafel.add(box(2.2, 0.1, 0.18, HOLZ, 0, 1.9, 0));
   const schildMesh = new Map();
   const SCHILD_PLATZ = (n) => { const i = n - 2; return [-0.6 + (i % 3) * 0.6, i < 3 ? 1.55 : 1.05, -0.06]; };
-  for (let n = 2; n <= 6; n++) {
+  for (let n = 2; n <= 7; n++) {
     const [x, y, z] = SCHILD_PLATZ(n);
-    tafel.add(box(0.46, 0.3, 0.02, DUNKEL, n === 6 ? x + 0.3 : x, y, z + 0.02));   // leerer Platz (dunkel)
+    tafel.add(box(0.46, 0.3, 0.02, DUNKEL, x, y, z + 0.02));   // leerer Platz (dunkel), zwei Reihen zu drei
   }
 
   treppe.scale.setScalar(GROESSE['erfolg-pokale']);
@@ -138,7 +138,7 @@ export function init(game, { dinge }) {
       treppe.add(p);
     });
     // Schilder
-    for (let n = 2; n <= 6; n++) {
+    for (let n = 2; n <= 7; n++) {
       const id = `stufe-${n}`;
       let sc = schildMesh.get(id);
       if (!erreicht[id]) { if (sc) { tafel.remove(sc); schildMesh.delete(id); } continue; }
@@ -148,7 +148,7 @@ export function init(game, { dinge }) {
       sc.add(box(0.46, 0.3, 0.04, MESSING, 0, 0, 0));
       // eingravierte Striche für die Stufe (n Striche)
       for (let k = 0; k < n; k++) sc.add(box(0.03, 0.16, 0.01, DUNKEL, -0.15 + k * (0.3 / Math.max(1, n - 1)), 0, -0.025));
-      sc.position.set(n === 6 ? x + 0.3 : x, y, z - 0.01);
+      sc.position.set(x, y, z - 0.01);
       schildMesh.set(id, sc);
       tafel.add(sc);
     }

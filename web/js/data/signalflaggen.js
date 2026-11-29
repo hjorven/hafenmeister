@@ -94,6 +94,7 @@ export const SIGNALBUCH = {
   R: { name: 'Romeo', echt: 'Als einzelne Flagge ohne eigene Bedeutung, in Signalen ein Buchstabe.' },
   S: { name: 'Sierra', echt: 'Meine Maschine geht rückwärts.' },
   T: { name: 'Tango', echt: 'Halten Sie sich frei von mir, ich fische im Gespann.' },
+  U: { name: 'Uniform', echt: 'Sie begeben sich in Gefahr.' },
   V: { name: 'Victor', echt: 'Ich benötige Hilfe.' },
   W: { name: 'Whiskey', echt: 'Ich benötige ärztliche Hilfe.' },
   Y: { name: 'Yankee', echt: 'Mein Anker schleppt.' },
@@ -126,6 +127,7 @@ export const WUNSCH_FLAGGE = {
   werft:       { flagge: 'V', merk: 'Echt heißt Victor: „Ich benötige Hilfe“' },
   segelmacher: { flagge: 'Y', merk: 'Y wie Yachtsegel: das Segel ist eingerissen' },
   barkasse:    { flagge: 'H', merk: 'H wie Hafenrundfahrt' },
+  bummeln:     { flagge: 'U', merk: 'U wie Umschauen: Bummeln in den Läden' },   // P70, Stufe 7
 };
 
 /** Flagge vor dem Auslaufen (Blauer Peter). */
