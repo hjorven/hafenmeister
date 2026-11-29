@@ -15,7 +15,8 @@ Stand: 12.11.2026 (Status ergänzt), Konzept vom 11.11.2026. Status 28.11.2026: 
 | Nordsee: Trockenfallplätze im Watt (Teil 3), Schleuse als Ausbau zu Stufe 3 (Teil 4) | gebaut |
 | Nordsee freischalten ab Ostsee Stufe 5, Seekarte, Spielstand je Revier, Startgeld aus dem Ruf (Teil 5) | gebaut |
 | Eigene Auswahl an Küsten für die Nordsee (Teil 6) | gebaut |
-| Besondere Dienste, Bauprojekte und Ereignisse je Revier (`dienste`, `bauprojekte`, `ereignisse`), Wetter und Musik je Revier | Ideen, nicht im Spiel |
+| Eigenes Hafenleben je Revier: Feste, Tiere, Krabbenkutter, Musik (P89, Feld `eigenes`, [nordsee.md](nordsee.md#11-eigenes-hafenleben-p89)) | gebaut |
+| Besondere Dienste und Bauprojekte je Revier, Wetter je Revier | nicht geplant; die Ideen-Felder dazu sind mit `REVIER_FORMAT` 4 entfernt |
 
 Abschnitte 2 und 4 beschreiben die Idee; was das Spiel davon wirklich tut, steht in [nordsee.md](nordsee.md).
 
@@ -82,16 +83,10 @@ Jedes Revier ist ein Objekt in `REVIERE` (`web/js/data/regions.js`). Alle Felder
 | `farben` | `wasserTief`, `wasserFlach`, `strand`, `wiese`, `fels`, `watt` (optional), `himmel`, `dunst` |
 | `licht` | je Tagesphase `tag` und `abend`: `himmel`, `sonne`, `boden`, `staerke`, `dunst` (Sichtweite in Metern, optional) |
 | `bauweise` | `waende` (Liste), `daecher` (Liste), `dachformen`, `holz`, `akzent`, `fensterAbend`, `fahne` |
-| `natur` | `baeume`, `pflanzen`, `tiere`, `deko`: Namen für Modelle, die die Landschaft oder Gebäude bauen |
 | `wasser` | `wellen` (0 bis 1), `farbeSchaum`, `tide` (`null` oder `true`; die Zahlen stehen seit `REVIER_FORMAT` 2 in `ECONOMY.nordsee.gezeiten`) |
-| `wetter` | `windMittel` (Beaufort), `sturm`, `nebel`, `regen`: Wahrscheinlichkeit je Spieltag |
-| `platzarten` | zusätzliche Platzarten dieses Reviers (Ostsee `fels`, `boje`; Nordsee `trockenfallen`) |
-| `dienste` | besondere Dienste dieses Reviers (zusätzlich zu den allgemeinen) |
-| `bauprojekte` | besondere große Bauten (z. B. `seebruecke`, `schleuse`) |
-| `ereignisse` | Ereignisse, die es hier gibt |
-| `musik` | Hinweis für den Ton: `stimmung`, `instrumente`, `geraeusche` |
+| `eigenes` | Übersicht, was es nur in diesem Revier gibt: `feste` (ids aus `data/events.js` mit `revier`), `tiere` (seltener Besuch aus `data/besucher.js` oder eigenes Modul), `boote` (Modelle aus `data/boats/m.js` mit `revier`), `musik` (Tabelle in `audio/audio.js`). `tests/regionen.test.mjs` prüft, dass jeder Eintrag im Spiel existiert und jedes Fest mit `revier` hier steht |
 
-Das Spiel liest `id`, `name`, `hafenname`, `freischalten`, `kuesten`, `farben`, `licht` und `wasser`. Die übrigen Felder (`vorbilder`, `karte`, `kueste`, `bauweise`, `natur`, `wetter`, `platzarten`, `dienste`, `bauprojekte`, `ereignisse`, `musik`) beschreiben das Revier für Ideen und Modelle; das Spiel liest sie nicht. Zahlen für die Regeln (Revierfaktoren, Bootsarten, Startgeld) stehen nur in `ECONOMY.nordsee` (`data/economy.js`); `spiel` und `schiffe` sind seit `REVIER_FORMAT` 3 entfernt.
+Das Spiel liest `id`, `name`, `hafenname`, `freischalten`, `kuesten`, `farben`, `licht` und `wasser`. `vorbilder`, `karte`, `kueste` und `bauweise` beschreiben das Revier für Modelle, `eigenes` ist die geprüfte Übersicht; das Spiel liest sie nicht. Die Ideen-Felder `natur`, `wetter`, `platzarten`, `dienste`, `bauprojekte`, `ereignisse` und `musik` versprachen Dinge, die es nicht gab, und sind seit `REVIER_FORMAT` 4 (P89) entfernt. Zahlen für die Regeln (Revierfaktoren, Bootsarten, Startgeld) stehen nur in `ECONOMY.nordsee` (`data/economy.js`); `spiel` und `schiffe` sind seit `REVIER_FORMAT` 3 entfernt.
 
 **Erweitern:** Neue Felder nur anhängen. Wenn sich die Bedeutung eines Feldes ändert, zählt `REVIER_FORMAT` hoch.
 
@@ -118,10 +113,8 @@ Test der Revierdaten: `node --test tests/regionen.test.mjs` (läuft im normalen 
 
 | Thread | nutzt |
 |---|---|
-| Landschaft und Wasser | `farben`, `licht`, `kueste`, `natur`, Wasserstand für die Höhe der Wasserfläche und das Trockenfallen des Watts |
+| Landschaft und Wasser | `farben`, `licht`, `kueste`, Wasserstand für die Höhe der Wasserfläche und das Trockenfallen des Watts |
 | Häfen mit echten Satellitenbildern vergleichen | `vorbilder`, `bauweise` für Gebäude-Modelle |
 | Spielregeln | `passt`, `naechstesFenster`, `schiffe`, `spiel` |
-| Ereignisse | `wetter`, `ereignisse` |
-| Ton und Musik | `musik` |
-| Services | `dienste`, `bauprojekte` |
+| Ereignisse, Ton, Tiere, Boote | das Revier aus `game.state.region`; was je Revier eigen ist, steht in `eigenes` |
 | Spielstand | `id` des aktuellen Reviers und je Revier ein eigener Hafen |

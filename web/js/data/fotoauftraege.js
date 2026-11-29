@@ -64,9 +64,9 @@ export const MOTIVE = {
   },
   fest: {
     titel: 'Festtag', art: 'sonder', sym: 'fest', abStufe: 2,
-    ereignisse: ['hafenfest', 'mittsommer', 'heringstage', 'holzboote', 'hansewoche'],
+    ereignisse: ['hafenfest', 'mittsommer', 'heringstage', 'holzboote', 'hansewoche', 'krabbenfest', 'matjestage', 'kutterkorso'],
     auftrag: 'Der Hafen an einem Festtag, voller Boote.',
-    hinweis: 'An einem Festtag (Hafenfest, Mittsommer, Heringstage, Holzboot-Treffen, Hanse-Woche), mindestens vier Boote im Bild.',
+    hinweis: 'An einem Festtag (Hafenfest, Holzboot-Treffen und die Feste des Reviers), mindestens vier Boote im Bild.',
   },
 };
 

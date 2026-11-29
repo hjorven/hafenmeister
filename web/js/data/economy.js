@@ -209,6 +209,10 @@ export const ECONOMY = {
       fischmarkt:     { g: 10, kommt: [0.15, 0.6], naechte: [0, 0], bleibt: [0.15, 0.3] },
       holztreffen:    { g: 10, kommt: [0.3, 0.8], naechte: [1, 2] },
       hansegast:      { g: 10, kommt: [0.3, 0.8], naechte: [1, 3] },
+      // Nordsee (P89): wie Mittsommerfeuer, Heringstage und Hanse-Woche
+      krabbenpulen:   { g: 10, kommt: [0.6, 0.95], naechte: [1, 1] },
+      matjes:         { g: 10, kommt: [0.15, 0.6], naechte: [0, 0], bleibt: [0.15, 0.3] },
+      korsogast:      { g: 10, kommt: [0.3, 0.8], naechte: [1, 3] },
     },
   },
 
@@ -1109,6 +1113,30 @@ export const ECONOMY = {
                   bauten: { museumshafen: { proTag: [300, 500], text: 'Museumshafen: Hanse-Markt am Kai' },
                             hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
                   vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
+    // ---- Nordsee (P89): eigene Feste statt Mittsommer, Heringstage und Hanse-Woche ------------------------
+    // Gleiche Zahlen wie das Gegenstück an der Ostsee (Balancing gleich), nur die Bauten passen zur Nordsee.
+    // Welches Revier ein Ereignis hat, steht in data/events.js (revier).
+    // Krabbenfest: am festen Saisontag 7 wie Mittsommer; abends Laternen am Kai (events/laternen.js)
+    krabbenfest: { abStufe: 2, amTag: 7, alleTage: 18, dauer: 1, vorrang: 6, saison: [7, 7],
+                   wirkung: { arrivalFactor: 1.15, visitorFactor: 1.6, serviceIncomeFactor: 1.3, extraNights: 1 },
+                   menschen: { ort: 1.6, strand: 1.5, abends: { ort: 1.8, strand: 1.5 } },
+                   bauten: { fischhalle: { proTag: [60, 100], text: 'Fischhalle: Krabbenpulen um die Wette' },
+                             hafencafe: { proTag: [40, 70], text: 'Hafencafé: Krabbenbrötchen' } } },
+    // Matjestage: der erste Matjes der Saison, nur mit Räucherei (wie die Heringstage)
+    matjestage: { abStufe: 2, braucht: 'raeucherei', amTag: 3, alleTage: 18, dauer: 1, vorrang: 5, saison: [3, 3],
+                  wirkung: { visitorFactor: 1.5, serviceIncomeFactor: 1.2, kindFactor: { M4: 2 } },
+                  menschen: { ort: 1.6 },
+                  bauten: { raeucherei: { proTag: [70, 140], text: 'Räucherei: Matjesbrötchen' },
+                            fischhalle: { proTag: [120, 200], text: 'Fischhalle: Matjesmarkt' } } },
+    // Kutterkorso: groß, einmal im Jahr ab Stufe 5 wie die Hanse-Woche. Die Kutter laufen geschmückt aus
+    // (render/kutterkorso.js), große Gastschiffe kommen; Plätze freihalten wie zur Hanse-Woche.
+    kutterkorso: { abStufe: 5, alleTage: 18, dauer: 2, vorrang: 9, ankuendigen: 5, saison: [11, 15],
+                   wirkung: { arrivalFactor: 1.5, kindFactor: { traditionssegler: 6, M2: 2 }, sizeFactor: { XL: 2, L: 1.3 },
+                     visitorFactor: 2.2, serviceIncomeFactor: 1.6, ratingBonus: 0.3 },
+                   menschen: { ort: 2, strand: 1.4, abends: { ort: 1.6 } },
+                   bauten: { fischhalle: { proTag: [300, 500], text: 'Fischhalle: Krabbenmarkt am Kai' },
+                             hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
+                   vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
     // Nachspiel (G3): nach dem letzten Ereignistag wirkt etwas nach (tage, wirkung). Wer vorbereitet war
     // (Sturmklar, Plätze freigehalten), bekommt zusätzlich wirkungVorbereitet. Steht im Wetterbericht.
     nachspiel: {
@@ -1119,6 +1147,8 @@ export const ECONOMY = {
       hafenfest:  { tage: 2, wirkung: { arrivalFactor: 1.15, visitorFactor: 1.3 } },
       hansewoche: { tage: 2, wirkung: { arrivalFactor: 1.2, visitorFactor: 1.4, kindFactor: { traditionssegler: 2 } },
                     wirkungVorbereitet: { ratingBonus: 0.1 } },
+      kutterkorso: { tage: 2, wirkung: { arrivalFactor: 1.2, visitorFactor: 1.4, kindFactor: { traditionssegler: 2 } },
+                     wirkungVorbereitet: { ratingBonus: 0.1 } },
     },
     // Wintertage: Boote im Winterlager, kaum Gäste
     winter:    { wirkung: { winter: true, arrivalFactor: 0.15, visitorFactor: 0.3, serviceIncomeFactor: 0.5 } },
@@ -1166,6 +1196,8 @@ export const ECONOMY = {
     tiere: {
       schwaene:    { abStufe: 1, anteil: 0.15, saison: [2, 13], zeit: [0.1, 0.55], dauer: 160 },
       schweinswal: { abStufe: 3, anteil: 0.12, saison: [1, 16], zeit: [0.1, 0.6], dauer: 100 },
+      // Seehunde (Nordsee, P89, statt der Schwäne): liegen länger auf der Sandbank, darum längere Dauer
+      seehunde:    { abStufe: 1, anteil: 0.15, saison: [2, 15], zeit: [0.1, 0.5], dauer: 240 },
     },
     // Foto für das Logbuch: das Motiv muss im Bild sein (Mitte des Bildes, Rand frei) und groß genug
     foto: { rand: 0.08, mindestGroesse: 0.06 },

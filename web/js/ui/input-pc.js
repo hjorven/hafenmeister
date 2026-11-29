@@ -31,6 +31,8 @@
 // bei offener Karte wählen 1 bis 9 die Knöpfe in #card.
 //   hover {x, y, world, hit}  Maus bewegt sich ohne gedrückte Taste
 
+import { einFenster } from './fenster.js';
+
 const DRAG_PX = 6;
 const PAN_SPEED = 900;          // Pixel pro Sekunde bei gehaltener Taste
 const FAST = 3;                 // Vorspulen mit Taste F, wie der Knopf 3x
@@ -125,9 +127,11 @@ export function init(game) {
   help.className = 'pc-help';
   help.hidden = true;
   root.appendChild(help);
+  const fensterAuf = einFenster(game, 'tastenhilfe', () => { if (!help.hidden) toggleHelp(false); });
   help.addEventListener('click', (e) => { if (e.target === help || e.target.closest('[data-close]')) toggleHelp(false); });
 
   function toggleHelp(show = help.hidden) {
+    if (show && help.hidden) fensterAuf();
     if (show) {
       // Ohne innerHTML (Audit C05): <kbd> in den festen Texten oben wird zu echten Elementen
       const mitTasten = (text) => text.split(/<kbd>(.*?)<\/kbd>/).map((t, i) => {
@@ -315,7 +319,7 @@ export function init(game) {
     return true;
   }
   const cardButtons = () => [...document.querySelectorAll('#card button:not(:disabled)')]
-    .filter((b) => !b.matches('.card-close, [aria-label="Schließen"]'));
+    .filter((b) => !b.matches('.card-close, .hm-zu, [aria-label="Schließen"]'));
   const center = () => ({ x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 });
 
   function setFast(on) {
@@ -330,6 +334,8 @@ export function init(game) {
     const t = e.target;
     if (t.closest && t.closest('input, textarea, select, [contenteditable="true"], dialog[open]')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Hat ein Fenster die Taste schon selbst benutzt (Gestalten: R dreht das Stück), nichts doppelt
+    if (e.defaultPrevented) return;
     const k = e.key;
     if (!help.hidden && k !== '?' && e.code !== 'F1') {
       if (k === 'Escape' || k === 'Enter' || e.code === 'Space') { toggleHelp(false); e.preventDefault(); }
@@ -337,6 +343,8 @@ export function init(game) {
     }
     // Knöpfe und Fenster anderer Module bekommen Enter und Leertaste selbst
     if ((k === 'Enter' || e.code === 'Space') && t !== document.body && t.closest && t.closest('button, a, [role="button"], [role="slider"]')) return;
+    // Statistik und Logbuch blättern mit den Pfeiltasten, dann bleibt die Karte stehen
+    if (/^Arrow/.test(e.code) && (game.statistik?.offen?.() || game.logbuch?.offen)) return;
     if (PAN_KEYS[e.code]) { held.add(e.code); e.preventDefault(); return; }
     const cardOpen = document.body.classList.contains('card-open');
     if (/^[1-9]$/.test(k)) {

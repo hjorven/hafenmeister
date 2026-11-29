@@ -99,7 +99,8 @@ export const ERFOLGE = [
     stand: (s) => besucherFort(s).ehrenplatz > 0 },
   { id: 'seltene-schiffe', gruppe: 'sammeln', ding: 'wimpel', titel: 'Seltene Gäste', text: 'Alle vier besonderen Schiffe waren im Hafen.',
     stand: (s) => zahl(besucherFort(s).schiffe, besucherFort(s).schiffeGesamt) },
-  { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: 'Tierfreund', text: 'Schwäne und Schweinswal fürs Logbuch fotografiert.',
+  { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: 'Tierfreund',
+    get text() { return `${aktuellesRevier() === 'nordsee' ? 'Seehunde' : 'Schwäne'} und Schweinswal fürs Logbuch fotografiert.`; },
     stand: (s) => zahl(besucherFort(s).tierFotos, 2) },
   { id: 'fotoalbum', gruppe: 'sammeln', ding: 'pokal', titel: 'Fotoalbum', text: 'Alle sechs seltenen Besucher fürs Logbuch fotografiert.',
     stand: (s) => zahl(besucherFort(s).fotos, besucherFort(s).gesamt) },
@@ -152,7 +153,7 @@ export function stand(state, erfolg, h = {}) {
 
 /** Hilfsdaten für die Prüfung: Logbuch-Fortschritt und Ruf. */
 export function hilfsdaten(state, { types = null, ruf = null } = {}) {
-  const kat = types ? logbuchKatalog(types) : null;
+  const kat = types ? logbuchKatalog(types, state?.region === 'nordsee' ? 'nordsee' : 'ostsee') : null;
   return { fortschritt: kat ? logbuchFortschritt(state, kat) : null, ruf };
 }
 

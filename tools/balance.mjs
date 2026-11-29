@@ -200,7 +200,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
   // wie render/services.js fuerSpielregeln: gebaute Angebote erfüllen Wünsche, kein Ruf-Aufschlag (P19 C3)
   sim.addHook(ctx, 'modifiers', () => ({ sizeFactor: effekte.gaeste, offers: { ...effekte.angebote } }));
   // Ereignisse (Nebel, Sommertag, Sturm, Regatta, Hafenfest, Winter) wie im Spiel
-  const plan = mitEreignissen ? createScheduler({ seed }) : null;
+  const plan = mitEreignissen ? createScheduler({ seed, revier }) : null;
   // Stammgäste und Gästepost wie im Spiel (P25): Reihenfolge wie MODULES (Stammgäste, Geschichten, ..., Gästepost)
   stammEinhaengen((n, f) => sim.addHook(ctx, n, f));
   // Bootsgeschichten wie im Spiel (geschichten/geschichten.js): Anlass je Boot, besondere Tage, Tagestörns

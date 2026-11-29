@@ -8,6 +8,16 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 - Neue Ausbaustufe 8, der Fährhafen: In der Hafenstadt steht nach 600 Gästen und Ruf 4,5 der Ausbau „Fähranleger“ (230.000 €, drei Abschnitte) im Baumenü. An der Kreuzfahrtpier legt dann eine Inselfähre an und fährt nach Fahrplan zweimal am Tag hinaus, mit Horn beim Ablegen und Tagesgästen am Anleger. Bei Sturm bleibt sie im Hafen. Ausbauen lässt sie sich mit Wartehalle, Sommerfahrplan (drei Abfahrten) und Autodeck mit Vorstau.
 - Manche Gäste wünschen sich im Fährhafen einen Inselausflug mit der Fähre (Signalflagge N). Ehrentafel mit siebtem Schild „Fährhafen“, Kreativmodus startet bis Stufe 8, der Hafenort wird noch höher.
+- Hafenhorn: Wer das Büro lange genug gedrückt hält, bekommt das Horn jetzt sicher, auch auf langsamen Geräten. Vorher zählte ein Zeitgeber, der bei ruckelndem Bild erst nach dem Loslassen drankam, und das Horn blieb trotz langem Drücken stumm.
+- Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
+- Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
+- Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
+- Die Einführung wartet, solange ein Fenster der Spielstände offen ist (zum Beispiel die Meldung über einen beschädigten Spielstand).
+- Wochenhafen: Der Chip links hat ein eigenes Symbol und sieht nicht mehr aus wie der Tagesziele-Chip.
+- PC: Gästebuch, Logbuch, Statistik, Baumenü, Fotomodus und Tastenhilfe liegen nicht mehr übereinander. Öffnest du per Taste (N, J, T, B, P, F1) ein Fenster, schließt sich das vorige.
+- PC: Pfeiltasten blättern in Logbuch und Statistik, ohne die Karte zu verschieben. Taste 1 im Baumenü wählt „Als Nächstes“ statt das Menü zu schließen. Taste R im Gestalten dreht nur das Stück, die Kamera bleibt.
+- PC: Das Logbuch ist breiter, alle Reiter bis „Geschichten“ sind zu sehen; das Mausrad über den Reitern schiebt die Leiste.
+- PC: Hinweise sagen jetzt „Klicke“ und „anklicken“ statt „Tippe“ und „antippen“ (Dauerplätze, Hilfe, Leitstelle, Sparziel, Gestalten, Tagesziel, Spielstände).
 - Ab der Hafenstadt (Stufe 7) gibt es unter Deko einen vierten Abschnitt Bänke am Wasser (12.000 €), und der Anstrich der Hafenhäuser kostet dort 9.000 €. Laufende Kosten gibt es weiterhin keine.
 - Hafenstadt und Saisonziele nachjustiert: Der Yachthafen Ost kostet jetzt 120.000 € (Steg E verlängern 38.000 €, Kopf an Steg E 32.000 €, Läden 14.000 € und 32.000 €), damit Stufe 7 nicht schon am ersten Tag fertig gekauft ist. Saisonziele passen jetzt zu einem großen Hafen: XL-Gäste sind erreichbar (20 statt 45), das Einnahmen-Ziel ist höher (ab 300.000 €), Ruf ab 4,5, höchstens 8 große Schiffe. Erreichte Saisonziele bringen 7.000 € statt 2.300 €.
 - Fischkutter fahren jetzt zum Fang: An den meisten Tagen laufen die Kutter an ihren festen Plätzen früh am Morgen aus und kommen mittags zurück, nicht im Winter und nicht bei Sturm. Vorher lagen sie die ganze Saison still.
