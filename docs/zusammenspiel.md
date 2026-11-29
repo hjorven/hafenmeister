@@ -479,7 +479,7 @@ Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Boo
 
 ## Karten 13 bis 15 (Prüfwelle 29.11.2026)
 
-Thread "Karten 13 bis 15 mit Screenshots prüfen". Shilshole Bay (13), Bucht von Kotor (14) und Porto Cervo (15), je Ostsee und Nordsee (`?revier=nordsee`), Stufe 1 bis 7, Handy und PC, Seed 1: 84 Lagen, je ein Bild der Startansicht und eins der ganzen Küste von oben. Stufe 8 (Fährhafen, P71) war noch nicht auf main.
+Thread "Karten 13 bis 15 mit Screenshots prüfen". Shilshole Bay (13), Bucht von Kotor (14) und Porto Cervo (15), je Ostsee und Nordsee (`?revier=nordsee`), Stufe 1 bis 7, Handy und PC, Seed 1: 84 Lagen, je ein Bild der Startansicht und eins der ganzen Küste von oben; dazu Stufe 8 (Fährhafen, P71) an der Ostsee nach dem Merge von P71.
 
 ```bash
 bash tools/build-pages.sh && (cd tests && node server.mjs 4180) &
@@ -505,6 +505,6 @@ Bilder: `/mnt/project-files/kartenpruefung/kueste-13/` bis `kueste-15/` (je Küs
 | K13-3 | Ab Stufe 5 liegen Kai und Piers auf 14 und 15 frei im Wasser (auf 13 hängt der Wall im Westen am Land). | gemeldet an Thread "Karten 10 bis 12", der das zentral in `gelaende.js` behebt |
 | K13-4 | Nordsee an offenen Küsten: Die "Seeschleuse zwischen den Molen" sitzt zwischen Wällen, die an ihren Enden offen sind; Boote könnten außen herum fahren. Auf 13 bis 15 nur über die Adresse zu sehen, betrifft aber die Nordsee-Küsten 9 und 10. | an den Koordinator gemeldet |
 
-Geprüft und in Ordnung: Stege, Gebäude und Bojen an Land beziehungsweise im Wasser auf allen drei Küsten, Ankerfeld und Wartebojen im freien Wasser, Großschiffpiers ab Stufe 6 im tiefen Wasser, Steg E (Stufe 7) im Becken Ost. Auf Shilshole Bay trägt der natürliche Wellenbrecher ab Stufe 5 Kai und Piers mit Landanschluss im Westen, das passt zum echten Vorbild.
+Geprüft und in Ordnung: Stege, Gebäude und Bojen an Land beziehungsweise im Wasser auf allen drei Küsten, Ankerfeld und Wartebojen im freien Wasser, Großschiffpiers ab Stufe 6 im tiefen Wasser, Steg E (Stufe 7) im Becken Ost, Fähranleger (Stufe 8) an der Westseite der Pier P im tiefen Wasser auf allen drei Küsten. Auf Shilshole Bay trägt der natürliche Wellenbrecher ab Stufe 5 Kai und Piers mit Landanschluss im Westen, das passt zum echten Vorbild.
 
 ![Küste 14 und 15, Stufe 3: links vorher, rechts nachher](zusammenspiel/karten-14-15-wellenbrecher.jpg)
