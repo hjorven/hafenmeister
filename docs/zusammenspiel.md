@@ -385,6 +385,13 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Tide mit Geduld, Abweisen, Balancing (Prüfwelle 29.11.) | wer auf die Flut wartet, verliert keine Geduld und ankert bei vollen Bojen: die Nordsee weist darum weniger ab (25 statt 33 %). Flachere Zufahrt in Stufe 1 bis 4 und Hafengeld 1,1 halten den Aufstieg gleich lang (104 zu 103 Tage, docs/nordsee.md Abschnitt 10) | gerechnet |
 =======
 
+## Ton und Stimmung (Prüfwelle 29.11.)
+
+- Leinenklick (`render/boat-anim.js`) nur für Boote im Bild und bei `game.speed > 1` nur die letzte Leine. Wer `leine-einrasten` zählt oder Leinen-Tests schreibt: der Klick fehlt jetzt absichtlich für Boote außerhalb des Bilds.
+- Bewertungston (`ui/gaestebuch.js`): im Bild höchstens alle 1,5 s, außerhalb leise und höchstens alle 6 s.
+- Logbuch und Hafenwissen nutzen den neuen leisen Klang `eintrag` (Abstand 12 s) statt `hinweis`; `hinweis` bleibt für Einstieg und Tipps.
+- `audio.js` hört selbst auf `licht` (Nacht) und `sim:change` (liegende Boote). Sturmwarnung, Seenotretter und Ablegen hat PR 482 angebunden.
+- Auslastungsschilder (`ui/hafenzeichen.js`) rücken bei Überlappung unter das vorige Schild, nicht nach oben (dort stehen die Stegschilder aus P69).
 ## Prüfwelle 29.11.2026: Balancing Stufe 1 bis 3
 
 Durchstich zur Ostsee (Ausbau von Stufe 2 auf 3) kostet 1.500 statt 2.200 € (Abschnitte 800 und 700 €), Begründung und Messung in [balancing.md](balancing.md), Abschnitt "Prüfwelle 29.11.2026". Berührt:
