@@ -1485,6 +1485,17 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "bedienung-p69/pc-1-stufe6-stegschilder.png"
+  },
+  {
+   "datei": "p68-pr473-pc-voller-hafen.jpg",
+   "pakete": [
+    "P68"
+   ],
+   "titel": "Voller Seehafen mit Detailstufen für liegende Boote",
+   "pr": 473,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "leistung-p68/pc-lod.png"
   }
  ]
 }
