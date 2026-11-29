@@ -1606,6 +1606,28 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "ausbau-p71/handy-faehre-am-anleger.png"
+  },
+  {
+   "datei": "p84-pr513-pc-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff verholt im Bodden ohne Pierberührung",
+   "pr": 513,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/pc-kueste4-verholen.png"
+  },
+  {
+   "datei": "p84-pr513-handy-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff dreht vor der Pier (Handy)",
+   "pr": 513,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png"
   }
  ]
 }
