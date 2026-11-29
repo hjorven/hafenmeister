@@ -476,3 +476,7 @@ Geprüft und in Ordnung: Schleppleine vom ersten Boot zur Box (hoch und quer), B
 Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Bootskarte Handy 50,6, quer 61,3; Baumenü Handy 64,4, quer 62,1. Die Stegschild-Ebene zählt mit ihrer Tippfläche jetzt 3 bis 4 % statt 2 % (das Werkzeug misst Tippflächen, nicht Sichtbares).
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
+
+## Kartenprüfung Küste 4 bis 6 (29.11.2026)
+
+Bodden, Schären und Steilküste in Stufe 1 bis 8, PC und Handy, mit Bildern: [docs/kartenpruefung-4-6.md](kartenpruefung-4-6.md). Behoben: Die Reede lag im flachen Wasser als scharfes Rechteck (`gelaende.js` `punkt()`). Neues Prüfwerkzeug für Draufsichten: `node tools/kuesten/karte-bild.mjs <ordner> <kuesten> <seeds> <stufen>`.
