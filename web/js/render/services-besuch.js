@@ -260,9 +260,15 @@ export function initBesuche(game, services) {
         const v = verholWeg(start, THREE.MathUtils.degToRad(d.liegeKurs ?? 0), laenge, breite, tief, see);
         if (v) return { weg: v, ankunft: [...v].reverse(), nachSee: 1, wegAlt: false };
       }
-      const strecken = d.raus === 'rueckwaerts' && kern.length === 1 ? [laenge / 2 + breite, laenge / 3, laenge / 6] : [0];
+      // Die Fähre (P71, doppelend) fährt gerade weiter nach See, so weit das Wasser für den Bug tief genug ist,
+      // und biegt erst dann ab: Bog sie gleich hinter der Pierspitze ab, schwang ihr Rumpf über Pier P, die
+      // Liegewanne des Kreuzfahrtschiffs und an Küste 4 die Seebrücke (Kartenprüfung 29.11.)
+      const strecken = d.doppelend ? [1, 0.75, 0.5, 0.25, 0].map((f) => schritt.length() * f)
+        : d.raus === 'rueckwaerts' && kern.length === 1 ? [laenge / 2 + breite, laenge / 3, laenge / 6] : [0];
       let best = null;
-      for (const minWeg of strecken) {
+      // Die Fähre sucht den Weg draussen notfalls mit mehr Abstand (Küste 4: dicht an der Kreuzfahrt-Wanne)
+      const varianten = d.doppelend ? [0, 8, 16].flatMap((plus) => strecken.map((minWeg) => [minWeg, plus])) : strecken.map((minWeg) => [minWeg, 0]);
+      for (const [minWeg, plus] of varianten) {
         let von = start.clone();
         let frei = fw.befahrbar(von.x, von.z, r, tief);
         for (let i = 1; i <= n && (!frei || von.distanceTo(start) < minWeg); i++) {
@@ -274,18 +280,36 @@ export function initBesuche(game, services) {
         // Nichts frei auf der Linie (das eigene Schiff liegt als Hindernis darauf): Weg ab dem letzten
         // Punkt der Linie suchen, die Fahrwasserkarte nimmt dann die naechste freie Stelle
         const draussen = fw.seeWeg({ x: von.x, z: von.z }, {
-          breiteM: breite, laengeM: laenge, tiefgangM: tief, groesse: laenge > 60 ? 'XXL' : laenge > 24 ? 'XL' : 'L',
+          breiteM: breite + plus, laengeM: laenge, tiefgangM: tief, groesse: laenge > 60 ? 'XXL' : laenge > 24 ? 'XL' : 'L',
           nahBei: { x: see.x, z: see.z } });
         if (!draussen?.length) continue;
         const vor = von.distanceTo(start) > 0.5 ? [...kern, von] : kern;
         const w = [...vor, ...draussen.map((p) => new THREE.Vector3(p.x, 0, p.z))];
+        if (d.doppelend) {
+          // Fähre: jede Fahrt so durchrechnen, wie pose() sie fährt (quer bis querBis, dann eindrehen), und
+          // die nehmen, bei der der Rumpf nichts berührt
+          for (const [quer, ueber] of QUER) {
+            const an = faehreKontakt(w, quer, ueber, laenge, breite, fest[0], d.liegeKurs);
+            if (!best || an < best.an) best = { w, nachSee: vor.length - 1, an, quer, ueber };
+            if (!an) break;
+          }
+          if (!best.an) break;
+          continue;
+        }
         const an = strecken.length > 1 && fw.rumpfAnLand ? fw.rumpfAnLand(w, laenge, breite, tief).length : 0;
         if (!best || an < best.an) best = { w, nachSee: vor.length - 1, an };
         if (!an) break;
       }
+      // Streift die Fähre noch etwas (Küste 4: hinter der Pierspitze wird es flach, sie muss dicht an der
+      // Kreuzfahrt-Wanne abbiegen), fährt sie quer an eine Stelle, an der sie frei drehen kann
+      if (d.doppelend && best?.an) {
+        const dp = faehreDrehpunkt(kern, laenge, breite, tief, fest[0], d.liegeKurs, see);
+        if (dp && dp.an < best.an) best = dp;
+      }
       if (best) {
         weg = best.w;
         nachSee = best.nachSee;
+        if (best.quer != null) return { weg, ankunft: [...weg].reverse(), nachSee, wegAlt: false, querBis: best.quer, querUeber: best.ueber };
         if (d.raus === 'rueckwaerts') wendeEinbauen(weg, nachSee, laenge, tief);
       }
     }
@@ -293,6 +317,91 @@ export function initBesuche(game, services) {
       ? [...d.ankunft.slice(0, -1).map(([x, y]) => W(x, y)), weg[0]]
       : [...weg].reverse();
     return { weg, ankunft, nachSee, wegAlt: false };
+  }
+  // Doppelendfähre (P71): wie weit sie vom Anleger quer (mit Liegekurs) fährt und auf wie vielen Metern
+  // sie danach auf den Weg eindreht; wege() probiert der Reihe nach und nimmt die erste Fahrt ohne Berührung
+  // (frühestens 160 m: so lang ist der feste Weg im Hafen, data/besuchswege.js, tests/besuchswege.test.mjs)
+  const QUER = [[160, 40], [160, 80], [190, 40], [190, 80], [220, 60]];
+  // Kurs der Fähre m Meter vom Anleger auf dem Weg pts (wie pose())
+  function faehreKurs(pts, m, l, quer, ueber, kursL) {
+    let soll = sehne(pts, m, l), lk = kursL;
+    if (Math.abs(winkelZu(0, soll - lk, 1)) > Math.PI / 2) soll += Math.PI;
+    return winkelZu(lk, soll, glatt(Math.max(0, Math.min(1, (m - quer) / ueber))));
+  }
+  // Drehpunkt der Fähre: die nächsten Stellen bis 80 m hinter dem letzten Hafenpunkt, an denen ein ganzer
+  // Drehkreis frei ist (Land, Stege, Plätze, fremde Liegewannen mit 2 m Rand); dorthin quer, dort eindrehen
+  function faehreDrehpunkt(kern, L, B, tief, platz, liegeKursGrad, see) {
+    const fw = game.fahrwasser, k = fw?.karte, tiefe = game.landscape?.tiefeBei;
+    if (!k || !tiefe || !fw.seeWeg) return null;
+    const gaeste = (game.boatView?.hindernisse?.()?.rechtecke ?? []).filter((r) => r.art === 'gast');
+    const start = kern[kern.length - 1];
+    const R = L / 2 + 2;
+    const frei = (x, z) => {
+      if (tiefe(x, z) < 0.5 || gaeste.some((r) => drinR(r, x, z, 2))) return false;
+      const i = Math.floor((x - k.x0) / k.zelle), j = Math.floor((z - k.z0) / k.zelle);
+      return !(i >= 0 && j >= 0 && i < k.nx && j < k.nz && k.sperre[j * k.nx + i]);
+    };
+    const kreisFrei = (cx, cz) => {
+      for (let x = cx - R; x <= cx + R; x += 3) for (let z = cz - R; z <= cz + R; z += 3) {
+        if ((x - cx) ** 2 + (z - cz) ** 2 <= R * R && !frei(x, z)) return false;
+      }
+      return true;
+    };
+    const kand = [];
+    for (let a = -80; a <= 80; a += 5) for (let b = -80; b <= 80; b += 5) {
+      const dd = Math.hypot(a, b);
+      if (dd <= 80 && tiefe(start.x + a, start.z + b) >= tief) kand.push({ x: start.x + a, z: start.z + b, dd });
+    }
+    kand.sort((p, q) => p.dd - q.dd);
+    const lang = kern.reduce((a, p, i) => a + (i ? p.distanceTo(kern[i - 1]) : 0), 0);
+    let best = null, n = 0;
+    for (const c of kand) {
+      if (n >= 40) break;
+      if (!kreisFrei(c.x, c.z)) continue;
+      n++;
+      const draussen = fw.seeWeg({ x: c.x, z: c.z }, { breiteM: B, laengeM: L, tiefgangM: tief, groesse: 'XL', nahBei: { x: see.x, z: see.z } });
+      if (!draussen?.length) continue;
+      const P = new THREE.Vector3(c.x, 0, c.z);
+      const w = [...kern, P, ...draussen.map((p) => new THREE.Vector3(p.x, 0, p.z))];
+      const quer = lang + c.dd;
+      for (const ueber of [40, 60]) {
+        const an = faehreKontakt(w, quer, ueber, L, B, platz, liegeKursGrad);
+        if (!best || an < best.an) best = { w, nachSee: kern.length, an, quer, ueber };
+        if (!an) return best;
+      }
+    }
+    return best;
+  }
+  // Berührungen der ganzen Fahrt: Land 1000, fremde Liegewanne 20, Steg, Pier oder Platz 1 je Rumpfpunkt
+  function faehreKontakt(pts, quer, ueber, L, B, platz, liegeKursGrad) {
+    const k = game.fahrwasser?.karte;
+    const tiefe = game.landscape?.tiefeBei;
+    if (!k || !tiefe) return 0;
+    const kursL = THREE.MathUtils.degToRad(liegeKursGrad ?? 0);
+    const gaeste = (game.boatView?.hindernisse?.()?.rechtecke ?? []).filter((r) => r.art === 'gast');
+    const fx = Math.cos(kursL), fz = -Math.sin(kursL);
+    const eigen = (x, z) => {
+      const dx = x - platz.x, dz = z - platz.z;
+      return Math.abs(dx * fx + dz * fz) < L / 2 + 4 && Math.abs(-dx * fz + dz * fx) < B / 2 + 4;
+    };
+    const ges = pts.reduce((a, p, i) => a + (i ? p.distanceTo(pts[i - 1]) : 0), 0);
+    // Der Weg muss ausserhalb des Spielbereichs enden (dort verschwindet die Fähre)
+    const e = pts[pts.length - 1];
+    let n = spielR && e.x > spielR.minX && e.x < spielR.maxX && e.z > spielR.minZ && e.z < spielR.maxZ ? 5000 : 0;
+    for (let m = 0; m <= ges; m += 3) {
+      const h = faehreKurs(pts, m, L, quer, ueber, kursL);
+      const c = mittig(pts, { p: punktBei(pts, m), m }, L);
+      const ux = Math.cos(h), uz = -Math.sin(h);
+      for (let u = -L / 2; u <= L / 2 + 0.01; u += 4) for (let v = -B / 2; v <= B / 2 + 0.01; v += 3) {
+        const x = c.x + ux * u - uz * v, z = c.z + uz * u + ux * v;
+        if (tiefe(x, z) < 0.5) { n += 1000; continue; }
+        // fremde Liegewannen mit 2 m Rand (wie tools/grossschiffe/pruefen.cjs)
+        if (gaeste.some((r) => drinR(r, x, z, 2))) { n += 20; continue; }
+        const i = Math.floor((x - k.x0) / k.zelle), j = Math.floor((z - k.z0) / k.zelle);
+        if (i >= 0 && j >= 0 && i < k.nx && j < k.nz && k.sperre[j * k.nx + i] && !eigen(x, z)) n += 1;
+      }
+    }
+    return n;
   }
   // Verholen (P84, Haertetest 15.11.): Schlepper ziehen das Schiff mit unveraendertem Kurs (quer und
   // laengs) vom Platz an eine freie Stelle p. Dort dreht es auf der Stelle und faehrt
@@ -609,12 +718,27 @@ export function initBesuche(game, services) {
     if (s.t < 0.002) soll = s.liegeKurs;
     // Doppelendfähre (P71): dreht nie, das Ende in Fahrtrichtung ist vorn (Kurs oder Kurs + 180 Grad, was näher liegt)
     if (s.d.doppelend && Math.abs(winkelZu(0, soll - s.kurs, 1)) > Math.PI / 2) soll += Math.PI;
+    // ... und hält am Anleger ihren Liegekurs, bis sie ganz an der Pierspitze vorbei ist (quer, wie es der
+    // Voith-Schneider-Antrieb kann): erst ab s.querBis Metern vom Platz dreht sie auf den Weg ein, über
+    // s.querUeber Meter verteilt (beides aus wege()). Sonst schwenkte das Ende an der Pierspitze über
+    // Pier P (Kartenprüfung 29.11.)
+    if (s.d.doppelend && s.querBis != null) {
+      const pts = s.modus === 'rein' ? s.ankunft : s.weg;
+      const ges = pts._m ?? (pts._m = pts.reduce((a, p, i) => a + (i ? p.distanceTo(pts[i - 1]) : 0), 0));
+      const vomPlatz = s.modus === 'rein' ? ges - w.m : w.m;
+      const k = glatt(Math.max(0, Math.min(1, (vomPlatz - s.querBis) / s.querUeber)));
+      let lk = s.liegeKurs;
+      if (Math.abs(winkelZu(0, soll - lk, 1)) > Math.PI / 2) lk += Math.PI;
+      soll = winkelZu(lk, soll, k);
+    }
     // Kleine Kursaenderungen folgen dem Weg sofort (der Weg ist auf die Rumpflaenge geprueft), grosse
     // (Wenden nach dem Ablegen achteraus) dauern ein paar Sekunden
     // Wer der Sehne folgt (achteraus Ablegende und ihr Einlaufen), dreht genau mit dem Weg: die Sehne
     // aendert sich stetig, und nur so passt der Rumpf in ein enges Seegatt
     const d = Math.abs(winkelZu(0, soll - s.kurs, 1));
-    const folgt = s.raus === 'rueckwaerts' && !s.d.ankunft;
+    // Die Doppelendfähre (Voith-Schneider-Antrieb an beiden Enden) dreht ebenso genau mit dem Weg: sonst
+    // schwang sie an der Pierspitze mit dem Heck über Pier P und die Liegewanne des Kreuzfahrtschiffs
+    const folgt = (s.raus === 'rueckwaerts' && !s.d.ankunft) || !!s.d.doppelend;
     s.kurs = winkelZu(s.kurs, soll, Math.min(1, dt * (folgt ? 12 : d < 0.4 ? 4 : 0.8)));
     return mittig(s.modus === 'rein' ? s.ankunft : s.weg, w, s.l);
   }

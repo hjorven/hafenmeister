@@ -8,7 +8,7 @@ Aus der Hafenstadt wird der **Fährhafen**: Eine Inselfähre legt an der Kreuzfa
 
 - **Ausbau Fähranleger:** In der Hafenstadt (Stufe 7) steht im Baumenü (Reiter Hafen) und im Ziel-Schild oben links „Nächster Ausbau: Fähranleger“. Ziel: 600 Gäste in der Hafenstadt und Ruf 4,5. Preis 230.000 €, gebaut in drei Abschnitten (je über Nacht). Das Baumenü nennt, was kommt: „Mit dabei: Fährlinie, ab dem ersten Tag in Betrieb.“
 - **Fähranleger FA01:** an der Westseite der Kreuzfahrtpier, mit Landklappe am Südende, Dalben im Wasser, Pflasterfläche, Fahrkartenhäuschen und Fahrplantafel. Alle Plätze der Stufe 7 bleiben, wo sie sind.
-- **Inselfähre:** eine 60 m lange Doppelendfähre (Autodeck, Passagierdeck, zwei Schornsteine, Klappen an beiden Enden). Sie kommt mit dem Ausbau geschenkt und fährt ab dem ersten Tag nach Fahrplan: zwei Abfahrten am Tag (Vormittag, Nachmittag), mit dem Sommerfahrplan drei. Vor jeder Abfahrt tutet sie, die Klappen gehen hoch, sie läuft gerade nach Norden aus und kommt rund ein Fünftel Tag später zurück, ohne zu wenden (Doppelender). Am Anleger steigen Tagesgäste aus und gehen in den Ort.
+- **Inselfähre:** eine 52 m lange Doppelendfähre (Autodeck, Passagierdeck, zwei Schornsteine, Klappen an beiden Enden). Sie kommt mit dem Ausbau geschenkt und fährt ab dem ersten Tag nach Fahrplan: zwei Abfahrten am Tag (Vormittag, Nachmittag), mit dem Sommerfahrplan drei. Vor jeder Abfahrt tutet sie, die Klappen gehen hoch, sie läuft nach Norden aus und kommt rund ein Fünftel Tag später zurück, ohne zu wenden (Doppelender). Bis hinter die Pierspitze hält sie ihren Kurs und fährt notfalls quer (Voith-Schneider-Antrieb), erst dann dreht sie auf den Weg nach See. Am Anleger steigen Tagesgäste aus und gehen in den Ort.
 - **Sturm und Winter:** Bei Sturm bleibt die Fähre am Anleger, die Abfahrten des Tages fallen aus (keine Einnahmen, keine Strafe), am nächsten Tag fährt sie wieder. Im Winter liegt sie am Anleger.
 - **Ausbauten der Fährlinie** (Reiter Services, Gruppe große Schiffe), zusammen 115.000 €:
   - Fährterminal mit Wartehalle (30.000 €): mehr Fahrgäste, Regen schadet weniger, Ruf +0,05.
@@ -33,13 +33,14 @@ Alle in `web/js/data/economy.js`, Übersicht in [zahlen.md](zahlen.md): `stufen[
 - **Modelle:** `render/services-models.js` `inselfaehre()` (Fähre) und `faehre(stufe)` (Anleger, Terminal, Vorstau). Bewegliche Teile tragen `userData.nichtSammeln`.
 - **Tagesgäste:** `render/services-wirkung.js` lässt am Anleger FA01 bis zu 40 Fahrgäste aussteigen.
 - **Hafencode:** `faehre` hinten an `SERVICES_V1` angehängt; alte Codes bleiben gültig.
-- **Prüfwerkzeug:** `tools/grossschiffe/pruefen.cjs` kennt die Wanne der Fähre (ab Stufe 8).
+- **Weg der Fähre:** `wege()` in `render/services-besuch.js` rechnet für die Fähre jede mögliche Fahrt so durch, wie `pose()` sie fährt (`faehreKontakt`: Land, Stege, Plätze, fremde Liegewannen mit 2 m Rand), und nimmt die erste ohne Berührung: wie weit sie quer fährt (`QUER`, `querBis`, `querUeber`), wie weit sie geradeaus nach Norden fährt und mit wie viel Abstand der Weg draußen sucht. Reicht das nicht (Küste 4, hinter der Pierspitze flach), fährt sie quer an eine Stelle mit freiem Drehkreis (`faehreDrehpunkt`).
+- **Prüfwerkzeug:** `tools/grossschiffe/pruefen.cjs` kennt die Wanne der Fähre (ab Stufe 8). Seit 29.11. zählt jeder Rumpfpunkt auf einem Steg, einer Pier, einem Liegeplatz oder in einer fremden Liegewanne als Fund (vorher nur Hinweis); `--nur-land` zählt wie früher nur Land.
 
 ## Geprüft
 
 - Alle Tests ohne Browser, erweitert auf Stufe 8: `stufe7`, `besuchswege` (Fährweg im tiefen Wasser auf allen Küsten und Stegbildern), `erfolge` (Schild Fährhafen), `services` (geschenkt, Abfahrten, Sturm), `gaestewuensche`, `kreativ`, `yachtsteg`, `verschoenern`, `balance`, `zahlen`.
 - `node tools/liegeplaetze/pruefen.mjs`: 0 Funde. `node tools/stegbilder/erzeugen.mjs --pruefen`: alle 12 Varianten bestehen Stufe 1 bis 8. `node tools/seeds-pruefen.mjs 20 1` (Stufe 1 bis 8): 300 Seeds, 0 durchgefallen.
-- `node tools/grossschiffe/pruefen.cjs --stufe 8 --seeds 1` (15 Küsten): 0 Funde. Hinweise: Die Fähre streift auf einigen Küsten mit einem Rumpfpunkt den Kopf der Pier P, an Küste 4 (Bodden) läuft sie beim Auslaufen dicht an der Pierspitze vorbei; wie beim Kreuzfahrtschiff kein Fund.
+- `node tools/grossschiffe/pruefen.cjs --stufe 8 --kuesten 1-15 --seeds 1,2,3`: Die Fähre berührt auf keiner Küste Land, Steg, Pier, Platz oder eine fremde Liegewanne. (Kartenprüfung 29.11.: Vorher streifte sie beim Einlaufen mit 3 Rumpfpunkten Pier P, auf Küste 11 mit 11 Punkten und quer durch die Wanne des Kreuzfahrtschiffs; das Werkzeug zählte Stege nur als Hinweis.)
 - Im Spiel an Handy (iPhone 13) und PC: `?stufe=8&services=alle`, Fähre am Anleger, Ablegen mit Horn und Klappen, Rückkehr, 40 Tagesgäste am Anleger, Vorstau vor der Abfahrt, keine Fehler in der Konsole. Bilder in `/mnt/project-files/ausbau-p71/`.
 
 ## Leistung am Handy (Messung 29.11.2026)
