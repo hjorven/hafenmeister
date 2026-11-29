@@ -4,7 +4,7 @@
 // und prüft den ganzen Rumpf gegen Land (istWasser wie der Härtetest) und gegen zu flaches Wasser.
 //
 // Aufruf im Repo-Ordner:
-//   node tools/grossschiffe/pruefen.cjs [--kuesten 1-15] [--seeds 1,2,3] [--stufe 6] [--json DATEI] [--nur-land]
+//   node tools/grossschiffe/pruefen.cjs [--kuesten 1-15] [--seeds 1,2,3] [--stufe 6] [--revier ostsee|nordsee] [--json DATEI] [--nur-land]
 // Ende "0 Funde." heißt: kein Rumpfpunkt auf Land, auf einem Steg, einer Pier, einem Liegeplatz oder in der
 // Liegewanne eines anderen Großschiffs (seit 29.11., Kartenprüfung: die Inselfähre streifte Pier P, und das
 // stand nur als Hinweis da). --nur-land zählt wie vorher nur Land als Fund, Stege und Wannen als Hinweis.
@@ -25,6 +25,7 @@ const KUESTEN = liste(opt('kuesten', '1-15'));
 const SEEDS = liste(opt('seeds', '1,2,3'));
 const STUFE = Number(opt('stufe', 6));
 const NUR_LAND = argv.includes('--nur-land');
+const REVIER = opt('revier', '');
 
 // Läuft im Browser: alle Fahrten abfahren und den Rumpf prüfen
 const FAHREN = () => {
@@ -124,8 +125,11 @@ const FAHREN = () => {
       const page = await ctx.newPage();
       const fehler = [];
       page.on('pageerror', (e) => fehler.push(String(e.message)));
-      await page.goto(`${url}?stufe=${STUFE}&services=alle&gelaende=${k}&seed=${seed}&testtempo=0.001`);
+      await page.goto(`${url}?stufe=${STUFE}&services=alle&gelaende=${k}&seed=${seed}&testtempo=0.001${REVIER ? '&revier=' + REVIER : ''}`);
       await page.waitForFunction(() => window.hafenmeister?.besuchsPosen && window.hafenmeister?.fahrwasser?.karte && window.hafenmeister?.landschaft?.istWasser, null, { timeout: 120000 });
+      // Erst wenn der Spielstand die Stufe hat, baut die Fahrwasserkarte Pier und Stege der Stufe ein (vorher
+      // Stufe 1: Unter Last waren 3 s zu kurz, die Schiffe planten dann ohne Pier P und fuhren quer hindurch)
+      await page.waitForFunction((st) => window.hafenmeister?.state?.stage === st, STUFE, { timeout: 120000 });
       await page.waitForTimeout(Number(opt("warten", 3000)));
       await page.evaluate((an) => { window.__stegFund = an; }, !NUR_LAND);
       if (opt('bilder')) await page.evaluate((r) => { window.__bild = true; window.__bildR = r; }, Number(opt('bildR', 500)));
