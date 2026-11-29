@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "7ff386a"
+  "commit": "52178c6"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1509,11 +1509,12 @@
    "id": "P68",
    "titel": "Leistung für große Häfen",
    "inhalt": "Detailstufen für liegende Boote, gesammeltes Zeichnen, Leistungsbudget je Szene (Abschnitt 6.6 des Plans); Teil 2: feste Teile an Land gesammelt (leistung-gebaeude.md)",
-   "thread": "erledigt (PR 473, Teil 2 PR 478)",
+   "thread": "erledigt (PR 473, Teil 2 PR 478, Fahrbild ferner Boote PR 479)",
    "welle": 6,
    "prs": [
     473,
-    478
+    478,
+    479
    ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
@@ -6478,6 +6479,22 @@
  "merges": [
   {
    "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: P68 Fahrbild (PR 479) nachgetragen",
+   "pr": 480,
+   "pakete": [
+    "P68"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "P68: Fahrbild für fahrende Boote in der Ferne",
+   "pr": 479,
+   "pakete": [
+    "P68"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
    "titel": "P68 Teil 2: feste Teile an Land gesammelt zeichnen",
    "pr": 478,
    "pakete": [
@@ -6556,24 +6573,6 @@
    "pr": 468,
    "pakete": [
     "P42"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "P67 Teil 2: verbund.abschlussStufe in economy.js",
-   "pr": 467,
-   "pakete": [
-    "P67"
-   ]
-  },
-  {
-   "datum": "2026-11-28",
-   "titel": "Arbeitsplan: P45 erledigt, P42 und P67 Teil 2 starten",
-   "pr": 466,
-   "pakete": [
-    "P45",
-    "P42",
-    "P67"
    ]
   }
  ]

@@ -175,7 +175,7 @@ Nach der Balancing-Rechnung (P17, PR 331) dauert die Ostsee 99 bis 113 Spieltage
 | Paket | Titel | Status | PRs |
 |---|---|---|---|
 | [P67](https://hjorven.github.io/hafenmeister/roadmap/#paket=P67) | Stufe-6-Annahmen lösen | **erledigt** | [#28](https://github.com/hjorven/hafenmeister/pull/28) [#463](https://github.com/hjorven/hafenmeister/pull/463) [#467](https://github.com/hjorven/hafenmeister/pull/467) |
-| [P68](https://hjorven.github.io/hafenmeister/roadmap/#paket=P68) | Leistung für große Häfen | **erledigt** | [#473](https://github.com/hjorven/hafenmeister/pull/473) [#478](https://github.com/hjorven/hafenmeister/pull/478) |
+| [P68](https://hjorven.github.io/hafenmeister/roadmap/#paket=P68) | Leistung für große Häfen | **erledigt** | [#473](https://github.com/hjorven/hafenmeister/pull/473) [#478](https://github.com/hjorven/hafenmeister/pull/478) [#479](https://github.com/hjorven/hafenmeister/pull/479) |
 | [P69](https://hjorven.github.io/hafenmeister/roadmap/#paket=P69) | Bedienung großer Häfen | **erledigt** | [#470](https://github.com/hjorven/hafenmeister/pull/470) |
 | [P70](https://hjorven.github.io/hafenmeister/roadmap/#paket=P70) | Stufe 7 Hafenstadt | offen |  |
 | [P71](https://hjorven.github.io/hafenmeister/roadmap/#paket=P71) | Stufe 8 Fährhafen | offen |  |
