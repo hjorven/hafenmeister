@@ -404,7 +404,7 @@ def render(stage, seed=5):
             H_.line([(103, 62), (129, 58)], 'float', 3.0); H_.along((103, 62), (129, 58), 1, [('flybridge', 13, 4.4, 'white', True)], jw=3.0, start=2)
         H_.line([(112, 178), (142, 178)], 'float', 3.2); H_.along((112, 178), (142, 178), -1, [('motor', 9, 3.2, 'white', True)], jw=3.2, cls='T', start=6)
         H_.line([(201, 232), (203, 254)], 'float', 2.0); H_.along((201, 232), (203, 254), 1, [('rescue', 11, 3.8, 'white', True)], jw=2.0, cls='T', start=2)
-        H_.line([(149, 6), (149, 24)], 'float', 1.2); H_.line([(163, 6), (163, 24)], 'float', 1.2)
+        H_.line([(149, 6), (149, 16)], 'float', 1.2); H_.line([(163, 6), (163, 16)], 'float', 1.2)   # kurz: Gasse vor D06/D07 frei (Pruefwelle 29.11.)
         H_.boats.append((156, 15, math.pi / 2, 'sail', 10.5 * K, 3.4 * K, 'white'))
     if stage >= 5:
         f1 = [(116, 60), (102, 112)]; f2 = [(116, 60), (145, 104)]; H_.line(f1, 'float', 2.8); H_.line(f2, 'float', 2.8)

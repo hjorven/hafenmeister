@@ -1404,9 +1404,19 @@ class BoatAnim {
       const big = this.info.size === 'XL' || this.info.size === 'XXL';
       // Paeckchen (P27): weiter hinaus, damit Bug und Heck beim Drehen das Boot innen nicht streifen
       const pk = b.kind === 'paeckchen';
-      const off = pk ? Math.max(B * 1.2 + 1, L * 0.5 - B * 0.5) : big ? B * 1.2 : B * 0.6;
+      let off = pk ? Math.max(B * 1.2 + 1, L * 0.5 - B * 0.5) : big ? B * 1.2 : B * 0.6;
+      // Kleine und mittlere Boote laengsseits (Stirnplatz, Kai): so weit seitlich frei, dass sie danach auf
+      // der Stelle drehen koennen, ohne mit Bug oder Heck ueber den Steg zu schwenken (Pruefwelle 29.11.,
+      // Steg E Kopf: ein L-Boot drehte 2,7 m neben dem Steg und schwenkte darueber). Nur so weit Wasser frei ist.
+      if (!pk && !big) {
+        const frei = this.mgr.frei, t = (this.info.draft ?? 1) + 0.2;
+        const ziel = Math.max(off, L * 0.5 - B * 0.5 + 0.6);
+        for (let o2 = ziel; o2 > off; o2 -= 0.5) {
+          if (!frei || frei(this.x + px * out * o2, this.z + pz * out * o2, B / 2 + 0.3, t)) { off = o2; break; }
+        }
+      }
       const querab = { x: this.x + px * out * off, z: this.z + pz * out * off };
-      this.push(new StraightTask(querab, { sideways: true, thrusters: big || pk, speed: big ? 0.35 : pk ? 0.5 : 0.3, heading: b.heading }));
+      this.push(new StraightTask(querab, { sideways: true, thrusters: big || pk, speed: big ? 0.35 : pk ? 0.5 : Math.min(0.5, 0.3 + off * 0.03), heading: b.heading }));
       // Grosse Schiffe fahren erst geradeaus an der Kante entlang frei, bevor sie abdrehen: sonst
       // schwenkt das Heck gleich neben dem Platz ueber die Kaikante (P84)
       if (big && !pk) {
