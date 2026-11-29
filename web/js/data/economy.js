@@ -54,7 +54,7 @@ export const ECONOMY = {
   // mit Hafenbüro sofort in die mit den meisten erfüllten Wünschen.
   warten: {
     geduld: 30,
-    plaetze: { 1: 3, 2: 6, 3: 5, 4: 7, 5: 8, 6: 8 },
+    plaetze: { 1: 3, 2: 6, 3: 5, 4: 7, 5: 8, 6: 8, 7: 8 },
     selbstEinfahrenNach: 8,   // Sekunden zum Selbstlenken, dann sucht sich das Boot selbst eine freie Box
     andrangImBildFaktor: 2.5, // bei Andrang mit 3D-Ansicht: so viel länger im Revier, bevor das Boot ohne Boje selbst einfährt
     ueberNacht: true,         // wer abends noch wartet, bleibt über Nacht an der Boje (ohne Bewertung)
@@ -266,7 +266,7 @@ export const ECONOMY = {
   // er wie eine Dusche. anteil: so viele Boote haben je Stufe einen solchen Wunsch zusätzlich.
   // Je Wunsch: Service, ab Stufe (gewünscht wird es erst, wenn man es bauen kann), Klassen, nurSegel.
   angebotWunsch: {
-    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5 },
+    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5, 7: 0.55 },
     wuensche: {
       broetchen:   { service: 'baecker',        abStufe: 1, klassen: ['S', 'M', 'L', 'XL'] },
       cafe:        { service: 'hafencafe',      abStufe: 2, klassen: ['S', 'M', 'L', 'XL'] },
@@ -280,6 +280,7 @@ export const ECONOMY = {
       werft:       { service: 'travellift',     abStufe: 4, klassen: ['L', 'XL'] },
       segelmacher: { service: 'segelmacher',    abStufe: 4, klassen: ['M', 'L', 'XL'], nurSegel: true },
       barkasse:    { service: 'barkasse',       abStufe: 6, klassen: ['M', 'L', 'XL'] },   // P31: Hafenrundfahrt im Seehafen
+      bummeln:     { service: 'laeden',         abStufe: 7, klassen: ['M', 'L', 'XL'] },   // P70: Läden an der Promenade
     },
   },
 
@@ -397,7 +398,7 @@ export const ECONOMY = {
   // kassieren: Anteil des Liegegelds, das der Spieler heute selbst einstreichen kann (mit allen Nächten).
   // wochenziele: Anteil von sieben Tagen Booten bzw. Liegegeld. gutschein.hoechstens mal geld[stufe].
   tagesziele: {
-    geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150 },
+    geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150, 7: 180 },
     schwere: {
       leicht: { soll: 1, geld: 1 },
       mittel: { soll: 1.6, geld: 2 },
@@ -469,12 +470,26 @@ export const ECONOMY = {
       // Abschluss der Region: so viele Besuche großer Schiffe (Kreuzfahrtschiff, Flottenbesuch)
       // in Stufe 6, dieser Ruf und alle Plätze gebaut. Alles davon sieht der Spieler im Hafen.
       ziel: { grossschiffBesuche: 6, ruf: 4.5, allePlaetze: true },
+      // P70: Das Projekt der Stufe 7 erscheint erst nach der Regionsfeier (sim.canAdvanceStage). Ziel dafür ist
+      // genau der Regionsabschluss oben, darum kein eigenes Gäste- oder Rufziel (gaeste 0).
+      ausbau: { id: 'yachthafen-ost', name: 'Yachthafen Ost', kosten: 54000, bautage: 3,
+        plaetze: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19'] } },
+    // Stufe 7 Hafenstadt (P70, docs/hafenstadt.md): Yachthafen Ost mit Steg E, Hafenpromenade mit Läden,
+    // Belegungsplan in der Leitstelle. Mehr große Gäste, weil es jetzt Platz für sie gibt. Letzte Stufe, bis
+    // Stufe 8 (P71) gebaut ist: danach geht es mit den Saisonzielen weiter.
+    { stufe: 7, name: 'Hafenstadt', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
       ausbau: null },
   ],
   // Hafenverbund (Welle 6, docs/ausbau-stufe-7-20.md): abschlussStufe = Stufe, in der das Abschlussziel
   // der Region (ziel.grossschiffBesuche oben) gilt. Kommen Stufen ab 7 dazu, bleibt der Regionsabschluss
   // hier; der Ausbau über diese Stufe hinaus geht erst nach der Regionsfeier (sim.canAdvanceStage, P67).
   verbund: { abschlussStufe: 6 },
+  // Belegungsplan (P70, features/belegungsplan.js, docs/hafenstadt.md): ab Stufe 7 mit der Hafenleitstelle legt
+  // der Spieler je Steg fest, wer dort liegt. Leitstelle, Vorschläge und Selbst-Einfahren nehmen einen Steg mit
+  // fremdem Plan nur, wenn sonst nichts passt. Gäste an einem Steg, dessen Plan zu ihnen passt, geben anker mehr
+  // (liegen unter Gleichgesinnten). An einem Dauerliegersteg liegen keine Gäste (außer als letzte Wahl).
+  // vorrang und fremd sind Punkte der Platzwahl (ein erfüllter Platz-Wunsch zählt 1000).
+  belegungsplan: { abStufe: 7, office: 4, anker: 0.25, vorrang: 300, fremd: 100000 },
 
   // ---------------------------------------------------------------- Stegausbauten
   // Jeder Liegeplatz gehört genau einem Projekt (Start, Ausbau einer Stufe oder einem Projekt
@@ -522,6 +537,11 @@ export const ECONOMY = {
     // und Traditionssegler (XL). Mehr XL-Plätze bringen mehr XL-Gäste (A10).
     { id: 'yachtsteg',    stufe: 6, name: 'Yachtsteg',                kosten: 13500,
       plaetze: ['Y01', 'Y02'] },
+    // P70, Stufe 7: Steg E im Yachthafen Ost wächst nach Norden, am Kopf zwei Plätze längsseits für XL
+    { id: 'e-lang',       stufe: 7, name: 'Steg E verlängern',        kosten: 15400,
+      plaetze: ['E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26'] },
+    { id: 'e-kopf',       stufe: 7, name: 'Kopf an Steg E',           kosten: 14500,
+      plaetze: ['E27', 'E28'] },
   ],
 
   // ---------------------------------------------------------------- Versorgung
@@ -947,6 +967,14 @@ export const ECONOMY = {
     barkasse: { abStufe: 6, stufen: [   // Barkasse
       // Barkasse
       { kosten: 4000, braucht: [{ id: 'fahrgastanleger', stufe: 1 }], wirkung: { proTag: 220, wetter: { regen: 0.5, sturm: 0 }, ruf: 0.03 } },
+    ] },
+    // P70, Stufe 7: Läden an der Hafenpromenade Ost. Verdienen an den Crews im Hafen (kunden) und an den
+    // Tagesgästen großer Schiffe; Gäste mit dem Wunsch "Bummeln" wollen sie haben.
+    laeden: { abStufe: 7, stufen: [   // Läden an der Promenade
+      // Ladenzeile
+      { kosten: 9800, wirkung: { kunden: { anteil: 0.45, preis: 9, wetter: { regen: 0.7, sturm: 0.3 } }, tagesgaeste: 30, ruf: 0.05 } },
+      // Ladenzeile mit Markthalle
+      { kosten: 21500, ruf: 4.4, wirkung: { kunden: { anteil: 0.7, preis: 11, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },
     ] },
     kreuzfahrtterminal: { abStufe: 6, stufen: [   // Kreuzfahrtterminal
       // Kreuzfahrtpier

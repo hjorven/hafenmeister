@@ -124,10 +124,10 @@ test('Jedes kaufbare Stegprojekt bringt in der aktuellen Stufe Liegeplätze', as
   const c = S.createContext({ boatTypes: C, harbor: H, rules: S.rulesFromEconomy(E) });
   // Jedes Projekt ist in mindestens einer Stufe kaufbar
   for (const p of c.rules.jettyProjects) {
-    const stages = [1, 2, 3, 4, 5, 6].filter((st) => st >= p.stage && S.projectHasBerths({ stage: st }, c, p.id));
+    const stages = Array.from({ length: c.rules.maxStage }, (_, i) => i + 1).filter((st) => st >= p.stage && S.projectHasBerths({ stage: st }, c, p.id));
     assert.ok(stages.length, `${p.id} hat in keiner Stufe Plätze`);
   }
-  for (let st = 1; st <= 6; st++) {
+  for (let st = 1; st <= c.rules.maxStage; st++) {
     const s = cs({ seed: 1, rules: c.rules });
     s.stage = st;
     s.money = 1e7;
@@ -209,6 +209,7 @@ test('Stufenwechsel mit vollem Hafen: nach jedem Ausbau liegt kein Boot auf eine
     const vorschau = sim.stageUpPreview(s, c);
     const vorher = sim.mooredBoats(s).length;
     s.money = 1e7; s.stageGuests = 1e5; s.guests = 1e5; s.ratings = Array(20).fill(5);
+    s.regionDone = true;   // über die Abschlussstufe (6) hinaus erst nach dem Regionsabschluss (P67, P70)
     const r = sim.advanceStage(s, c);
     assert.ok(r.ok, `Ausbau ${n} nach ${n + 1}`);
     for (const [platz, bootId] of Object.entries(s.berths)) {
@@ -266,6 +267,7 @@ test('Stufenwechsel: Stufe 3 hat weniger Bojen als Stufe 2, niemand wartet an ei
   };
   const stufeHoch = (s) => {
     s.money = 1e7; s.stageGuests = 1e5; s.guests = 1e5; s.ratings = Array(20).fill(5);
+    s.regionDone = true;   // über die Abschlussstufe (6) hinaus erst nach dem Regionsabschluss (P67, P70)
     const r = sim.advanceStage(s, c);
     assert.ok(r.ok);
     return r.events;

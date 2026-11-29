@@ -252,6 +252,9 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     return true;
   };
 
+  // Die Partie endet mit dem Regionsabschluss (Stufe 6 Ostsee): der Ausbau zu Stufe 7 (P70) kommt erst nach der
+  // Regionsfeier und zählt nicht in die Rechnung bis zum Abschluss.
+  const inLetzterStufe = () => state.stage >= (RULES.regionStage ?? RULES.maxStage) || !E.stufen[state.stage - 1].ausbau;
   const optionen = () => {
     const o = [];
     for (const p of sim.openJettyProjects(state, ctx)) {
@@ -263,7 +266,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
       // Platz (dann kommen ihre Boote gar nicht erst, der Spieler sieht aber den neuen Steg)
       const vorhanden = new Set(sim.availableBerths(state, ctx).map((b) => PLATZ.get(b.id)?.klasse));
       const bedarf = [...klassen].some((k) => abgewiesen[k] > 0 || !vorhanden.has(k)) || (stirn && abgewiesen.stirn > 0);
-      const letzteStufe = !E.stufen[state.stage - 1].ausbau;  // Abschluss braucht alle Plätze
+      const letzteStufe = inLetzterStufe();  // Abschluss braucht alle Plätze
       o.push({ art: 'steg', id: p.id, kosten: p.cost, prio: prof.kaufWieZeitraffer ? 1 : bedarf ? 1 : letzteStufe ? 2 : 3,
         tu: () => sim.buildJettyProject(state, ctx, p.id).ok });
     }
@@ -299,7 +302,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
       if (pr.umbau) continue;
       // In der letzten Stufe zählen Besuche großer Schiffe: Anleger mit Besuchen zuerst
       // (auf sie wird gespart wie auf einen fehlenden Steg)
-      const besuch = !E.stufen[state.stage - 1].ausbau && GROSSSCHIFF_BESUCHE.includes(pr.def?.wirkung?.besuch?.art);
+      const besuch = inLetzterStufe() && GROSSSCHIFF_BESUCHE.includes(pr.def?.wirkung?.besuch?.art);
       const prioSvc = prof.kaufWieZeitraffer ? (state.stage >= (RULES.regionStage ?? RULES.maxStage) ? 1 : 3) : besuch ? 1 : 3;
       o.push({ art: 'service', id: s.id, kosten: pr.kosten, prio: prioSvc, tu: () => {
         if (!sim.spend(state, pr.kosten)) return false;
@@ -396,7 +399,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
 
   const zielErreicht = () => {
     const z = E.stufen[state.stage - 1].ziel;
-    if (E.stufen[state.stage - 1].ausbau) return false;
+    if (!inLetzterStufe()) return false;
     if (rufWert() < z.ruf) return false;
     if (z.gaeste != null && (state.stageGuests || 0) < z.gaeste) return false;
     if (z.grossschiffBesuche != null && lauf.grossschiffBesuche < z.grossschiffBesuche) return false;
@@ -453,7 +456,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     for (const d of abschluss.dienstBezahlt) { const b = state.boats[d.boatId]; if (b?.dienste?.[d.id] === 'offen') b.dienste[d.id] = 'bezahlt'; }
     sim.addIncome(state, abschluss.summe);
     // Besuche großer Schiffe (Kreuzfahrtschiff, Flottenbesuch) zählen in der letzten Stufe
-    if (!E.stufen[state.stage - 1].ausbau) {
+    if (inLetzterStufe()) {
       lauf.grossschiffBesuche += abschluss.besuche.filter((b) => GROSSSCHIFF_BESUCHE.includes(b.art)).length;
     }
     lauf.einStufe[stufe] = (lauf.einStufe[stufe] || 0) + state.stats.totalIncome - geldVorher;

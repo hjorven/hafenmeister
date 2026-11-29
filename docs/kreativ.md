@@ -4,7 +4,7 @@ Stand: 28.11.2026. Status: gebaut. Freies Bauen und Gestalten ohne Geld- und Zei
 
 ## So spielt es sich
 
-- **Anlegen:** Menü, "Neues Spiel", Spielart **Kreativ** statt Hafenmeister. Dazu eine **Startstufe** von 1 (Badesteg) bis 6 (Seehafen); alle Ausbauten bis dahin stehen schon. Beide Reviere (Ostsee und Nordsee) sind sofort wählbar, ohne die Ostsee erst auszubauen. Die Einführung entfällt.
+- **Anlegen:** Menü, "Neues Spiel", Spielart **Kreativ** statt Hafenmeister. Dazu eine **Startstufe** von 1 (Badesteg) bis 7 (Hafenstadt); alle Ausbauten bis dahin stehen schon. Beide Reviere (Ostsee und Nordsee) sind sofort wählbar, ohne die Ostsee erst auszubauen. Die Einführung entfällt.
 - **Kasse:** steht immer voll (`ECONOMY.kreativ.kasse`). Oben steht statt Geld "Kreativ". Alles im Baumenü kostet nichts ("frei", Knopf "Bauen", Zeile "Kostenlos im Kreativmodus").
 - **Ausbau:** jede nächste Stufe ist frei, ohne Gäste- und Rufziel und ohne Bautage. Kein "Als Nächstes", kein Sparziel, kein Geschenk. Der Chip links zeigt "Ausbau frei", auf Stufe 6 "Kreativ frei".
 - **Kein Zeitdruck:** keine Tagesziele (Tafel ausgeblendet), Erfolge zählen nicht (Logbuch-Reiter Erfolge sagt das). Boote, Gäste, Wetter, Tag und Nacht laufen weiter, damit der Hafen lebt; Tempo und Pause wie immer.

@@ -933,7 +933,7 @@ export function strandStelle(N, px, py, { seebruecke = false, laenge = 72, meide
     && !(stufe >= 3 && x > KAIFLAECHE.x0 - 8 && x < KAIFLAECHE.x1 + 8 && y > KAIFLAECHE.y0 - 8 && y < KAIFLAECHE.y1 + 8);
   // Seebrücke: an keiner Stelle im Hafenwasser (Stege, Becken, Runde der Boote) und in keiner Sperrfläche
   // (sperren: Rechtecke { x0, x1, y0, y1 }, etwa die Liegeplätze der großen Gäste)
-  const hx1 = stufe <= 2 ? 0 : 302;
+  const hx1 = stufe <= 2 ? 0 : stufe >= 7 ? 372 : 302;   // Stufe 7: Yachthafen Ost (P70)
   const imKasten = (x, y, x0, x1, y0, y1) => x > x0 && x < x1 && y > y0 && y < y1;
   // Hafenwasser hinter der Küste (alle Stufen); ab Stufe 3 Einfahrt mit Molen und Rinne, Reedebojen und Ankerfelder
   const hafenWasser = (x, y) => imKasten(x, y, -230, hx1, -110, 200) || (stufe >= 3 && (imKasten(x, y, 120, 222, 190, 420)

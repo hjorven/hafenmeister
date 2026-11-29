@@ -284,6 +284,8 @@ export function neuInStufe(ctx, from, to) {
   }
   const einzig = [...new Set(bauten)];
   if (einzig.length) neu.push(`Neu zu bauen: ${kurzListe(einzig, 4)}`);
+  // Belegungsplan je Steg (P70, features/belegungsplan-regeln.js)
+  if (ECONOMY.belegungsplan?.abStufe === to) neu.push('Belegungsplan je Steg in der Leitstelle (Baumenü, Reiter Hafen)');
   return neu;
 }
 
@@ -621,12 +623,17 @@ export async function init(game) {
     const weiter = endlos.wartet
       ? 'Der Hafen läuft weiter. Mit der nächsten Saison beginnen die Saisonziele: Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.'
       : `Der Hafen läuft weiter. Ab jetzt gibt es jede Saison neue Saisonziele (oben links unter "Saison ${endlos.saison}"). Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.`;
+    // Nach der Regionsfeier wartet noch ein Ausbau (Stufe 7 Hafenstadt, P70): er steht vor den Saisonzielen
+    const nach = ctx().rules.stageGoals?.[s.stage];
+    const ausbauText = nach?.project
+      ? `Neu im Baumenü: ${nach.name} für ${euro(nach.cost)}${nach.reputation ? ` (ab Ruf ${num1(nach.reputation)})` : ''}. Er macht deinen Hafen zur ${stufenName(s.stage + 1)}.`
+      : null;
     zeige({
       art: 'region',
       ober: `${stufenName(s.stage)} fertig ausgebaut`,
       titel: `Hafenmeister der ${region}`,
       unter: `Vom Badesteg zum Seehafen in ${ganz(s.day)} ${s.day === 1 ? 'Tag' : 'Tagen'}.`,
-      inhalt: [zahlen, chronik, el('p', { class: 'hm-feier-ziel' }, weiter)],
+      inhalt: [zahlen, chronik, ausbauText ? el('p', { class: 'hm-feier-ziel' }, ausbauText) : null, el('p', { class: 'hm-feier-ziel' }, weiter)],
       knopf: 'Weiterspielen',
       fahrt: { dauer: 12, drehung: 1.6, zoom: 0.8 },
     });
