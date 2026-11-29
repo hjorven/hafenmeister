@@ -142,5 +142,7 @@ sein, zum Beispiel:
 - **Regen:** Sonnenuntergang und Morgenstimmung brauchen trockenes Wetter. Ab Regenstärke `ECONOMY.fotoauftraege.foto.regenMax`
   (0,3; Schnee zählt mit 0,6) sagt der Zettel „Bei Regen geht keine Sonne auf oder unter“, der Knopf bleibt grau, und die
   Erinnerung an schönes Licht kommt nicht. Der Auftrag gilt drei Tage, es bleibt also Zeit für einen trockenen Abend.
+- **Erinnerung einmal je Auftrag (Prüfwelle Überladung, 29.11.2026):** „Die Sonne geht unter“ und „Guten Morgen im Hafen“
+  kommen nur beim ersten passenden Licht eines Auftrags, nicht an jedem seiner drei Tage.
 - **Hafenname und Flagge (P44):** Der Gruß nimmt `state.harborName` (immer durch `hafenNameSauber`), sonst den
   Revier-Namen. Die gesicherte Postkarte zeigt die eigene Hafenflagge vor dem Gruß.

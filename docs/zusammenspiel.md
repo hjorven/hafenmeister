@@ -380,3 +380,29 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Schleuse mit Dauerliegern und Tagestörn | Rückkehr nur bei offenem Tor (`wartetAufFlut`), Ablegen auf die nächste Schleusung (`kommtDurch`) | geprüft (Test) |
 | Schleuse mit Großschiffen (P84), Havarist, Optis | ausgenommen; die Tore öffnen im Bild trotzdem, sobald irgendein fahrendes Boot in der Kammer oder kurz davor ist, damit nichts durch ein Tor fährt | so entschieden |
 | Stufennamen (Erfolge, Rundgang, Bauen) | an der Nordsee heißen Stufe 3 und ihr Ausbau anders (`kuestennamen.js`, `setzeRevier`); alle Stellen holen den Namen über `stufenName`/`ausbauName` | im Code geprüft |
+
+## Prüfwelle Überladung (29.11.2026)
+
+Stand: 29.11.2026, gemessen auf `main` bei `1362183`. Frage: Was ist im laufenden Spiel zu viel (Meldungen, Fenster, Knöpfe, doppelte Wege)?
+
+Werkzeug: `node tools/pruefwelle/ueberladung.cjs --geraet handy --stufe 6 --seed 11 --tempo 3 --minuten 14 --out /tmp/ul/handy-6` spielt mit dem aktiven Spieler aus `kernschleife.cjs` bei echtem 3x und zählt je Spieltag jeden Meldungswunsch (`game.meldungen`), wer wie lange steht, wer wartet und wer steht, ohne zu sehen zu sein (Blockierer).
+
+Befund vorher (Handy Stufe 6, PC Stufe 2 und 4, je 5 bis 7 Spieltage):
+
+- Der Meldeplatz war bei 3x 91 bis 100 % der Spielzeit belegt, 9 bis 10 neue Meldungen je Spieltag, bis zu 13 warteten zugleich; der Zähler „+N“ stand fast immer.
+- Neu im Logbuch und Neu im Hafenwissen lösten einander im Sekundentakt ab (jedes neue Bootsmodell eine eigene Meldung mit Ton).
+- Ein früher zurückgekehrter Dauerlieger (Vorrang 65) hielt den Platz bis zum Abend: 643 Spielsekunden in 7 Tagen, Funk, Notruf (62) und Ereignisse warteten dahinter.
+- Eine neue Auszeichnung meldete sich schon am Abend an, ihre Karte kam erst nach dem Morgen-Zettel: rund 60 Spielsekunden unsichtbar besetzt.
+- Ein seltener Besucher brachte vier Meldungen (Anmeldung, läuft ein, liegt am Ehrenplatz, Schaulustige); die letzte wiederholte nur den Betrag, der schon über dem Schiff aufstieg.
+- Sturm und Regatta: Ergebnis am Abend und am Morgen danach noch eine Karte „Nach dem Sturm“.
+- Fotoauftrag Sonnenuntergang: Erinnerung an jedem der drei Auftragstage.
+
+Behoben (PR dieser Prüfwelle): Atempause für kleine Neuigkeiten und „+N“ nur für Wichtiges ([meldungen.md](meldungen.md)), Dauerlieger-Hinweis ruht nach 20 s und erinnert einmal, Auszeichnung meldet sich erst beim Zeigen an, Schaulustige ohne Karte, Nachspiel auf der Ergebnis-Karte, Foto-Erinnerung einmal je Auftrag, Ereignisschild blitzt nicht mehr 0,2 s neben einer stehenden Meldung auf.
+
+Nachher (gleiche Seeds; die Läufe streuen, weil der Spieler in Echtzeit handelt): Dauerlieger-Belegung 643 auf 43 Spielsekunden, unsichtbare Auszeichnung 61 auf 5, Meldungen je Spieltag PC Stufe 2 10,2 auf 7,8, PC Stufe 4 9,0 auf 7,2, Handy Stufe 6 8,6 auf 6,7 bis 8,9 (zweiter Lauf mit Hafenfest und Jugendtraining).
+
+Offen (größere Entscheidung, nicht in diesem PR): Auch nachher ist der Meldeplatz bei 3x über 90 % der Zeit belegt. Die Summe der Anzeigezeiten (Funk 25 s, Tipps 20 s, Ereigniskarten 9 bis 15 s, alles echte Sekunden) ist bei 3x fast so lang wie ein Spieltag (100 s). Weiter ruhiger würde es nur mit kürzeren Zeiten bei schnellem Tempo oder mit Funk und Besuchern nur in der Funkliste statt im Meldeplatz.
+
+Bewusst gelassen: „Ton“ steht im Menü und in den Einstellungen (schneller Weg zum Stummschalten); Hilfe hat sechs kurze Abschnitte, nichts ohne Wirkung gefunden.
+
+Bilder: `/mnt/project-files/pruefwelle/ueberladung/` (Sturm-Ergebnis mit dem Folgetag an Handy und PC).

@@ -6,6 +6,12 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Ruhiger im Meldeplatz: Neu im Logbuch, Neu im Hafenwissen, Post und Bewertungen kommen nicht mehr Schlag auf Schlag. Nach jeder ist eine kurze Pause, was dazukommt, steht danach zusammen in einer Meldung („3 neu im Logbuch“). Der kleine Zähler am Meldeplatz („+2“) zählt nur noch Wichtiges wie Funk, Notruf oder Ereignisse.
+- Ein Dauerlieger, der früher zurück ist, hält den Meldeplatz nicht mehr bis zum Abend besetzt: Sein Hinweis steht 20 Sekunden, ruht dann und erinnert später am Tag noch einmal. Funk, Notrufe und Ereignisse kommen solange wieder durch.
+- Sturm und Regatta: Was am Tag danach passiert („Morgen läuft ein, wer draußen gewartet hat“), steht jetzt gleich auf der Karte am Abend. Am Morgen kommt dafür keine eigene Karte mehr.
+- Seltene Besucher: Das Geld der Schaulustigen steigt abends wie bisher über dem Schiff auf, die zusätzliche Karte „Schaulustige am Ehrenplatz“ entfällt.
+- Fotoaufträge: Die Erinnerung „Die Sonne geht unter“ kommt einmal je Auftrag, nicht an jedem seiner drei Tage.
+- Eine neue Auszeichnung des Hafens blockiert abends nicht mehr unsichtbar andere Meldungen, bis ihre Karte am Morgen kommt.
 - Neue Ausbaustufe 7, die Hafenstadt: Nach der Regionsfeier steht im Baumenü der Ausbau „Yachthafen Ost“ (54.000 €, Ruf 4,5, in drei Abschnitten). Östlich des Hafens entsteht ein Becken mit Steg E, 26 Fingerboxen für große Yachten und zwei XL-Plätzen am Kopf, dazu eine Hafenpromenade. Es kommen mehr große Gäste, der Hafenort wird höher.
 - Läden an der Promenade (ab Stufe 7): Crews und Tagesgäste bummeln und kaufen ein, später mit Markthalle. Manche Gäste wünschen sich jetzt Läden zum Bummeln (Signalflagge U).
 - Belegungsplan in der Leitstelle (ab Stufe 7): Im Baumenü, Reiter Hafen, legst du je Steg fest, wer dort liegt (Alle, Segler, Motorboote, L und XL, Dauerlieger). Die Leitstelle und selbst einfahrende Boote halten sich daran, du selbst darfst jedes Boot überall hinlegen. Gäste unter Gleichgesinnten geben etwas bessere Bewertungen.

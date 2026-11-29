@@ -5,6 +5,7 @@ import { pixelBild } from '../ui/pixel-symbole.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
 import * as V from './vorbereiten.js';
+import { EVENTS } from '../data/events.js';
 
 const STEHT_SEKUNDEN = 20;     // Ankündigung mit Knopf: so lange (echte Sekunden), danach steht der Knopf im Wetterbericht
 const ERGEBNIS_SEKUNDEN = 9;
@@ -257,10 +258,15 @@ export async function initVorbereiten(game) {
     return true;
   }
 
-  // Nachspiel (G3): am Morgen nach dem Ereignis
+  // Nachspiel (G3): am Morgen nach dem Ereignis. Stand es schon auf der Ergebnis-Karte am Abend davor
+  // (zeigeErgebnis), kommt keine eigene Karte mehr: eine Meldung weniger je Ereignis (Prüfwelle Überladung).
+  const vorabGesagt = new Map();   // Ereignis-id -> Spieltag der Ergebnis-Karte mit dem Nachspiel-Satz
   function zeigeNachspiel(event) {
     const n = event?.nachspiel;
     if (!n?.title) return;
+    const gesagt = vorabGesagt.get(event.id);
+    const heute = st()?.day ?? 0;
+    if (gesagt != null && heute - gesagt >= 0 && heute - gesagt <= 2) return;
     const bonus = n.modsVorbereitet && st()?.modules?.vorbereitung?.nachspiel?.[event.id] != null;
     const text = bonus ? `${n.text} Gut vorbereitet: Gäste bewerten besser.` : n.text;
     fuelle(SYMBOL[event.id] ?? 'fest', n.title, text, [knopf('Gut', false, schliesse)]);
@@ -270,9 +276,16 @@ export async function initVorbereiten(game) {
 
   function zeigeErgebnis(e) {
     const t = V.ergebnisText(e, serviceName);
-    fuelle(t.symbol, t.titel, t.text, [knopf('Gut', false, schliesse)]);
+    const n = EVENTS.find((x) => x.id === e.art)?.nachspiel;
+    let text = t.text;
+    if (n?.vorab) {
+      const bonus = n.modsVorbereitet && st()?.modules?.vorbereitung?.nachspiel?.[e.art] != null;
+      text = `${text} ${n.vorab}${bonus ? ' Gut vorbereitet: Gäste bewerten besser.' : ''}`;
+      vorabGesagt.set(e.art, e.day ?? st()?.day ?? 0);
+    }
+    fuelle(t.symbol, t.titel, text, [knopf('Gut', false, schliesse)]);
     gezeigt = 'ergebnis';
-    zeige(ERGEBNIS_SEKUNDEN);
+    zeige(ERGEBNIS_SEKUNDEN + (text !== t.text ? 3 : 0));
   }
 
   // Platz der Karte: oben rechts neben der linken Spalte (Wetter, Tagesziel, Ausbau), auf dem PC mittig.

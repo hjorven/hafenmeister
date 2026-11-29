@@ -510,10 +510,6 @@ async function start(game) {
       titel.textContent = `${gross(nennung(m.art, b?.bootsname ?? m.name))} ist weitergefahren`;
       satz.textContent = 'Es war kein passender Platz frei. Vielleicht kommt das Schiff ein anderes Mal wieder.';
       knoepfe.append(knopf('Schade', true, fertig));
-    } else if (m.typ === 'zuschauer') {
-      titel.textContent = 'Schaulustige am Ehrenplatz';
-      satz.textContent = `Viele Leute kamen ${nennung(m.art)} ansehen und kauften im Ort ein: ${euro(m.geld)}.`;
-      knoepfe.append(knopf('Schön', true, fertig));
     }
     const sym = pixelBild(symbol, 24);
     const text = document.createElement('div');
@@ -616,10 +612,9 @@ async function start(game) {
       }
     }
     for (const e of d.events) {
-      if (e?.type === 'besucherZuschauer' && e.geld > 0) {
-        melde({ typ: 'zuschauer', art: e.art, boatId: `z${e.boatId}`, geld: e.geld });
-        game.flugtext?.(e.boatId, `Schaulustige: +${euro(e.geld)}`, true);
-      }
+      // Nur der aufsteigende Betrag über dem Schiff, keine eigene Karte mehr: Er kommt jeden Abend, an dem das
+      // Schiff am Ehrenplatz liegt, und die Karte sagte dasselbe noch einmal (Prüfwelle Überladung)
+      if (e?.type === 'besucherZuschauer' && e.geld > 0) game.flugtext?.(e.boatId, `Schaulustige: +${euro(e.geld)}`, true);
     }
   });
 
@@ -679,7 +674,7 @@ async function start(game) {
     if (!steht) return;
     zeichne();
     aktuell.sichtbar += dt;
-    const grenze = aktuell.typ === 'verpasst' || aktuell.typ === 'zuschauer' ? KURZ_S : SICHTBAR_S;
+    const grenze = aktuell.typ === 'verpasst' ? KURZ_S : SICHTBAR_S;
     if (aktuell.sichtbar >= grenze) fertig();
   }
   const tierGezeigt = new Set();
