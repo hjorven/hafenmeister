@@ -6,6 +6,11 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Erste Spielminuten: Während der Einführung fährt das erste Boot nicht mehr aus Ungeduld weiter, solange du noch liest. Vorher war es nach einer halben Minute an der Boje weg, und wer zögerte, sah ein Boot nach dem anderen abdrehen.
+- Einführung am PC: Liegt das erste Boot noch weit draußen, zoomt die Kamera so weit heraus, dass Boot und freie Plätze zusammen im Bild sind.
+- Neues Spiel: Ein Kreativ-Hafen zählt nicht mehr als Erfahrung. Wer zuerst den Kreativmodus ausprobiert, bekommt beim ersten echten Hafen die Einführung wieder vorgeschlagen.
+- Die Einführung wartet, solange ein Fenster der Spielstände offen ist (zum Beispiel die Meldung über einen beschädigten Spielstand).
+- Wochenhafen: Der Chip links hat ein eigenes Symbol und sieht nicht mehr aus wie der Tagesziele-Chip.
 - PC: Gästebuch, Logbuch, Statistik, Baumenü, Fotomodus und Tastenhilfe liegen nicht mehr übereinander. Öffnest du per Taste (N, J, T, B, P, F1) ein Fenster, schließt sich das vorige.
 - PC: Pfeiltasten blättern in Logbuch und Statistik, ohne die Karte zu verschieben. Taste 1 im Baumenü wählt „Als Nächstes“ statt das Menü zu schließen. Taste R im Gestalten dreht nur das Stück, die Kamera bleibt.
 - PC: Das Logbuch ist breiter, alle Reiter bis „Geschichten“ sind zu sehen; das Mausrad über den Reitern schiebt die Leiste.
