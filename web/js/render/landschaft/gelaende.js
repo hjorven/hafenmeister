@@ -10,7 +10,7 @@
 // zum Beispiel für die Regel "Wassertiefe mindestens 0,3 m größer als der Tiefgang".
 
 import * as vielfalt from './vielfalt.js';
-import { gelaendeform, natur, beiFormwechsel } from './formen.js';
+import { gelaendeform, natur, beiFormwechsel, engpassArt } from './formen.js';
 import { SEE_NORD, WELT, BEREICH, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
 import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { region as regionNach } from './regionen.js';
@@ -188,6 +188,24 @@ export function strasseNehrung() {
 
 const _molen = new Map();
 beiFormwechsel(() => { _molen.clear(); });
+
+// Wird die Zufahrt ZUFAHRT6 gebaggert? Nur wenn sie gebraucht wird, nur durch Wasser und flaches Watt
+// (Stand Stufe 5 unter 0,5 m) und nur, wenn sie im tiefen Wasser endet (keine Sackgasse im Watt).
+const _zufahrt = new Map();
+beiFormwechsel(() => { _zufahrt.clear(); });
+function zufahrtFrei(region) {
+  if (!_zufahrt.has(region)) {
+    // frei: kein Land über 0,5 m in der Rinne; noetig: irgendwo flacher als 5 m; tief: Ende im tiefen Wasser
+    let frei = true, noetig = false, tief = true;
+    for (let y = 520; y <= 950 && frei; y += 10) for (let x = -170; x <= -75 && frei; x += 5) {
+      const h = punkt(x, y, 5, region).h;
+      if (h >= 0.5) frei = false; else if (h > -5) noetig = true;
+    }
+    for (let x = -170; x <= -75 && tief; x += 5) if (punkt(x, 990, 5, region).h > -4) tief = false;
+    _zufahrt.set(region, frei && noetig && tief);
+  }
+  return _zufahrt.get(region);
+}
 function molenCache(stufe) {
   if (!_molen.has(stufe)) _molen.set(stufe, molen(stufe));
   return _molen.get(stufe);
@@ -493,6 +511,11 @@ const BARKASSE6 = [[200, 0], [252, 0], [252, 150], [226, 178], [200, 178]];
 const SEEGATT_RINNE = { y0: 110, y1: 300, halb: 14 };
 // Stufe 6: Liegewanne an der Grossschiffspier westlich der Westmole (wie skripte/konzeptbilder/hafen_von_oben.py)
 const PIERWANNE6 = [[-365, 228], [20, 228], [20, 520], [-365, 520]];
+// Zufahrt zum Kreuzfahrtplatz (Kartenprüfung 29.11.2026): Der Platz liegt am Nordrand der Pierwanne. Lag
+// nördlich davon flaches Watt (Küste 7, Seed 3), kam das 180-m-Schiff schräg von der Seite und schwenkte beim
+// Einlaufen über die eigene Pier und die XL-Wanne. Gebaggert wird nur, wenn in der Rinne kein Land über 0,5 m
+// liegt (keine Sandbank, Nehrung oder Insel, siehe zufahrtFrei); auf tiefen Küsten ändert sie nichts.
+const ZUFAHRT6 = [[-175, 500], [-70, 500], [-70, 960], [-175, 960]];
 // Stufe 7 (P70): Yachthafen Ost, ins Land gegraben östlich der Barkasse (wie BECKEN7 in skripte/konzeptbilder/hafen_von_oben.py)
 // Nach Norden bis y 220 offen, damit XL-Yachten an den Kopfplätzen E27/E28 auf jeder Küste Raum zum Drehen haben
 export const BECKEN7 = [[226, 0], [358, 0], [362, 100], [360, 220], [226, 220]];
@@ -691,7 +714,9 @@ export function punkt(px, py, stufe, region) {
       typ = 'wasser';
     } else if (py > ln - 50 && py <= ln - 12 && dx < halb + 24 && h < 0 && h > -ziel) {
       h += (-ziel - h) * zunge;
-    } else if (py > ln - 4 && py < 226 && dx < halb + fase + 4 && h > -0.5) {
+    } else if (py > ln - 4 && py < 226 && dx < halb + fase + 4 && h > -0.5 && engpassArt() === 'durchstich') {
+      // Steinschüttung an den Ufern des Durchstichs. An offenen Küsten gibt es kein Ufer zu sichern: dort hob
+      // sie flaches Wasser neben der Einfahrt als graue Platte auf 1 m (Kartenprüfung 29.11.2026, Küste 7 bis 9).
       h = 1.0; typ = 'steinschuettung';
     }
     if (stufe >= 5) {
@@ -705,6 +730,7 @@ export function punkt(px, py, stufe, region) {
     if (stufe >= 6) {
       const v6 = h;
       h = graben(h, px, py, PIERWANNE6, 8.5, 40, 2);
+      if (py > 480 && py < 1000 && px > -215 && px < -30 && zufahrtFrei(region)) h = graben(h, px, py, ZUFAHRT6, 8.5, 30, 2);
       if (py > 6) h = graben(h, px, py, BARKASSE6, 2.4, 10);
       if (v6 >= 0 && h < 0) typ = 'wasser';
     }

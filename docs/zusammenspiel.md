@@ -477,6 +477,25 @@ Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Boo
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
 
+## Kartenprüfung Küste 7 bis 9 (29.11.2026)
+
+Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Strandhaken, je Seed 1 bis 3, Ostsee und Nordsee, Stufe 1 bis 7 (Stufe 8 war noch nicht auf main), PC und Handy: 252 Ladevorgänge, je drei Bilder am PC (Startansicht, Hafen, Draufsicht), Bilder unter `/mnt/project-files/kartenpruefung/kueste-7/` bis `kueste-9/`. Werkzeug: `node tools/kartenpruefung/bilder.cjs <ordner> --kuesten 7,8,9 --seeds 1,2,3 --stufen 1-7 --reviere ostsee,nordsee --geraete pc,handy` (Server wie bei `tools/zusammenspiel/bilder.cjs`, rund 70 min). Dazu `node tools/liegeplaetze/pruefen.mjs --form N --seed S` (9 Läufe, 0 Funde) und `node tools/grossschiffe/pruefen.cjs`.
+
+| Nr | Fund | Was passiert ist |
+|---|---|---|
+| K1 | Stufe 1 und 2 hießen an der Ostsee auf jeder Küste "Bootssteg am See" / "Dorfhafen am See". Ein See liegt nur hinter einer Nehrung (engpassArt 'durchstich'). | `data/kuestennamen.js`: an offenen Küsten Namen je Küste ("an der Förde", "am Priel", "hinter dem Haken", "am Bodden", "in den Schären", "unterm Kliff", "in der Bucht" ...); `kuesteNr()` meldet `formen.js`. Nordsee bleibt "am Priel". Test `tests/kuestennamen-stufe12.test.mjs` |
+| K2 | Küste 13 Shilshole Bay misst 'durchstich' (Steinwall links und rechts des Seegatts), dort gibt es aber weder See noch Nehrung (Wunsch Thread Karten 13 bis 15) | Stufe 1/2 "in der Bucht", Ausbau "Einfahrt im Wellenbrecher", Stufe 3 "Hafen hinter dem Wellenbrecher" |
+| K3 | Baumenü "Bojenfeld im See", "Muringbojen im See" auf Küsten ohne See | `gewaesserIm()`: "in der Förde", "im Priel", "hinter dem Haken" ... |
+| K4 | Ziele der Bootsgeschichten in Stufe 1 und 2 ("ans andere Ende des Sees", "zur Insel im See") auch an offenen Küsten und an der Nordsee | eigene Liste `HAEFEN.kueste` mit gleich vielen Einträgen (gleiche Zufallszüge, Balancing unverändert) |
+| K5 | An offenen Küsten standen ab Stufe 3 die beiden Kaimauern des Durchstichs als Mauerstücke frei im Wasser hinter den Molenköpfen | `terrain.js baueKaimauern`: nur bei engpassArt 'durchstich' |
+| K6 | Langer Wellenbrecher West (bis 240 m): Der Molenkern war ein in die Länge gestreckter Kegelstumpf, dessen schräge Stirn mitwuchs; sein Fuß ragte 30 bis 40 m über das Ende hinaus und lag als graue Platte neben der Einfahrt (alle Küsten mit langem Wellenbrecher, gut sichtbar auf Küste 7 und 8). Die Steinschüttung am Durchstich hob an offenen Küsten flaches Wasser auf 1 m. | `terrain.js baueMolen`: Kasten mit quer eingezogener Krone, Länge genau wie das Teilstück; `gelaende.js` Steinschüttung nur bei 'durchstich' |
+| K7 | Bekannter P84-Rest: Auf Küste 7 Seed 3 liegt nördlich des Kreuzfahrtplatzes Watt. Das 180-m-Schiff kam schräg von Nordosten und schwenkte beim Einlaufen über die eigene Pier und die XL-Wanne (45 Rumpfpunkte). | `gelaende.js ZUFAHRT6`: gebaggerte Rinne nördlich des Platzes, nur wenn dort Wasser oder flaches Watt unter 0,5 m liegt, sie gebraucht wird und im tiefen Wasser endet (`zufahrtFrei`). Küste 7 Seed 3 danach ohne Funde und Hinweise |
+| K8 | Küste 9 Seed 2 und 3: auch dort kommt das Kreuzfahrtschiff schräg (Hinweis 4 bzw. 30 Rumpfpunkte, beim Verholen achteraus); nördlich liegt aber der Haken selbst (Land bis 7 m) | bleibt; eine Rinne durch den Haken würde die Küste zerschneiden. Weiter beim Großschiff-Thema |
+| K9 | Ab Stufe 5/6 liegen Kai und Pierfläche als Insel ohne Landverbindung, die Nehrungsstraße endet über Wasser (auch Küste 7 bis 9) | Thread Karten 10 bis 12 (`gelaende.js` strasseNehrung, Stufe-6-Block) |
+| K10 | Nordsee, offene Küste: Die geöffneten Schleusentore fahren in Torkammern östlich der Ostmole, die im Wasser stehen | so gelassen (Entscheidung P57: Kammer zwischen den Molen, Torkammer daneben) |
+
+Geprüft und in Ordnung: Namen und Texte der Küsten (Watt mit Prielen und Halligen, Förde mit Hafen am inneren Ende, Haken mit Leuchtturm), Molen und Wellenbrecher statt Durchstich auf allen 3 x 3 Karten, Stege und Liegeplätze im Wasser, Bojen und Ankerplätze, Seezugänge, Großschiffpiers im tiefen Wasser, Großschiffe 0 Funde auf 7 bis 9 (Seeds 1 bis 3).
+
 ## Kartenprüfung 29.11.2026: Küste 10 bis 12
 
 Thread "Karten 10 bis 12 mit Screenshots prüfen" (Jorven: alle Karten mit Screenshots prüfen, weil z. B. der Durchstich nicht überall gebraucht wird). Geprüft: Küste 10 Inselhafen, 11 Marstrand, 12 Punat, je Ostsee und Nordsee, Stufe 1 bis 7, Handy und PC (84 Bilder, `/mnt/project-files/kartenpruefung/kueste-10/` bis `kueste-12/`). Stufe 8 (Fährhafen, P71) ist noch nicht auf main und folgt mit P71.

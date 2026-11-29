@@ -26,6 +26,8 @@ const FLAECHEN = [
   { ab: 6, ...rechteck('seenotretter-west', -2, 198, 14, 214) },
   { ab: 6, ...rechteck('kreuzfahrt', -185, 196, -115, 226) },
   { ab: 6, ...rechteck('marine', -352, 196, -280, 226) },
+  // Stufe 8 (P71): Fährterminal mit Vorstau westlich des Kreuzfahrtterminals, Rampe an der Pierwurzel
+  { ab: 8, ...rechteck('faehre', -238, 196, -185, 226) },
 ];
 
 export function anlagenFlaechen(stufe) {

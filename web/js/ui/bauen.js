@@ -21,6 +21,7 @@
 // Gekauft wird nur ueber die Spielregeln (game.sim) und Services (game.services.bauen), die Preise
 // kommen aus data/economy.js. Dieses Modul rechnet keine Zahlen selbst.
 import { ECONOMY } from '../data/economy.js';
+import { gewaesserIm } from '../data/kuestennamen.js';
 import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { baueModell } from '../render/services-models.js';
 import { regelAn } from '../data/herausforderungen.js';
@@ -351,7 +352,7 @@ export function init(game) {
       const watt = !!game.gezeiten?.aktiv?.() && !!ECONOMY.nordsee?.trockenfallen;
       out.push({
         key: `bojenfeld:${a.id}`, art: 'steg', id: a.id, ueberlauf: true,
-        name: watt ? (a.erweitern ? 'Trockenfallplätze erweitern' : 'Trockenfallplätze im Watt') : a.erweitern ? 'Bojenfeld erweitern' : 'Bojenfeld im See', kosten: a.kosten,
+        name: watt ? (a.erweitern ? 'Trockenfallplätze erweitern' : 'Trockenfallplätze im Watt') : a.erweitern ? 'Bojenfeld erweitern' : `Bojenfeld ${gewaesserIm()}`, kosten: a.kosten,
         gesperrt: a.gesperrt, plaetzeNeu: a.bojen.length, ohneSchild: true,
         kurz: `+${a.bojen.length} Bojen`,
         nutzen: watt ? [
@@ -360,9 +361,9 @@ export function init(game) {
           `Gäste dort zahlen ${anteil} % vom Hafengeld. Kutter liegen gern trocken und bewerten besser. Hin und weg geht es nur, wenn über der Plate genug Wasser steht.`,
           'Büro und Gäste nehmen eine Boje erst, wenn keine Box passt. Strom und Wasser gibt es dort nicht.',
         ] : [
-          `${a.bojen.length} Muringbojen im See${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Plätze für Boote bis ${String(bf.maxLaenge ?? 9).replace(".", ",")} m lang. Strom und Wasser gibt es dort nicht.`,
+          `${a.bojen.length} Muringbojen ${gewaesserIm()}${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Plätze für Boote bis ${String(bf.maxLaenge ?? 9).replace(".", ",")} m lang. Strom und Wasser gibt es dort nicht.`,
           `Gäste an der Boje zahlen ${anteil} % vom Hafengeld. Büro und Gäste nehmen eine Boje erst, wenn keine Box passt.`,
-          'Die Bojen liegen offen im See: Bei Sturm und Starkwind schaukelt es dort.',
+          `Die Bojen liegen offen ${gewaesserIm()}: Bei Sturm und Starkwind schaukelt es dort.`,
         ],
         bedarf: () => null,
         ort: () => game.bojenfeld.ort(a.id),
@@ -495,8 +496,12 @@ export function init(game) {
         const neuGr = Object.keys(dann.mix).filter((k) => !(k in (jetzt?.mix ?? {})));
         if (neuGr.length) nutzen.push(`Jetzt kommen auch Boote der Größe ${neuGr.join(', ')}.`);
         // Was die neue Stufe sonst bringt (Stufe 7 Hafenstadt, P70: Läden an der Promenade, Belegungsplan)
-        const neuSvc = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe).map(([k]) => SERVICE_NAME[k] ?? k);
+        const neuAlle = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe);
+        const neuSvc = neuAlle.filter(([, d]) => !d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
         if (neuSvc.length) nutzen.push(`Neu zu bauen: ${neuSvc.join(', ')}.`);
+        // geschenkt (P71 Fährhafen): kommt mit dem Ausbau und läuft ab dem ersten Tag, danach ausbaubar
+        const mitDabei = neuAlle.filter(([, d]) => d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
+        if (mitDabei.length) nutzen.push(`Mit dabei: ${mitDabei.join(', ')}, ab dem ersten Tag in Betrieb.`);
         if (ECONOMY.belegungsplan?.abStufe === dann.stufe) nutzen.push('Belegungsplan je Steg für die Leitstelle.');
       }
       // Ausbau in Bauabschnitten (Roadmap P18): einzeln bezahlt, jeder Abschnitt wird ueber Nacht gebaut
@@ -1393,7 +1398,7 @@ export function init(game) {
     game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten });
     // Kleine Karte bleibt stehen, damit das neue Bauwerk sichtbar bleibt
     aktiv = null;
-    fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? `${e.plaetzeNeu} Muringbojen liegen im See. Kleine Boote können dort festmachen, ohne Strom und Wasser.` : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? 'Ein neuer Liegeplatz ist' : `${e.plaetzeNeu} neue Liegeplätze sind`} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };
+    fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? `${e.plaetzeNeu} Muringbojen liegen ${gewaesserIm()}. Kleine Boote können dort festmachen, ohne Strom und Wasser.` : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? 'Ein neuer Liegeplatz ist' : `${e.plaetzeNeu} neue Liegeplätze sind`} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };
     meldung = '';
     zeichne();
   }
