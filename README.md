@@ -48,13 +48,13 @@ Nach der Balancing-Rechnung (P17, PR 331) dauert die Ostsee 99 bis 113 Spieltage
 **Neueste Bilder aus dem Spiel** (antippen öffnet das Paket):
 
 <table><tr>
+<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P89"><img src="web/roadmap/bilder/p89-pr496-pc-krabbenfest.jpg" alt="Krabbenfest als eigenes Nordsee-Ereignis" width="100%"></a><br><sub>P89 · Krabbenfest als eigenes Nordsee-Ereignis · PR 496</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P69"><img src="web/roadmap/bilder/p69-pr488-handy-stegschilder.jpg" alt="Stegschilder mit freien Plätzen am Handy (Stufe 7)" width="100%"></a><br><sub>P69 · Stegschilder mit freien Plätzen am Handy (Stufe 7) · PR 488</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P70"><img src="web/roadmap/bilder/p70-pr477-handy-belegungsplan.jpg" alt="Stufe 7: Belegungsplan je Steg" width="100%"></a><br><sub>P70 · Stufe 7: Belegungsplan je Steg · PR 477</sub></td>
-<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P68"><img src="web/roadmap/bilder/p68-pr473-pc-voller-hafen.jpg" alt="Voller Seehafen mit Detailstufen für liegende Boote" width="100%"></a><br><sub>P68 · Voller Seehafen mit Detailstufen für liegende Boote · PR 473</sub></td>
 </tr><tr>
+<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P68"><img src="web/roadmap/bilder/p68-pr473-pc-voller-hafen.jpg" alt="Voller Seehafen mit Detailstufen für liegende Boote" width="100%"></a><br><sub>P68 · Voller Seehafen mit Detailstufen für liegende Boote · PR 473</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P69"><img src="web/roadmap/bilder/p69-pr470-pc-stegschilder.jpg" alt="Großer Hafen: Stegschilder mit freien Plätzen" width="100%"></a><br><sub>P69 · Großer Hafen: Stegschilder mit freien Plätzen · PR 470</sub></td>
 <td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P42"><img src="web/roadmap/bilder/p42-pr471-pc-wochenhafen.jpg" alt="Wochenhafen: Ergebniskarte nach der Woche" width="100%"></a><br><sub>P42 · Wochenhafen: Ergebniskarte nach der Woche · PR 471</sub></td>
-<td width="33%" valign="top"><a href="https://hjorven.github.io/hafenmeister/roadmap/#paket=P42"><img src="web/roadmap/bilder/p42-pr468-handy-hafencode.jpg" alt="Hafen als Code: Code kopieren und teilen" width="100%"></a><br><sub>P42 · Hafen als Code: Code kopieren und teilen · PR 468</sub></td>
 </tr></table>
 
 <details><summary><b>Welle 0: Gelände und Bootswege</b> (6 von 6 erledigt)</summary>
@@ -167,7 +167,7 @@ Nach der Balancing-Rechnung (P17, PR 331) dauert die Ostsee 99 bis 113 Spieltage
 |---|---|---|---|
 | [P57](https://hjorven.github.io/hafenmeister/roadmap/#paket=P57) | Nordsee mit Gezeiten spielbar machen | **erledigt** | [#450](https://github.com/hjorven/hafenmeister/pull/450) [#452](https://github.com/hjorven/hafenmeister/pull/452) [#453](https://github.com/hjorven/hafenmeister/pull/453) [#455](https://github.com/hjorven/hafenmeister/pull/455) |
 | [P58](https://hjorven.github.io/hafenmeister/roadmap/#paket=P58) | Online mit Supabase | offen |  |
-| [P89](https://hjorven.github.io/hafenmeister/roadmap/#paket=P89) | Eigenes Hafenleben Nordsee | **erledigt** |  |
+| [P89](https://hjorven.github.io/hafenmeister/roadmap/#paket=P89) | Eigenes Hafenleben Nordsee | **erledigt** | [#496](https://github.com/hjorven/hafenmeister/pull/496) |
 
 </details>
 
