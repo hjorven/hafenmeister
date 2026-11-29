@@ -476,7 +476,7 @@ export const ECONOMY = {
       ziel: { grossschiffBesuche: 6, ruf: 4.5, allePlaetze: true },
       // P70: Das Projekt der Stufe 7 erscheint erst nach der Regionsfeier (sim.canAdvanceStage). Ziel dafür ist
       // genau der Regionsabschluss oben, darum kein eigenes Gäste- oder Rufziel (gaeste 0).
-      ausbau: { id: 'yachthafen-ost', name: 'Yachthafen Ost', kosten: 54000, bautage: 3,
+      ausbau: { id: 'yachthafen-ost', name: 'Yachthafen Ost', kosten: 120000, bautage: 3,
         plaetze: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19'] } },
     // Stufe 7 Hafenstadt (P70, docs/hafenstadt.md): Yachthafen Ost mit Steg E, Hafenpromenade mit Läden,
     // Belegungsplan in der Leitstelle. Mehr große Gäste, weil es jetzt Platz für sie gibt. Letzte Stufe, bis
@@ -542,9 +542,9 @@ export const ECONOMY = {
     { id: 'yachtsteg',    stufe: 6, name: 'Yachtsteg',                kosten: 13500,
       plaetze: ['Y01', 'Y02'] },
     // P70, Stufe 7: Steg E im Yachthafen Ost wächst nach Norden, am Kopf zwei Plätze längsseits für XL
-    { id: 'e-lang',       stufe: 7, name: 'Steg E verlängern',        kosten: 15400,
+    { id: 'e-lang',       stufe: 7, name: 'Steg E verlängern',        kosten: 38000,
       plaetze: ['E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26'] },
-    { id: 'e-kopf',       stufe: 7, name: 'Kopf an Steg E',           kosten: 14500,
+    { id: 'e-kopf',       stufe: 7, name: 'Kopf an Steg E',           kosten: 32000,
       plaetze: ['E27', 'E28'] },
   ],
 
@@ -976,9 +976,9 @@ export const ECONOMY = {
     // Tagesgästen großer Schiffe; Gäste mit dem Wunsch "Bummeln" wollen sie haben.
     laeden: { abStufe: 7, stufen: [   // Läden an der Promenade
       // Ladenzeile
-      { kosten: 9800, wirkung: { kunden: { anteil: 0.45, preis: 9, wetter: { regen: 0.7, sturm: 0.3 } }, tagesgaeste: 30, ruf: 0.05 } },
+      { kosten: 14000, wirkung: { kunden: { anteil: 0.45, preis: 9, wetter: { regen: 0.7, sturm: 0.3 } }, tagesgaeste: 30, ruf: 0.05 } },
       // Ladenzeile mit Markthalle
-      { kosten: 21500, ruf: 4.4, wirkung: { kunden: { anteil: 0.7, preis: 11, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },
+      { kosten: 32000, ruf: 4.4, wirkung: { kunden: { anteil: 0.7, preis: 11, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },
     ] },
     kreuzfahrtterminal: { abStufe: 6, stufen: [   // Kreuzfahrtterminal
       // Kreuzfahrtpier
@@ -1256,13 +1256,13 @@ export const ECONOMY = {
   endlos: {
     mindestTage: 4,
     ziele: {
-      gaeste:       { start: 450,    jeSaison: 30,    max: 650 },
-      ruf:          { start: 4.4,    jeSaison: 0.05,  max: 4.8 },
-      grossschiffe: { start: 5,      jeSaison: 1,     max: 9 },
-      einnahmen:    { start: 150000, jeSaison: 10000, max: 230000 },   // in ungeraden Saisons
-      xl:           { start: 40,     jeSaison: 5,     max: 80 },       // in geraden Saisons
+      gaeste:       { start: 450,    jeSaison: 30,    max: 600 },
+      ruf:          { start: 4.5,    jeSaison: 0.05,  max: 4.8 },
+      grossschiffe: { start: 5,      jeSaison: 1,     max: 8 },
+      einnahmen:    { start: 300000, jeSaison: 10000, max: 360000 },   // in ungeraden Saisons
+      xl:           { start: 15,     jeSaison: 1,     max: 25 },       // in geraden Saisons, Ziel auf 5 gerundet: 20, ab Saison 8 25
     },
-    belohnung: { jeZiel: 2300, alleZiele: 4500 },
+    belohnung: { jeZiel: 7000, alleZiele: 14000 },
     // Rang nach gesammelten Sternen (ein Stern je erreichtem Saisonziel)
     raenge: [
       { sterne: 0,  titel: 'Hafenmeister' },
