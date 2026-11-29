@@ -301,7 +301,7 @@ export function haengeEin(addHook, { laufend, geplant, outer, bauStufe } = {}) {
 const plural = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 
-const NAMEN = {
+export const NAMEN = {
   sturm: 'Sturm', regatta: 'Regatta', hansewoche: 'Hanse-Woche', mittsommer: 'Mittsommer',
   heringstage: 'Heringstage', holzboote: 'Holzboot-Treffen', hafenfest: 'Hafenfest',
   krabbenfest: 'Krabbenfest', matjestage: 'Matjestage', kutterkorso: 'Kutterkorso',

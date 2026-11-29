@@ -19,17 +19,17 @@ export async function initVorbereiten(game) {
   // (Hanse-Woche) hat einen eigenen Platz: geplantGross().
   const geplant = () => {
     const p = game.events?.planned;
-    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay } : null;
+    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay, event: p.event } : null;
   };
   const geplantGross = () => {
     const p = game.events?.gross;
-    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay } : null;
+    return p ? { id: p.id, startDay: p.startDay, endDay: p.endDay, event: p.event } : null;
   };
   const serviceName = (id) => game.services?.katalog?.find?.((x) => x.id === id)?.name ?? id;
   const bauStufe = (id) => game.events?.bauStufe?.(id) ?? 0;
   const laufend = () => {
     const c = game.events?.current;
-    return c ? { id: c.id, startDay: c.startDay, endDay: c.endDay } : null;
+    return c ? { id: c.id, startDay: c.startDay, endDay: c.endDay, event: c.event } : null;
   };
   const outer = () => game.events?.modifiers?.()?.satisfaction?.outer ?? 0;
   V.haengeEin(api.addHook, { laufend, geplant, outer, bauStufe });
@@ -88,7 +88,7 @@ export async function initVorbereiten(game) {
     const g = istGross(geplantGross()) ? geplantGross() : (istGross(laufend()) ? laufend() : null);
     if (!r && g && s.stage >= 5) {
       const art = g.id;
-      const name = g.event?.title ?? 'Fest';
+      const name = g.event?.title ?? V.NAMEN?.[art] ?? 'Fest';
       const v = s.modules?.vorbereitung?.[art];
       const haben = v && v.startDay === g.startDay ? v.plaetze.length : 0;
       const n = V.freihaltenAnzahl(art, s.stage);
