@@ -792,6 +792,8 @@ export function init(game) {
     const a = rec.anim;
     if (!rec.fahrbild || rec.fahrStufe !== stufe) { fahrbildBacken(rec, stufe); return; }
     rec.fahrT += dt;
+    // Treffkasten an: ein Boot kann erst nach dem Backen antippbar werden (userData.pick)
+    if (!rec.treffer || !(rec.treffer.layers.mask & 1)) trefferAn(rec, true);
     if (fahrKennung(a.model, rec.treffer) !== rec.fahrSig) { fahrbildBacken(rec, stufe); return; }
     if (rec.fahrT >= FAHR_NEU && fahrPose(a.model) !== rec.fahrPose) fahrbildBacken(rec, stufe);
   }

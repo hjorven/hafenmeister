@@ -149,7 +149,16 @@ test.describe('Detailstufen der Boote', () => {
         const x = (v.x + 1) / 2 * g.camera.screenW, y = (1 - v.y) / 2 * g.camera.screenH;
         const p = g.pick(x, y, { types: ['boat'] });
         geprueft++;
-        if (p?.id === a.id) treffer++;
+        // Ein anderes Boot davor (näher an der Kamera) darf den Tipp abfangen
+        const vor = p && p.type === 'boat' && p.id !== a.id && g.boatAnim.boats.find((b) => b.id === p.id);
+        const naeher = vor && Math.hypot(vor.x - cam.position.x, vor.z - cam.position.z) < Math.hypot(a.x - cam.position.x, a.z - cam.position.z);
+        if (p?.id === a.id || naeher) treffer++;
+        else {
+          const w = a.model.getWorldPosition(new g.THREE.Vector3());
+          const k = a.model.getObjectByName('lod-treffer');
+          let shown = true; for (let o = a.model; o; o = o.parent) if (!o.visible) shown = false;
+          fehlTipps.push(`${a.id} -> ${p ? p.type + ' ' + p.id : 'nichts'} [pick ${!!a.model.userData.pick} welt ${w.x.toFixed(1)},${w.z.toFixed(1)} a ${a.x.toFixed(1)},${a.z.toFixed(1)} kasten ${k ? k.layers.mask : '-'} shown ${shown} skala ${a.model.scale.x.toFixed(2)} zustand ${a.state ?? a.phase ?? '?'}]`);
+        }
       }
       return { geprueft, treffer, stand: g.bootLod.stand() };
     });
@@ -209,13 +218,22 @@ test.describe('Detailstufen der Boote', () => {
     // holt Boote näher heran, die dann zu Recht wieder ihr echtes Modell zeigen
     await page.waitForFunction(() => window.hafenmeister?.bootLod && window.hafenmeister.camera, null, { timeout: 40_000 });
     await page.evaluate(() => window.hafenmeister.camera.reset());
-    await page.waitForFunction(() => window.hafenmeister.bootLod.stand().fahrbild > 3, null, { timeout: 60_000, polling: 250 });
-    await page.evaluate(() => window.hafenmeister.setPaused(true));
-    await warte(page, 1200);
+    // Im selben Augenblick anhalten, sonst laufen die Boote bei Testtempo 150 schon in ihre Boxen
+    await page.waitForFunction(() => {
+      const g = window.hafenmeister;
+      // mindestens zwei Boote mit Fahrbild im Bild (viele fahren noch weit draußen auf See)
+      const v = new g.THREE.Vector3();
+      const imBild = g.boatAnim.boats.filter((a) => a.model.children.some((k) => k.userData.lodFahrbild)
+        && (v.set(a.x, 0.6, a.z).project(g.camera.camera), Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9)).length;
+      if (imBild < 2) return false;
+      g.setPaused(true);
+      return true;
+    }, null, { timeout: 90_000, polling: 250 });
+    await warte(page, 300);
     const r = await page.evaluate(() => {
       const g = window.hafenmeister, cam = g.camera.camera, v = new g.THREE.Vector3();
       const fahrend = g.boatAnim.boats.filter((a) => a.model.children.some((k) => k.userData.lodFahrbild));
-      let geprueft = 0, treffer = 0, fehler = [];
+      let geprueft = 0, treffer = 0, fehler = [], ziel = null; const fehlTipps = [];
       for (const a of fahrend) {
         // Jedes sichtbare Teil ist entweder im Fahrbild (versteckt) oder nicht backbar (Heckwelle)
         let bild = 0, offen = 0;
@@ -228,20 +246,35 @@ test.describe('Detailstufen der Boote', () => {
           }
         });
         if (bild > 3 || offen > 0) fehler.push(`${a.id}: ${bild} Netze, ${offen} Teile doppelt`);
-        if (geprueft >= 8) continue;
+        const kasten = a.model.getObjectByName('lod-treffer');
+        if (a.model.userData.pick && (!kasten || !(kasten.layers.mask & 1))) fehler.push(`${a.id}: kein Treffkasten`);
         v.set(a.x, 0.6, a.z).project(cam);
         if (Math.abs(v.x) > 0.9 || Math.abs(v.y) > 0.9) continue;
+        // Ziel für die Nahprüfung: ein Boot im Bild (weit draußen auf See kommt die Kamera nicht hin)
+        ziel ??= a;
+        // Vorbeifahrende Boote ohne Ziel im Hafen sind auch mit echtem Modell nicht antippbar
+        if (geprueft >= 8 || !a.model.userData.pick) continue;
         const x = (v.x + 1) / 2 * g.camera.screenW, y = (1 - v.y) / 2 * g.camera.screenH;
         const p = g.pick(x, y, { types: ['boat'] });
         geprueft++;
-        if (p?.id === a.id) treffer++;
+        // Ein anderes Boot davor (näher an der Kamera) darf den Tipp abfangen
+        const vor = p && p.type === 'boat' && p.id !== a.id && g.boatAnim.boats.find((b) => b.id === p.id);
+        const naeher = vor && Math.hypot(vor.x - cam.position.x, vor.z - cam.position.z) < Math.hypot(a.x - cam.position.x, a.z - cam.position.z);
+        if (p?.id === a.id || naeher) treffer++;
+        else {
+          const w = a.model.getWorldPosition(new g.THREE.Vector3());
+          const k = a.model.getObjectByName('lod-treffer');
+          let shown = true; for (let o = a.model; o; o = o.parent) if (!o.visible) shown = false;
+          fehlTipps.push(`${a.id} -> ${p ? p.type + ' ' + p.id : 'nichts'} [pick ${!!a.model.userData.pick} welt ${w.x.toFixed(1)},${w.z.toFixed(1)} a ${a.x.toFixed(1)},${a.z.toFixed(1)} kasten ${k ? k.layers.mask : '-'} shown ${shown} skala ${a.model.scale.x.toFixed(2)} zustand ${a.state ?? a.phase ?? '?'}]`);
+        }
       }
-      return { n: fahrend.length, geprueft, treffer, fehler, ziel: fahrend[0] && { x: fahrend[0].x, z: fahrend[0].z, id: fahrend[0].id } };
+      return { n: fahrend.length, geprueft, treffer, fehler, fehlTipps, ziel: ziel && { x: ziel.x, z: ziel.z, id: ziel.id } };
     });
     expect(r.n, 'fahrende Boote mit Fahrbild').toBeGreaterThanOrEqual(2);
     expect(r.fehler).toEqual([]);
-    expect(r.treffer, `antippbar (${r.geprueft} geprüft)`).toBeGreaterThanOrEqual(Math.max(1, r.geprueft - 1));
+    expect(r.treffer, `antippbar (${r.geprueft} geprüft): ${r.fehlTipps.join(', ')}`).toBe(r.geprueft);
     // Ganz nah: wieder das echte Modell, alle Teile auf der normalen Ebene
+    expect(r.ziel, 'ein fahrendes Boot im Bild').toBeTruthy();
     await page.evaluate((z) => window.hafenmeister.camera.flyTo(z.x, z.z, 12), r.ziel);
     await page.waitForFunction((id) => {
       const g = window.hafenmeister, a = g.boatAnim.boats.find((b) => b.id === id);
@@ -249,6 +282,13 @@ test.describe('Detailstufen der Boote', () => {
       if (a.model.children.some((k) => k.userData.lodFahrbild)) return false;
       let versteckt = 0; a.model.traverse((o) => { if ((o.isMesh || o.isLine) && o.name !== 'lod-treffer' && !(o.layers.mask & 1)) versteckt++; });
       return versteckt === 0;
-    }, r.ziel.id, { timeout: 10_000 });
+    }, r.ziel.id, { timeout: 10_000 }).catch(async (e) => {
+      const d = await page.evaluate((id) => {
+        const g = window.hafenmeister, a = g.boatAnim.boats.find((b) => b.id === id), c = g.camera.camera.position;
+        const vers = []; a.model.traverse((o) => { if ((o.isMesh || o.isLine) && o.name !== 'lod-treffer' && !(o.layers.mask & 1)) vers.push(`${o.name || o.type}:${o.layers.mask}`); });
+        return { fahrbild: a.model.children.filter((k) => k.userData.lodFahrbild).length, vers: vers.slice(0, 8), n: vers.length, cam: [c.x, c.y, c.z].map((x) => x.toFixed(1)), boot: [a.x.toFixed(1), a.z.toFixed(1)], parent: !!a.model.parent, sichtbar: a.model.visible, versteckt: a.versteckt, zustand: a.state, lod: g.bootLod.stand() };
+      }, r.ziel.id);
+      throw new Error(`${e.message}\n${JSON.stringify(d)}`);
+    });
   });
 });
