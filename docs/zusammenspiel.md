@@ -506,7 +506,7 @@ Bilder: `/mnt/project-files/kartenpruefung/kueste-13/` bis `kueste-15/` (je Küs
 
 Geprüft und in Ordnung: Stege, Gebäude und Bojen an Land beziehungsweise im Wasser auf allen drei Küsten, Ankerfeld und Wartebojen im freien Wasser, Großschiffpiers ab Stufe 6 im tiefen Wasser, Steg E (Stufe 7) im Becken Ost, Fähranleger (Stufe 8) an der Westseite der Pier P im tiefen Wasser auf allen drei Küsten. Auf Shilshole Bay trägt der natürliche Wellenbrecher ab Stufe 5 Kai und Piers mit Landanschluss im Westen, das passt zum echten Vorbild.
 
-![Küste 14 und 15, Stufe 3 auf main 30.11.: oben Nordsee, unten Ostsee, Becken bis ans Ufer geschlossen](zusammenspiel/karten-14-15-wellenbrecher.jpg)
+![Küste 14 und 15, Stufe 3 auf main 30.11.: oben Küste 14, unten 15, links Nordsee, rechts Ostsee; Becken bis ans Ufer geschlossen](zusammenspiel/karten-14-15-wellenbrecher.jpg)
 ## Kartenprüfung Küste 1 bis 3 (29.11.2026)
 
 Thread "Karten 1 bis 3 mit Screenshots prüfen" (Jorven: alle Karten mit Bildern prüfen, weil zum Beispiel der Durchstich nicht überall gebraucht wird). Geprüft: Küste 1 Nehrung, 2 Offene Bucht, 3 Flussmündung, Seeds 1 und 5, Ostsee und Nordsee (Nordsee nur 1 und 3, `REVIERE.nordsee.kuesten`), Stufen 1 bis 7 (Stufe 8 ist noch nicht auf main), PC und Handy: 280 Bilder, je Lage Startansicht und Draufsicht. Dazu Geländekarten aus `punkt()` für 24 bis 100 Seeds. Bilder: `/mnt/project-files/kartenpruefung/kueste-1/` bis `kueste-3/`.
