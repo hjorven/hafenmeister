@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Bodden und Schären: Das tiefere Wasser vor der Hafeneinfahrt läuft jetzt unregelmäßig ins flache Wasser aus. Vorher lag es als scharfes dunkles Rechteck im Bodden, wie ein Schwimmbecken.
 - Kreuzfahrtschiff: Die Schlepper ziehen es beim Ablegen und Einlaufen erst ganz von der Pier weg, bevor es dreht. In engen Häfen wie dem Bodden drehen sie es um den Bug, damit das Heck vom Steg weg ins Becken schwenkt. Vorher strich es auf vielen Küsten mit dem Bug über die Pier, über die Seebrücke oder durch den Ankerplatz der Traditionssegler.
 - Inselfähre im Fährhafen: Sie fährt jetzt bis hinter die Kreuzfahrtpier, bevor sie eindreht, und rutscht dafür notfalls quer. Vorher schwenkte ihr Rumpf beim Ein- und Auslaufen über die Pierspitze und auf manchen Küsten durch den Liegeplatz des Kreuzfahrtschiffs. Die Fähre ist mit 52 m etwas kürzer geworden.
 - Wellenbrecher an offenen Küsten reichen jetzt bis ans Ufer: Kein Boot fährt mehr außen um Einfahrt oder Seeschleuse herum.
