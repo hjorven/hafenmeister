@@ -236,4 +236,4 @@ Anlass: Die Zeitraffer-Abnahme auf `main` 0ae327e8 (`/mnt/project-files/zeitraff
 
 Langzeit (`--langzeit 4 --laeufe 8`, geschickt): Abschluss Ostsee Tag 102, Nordsee Tag 101; Einnahmen je Tag Stufe 5 / 6 / 7 / 8 Ostsee 9.154 / 15.251 / 21.901 / 26.236 €, Nordsee 8.780 / 14.133 / 20.971 / 25.272 €; Saisonziele gleich oft erreicht.
 
-Die Quote bleibt bewusst 1 bis 2 Punkte unter der Ostsee: Wer auf die Flut wartet, verliert keine Geduld (Abschnitt 8). Offen: Ein paralleler Fix lässt Boote an der Nordsee bei Sturm nicht mehr über Land fahren; danach wird nachgemessen.
+Die Quote bleibt bewusst 1 bis 2 Punkte unter der Ostsee: Wer auf die Flut wartet, verliert keine Geduld (Abschnitt 8). Nachgemessen am 30.11. auf main 920981a (nach PR 511, Boote fahren an der Nordsee nicht mehr über Land): dieselben Werte, 30 Läufe Zeitraffer-Profil Nordsee 107 (Ostsee 107), geschickt 102 (102), Quote 20,0 % (21,5 %). PR 511 ändert Wege und Bild, nicht die Spielregeln, darum bleibt die Rechnung gleich; eine neue Zeitraffer-Serie im Browser zeigt, ob sich im Spiel noch etwas verschiebt.
