@@ -19,7 +19,7 @@ for (const F of FORMEN) {
     const f = [];
     for (const R of ['ostsee', 'nordsee']) {
       const reg = REGIONEN[R];
-      for (const st of [1, 2, 3, 4, 5, 6, 7]) {
+      for (const st of [1, 2, 3, 4, 5, 6, 7, 8]) {
         for (const [px, py] of festePunkte(st).fahrwasser) if (-punkt(px, py, st, reg).h < (st <= 2 ? 1.6 : 3)) f.push(`${R} Stufe ${st} Fahrwasser ${px},${py}`);
         const w = warteplaetze(st, reg);
         for (const b of w.bojen) if (-punkt(b.px, b.py, st, reg).h <= 1.2) f.push(`${R} Stufe ${st} Boje ${b.id}`);
@@ -28,7 +28,7 @@ for (const F of FORMEN) {
         for (const o of [...w.bojen, ...w.ankerplaetze]) if (warteplatzTiefe(o, st, reg) < 0.8) f.push(`${R} Stufe ${st} Schwoikreis ${o.id} am Ufer`);
       }
       // Seeweg: von außerhalb der Karte über mindestens 2,5 m tiefes Wasser bis vor die Einfahrt, aus mehreren Richtungen
-      for (const st of R === 'ostsee' ? [1, 3, 6, 7] : [3, 7]) {
+      for (const st of R === 'ostsee' ? [1, 3, 6, 7, 8] : [3, 7, 8]) {
         const zug = seezugaenge(st, R);
         if (!zug.length || zug.some((q) => q.aufKarte)) f.push(`${R} Stufe ${st} kein Seeweg von außerhalb der Karte`);
         else if (zug[0].tiefeM < 2.5) f.push(`${R} Stufe ${st} Seeweg nur ${zug[0].tiefeM} m tief`);

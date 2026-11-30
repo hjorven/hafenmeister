@@ -16,13 +16,14 @@
 //   node tools/balance.mjs --spieler zeitraffer   wie der Bot im Zeitraffer (Vergleich mit dem Spiel)
 //   node tools/balance.mjs --ohne-ansicht         nur die Regeln, ohne Zeit der 3D-Ansicht
 //   node tools/balance.mjs --preis gehoben        Preisstufe für alle so wählen (P35; sonst je Profil, siehe PROFILE)
-//   node tools/balance.mjs --revier nordsee       Nordsee-Hafen mit Ebbe und Flut (P57, docs/nordsee.md)
+//   node tools/balance.mjs --revier nordsee       Nordsee-Hafen mit Ebbe und Flut und Startgeld aus 4 Ankern (P57, docs/nordsee.md)
 //   node tools/balance.mjs --langzeit 4           nach dem Abschluss 4 Saisons weiter: Stufe 7, Saisonziele, Leerlauf
 //
 // Services kommen aus web/js/services/rules.js, Ereignisse sind nicht eingerechnet
 // (siehe docs/balancing.md).
 
 import { pathToFileURL } from 'node:url';
+import { startgeld as nordseeStartgeld } from '../web/js/save/reviere.js';
 import { ECONOMY as E } from '../web/js/data/economy.js';
 import { HAFEN as HAFEN_DATEI } from '../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
@@ -122,7 +123,8 @@ export function pruefen() {
   }
   for (const [k, s] of Object.entries(E.services)) {
     s.stufen.forEach((st, i) => {
-      if (!(st.kosten > 0)) fehler.push(`services.${k}[${i}]: kosten fehlt`);
+      // geschenkt (P71 Fährhafen): die erste Stufe kommt mit dem Ausbau und kostet nichts
+      if (!(st.kosten > 0) && !(s.geschenkt && i === 0 && st.kosten === 0)) fehler.push(`services.${k}[${i}]: kosten fehlt`);
       if (st.unterhalt) fehler.push(`services.${k}[${i}]: unterhalt ist verboten (keine laufenden Kosten)`);
     });
   }
@@ -174,16 +176,21 @@ let MIT_ANSICHT = true;
 let PREIS = null;
 // Revier (P57): 'ostsee' (Standard) oder 'nordsee' (Ebbe und Flut, features/gezeiten-regeln.js)
 let REVIER = 'ostsee';
+// Ruf des Ostsee-Hafens beim Wechsel an die Nordsee (Startgeld), wie im Zeitraffer
+const START_RUF = 4;
 
 // weiter: so viele Spieltage nach dem Regionsabschluss weiterspielen (Langzeitspiel: Stufe 7, Saisonziele des
 // Endlosspiels aus features/aufstieg.js). 0 = die Partie endet mit dem Abschluss.
-export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll = null, mitEreignissen = true, beobachter = null, ansicht = MIT_ANSICHT, weiter = 0, revier = REVIER } = {}) {
+export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll = null, mitEreignissen = true, beobachter = null, ansicht = MIT_ANSICHT, weiter = 0, revier = REVIER, startgeld = null } = {}) {
   const prof = PROFILE[profilName];
   // Mit Ansicht: eigene Warteschlangen-Regeln je Spiel, die Anfahrt folgt der Stufe (siehe ablegen())
   const regeln = ansicht ? { ...RULES, queue: { ...RULES.queue, approachMax: ANSICHT.anfahrt[1] } } : RULES;
   const ctx = sim.createContext({ boatTypes: BOAT_CATALOG, harbor: HAFEN, rules: regeln });
   const state = createState({ seed, rules: regeln });
   state.region = revier;
+  // Startgeld wie im Spiel: ein neuer Nordsee-Hafen bekommt Geld aus dem Ruf des Ostsee-Hafens (save/reviere.js),
+  // gerechnet mit START_RUF Ankern wie der Zeitraffer (tools/zeitraffer/lauf.cjs)
+  state.money = startgeld ?? (revier === 'nordsee' ? nordseeStartgeld(START_RUF) : state.money);
   // Wie die Ansicht im Spiel: abreisende Boote melden 'boot:noch-in-box', bis ihre Ablegezeit um ist
   const ablegen = () => {
     if (!ansicht) return;
@@ -350,6 +357,8 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
   const stufeErreicht = () => {
     lauf.stufeTag[state.stage] = state.day;
     protokoll?.push(`Tag ${state.day}: Stufe ${state.stage} erreicht`);
+    // Geschenkte Services kommen mit dem Ausbau (P71: Inselfähre mit dem Fähranleger, wie render/services.js)
+    if (SVC.geschenke(svc, { stufe: state.stage, tag: state.day }).length) effekte = SVC.effekte(svc);
   };
   // Morgens: der Abschnitt von gestern ist fertig, der letzte schließt den Ausbau ab
   const bauMorgens = () => {
@@ -605,7 +614,7 @@ function langzeit(laeufe, saisons) {
     const ok = res.filter((x) => x.ende);
     const q = (f) => quantil(ok.map(f).filter((v) => v != null), 0.5);
     console.log(`\nLangzeit ${profil} (${ok.length} von ${laeufe} Läufen bis zum Abschluss, danach ${weiter} Tage = ${saisons} Saisons)`);
-    console.log(`Abschluss an Tag ${q((x) => x.ende)}, Geld dabei ${q((x) => x.nach.geldBeiAbschluss)} €, Stufe ${ab + 1} ${q((x) => x.stufeTag[ab + 1] != null ? x.stufeTag[ab + 1] - x.ende : null)} Tage danach, letzter Kauf ${q((x) => (x.nach.letzterKaufTag ?? x.ende) - x.ende)} Tage danach`);
+    console.log(`Abschluss an Tag ${q((x) => x.ende)}, Geld dabei ${q((x) => x.nach.geldBeiAbschluss)} €, ${[ab + 1, ab + 2].filter((n) => n <= RULES.maxStage).map((n) => `Stufe ${n} ${q((x) => x.stufeTag[n] != null ? x.stufeTag[n] - x.ende : null)} Tage danach`).join(', ')}, letzter Kauf ${q((x) => (x.nach.letzterKaufTag ?? x.ende) - x.ende)} Tage danach`);
     console.log(`Saisontage ohne Kauf nach dem Abschluss: ${q((x) => x.nach.leerTage)} von ${q((x) => x.nach.saisonTage)}, Geld am Ende ${q((x) => x.nach.geldAmEnde)} €`);
     const tage = {}; const summe = {};
     for (const x of ok) {

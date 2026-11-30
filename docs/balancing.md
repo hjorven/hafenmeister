@@ -335,6 +335,20 @@ Auftrag aus dem Arbeitsplan (Abschnitt 3, Nr. 2): Kosten der Stufen 7 bis 20 an 
 - **Einmalige Senken ab Stufe 7** (`economy.js`, `verschoenern`): vierter Abschnitt Bänke am Wasser 12.000 € (4 Bänke, Bänke dann 12 Stück wie die anderen Arten, mehr erlaubt die Grenze von 12 Stück je Art nicht), Anstrich in Stufe 7 9.000 €. Im Browser geprüft: alle 12 Bänke finden in Stufe 7 einen Platz.
 - `--langzeit` kauft nach dem Abschluss auch Verschönern und Anstrich. Ergebnis (12 Läufe, 4 Saisons): letzter Kauf geschickt 61 statt 9 Tage nach dem Abschluss (der Anstrich jede Saison), 56 statt 58 von 64 Saisontagen ohne Kauf. Der Ruf steigt mit der Deko (geschickt 4,91 statt 4,69), das Saisonziel Ruf bleibt erreichbar.
 
+## Langzeitspiel: Stufe 8 Fährhafen (29.11.2026)
+
+Messung `node tools/balance.mjs --langzeit 4` (12 Läufe je Spielertyp, nach dem Abschluss 4 Saisons), mit P71: Fähranleger 230.000 € (Ziel 600 Gäste in Stufe 7, Ruf 4,5), Fährlinie geschenkt, Ausbauten 30.000 + 40.000 + 45.000 €. Der Bot bekommt die Fährlinie wie im Spiel mit dem Ausbau (`SVC.geschenke`).
+
+| | geschickt | gemütlich |
+|---|---|---|
+| Stufe 7 nach dem Abschluss | 3 Tage | 6 Tage |
+| Stufe 8 nach dem Abschluss | 25 Tage | 30 Tage |
+| Einnahmen je Tag Stufe 7 / 8 | 21.852 / 26.128 € | 19.303 / 24.490 € |
+| letzter Kauf nach dem Abschluss | 62 Tage | 62 Tage |
+| Saisontage ohne Kauf | 52 von 64 | 46 von 64 |
+
+Zwischen Stufe 7 und 8 liegen rund 22 bis 24 Spieltage (Plan: 10 bis 20 je Stufe; das Gästeziel 600 bremst, nicht das Geld). Die Ausbauten der Fährlinie kosten zusammen rund 4,5 Tageseinnahmen der Stufe 8. Die Saisonziele bleiben wie mit P70 erreichbar. Danach ist wieder zu viel Geld da (rund 1 Mio. € am Ende); das löst P72 (Stufe 9) mit seinem Ausbau und der Werft.
+
 ## Was noch auffällt
 
 - **Sparphasen am Ende jeder Stufe:** Die längste Zeit ohne Kauf liegt bei 12 bis 23 Spieltagen, jeweils während man auf das große Bauprojekt spart. Ereignisse füllen diese Zeit, trotzdem empfehle ich für die Oberfläche einen Sparbalken am Bauprojekt, der sich sichtbar füllt. Dann fühlt sich Sparen wie Fortschritt an.

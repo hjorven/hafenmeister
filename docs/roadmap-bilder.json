@@ -1573,6 +1573,61 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "nordsee-p89/krabbenfest-pc.png"
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre am Fähranleger",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-am-anleger.png"
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre legt nach Fahrplan ab",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-legt-ab.png"
+  },
+  {
+   "datei": "p71-pr497-handy-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Fähre mit Autos am Anleger",
+   "pr": 497,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/handy-faehre-am-anleger.png"
+  },
+  {
+   "datei": "p84-pr513-pc-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff verholt im Bodden ohne Pierberührung",
+   "pr": 513,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/pc-kueste4-verholen.png"
+  },
+  {
+   "datei": "p84-pr513-handy-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff dreht vor der Pier (Handy)",
+   "pr": 513,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png"
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "db16ce7"
+  "commit": "d491be0"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1564,13 +1564,20 @@
    "id": "P71",
    "titel": "Stufe 8 Fährhafen",
    "inhalt": "Fähranleger, Inselfähre nach Fahrplan",
-   "thread": "neu",
+   "thread": "erledigt (PR 497, 29.11.: Fähranleger an der Kreuzfahrtpier 230.000 €, Inselfähre nach Fahrplan mit drei Ausbauten, Gästewunsch Inselausflug, faehrhafen.md)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    29,
+    497
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    143,
+    144,
+    145
+   ]
   },
   {
    "id": "P72",
@@ -1738,7 +1745,10 @@
    "abschnitt": "Pakete aus den Funden vom 15.11.2026",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    146,
+    147
+   ]
   },
   {
    "id": "P85",
@@ -4831,22 +4841,22 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 5,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 12,
+    "offen": 11,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 74,
+  "erledigt": 75,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 13,
+  "offen": 12,
   "entfaellt": 1,
   "alle": 88
  },
@@ -6575,97 +6585,161 @@
    "datum": "2026-11-29",
    "quelle": "nordsee-p89/krabbenfest-pc.png",
    "nr": 142
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre am Fähranleger",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-am-anleger.png",
+   "nr": 143
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre legt nach Fahrplan ab",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-legt-ab.png",
+   "nr": 144
+  },
+  {
+   "datei": "p71-pr497-handy-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Fähre mit Autos am Anleger",
+   "pr": 497,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/handy-faehre-am-anleger.png",
+   "nr": 145
+  },
+  {
+   "datei": "p84-pr513-pc-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff verholt im Bodden ohne Pierberührung",
+   "pr": 513,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/pc-kueste4-verholen.png",
+   "nr": 146
+  },
+  {
+   "datei": "p84-pr513-handy-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff dreht vor der Pier (Handy)",
+   "pr": 513,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png",
+   "nr": 147
   }
  ],
  "neueBilder": [
+  147,
+  145,
   142,
   139,
   138,
   135,
   134,
   133,
-  131,
-  130,
-  128
+  131
  ],
  "merges": [
   {
    "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: Bilder und PR 496 für P89 Eigenes Hafenleben Nordsee",
-   "pr": 500,
+   "titel": "Roadmap-Pflege: Bilder für P84 Großschiffwege (PR 513)",
+   "pr": 514,
    "pakete": [
-    "P89"
+    "P84"
    ]
   },
   {
    "datum": "2026-11-29",
-   "titel": "Hafenhorn zählt die echte Haltezeit (Wackeltest am PC behoben)",
-   "pr": 499,
+   "titel": "Kreuzfahrtschiff verholt ohne Pierberührung (alle 15 Küsten, Stufe 7 und 8)",
+   "pr": 513,
    "pakete": []
   },
   {
    "datum": "2026-11-29",
-   "titel": "Fernglas-Test am Handy stabil: echte Ursachen behoben",
-   "pr": 498,
+   "titel": "Inselfähre streift Pier P nicht mehr, Großschiffprüfung zählt Stege und fremde Wannen",
+   "pr": 512,
    "pakete": []
   },
   {
    "datum": "2026-11-29",
-   "titel": "Prüfwelle Einstieg und Spielarten: Geduld im Einstieg, Kamera, Einführung nach Kreativ",
-   "pr": 484,
+   "titel": "Nordsee-Schwierigkeit an die Ostsee angleichen",
+   "pr": 510,
    "pakete": []
   },
   {
    "datum": "2026-11-29",
-   "titel": "P89: Nordsee mit eigenem Hafenleben",
-   "pr": 496,
+   "titel": "Zeitraffer: Laden mit längerer Frist und zweitem Versuch",
+   "pr": 509,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Wellenbrecher an offenen Küsten bis ans Ufer führen",
+   "pr": 507,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Arbeitsplan: Prüfwelle, P71, P89 gemergt; Abnahme 0ae327e8; Nordsee über Land und Tempo, danach P72",
+   "pr": 508,
    "pakete": [
-    "P89"
+    "P71",
+    "P89",
+    "P72"
    ]
   },
   {
    "datum": "2026-11-29",
-   "titel": "PC und Tablet: ein Fenster zur Zeit, Pfeile und Tasten ohne Doppelwirkung, Logbuch-Reiter, Klicken statt Tippen am PC",
-   "pr": 487,
+   "titel": "Kartenprüfung Küste 1 bis 3: Hafenort nie mehr auf einer Insel",
+   "pr": 502,
    "pakete": []
   },
   {
    "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: P69 Handy-Stegschilder (PR 488) mit Bild",
-   "pr": 494,
+   "titel": "Kartenprüfung 10-12: Straßendamm zum Kai, Pieranlagen nicht mehr als Insel",
+   "pr": 503,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bilder und PR 497 für P71 Stufe 8 Fährhafen",
+   "pr": 506,
    "pakete": [
-    "P69"
+    "P71"
    ]
   },
   {
    "datum": "2026-11-29",
-   "titel": "Ton und Stimmung: weniger Dauerklicks, Feuerwerk und Donner, Nacht und belebter Hafen, Schilder ohne Überlappung",
-   "pr": 483,
+   "titel": "Kartenprüfung Küste 7 bis 9: Namen je Küste, Molen und Kaimauern an offenen Küsten, Zufahrt zum Kreuzfahrtplatz im Watt",
+   "pr": 501,
    "pakete": []
   },
   {
    "datum": "2026-11-29",
-   "titel": "Geldrahmen ab Stufe 7: Kostenspalte Stufe 8 bis 20, einmalige Senken",
-   "pr": 495,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Nordsee prüfen: Priel in Stufe 1-2 spürbar, Hafengeld 1,1, Pegel Hoch-/Niedrigwasser, Stufennamen am Priel, Ausbau-Namen nach createContext",
-   "pr": 485,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Balancing Stufe 2: Durchstich 1.500 statt 2.200 € (Prüfwelle)",
-   "pr": 491,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Balancing Stufe 7 und Saisonziele nach Langzeitmessung",
-   "pr": 489,
-   "pakete": []
+   "titel": "Stufe 8 Fährhafen: Fähranleger und Inselfähre nach Fahrplan (P71)",
+   "pr": 497,
+   "pakete": [
+    "P71"
+   ]
   }
  ]
 }
