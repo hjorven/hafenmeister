@@ -10,6 +10,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 - Bauen am Handy: Der Rat „Als Nächstes“ steht auf zwei Zeilen statt abgeschnitten auf einer.
 - Leine annehmen: Kommen zwei Boote gleichzeitig an Nachbarboxen, liegen die beiden Knöpfe nicht mehr übereinander. Der zweite erscheint, sobald der erste erledigt ist.
 - Menschen: Wer zur Siegerehrung oder in den Ort geht, bleibt nicht mehr bis zur Brust im Wasser an einer Badestelle stehen.
+- Seltene Besucher: Die Funk-Anmeldung (Ehrenplatz freihalten) bleibt in der Pause stehen, bis du entscheidest, statt nach 22 Sekunden zu verschwinden.
 - Dauerlieger: Ist ein Dauerlieger auf Törn, wird seine Box nicht mehr zur Doppelbox umgebaut, und beim Ausbau zur nächsten Stufe legt das Spiel kein anderes Boot auf seinen Platz. Vorher kam er manchmal an eine Box zurück, die es nicht mehr gab, oder ein Boot blieb ohne Vertrag liegen.
 - Stammgäste: Ein Stammgast, den du als Dauerlieger behalten hast, kommt nicht zusätzlich als Gast, während sein Boot auf Törn oder im Winterlager ist.
 - Umgelegte Boote: Die Crew geht beim Umlegen mit an den neuen Platz, statt am alten Steg stehen zu bleiben. Auch im ganz vollen Hafen macht der Hafenmeister seinen Rundgang.

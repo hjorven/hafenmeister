@@ -690,7 +690,8 @@ async function start(game) {
     leuchte(steht ? ziel : null);
     if (!steht) return;
     zeichne();
-    aktuell.sichtbar += dt;
+    // Bei Pause steht die Meldung, bis der Spieler entscheidet (wer anhält, will in Ruhe lesen)
+    if (!game.paused) aktuell.sichtbar += dt;
     const grenze = aktuell.typ === 'verpasst' ? KURZ_S : SICHTBAR_S;
     if (aktuell.sichtbar >= grenze) fertig();
   }
