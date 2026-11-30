@@ -4,8 +4,11 @@
 // und prüft den ganzen Rumpf gegen Land (istWasser wie der Härtetest) und gegen zu flaches Wasser.
 //
 // Aufruf im Repo-Ordner:
-//   node tools/grossschiffe/pruefen.cjs [--kuesten 1-15] [--seeds 1,2,3] [--stufe 6] [--json DATEI]
-// Ende "0 Funde." heißt: kein Rumpfpunkt auf Land.
+//   node tools/grossschiffe/pruefen.cjs [--kuesten 1-15] [--seeds 1,2,3] [--stufe 6] [--revier ostsee|nordsee] [--json DATEI] [--nur-land]
+// Ende "0 Funde." heißt: kein Rumpfpunkt auf Land, auf einem Steg, einer Pier, einem Liegeplatz oder in der
+// Liegewanne eines anderen Großschiffs (seit 29.11., Kartenprüfung: die Inselfähre streifte Pier P, und das
+// stand nur als Hinweis da). --nur-land zählt wie vorher nur Land als Fund, Stege und Wannen als Hinweis.
+// Über Bojen und Ankerplätze zu fahren bleibt ein Hinweis.
 const path = require('node:path');
 const fs = require('node:fs');
 const { serve, ladePlaywrightOhneLauf } = (() => {
@@ -21,6 +24,8 @@ const liste = (s) => s.split(',').flatMap((t) => { const [a, b] = t.split('-').m
 const KUESTEN = liste(opt('kuesten', '1-15'));
 const SEEDS = liste(opt('seeds', '1,2,3'));
 const STUFE = Number(opt('stufe', 6));
+const NUR_LAND = argv.includes('--nur-land');
+const REVIER = opt('revier', '');
 
 // Läuft im Browser: alle Fahrten abfahren und den Rumpf prüfen
 const FAHREN = () => {
@@ -78,11 +83,12 @@ const FAHREN = () => {
       if (land && (!schlimmst || land > schlimmst.land)) schlimmst = { art: q.art, land, von: pts.length, x: Math.round(q.x), z: Math.round(q.z), kurs: Math.round(q.kurs * 180 / Math.PI) };
       const was = pts.map((r) => (wasser(r.x, r.z) && !eigen(r.x, r.z) ? steg(r.x, r.z) : '')).filter(Boolean);
       const st = was.length;
-      if (st && (!stegMax || st > stegMax.n)) stegMax = { n: st, x: Math.round(q.x), z: Math.round(q.z), art: q.art, was: [...new Set(was)].join(', ') };
+      if (st && (!stegMax || st > stegMax.n)) stegMax = { n: st, von: pts.length, x: Math.round(q.x), z: Math.round(q.z), art: q.art, was: [...new Set(was)].join(', ') };
       const bj = bojen.filter((b) => pts.some((r) => Math.hypot(r.x - b.x, r.z - b.z) < 4)).length;
       if (bj && (!bojeMax || bj > bojeMax.n)) bojeMax = { n: bj, x: Math.round(q.x), z: Math.round(q.z), art: q.art };
     }
-    if (stegMax) STEG.push(`${f.modell} ${stegMax.art}: ${stegMax.n} Rumpfpunkte auf ${stegMax.was} bei ${stegMax.x}/${stegMax.z}${f.verholt ? " (verholt, " + f.verholt + ")" : ""}`);
+    if (stegMax && window.__stegFund) funde.push({ id: f.id, modell: f.modell, art: `${stegMax.art} streift ${stegMax.was}${f.verholt ? ' (verholt, ' + f.verholt + ')' : ''}`, land: stegMax.n, von: stegMax.von, x: stegMax.x, z: stegMax.z });
+    else if (stegMax) STEG.push(`${f.modell} ${stegMax.art}: ${stegMax.n} Rumpfpunkte auf ${stegMax.was} bei ${stegMax.x}/${stegMax.z}${f.verholt ? " (verholt, " + f.verholt + ")" : ""}`);
     if (bojeMax) STEG.push(`${f.modell} ${bojeMax.art}: über ${bojeMax.n} Boje/Ankerplatz bei ${bojeMax.x}/${bojeMax.z}`);
     // Wo verschwindet das Schiff? Endpunkt des Wegs nach See muss ausserhalb des Spielbereichs liegen
     const e = f.weg[f.weg.length - 1], r = G.gelaende.spielRect();
@@ -119,9 +125,13 @@ const FAHREN = () => {
       const page = await ctx.newPage();
       const fehler = [];
       page.on('pageerror', (e) => fehler.push(String(e.message)));
-      await page.goto(`${url}?stufe=${STUFE}&services=alle&gelaende=${k}&seed=${seed}&testtempo=0.001`);
+      await page.goto(`${url}?stufe=${STUFE}&services=alle&gelaende=${k}&seed=${seed}&testtempo=0.001${REVIER ? '&revier=' + REVIER : ''}`);
       await page.waitForFunction(() => window.hafenmeister?.besuchsPosen && window.hafenmeister?.fahrwasser?.karte && window.hafenmeister?.landschaft?.istWasser, null, { timeout: 120000 });
+      // Erst wenn der Spielstand die Stufe hat, baut die Fahrwasserkarte Pier und Stege der Stufe ein (vorher
+      // Stufe 1: Unter Last waren 3 s zu kurz, die Schiffe planten dann ohne Pier P und fuhren quer hindurch)
+      await page.waitForFunction((st) => window.hafenmeister?.state?.stage === st, STUFE, { timeout: 120000 });
       await page.waitForTimeout(Number(opt("warten", 3000)));
+      await page.evaluate((an) => { window.__stegFund = an; }, !NUR_LAND);
       if (opt('bilder')) await page.evaluate((r) => { window.__bild = true; window.__bildR = r; }, Number(opt('bildR', 500)));
       const erg = await page.evaluate(FAHREN);
       for (const b of erg.bilder) { fs.mkdirSync(opt('bilder'), { recursive: true }); fs.writeFileSync(path.join(opt('bilder'), `k${k}-s${seed}-${b.name.replace(/:/g, '')}.png`), Buffer.from(b.url.split(',')[1], 'base64')); }

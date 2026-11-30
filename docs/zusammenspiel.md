@@ -492,7 +492,6 @@ Bilder: `/mnt/project-files/kartenpruefung/kueste-13/` bis `kueste-15/` (je Küs
 |---|---|
 | Konsolenfehler in 84 Lagen | keine |
 | `node tools/seeds-pruefen.mjs 30 1 13,14,15` (Fahrwasser, Bojen, Anker, Liegeplätze, Leuchttürme, Seeweg) | 90 Seeds, 0 durchgefallen |
-| Fahrwasser Stufe 3 und 4, Küste 14 und 15, Stegbild 0 und 5 (`tools/fahrwasser-pruefen.cjs`) | 61 Verstöße vorher, 53 nachher; dieselben Arten wie auf allen Küsten (Anlegen am Steg), nichts Neues |
 | Engpass | 13 Durchstich (Lücke im Wellenbrecher), 14 und 15 Molen |
 | Nordsee | Küste 13 bis 15 sind nicht in der Nordsee-Auswahl (`data/regions.js` kuesten 7, 3, 1, 10, 9); nur über die Adresse erreichbar |
 
@@ -500,11 +499,73 @@ Bilder: `/mnt/project-files/kartenpruefung/kueste-13/` bis `kueste-15/` (je Küs
 
 | Nr | Fund | Was passiert ist |
 |---|---|---|
-| K13-1 | Bucht von Kotor und Porto Cervo sind tiefe, stille Buchten. Der Ausbau "Molen und Wellenbrecher" zog in Stufe 3 und 4 trotzdem einen rund 250 m langen Steinwall quer durch die Bucht, an beiden Enden offen im Wasser. Dort läuft kein Seegang auf den Hafen zu; ein solcher Wall ergibt keinen Sinn. | behoben: `stil.wellenbrecher: 'kurz'` in `natur.js` (Küste 14, 15), `wellenbrecher()` in `gelaende.js` baut dort in Stufe 3 und 4 nur kurze Molenflügel an der Einfahrt (im Westen bis zur Seenotretter-Station bei x 6, die ab Stufe 4 auf dem Wall steht; `tests/besuchswege.test.mjs`). Ab Stufe 5 unverändert, weil der Wall dann Kai und Piers trägt. Wirkung des Ausbaus (Einfahrt 4 m, Plätze, Stufe 3) bleibt. |
+| K13-1 | Bucht von Kotor und Porto Cervo: Der Ausbau "Molen und Wellenbrecher" zog in Stufe 3 und 4 einen rund 250 m langen Steinwall quer durch die Bucht, an beiden Enden offen im Wasser. | Erst mit kurzen Molenflügeln gelöst (PR 504, erster Stand). Inzwischen schwenken die Wälle auf main an jeder offenen Küste bis ans Ufer (Fund K13-4, "Wellenbrecher an offenen Küsten reichen jetzt bis ans Ufer"): Auf 14 und 15 entsteht so ein geschlossenes Hafenbecken mit Einfahrt, wie in einer echten Marina. Kurze Flügel hätten dort mitten durch die Stege zum Ufer schwenken müssen; darum gilt jetzt die Lösung auf main, PR 504 ändert am Gelände nichts mehr. |
 | K13-2 | Küste 13: Ausbau "Durchstich zur Ostsee", obwohl dort eine schon vorhandene Lücke im Wellenbrecher ausgebaut wird; Küste 14 und 15 "Bootssteg am See". | an Thread "Karten 7 bis 9" gegeben, der die Namen in `data/kuestennamen.js` zentral setzt ("Einfahrt im Wellenbrecher", "in der Bucht") |
 | K13-3 | Ab Stufe 5 liegen Kai und Piers auf 14 und 15 frei im Wasser (auf 13 hängt der Wall im Westen am Land). | gemeldet an Thread "Karten 10 bis 12", der das zentral in `gelaende.js` behebt |
-| K13-4 | Nordsee an offenen Küsten: Die "Seeschleuse zwischen den Molen" sitzt zwischen Wällen, die an ihren Enden offen sind; Boote könnten außen herum fahren. Auf 13 bis 15 nur über die Adresse zu sehen, betrifft aber die Nordsee-Küsten 9 und 10. | an den Koordinator gemeldet |
+| K13-4 | Nordsee an offenen Küsten: Die "Seeschleuse zwischen den Molen" sitzt zwischen Wällen, die an ihren Enden offen sind; Boote könnten außen herum fahren. Auf 13 bis 15 nur über die Adresse zu sehen, betrifft aber die Nordsee-Küsten 9 und 10. | an den Koordinator gemeldet, auf main behoben (Wälle schwenken zum Ufer) |
 
 Geprüft und in Ordnung: Stege, Gebäude und Bojen an Land beziehungsweise im Wasser auf allen drei Küsten, Ankerfeld und Wartebojen im freien Wasser, Großschiffpiers ab Stufe 6 im tiefen Wasser, Steg E (Stufe 7) im Becken Ost, Fähranleger (Stufe 8) an der Westseite der Pier P im tiefen Wasser auf allen drei Küsten. Auf Shilshole Bay trägt der natürliche Wellenbrecher ab Stufe 5 Kai und Piers mit Landanschluss im Westen, das passt zum echten Vorbild.
 
-![Küste 14 und 15, Stufe 4: links vorher, rechts nachher](zusammenspiel/karten-14-15-wellenbrecher.jpg)
+![Küste 14 und 15, Stufe 3 auf main 30.11.: oben Nordsee, unten Ostsee, Becken bis ans Ufer geschlossen](zusammenspiel/karten-14-15-wellenbrecher.jpg)
+## Kartenprüfung Küste 1 bis 3 (29.11.2026)
+
+Thread "Karten 1 bis 3 mit Screenshots prüfen" (Jorven: alle Karten mit Bildern prüfen, weil zum Beispiel der Durchstich nicht überall gebraucht wird). Geprüft: Küste 1 Nehrung, 2 Offene Bucht, 3 Flussmündung, Seeds 1 und 5, Ostsee und Nordsee (Nordsee nur 1 und 3, `REVIERE.nordsee.kuesten`), Stufen 1 bis 7 (Stufe 8 ist noch nicht auf main), PC und Handy: 280 Bilder, je Lage Startansicht und Draufsicht. Dazu Geländekarten aus `punkt()` für 24 bis 100 Seeds. Bilder: `/mnt/project-files/kartenpruefung/kueste-1/` bis `kueste-3/`.
+
+| Was | Ergebnis |
+|---|---|
+| Ausbau zu Stufe 3 je Küste | Küste 1: Durchstich auf 20 von 24 Seeds, sonst Molen; Küste 2: immer Molen und Wellenbrecher; Küste 3: Molen auf 20 von 24, Durchstich auf 4 (dort schneidet er eine Sandbank vor dem Becken). Name und Bild passen (`engpassArt()`). |
+| Stege, Bojen, Seezugänge, Wellenbrecher | in allen Bildern im Wasser, Einfahrt frei; `node tools/seeds-pruefen.mjs 30 1 1,2,3,4`: 120 Seeds, 0 durchgefallen |
+| Hafenort am Festland | **Fund L1**, siehe unten |
+| Außenhafen und Pierfläche ab Stufe 5/6 als Insel (Küste 3) | an den Thread "Karten 10 bis 12" (behebt es zentral in `gelaende.js`) |
+| Nehrungsstraße ab Stufe 6 führt auf Küste 1 Seed 5 über das Wasser der Lagune (x -378, y -40 bis 182) | an den Thread "Karten 10 bis 12" (`strasseNehrung`) |
+| Handy: Schilder, Leisten, Baumenü | nichts verdeckt die Stege |
+
+**Fund L1, behoben: Hafenort auf einer Insel.** Die Pflicht-Landschaft (`natur.js` BEDARF) verlangt Land nur für Ort, Gebäude und Landstraße. Lag dahinter Wasser, stand der Hafenort auf einer Insel und die Landstraße endete an beiden Enden im Wasser: Küste 1 Seed 5 (Lagune hinter dem Ort), Küste 3 Seeds 21, 24, 53, 63 (Ort zwischen zwei Flussarmen), Küste 4 Seed 33 (Seeds 1 bis 100 geprüft). Jetzt sucht `bauen()` nach dem Vermessen, ob der Ort über Land (mindestens 5 m breit) mit dem Südrand der Welt zusammenhängt. Wenn nicht, führt ein Damm mit Straße vom Ort (0, -88) zum nächsten Festland (`natur().landweg = { punkte, halb: 16 }`, Richtung Süden bis 90 Grad zur Seite, kürzester Weg über Wasser). Über einen Flussarm führt kein Damm, weil er den Fluss abschneiden würde; dann ist `natur().ohneLandweg` wahr, und ein neues Spiel nimmt diesen Seed nicht (`seedTauglich`). Alte Spielstände behalten ihre Landschaft. Der Inselhafen (Küste 10) liegt mit Absicht auf einer Insel (`insel: true` im Typ), echte Karten (11 bis 15) bekommen keinen Damm. Test: `tests/landweg.test.mjs`.
+
+![Küste 1 Seed 5, Stufe 1: Damm mit Straße vom Hafenort zum Festland](zusammenspiel/landweg-k1-s5-pc.jpg)
+## Kartenprüfung Küste 7 bis 9 (29.11.2026)
+
+Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Strandhaken, je Seed 1 bis 3, Ostsee und Nordsee, Stufe 1 bis 7 (Stufe 8 war noch nicht auf main), PC und Handy: 252 Ladevorgänge, je drei Bilder am PC (Startansicht, Hafen, Draufsicht), Bilder unter `/mnt/project-files/kartenpruefung/kueste-7/` bis `kueste-9/`. Werkzeug: `node tools/kartenpruefung/bilder.cjs <ordner> --kuesten 7,8,9 --seeds 1,2,3 --stufen 1-7 --reviere ostsee,nordsee --geraete pc,handy` (Server wie bei `tools/zusammenspiel/bilder.cjs`, rund 70 min). Dazu `node tools/liegeplaetze/pruefen.mjs --form N --seed S` (9 Läufe, 0 Funde) und `node tools/grossschiffe/pruefen.cjs`.
+
+| Nr | Fund | Was passiert ist |
+|---|---|---|
+| K1 | Stufe 1 und 2 hießen an der Ostsee auf jeder Küste "Bootssteg am See" / "Dorfhafen am See". Ein See liegt nur hinter einer Nehrung (engpassArt 'durchstich'). | `data/kuestennamen.js`: an offenen Küsten Namen je Küste ("an der Förde", "am Priel", "hinter dem Haken", "am Bodden", "in den Schären", "unterm Kliff", "in der Bucht" ...); `kuesteNr()` meldet `formen.js`. Nordsee bleibt "am Priel". Test `tests/kuestennamen-stufe12.test.mjs` |
+| K2 | Küste 13 Shilshole Bay misst 'durchstich' (Steinwall links und rechts des Seegatts), dort gibt es aber weder See noch Nehrung (Wunsch Thread Karten 13 bis 15) | Stufe 1/2 "in der Bucht", Ausbau "Einfahrt im Wellenbrecher", Stufe 3 "Hafen hinter dem Wellenbrecher" |
+| K3 | Baumenü "Bojenfeld im See", "Muringbojen im See" auf Küsten ohne See | `gewaesserIm()`: "in der Förde", "im Priel", "hinter dem Haken" ... |
+| K4 | Ziele der Bootsgeschichten in Stufe 1 und 2 ("ans andere Ende des Sees", "zur Insel im See") auch an offenen Küsten und an der Nordsee | eigene Liste `HAEFEN.kueste` mit gleich vielen Einträgen (gleiche Zufallszüge, Balancing unverändert) |
+| K5 | An offenen Küsten standen ab Stufe 3 die beiden Kaimauern des Durchstichs als Mauerstücke frei im Wasser hinter den Molenköpfen | `terrain.js baueKaimauern`: nur bei engpassArt 'durchstich' |
+| K6 | Langer Wellenbrecher West (bis 240 m): Der Molenkern war ein in die Länge gestreckter Kegelstumpf, dessen schräge Stirn mitwuchs; sein Fuß ragte 30 bis 40 m über das Ende hinaus und lag als graue Platte neben der Einfahrt (alle Küsten mit langem Wellenbrecher, gut sichtbar auf Küste 7 und 8). Die Steinschüttung am Durchstich hob an offenen Küsten flaches Wasser auf 1 m. | `terrain.js baueMolen`: Kasten mit quer eingezogener Krone, Länge genau wie das Teilstück; `gelaende.js` Steinschüttung nur bei 'durchstich' |
+| K7 | Bekannter P84-Rest: Auf Küste 7 Seed 3 liegt nördlich des Kreuzfahrtplatzes Watt. Das 180-m-Schiff kam schräg von Nordosten und schwenkte beim Einlaufen über die eigene Pier und die XL-Wanne (45 Rumpfpunkte). | `gelaende.js ZUFAHRT6`: gebaggerte Rinne nördlich des Platzes, nur wenn dort Wasser oder flaches Watt unter 0,5 m liegt, sie gebraucht wird und im tiefen Wasser endet (`zufahrtFrei`). Küste 7 Seed 3 danach ohne Funde und Hinweise |
+| K8 | Küste 9 Seed 2 und 3: auch dort kommt das Kreuzfahrtschiff schräg (Hinweis 4 bzw. 30 Rumpfpunkte, beim Verholen achteraus); nördlich liegt aber der Haken selbst (Land bis 7 m) | bleibt; eine Rinne durch den Haken würde die Küste zerschneiden. Weiter beim Großschiff-Thema. Behoben 29.11.: Die Schlepper ziehen es erst über Eck hinter die Pierspitze, dann dreht es (`tools/grossschiffe/pruefen.cjs --stufe 8`: 0 Funde auf allen 15 Küsten) |
+| K9 | Ab Stufe 5/6 liegen Kai und Pierfläche als Insel ohne Landverbindung, die Nehrungsstraße endet über Wasser (auch Küste 7 bis 9) | Thread Karten 10 bis 12 (`gelaende.js` strasseNehrung, Stufe-6-Block) |
+| K10 | Nordsee, offene Küste: Die geöffneten Schleusentore fahren in Torkammern östlich der Ostmole, die im Wasser stehen | so gelassen (Entscheidung P57: Kammer zwischen den Molen, Torkammer daneben) |
+| K11 | Offene Küsten (vor allem Nordsee mit Seeschleuse): Die Wellenbrecher auf y 212 endeten frei im Wasser, Boote hätten Schleuse und Einfahrt umfahren können | behoben: `wellenbrecher()` in gelaende.js führt ein frei endendes Wallende weiter bis Land oder schwenkt mit einem Schenkel zum Ufer; findet es keins, schließt ein Anschluss weiter innen. Teilstücke hinter einer Landzunge, die den Wall berührt, bekommen keinen Schenkel (dort liegt eine Bucht außerhalb des Hafens, Seebrücke und Naturecke behalten ihren Platz). Ab Stufe 7 schwenkt der Ostwall erst östlich von x 370 (Becken Ost bleibt frei). Durchlass-, Boot- und Landmessung (`tools/fahrwasser-pruefen.cjs`) ohne neue Treffer; Land-Treffer an FK01/FK02 (Kutter am Kai, Stufe 5) bestanden schon vorher |
+
+Geprüft und in Ordnung: Namen und Texte der Küsten (Watt mit Prielen und Halligen, Förde mit Hafen am inneren Ende, Haken mit Leuchtturm), Molen und Wellenbrecher statt Durchstich auf allen 3 x 3 Karten, Stege und Liegeplätze im Wasser, Bojen und Ankerplätze, Seezugänge, Großschiffpiers im tiefen Wasser, Großschiffe 0 Funde auf 7 bis 9 (Seeds 1 bis 3).
+
+## Kartenprüfung 29.11.2026: Küste 10 bis 12
+
+Thread "Karten 10 bis 12 mit Screenshots prüfen" (Jorven: alle Karten mit Screenshots prüfen, weil z. B. der Durchstich nicht überall gebraucht wird). Geprüft: Küste 10 Inselhafen, 11 Marstrand, 12 Punat, je Ostsee und Nordsee, Stufe 1 bis 7, Handy und PC (84 Bilder, `/mnt/project-files/kartenpruefung/kueste-10/` bis `kueste-12/`). Stufe 8 (Fährhafen, P71) ist noch nicht auf main und folgt mit P71.
+
+| Prüfung | Werkzeug | Ergebnis |
+|---|---|---|
+| Kai und Pieranlagen über Land erreichbar | Flutfüllung über `punkt()` vom Hinterland (0, -60) zu Kai (76, 212), Pier P (-200, 196) und Damm (-376, 60), Küste 1 bis 15, Seeds 1 bis 3, Stufe 5 bis 7, beide Reviere | vorher auf 11 von 15 Küsten Insel (3, 5, 6, 7, 9 bis 15), jetzt 270 von 270 verbunden |
+| Seeds tauglich | `node tools/seeds-pruefen.mjs 10 1 10,11,12` | 30 Seeds, 0 durchgefallen |
+| Großschiffe ohne Land | `node tools/grossschiffe/pruefen.cjs --kuesten 10-12 --seeds 1,3` | 0 Funde (bekannter Hinweis P84: Kreuzfahrtschiff streift beim Verholen achteraus Pier P, Küste 11 und 12 Seed 3) |
+| Bild gleich Rechnung | `node tools/zeitraffer/wasserbild.cjs --kuesten 10-12 --stufen 3-7` | stimmt bis auf den Rasterrand |
+| Ausbau zu Stufe 3 | `engpassArt()` | auf 10, 11, 12 "Molen und Wellenbrecher", kein Durchstich (passt: dort ist keine Nehrung) |
+
+**Fund K1, behoben: Kai und Pieranlagen als Insel.** Ab Stufe 5 trägt der Kai zwischen Hafenbecken und Außenhafen Seenotretter und Museumshafen, ab Stufe 6 hängen Kreuzfahrt-, Marine- und Yachtpier daran. Auf Küste 1 liegt das alles auf der Nehrung. Auf den meisten anderen Küsten stand es frei im Wasser: Die Nehrungsstraße war nur ab Plan-y 150 aufgeschüttet und lief davor durchs Wasser; Menschen (`people/netz.js` geht nur über Land) kamen nie hin. Jetzt (`gelaende.js`, Block nach den Anlagenflächen):
+
+- Die Nehrungsstraße kommt schon mit Stufe 5 (vorher 6), weil der Kai ab Stufe 5 steht.
+- Wo sie über Wasser läuft, ist sie ein Straßendamm (Höhe 0,6 bis 1,0 m). Am Stück nach Süden (x um -378) und am Anschluss an die Landstraße (x -330 bis -200, y -88) mit Steinböschung (`DAMM_BOESCHUNG`, 4 Einheiten); längs des Hafens (y 192) gerade Kante ohne Böschung, dort liegen die Gassen vor Steg C (Stegbild 11, Platz C23).
+- Zur See hin reicht der Damm bis x 6 unter den Kai, damit an der Straßenspitze kein Wasserspalt bleibt (`tests/gelaendeform.test.mjs`).
+- Auf Küste 1 Seed 5 lief die Straße ab Stufe 6 über Lagunenwasser zur Nehrung (Fund aus Thread Karten 1-3); das ist jetzt derselbe Damm.
+
+Berührt: Thread Karten 1-3 baut `natur().landweg` (Damm zum Festland bei Insel-Hafenorten) direkt nach diesem Block; Thread Karten 13-15 ändert nur `wellenbrecher()`. Wer an der Nehrungsstraße etwas ändert: `node --test tests/fahrwasser.test.mjs tests/gelaendeform.test.mjs tests/menschen.test.mjs` mitlaufen lassen.
+
+Bild vorher (Küste 11, Stufe 7): `/mnt/project-files/kartenpruefung/kueste-11/vorher-k11-stufe7-kai-als-insel.png`.
+
+**Geprüft und in Ordnung:** Inselhafen (10) zeigt das Festland jenseits des Sunds im Südosten; Marstrand (11) hat Fels und die Insel im Nordwesten; Punat (12) die Klosterinsel in der Bucht. Stege, Gebäude, Wartebojen und Reede liegen auf allen drei Küsten in jeder Stufe im Wasser bzw. an Land, wo sie hingehören. Wellenbrecher in Stufe 3 und 4 stehen frei im Wasser vor dem Hafen; das ist gewollt (offene Küste, Schutz nach Norden), die Länge prüft Thread Karten 7-9.
+
+**Weitergegeben:** Stufennamen "Bootssteg am See"/"Dorfhafen am See" passen auf 10 bis 12 nicht (offenes Meer, Bucht, Sund), an Thread Karten 7-9 (`data/kuestennamen.js`).

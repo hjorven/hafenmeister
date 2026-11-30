@@ -6,7 +6,13 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
-- Bucht von Kotor und Porto Cervo: Der Ausbau "Molen und Wellenbrecher" baut dort in den stillen Buchten nur noch kurze Molenflügel an der Einfahrt statt eines langen Steinwalls quer durchs Wasser.
+- Kreuzfahrtschiff: Die Schlepper ziehen es beim Ablegen und Einlaufen erst ganz von der Pier weg, bevor es dreht. In engen Häfen wie dem Bodden drehen sie es um den Bug, damit das Heck vom Steg weg ins Becken schwenkt. Vorher strich es auf vielen Küsten mit dem Bug über die Pier, über die Seebrücke oder durch den Ankerplatz der Traditionssegler.
+- Inselfähre im Fährhafen: Sie fährt jetzt bis hinter die Kreuzfahrtpier, bevor sie eindreht, und rutscht dafür notfalls quer. Vorher schwenkte ihr Rumpf beim Ein- und Auslaufen über die Pierspitze und auf manchen Küsten durch den Liegeplatz des Kreuzfahrtschiffs. Die Fähre ist mit 52 m etwas kürzer geworden.
+- Wellenbrecher an offenen Küsten reichen jetzt bis ans Ufer: Kein Boot fährt mehr außen um Einfahrt oder Seeschleuse herum.
+- Landschaft: Liegt hinter dem Hafenort eine Lagune, steht der Ort nicht mehr auf einer Insel. Ein Damm mit Straße führt zum Festland. Landschaften, in denen der Ort hinter einem Flussarm ohne Weg an Land läge, kommen in neuen Spielen nicht mehr vor.
+- Küsten ohne Nehrung: Der erste Hafen heißt nicht mehr überall "am See", sondern passend zur Küste, zum Beispiel "Bootssteg an der Förde", "Dorfhafen am Priel" oder "hinter dem Haken". Auch das Bojenfeld und die Ausflugsziele der ersten Gäste reden dort nicht mehr von einem See. In Shilshole Bay heißt der Ausbau zu Stufe 3 "Einfahrt im Wellenbrecher".
+- Offene Küsten ab Stufe 3: Neben der Hafeneinfahrt stehen keine einzelnen Mauerstücke mehr im Wasser, und lange Wellenbrecher enden sauber statt mit einer grauen Platte vor der Einfahrt.
+- Watt vor dem Kreuzfahrtplatz: Liegt nördlich der Großschiffpier flaches Watt, wird ab Stufe 6 eine Rinne gebaggert. Das Kreuzfahrtschiff kommt dann gerade herein, statt quer über die Pier zu schwenken.
 - Neue Ausbaustufe 8, der Fährhafen: In der Hafenstadt steht nach 600 Gästen und Ruf 4,5 der Ausbau „Fähranleger“ (230.000 €, drei Abschnitte) im Baumenü. An der Kreuzfahrtpier legt dann eine Inselfähre an und fährt nach Fahrplan zweimal am Tag hinaus, mit Horn beim Ablegen und Tagesgästen am Anleger. Bei Sturm bleibt sie im Hafen. Ausbauen lässt sie sich mit Wartehalle, Sommerfahrplan (drei Abfahrten) und Autodeck mit Vorstau.
 - Manche Gäste wünschen sich im Fährhafen einen Inselausflug mit der Fähre (Signalflagge N). Ehrentafel mit siebtem Schild „Fährhafen“, Kreativmodus startet bis Stufe 8, der Hafenort wird noch höher.
 - Hafenhorn: Wer das Büro lange genug gedrückt hält, bekommt das Horn jetzt sicher, auch auf langsamen Geräten. Vorher zählte ein Zeitgeber, der bei ruckelndem Bild erst nach dem Loslassen drankam, und das Horn blieb trotz langem Drücken stumm.

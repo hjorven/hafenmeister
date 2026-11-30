@@ -185,11 +185,13 @@ function kasten(px, py, x0, x1, y0, y1, rund) {
 }
 
 /** Pflicht-Werte: Land erzwingen (max) und Wasser erzwingen (min) auf eine Landigkeit L. */
-function pflicht(px, py, L, route, seed, seeweg = null) {
+function pflicht(px, py, L, route, seed, seeweg = null, landweg = null) {
   const zack = 14 * (fbm(px / 40, py / 40, seed + 91) - 0.5);
   // Land für Gebäude, Dienste, Straße und Zugänge (weicher Rand, damit es nicht nach Kreisen aussieht)
   const welle = 10 * (fbm(px / 60, py / 60, seed + 93) - 0.5);
   L = smax(L, landBedarf(px, py) + welle, 24);
+  // Landweg: Damm vom Hafenort zum Festland, wenn der Ort sonst auf einer Insel läge (siehe bauen())
+  if (landweg) L = smax(L, landweg.halb - abstandLinie(px, py, landweg.punkte) + welle * 0.6, 18);
   // Uferstreifen an den Stegwurzeln: Land bis zum Ufer, an den Enden weich in die freie Küste übergehend
   const inStreifen = Math.min(px - STEGSTREIFEN.x0, STEGSTREIFEN.x1 - px);
   if (inStreifen > -40 && py < 40 && py > -60) {
@@ -230,9 +232,10 @@ function pflichtRahmen() {
  * den größten Teil der Rechenzeit, ohne dass sich ein Seed ändert. Schranken: smax(a, b, k) liegt in
  * [max, max + k/4], smin in [min - k/4, min]; Rauschen der Ränder höchstens 7.
  */
-function pflichtZeichen(px, py, L, route, seeweg) {
+function pflichtZeichen(px, py, L, route, seeweg, landweg = null) {
   const R = pflichtRahmen();
   if (rahmenAbstand(px, py, R.streifen) <= 0) return 0;
+  if (landweg && abstandLinie(px, py, landweg.punkte) - landweg.halb < 30) return 0;
   // Wasser bleibt Wasser, wenn kein Pflicht-Land in der Nähe ist (die smin danach senken nur weiter)
   if (L < -8) return rahmenAbstand(px, py, R.land) > 24 ? -1 : 0;
   // Land bleibt Land, wenn alles Pflicht-Wasser weit weg ist (vier smin kosten zusammen höchstens 33,5)
@@ -594,6 +597,7 @@ function inselhafen(r) {
       { x: -nx * 0.6, y: zw(r, 500, 800), rx: zw(r, 30, 60), ry: zw(r, 20, 40), art: 'fels' },
     ],
     hafen: { x: zw(r, -60, 60), y: 0, dreh: zw(r, -0.5, 0.5) },
+    insel: true,   // der Hafen liegt mit Absicht auf einer Insel: kein Landweg zum Festland (bauen())
     stil: { steil: 5, ufer: 'steine' },
     leuchttuerme: [[rx * 0.85 * (nx > 0 ? 1 : -1), -ry * 0.6]],
   };
@@ -658,8 +662,8 @@ export const TYPEN = [
   { nr: 11, name: 'Marstrand', idee: 'Echte Karte: Hafen am Sund zwischen Marstrandsön und Koön an der schwedischen Westküste, Fels ringsum.', bau: ausKarte(11, { felsufer: 34, wald: 0.15, ufer: 'fels', tiefe: 1.3 }) },
   { nr: 12, name: 'Punat', idee: 'Echte Karte: fast geschlossene Bucht auf Krk mit der Klosterinsel Košljun, schmale Mündung zur Adria.', bau: ausKarte(12, { wald: 0.8, ufer: 'steine', tiefe: 1.3 }) },
   { nr: 13, name: 'Shilshole Bay', idee: 'Echte Karte: gerade Küste am Puget Sound, der Hafen hinter einem langen Wellenbrecher, Hang mit Wald dahinter.', bau: ausKarte(13, { wald: 0.6, ufer: 'sand' }, shilsholeWall) },
-  { nr: 14, name: 'Bucht von Kotor', idee: 'Echte Karte: Tivat in der Bucht von Kotor, weite Becken zwischen hohen Bergen, die Enge von Verige im Norden.', bau: ausKarte(14, { wald: 1, ufer: 'steine', tiefe: 1.6, wellenbrecher: 'kurz' }) },
-  { nr: 15, name: 'Porto Cervo', idee: 'Echte Karte: tief eingeschnittene Felsbucht an der Costa Smeralda, die Einfahrt nach Osten.', bau: ausKarte(15, { felsufer: 34, wald: 0.3, ufer: 'fels', tiefe: 1.2, wellenbrecher: 'kurz' }) },
+  { nr: 14, name: 'Bucht von Kotor', idee: 'Echte Karte: Tivat in der Bucht von Kotor, weite Becken zwischen hohen Bergen, die Enge von Verige im Norden.', bau: ausKarte(14, { wald: 1, ufer: 'steine', tiefe: 1.6 }) },
+  { nr: 15, name: 'Porto Cervo', idee: 'Echte Karte: tief eingeschnittene Felsbucht an der Costa Smeralda, die Einfahrt nach Osten.', bau: ausKarte(15, { felsufer: 34, wald: 0.3, ufer: 'fels', tiefe: 1.2 }) },
 ];
 
 // ------------------------------------------------------------------ Aufbau und Abfrage
@@ -678,7 +682,8 @@ const rahmenEllipse = (e, f = 1.6, rand = 20) => { const r = Math.max(e.rx, e.ry
 /**
  * Baut die Landschaft für Typ nr und Spielstand-Zufall seed.
  * Alle Abfragen nehmen Spielkoordinaten (Hafen bei 0,0, See vorne in +y).
- * Rückgabe: { nr, seed, name, idee, landig(px, py), probe(px, py), nachNatur, vonNatur, leuchttuerme, inseln, stil }
+ * Rückgabe: { nr, seed, name, idee, landig(px, py), probe(px, py), route, seeweg, landweg (Damm zum Festland oder null),
+ *   ohneLandweg (Hafenort auf einer Insel hinter einem Flussarm), nachNatur, vonNatur, leuchttuerme, inseln, stil }
  */
 export function bauen(nr, seed = 1) {
   const typ = TYPEN.find((t) => t.nr === nr) || TYPEN[0];
@@ -789,11 +794,11 @@ export function bauen(nr, seed = 1) {
   };
   // Pflichtbereiche exakt, Natur aus dem Raster
   // Abstand zum Ufer (an Land und im Wasser) und zur offenen See, für eine gegebene Landigkeit
-  const vermessen = (landigFn, sw = null) => {
+  const vermessen = (landigFn, sw = null, lw = null) => {
     const nass = new Uint8Array(n);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const px = x0 + i * S, py = y0 + j * S;
-      const z = pflichtZeichen(px, py, lies(gRoh, px, py), route, sw);
+      const z = pflichtZeichen(px, py, lies(gRoh, px, py), route, sw, lw);
       nass[j * nx + i] = (z ? z < 0 : landigFn(px, py) < 0) ? 1 : 0;
     }
     const dL = chamfer(nass, nx, ny, 1), dW = chamfer(nass, nx, ny, 0);
@@ -856,8 +861,64 @@ export function bauen(nr, seed = 1) {
     }
     return best ? { punkte: best.punkte, halb: 80, grad: best.grad, land: best.land } : null;
   })();
-  const landig = seeweg ? (px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, seeweg) : landigOhne;
+  let landig = seeweg ? (px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, seeweg) : landigOhne;
   if (seeweg) masse = vermessen(landig, seeweg);
+  // Landweg zum Festland (Kartenprüfung Küste 1 bis 3, 29.11.): Die Pflicht verlangt Land nur für Ort, Straße
+  // und Gebäude. Liegt dahinter Wasser (Lagune hinter dem Ort, Flussarm), stand der Hafenort auf einer Insel und
+  // die Landstraße endete beidseits im Wasser. Dann führt ein Damm vom Ort zum nächsten Festland: das Land, das
+  // bis an den Südrand der Welt reicht. Gesucht wird die Richtung (Süden, bis 90 Grad zur Seite) mit dem
+  // kürzesten Weg über Wasser.
+  const landwegRoh = p.insel || p.karte ? null : (() => {
+    const zelle = (px, py) => {
+      const i = Math.round((px - x0) / S), j = Math.round((py - y0) / S);
+      return i >= 0 && j >= 0 && i < nx && j < ny ? j * nx + i : -1;
+    };
+    // Festland: Land mit mindestens 8 Einheiten (5 m) bis zum Wasser, zusammenhängend bis zum Südrand. Ein
+    // haarfeiner Uferstreifen (Salzwiese knapp über dem Wasser) zählt nicht als Weg.
+    const breitLand = (k) => !masse.nass[k] && masse.dL[k] * S >= 8;
+    const fest = new Uint8Array(n);
+    const stapel = [];
+    for (let i = 0; i < nx; i++) if (breitLand(i)) { fest[i] = 1; stapel.push(i); }
+    while (stapel.length) {
+      const k = stapel.pop(), i = k % nx;
+      for (const d of [i > 0 ? k - 1 : -1, i < nx - 1 ? k + 1 : -1, k - nx, k + nx]) {
+        if (d >= 0 && d < n && !fest[d] && breitLand(d)) { fest[d] = 1; stapel.push(d); }
+      }
+    }
+    const start = [0, -88];
+    for (let dx = -20; dx <= 20; dx += S) for (let dy = -10; dy <= 10; dy += S) if (fest[zelle(start[0] + dx, start[1] + dy)]) return null;
+    let best = null;
+    for (let grad = 0; grad <= 90; grad += 5) for (const vz of grad ? [1, -1] : [1]) {
+      const a = Math.PI + (vz * grad * Math.PI) / 180, ex = Math.sin(a), ey = Math.cos(a);
+      let nassStrecke = 0;
+      for (let t = 10; t < 900; t += 6) {
+        const px = start[0] + ex * t, py = start[1] + ey * t, k = zelle(px, py);
+        if (k < 0) break;
+        if (fest[k]) {
+          const kosten = nassStrecke + grad * 0.3;
+          if (!best || kosten < best.kosten) best = { kosten, punkte: [start, [px + ex * 24, py + ey * 24]] };
+          break;
+        }
+        if (masse.nass[k]) nassStrecke += 6;
+      }
+    }
+    if (!best) return { fluss: true };
+    // Über einen Flussarm führt kein Damm (er würde den Fluss abschneiden), eine Brücke gibt es nicht: solche
+    // Landschaften nimmt ein neues Spiel nicht (seedTauglich in formen.js), alte Spielstände bleiben, wie sie sind
+    const [[sx, sy], [ex, ey]] = best.punkte, len = Math.hypot(ex - sx, ey - sy);
+    for (let t = 0; t <= len; t += 3) {
+      const px = sx + (ex - sx) * t / len, py = sy + (ey - sy) * t / len;
+      if (lies(gKanal, px, py) > 0.3 && lies(gRoh, px, py) < 0) return { fluss: true };
+    }
+    return { punkte: best.punkte, halb: 16 };
+  })();
+  const ohneLandweg = !!landwegRoh?.fluss;
+  const landweg = ohneLandweg ? null : landwegRoh;
+  if (landweg) {
+    const sw = seeweg;
+    landig = (px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, sw, landweg);
+    masse = vermessen(landig, sw, landweg);
+  }
   const { nass, dL, dW, nichtOffen } = masse;
   const dOffen = chamfer(nichtOffen, nx, ny, 0);   // Abstand zur offenen See in Rasterzellen (0 dort)
 
@@ -908,7 +969,7 @@ export function bauen(nr, seed = 1) {
 
   return {
     nr: typ.nr, seed, name: typ.name, idee: typ.idee,
-    landig, probe, route, seeweg, nachNatur, vonNatur, anker: [ax, ay], dreh: d0,
+    landig, probe, route, seeweg, landweg, ohneLandweg, nachNatur, vonNatur, anker: [ax, ay], dreh: d0,
     leuchttuerme: lt.map(([x, y]) => [Math.round(x), Math.round(y)]),
     inseln: inseln.map(({ x, y, rx, ry, art }) => { const [lx, ly] = vonNatur(x, y); return { x: lx, y: ly, rx, ry, art }; }),
     stil,

@@ -11,7 +11,7 @@
 //             'besonders' (nur an Ereignistagen, siehe ereignis)
 //   titel     kurzer Name für das Logbuch ("Geschichten")
 //   groessen  Größenklassen, die so etwas tun
-//   abStufe   ab welcher Hafenstufe (Stufe 1 und 2 liegen am See, ab 3 geht es zur Ostsee)
+//   abStufe   ab welcher Hafenstufe (Stufe 1 und 2 liegen am See oder an der Küste, ab 3 geht es zur Ostsee)
 //   arten     optional: nur diese Bootsarten (kind aus data/boat-catalog.js)
 //   segel / motor  optional true: nur Segel- bzw. Motorboote
 //   braucht   optional { service: id } oder { bauwerk: id }: kommt nur vor, wenn es gebaut ist
@@ -32,6 +32,12 @@ export const HAEFEN = {
   see: {
     nach: ['zum Nordufer', 'ins Nachbardorf', 'zur Badestelle', 'zurück zum Verleih', 'in den Kanal', 'zur Insel im See',
       'zum Gasthof an der Brücke', 'zur Schilfbucht', 'ans andere Ende des Sees', 'zum Campingplatz'],
+  },
+  // Stufe 1 und 2 an offenen Küsten und an der Nordsee (kein See, Kartenprüfung 29.11.2026). Gleich viele Ziele
+  // wie see, damit dieselben Zufallszüge dieselbe Stelle treffen (Balancing bleibt gleich).
+  kueste: {
+    nach: ['zum Nachbarstrand', 'ins Nachbardorf', 'zur Badestelle', 'zurück zum Verleih', 'zur Landspitze', 'zur Sandbank',
+      'zum Gasthof am Ufer', 'zur Schilfbucht', 'die Küste entlang', 'zum Campingplatz'],
   },
   ostsee: {
     nach: ['nach Kappeln', 'nach Schleimünde', 'nach Eckernförde', 'nach Kiel', 'nach Heiligenhafen', 'nach Fehmarn', 'nach Travemünde',
