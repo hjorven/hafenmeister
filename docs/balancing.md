@@ -324,6 +324,31 @@ Prüfwelle "Balancing Stufe 4 bis 7". `node tools/balance.mjs --langzeit 4` spie
 
 **Was bleibt (nicht mit Zahlen zu lösen):** Nach dem Ausbau der Stufe 7 gibt es weiter nichts mehr zu kaufen (58 von 64 Saisontagen ohne Kauf), das Geld wächst auf über eine Million. Das ändert sich erst mit Stufe 8 (P71). Für P71 und folgende: Ein Hafen in Stufe 7 nimmt rund 20.000 bis 24.000 € am Tag ein. Die Richtwerte in [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) (Stufe 8 Fähranleger 81.000 €) wären nach 4 Tagen bezahlt; für "jede Stufe 10 bis 20 Spieltage" muss entweder das Gästeziel die Stufe tragen (wie in Stufe 4 und 5, Sparen 0 Tage) oder die Kosten liegen beim Zwei- bis Dreifachen.
 
+## Geldrahmen ab Stufe 7 (29.11.2026)
+
+Auftrag aus dem Arbeitsplan (Abschnitt 3, Nr. 2): Kosten der Stufen 7 bis 20 an das Einkommen nach dem Regionsabschluss anpassen, Ziel 10 bis 20 Spieltage je Stufe und höchstens drei Viertel Leerlauf.
+
+- **Entscheidung: keine laufenden Kosten** (Koordinator, 29.11., wie plan.md "bewusst weggelassen" und die Leitlinie im Ausbauplan). Kein Unterhalt, kein Personal.
+- **Kostenspalte Stufe 8 bis 20** in [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) neu: großes Projekt rund 10 Tage Einnahmen der Stufe davor, Ausbauten in der Stufe zusammen 4 bis 5 Tage (Stufe 8 Fähranleger 230.000 € statt 81.000 €, Stufe 19 Kanalschleuse 1,1 Mio. € statt 720.000 €).
+- **Messung Stufe 7 mit dem geplanten Ziel der Stufe 8** (600 Gäste in Stufe 7, 8 Läufe): Stufe 7 dauert 17 bis 20 Spieltage (gemütlich 15 bis 18), also im Rahmen. Am Ende liegen 260.000 bis 380.000 € in der Kasse (gemütlich 160.000 bis 300.000 €): Ein Fähranleger für 230.000 € ist für gute Spieler sofort bezahlt, gemütliche sparen ein paar Tage.
+- **Leerlauf Stufe 7:** Der Bot kauft nur an 3 bis 5 dieser 17 bis 20 Tage, das sind rund vier Fünftel Leerlauf und damit über der Grenze. Spieler haben mehr zu tun (Fingerstege, Laternen, Deko, Anstrich, Dauerplätze, Belegungsplan), die der Bot nicht kauft. Darum muss jedes neue Stufenpaket mehrere Ausbauten in der Stufe mitbringen.
+- **Einmalige Senken ab Stufe 7** (`economy.js`, `verschoenern`): vierter Abschnitt Bänke am Wasser 12.000 € (4 Bänke, Bänke dann 12 Stück wie die anderen Arten, mehr erlaubt die Grenze von 12 Stück je Art nicht), Anstrich in Stufe 7 9.000 €. Im Browser geprüft: alle 12 Bänke finden in Stufe 7 einen Platz.
+- `--langzeit` kauft nach dem Abschluss auch Verschönern und Anstrich. Ergebnis (12 Läufe, 4 Saisons): letzter Kauf geschickt 61 statt 9 Tage nach dem Abschluss (der Anstrich jede Saison), 56 statt 58 von 64 Saisontagen ohne Kauf. Der Ruf steigt mit der Deko (geschickt 4,91 statt 4,69), das Saisonziel Ruf bleibt erreichbar.
+
+## Langzeitspiel: Stufe 8 Fährhafen (29.11.2026)
+
+Messung `node tools/balance.mjs --langzeit 4` (12 Läufe je Spielertyp, nach dem Abschluss 4 Saisons), mit P71: Fähranleger 230.000 € (Ziel 600 Gäste in Stufe 7, Ruf 4,5), Fährlinie geschenkt, Ausbauten 30.000 + 40.000 + 45.000 €. Der Bot bekommt die Fährlinie wie im Spiel mit dem Ausbau (`SVC.geschenke`).
+
+| | geschickt | gemütlich |
+|---|---|---|
+| Stufe 7 nach dem Abschluss | 3 Tage | 6 Tage |
+| Stufe 8 nach dem Abschluss | 25 Tage | 30 Tage |
+| Einnahmen je Tag Stufe 7 / 8 | 21.852 / 26.128 € | 19.303 / 24.490 € |
+| letzter Kauf nach dem Abschluss | 62 Tage | 62 Tage |
+| Saisontage ohne Kauf | 52 von 64 | 46 von 64 |
+
+Zwischen Stufe 7 und 8 liegen rund 22 bis 24 Spieltage (Plan: 10 bis 20 je Stufe; das Gästeziel 600 bremst, nicht das Geld). Die Ausbauten der Fährlinie kosten zusammen rund 4,5 Tageseinnahmen der Stufe 8. Die Saisonziele bleiben wie mit P70 erreichbar. Danach ist wieder zu viel Geld da (rund 1 Mio. € am Ende); das löst P72 (Stufe 9) mit seinem Ausbau und der Werft.
+
 ## Was noch auffällt
 
 - **Sparphasen am Ende jeder Stufe:** Die längste Zeit ohne Kauf liegt bei 12 bis 23 Spieltagen, jeweils während man auf das große Bauprojekt spart. Ereignisse füllen diese Zeit, trotzdem empfehle ich für die Oberfläche einen Sparbalken am Bauprojekt, der sich sichtbar füllt. Dann fühlt sich Sparen wie Fortschritt an.

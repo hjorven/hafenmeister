@@ -181,14 +181,18 @@ test('Fernglas folgt einem Boot, Möwen fliegen auf, Wellenringe auf dem Wasser'
     return b ? b.id : null;
   });
   expect(id, 'kein Boot im Hafen').not.toBeNull();
-  // Boote reisen von weit draußen an: warten, bis das Modell wirklich an seinem Platz liegt
+  // Boote reisen von weit draußen an: warten, bis das Boot wirklich fest ist (alle Leinen, anim.moored).
+  // Nur "nah am Platz" reichte nicht: Kam die Kamera dann zum Boot, bot features/leinen.js genau dort
+  // "Leine annehmen" an, und im angehaltenen Spiel lag der Knopf für immer über dem Boot (2 von 3 Läufen rot).
   await page.evaluate(() => { const g = window.hafenmeister; g.setPaused(false); g.speed = 8; });
   await page.waitForFunction((id) => {
     const g = window.hafenmeister;
     const b = g.sim.mooredBoats().find((x) => x.id === id);
-    const m = g.boatView.boot(id)?.model;
+    const anim = g.boatView.boot(id);
+    const m = anim?.model;
     const pl = b && g.stege?.platz?.(b.berthId ?? b.berth);
-    return !!m?.parent && !!pl && Math.hypot(m.position.x - pl.x, m.position.z - pl.z) < 12;
+    return !!anim?.moored && !!m?.parent && !!pl && Math.hypot(m.position.x - pl.x, m.position.z - pl.z) < 12
+      && !(g.leinen?.angebote?.() ?? []).some((a) => String(a.boot) === String(id));
   }, id, { timeout: 60_000, polling: 250 });
   await page.evaluate(() => { window.hafenmeister.speed = 1; });
   await page.evaluate(() => window.hafenmeister.setPaused(true));
@@ -201,11 +205,22 @@ test('Fernglas folgt einem Boot, Möwen fliegen auf, Wellenringe auf dem Wasser'
   for (let i = 0; i < 6 && !p; i++) {
     await zeige(page, { x: boot.x, z: boot.z }, 60);
     await page.waitForTimeout(400);
+    // Was ein Spieler vorher erledigt, damit der Doppeltipp das Boot trifft: Im angehaltenen Spiel bleiben
+    // "Leine annehmen" (auch vom Nachbarboot) und Münzen der Nachbarn liegen. Der Knopf deckte das Boot zu,
+    // und eine Münze in Fingerweite (30 px) nahm den ersten Tipp als Kassierstrich: kein Doppeltipp.
+    await page.evaluate(() => {
+      const g = window.hafenmeister;
+      for (const a of g.leinen?.angebote?.() ?? []) g.leinen.annehmen(a.boot);
+      for (const b of g.sim.mooredBoats()) if (b.pendingFee > 0) g.sim.collect(b.id);
+    });
+    await page.waitForFunction(() => !document.querySelector('.hm-festmacher'), null, { timeout: 5_000 }).catch(() => {});
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const q = await aufSchirm(page, boot);
     const r = await page.evaluate(({ q, id }) => {
       const g = window.hafenmeister, c = g.canvas.getBoundingClientRect();
       const pk = g.pick(q.x - c.left, q.y - c.top, { types: ['boat'] });
-      return pk?.type === 'boat' && String(pk.id) === String(id) && document.elementFromPoint(q.x, q.y) === g.canvas;
+      const muenze = g.pick(q.x - c.left, q.y - c.top, { types: ['coin'], tolerance: 30 });
+      return pk?.type === 'boat' && String(pk.id) === String(id) && !muenze && document.elementFromPoint(q.x, q.y) === g.canvas;
     }, { q, id });
     if (r) p = q;
   }

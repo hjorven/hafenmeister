@@ -19,7 +19,7 @@
 import { TYPEN, bauen, WELT, BEREICH } from './natur.js';
 import { zonenRaster, seezugaenge, fahrrinneWelt, ZONE, ZONE_NAME } from './zonen.js';
 import { HAFEN } from '../../data/harbor.js';
-import { engpassQuelle } from '../../data/kuestennamen.js';
+import { engpassQuelle, kuesteQuelle } from '../../data/kuestennamen.js';
 
 export const FORMEN = TYPEN.map(({ nr, name, idee }) => ({ nr, name, idee }));
 /** Höchster Seed, den das Spiel auswürfelt (jeder ganzzahlige Seed ab 1 ist gültig). */
@@ -88,6 +88,7 @@ export function engpassArt(f = form) {
   return f._engpass;
 }
 engpassQuelle(() => engpassArt());
+kuesteQuelle(() => aktiv.nr);
 
 /** Setzt Form und Seed direkt (Tests, Vorschau, Werkzeuge). Unbekannte Nummern geben Form 1. */
 export function formSetzen(nr, seed = 1) {
@@ -125,7 +126,7 @@ const PRUEFPUNKTE = [[-80, 60], [-25, 102], [42, 130], [178, 200], [178, 262], [
 /** Hält die Landschaft für Typ nr und Seed die Pflichtbereiche ein? (Die Tests prüfen gründlicher.) */
 export function seedTauglich(nr, seed) {
   const N = naturFuer(nr, seed);
-  return PRUEFPUNKTE.every(([x, y]) => N.landig(x, y) < -3) && N.landig(0, -60) > 5;
+  return PRUEFPUNKTE.every(([x, y]) => N.landig(x, y) < -3) && N.landig(0, -60) > 5 && !N.ohneLandweg;
 }
 
 /** Neuer Seed für ein neues Spiel. Mit nr: so lange der nächste, bis die Landschaft taugt (höchstens 20 Versuche). */

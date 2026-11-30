@@ -21,8 +21,9 @@ const ABSTAND = 0.045;     // dann alle ...
 const DAUER = 0.36;        // so lange ist ein Trailerboot unterwegs (Anteil des Tages)
 const SLIPPEN = 0.035;     // Anteil der Fahrt für Ins-Wasser-Rollen und Aufslippen
 // Tagesgäste großer Schiffe: so viele Menschen gehen höchstens sichtbar von Bord (Figuren zu je 5)
-const TAGESGAESTE_SICHTBAR = { kreuzfahrtterminal: 120, marineanleger: 60 };
-const BESUCH_PLATZ = { kreuzfahrtterminal: 'P01', marineanleger: 'MA01' };
+// Fähre (P71): Fahrgäste gehen nach jedem Anlegen von Bord (render/services-besuch.js amPlatz)
+const TAGESGAESTE_SICHTBAR = { kreuzfahrtterminal: 120, marineanleger: 60, faehre: 40 };
+const BESUCH_PLATZ = { kreuzfahrtterminal: 'P01', marineanleger: 'MA01', faehre: 'FA01' };
 const FARBEN = [FARBE.white, FARBE.red, FARBE.navy, FARBE.yellow, FARBE.green, FARBE.coral];
 
 function trailerBoot(nr) {

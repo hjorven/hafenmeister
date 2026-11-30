@@ -60,11 +60,19 @@ export const SCHIFF_TEXTE = {
 };
 
 export const TIER_TEXTE = {
+  // revier (P89): nur in diesem Revier. Schwäne gibt es im Süßwasser der Ostsee-Bodden und -Häfen, an der
+  // Nordsee liegen stattdessen Seehunde bei Ebbe auf der Sandbank.
   schwaene: {
-    titel: 'Schwanenfamilie', artikel: 'die',
+    titel: 'Schwanenfamilie', artikel: 'die', revier: 'ostsee',
     kommt: 'Eine Schwanenfamilie schwimmt durch den Hafen.',
     chronik: 'Eine Schwanenfamilie schwamm durch den Hafen.',
     hinweis: 'Im Frühling und Sommer, an manchen Tagen.',
+  },
+  seehunde: {
+    titel: 'Seehunde', artikel: 'die', revier: 'nordsee',
+    kommt: 'Seehunde liegen auf der Sandbank vor dem Hafen.',
+    chronik: 'Auf der Sandbank vor dem Hafen lagen Seehunde.',
+    hinweis: 'An der Nordsee, an manchen Tagen. Bei Ebbe liegen sie auf der Sandbank, bei Flut schauen nur die Köpfe heraus.',
   },
   schweinswal: {
     titel: 'Schweinswal', artikel: 'der',
@@ -100,10 +108,17 @@ export const HAFENTIER_TEXTE = {
 export const HAFENTIERE = Object.keys(HAFENTIER_TEXTE);
 
 /** Reihenfolge im Logbuch: erst die Schiffe nach Stufe, dann die Tiere. Nur seltene Besucher (Fotoalbum). */
-export const MOTIVE = ['weltumsegler', 'museumsschiff', 'forschungsschiff', 'koenigsyacht', 'schwaene', 'schweinswal'];
+export const MOTIVE = ['weltumsegler', 'museumsschiff', 'forschungsschiff', 'koenigsyacht', 'schwaene', 'seehunde', 'schweinswal'];
 /** Alle Fotomotive mit Eintrag im Spielstand (seltene Besucher und Hafentiere). */
 export const ALLE_MOTIVE = [...MOTIVE, ...HAFENTIERE];
 
 export const istTier = (art) => art in TIER_TEXTE;
+/** Gibt es dieses Motiv im Revier? (P89: Schwäne nur an der Ostsee, Seehunde nur an der Nordsee) */
+export const imRevier = (art, revier) => {
+  const r = TIER_TEXTE[art]?.revier;
+  return !r || r === (revier === 'nordsee' ? 'nordsee' : 'ostsee');
+};
+/** Seltene Besucher (Fotoalbum) eines Reviers, in der Reihenfolge von MOTIVE */
+export const motiveIm = (revier) => MOTIVE.filter((a) => imRevier(a, revier));
 export const istHafentier = (art) => art in HAFENTIER_TEXTE;
 export const texteVon = (art) => SCHIFF_TEXTE[art] ?? TIER_TEXTE[art] ?? HAFENTIER_TEXTE[art] ?? null;

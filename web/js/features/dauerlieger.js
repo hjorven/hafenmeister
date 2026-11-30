@@ -48,6 +48,7 @@ import { BOOTSNAMEN } from '../data/bootsnamen.js';
 import { pixelBild } from '../ui/pixel-symbole.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { ECONOMY } from '../data/economy.js';
+import { wort } from '../core/geraet.js';
 
 // Zahlen aus data/economy.js (ECONOMY.dauerlieger); die Werte hier gelten nur, wo dort etwas fehlt.
 // Im Spiel kommen sie über rulesFromEconomy in ctx.rules.dauer (regeln(ctx)).
@@ -910,10 +911,10 @@ export async function init(game) {
     const erster = w[0];
     if (w.length === 1) {
       fuelle('warnung', `${bootsname(erster.p.boot)} ist früher zurück`,
-        `Auf Platz ${erster.platzId} liegt noch ${bootsname(api.state.boats[erster.p.gastId])}. Hier tippen und den Gast bis heute Abend umlegen, sonst kündigt der Dauerlieger zum Saisonende.`);
+        `Auf Platz ${erster.platzId} liegt noch ${bootsname(api.state.boats[erster.p.gastId])}. ${wort('Hier tippen', 'Hier klicken')} und den Gast bis heute Abend umlegen, sonst kündigt der Dauerlieger zum Saisonende.`);
     } else {
       fuelle('warnung', `${w.length} Dauerlieger sind früher zurück`,
-        `Gäste liegen noch auf ${w.map((x) => x.platzId).join(', ')}. Hier tippen und einen nach dem anderen bis heute Abend umlegen.`);
+        `Gäste liegen noch auf ${w.map((x) => x.platzId).join(', ')}. ${wort('Hier tippen', 'Hier klicken')} und einen nach dem anderen bis heute Abend umlegen.`);
     }
   }
   /** Kamera zum Platz fliegen lassen (wenn die Kamera das kann). */
@@ -986,8 +987,8 @@ export async function init(game) {
     if (sim.season(api.state, api.ctx).winter) return;
     const name = e.bootsname ? `„${e.bootsname}“ (${e.name})` : e.name;
     zeigeHinweis(e.start ? 'Anfragen für Dauerplätze' : 'Neue Anfrage für einen Dauerplatz',
-      e.start ? 'Einheimische fragen nach festen Plätzen. Tippe auf eine freie Box, um sie als Dauerplatz zu vermieten.'
-        : `${name} sucht einen festen Platz. Tippe auf eine freie Box, um sie zu vermieten.`, e.start ? 10 : 6);
+      e.start ? `Einheimische fragen nach festen Plätzen. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie als Dauerplatz zu vermieten.`
+        : `${name} sucht einen festen Platz. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie zu vermieten.`, e.start ? 10 : 6);
   });
   game.on('sim:dauerKuendigung', (e) => {
     if (e.von !== 'lieger') return;
@@ -1162,7 +1163,7 @@ export async function init(game) {
       kopf(gast.name, `${bootsname(gast)} liegt auf Dauerplatz ${platzId}`),
       fakten(`Größe ${gast.size}`, `${gast.nights} ${gast.nights === 1 ? 'Nacht' : 'Nächte'}`),
       el('p', { class: 'card-hint' }, ziele.length
-        ? `${bootsname(dauerBoot)} ist früher zurück. Tippe auf einen leuchtenden Platz oder halte den Gast gedrückt und zieh ihn hin.`
+        ? `${bootsname(dauerBoot)} ist früher zurück. ${wort('Tippe', 'Klicke')} auf einen leuchtenden Platz oder halte den Gast gedrückt und zieh ihn hin.`
         : `${bootsname(dauerBoot)} ist früher zurück, aber gerade passt kein freier Platz. Mach einen Platz frei, sonst kündigt der Dauerlieger heute Abend.`),
       note ? el('p', { class: 'card-note', role: 'status' }, note) : null,
       el('div', { class: 'card-actions' }, knopf('Abbrechen', schliessen)),

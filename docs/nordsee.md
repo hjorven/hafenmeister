@@ -39,7 +39,7 @@ zufahrt + w >= Tiefgang + 0,3 m
 
 Das Grün-Rot-Schild einer Box bleibt bei Ebbe grün: Die Box ist frei, nur die Zufahrt ist zu.
 
-**Revierfaktoren** (Hook `modifiers`): Hafengeld mal 1,1 (bis zur Prüfwelle 29.11. 1,15), Ankünfte mal 0,9, mehr Kutter und Mehrrumpfboote, weniger Kielyachten.
+**Revierfaktoren** (Hook `modifiers`): Hafengeld mal 0,9 (die kleinen Sielhäfen sind günstiger; bis zum Angleich 29.11. 1,1, davor 1,15), Ankünfte mal 1,0 (bis 29.11. 0,9), mehr Kutter und Mehrrumpfboote, weniger Kielyachten. Abschnitt 12.
 
 **Neue Hooks in `sim.js`** (allgemein, auch für andere Pakete): `hold` (ankommendes Boot wartet auf etwas, ankert bei vollen Bojen) und `departAt` (Ablegezeit verschieben). Beschreibung bei `addHook`.
 
@@ -99,7 +99,7 @@ Ausprobieren: `?revier=nordsee&stufe=3`. Vorschaubilder: `nordsee/teil4-*.png`.
 | Meldung | Beim ersten Mal kommt ein Hinweis "Die Nordsee ist frei" mit dem Weg dorthin (Spielstände, Neues Spiel). |
 | Seekarte | Im Fenster "Neues Spiel" steht oben eine kleine Pixelkarte mit Nord- und Ostsee. Antippen wählt das Revier; die gesperrte Nordsee sagt, ab wann sie frei ist und welche Stufe du bisher hast. |
 | Spielstand je Revier | Jeder Hafen merkt sich sein Revier (`state.region`), die Liste der Spielstände zeigt "Nordsee" vor der Stufe. Wechseln zwischen den Revieren heißt: anderen Hafen spielen. |
-| Startgeld (K5) | Ein neuer Nordsee-Hafen bekommt Startgeld aus dem Ruf des besten Ostsee-Hafens: je Anker 300 €, auf Hundert gerundet, 600 bis 1.500 € (`nordsee.start`). Bei 4,2 Ankern sind es 1.300 €. |
+| Startgeld (K5) | Ein neuer Nordsee-Hafen bekommt Startgeld aus dem Ruf des besten Ostsee-Hafens: je Anker 200 €, auf Hundert gerundet, 600 bis 1.000 € (`nordsee.start`). Bei 4,2 Ankern sind es 800 € (bis zum Angleich 29.11.: 300 € je Anker, bis 1.500 €). |
 | Namen | Stufe 3 heißt an der Nordsee "Hafen mit Schleuse" (offene Küste "Hafen mit Seeschleuse"), der Erfolg der Stufe "Zur Nordsee", der Pokal "Hafenmeister der Nordsee". Texte, die nur an der Ostsee stimmten, sind allgemein. |
 
 Code: `save/reviere.js` (ohne Browser testbar, `tests/reviere.test.mjs`), Seekarte in `save/save-panel.js`, Anlegen in `save/index.js`. Vorschaubilder: `nordsee/teil5-*.png`.
@@ -124,7 +124,9 @@ Balancing:
 node tools/balance.mjs --laeufe 10 --revier nordsee
 ```
 
-Prüfwelle 29.11.2026 (60 Läufe): Nordsee 104 Tage geschickt (Ostsee 103), 123 gemütlich (Ostsee 121). Abschnitt 10.
+Angleich 29.11.2026 (Abschnitt 12, 30 Läufe, mit Startgeld): Nordsee 107 Tage im Zeitraffer-Profil (Ostsee 107), 102 geschickt (102), 121 gemütlich (125).
+
+Prüfwelle 29.11.2026 (60 Läufe, damals ohne Startgeld gerechnet): Nordsee 104 Tage geschickt (Ostsee 103), 123 gemütlich (Ostsee 121). Abschnitt 10.
 
 Messung 28.11.2026 (10 Läufe, geschickt): Nordsee 101 Tage bis zum Abschluss, Ostsee 103. Nach Teil 6 (Schleuse an allen Küsten): Nordsee 102 Tage geschickt, 122 gemütlich. Einnahmen bis Tag 30 höher (Hafengeld mal 1,15), der Aufstieg gleich lang.
 
@@ -170,3 +172,68 @@ Nordsee an Handy und PC gespielt (`?revier=nordsee`, Stufe 1 bis 4, Niedrigwasse
 | Ausbau-Namen nie revierabhängig | `createContext` kopierte die Regeln mit `structuredClone`, das den Getter `stageGoals[n].name` einmal auslas: An der Nordsee stand "Nächster Ausbau: Dorfhafen am See" und statt "Durchstich mit Schleuse" der Ostsee-Name. | `sim.createContext` hängt den Getter wieder an (Test in `tests/gezeiten.test.mjs`). |
 
 Geprüft und in Ordnung: Startgeld (1.300 € bei 4,2 Ankern), Erklär-Meldung beim ersten Warten, Bootskarte "ab etwa ... Uhr", Trockenfallplätze bei Ebbe, Schleusentakt (höchstens 9 s), Großschiffe in Stufe 5 und 6 (XL mit 3,5 m Tiefgang kommen gut die Hälfte des Tages).
+
+## 11. Eigenes Hafenleben (P89)
+
+Bis P89 hatte die Nordsee eigene Tide, Schleuse und Küsten, aber dieselben Feste, Tiere und dieselbe Musik wie die Ostsee (Fund aus PR 482). Jetzt:
+
+| Was | Wie | Wo |
+|---|---|---|
+| Eigene Feste | Krabbenfest (statt Mittsommer), Matjestage (statt Heringstage), Kutterkorso (statt Hanse-Woche), gleiche Zahlen wie die Ostsee-Feste. Sturm heißt "Sturm mit Windstau", das Wasser steht dann sichtbar höher. | `data/events.js` (`revier`, `statt`, `fassung`), `events/scheduler.js`, [ereignisse.md](ereignisse.md) |
+| Krabbenkutter | Zwei Modelle mit Auslegern, Baumkurren und Kocher: Kleiner Krabbenkutter (ab Stufe 2), Krabbenkutter (ab Stufe 3). Auf den Fischerplätzen liegen an der Nordsee zuerst sie, an der Ostsee nie. | `data/boats/m.js` (`revier`), `render/boats/m.js` (`ausleger`, `kocher`), `sim.js` `modelleImRevier` |
+| Fang mit Folge | Kutter laufen wie in PR 482 auf Fangfahrt. Zurück kreist ein Möwenschwarm über ihnen; nach dem Festmachen kommen Leute zum Kutter (Krabben frisch vom Kutter), mit Fischhalle und Räucherei gehen ein paar dorthin. Gilt in beiden Revieren. | `features/nordsee-leben.js`, `ui/hafengesten.js` `begleite` |
+| Krabbenfest und Kutterkorso im Bild | Am Krabbenfest bleiben die Kutter über die Toppen geflaggt im Hafen, abends leuchten Laternen an den Festleinen. Am Kutterkorso laufen mittags alle Kutter nacheinander geschmückt aus und kommen am Nachmittag zurück. | `features/nordsee-leben.js`, `features/hafenfest.js` `REVIERFEST`, `render/fest-deko.js` |
+| Seehunde | Seltener Besuch statt der Schwanenfamilie: Bei Ebbe liegen 3 bis 6 Seehunde auf einer Sandbank vor dem Hafen, bei Flut schauen nur die Köpfe heraus. Fotomotiv im Logbuch. | `data/besucher.js`, `render/besucher-tiere.js`, `ECONOMY.seltenerBesuch.tiere.seehunde` |
+| Austernfischer | Ein Trupp von 6 bis 10 Vögeln stochert im trockenen Watt am Hafen. Läuft die Flut auf oder kommt ein Boot zu nah, fliegen sie rufend weiter. Nachts, bei Sturm und im Winter sind sie fort. | `render/austernfischer.js` |
+| Musik und Ton | Eigene Musikfarbe: G-Dur, Akkordeon-Stimme über einem Bordun, ruhiger. Austernfischer rufen statt eines Teils der Möwen, der Kutter tuckert beim Auslaufen. | `audio/audio.js` `MUSIK_NORDSEE`, Klänge `austernfischer`, `kutter` |
+| Revierdaten | `data/regions.js` verspricht nur noch, was es gibt: Feld `eigenes`, vom Test geprüft (`REVIER_FORMAT` 4). | [regionen.md](regionen.md) |
+
+Alles außer den Festen ist nur Bild und Ton: Pacht, Liegegeld und Balancing bleiben gleich. Die Ostsee spielt genau wie vorher (gleiche Ereignisfolge, gleiche Boote).
+
+Ausprobieren: `?revier=nordsee&stufe=3`, in der Konsole:
+
+```js
+hafenmeister.nordseeLeben.fangZurueck(hafenmeister.nordseeLeben.geschmueckt()[0] ?? 1)
+hafenmeister.besucherTiere.zeige('seehunde', { seed: 1, dauer: 240 })
+hafenmeister.austernfischer.stand()
+```
+
+Entscheidungen (selbst getroffen):
+
+| Frage | Entscheidung | Warum |
+|---|---|---|
+| Neue Feste mit eigenen Zahlen? | Nein, dieselben Zahlen wie das Ostsee-Fest, das sie ersetzen. | Das Balancing beider Reviere bleibt vergleichbar; Unterschiede kommen aus Bild und Ton. |
+| Fang mit Folge nur an der Nordsee? | In beiden Revieren, an der Nordsee mit mehr Leuten. | Fischkutter gibt es an beiden Küsten, die Folge am Kai ist an der Ostsee genauso echt. |
+| Schafe auf dem Deich? | Nicht in P89. | Der Deich ist je Küste anders geformt; lieber zwei Tiere, die sicher stimmen. |
+
+## 12. Angleich an die Ostsee (29.11.2026)
+
+Anlass: Die Zeitraffer-Abnahme auf `main` 0ae327e8 (`/mnt/project-files/zeitraffer/2026-11-29-0ae327e8/bericht.md`, Fund 2) zeigte die Nordsee 5 bis 9 Tage schneller als die Ostsee (Ziel Stufe 6 an Tag 102 am PC und 107 am Handy, Ostsee rund 111) und mit weniger Abweisungen (18 bis 22 % statt 24 %).
+
+**Warum die Rechnung das nicht zeigte:** `tools/balance.mjs --revier nordsee` begann mit 0 €, das Spiel (und der Zeitraffer) aber mit dem Startgeld aus dem Ostsee-Ruf (1.200 € bei 4 Ankern). Seit diesem Angleich rechnet `spiel()` an der Nordsee mit demselben Startgeld (`START_RUF` 4, Option `startgeld`). Damit zeigte auch die Rechnung den Abstand: Nordsee 100 Tage, Ostsee 107 (Zeitraffer-Profil, 16 Läufe). Weitere Gründe: Hafengeld mal 1,1 und weniger Abweisungen, weil Boote beim Warten auf die Flut keine Geduld verlieren.
+
+**Gesucht** (je 16 Läufe, Zeitraffer-Profil, Ostsee 107 Tage, Quote 21,6 %):
+
+| Hafengeld | Ankünfte | Startgeld | Tage | Quote |
+|---|---|---|---|---|
+| 1,1 | 0,9 | 1.200 | 100 | 16,4 % |
+| 1,0 | 0,9 | 1.200 | 102 | 16,0 % |
+| 0,9 | 0,9 | 1.200 | 107 | 17,0 % |
+| 1,0 | 1,0 | 1.200 | 100 | 19,3 % |
+| 0,9 | 1,0 | 1.200 | 105 | 19,7 % |
+| 0,9 | 1,0 | 600 | 108 | 20,4 % |
+
+`planen` (Skipper legen ihre Ankunft ins Tidenfenster) änderte Tage und Quote kaum (0,4 bis 0,75 innerhalb von einem Tag).
+
+**Neu:** Hafengeld mal 0,9, Ankünfte mal 1,0, Startgeld 200 € je Anker, 600 bis 1.000 € (bei 4 Ankern 800 €). Die Zufahrt je Stufe (`nordsee.zufahrt`) und damit die Spürbarkeit der Ebbe aus der Prüfwelle bleibt unverändert.
+
+| 30 Läufe, Median (Mittel) | Ostsee | Nordsee vorher | Nordsee jetzt |
+|---|---|---|---|
+| Zeitraffer-Profil, Ziel-Tag | 107 (106,3) | 100 (100,0), 16 Läufe | 107 (106,4) |
+| Zeitraffer-Profil, Quote | 21,5 % | 16,4 % | 20,0 % |
+| geschickt, Ziel-Tag | 102 (101,7) | 100 (99,1), 16 Läufe | 102 (101,5) |
+| gemütlich, Ziel-Tag (20 Läufe) | 125 | | 121 |
+
+Langzeit (`--langzeit 4 --laeufe 8`, geschickt): Abschluss Ostsee Tag 102, Nordsee Tag 101; Einnahmen je Tag Stufe 5 / 6 / 7 / 8 Ostsee 9.154 / 15.251 / 21.901 / 26.236 €, Nordsee 8.780 / 14.133 / 20.971 / 25.272 €; Saisonziele gleich oft erreicht.
+
+Die Quote bleibt bewusst 1 bis 2 Punkte unter der Ostsee: Wer auf die Flut wartet, verliert keine Geduld (Abschnitt 8). Offen: Ein paralleler Fix lässt Boote an der Nordsee bei Sturm nicht mehr über Land fahren; danach wird nachgemessen.

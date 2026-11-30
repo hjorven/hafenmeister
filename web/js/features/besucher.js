@@ -15,7 +15,7 @@
 
 import * as R from './besucher-regeln.js';
 import { regelnBereit } from './regeln-bereit.js';
-import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, HAFENTIER_TEXTE, HAFENTIERE, istTier, istHafentier, texteVon } from '../data/besucher.js';
+import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, HAFENTIER_TEXTE, HAFENTIERE, istTier, istHafentier, texteVon, motiveIm } from '../data/besucher.js';
 import { MODELL_VON, TYPES } from '../data/boats/besucher.js';
 import { init as modelleInit } from '../render/boats/besucher.js';
 import { init as tiereInit } from '../render/besucher-tiere.js';
@@ -60,6 +60,23 @@ const TIER_RASTER = {
     'WWWkkkkkkkkkkkkkWWkcccckWWWW',
     'WWWWWWWWWWWWWWWWWWWkkkkWWWWW',
     '..WWWW....WWWW......WWWW....',
+  ],
+  // Seehund auf der Sandbank (P89): grau gefleckt, Kopf und Schwanzflossen hoch (Bananenhaltung)
+  seehunde: [
+    '............................',
+    '............................',
+    '............................',
+    '....kkk.....................',
+    '...kDSSk................kk..',
+    '..kSkSSSk..............kSk..',
+    '..kSSSSSSkkkkkkkkkk...kSk...',
+    '...kkSSSSSSDSSSSSSSkkkSk....',
+    '....kSSSDSSSSSSSDSSSSSk.....',
+    '.....kSSSSSSSDSSSSSSSk......',
+    '..LLLLkkkkkkkkkkkkkkkLLLL...',
+    'WWLLLLLLLLLLLLLLLLLLLLLLLLWW',
+    'WWWWWWWWLLLLLLLLLLLLWWWWWWWW',
+    'WWWWWWWWWWWWWWWWWWWWWWWWWWWW',
   ],
   schweinswal: [
     '............................',
@@ -749,7 +766,8 @@ async function start(game) {
       el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(fotos), 'aria-label': 'Fotos im Logbuch' },
         el('i', { style: `width: ${Math.round((fotos / gesamt) * 1000) / 10}%` })));
     const teile = [oben];
-    const gruppen = [['Hafentiere', HAFENTIERE], ['Seltene Schiffe', MOTIVE.filter((a) => !istTier(a))], ['Seltene Tiere', MOTIVE.filter(istTier)]];
+    const motive = motiveIm(s.region);   // P89: Schwäne an der Ostsee, Seehunde an der Nordsee
+    const gruppen = [['Hafentiere', HAFENTIERE], ['Seltene Schiffe', motive.filter((a) => !istTier(a))], ['Seltene Tiere', motive.filter(istTier)]];
     const gesehenJetzt = [];
     for (const [name, arten] of gruppen) {
       const raster = el('ul', { class: 'hm-lb-raster' });

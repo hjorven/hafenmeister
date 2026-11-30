@@ -11,7 +11,7 @@
 import { ECONOMY } from '../data/economy.js';
 
 export const KEY_REVIERE = 'hafenmeister.reviere';
-const START = ECONOMY.nordsee?.start ?? { abStufe: 5, geldJeAnker: 300, geldMin: 600, geldMax: 1500 };
+const START = ECONOMY.nordsee?.start ?? { abStufe: 5, geldJeAnker: 200, geldMin: 600, geldMax: 1000 };
 
 const zahl = (v, w = 0) => (Number.isFinite(v) ? v : w);
 

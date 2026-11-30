@@ -1529,6 +1529,105 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "stufe7-p70/handy-4-belegungsplan.png"
+  },
+  {
+   "datei": "p69-pr488-handy-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Stegschilder mit freien Plätzen am Handy (Stufe 7)",
+   "pr": 488,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "pruefwelle/handy/handy-stufe7-stegschilder.png"
+  },
+  {
+   "datei": "p89-pr496-pc-seehunde.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Seehunde auf der Sandbank bei Niedrigwasser",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/seehunde-pc.png"
+  },
+  {
+   "datei": "p89-pr496-handy-krabbenkutter.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenkutter am Steg",
+   "pr": 496,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/kutter-handy.png"
+  },
+  {
+   "datei": "p89-pr496-pc-krabbenfest.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenfest als eigenes Nordsee-Ereignis",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/krabbenfest-pc.png"
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre am Fähranleger",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-am-anleger.png"
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre legt nach Fahrplan ab",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-legt-ab.png"
+  },
+  {
+   "datei": "p71-pr497-handy-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Fähre mit Autos am Anleger",
+   "pr": 497,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/handy-faehre-am-anleger.png"
+  },
+  {
+   "datei": "p84-pr513-pc-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff verholt im Bodden ohne Pierberührung",
+   "pr": 513,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/pc-kueste4-verholen.png"
+  },
+  {
+   "datei": "p84-pr513-handy-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff dreht vor der Pier (Handy)",
+   "pr": 513,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png"
   }
  ]
 }

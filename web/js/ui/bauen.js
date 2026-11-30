@@ -21,6 +21,7 @@
 // Gekauft wird nur ueber die Spielregeln (game.sim) und Services (game.services.bauen), die Preise
 // kommen aus data/economy.js. Dieses Modul rechnet keine Zahlen selbst.
 import { ECONOMY } from '../data/economy.js';
+import { gewaesserIm } from '../data/kuestennamen.js';
 import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { baueModell } from '../render/services-models.js';
 import { regelAn } from '../data/herausforderungen.js';
@@ -28,6 +29,8 @@ import { regelAn } from '../data/herausforderungen.js';
 import { umbauText, euro, num1, WUNSCH, WUNSCH_KURZ, FREI, leer, wirkungText, waehleSchritt, regionsSchritt } from './bauen-rat.js';
 import { WUNSCH_TEXTE, wunschFuerService } from '../data/wuensche-texte.js';
 import { SERVICES } from '../data/services.js';
+import { wort } from '../core/geraet.js';
+import { einFenster } from './fenster.js';
 const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
 
 const U = 0.62;
@@ -349,7 +352,7 @@ export function init(game) {
       const watt = !!game.gezeiten?.aktiv?.() && !!ECONOMY.nordsee?.trockenfallen;
       out.push({
         key: `bojenfeld:${a.id}`, art: 'steg', id: a.id, ueberlauf: true,
-        name: watt ? (a.erweitern ? 'Trockenfallplätze erweitern' : 'Trockenfallplätze im Watt') : a.erweitern ? 'Bojenfeld erweitern' : 'Bojenfeld im See', kosten: a.kosten,
+        name: watt ? (a.erweitern ? 'Trockenfallplätze erweitern' : 'Trockenfallplätze im Watt') : a.erweitern ? 'Bojenfeld erweitern' : `Bojenfeld ${gewaesserIm()}`, kosten: a.kosten,
         gesperrt: a.gesperrt, plaetzeNeu: a.bojen.length, ohneSchild: true,
         kurz: `+${a.bojen.length} Bojen`,
         nutzen: watt ? [
@@ -358,9 +361,9 @@ export function init(game) {
           `Gäste dort zahlen ${anteil} % vom Hafengeld. Kutter liegen gern trocken und bewerten besser. Hin und weg geht es nur, wenn über der Plate genug Wasser steht.`,
           'Büro und Gäste nehmen eine Boje erst, wenn keine Box passt. Strom und Wasser gibt es dort nicht.',
         ] : [
-          `${a.bojen.length} Muringbojen im See${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Plätze für Boote bis ${String(bf.maxLaenge ?? 9).replace(".", ",")} m lang. Strom und Wasser gibt es dort nicht.`,
+          `${a.bojen.length} Muringbojen ${gewaesserIm()}${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Plätze für Boote bis ${String(bf.maxLaenge ?? 9).replace(".", ",")} m lang. Strom und Wasser gibt es dort nicht.`,
           `Gäste an der Boje zahlen ${anteil} % vom Hafengeld. Büro und Gäste nehmen eine Boje erst, wenn keine Box passt.`,
-          'Die Bojen liegen offen im See: Bei Sturm und Starkwind schaukelt es dort.',
+          `Die Bojen liegen offen ${gewaesserIm()}: Bei Sturm und Starkwind schaukelt es dort.`,
         ],
         bedarf: () => null,
         ort: () => game.bojenfeld.ort(a.id),
@@ -493,8 +496,12 @@ export function init(game) {
         const neuGr = Object.keys(dann.mix).filter((k) => !(k in (jetzt?.mix ?? {})));
         if (neuGr.length) nutzen.push(`Jetzt kommen auch Boote der Größe ${neuGr.join(', ')}.`);
         // Was die neue Stufe sonst bringt (Stufe 7 Hafenstadt, P70: Läden an der Promenade, Belegungsplan)
-        const neuSvc = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe).map(([k]) => SERVICE_NAME[k] ?? k);
+        const neuAlle = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe);
+        const neuSvc = neuAlle.filter(([, d]) => !d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
         if (neuSvc.length) nutzen.push(`Neu zu bauen: ${neuSvc.join(', ')}.`);
+        // geschenkt (P71 Fährhafen): kommt mit dem Ausbau und läuft ab dem ersten Tag, danach ausbaubar
+        const mitDabei = neuAlle.filter(([, d]) => d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
+        if (mitDabei.length) nutzen.push(`Mit dabei: ${mitDabei.join(', ')}, ab dem ersten Tag in Betrieb.`);
         if (ECONOMY.belegungsplan?.abStufe === dann.stufe) nutzen.push('Belegungsplan je Steg für die Leitstelle.');
       }
       // Ausbau in Bauabschnitten (Roadmap P18): einzeln bezahlt, jeder Abschnitt wird ueber Nacht gebaut
@@ -1245,6 +1252,7 @@ export function init(game) {
     if (!game.sim?.state) return;
     if (game.sim.selected != null) game.sim.select(null);
     if (!offen) {
+      fensterAuf();
       offen = true;
       warPausiert = game.paused;
       if (!game.paused) game.setPaused?.(true);
@@ -1390,7 +1398,7 @@ export function init(game) {
     game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten });
     // Kleine Karte bleibt stehen, damit das neue Bauwerk sichtbar bleibt
     aktiv = null;
-    fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? `${e.plaetzeNeu} Muringbojen liegen im See. Kleine Boote können dort festmachen, ohne Strom und Wasser.` : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? 'Ein neuer Liegeplatz ist' : `${e.plaetzeNeu} neue Liegeplätze sind`} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };
+    fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? `${e.plaetzeNeu} Muringbojen liegen ${gewaesserIm()}. Kleine Boote können dort festmachen, ohne Strom und Wasser.` : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? 'Ein neuer Liegeplatz ist' : `${e.plaetzeNeu} neue Liegeplätze sind`} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };
     meldung = '';
     zeichne();
   }
@@ -1479,7 +1487,7 @@ export function init(game) {
       ...['S', 'M', 'L'].map((k) => {
         const an = sim.bueroAutomatik(k);
         return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': an ? 'true' : 'false',
-          title: an ? `Größe ${k}: Das Büro weist zu. Tippen: selbst zuweisen` : `Größe ${k}: Du weist selbst zu. Tippen: Büro übernimmt`,
+          title: an ? `Größe ${k}: Das Büro weist zu. ${wort('Tippen', 'Klicken')}: selbst zuweisen` : `Größe ${k}: Du weist selbst zu. ${wort('Tippen', 'Klicken')}: Büro übernimmt`,
           onclick: () => { sim.setBueroAutomatik(k, !an); zeichne(); } }, `${k} ${an ? 'an' : 'aus'}`);
       }));
   }
@@ -1501,7 +1509,7 @@ export function init(game) {
         // kurz wie auf den Stegschildern im Hafen (A, CS, Y, E, Kai), der volle Name steht im Titel
         const kurz = s.steg === 'K' ? 'Kai' : s.steg;
         return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': plan === 'alle' ? 'false' : 'true',
-          title: `${s.name}: ${p.lang}. Tippen: nächster Plan`,
+          title: `${s.name}: ${p.lang}. ${wort('Tippen', 'Klicken')}: nächster Plan`,
           onclick: () => { bp.weiter(s.steg); zeichne(); } }, `${kurz}: ${p.name}`);
       }),
       fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? '1 Boot liegt gerade gegen den Plan.' : `${fremd} Boote liegen gerade gegen den Plan.`) : null);
@@ -1547,7 +1555,7 @@ export function init(game) {
       el('p', { class: 'bau-preis' }, kreativ() ? 'Kostenlos im Kreativmodus.' : teuer || e.gesperrt ? `Preis ${euro(e.kosten)}` : `Preis ${euro(e.kosten)}, danach in der Kasse ${euro(geld - e.kosten)}`),
       meldung ? el('p', { class: 'card-note', role: 'status' }, meldung) : null,
       teuer && !e.gesperrt ? el('button', { type: 'button', class: `bau-spar${speicher()?.sparziel === e.key ? ' an' : ''}`, 'aria-pressed': speicher()?.sparziel === e.key ? 'true' : 'false', onclick: () => setzeSparziel(e.key) },
-        speicher()?.sparziel === e.key ? 'Sparziel gemerkt (tippen zum Lösen)' : 'Als Sparziel merken') : null,
+        speicher()?.sparziel === e.key ? `Sparziel gemerkt (${wort('tippen', 'klicken')} zum Lösen)` : 'Als Sparziel merken') : null,
       el('div', { class: 'card-actions' },
         knopf,
         el('button', { type: 'button', class: 'hud-btn', onclick: () => { aktiv = null; meldung = ''; entferneGeist(); zeichne(); requestAnimationFrame(uebersicht); game.audio?.sfx?.('abbrechen'); } }, 'Zurück')),
@@ -1573,6 +1581,7 @@ export function init(game) {
     if (offen && pick?.type === 'buildsite' && String(pick.id).includes(':')) vorschau(pick.id);
   });
   game.on('ui:cancel', () => { if (offen) schliessen(); });
+  const fensterAuf = einFenster(game, 'bauen', () => { if (offen) schliessen(); });
   game.on('sim:select', ({ boatId } = {}) => { if (offen && boatId != null) { offen = false; aktiv = null; entferneGeist(); entferneUmrisse(); schilder.replaceChildren(); schildListe = []; card.classList.remove('bau-karte'); document.body.classList.remove('building'); grenzeZurueck(); buildBtn.setAttribute('aria-pressed', 'false'); if (!warPausiert) game.setPaused?.(false); } });
   game.on('services:karte', () => { if (offen) schliessen(); });
   game.on('spielstand-geladen', () => { if (offen) schliessen(); rueck = null; setzeTipp(); setTimeout(zeigeSparziel, 0); });

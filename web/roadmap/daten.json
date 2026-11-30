@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "29.11.2026",
-  "commit": "f601297"
+  "commit": "d491be0"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1527,16 +1527,18 @@
    "id": "P69",
    "titel": "Bedienung großer Häfen",
    "inhalt": "Zeiger zu wartenden Booten, Sprung zu Stegen",
-   "thread": "erledigt (PR 470): Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; hafenzeichen.md Abschnitt 3a und 3b",
+   "thread": "erledigt (PR 470, Handy-Nachbesserung PR 488): Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; hafenzeichen.md Abschnitt 3a und 3b",
    "welle": 6,
    "prs": [
-    470
+    470,
+    488
    ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    134
+    134,
+    139
    ]
   },
   {
@@ -1562,13 +1564,20 @@
    "id": "P71",
    "titel": "Stufe 8 Fährhafen",
    "inhalt": "Fähranleger, Inselfähre nach Fahrplan",
-   "thread": "neu",
+   "thread": "erledigt (PR 497, 29.11.: Fähranleger an der Kreuzfahrtpier 230.000 €, Inselfähre nach Fahrplan mit drei Ausbauten, Gästewunsch Inselausflug, faehrhafen.md)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    29,
+    497
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    143,
+    144,
+    145
+   ]
   },
   {
    "id": "P72",
@@ -1736,7 +1745,10 @@
    "abschnitt": "Pakete aus den Funden vom 15.11.2026",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    146,
+    147
+   ]
   },
   {
    "id": "P85",
@@ -1808,6 +1820,24 @@
    "status": "erledigt",
    "bilder": [
     82
+   ]
+  },
+  {
+   "id": "P89",
+   "titel": "Eigenes Hafenleben Nordsee",
+   "inhalt": "Lücke aus der Prüfwelle 29.11. (arbeitsplan.md Abschnitt 2a): eigene Ereignisse statt Mittsommer, Heringstage und Hanse-Woche, Ereignisse und Planer kennen das Revier; eigene Tiere (Seehunde, Austernfischer); Krabbenkutter mit Fangfahrt; eigene Musikfarbe; Fang mit Folge am Kai; data/regions.js auf Gebautes kürzen",
+   "thread": "gebaut 29.11. (PR 496): Krabbenfest, Matjestage, Kutterkorso, Sturm mit Windstau; Krabbenkutter; Seehunde, Austernfischer; Musik mit Akkordeon; Möwen und Leute am Kutter; regions.js mit Feld eigenes (nordsee.md)",
+   "welle": 5,
+   "prs": [
+    496
+   ],
+   "abschnitt": "Pakete aus den Funden vom 15.11.2026",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": [
+    140,
+    141,
+    142
    ]
   }
  ],
@@ -4776,16 +4806,17 @@
    "titel": "Regionen und Online",
    "pakete": [
     "P57",
-    "P58"
+    "P58",
+    "P89"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
     "offen": 1,
     "entfaellt": 0,
-    "alle": 2
+    "alle": 3
    }
   },
   {
@@ -4810,24 +4841,24 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 5,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 12,
+    "offen": 11,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 73,
+  "erledigt": 75,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 13,
+  "offen": 12,
   "entfaellt": 1,
-  "alle": 87
+  "alle": 88
  },
  "punkteGesamt": {
   "erledigt": 209,
@@ -6506,116 +6537,208 @@
    "datum": "2026-11-29",
    "quelle": "stufe7-p70/handy-4-belegungsplan.png",
    "nr": 138
+  },
+  {
+   "datei": "p69-pr488-handy-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Stegschilder mit freien Plätzen am Handy (Stufe 7)",
+   "pr": 488,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "pruefwelle/handy/handy-stufe7-stegschilder.png",
+   "nr": 139
+  },
+  {
+   "datei": "p89-pr496-pc-seehunde.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Seehunde auf der Sandbank bei Niedrigwasser",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/seehunde-pc.png",
+   "nr": 140
+  },
+  {
+   "datei": "p89-pr496-handy-krabbenkutter.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenkutter am Steg",
+   "pr": 496,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/kutter-handy.png",
+   "nr": 141
+  },
+  {
+   "datei": "p89-pr496-pc-krabbenfest.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenfest als eigenes Nordsee-Ereignis",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/krabbenfest-pc.png",
+   "nr": 142
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre am Fähranleger",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-am-anleger.png",
+   "nr": 143
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre legt nach Fahrplan ab",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-legt-ab.png",
+   "nr": 144
+  },
+  {
+   "datei": "p71-pr497-handy-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Fähre mit Autos am Anleger",
+   "pr": 497,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/handy-faehre-am-anleger.png",
+   "nr": 145
+  },
+  {
+   "datei": "p84-pr513-pc-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff verholt im Bodden ohne Pierberührung",
+   "pr": 513,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/pc-kueste4-verholen.png",
+   "nr": 146
+  },
+  {
+   "datei": "p84-pr513-handy-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff dreht vor der Pier (Handy)",
+   "pr": 513,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png",
+   "nr": 147
   }
  ],
  "neueBilder": [
+  147,
+  145,
+  142,
+  139,
   138,
   135,
   134,
   133,
-  131,
-  130,
-  128,
-  127,
-  126
+  131
  ],
  "merges": [
   {
    "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: Bilder und PR 477 für P70 Stufe 7 Hafenstadt",
-   "pr": 481,
+   "titel": "Roadmap-Pflege: Bilder für P84 Großschiffwege (PR 513)",
+   "pr": 514,
    "pakete": [
-    "P70"
+    "P84"
    ]
   },
   {
    "datum": "2026-11-29",
-   "titel": "Stufe 7 Hafenstadt: Yachthafen Ost mit Steg E, Läden, Belegungsplan (P70)",
-   "pr": 477,
-   "pakete": [
-    "P70"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: P68 Fahrbild (PR 479) nachgetragen",
-   "pr": 480,
-   "pakete": [
-    "P68"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "P68: Fahrbild für fahrende Boote in der Ferne",
-   "pr": 479,
-   "pakete": [
-    "P68"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "P68 Teil 2: feste Teile an Land gesammelt zeichnen",
-   "pr": 478,
-   "pakete": [
-    "P68"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: Bild für P68 Leistung (PR 473)",
-   "pr": 476,
-   "pakete": [
-    "P68"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Arbeitsplan: Welle 4 und P67-P69 fertig; P68 Teil 2 und P70 Stufe 7 starten",
-   "pr": 475,
-   "pakete": [
-    "P67",
-    "P69",
-    "P68",
-    "P70"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "P68: Detailstufen und Sammelzeichnen für liegende Boote",
-   "pr": 473,
-   "pakete": [
-    "P68"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: P42 (PR 468, 471) und P69 (PR 470) mit Bildern",
-   "pr": 474,
-   "pakete": [
-    "P42",
-    "P69"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Zeitraffer: Nordsee-Hafen wie über Neues Spiel anlegen (--revier nordsee)",
-   "pr": 472,
+   "titel": "Kreuzfahrtschiff verholt ohne Pierberührung (alle 15 Küsten, Stufe 7 und 8)",
+   "pr": 513,
    "pakete": []
   },
   {
    "datum": "2026-11-29",
-   "titel": "Herausforderungen und Wochenhafen (P42 Teil 2 und 3, F21, F42)",
-   "pr": 471,
+   "titel": "Inselfähre streift Pier P nicht mehr, Großschiffprüfung zählt Stege und fremde Wannen",
+   "pr": 512,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Nordsee-Schwierigkeit an die Ostsee angleichen",
+   "pr": 510,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Zeitraffer: Laden mit längerer Frist und zweitem Versuch",
+   "pr": 509,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Wellenbrecher an offenen Küsten bis ans Ufer führen",
+   "pr": 507,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Arbeitsplan: Prüfwelle, P71, P89 gemergt; Abnahme 0ae327e8; Nordsee über Land und Tempo, danach P72",
+   "pr": 508,
    "pakete": [
-    "P42"
+    "P71",
+    "P89",
+    "P72"
    ]
   },
   {
    "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: P45 Kreativmodus (PR 464) mit Bildern",
-   "pr": 469,
+   "titel": "Kartenprüfung Küste 1 bis 3: Hafenort nie mehr auf einer Insel",
+   "pr": 502,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Kartenprüfung 10-12: Straßendamm zum Kai, Pieranlagen nicht mehr als Insel",
+   "pr": 503,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bilder und PR 497 für P71 Stufe 8 Fährhafen",
+   "pr": 506,
    "pakete": [
-    "P45"
+    "P71"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Kartenprüfung Küste 7 bis 9: Namen je Küste, Molen und Kaimauern an offenen Küsten, Zufahrt zum Kreuzfahrtplatz im Watt",
+   "pr": 501,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Stufe 8 Fährhafen: Fähranleger und Inselfähre nach Fahrplan (P71)",
+   "pr": 497,
+   "pakete": [
+    "P71"
    ]
   }
  ]

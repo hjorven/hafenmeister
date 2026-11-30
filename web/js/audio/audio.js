@@ -111,6 +111,39 @@ const MUSIK = {
   },
 };
 
+// Nordsee (P89): eigene Musikfarbe, "rau, weit, warm". G-Dur statt D-Dur, etwas langsamer, ein
+// Akkordeon spielt die Melodie (statt der Flöte), darunter ein leiser Bordun aus Grundton und Quinte wie
+// beim Shanty. Abends und nachts e-Moll-Farben. Gewählt mit audio.setRevier('nordsee').
+const PENTA_G = [67, 69, 71, 74, 76]; // G A H D E
+const PENTA_A_MOLL = [69, 72, 74, 76, 79]; // A C D E G
+const MUSIK_NORDSEE = {
+  tag: {
+    e: 0.24, pad: 0.022, pluck: 0.55, bass: 0.18, drone: 0.05, pulse: false, melody: 0.9, scale: PENTA_G, stimme: 'akkordeon',
+    chords: [[67, DUR], [72, DUR], [67, DUR], [74, DUR], [64, MOLL], [72, DUR], [67, DUR], [74, DUR]],
+  },
+  abend: {
+    e: 0.28, pad: 0.03, pluck: 0.3, bass: 0.16, drone: 0.05, pulse: false, melody: 0.75, scale: PENTA_G, stimme: 'akkordeon',
+    chords: [[64, MOLL], [72, DUR], [67, DUR], [74, DUR]],
+  },
+  nacht: {
+    e: 0.32, pad: 0.028, pluck: 0, bass: 0.12, drone: 0.04, pulse: false, melody: 0.45, scale: PENTA_G, stimme: 'akkordeon',
+    chords: [[67, DUR], [64, MOLL], [72, DUR], [67, DUR]],
+  },
+  sturm: {
+    e: 0.2, pad: 0.03, pluck: 0, bass: 0.13, drone: 0.05, pulse: true, melody: 0.5, scale: PENTA_A_MOLL, stimme: 'akkordeon',
+    chords: [[69, MOLL], [67, DUR], [65, DUR], [64, DUR]],
+  },
+  ruhig: {
+    e: 0.32, pad: 0.04, padCut: 600, pluck: 0.25, bass: 0.14, drone: 0.04, pulse: false, melody: 0.6, scale: PENTA_G, stimme: 'akkordeon',
+    chords: [[67, DUR7], [72, DUR7], [64, MOLL7], [74, DUR]],
+  },
+  // Fest an der Nordsee (Kutterkorso, eigenes Hafenfest): Shanty zum Schunkeln
+  fest: {
+    e: 0.17, pad: 0.02, pluck: 1, bass: 0.22, drone: 0, pulse: true, melody: 1, scale: PENTA_G, stimme: 'akkordeon',
+    chords: [[67, DUR], [72, DUR], [74, DUR], [67, DUR], [72, DUR], [67, DUR], [74, DUR], [67, DUR]],
+  },
+};
+
 // Rhythmen für einen 6/8-Takt: [Achtel-Position, Länge in Achteln]
 const RHYTHMEN = [
   [[0, 2], [2, 1], [3, 3]],
@@ -169,6 +202,11 @@ export const SOUNDS = {
   reiher: { label: 'Graureiher fliegt auf', wet: 0.3, gap: 0.8 },
   rohrsaenger: { label: 'Teichrohrsänger im Schilf (Naturecke)', wet: 0.25, gap: 4 },
   froesche: { label: 'Frösche am Abend (Naturecke)', wet: 0.3, gap: 5 },
+  eintrag: { label: 'Neu im Logbuch (leise, höchstens alle 12 s)', wet: 0.2, gap: 12 },
+  feuerwerk: { label: 'Feuerwerk (Rakete, Knall, Knistern)', wet: 0.5, gap: 0.35 },
+  donner: { label: 'Donner zum Blitz', wet: 0.3, gap: 4 },
+  austernfischer: { label: 'Austernfischer rufen (Nordsee)', wet: 0.3, gap: 1.5 },
+  kutter: { label: 'Krabbenkutter tuckert (Nordsee)', wet: 0.2, gap: 3 },
 };
 
 // Schiffshörner: kleine Boote hoch und kurz, große tief und lang
@@ -186,7 +224,7 @@ class HafenAudio {
   constructor() {
     this.supported = typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
     this.settings = typeof window !== 'undefined' ? loadSettings() : { ...DEFAULTS };
-    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3 };
+    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3, nacht: 0, revier: 'ostsee' };
     this.ctx = null;
     this._initialized = false;
     this._listeners = new Set();
@@ -315,6 +353,15 @@ class HafenAudio {
     this._emit();
   }
 
+  /** Revier (P89): an der Nordsee eigene Musikfarbe (Akkordeon, G-Dur) und Austernfischer im Hafenklang */
+  setRevier(revier) {
+    const r = revier === 'nordsee' ? 'nordsee' : 'ostsee';
+    if (r === this.state.revier) return;
+    this.state.revier = r;
+    if (this._mus) this._mus.pendingChange = true;
+    this._emit();
+  }
+
   /** Hafenfest mit Musik (P38): tags und abends spielt die Festmusik */
   setFest(an) {
     if (!!an === !!this.state.fest) return;
@@ -328,6 +375,11 @@ class HafenAudio {
     if (this._mus) this._mus.pendingChange = true;
     if (this._amb) this._amb.next.wind = 0;
     this._emit();
+  }
+
+  /** Dunkelheit 0 (Tag) bis 1 (Nacht) aus dem Licht der Landschaft: nachts schweigen die Möwen, der Hafen wird leiser. */
+  setNacht(n) {
+    if (Number.isFinite(n)) this.state.nacht = clamp(n, 0, 1);
   }
 
   /** stufe: Ausbaustufe 1..5, boote: Anzahl Boote im Hafen. Steuert, wie belebt es klingt. */
@@ -702,7 +754,10 @@ class HafenAudio {
   _ambTick(now) {
     const a = this._amb;
     const w = WETTER[this.state.wetter];
-    const z = TAGESZEIT[this.state.phase];
+    // Die Phase kennt nur Tag und Abend; die kurze Nacht am Ende des Abends kommt aus dem Licht (setNacht)
+    const z0 = TAGESZEIT[this.state.phase];
+    const nacht = this.state.phase === 'nacht' ? 1 : clamp((this.state.nacht - 0.5) / 0.4, 0, 1);
+    const z = nacht > 0 ? { gull: z0.gull * (1 - nacht), vol: z0.vol + (TAGESZEIT.nacht.vol - z0.vol) * nacht } : z0;
     const { stufe, boote } = this.state;
     const n = a.next;
     const horizon = now + 0.25;
@@ -740,7 +795,12 @@ class HafenAudio {
     if (n.gull < horizon) {
       const t = Math.max(n.gull, now);
       const rate = w.gull * z.gull;
-      if (rate > 0 && Math.random() < rate) this._gull(t);
+      if (rate > 0 && Math.random() < rate) {
+        // Nordsee (P89): jeder dritte Ruf vom Watt kommt von Austernfischern
+        if (this.state.revier === 'nordsee' && Math.random() < 0.35) {
+          this._sfx.austernfischer.call(this, t, this._ambVoice(rand(-0.9, 0.9), rand(0.3, 0.7), 3), { fern: true });
+        } else this._gull(t);
+      }
       n.gull = t + rand(7, 20) / Math.max(0.35, rate || 0.35);
     }
 
@@ -748,7 +808,8 @@ class HafenAudio {
     if (n.rig < horizon) {
       const t = Math.max(n.rig, now);
       if (boote > 0) this._rigging(t, w.wind);
-      const busy = 0.3 + Math.min(boote, 40) / 10;
+      // Wurzel: ein voller Hafen klappert öfter, aber nicht im Sekundentakt (Prüfwelle 29.11.)
+      const busy = 0.3 + Math.sqrt(Math.min(boote, 60)) / 4;
       n.rig = t + rand(1.5, 5) / (w.rig * busy);
     }
 
@@ -837,10 +898,11 @@ class HafenAudio {
   }
 
   _musProg() {
-    if (this.state.wetter === 'sturm') return MUSIK.sturm;
-    if (this.state.fest && this.state.phase !== 'nacht') return MUSIK.fest;
-    if (this.state.ruhig && this.state.phase !== 'tag') return MUSIK.ruhig;
-    return MUSIK[this.state.phase];
+    const M = this.state.revier === 'nordsee' ? MUSIK_NORDSEE : MUSIK;
+    if (this.state.wetter === 'sturm') return M.sturm;
+    if (this.state.fest && this.state.phase !== 'nacht') return M.fest;
+    if (this.state.ruhig && this.state.phase !== 'tag') return M.ruhig;
+    return M[this.state.phase];
   }
 
   _musAudible() {
@@ -887,6 +949,12 @@ class HafenAudio {
       this._osc(g, 'sawtooth', f, t, end, 7);
     }
 
+    // Bordun (Nordsee): Grundton und Quinte der Tonart tief und leise über den ganzen Takt
+    if (p.drone > 0) {
+      const tonika = p.scale[0] - 24;
+      for (const iv of [0, 7]) this._tone(out, { type: 'sine', f: mtof(tonika + iv), t, a: 0.4, hold: Math.max(0, padLen - 0.6), d: 0.8, peak: p.drone });
+    }
+
     // Bass
     if (p.pulse) {
       for (let s = 0; s < 6; s++) {
@@ -912,7 +980,8 @@ class HafenAudio {
     if (bar === 0) m.melody = Math.random() < p.melody ? this._musMelody(m.chord, p) : null;
     if (m.melody && bar < 8) {
       for (const n of m.melody[bar]) {
-        this._flute(out, t + n.step * e, n.len * e, mtof(n.midi));
+        if (p.stimme === 'akkordeon') this._akkordeon(out, t + n.step * e, n.len * e, mtof(n.midi));
+        else this._flute(out, t + n.step * e, n.len * e, mtof(n.midi));
       }
     }
 
@@ -984,6 +1053,38 @@ class HafenAudio {
   }
 
   /** Flötenartige Stimme mit leichtem Vibrato. */
+  /**
+   * Akkordeon (Nordsee, P89): zwei leicht gegeneinander verstimmte Zungen (Musette), Rechteck und Sägezahn
+   * hinter einem Tiefpass, dazu ein langsames Balg-Tremolo.
+   */
+  _akkordeon(dest, t, len, f) {
+    const ctx = this.ctx;
+    const hold = Math.max(0.06, len * 0.88 - 0.04);
+    const lp = this._filter(dest, 'lowpass', 2200, 0.8);
+    const g = this._env(lp, t, 0.035, 0.03, 0.16, hold);
+    const end = t + hold + 0.3;
+    const amp = ctx.createGain();
+    amp.gain.value = 0.85;
+    amp.connect(g);
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 5.6;
+    const tiefe = ctx.createGain();
+    tiefe.gain.value = 0.15;
+    lfo.connect(tiefe);
+    tiefe.connect(amp.gain);
+    lfo.start(t);
+    lfo.stop(end);
+    this._osc(amp, 'square', f, t, end, -6);
+    const saw = ctx.createGain();
+    saw.gain.value = 0.6;
+    saw.connect(amp);
+    this._osc(saw, 'sawtooth', f, t, end, 6);
+    const okt = ctx.createGain();
+    okt.gain.value = 0.18;
+    okt.connect(amp);
+    this._osc(okt, 'square', f * 2, t, end, 3);
+  }
+
   _flute(dest, t, len, f) {
     const ctx = this.ctx;
     const hold = Math.max(0.05, len * 0.85 - 0.05);
@@ -1337,6 +1438,39 @@ HafenAudio.prototype._sfx = {
     return len + 0.1;
   },
 
+  austernfischer(t, out, o = {}) {
+    // Austernfischer (Nordsee, P89): helle, schrille "kliep"-Rufe, die schneller werden (Trillern im Flug)
+    const n = o.fern ? 4 + Math.floor(rand(0, 4)) : 7 + Math.floor(rand(0, 5));
+    const peak = o.fern ? 0.035 : 0.05;
+    let tt = t;
+    for (let i = 0; i < n; i++) {
+      const f = rand(2700, 3100);
+      const len = Math.max(0.05, 0.11 - i * 0.006);
+      const g = this._env(out, tt, 0.005, peak, len);
+      const osc = this._osc(g, 'sine', f * 1.15, tt, tt + len + 0.05);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.78, tt + len);
+      const h = this.ctx.createGain();
+      h.gain.value = 0.25;
+      h.connect(g);
+      const o2 = this._osc(h, 'triangle', f * 2.2, tt, tt + len + 0.05);
+      o2.frequency.exponentialRampToValueAtTime(f * 1.6, tt + len);
+      tt += len + Math.max(0.04, 0.16 - i * 0.012);
+    }
+    return tt - t + 0.1;
+  },
+
+  kutter(t, out) {
+    // Krabbenkutter (Nordsee, P89): tiefes, gleichmäßiges Diesel-Tuckern, das ausklingt
+    let len = 0;
+    for (let i = 0; i < 14; i++) {
+      const tt = t + i * 0.16;
+      const v = 0.08 * (1 - i / 16);
+      len = Math.max(len, tt - t + this._burst(out, { kind: 'brown', t: tt, a: 0.01, d: 0.12, peak: v, ftype: 'lowpass', f: 160, q: 1.2 }));
+      this._tone(out, { type: 'triangle', f: 52, t: tt, a: 0.005, d: 0.1, peak: v * 0.5 });
+    }
+    return len;
+  },
+
   reiher(t, out) {
     // Graureiher (P51): heiseres "Kraak" und ein paar schwere Flügelschläge
     const g = this._env(out, t, 0.01, 0.05, 0.3, 0.06);
@@ -1474,6 +1608,38 @@ HafenAudio.prototype._sfx = {
     this._tone(out, { f: mtof(91), t: t + 0.32, a: 0.002, d: 0.5, peak: 0.025 });
     return 1.3;
   },
+
+  eintrag(t, out) {
+    // Neu im Logbuch oder Hafenwissen: leises Umblättern und ein heller Tupfer, viel leiser als der Tutorial-Hinweis
+    this._burst(out, { t, a: 0.02, d: 0.16, peak: 0.05, f: 2600, fTo: 1400, fToT: 0.15, q: 0.9 });
+    this._tone(out, { type: 'triangle', f: mtof(81), t: t + 0.12, a: 0.004, d: 0.3, peak: 0.045 });
+    return 0.5;
+  },
+
+  feuerwerk(t, out) {
+    // Hafenfest (P38): Rakete pfeift hoch, Knall aus der Ferne, Funken knistern nach
+    const steig = 0.5 + Math.random() * 0.3;
+    const g = this._env(out, t, 0.05, 0.025, 0.1, steig - 0.1);
+    const bp = this._filter(g, 'bandpass', 2000, 6);
+    const o = this._osc(bp, 'sine', rand(900, 1200), t, t + steig + 0.1);
+    o.frequency.exponentialRampToValueAtTime(rand(2200, 2800), t + steig);
+    const k = t + steig;
+    this._burst(out, { kind: 'brown', t: k, a: 0.003, d: 0.9, peak: 0.45, ftype: 'lowpass', f: 900, fTo: 150, fToT: 0.6, q: 0.6 });
+    this._tone(out, { f: 70, glide: 40, t: k, a: 0.003, d: 0.5, peak: 0.25 });
+    for (let i = 0; i < 9; i++) {
+      this._burst(out, { t: k + 0.25 + Math.random() * 0.9, a: 0.001, d: 0.02, peak: 0.05 + Math.random() * 0.04, f: rand(3000, 6000), q: 2 });
+    }
+    return steig + 1.4;
+  },
+
+  donner(t, out) {
+    // Donner zum Blitz bei Sturm (events/effects.js): erst ein Krachen, dann tiefes Grollen. Danach setzt der
+    // ferne Donner der Atmosphäre eine Weile aus, damit es nicht doppelt grollt
+    this._burst(out, { kind: 'white', t, a: 0.005, d: 0.4, peak: 0.12, ftype: 'lowpass', f: 2500, fTo: 400, fToT: 0.35, q: 0.7 });
+    this._burst(out, { kind: 'brown', t: t + 0.05, a: 0.08, hold: 0.5, d: 3, peak: 0.55, ftype: 'lowpass', f: 300, fTo: 70, fToT: 3, q: 0.7 });
+    if (this._amb) this._amb.next.thunder = Math.max(this._amb.next.thunder, t + rand(15, 30));
+    return 3.6;
+  },
 };
 
 export const audio = new HafenAudio();
@@ -1534,10 +1700,34 @@ export function init(game, options = {}) {
   game.on('ui:collect', (d) => { if (d && d.horn) audio.play('hafenhorn'); });
   game.on('weather', (w) => audio.setWeather(typeof w === 'string' ? w : w && w.wetter));
   game.on('harbor', (h) => audio.setHarbor(h || {}));
+  // Revier (P89): Spielstand vor Adresse, wie die Ereignisse
+  const revierJetzt = () => game.state?.region ?? game.region?.id ?? 'ostsee';
+  game.on('region', () => audio.setRevier(revierJetzt()));
+  game.on('spielstand-geladen', () => audio.setRevier(revierJetzt()));
+  game.on('sim:change', (e) => { if (e?.reason === 'load') audio.setRevier(revierJetzt()); });
+  audio.setRevier(revierJetzt());
   hafenKlaenge(game);
 
   // Pause: Musik und Hafen leiser, aber nicht aus
   game.on('pause', (p) => audio._setDuck(p ? 0.45 : 1));
+
+  // Nacht aus dem Licht der Landschaft (die Phase kennt nur Tag und Abend)
+  game.on('licht', (z) => audio.setNacht(z && z.nacht));
+
+  // Wie belebt der Hafen klingt: liegende Boote zählen (klappernde Fallen), höchstens einmal je Sekunde
+  let bootZaehlung = 0;
+  const zaehleBoote = () => {
+    const jetzt = Date.now();
+    if (jetzt - bootZaehlung < 1000) return;
+    bootZaehlung = jetzt;
+    const boats = game.state && game.state.boats;
+    if (!boats) return;
+    let n = 0;
+    for (const b of Object.values(boats)) if (b && b.status === 'moored') n++;
+    audio.setHarbor({ boote: n });
+  };
+  game.on('sim:change', zaehleBoote);
+  game.on('sim:berthState', zaehleBoote);
 
   // Tageszeit aus body[data-phase] übernehmen, falls jemand sie dort setzt
   const body = document.body;

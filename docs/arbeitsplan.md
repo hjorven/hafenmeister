@@ -1,6 +1,6 @@
 # Arbeitsplan
 
-Stand: 29.11.2026, 09:30 UTC, abgeglichen mit `main` bei `b3d1fd3` (PR 482), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
+Stand: 29.11.2026, 15:30 UTC, abgeglichen mit `main` bei `1fcd091` (PR 502), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
 **Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P82). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln.
 
@@ -30,16 +30,25 @@ Die Sperre für neue Pakete aus Welle 3 und später ist aufgehoben. Die Reihenfo
 
 ## 1. Was gerade überarbeitet wird
 
-Stand 29.11.2026, 09:30 UTC. Gemergt seit dem letzten Stand: P68 Teil 2 (PR 478) und Fahrbild ferner Boote (PR 479), P70 Stufe 7 Hafenstadt (PR 477), Prüfwelle Lücken (PR 482). Gerade läuft eine Prüfwelle über das ganze Spiel, jeder Thread prüft einen Bereich und behebt selbst, was klein ist.
+Stand 29.11.2026, 15:30 UTC. Die Prüfwelle ist gemergt (Balancing PR 489, 491, Nordsee-Prüfung PR 485, Ton PR 483, Handy PR 488, PC und Tablet PR 487, Einstieg PR 484, Kartenprüfung PR 502, 503). Dazu Geldrahmen ab Stufe 7 (PR 495), P71 Stufe 8 Fährhafen (PR 497), P89 Eigenes Hafenleben Nordsee (PR 496).
 
-| Thema | Thread | Hält |
+Zeitraffer-Abnahme auf `0ae327e8` (vor P71, P89 und der Kartenprüfung), 40 Läufe, alle am Ziel. Bericht `zeitraffer/2026-11-29-0ae327e8/bericht.md` im Projektordner. Stufe 1-4 / 5-6, summiert über 15 Küsten:
+
+| Serie | durch Steg | über Land | fest | hängt | Ziel-Tag (Mittel) |
+|---|---|---|---|---|---|
+| Ostsee PC | 78 / 95 | 3 / 8 | 2 / 12 | 5 / 3 | 110,7 |
+| Ostsee Handy | 36 / 64 | 7 / 5 | 0 / 39 | 6 / 40 | 111,4 |
+| Nordsee PC | 22 / 45 | 22 / 21 | 0 / 7 | 0 / 18 | 102,2 |
+| Nordsee Handy | 31 / 29 | 13 / 26 | 0 / 0 | 0 / 0 | 107,0 |
+
+Abgewiesen: Ostsee 24 %, Nordsee 18 bis 22 %.
+
+| Thema | Thread | Stand |
 |---|---|---|
-| Balancing Stufe 1 bis 3, Stufe 4 bis 7, Nordsee | drei Balancing-Threads | `economy.js` (untereinander abstimmen, nacheinander mergen) |
-| Ton, Musik und Stimmung | "Ton, Musik und Stimmung prüfen" | `audio/` |
-| Boote und Hafenverkehr | "Boote und Hafenverkehr prüfen" | `boat-view.js`, `boat-anim.js` |
-| Handy, PC und Tablet | zwei Bedienungs-Threads | `ui/` |
-| Zu viel im Spiel | "Prüfen, was im Spiel zu viel ist" | - |
-| Ganze Serie | Zeitraffer | - |
+| Boote fahren an der Nordsee über Land, gehäuft an Sturmtagen | "Boote an der Nordsee nicht über Land" | läuft |
+| Nordsee 5 bis 9 Tage schneller als die Ostsee | "Nordsee-Schwierigkeit an Ostsee angleichen" | läuft, hält `economy.js` |
+| Nachlauf Stufe 8 | "Stufe 8 Fährhafen bauen" | P71 gemergt (PR 497), Nacharbeit läuft |
+| Serien | Zeitraffer | Abnahme `0ae327e8` fertig |
 
 ---
 
@@ -77,27 +86,26 @@ Abgleich des laufenden Spiels (Stufe 1, 3, 6, 7, Ost- und Nordsee, PC und Handy,
 
 | Prio | Lücke | Beleg | Vorschlag |
 |---|---|---|---|
-| B | **Nordsee ohne eigenes Hafenleben.** Die Nordsee hat eigene Regeln (Tide, Schleuse, Watt) und eigenes Gelände, aber dieselben neun Ereignisse wie die Ostsee (auch Mittsommer, Heringstage, Hanse-Woche), dieselben Tiere (Schwäne), keine Krabbenkutter, keine eigene Musikfarbe | `data/events.js` und `events/scheduler.js` kennen kein Revier; `data/regions.js` verspricht für die Nordsee Sturmflut, Kutterkorso, Krabbenfest, Seehunde, Austernfischer, Schafe am Deich, Krabbenkorb, Kutternetz, Deichtor, Krabbenverkauf, Wattführung, Akkordeon; keins davon kommt außerhalb von `regions.js` vor | neues Paket **P89 Nordsee mit eigenem Hafenleben**: Ereignisse je Revier (an der Nordsee Sturmflut mit Siel zu, Kutterkorso, Krabbenfest statt Mittsommer, Heringstage, Hanse-Woche), Krabbenkutter mit Auslegern als Fischer, Seehunde auf der Sandbank bei Ebbe, Austernfischer, Schafe auf dem Deich, Krabbenverkauf am Kutter nach der Fangfahrt, Musik mit Akkordeon. Hält `economy.js` (Ereignisse) und `data/events.js`; berührt Fotoaufträge, Erfolge, Hafenfest |
-| C | Fang ohne Folge: Die Kutter fahren jetzt raus, aber Fischhalle, Räucherei und "Kutter mit Fischverkauf" wissen nichts vom Fang; keine Möwen hinter dem einlaufenden Kutter, niemand wartet am Kai | `render/services.js`, `data/services.js` (fischhalle, raeucherei) | mit P89 oder als kleiner Nachtrag: mittags nach der Rückkehr Leute am Fischkutter, Möwenschwarm hinter dem Kutter (Gesten-Möwen gibt es schon) |
-| C | `data/regions.js` ist ein Steckbrief aus der Planung und verspricht auch für die Ostsee Dinge, die es nicht gibt (Sommergewitter, Segelwoche, Eiderente, Strandkörbe, Mittsommerbaum, Instrumente). Spieler sehen es nicht, Threads könnten es aber für gebaut halten | Grep über `web/js` | mit P89 kürzen oder als "geplant" kennzeichnen |
+| B | **Nordsee ohne eigenes Hafenleben.** Die Nordsee hat eigene Regeln (Tide, Schleuse, Watt) und eigenes Gelände, aber dieselben neun Ereignisse wie die Ostsee (auch Mittsommer, Heringstage, Hanse-Woche), dieselben Tiere (Schwäne), keine Krabbenkutter, keine eigene Musikfarbe | `data/events.js` und `events/scheduler.js` kennen kein Revier; `data/regions.js` verspricht für die Nordsee Sturmflut, Kutterkorso, Krabbenfest, Seehunde, Austernfischer, Schafe am Deich, Krabbenkorb, Kutternetz, Deichtor, Krabbenverkauf, Wattführung, Akkordeon; keins davon kommt außerhalb von `regions.js` vor | neues Paket **P89 Nordsee mit eigenem Hafenleben**: Ereignisse je Revier (an der Nordsee Sturmflut mit Siel zu, Kutterkorso, Krabbenfest statt Mittsommer, Heringstage, Hanse-Woche), Krabbenkutter mit Auslegern als Fischer, Seehunde auf der Sandbank bei Ebbe, Austernfischer, Schafe auf dem Deich, Krabbenverkauf am Kutter nach der Fangfahrt, Musik mit Akkordeon. Hält `economy.js` (Ereignisse) und `data/events.js`; berührt Fotoaufträge, Erfolge, Hafenfest Erledigt mit P89 (29.11.). |
+| C | Fang ohne Folge: Die Kutter fahren jetzt raus, aber Fischhalle, Räucherei und "Kutter mit Fischverkauf" wissen nichts vom Fang; keine Möwen hinter dem einlaufenden Kutter, niemand wartet am Kai | `render/services.js`, `data/services.js` (fischhalle, raeucherei) | mit P89 oder als kleiner Nachtrag: mittags nach der Rückkehr Leute am Fischkutter, Möwenschwarm hinter dem Kutter (Gesten-Möwen gibt es schon) Erledigt mit P89 (29.11.). |
+| C | `data/regions.js` ist ein Steckbrief aus der Planung und verspricht auch für die Ostsee Dinge, die es nicht gibt (Sommergewitter, Segelwoche, Eiderente, Strandkörbe, Mittsommerbaum, Instrumente). Spieler sehen es nicht, Threads könnten es aber für gebaut halten | Grep über `web/js` | mit P89 kürzen oder als "geplant" kennzeichnen Erledigt mit P89 (29.11.). |
 | C | Rüttelrückmeldung (nur Android) hört in `ui/input-touch.js` auf `boat-docked`, `coin`, `built`, `no-berth`; diese Ereignisse sendet niemand | Grep über `web/js` | auf `boat:moored`, `sim:collected`, `build`, `sim:turnedAway` umhängen oder löschen |
 | C | Logbuch beim Regionsabschluss: die seltene "Klassische Motoryacht" (XL2-4) fehlte in allen drei geprüften Läufen der Serie `f7e42f9`, Königsyacht und Ausflugsschiff in einzelnen. Sie kommen erst im Endlosspiel | `zeitraffer/2026-11-28-f7e42f9/roh/*/ergebnis-*.json`, `logbuch.ende.fehlt` | Balancing-Thread: seltene XL-Modelle etwas häufiger ab Ruf 4,5 |
 
 ## 3. Die nächsten Pakete, in dieser Reihenfolge
 
-Stand 29.11.2026, 09:30 UTC. Welle 4, Nordsee, P67 bis P70 sind fertig. Zuerst schließt die Prüfwelle (Abschnitt 1) ab, dann geht der Ausbau mit Stufe 8 weiter, und die Nordsee bekommt parallel ihr eigenes Hafenleben.
+Stand 29.11.2026, 15:30 UTC. Stufe 7 und 8 sind gebaut, die Nordsee hat ihr eigenes Hafenleben. Zuerst werden die Nordsee-Funde der Abnahme behoben, dann geht der Ausbau mit Stufe 9 weiter.
 
 | Nr | Paket | Warum jetzt | Hängt ab von | Kann kollidieren mit |
 |---|---|---|---|---|
-| 1 | **Prüfwelle abschließen**, dazu die ganze Zeitraffer-Serie bis Stufe 7 | Grundprobleme vor neuen Inhalten; Balancing bis Stufe 7 stimmt erst nach P70 | - | `economy.js` (Balancing-Threads) |
-| 2 | **Geldrahmen ab Stufe 7** (Balancing, vor P71) | Befund PR 489: nach dem Regionsabschluss 16.000 bis 23.000 € am Tag; Stufe 7 (54.000 €) und Stufe 8 (81.000 €) wären in 3 bis 4 Tagen bezahlt, der Plan will 10 bis 20 Spieltage je Stufe. Darum: Kosten der Stufen 7 bis 20 an dieses Einkommen anpassen und laufende Geldsenken einführen, die echt wirken (Unterhalt der Anlagen, Personal der Leitstelle, Baggern und Winterlager); Messung mit `node tools/balance.mjs --langzeit 4`, Ziel und Leerlauf in [balancing.md](balancing.md). Zahlen nur in `economy.js`, danach `node tools/zahlen.mjs --schreiben` | Balancing-Threads der Prüfwelle gemergt | `economy.js`, `ausbau-stufe-7-20.md` Abschnitt 3 (Kostenspalte nachziehen) |
-| 3 | **P71 Stufe 8 Fährhafen** | Fähranleger mit Rampe, Inselfähre nach Fahrplan (zwei Abfahrten am Tag), Fahrgäste füllen Promenade und Gastronomie, bei Sturm fällt die Fähre aus; 81.000 €, Ziel 600 Gäste in Stufe 7 und Ruf 4,5 | Geldrahmen ab Stufe 7 gemergt; P71 nutzt dessen Kosten und Senken | `harbor.js`, `economy.js`, Gelände, Wegsuche (Fähre als Großschiff, P84) |
-| 4 | **P89 Eigenes Hafenleben Nordsee** (Prio B, neu aus Abschnitt 2a) | eigene Ereignisse statt Mittsommer, Heringstage und Hanse-Woche (zum Beispiel Sturmflutwarnung, Krabbenkutterregatta, Wattwanderer), Ereignisse und Planer kennen das Revier; eigene Tiere (Seehunde auf der Sandbank, Austernfischer statt Schwäne); Krabbenkutter mit Fangfahrt; eigene Musikfarbe. Dazu die kleinen Funde aus 2a: Fang mit Folge (Leute und Möwen am Kutter, Fischhalle und Räucherei), `data/regions.js` auf Gebautes kürzen | "Ton, Musik und Stimmung prüfen" und "Nordsee-Balancing prüfen" gemergt | `data/events.js`, `events/scheduler.js`, `audio/`, Tiere (P51), `render/services.js`; keine eigenen Zahlen in `economy.js`, solange P71 sie hält |
-| 5 | **Kleinkram aus 2a** | Rüttelrückmeldung auf echte Ereignisse umhängen (`ui/input-touch.js`); seltene XL-Modelle ab Ruf 4,5 etwas häufiger | 1 | `ui/`; Balancing (`economy.js`) |
-| 6 | **P72 Stufe 9 Werfthafen** | Werft mit Schiffslift, großes Winterlager | 3 | wie 3 |
-| 7 | **P73 Stufe 10 Hafenverbund** | zweiter Standort, `SAVE_VERSION` 4 | 6 | Speichern, Karte |
+| 1 | **Nordsee: Boote nie über Land** (Prio A) | über Land 22/21 (PC) und 13/26 (Handy) gegen 3/8 an der Ostsee, gehäuft an Sturmtagen (Tide, Windstau, Watt) | - | Wasserstand, `istWasser`, Wegsuche (`boat-view.js`, `boat-anim.js`) |
+| 2 | **Nordsee-Schwierigkeit an Ostsee angleichen** (Prio B) | Ziel 5 bis 9 Tage früher als an der Ostsee | - | `economy.js` (hält die Datei) |
+| 3 | **Zeitraffer-Stichprobe** auf aktuellem `main` über 5 Ostsee- und 5 Nordsee-Küsten | P71, P89, Kartenprüfung und 1, 2 kamen nach `0ae327e8`; Ziel bis Stufe 8 messen | 1, 2 | - |
+| 4 | **P72 Stufe 9 Werfthafen** | Werft mit Schiffslift, großes Winterlager; Kosten aus dem Geldrahmen (PR 495) | P71-Nachlauf, 2 (`economy.js`) | `harbor.js`, `economy.js`, Gelände, Winterlager (P20), Werft-Service |
+| 5 | **P73 Stufe 10 Hafenverbund** | zweiter Standort mit Hafenkarten, `SAVE_VERSION` 4 mit Migration, Kurzrechnung | 4 | Speichern, Karte, Kamera |
+| 6 | **Kleinkram aus 2a**, sofern noch offen | Rüttelrückmeldung, seltene XL-Modelle ab Ruf 4,5 | - | `ui/`, `economy.js` |
 
-**Startregel:** 1 läuft. Sobald die Balancing-Threads gemergt sind: Geldrahmen ab Stufe 7 starten (am besten im Thread "Balancing Stufe 4 bis 7 prüfen", der den Befund hat), danach P71 (3). Sobald Ton- und Nordsee-Balancing-Thread gemergt sind: 4 starten (parallel zu 3). 5 nimmt ein Prüf-Thread mit, der ohnehin dort arbeitet. Jede neue Stufe misst vor dem Merge am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans). Online (P58) bleibt zuletzt, vorher Audit C08.
+**Startregel:** 1 und 2 laufen. 3 nach 1 und 2. 4 startet, sobald 2 `economy.js` freigibt und der P71-Nachlauf gemergt ist; 5 danach. Jede neue Stufe misst vor dem Merge am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans) und die Spieltage je Stufe mit `node tools/balance.mjs --langzeit 4`. Online (P58) bleibt zuletzt, vorher Audit C08.
 
 ---
 
@@ -210,7 +218,7 @@ Nach Abschnitt C und P57. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Ni
 |---|---|---|
 | 1 | P67 | erledigt (PR 463, 467) |
 | 2 | P68, P69 | erledigt (PR 473, 470); P68 Teil 2 Gebäude und Anlagen läuft |
-| 3 | P70, P71, P72 | Stufe 7 Hafenstadt, 8 Fährhafen, 9 Werfthafen |
+| 3 | P70, P71, P72 | Stufe 7 (PR 477) und 8 (PR 497) erledigt, 9 Werfthafen als Nächstes |
 | 4 | P73 | Stufe 10 Hafenverbund mit Hafenkarten |
 | 5 | P74, P75, P76 | Stufe 11 Gästeweitergabe, 12 Hafenprofile, 13 Regattawoche |
 | 6 | P77, P78 | Stufe 14 Nordseehafen, 15 Offshore-Hafen |
@@ -231,9 +239,11 @@ Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 
 | Datum | Änderung |
 |---|---|
+| 29.11.2026, 15:30 Uhr | Prüfwelle, Geldrahmen, P71 und P89 gemergt; Abnahme `0ae327e8` (40 Läufe am Ziel). Nordsee über Land (Prio A) und Nordsee-Tempo laufen; danach P72. |
 | 29.11.2026, 09:40 Uhr | Neu vor P71: Geldrahmen ab Stufe 7 (Einkommen 16.000 bis 23.000 € am Tag nach dem Regionsabschluss, PR 489). |
 | 29.11.2026, 09:30 Uhr | P68 Teil 2, P70 Stufe 7 gemergt; Prüfwelle läuft. Neu P89 Eigenes Hafenleben Nordsee. Danach P71 und P89 parallel. |
 | 29.11.2026, 09:30 Uhr | Prüfwelle "Lücken": Abschnitt 2a neu (Klänge, Fangfahrt, Übungsfahrt selbst geschlossen; P89 Nordsee mit eigenem Hafenleben vorgeschlagen). |
+| 29.11.2026 | P89 Eigenes Hafenleben Nordsee gebaut: Feste je Revier, Krabbenkutter, Seehunde, Austernfischer, Musikfarbe, Fang mit Folge, `regions.js` gekürzt. Schafe auf dem Deich bewusst weggelassen (Deich je Küste anders). |
 | 29.11.2026, 00:40 Uhr | P42, P67, P68, P69 fertig; alle F1 bis F42 erledigt. Starten: ganze Serie, P68 Teil 2 (Gebäude und Anlagen), P70 Stufe 7 Hafenstadt. |
 | 28.11.2026, 22:25 Uhr | P45 gemergt (PR 464). Starten: P42 in drei Teilen, P67 Teil 2. |
 | 28.11.2026, 22:15 Uhr | P67 Teil 1 gemergt (PR 463). Starten: P68 Leistung, P69 Bedienung großer Häfen. |

@@ -9,7 +9,7 @@ import * as R from '../web/js/features/besucher-regeln.js';
 import { haengeEin as stammEinhaengen } from '../web/js/features/stammgaeste.js';
 import * as dauer from '../web/js/features/dauerlieger.js';
 import * as E from '../web/js/features/erfolge-daten.js';
-import { MOTIVE, SCHIFF_TEXTE, TIER_TEXTE } from '../web/js/data/besucher.js';
+import { MOTIVE, motiveIm, SCHIFF_TEXTE, TIER_TEXTE } from '../web/js/data/besucher.js';
 import { MODELS as BES_MODELLE, TYPES as BES_TYPEN } from '../web/js/data/boats/besucher.js';
 
 function neu(seed = 7, stufe = 4, { stamm = true } = {}) {
@@ -45,7 +45,12 @@ function spiele(state, ctx, tage, { jeTag = null } = {}) {
 test('Daten: vier Schiffe mit Modell, Texten und Zahlen; Arten nie im normalen Ankunftswürfel', () => {
   assert.deepEqual(Object.keys(R.BES.schiffe).sort(), Object.keys(SCHIFF_TEXTE).sort());
   assert.deepEqual(Object.keys(R.BES.tiere).sort(), Object.keys(TIER_TEXTE).sort());
-  assert.equal(MOTIVE.length, 6);
+  assert.equal(MOTIVE.length, 7);
+  // P89: Schwäne nur an der Ostsee, Seehunde nur an der Nordsee, je Revier sechs Motive
+  assert.ok(!motiveIm('ostsee').includes('seehunde') && motiveIm('ostsee').includes('schwaene'));
+  assert.ok(!motiveIm('nordsee').includes('schwaene') && motiveIm('nordsee').includes('seehunde'));
+  assert.equal(motiveIm('ostsee').length, 6);
+  assert.equal(motiveIm('nordsee').length, 6);
   for (const art of Object.keys(R.BES.schiffe)) assert.ok(BES_MODELLE.some((m) => m.besucher === art), art);
   const { ctx, state } = neu(1, 6);
   const typen = sim.eligibleTypes(state, ctx, sim.modifiers(state, ctx)).map((t) => t.id);
