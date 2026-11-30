@@ -4,6 +4,10 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 30.11.2026
+
+- Yachthafen Ost (ab Stufe 7): Auf einigen Küsten (zum Beispiel Flussmündung, Watt, Inselhafen) lief ein Stück Wellenbrecher quer durch das neue Becken und über die Hälfte von Steg E. Dort konnte kein Boot festmachen. Der Wall endet jetzt vor dem Becken, Steg E liegt überall frei im tiefen Wasser.
+
 ## 29.11.2026
 
 - Kreuzfahrtschiff: Die Schlepper ziehen es beim Ablegen und Einlaufen erst ganz von der Pier weg, bevor es dreht. In engen Häfen wie dem Bodden drehen sie es um den Bug, damit das Heck vom Steg weg ins Becken schwenkt. Vorher strich es auf vielen Küsten mit dem Bug über die Pier, über die Seebrücke oder durch den Ankerplatz der Traditionssegler.
