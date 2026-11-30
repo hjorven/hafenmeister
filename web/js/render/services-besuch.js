@@ -709,7 +709,10 @@ export function initBesuche(game, services) {
     a.schiffe.map((d) => wege(d, ...(d.masse ?? [30, 8])).weg.map((p) => ({ x: p.x, z: p.z })))]));
   // Zum Pruefen (tools/grossschiffe/pruefen.cjs): ganze Fahrten aller Besuchsschiffe mit den echten
   // Modellmassen, ohne sie zu zeigen. Je Schiff Weg nach See, Ankunft und wie es dabei liegt.
-  game.besuchsFahrten = () => Object.entries(AUFTRITTE).flatMap(([id, a]) => schiffeFuer(id).map((s) => {
+  // Nur Auftritte, die es in der Hafenstufe gibt (Fähre ab 8, Werft ab 9: davor ist dort Land oder kein Anleger)
+  const auftritteJetzt = () => Object.entries(AUFTRITTE)
+    .filter(([, a]) => a.schiffe.every((d) => (d.stufe ?? 0) <= (game.sim?.state?.stage ?? game.state?.stage ?? 99)));
+  game.besuchsFahrten = () => auftritteJetzt().flatMap(([id, a]) => schiffeFuer(id).map((s) => {
     const w = wege(s.d, s.l, s.b);
     return { id, modell: s.d.modell, l: s.l, b: s.b, raus: s.raus, rein: s.rein, nachSee: w.nachSee,
       liegeKurs: s.liegeKurs, fahrt: (a.fahrt ?? DAUER),
@@ -939,7 +942,7 @@ export function initBesuche(game, services) {
   }
   // Zum Pruefen (tools/grossschiffe/pruefen.cjs): ganze Fahrt eines Schiffs (Ein- und Auslaufen) in
   // Schritten von dt Spielsekunden, genau wie im Spiel; Ergebnis je Schritt { x, z, kurs, l, b, art }
-  game.besuchsPosen = (dt = 0.1, TAG = 300) => Object.entries(AUFTRITTE).flatMap(([id, a]) => schiffeFuer(id).map((s0) => {
+  game.besuchsPosen = (dt = 0.1, TAG = 300) => auftritteJetzt().flatMap(([id, a]) => schiffeFuer(id).map((s0) => {
     const s = { ...s0, ...wege(s0.d, s0.l, s0.b), kurs: s0.liegeKurs };
     const n = Math.ceil(((a.fahrt ?? DAUER) * TAG) / dt), posen = [];
     for (const [modus, von, bis] of [['rein', 1, 0], ['raus', 0, 1]]) {
