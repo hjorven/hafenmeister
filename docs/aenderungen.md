@@ -4,6 +4,10 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 30.11.2026
+
+- Yachthafen Ost (ab Stufe 7): Auf einigen Küsten (zum Beispiel Flussmündung, Watt, Inselhafen) lief ein Stück Wellenbrecher quer durch das neue Becken und über die Hälfte von Steg E. Dort konnte kein Boot festmachen. Der Wall endet jetzt vor dem Becken, Steg E liegt überall frei im tiefen Wasser.
+
 ## 29.11.2026
 
 - Bodden und Schären: Das tiefere Wasser vor der Hafeneinfahrt läuft jetzt unregelmäßig ins flache Wasser aus. Vorher lag es als scharfes dunkles Rechteck im Bodden, wie ein Schwimmbecken.
