@@ -6,6 +6,15 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 30.11.2026
 
+- Meldeplatz: Ankündigungen und Erklärungen (Sturm, Feste, „Die Nordsee ist frei“, Ebbe in der Zufahrt) werden nicht mehr mitten im Satz abgeschnitten. Sie dürfen bis zu vier Zeilen lang sein, die längsten Texte sind kürzer geworden.
+- Bauen am Handy: Der Rat „Als Nächstes“ steht auf zwei Zeilen statt abgeschnitten auf einer.
+- Leine annehmen: Kommen zwei Boote gleichzeitig an Nachbarboxen, liegen die beiden Knöpfe nicht mehr übereinander. Der zweite erscheint, sobald der erste erledigt ist.
+- Menschen: Wer zur Siegerehrung oder in den Ort geht, bleibt nicht mehr bis zur Brust im Wasser an einer Badestelle stehen.
+- Seltene Besucher: Die Funk-Anmeldung (Ehrenplatz freihalten) bleibt in der Pause stehen, bis du entscheidest, statt nach 22 Sekunden zu verschwinden.
+- Dauerlieger: Ist ein Dauerlieger auf Törn, wird seine Box nicht mehr zur Doppelbox umgebaut, und beim Ausbau zur nächsten Stufe legt das Spiel kein anderes Boot auf seinen Platz. Vorher kam er manchmal an eine Box zurück, die es nicht mehr gab, oder ein Boot blieb ohne Vertrag liegen.
+- Stammgäste: Ein Stammgast, den du als Dauerlieger behalten hast, kommt nicht zusätzlich als Gast, während sein Boot auf Törn oder im Winterlager ist.
+- Umgelegte Boote: Die Crew geht beim Umlegen mit an den neuen Platz, statt am alten Steg stehen zu bleiben. Auch im ganz vollen Hafen macht der Hafenmeister seinen Rundgang.
+- Stufenaufstieg: Boote, die gerade anfahren, springen nicht mehr an die Boje und lassen sich weiter antippen.
 - Kutter am Fischkai (Stufe 5) und andere Boote an engen Kai-Ecken: Ist hinter dem Platz kein Wasser frei, kommen sie jetzt von der Seite, drehen auf freiem Wasser auf der Stelle und schieben sich seitlich an den Kai. Beim Ablegen gehen sie erst so weit seitlich hinaus, bis sie frei drehen können. Vorher schwenkten Bug oder Heck über die Kaikante.
 - Nordsee: Draußen vor der Küste ist das Meer jetzt auch bei Niedrigwasser tief genug für Korvette und Kreuzfahrtschiff. Vorher fanden sie im Bodden bei Ebbe keinen Weg mehr hinaus und blieben im Bild stehen. Die Inselfähre fährt dort erst gerade aus dem Anleger und dann seitlich zum Drehen, statt schräg am Ankerplatz der Traditionssegler vorbeizuschrammen.
 - Yachthafen Ost (ab Stufe 7): Auf einigen Küsten (zum Beispiel Flussmündung, Watt, Inselhafen) lief ein Stück Wellenbrecher quer durch das neue Becken und über die Hälfte von Steg E. Dort konnte kein Boot festmachen. Der Wall endet jetzt vor dem Becken, Steg E liegt überall frei im tiefen Wasser.
@@ -15,6 +24,13 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 - Anlegen am Stegkopf und am Kai: Kleine und mittlere Boote kommen jetzt parallel neben ihren Platz und schieben sich das letzte Stück seitlich an den Steg. Vorher blieben sie schräg liegen, mit dem Bug im Steg. Beim Ablegen gehen sie erst ein Stück seitlich frei, bevor sie drehen.
 - Nordsee: Boote fahren nicht mehr über Land. Ihre Wege werden jetzt immer für Niedrigwasser geplant. Vorher galt, was beim Planen gerade unter Wasser stand: Bei Sturmflut fuhren Segelboote danach tagelang über die Wiese hinter dem Kai und quer über die Nehrung, und bei Ebbe über trockenes Watt.
 - Die beiden kurzen Stege am Travellift reichen nicht mehr in die Gasse vor Steg D; große Yachten streifen sie beim Einparken nicht mehr.
+- Ruhiger im Meldeplatz: Neu im Logbuch, Neu im Hafenwissen, Post und Bewertungen kommen nicht mehr Schlag auf Schlag. Nach jeder ist eine kurze Pause, was dazukommt, steht danach zusammen in einer Meldung („3 neu im Logbuch“). Der kleine Zähler am Meldeplatz („+2“) zählt nur noch Wichtiges wie Funk, Notruf oder Ereignisse.
+- Ein Dauerlieger, der früher zurück ist, hält den Meldeplatz nicht mehr bis zum Abend besetzt: Sein Hinweis steht 20 Sekunden, ruht dann und erinnert später am Tag noch einmal. Funk, Notrufe und Ereignisse kommen solange wieder durch.
+- Sturm und Regatta: Was am Tag danach passiert („Morgen läuft ein, wer draußen gewartet hat“), steht jetzt gleich auf der Karte am Abend. Am Morgen kommt dafür keine eigene Karte mehr.
+- Seltene Besucher: Das Geld der Schaulustigen steigt abends wie bisher über dem Schiff auf, die zusätzliche Karte „Schaulustige am Ehrenplatz“ entfällt.
+- Fotoaufträge: Die Erinnerung „Die Sonne geht unter“ kommt einmal je Auftrag, nicht an jedem seiner drei Tage.
+- Eine neue Auszeichnung des Hafens blockiert abends nicht mehr unsichtbar andere Meldungen, bis ihre Karte am Morgen kommt.
+
 - Bodden und Schären: Das tiefere Wasser vor der Hafeneinfahrt läuft jetzt unregelmäßig ins flache Wasser aus. Vorher lag es als scharfes dunkles Rechteck im Bodden, wie ein Schwimmbecken.
 - Kreuzfahrtschiff: Die Schlepper ziehen es beim Ablegen und Einlaufen erst ganz von der Pier weg, bevor es dreht. In engen Häfen wie dem Bodden drehen sie es um den Bug, damit das Heck vom Steg weg ins Becken schwenkt. Vorher strich es auf vielen Küsten mit dem Bug über die Pier, über die Seebrücke oder durch den Ankerplatz der Traditionssegler.
 - Inselfähre im Fährhafen: Sie fährt jetzt bis hinter die Kreuzfahrtpier, bevor sie eindreht, und rutscht dafür notfalls quer. Vorher schwenkte ihr Rumpf beim Ein- und Auslaufen über die Pierspitze und auf manchen Küsten durch den Liegeplatz des Kreuzfahrtschiffs. Die Fähre ist mit 52 m etwas kürzer geworden.

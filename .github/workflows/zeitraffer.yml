@@ -1,0 +1,112 @@
+# Zeitraffer-Abnahme auf GitHub: spielt das ganze Spiel je Küste und Gerät im Browser durch
+# (tools/zeitraffer/lauf.cjs), alle Läufe gleichzeitig statt nacheinander. Nur per Hand (Run workflow)
+# oder über die API mit einem Branch als ref. Ergebnis je Lauf als Download (ergebnis-*.json und Bilder),
+# Auswertung lokal mit tools/zeitraffer/abnahme.cjs. Anleitung: docs/zeitraffer.md "Auf GitHub".
+name: Zeitraffer
+
+on:
+  workflow_dispatch:
+    inputs:
+      bis:
+        description: "Bis zu welcher Stufe (Ziel erfüllt, Stufe ohne Ziel: plus 'danach' Tage)"
+        default: "8"
+      danach:
+        description: "Spieltage nach Erreichen einer Stufe ohne Ziel"
+        default: "10"
+      ostsee:
+        description: "Ostsee-Küsten (Leerzeichen getrennt, leer = keine)"
+        default: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15"
+      nordsee:
+        description: "Nordsee-Küsten (leer = keine)"
+        default: "1 3 7 9 10"
+      geraete:
+        description: "Geräte (pc handy tablet handyquer)"
+        default: "pc handy"
+
+# Workflow ohne Rechte, jeder Job liest nur den Code.
+permissions: {}
+
+concurrency:
+  group: zeitraffer-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Läufe festlegen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      laeufe: ${{ steps.plan.outputs.laeufe }}
+    steps:
+      - id: plan
+        env:
+          OSTSEE: ${{ inputs.ostsee }}
+          NORDSEE: ${{ inputs.nordsee }}
+          GERAETE: ${{ inputs.geraete }}
+        run: |
+          node -e '
+            const zahl = (s) => (s || "").split(/\s+/).filter((x) => /^\d{1,2}$/.test(x));
+            const geraete = (process.env.GERAETE || "").split(/\s+/).filter((g) => ["pc", "handy", "tablet", "handyquer"].includes(g));
+            // Seeds wie in den bisherigen Serien: PC 11, Handy 22, Tablet 33, Handy quer 44
+            const seed = { pc: 11, handy: 22, tablet: 33, handyquer: 44 };
+            const l = [];
+            for (const [revier, liste] of [["ostsee", process.env.OSTSEE], ["nordsee", process.env.NORDSEE]])
+              for (const k of zahl(liste)) for (const g of geraete) l.push({ revier, kueste: Number(k), geraet: g, seed: seed[g] });
+            if (!l.length) { console.error("Keine Läufe"); process.exit(1); }
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, "laeufe=" + JSON.stringify(l) + "\n");
+            console.log(l.length + " Läufe");
+          '
+
+  lauf:
+    name: ${{ matrix.lauf.revier }} ${{ matrix.lauf.kueste }} ${{ matrix.lauf.geraet }}
+    needs: plan
+    runs-on: ubuntu-latest
+    # Ganzes Spiel bis Stufe 8 rund 2,5 bis 3 Stunden
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: ${{ fromJSON(needs.plan.outputs.laeufe) }}
+    env:
+      REVIER: ${{ matrix.lauf.revier }}
+      KUESTE: ${{ matrix.lauf.kueste }}
+      GERAET: ${{ matrix.lauf.geraet }}
+      SEED: ${{ matrix.lauf.seed }}
+      BIS: ${{ inputs.bis }}
+      DANACH: ${{ inputs.danach }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Abhängigkeiten installieren
+        working-directory: tests
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Zeitraffer
+        run: |
+          git rev-parse --short HEAD > web/version.txt
+          name="$REVIER-$KUESTE-$GERAET"
+          node tools/zeitraffer/lauf.cjs --geraet "$GERAET" --revier "$REVIER" --gelaende "$KUESTE" --seed "$SEED" \
+            --bis "$BIS" --danach "$DANACH" --minuten 310 --bild 20 --out "zr/$name"
+          node tools/zeitraffer/bericht.cjs "zr/$name" || true
+
+      - name: Ergebnis hochladen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zeitraffer-${{ matrix.lauf.revier }}-${{ matrix.lauf.kueste }}-${{ matrix.lauf.geraet }}
+          path: zr/
+          if-no-files-found: warn
+          retention-days: 14

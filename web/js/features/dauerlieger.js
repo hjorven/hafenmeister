@@ -654,19 +654,47 @@ export function nachtHook({ state, ctx, events }) {
  * Liegt das Boot im Hafen, haben die Regeln es schon umgelegt (moves); ist es auf Törn, bekommt es
  * hier einen neuen freien Platz, an den es zurückkommt. Gibt es keinen, endet der Dauerplatz.
  */
-export function stufenHook({ state, gone, moves, findBerth, events }) {
+export function stufenHook({ state, ctx, gone, moves, findBerth, events }) {
   const d = dauerState(state);
+  // Erst alle wegfallenden Dauerplätze austragen, dann neu vergeben. Ein Dauerplatz, dessen Boot auf Törn
+  // oder im Winterlager ist, sieht für die Regeln wie eine freie Box aus: Darum kommt hier nie ein Platz
+  // in Frage, der schon Dauerplatz ist (auch nicht einer, der in dieser Schleife gerade vergeben wurde).
+  const alte = [];
   for (const alt of gone) {
-    const p = d.plaetze[alt];
-    if (!p) continue;
+    if (!d.plaetze[alt]) continue;
+    alte.push([alt, d.plaetze[alt]]);
     delete d.plaetze[alt];
+  }
+  const vergeben = () => new Set(Object.keys(d.plaetze));
+  const aufgehoben = (p, alt) => events.push({ type: 'dauerAufgehoben', boatId: p.bootId, berthId: alt, grund: 'umbau' });
+  for (const [alt, p] of alte) {
     const umzug = moves.find((m) => m.from === alt && m.boatId === p.bootId);
-    const neu = umzug?.to ?? (p.boot ? findBerth(p.boot) : null);
+    let neu = umzug?.to ?? null;
+    if (umzug && d.plaetze[neu]) {
+      // Die Regeln haben das liegende Boot auf den Platz eines abwesenden Dauerliegers gelegt: weiterlegen
+      const boot = state.boats[p.bootId];
+      const frei = boot ? findBerth(boot, null, vergeben()) : null;
+      if (boot && frei) {
+        delete state.berths[neu];
+        state.berths[frei] = boot.id;
+        boot.berthId = frei;
+        const gemeldet = events.find((e) => e.type === 'relocated' && e.boatId === boot.id && e.to === neu);
+        if (gemeldet) gemeldet.to = frei;
+        umzug.to = frei;
+        neu = frei;
+      } else {
+        // Wirklich kein Platz: Das Boot fährt ab, damit keines ohne Vertrag auf fremdem Dauerplatz liegt
+        if (boot) events.push(...sim.unstationBoat(state, ctx, boot.id).events.map((e) => ({ ...e, reason: 'rebuild' })));
+        neu = null;
+      }
+    } else if (!umzug) {
+      neu = p.boot ? findBerth(p.boot, null, vergeben()) : null;
+    }
     if (neu && !d.plaetze[neu]) {
       d.plaetze[neu] = p;
       events.push({ type: 'dauerUmzug', boatId: p.bootId, from: alt, berthId: neu });
     } else {
-      events.push({ type: 'dauerAufgehoben', boatId: p.bootId, berthId: alt, grund: 'umbau' });
+      aufgehoben(p, alt);
     }
   }
 }
@@ -755,6 +783,15 @@ export async function init(game) {
   document.head.appendChild(stil);
   let hinweisTimer = 0;
   let hinweisArt = null;          // 'wartet' oder null
+  // Ein früher zurückgekehrter Dauerlieger hat bis zum Abend Zeit. Sein Hinweis (Vorrang 65) hielt den Meldeplatz
+  // bisher bis zum Abend besetzt, Funk, Notruf und Ereignisse warteten dahinter (Prüfwelle Überladung, 29.11.2026).
+  // Jetzt: 20 Sekunden sichtbar, dann ruht er; ein knappes Drittel Spieltag später erinnert er einmal. Ein weiterer
+  // Dauerlieger, der früher zurückkommt, zeigt ihn sofort wieder.
+  const WARTET_SICHTBAR_S = 20;
+  let wartetSichtbar = 0;
+  let ruht = null;                // { sig, tag, clock }
+  let erinnertTag = null;         // Spieltag, an dem schon einmal erinnert wurde
+  const wartetSig = () => wartende().map((x) => x.platzId).sort().join(',');
   const schlange = [];
   function fuelle(symbol, titel, text) {
     hinweis.replaceChildren();
@@ -782,11 +819,32 @@ export async function init(game) {
   // Offene Karten und Fenster: solange steht der Hinweis zurück (ausgeblendet, seine Zeit läuft nicht ab)
   const FENSTER = '.hm-ta, .tz-wahl, #hm-feier, #hm-menue, #hm-einstellungen, .hm-ziel-panel, #weather-panel';
   const fensterOffen = () => document.body.classList.contains('card-open') || [...document.querySelectorAll(FENSTER)].some(sichtbar);
+  function ruhen() {
+    ruht = { sig: wartetSig(), tag: api.state.day, clock: api.state.clock };
+    hinweisArt = null;
+    wartetSichtbar = 0;
+    hinweis.hidden = true;
+    game.meldungen?.fertig('dauer');
+    if (schlange.length) naechster();
+  }
+  function ruhtNoch() {
+    if (!ruht) return false;
+    const st = api.state;
+    if (st.day !== ruht.tag || wartetSig() !== ruht.sig) { ruht = null; return false; }
+    // Einmal erinnern, wenn ein knappes Drittel des Tages vergangen ist (aber nicht mehr am Abend)
+    const L = api.ctx?.rules?.dayLength ?? 270;
+    if (erinnertTag !== st.day && st.phase === 'day' && st.clock - ruht.clock >= 0.3 * L) { erinnertTag = st.day; ruht = null; return false; }
+    return true;
+  }
   function platziereHinweis() {
-    if (hinweis.hidden) return;
+    if (hinweis.hidden) {
+      if (ruht && wartende().length && !ruhtNoch()) zeigeWartende();
+      return;
+    }
     // Meldungs-Ordnung (ui/meldungen.js): Einstieg und Tipps gehen vor, ein wartender Dauerlieger mit Frist geht vor sie
     hinweis.classList.toggle('zurueck', fensterOffen() || (game.meldungen ? !game.meldungen.darf('dauer') : false));
     if (hinweis.classList.contains('zurueck')) return;
+    if (hinweisArt === 'wartet' && (wartetSichtbar += 0.3) >= WARTET_SICHTBAR_S) { ruhen(); return; }
     // Im gemeinsamen Meldeplatz (ui/meldungen.js) legt der Platz die Lage fest
     if (game.meldungen?.imPlatz?.(hinweis)) return;
     const h = host.getBoundingClientRect();
@@ -855,7 +913,7 @@ export async function init(game) {
   }
   function naechster() {
     clearTimeout(hinweisTimer);
-    if (wartende().length) { zeigeWartende(); return; }
+    if (wartende().length && !ruhtNoch()) { zeigeWartende(); return; }
     hinweisArt = null;
     const m = schlange.shift();
     if (!m) { hinweis.hidden = true; game.meldungen?.fertig('dauer'); return; }
@@ -873,8 +931,10 @@ export async function init(game) {
     .filter(([, p]) => p.wartet && api.state.boats[p.gastId]).map(([platzId, p]) => ({ platzId, p }));
   function zeigeWartende() {
     const w = wartende();
-    if (!w.length) { if (hinweisArt === 'wartet') naechster(); return; }
+    if (!w.length) { ruht = null; if (hinweisArt === 'wartet') naechster(); return; }
+    if (ruhtNoch()) return;
     clearTimeout(hinweisTimer);
+    if (hinweisArt !== 'wartet') wartetSichtbar = 0;
     hinweisArt = 'wartet';
     const erster = w[0];
     if (w.length === 1) {
@@ -1165,7 +1225,7 @@ export async function init(game) {
   });
   game.on('sim:select', ({ boatId }) => { if (boatId != null) { umlegen = null; offen = null; leuchtet = false; } });
   game.on('ui:cancel', schliessen);
-  game.on('spielstand-geladen', () => { alteErgaenzen(); schliessen(); schlange.length = 0; hinweisArt = null; hinweis.hidden = true; game.meldungen?.fertig('dauer'); setTimeout(wartendeZeigen, 300); });
+  game.on('spielstand-geladen', () => { alteErgaenzen(); schliessen(); schlange.length = 0; hinweisArt = null; ruht = null; erinnertTag = null; wartetSichtbar = 0; hinweis.hidden = true; game.meldungen?.fertig('dauer'); setTimeout(wartendeZeigen, 300); });
 
   game.dauerlieger = {
     machDauerplatz: (id) => api.dispatch(machDauerplatz(api.state, api.ctx, id).events),

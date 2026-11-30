@@ -16,6 +16,10 @@ test('Seltene Besucher: Königsyacht am Ehrenplatz, Foto ins Logbuch', async ({ 
   });
   // ?besucher=koenigsyacht: das nächste Boot wird zur Königsyacht und meldet sich an
   await expect.poll(() => page.evaluate(() => window.hafenmeister.besucher.heute()?.art ?? null), { timeout: 30_000 }).toBe('koenigsyacht');
+  // gleich anhalten: sonst liegt die Yacht schon an der Boje und fährt nach 8 s selbst ein, bevor der
+  // Test die Anmeldung liest. Die Anmeldung erscheint auch in der Pause und bleibt dann stehen.
+  await page.locator('#btn-pause').click();
+  await expect.poll(() => page.evaluate(() => !!window.hafenmeister.paused)).toBe(true);
   const meldung = page.locator('#hm-besucher');
   await expect(meldung).toBeVisible({ timeout: 30_000 });
   await expect(meldung).toContainText('Königsyacht');
@@ -25,9 +29,7 @@ test('Seltene Besucher: Königsyacht am Ehrenplatz, Foto ins Logbuch', async ({ 
     const k = await page.locator(sel).boundingBox().catch(() => null);
     if (k && kasten) expect(ueberlappt(kasten, k), `Meldung über ${sel}`).toBe(false);
   }
-  // Ehrenplatz freihalten: am Kai (angehalten, sonst ist die Yacht schon da, bevor der Test liest)
-  await page.locator('#btn-pause').click();
-  await expect.poll(() => page.evaluate(() => !!window.hafenmeister.paused)).toBe(true);
+  // Ehrenplatz freihalten: am Kai
   const halten = meldung.locator('.hm-primaer');
   await expect(halten).toContainText('freihalten');
   await halten.click();
@@ -72,7 +74,15 @@ test('Seltene Besucher: Königsyacht am Ehrenplatz, Foto ins Logbuch', async ({ 
   expect(leiste.x).toBeGreaterThanOrEqual(0);
   expect(leiste.x + leiste.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
   await knopf.click();
-  await expect.poll(() => page.evaluate(() => (window.hafenmeister.sim.state.modules.besucher.fotos.koenigsyacht?.bild ?? '').slice(0, 11)), { timeout: 10_000 }).toBe('data:image/');
+  // Die Yacht fährt noch: Rutscht sie vor dem Auslösen aus dem Bild, führt der Knopf erst wieder die Kamera.
+  // Dann noch einmal auslösen, sobald er wieder bereit ist.
+  await expect.poll(async () => {
+    const bild = await page.evaluate(() => (window.hafenmeister.sim.state.modules.besucher.fotos.koenigsyacht?.bild ?? '').slice(0, 11));
+    if (bild) return bild;
+    await kameraRuhig(page).catch(() => {});
+    if (/\bbereit\b/.test((await knopf.getAttribute('class')) ?? '')) await knopf.click().catch(() => {});
+    return bild;
+  }, { timeout: 30_000, intervals: [500] }).toBe('data:image/');
   await expect(knopf).toHaveClass(/fertig/);
   await page.keyboard.press('Escape');
   await expect(page.locator('body')).not.toHaveClass(/(^|\s)foto(\s|$)/);

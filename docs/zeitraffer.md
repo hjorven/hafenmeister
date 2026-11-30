@@ -42,10 +42,27 @@ Sie steht dann in `/tmp/zr-serie/uebersicht.md`.
 | `--bild` | `10` | alle n Sekunden ein Bildschirmfoto |
 | `--stufe` | `1` | Startstufe. 1 = neues Spiel. Ab 2 Testmodus `?stufe=n`, der nicht speichert, darum entfällt dann die Speicherprüfung |
 | `--bis` | `6` | Lauf endet, wenn diese Stufe erreicht und ihr Ziel erfüllt ist |
+| `--danach` | `10` | Bei `--bis 7` oder höher endet der Lauf so viele Spieltage nach dem Erreichen der Stufe (Stufe 8 hat vor P72 kein eigenes Ziel) |
 | `--gelaende`, `--seed`, `--stegbild`, `--landbild` | | werden an die Adresse gehängt (`?gelaende=n`, `?seed=s`, `?stegbild=n`, `?landbild=n`) |
 | `--revier` | ostsee | `nordsee`: neuer Hafen an der Nordsee wie über „Neues Spiel“ (Nordsee frei nach Ostsee-Stufe 5 mit 4 Ankern, Startgeld daraus, Revier im Spielstand, dann neu laden). Nordsee-Küsten: 7, 3, 1, 10, 9 (`data/regions.js`). Ergebnis unter `R.revier` |
 | `--web` | `web` | Ordner mit dem Spiel. Für Läufe gegen `main`, während man selbst arbeitet: `git archive origin/main web \| tar -x -C /tmp/zr-main` und `--web /tmp/zr-main/web` |
 | `--out` | `/tmp/zeitraffer` | Ausgabeordner |
+
+## Auf GitHub (alle Küsten gleichzeitig)
+
+`.github/workflows/zeitraffer.yml` startet je Küste, Revier und Gerät einen eigenen Job, nur per Hand (Actions, Zeitraffer, Run workflow, Branch wählen) oder per API:
+
+```bash
+gh api -X POST repos/hjorven/hafenmeister/actions/workflows/zeitraffer.yml/dispatches -f ref=main -f 'inputs[bis]=8'
+```
+
+Standard: Ostsee-Küsten 1 bis 15 und Nordsee-Küsten 1, 3, 7, 9, 10, je PC (Seed 11) und Handy (Seed 22), bis Stufe 8 und 10 Tage darüber hinaus, also 40 Läufe. Jeder Lauf landet als Download `zeitraffer-<revier>-<küste>-<gerät>`. Alle Downloads in einen Ordner entpacken, dann:
+
+```bash
+node tools/zeitraffer/abnahme.cjs /pfad/zum/ordner
+```
+
+schreibt `abnahme.md` mit einer Zeile je Lauf (Aufstiegstage, Funde je Stufengruppe 1-4 / 5-6 / 7-8, Konsolenfehler, Speicherprüfung, Abgewiesen-Quote).
 
 ## Der Testschalter `?testtempo=`
 

@@ -34,3 +34,35 @@ test('wunsch, darf, fertig: der Tipp wartet, bis der Zettel weg ist', () => {
   m.fertig('einstieg');
   assert.equal(m.stand().steht, null);
 });
+
+test('Kleine Neuigkeiten: nach einer, die gestanden hat, Atempause; wichtigere Meldungen kommen sofort', async () => {
+  const { RUHE_MS, ruhig } = await import('../web/js/ui/meldungen.js');
+  assert.ok(ruhig({ vorrang: VORRANG.logbuch }) && ruhig({ vorrang: VORRANG.wissen }) && ruhig({ vorrang: VORRANG.post }) && ruhig({ vorrang: VORRANG.gaestebuch }));
+  assert.ok(!ruhig({ vorrang: VORRANG.fotoauftrag }) && !ruhig({ vorrang: VORRANG.erfolg }) && !ruhig({ vorrang: VORRANG.funk }));
+  const game = {};
+  init(game);
+  const m = game.meldungen;
+  m.wunsch('logbuch', VORRANG.logbuch);
+  m.wunsch('hafenwissen', VORRANG.wissen);
+  assert.equal(m.darf('logbuch'), true);
+  m.fertig('logbuch');
+  // Atempause: Hafenwissen wartet, steht aber weiter in der Liste
+  assert.equal(m.darf('hafenwissen'), false);
+  assert.equal(m.stand().steht, null);
+  assert.ok(m.stand().wartet.includes('hafenwissen'));
+  // Ein Erfolg oder ein Funkspruch wartet nicht
+  m.wunsch('erfolg', VORRANG.erfolg);
+  assert.equal(m.darf('erfolg'), true);
+  m.fertig('erfolg');
+  assert.equal(m.darf('hafenwissen'), false);
+  // Eine Neuigkeit, die nie stand, löst keine Pause aus
+  const g2 = {};
+  init(g2);
+  g2.meldungen.wunsch('zettel', VORRANG.zettel);
+  g2.meldungen.wunsch('post', VORRANG.post);
+  g2.meldungen.fertig('post');
+  g2.meldungen.wunsch('logbuch', VORRANG.logbuch);
+  g2.meldungen.fertig('zettel');
+  assert.equal(g2.meldungen.darf('logbuch'), true);
+  assert.ok(RUHE_MS >= 10000);
+});
