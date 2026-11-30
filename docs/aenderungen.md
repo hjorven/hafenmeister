@@ -10,6 +10,8 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 - Stammgäste: Ein Stammgast, den du als Dauerlieger behalten hast, kommt nicht zusätzlich als Gast, während sein Boot auf Törn oder im Winterlager ist.
 - Umgelegte Boote: Die Crew geht beim Umlegen mit an den neuen Platz, statt am alten Steg stehen zu bleiben. Auch im ganz vollen Hafen macht der Hafenmeister seinen Rundgang.
 - Stufenaufstieg: Boote, die gerade anfahren, springen nicht mehr an die Boje und lassen sich weiter antippen.
+- Kutter am Fischkai (Stufe 5) und andere Boote an engen Kai-Ecken: Ist hinter dem Platz kein Wasser frei, kommen sie jetzt von der Seite, drehen auf freiem Wasser auf der Stelle und schieben sich seitlich an den Kai. Beim Ablegen gehen sie erst so weit seitlich hinaus, bis sie frei drehen können. Vorher schwenkten Bug oder Heck über die Kaikante.
+- Nordsee: Draußen vor der Küste ist das Meer jetzt auch bei Niedrigwasser tief genug für Korvette und Kreuzfahrtschiff. Vorher fanden sie im Bodden bei Ebbe keinen Weg mehr hinaus und blieben im Bild stehen. Die Inselfähre fährt dort erst gerade aus dem Anleger und dann seitlich zum Drehen, statt schräg am Ankerplatz der Traditionssegler vorbeizuschrammen.
 - Yachthafen Ost (ab Stufe 7): Auf einigen Küsten (zum Beispiel Flussmündung, Watt, Inselhafen) lief ein Stück Wellenbrecher quer durch das neue Becken und über die Hälfte von Steg E. Dort konnte kein Boot festmachen. Der Wall endet jetzt vor dem Becken, Steg E liegt überall frei im tiefen Wasser.
 
 ## 29.11.2026
