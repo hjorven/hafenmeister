@@ -39,6 +39,21 @@ Atempause (`RUHE_MS`, echte Zeit); was in der Zeit dazukommt, wartet und wird im
 („3 neu im Logbuch“). Wichtigere Meldungen (Fotoauftrag, Erfolg, Funk, Karten) kommen sofort. Prüfung:
 `tests/meldungen.test.mjs`. Gemessen mit `node tools/pruefwelle/ueberladung.cjs` ([zusammenspiel.md](zusammenspiel.md)).
 
+## Anzeigezeit beim Vorspulen
+
+Stand: 29.11.2026 (Prüfwelle Überladung, Folge-PR). Meldungen zählen ihre Anzeigezeit in echten Sekunden, ein Spieltag
+dauert bei 3x aber nur rund 100 Sekunden. Beim Vorspulen läuft die Uhr der längeren Meldungen darum schneller: um die
+Wurzel des Tempos (3x: 1,7-mal, 8x: 2,8-mal), aber nie unter 6 Sekunden Anzeige (`LESEN_S`). Meldungen bis 6 Sekunden
+und alles bei 1x bleiben unverändert. Funk, Besucher und Entscheidungen bleiben im Meldeplatz, nur kürzer.
+
+```js
+aktuell.sichtbar += game.meldungen?.uhr?.(dt, GRENZE_S) ?? dt;   // Meldung mit eigener Uhr im Takt
+setTimeout(weg, 1000 * (game.meldungen?.dauer?.(12) ?? 12));     // Meldung legt ihre Zeit beim Zeigen fest
+```
+
+Angeschlossen: Funk-Anmeldung, Besucher, Fotoauftrag, Tipps im Einstieg, Ereignisschild, Ereignis-Ergebnis,
+Auszeichnung, Dauerlieger-Hinweis. Prüfung: `tests/meldungen.test.mjs`.
+
 ## Eine neue Meldung anschließen
 
 ```js

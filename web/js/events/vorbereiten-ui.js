@@ -225,7 +225,7 @@ export async function initVorbereiten(game) {
     gezeigtTag = st()?.day ?? null;
     clearTimeout(timer);
     timer = 0;
-    rest = sekunden * 1000;
+    rest = (game.meldungen?.dauer?.(sekunden) ?? sekunden) * 1000;   // beim Vorspulen kürzer (ui/meldungen.js)
     karte.hidden = false;
     game.meldungen?.wunsch('ereignis', VORRANG.ereignis);
     ordne();

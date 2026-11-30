@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 30.11.2026
 
+- Beim Vorspulen (3x, 8x) stehen Funk, Tipps und Ereigniskarten kürzer, damit wichtige Meldungen nicht lange warten. Jede bleibt mindestens 6 Sekunden lesbar, bei normalem Tempo ändert sich nichts.
 - Meldeplatz: Ankündigungen und Erklärungen (Sturm, Feste, „Die Nordsee ist frei“, Ebbe in der Zufahrt) werden nicht mehr mitten im Satz abgeschnitten. Sie dürfen bis zu vier Zeilen lang sein, die längsten Texte sind kürzer geworden.
 - Bauen am Handy: Der Rat „Als Nächstes“ steht auf zwei Zeilen statt abgeschnitten auf einer.
 - Leine annehmen: Kommen zwei Boote gleichzeitig an Nachbarboxen, liegen die beiden Knöpfe nicht mehr übereinander. Der zweite erscheint, sobald der erste erledigt ist.
