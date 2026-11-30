@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'skripte' / 'konzeptbilder'))
 import hafen_von_oben as hv   # noqa: E402
 
 ZIEL = ROOT / 'web' / 'js' / 'data' / 'harbor.js'
-STUFEN = [1, 2, 3, 4, 5, 6, 7, 8]
+STUFEN = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 # Mehrere Haefen: jeder Hafen bekommt eine eigene Datei mit eigener id. Dieser ist der erste.
 HAFEN_ID, HAFEN_NAME, REGION = 'nehrung', 'Hafen an der Nehrung', 'ostsee'
 K = hv.K                       # Faktor, mit dem die Zeichnung Meterangaben in Planeinheiten umrechnet

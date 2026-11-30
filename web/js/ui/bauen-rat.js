@@ -103,6 +103,11 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
     if (e?.gesperrt?.startsWith('Baustelle')) return { text: `Baustelle: ${e.name} wird über Nacht gebaut.`, ziel: e.key, leistbar: false };
     if (e?.begonnen) return { text: `Noch ${euro(e.kosten - geld)} sparen für ${e.name}.`, ziel: e.key, leistbar: false };
     if (stufe.missing.includes('guests')) return { text: `Noch ${stufe.goal.guests - stufe.guests} zufriedene Gäste bis zum ${name}.`, ziel: e?.key ?? null, leistbar: false };
+    // Stufe 8 Fährhafen (P72): die Inselfähre muss oft genug gefahren sein (bei Sturm fällt sie aus)
+    if (stufe.missing.includes('ferries')) {
+      const n = stufe.goal.ferries - (stufe.ferries ?? 0);
+      return { text: `Noch ${n} ${n === 1 ? 'Abfahrt' : 'Abfahrten'} der Inselfähre bis zum ${name}.`, ziel: e?.key ?? null, leistbar: false };
+    }
     if (stufe.missing.includes('reputation')) {
       const w = wuensche[0];
       // Ohne offenen Wunsch hilft ein nachgeruesteter Steg (P30), wenn er sich leisten laesst

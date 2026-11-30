@@ -25,7 +25,8 @@ Zahlen in economy.js ändern und die Datei neu schreiben. `tests/zahlen.test.mjs
 | 5 | Küstenmarina | 31 | S 0,2, M 0,33, L 0,41, XL 0,06 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe, 31.500 € |
 | 6 | Seehafen | 31 | S 0,18, M 0,32, L 0,42, XL 0,08 | 6 Großschiffbesuche, Ruf 4,5, alle Plätze | Yachthafen Ost, 120.000 € |
 | 7 | Hafenstadt | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | 600 Gäste, Ruf 4,5 | Fähranleger, 230.000 € |
-| 8 | Fährhafen | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | Saisonziele | - |
+| 8 | Fährhafen | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | 700 Gäste, Ruf 4,5 | Werftgelände mit Schiffslift, 260.000 € |
+| 9 | Werfthafen | 38 | S 0,14, M 0,28, L 0,46, XL 0,12 | Saisonziele | - |
 
 ## Liegegeld je Klasse
 
@@ -238,6 +239,10 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 |  | 2 | Fährterminal mit Wartehalle | 8 | 30.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
 |  | 3 | Sommerfahrplan | 8 | 40.000 € | 4,6 | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
 |  | 4 | Autodeck mit Vorstau | 8 | 45.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,1; Besuch alle 1 Tage, 1.200 € |
+| Werft | 1 | Schiffslift | 9 | 0 € | - | ruf 0,05; gaeste {XL:1.1}; winter {proTag:6000}; Besuch alle 4 Tage, 6.000 € |
+|  | 2 | Großes Winterlager | 9 | 35.000 € | - | ruf 0,08; gaeste {XL:1.15}; winter {proTag:16000}; Besuch alle 4 Tage, 6.500 € |
+|  | 3 | Lackier- und Takelhalle | 9 | 45.000 € | 4,6 | ruf 0,12; gaeste {XL:1.15}; winter {proTag:16000}; Besuch alle 3 Tage, 8.500 € |
+|  | 4 | Refit für Großyachten | 9 | 55.000 € | 4,7 | ruf 0,16; gaeste {XL:1.25}; winter {proTag:20000}; Besuch alle 3 Tage, 12.000 € |
 
 ## Jugendtraining
 

@@ -146,7 +146,8 @@ export function rulesFromEconomy(E = ECONOMY) {
       r.regionGoal = { bigVisits: s.ziel.grossschiffBesuche, reputation: s.ziel.ruf, allBerths: !!s.ziel.allePlaetze };
     }
     if (s.ausbau) {
-      r.stageGoals[s.stufe] = { guests: s.ziel?.gaeste ?? 0, reputation: s.ziel?.ruf ?? 0, cost: s.ausbau.kosten, project: s.ausbau.id, get name() { return ausbauName(s); }, perStage: true };
+      // ferries (P72): so viele Abfahrten der Inselfähre in dieser Stufe (ziel.faehrfahrten, Stufe 8 Fährhafen)
+      r.stageGoals[s.stufe] = { guests: s.ziel?.gaeste ?? 0, reputation: s.ziel?.ruf ?? 0, ferries: s.ziel?.faehrfahrten ?? 0, cost: s.ausbau.kosten, project: s.ausbau.id, get name() { return ausbauName(s); }, perStage: true };
     }
   }
   r.maxStage = stages.length ? Math.max(...stages) : 1;

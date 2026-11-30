@@ -98,6 +98,7 @@ export const SIGNALBUCH = {
   U: { name: 'Uniform', echt: 'Sie begeben sich in Gefahr.' },
   V: { name: 'Victor', echt: 'Ich benötige Hilfe.' },
   W: { name: 'Whiskey', echt: 'Ich benötige ärztliche Hilfe.' },
+  X: { name: 'X-Ray', echt: 'Halten Sie Ihre Absicht an und achten Sie auf meine Signale.' },
   Y: { name: 'Yankee', echt: 'Mein Anker schleppt.' },
   Z: { name: 'Zulu', echt: 'Ich benötige einen Schlepper.' },
 };
@@ -130,6 +131,7 @@ export const WUNSCH_FLAGGE = {
   barkasse:    { flagge: 'H', merk: 'H wie Hafenrundfahrt' },
   bummeln:     { flagge: 'U', merk: 'U wie Umschauen: Bummeln in den Läden' },   // P70, Stufe 7
   insel:       { flagge: 'N', merk: 'N wie Nachbarinsel: mit der Fähre hinüber' },   // P71, Stufe 8
+  werftblick:  { flagge: 'X', merk: 'X wie das Kreuz auf der Karte: einmal in die Werft schauen' },   // P72, Stufe 9
 };
 
 /** Flagge vor dem Auslaufen (Blauer Peter). */

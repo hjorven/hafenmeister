@@ -8,9 +8,9 @@
 // Falls der Schiffs-Thread spaeter eigene XXL-Modelle anbietet (game.boatTypes.xxl), werden
 // diese genommen; bis dahin zeichnet dieses Modul schlichte Flat-Modelle.
 import * as THREE from 'three';
-import { FARBE, box, zyl, flagge, rumpf, mat, barkasseBoot, inselfaehre } from './services-models.js';
+import { FARBE, box, zyl, flagge, rumpf, mat, barkasseBoot, inselfaehre, WERFT_LIFT, WERFT_REIHEN } from './services-models.js';
 import { HAFEN } from '../data/harbor.js';
-import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL, faehrplan } from '../data/besuchswege.js';
+import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL, faehrplan, werftModell } from '../data/besuchswege.js';
 
 const U = 0.62;
 const W = (x, y) => new THREE.Vector3(x * U, 0, -y * U);
@@ -84,7 +84,9 @@ const MODELL = { ausflugsschiff, kreuzfahrtschiff, korvette, minenjagdboot: () =
 // ------------------------------------------------------------------ Fahrten
 // Wege, Liegeplaetze und Masse stehen in js/data/besuchswege.js (geprueft von tests/besuchswege.test.mjs).
 
-const DAUER = 0.12;     // Anteil des Tages fuer eine Fahrt vom Liegeplatz nach See (ohne eigene 'fahrt')
+const DAUER = 0.12;
+// Werft (P72): so viele Meter hebt der Schiffslift ein Schiff aus dem Wasser (Plattform von -3,4 m auf Kaihöhe 1,2 m)
+const WERFT_HUB = 4.6;     // Anteil des Tages fuer eine Fahrt vom Liegeplatz nach See (ohne eigene 'fahrt')
 
 // Weit draussen (ausserhalb des Spielbereichs, wo man das Schiff hoechstens ganz herausgezoomt am Rand
 // sieht) faehrt ein Besuchsschiff viermal so schnell: Der Weg nach See reicht bis hinter den Aussenring
@@ -179,6 +181,12 @@ export function initBesuche(game, services) {
       if (a.jedenTag) { if (!(id === 'fahrgastanleger' && game.sim?.platzZustand?.('K01') === 'belegt')) s.add(id); }
       else if (l && tag > l.von && tag <= l.bis) { s.add(id); nr.set(id, { tagNr: tag - l.von, tage: l.bis - l.von + 1 }); }
       else if (z.besuche[id] != null && z.besuche[id] <= tag) { s.add(id); nr.set(id, { tagNr: 0, tage: dauerVon(id) }); }
+    }
+    // Werft (P72): Am ersten Saisontag läuft das Schiff, das über den Winter im Lift lag, frisch gestrichen aus
+    // (wie der letzte Tag einer Überholung), sofern heute keine neue Überholung beginnt
+    const sz = game.sim?.season?.();
+    if (sz && !sz.winter && sz.day === 1 && sz.year > 1 && services.stufeVon('werft') >= 1 && !s.has('werft')) {
+      s.add('werft'); nr.set('werft', { tagNr: 1, tage: 2, fruehjahr: true });
     }
     return { tag, besuch: s, nr };
   }
@@ -701,7 +709,10 @@ export function initBesuche(game, services) {
     a.schiffe.map((d) => wege(d, ...(d.masse ?? [30, 8])).weg.map((p) => ({ x: p.x, z: p.z })))]));
   // Zum Pruefen (tools/grossschiffe/pruefen.cjs): ganze Fahrten aller Besuchsschiffe mit den echten
   // Modellmassen, ohne sie zu zeigen. Je Schiff Weg nach See, Ankunft und wie es dabei liegt.
-  game.besuchsFahrten = () => Object.entries(AUFTRITTE).flatMap(([id, a]) => schiffeFuer(id).map((s) => {
+  // Nur Auftritte, die es in der Hafenstufe gibt (Fähre ab 8, Werft ab 9: davor ist dort Land oder kein Anleger)
+  const auftritteJetzt = () => Object.entries(AUFTRITTE)
+    .filter(([, a]) => a.schiffe.every((d) => (d.stufe ?? 0) <= (game.sim?.state?.stage ?? game.state?.stage ?? 99)));
+  game.besuchsFahrten = () => auftritteJetzt().flatMap(([id, a]) => schiffeFuer(id).map((s) => {
     const w = wege(s.d, s.l, s.b);
     return { id, modell: s.d.modell, l: s.l, b: s.b, raus: s.raus, rein: s.rein, nachSee: w.nachSee,
       liegeKurs: s.liegeKurs, fahrt: (a.fahrt ?? DAUER),
@@ -710,9 +721,28 @@ export function initBesuche(game, services) {
   // Neue Karte (Stufe, Gelaende, Stegbild): Wege neu, sobald das Schiff am Platz oder draussen ist
   game.on('fahrwasser:karte', () => { for (const l of aktiv.values()) for (const s of l) s.wegAlt = true; });
 
+  // Werft (P72): Modell der Überholung von heute (wechselt je Überholung, Tag ihres Beginns)
+  function werftModellHeute() {
+    const z = services.zustand();
+    const tag = game.state?.tag ?? 1;
+    const l = z.laufend?.werft;
+    const von = l && tag >= l.von && tag <= l.bis ? l.von : z.besuche?.werft != null && z.besuche.werft <= tag ? z.besuche.werft : tag - 1;
+    return `xl:${werftModell(von, services.stufeVon('werft'))}`;
+  }
   function schiffeFuer(id) {
+    if (id === 'werft' && aktiv.has(id)) {
+      // Neues Modell erst, wenn das alte draußen ist (nie mitten in der Fahrt tauschen)
+      const alt = aktiv.get(id)[0];
+      const soll = werftModellHeute();
+      if (alt && alt.d.modell !== soll && alt.t >= 0.999) {
+        gruppe.remove(alt.group);
+        try { alt.abmelden?.(); } catch { /* schon abgemeldet */ }
+        aktiv.delete(id);
+      }
+    }
     if (aktiv.has(id)) return aktiv.get(id);
-    const liste = AUFTRITTE[id].schiffe.map((d) => {
+    const liste = AUFTRITTE[id].schiffe.map((d0) => {
+      const d = id === 'werft' ? { ...d0, modell: werftModellHeute() } : d0;
       const xlId = d.modell.startsWith('xl:') ? d.modell.slice(3) : null;
       const extern = xlId ? xlModell(xlId) : xxlModell(d.modell);
       if (xlId && !extern) return null;
@@ -722,8 +752,8 @@ export function initBesuche(game, services) {
       gruppe.add(m.group);
       // Liegeplatz aus harbor.js; der erste Wegpunkt im Katalog ist der Rückfall
       const [l, b] = extern?.userData?.length ? [extern.userData.length, extern.userData.beam ?? d.masse?.[1] ?? 8] : d.masse ?? [30, 8];
-      alsHindernis(m.group, l, b);
-      return { ...m, d, l, b, ...wege(d, l, b),
+      const abmelden = alsHindernis(m.group, l, b);
+      return { ...m, d, l, b, abmelden, ...wege(d, l, b),
         raus: d.raus ?? 'vorwaerts', rein: d.rein ?? 'vorwaerts', modus: 'raus',
         liegeKurs: THREE.MathUtils.degToRad(d.liegeKurs), kurs: THREE.MathUtils.degToRad(d.liegeKurs), t: 1,
         versatz: d.versatz ?? 0 };
@@ -775,7 +805,7 @@ export function initBesuche(game, services) {
 
   // Ankuendigung am Vorabend im Schild der Ereignisse (js/events/banner.js)
   game.on('services:besuch-angekuendigt', (b) => {
-    if (b.art === 'ausflugsfahrt') return;
+    if (b.art === 'ausflugsfahrt' || b.art === 'ueberholung') return;   // Überholungen (P72) kommen ohne Ankündigung
     const titel = { kreuzfahrt: 'Kreuzfahrttag', flottenbesuch: 'Flottenbesuch', windjammer: 'Windjammertreffen' }[b.art] ?? 'Besuch';
     const text = { kreuzfahrt: 'Viele Tagesgäste kommen in den Ort.',
       windjammer: 'Drei Großsegler laufen unter Segeln ein und ankern zwei Tage vor der Pier.' }[b.art] ?? 'Zuschauer kommen an die Pier.';
@@ -912,7 +942,7 @@ export function initBesuche(game, services) {
   }
   // Zum Pruefen (tools/grossschiffe/pruefen.cjs): ganze Fahrt eines Schiffs (Ein- und Auslaufen) in
   // Schritten von dt Spielsekunden, genau wie im Spiel; Ergebnis je Schritt { x, z, kurs, l, b, art }
-  game.besuchsPosen = (dt = 0.1, TAG = 300) => Object.entries(AUFTRITTE).flatMap(([id, a]) => schiffeFuer(id).map((s0) => {
+  game.besuchsPosen = (dt = 0.1, TAG = 300) => auftritteJetzt().flatMap(([id, a]) => schiffeFuer(id).map((s0) => {
     const s = { ...s0, ...wege(s0.d, s0.l, s0.b), kurs: s0.liegeKurs };
     const n = Math.ceil(((a.fahrt ?? DAUER) * TAG) / dt), posen = [];
     for (const [modus, von, bis] of [['rein', 1, 0], ['raus', 0, 1]]) {
@@ -936,12 +966,14 @@ export function initBesuche(game, services) {
       const a = AUFTRITTE[id];
       // Fähre nach Fahrplan (P71): gehört zum Hafen, liegt im Winter und bei Sturm am Anleger statt draußen
       const fahrplan = !!a.fahrplan && heute.besuch.has(id);
-      const da = fahrplan || (heute.besuch.has(id) && !winter && !(sturm() && !a.jedenTag));
+      const nr = heute.nr?.get(id) ?? { tagNr: 0, tage: 1 };
+      // Werft (P72): ein Schiff, das schon im Lift steht, bleibt bei Sturm an Land
+      const anLand = a.art === 'ueberholung' && nr.tagNr > 0;
+      const da = fahrplan || (heute.besuch.has(id) && !winter && !(sturm() && !a.jedenTag && !anLand));
       if (!da && !aktiv.has(id)) continue;
       const schiffe = schiffeFuer(id);
-      const nr = heute.nr?.get(id) ?? { tagNr: 0, tage: 1 };
       for (const s of schiffe) {
-        const t = da ? (sturm() || (fahrplan && winter) ? 0 : seeAnteil(a, tagAnteil, s.versatz, nr.tagNr, nr.tage)) : 1;
+        const t = da ? ((sturm() && !anLand) || (fahrplan && winter) ? 0 : seeAnteil(a, tagAnteil, s.versatz, nr.tagNr, nr.tage)) : 1;
         const ziel = glatt(Math.max(0, Math.min(1, t)));
         if (ziel > s.t + 1e-6) s.modus = 'raus';
         else if (ziel < s.t - 1e-6) s.modus = 'rein';
@@ -957,7 +989,10 @@ export function initBesuche(game, services) {
         s.group.visible = s.t < 0.999;
         if (!s.group.visible) continue;
         const p = pose(s, dt);
-        s.group.position.set(p.x, Math.sin(game.time * 0.9 + p.x) * 0.08 + (game.landscape?.pegel ?? 0), p.z);
+        // Werft (P72): im Dock hebt der Schiffslift das Schiff aus dem Wasser
+        const hub = s.d.werft ? werftHub(s, a, tagAnteil, nr) : 0;
+        if (s.d.werft) s.hub = hub;
+        s.group.position.set(p.x, (1 - hub) * (Math.sin(game.time * 0.9 + p.x) * 0.08 + (game.landscape?.pegel ?? 0)) + hub * WERFT_HUB, p.z);
         s.group.rotation.y = s.kurs;
         if (s.radar) s.radar.rotation.y = game.time * 1.5;
         if (s.fl) s.fl.rotation.y = Math.sin(game.time * 2.2) * 0.35;
@@ -970,7 +1005,88 @@ export function initBesuche(game, services) {
       }
     }
     barkasseTick(dt, tagAnteil, winter);
+    werftTick(dt, winter);
   });
+
+  // ------------------------------------------------------------------ Werft (P72, Stufe 9)
+  // Schiffslift: Die Plattform liegt im Dock unter Wasser; ist das Schiff eingelaufen, hebt sie es in rund einem
+  // Zwanzigstel Tag auf Kaihöhe, am letzten Tag senkt sie es vor dem Ablegen wieder ab. Im Winter liegen im
+  // Winterlager der Werft große Schiffe auf Böcken (zwei, mit dem großen Winterlager drei), ab der Lackierhalle
+  // steht um das gehobene Schiff ein Gerüst.
+  function werftHub(s, a, tag, nr) {
+    if (!(s.t < 0.002)) return 0;
+    const D = a.fahrt ?? DAUER;
+    const H = 0.05;
+    const auf = nr.tagNr === 0 ? glatt(Math.max(0, Math.min(1, (tag - (a.plan.an + D + 0.01)) / H))) : 1;
+    const ab = nr.tagNr >= nr.tage - 1 ? glatt(Math.max(0, Math.min(1, (a.plan.ab - 0.01 - tag) / H))) : 1;
+    return Math.min(auf, ab);
+  }
+  let werftBild = null;
+  function werftBauen(stufe) {
+    const g = new THREE.Group();
+    g.name = 'werft-lift';
+    const Lf = WERFT_LIFT;
+    const lang = (Lf.x1 - Lf.x0 - 8) * U, breit = (Lf.y1 - Lf.y0 - 4) * U;
+    const c = W(Lf.schiff[0], Lf.schiff[1]);
+    // Plattform mit Kielblöcken (bewegt sich mit dem Lift)
+    const platte = new THREE.Group();
+    platte.position.set(c.x, 0, c.z);
+    box(platte, lang, 0.8, breit, FARBE.steel, 0, -0.8, 0);
+    for (let i = -4; i <= 4; i++) box(platte, 0.9, 0.7, 2.4, FARBE.wood2, i * 4, 0, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(platte, 0.4, 2.4, 0.4, FARBE.yellow, sx * (lang / 2 - 1), 0, sz * (breit / 2 - 0.6));
+    g.add(platte);
+    // Gerüst um das gehobene Schiff (ab Lackier- und Takelhalle)
+    const geruest = new THREE.Group();
+    if (stufe >= 3) {
+      for (const sz of [-1, 1]) {
+        for (let i = -3; i <= 3; i++) box(geruest, 0.15, 6, 0.15, FARBE.steel, i * 5.5, 0, sz * 5.2);
+        for (const y of [1.5, 3.5, 5.5]) box(geruest, 34, 0.12, 0.9, FARBE.wood, 0, y, sz * 5.2);
+      }
+      geruest.visible = false;
+      platte.add(geruest);
+    }
+    gruppe.add(g);
+    return { g, platte, geruest, stufe, winter: null, winterN: 0 };
+  }
+  function werftWinter(n) {
+    const g = new THREE.Group();
+    g.name = 'werft-winterlager';
+    const ids = ['XL1-2', 'XL2-2', 'XL1-1'];
+    for (let r = 0; r < n; r++) {
+      const m = xlModell(ids[r]);
+      if (!m) continue;
+      const draft = m.userData?.draft ?? 3;
+      const p = W(400, WERFT_REIHEN[r]);
+      // auf den Böcken (render/services-models.js werft): Land 1,2 m, Böcke rund 2,1 m hoch
+      m.position.set(p.x, 1.2 + 2.1 + draft, p.z);
+      try { game.boatTypes.xl.setSails(m, false); } catch { /* ohne Segel */ }
+      g.add(m);
+    }
+    gruppe.add(g);
+    return g;
+  }
+  function werftTick(dt, winter) {
+    const st = services.stufeVon?.('werft') ?? 0;
+    if (!st) {
+      if (werftBild) { gruppe.remove(werftBild.g); if (werftBild.winter) gruppe.remove(werftBild.winter); werftBild = null; }
+      return;
+    }
+    if (!werftBild || werftBild.stufe !== st) {
+      if (werftBild) { gruppe.remove(werftBild.g); if (werftBild.winter) gruppe.remove(werftBild.winter); }
+      werftBild = werftBauen(st);
+    }
+    const s = aktiv.get('werft')?.[0];
+    const hub = s?.group.visible ? (s.hub ?? 0) : 0;
+    werftBild.platte.position.y = -3.4 + hub * WERFT_HUB + (game.landscape?.pegel ?? 0) * (1 - hub);
+    werftBild.geruest.visible = hub > 0.97;
+    // Winterlager: große Schiffe an Land, solange Winter ist
+    const n = winter ? (st >= 2 ? 3 : 2) : 0;
+    if (n !== werftBild.winterN) {
+      if (werftBild.winter) gruppe.remove(werftBild.winter);
+      werftBild.winter = n ? werftWinter(n) : null;
+      werftBild.winterN = n;
+    }
+  }
 
   // ------------------------------------------------------------------ Barkasse
   let bark = null;

@@ -266,7 +266,8 @@ TITLES = {1: ('Stufe 1: Bootssteg am See', 'Ein kurzer Holzsteg am Binnensee. Ru
           5: ('Stufe 5: Küstenmarina', 'Vor der Nehrung entsteht der Außenhafen: zwei lange Molen, Kai für große Schiffe, Fahrgastanleger und Fischereikai. Schwimmsteg D gabelt sich.'),
           6: ('Stufe 6: Seehafen', 'Westlich der Molen entsteht im tiefen Wasser eine lange T-Pier: außen legen Kreuzfahrtschiffe an, innen besuchen Marineschiffe den Hafen. An der Westmole liegt der Seenotrettungskreuzer.'),
           7: ('Stufe 7: Hafenstadt', 'Östlich des Durchstichs wird der Yachthafen Ost ins Land gegraben: Schwimmsteg E mit Fingerstegen für große Yachten, am Kopf zwei Plätze längsseits für XL. Am Ufer entsteht die Hafenpromenade mit Läden.'),
-          8: ('Stufe 8: Fährhafen', 'An der Westseite der Kreuzfahrtpier legt die Inselfähre an: Rampe an Land, Fährterminal mit Vorstau. Sie fährt nach Fahrplan zur Insel und zurück, ihre Fahrgäste gehen in den Ort.')}
+          8: ('Stufe 8: Fährhafen', 'An der Westseite der Kreuzfahrtpier legt die Inselfähre an: Rampe an Land, Fährterminal mit Vorstau. Sie fährt nach Fahrplan zur Insel und zurück, ihre Fahrgäste gehen in den Ort.'),
+          9: ('Stufe 9: Werfthafen', 'Östlich des Yachthafens Ost wird ein Werftgelände aufgeschüttet: Schiffslift als Dock vom Becken her, Werfthalle und Winterlager für Traditionssegler und Großyachten.')}
 
 # Stufe 6: zwei Piers Nord-Sued westlich der Westmole, damit die grossen Schiffe gerade ein- und auslaufen
 # koennen, ohne zu drehen: Kreuzfahrtpier bei x -150 (Schiff an der Ostseite), Marinepier bei x -310
@@ -284,6 +285,10 @@ STEG_E_X, STEG_E_Y, KOPF_E = 300, 128, (256, 344)
 # (60 x 12,5 m, Doppelendfaehre) liegt Bug nach Norden; das Kreuzfahrtschiff liegt weiter an der Ostseite.
 FAEHRE_START = 12
 BECKEN7 = [(226, 0), (358, 0), (362, 100), (360, 220), (226, 220)]
+# Stufe 9 (P72): Werftgelaende oestlich des Yachthafens Ost, aufgeschuettet; Schiffslift als Dock von Westen her
+# (wie WERFT9 und LIFT9 in web/js/render/landschaft/gelaende.js). Keine Liegeplaetze.
+WERFT9 = [(358, -48), (472, -48), (472, 204), (358, 204)]
+LIFT9 = [(352, 168), (434, 168), (434, 192), (352, 192)]
 
 def render(stage, seed=5):
     global X0, W
@@ -324,6 +329,9 @@ def render(stage, seed=5):
             dep = np.where(mask([(-365, 228), (20, 228), (20, 520), (-365, 520)]) > .5, np.maximum(dep, 8.5), dep)   # wie PIERWANNE6 in gelaende.js
         if stage >= 7:   # Yachthafen Ost, ins Land gegraben (wie BECKEN7 in gelaende.js)
             dep = np.where(mask(BECKEN7) > .5, np.maximum(dep, 3.8 + .3 * wob), dep)
+        if stage >= 9:   # Werftgelaende aufgeschuettet, Schiffslift gegraben
+            dep = np.where(mask(WERFT9) > .5, .0, dep)
+            dep = np.where(mask(LIFT9) > .5, 4.6, dep)
     else:
         dep = np.where(mask([(166, 150), (190, 150), (198, 186), (192, 205), (198, 224), (190, 280), (166, 280), (158, 224), (164, 205), (158, 186)]) > .5, np.maximum(dep, 2.0), dep)   # Seegatt
     up = lambda arr: np.asarray(Image.fromarray(arr.astype(np.float32)).resize((gw * st, gh * st), Image.BICUBIC), np.float32)[:size[1], :size[0]]
@@ -347,6 +355,8 @@ def render(stage, seed=5):
         d.polygon(PP([(-150, -13), (202, -13), (202, 6), (-150, 6)]), fill=C['pave'])
     if stage >= 7:   # Hafenpromenade Ost
         d.polygon(PP([(202, -13), (358, -13), (358, 6), (202, 6)]), fill=C['pave'])
+    if stage >= 9:   # Werftgelaende mit Schiffslift
+        d.polygon(PP(WERFT9), fill=C['pave']); d.polygon(PP(LIFT9), fill=C['d3'])
     # Durchstich oder Graben
     if stage >= 3:
         d.polygon(PP([(CH[0], lake_n(CH[0]) - 3), (CH[1], lake_n(CH[1]) - 3), (CH[1], 236), (CH[0], 236)]), fill=C['d3'])
@@ -390,7 +400,7 @@ def render(stage, seed=5):
         A = [r0, (-110, 40), (-113, 58)] if stage == 2 else [r0, (-110, 40), (-117, 74)]
         H_.line(A + [(A[2][0] + 17, A[2][1] + 4)], 'wood', 2.4)
         H_.boxes(A[0], A[1], -1, 'S', a0=13, a1=1); H_.boxes(A[1], A[2], 1, 'S', a0=2, a1=2); H_.boxes(A[1], A[2], -1, 'S', a0=2, a1=2)
-        top = {2: 62, 3: 84, 4: 84, 5: 100, 6: 100, 7: 100, 8: 100}[stage]
+        top = {2: 62, 3: 84, 4: 84, 5: 100, 6: 100, 7: 100, 8: 100, 9: 100}[stage]
         B = [(-55, shore(-55) - 4), (-55, top)]; H_.line(B, 'wood', 2.4); H_.line([(-74, top), (-36, top)], 'wood', 2.4)
         H_.boxes(B[0], B[1], 1, 'M', a0=12, a1=4); H_.boxes(B[0], B[1], -1, 'M', a0=12, a1=4)
         H_.along((-74, top), (-36, top), 1, [('klassik', 10, 2.6, 'navy', True), ('motor', 9, 3.2, 'white', stage > 2)], cls='M', start=1)
@@ -547,6 +557,8 @@ def render(stage, seed=5):
         lb('Ansteuerungstonne', 226, 344, n_(5)); lb('Gabelung', 150, 118, n_(5)); lb('Fischhalle', -30, 190, n_(5))
     if stage == 8:
         lb('Fähranleger', -200, 250, True); lb('Fährterminal', -200, 206, True)
+    if stage == 9:
+        lb('Schiffslift', 394, 214, True); lb('Werfthalle', 416, 56, True); lb('Winterlager', 416, 132, True)
     if stage == 6:
         lb('Kreuzfahrtpier', -180, 300, True); lb('Marinepier', -270, 300, True); lb('Kreuzfahrtterminal', -150, 216, True); lb('Seenotkreuzer', 46, 290, True)
     # Wassertiefen aus dem Tiefenfeld
