@@ -179,7 +179,7 @@ export function init(game) {
       const q = ankerSlot(j, d);
       // ausserhalb der Karte gilt befahrbar() als offenes Wasser: dort zusaetzlich die Wassertiefe des
       // Gelaendes pruefen (am Rand der Welt ist sie 0, das Boot laege sonst an Land)
-      const ax = mitte.x + q.x, az = mitte.z + q.z, tiefe = game.landscape?.tiefeBei?.(ax, az) ?? 99;
+      const ax = mitte.x + q.x, az = mitte.z + q.z, tiefe = tiefePlan(ax, az) ?? 99;
       if (tiefe >= massA.t + 0.3 && befahrbar(karteB, ax, az, Math.max(massA.r, d * 0.4), massA.t)) { k = j; p = q; break; }
     }
     return reserviere({ id: `anker-${k}`, x: mitte.x + p.x, z: mitte.z + p.z, heading: b.heading, kind: 'buoy', abstand: d, kreis: gross ? 30 : 10 });
@@ -451,6 +451,9 @@ export function init(game) {
   // Wassertiefe (game.landscape.tiefeBei) und Hindernissen (Stege und Liegeplaetze aus HAFEN).
   // Grundbereich; liegt die Seebruecke (landschaft/strand.js) weiter draussen, waechst das Raster fuer
   // diese Karte bis 20 m um die Bruecke (ausserhalb gilt offenes Wasser, eine Bruecke dort waere unsichtbar).
+  // Tiefe fuer Wege und Karten: bei Niedrigwasser (Nordsee, game.landscape.tiefeNiedrig), damit ein bei Flut
+  // geplanter Weg auch bei Ebbe im Wasser bleibt. Ostsee: wie tiefeBei.
+  const tiefePlan = (x, z) => (game.landscape?.tiefeNiedrig ?? game.landscape?.tiefeBei)?.(x, z);
   const BEREICH = { x0: -430.5, x1: 320, z0: -361, z1: 140 };
   function bereichMit(sb) {
     if (!sb) return BEREICH;
@@ -495,7 +498,7 @@ export function init(game) {
     const bfSig = (ls?.bojenfeld ?? []).slice(0, 1).map((b) => `${Math.round(b.x)},${Math.round(b.z)}`).join('') || '-';
     const sig = `${bfSig}|${sb ? sb.fuss.map(Math.round).join(',') : '-'}|${st}|${ls?.stufe ?? ''}|${ls?.region ?? ''}|${game.stegbild?.aktuell?.()?.nr ?? HAFEN.stegbild?.nr ?? 0}|${game.gelaende?.aktuell?.()?.nr ?? 1}|${game.gelaende?.aktuell?.()?.seed ?? 1}`;
     if (karte && !karteAlt && sig === karteSig) return karte;
-    const tiefe = ls?.tiefeBei ? (x, z) => ls.tiefeBei(x, z) : () => 3;
+    const tiefe = ls?.tiefeBei ? (x, z) => tiefePlan(x, z) : () => 3;
     const w = ls?.warteplaetze ?? {};
     const weich = [];
     for (const bj of w.bojen ?? []) weich.push({ x: bj.x, z: bj.z, r: 14, kosten: 8 });
@@ -726,7 +729,7 @@ export function init(game) {
   // Ergebnis: Punkte nach p (ohne p); leer, wenn es von p aus nicht weitergeht.
   function hinaus(p, L, t = 1, B = 0) {
     const h = B > 0 ? B / 2 + 1 : 0;
-    const tief1 = (x, z) => (game.landscape?.tiefeBei?.(x, z) ?? 99) >= t;
+    const tief1 = (x, z) => (tiefePlan(x, z) ?? 99) >= t;
     const frei = (x, z, ux, uz) => tief1(x, z) && (!h || (tief1(x - uz * h, z + ux * h) && tief1(x + uz * h, z - ux * h)));
     if (!(p.nx || p.nz)) return [];
     const out = [];
@@ -759,7 +762,7 @@ export function init(game) {
   // dort das Ufer, bevor sie ins Seegatt drehte.
   function eckenKappen(weg, ab, t, B) {
     const h = B / 2 + 1;
-    const tief1 = (x, z) => (game.landscape?.tiefeBei?.(x, z) ?? 99) >= t;
+    const tief1 = (x, z) => (tiefePlan(x, z) ?? 99) >= t;
     const linieFrei = (a, b) => {
       const d = Math.hypot(b.x - a.x, b.z - a.z);
       if (d < 1) return true;
@@ -858,7 +861,7 @@ export function init(game) {
     const G = 8, x0 = r.minX, z0 = r.minZ;
     const nx = Math.max(2, Math.floor((r.maxX - r.minX) / G) + 1), nz = Math.max(2, Math.floor((r.maxZ - r.minZ) / G) + 1);
     const tiefe = new Float32Array(nx * nz);
-    const tb = game.landscape?.tiefeBei;
+    const tb = game.landscape?.tiefeBei ? tiefePlan : null;
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) tiefe[j * nx + i] = tb ? tb(x0 + i * G, z0 + j * G) : 99;
     // Kleine Sandinseln und Steine (Watt, Schaeren) fallen durch ein 8-m-Raster. Wo es in der Naehe
     // flacher als 8 m ist, darum vier Proben mehr je Zelle und die flachste zaehlt.
@@ -979,7 +982,7 @@ export function init(game) {
       const q = { x: p.x + schub[i].x, z: p.z + schub[i].z };
       if (q.x === p.x && q.z === p.z) return p;
       const ii = Math.round((q.x - g.x0) / g.G), jj = Math.round((q.z - g.z0) / g.G);
-      const tief = game.landscape.tiefeBei(q.x, q.z) >= t && (ii < 0 || jj < 0 || ii >= g.nx || jj >= g.nz || abst[jj * g.nx + ii] > 0);
+      const tief = tiefePlan(q.x, q.z) >= t && (ii < 0 || jj < 0 || ii >= g.nx || jj >= g.nz || abst[jj * g.nx + ii] > 0);
       return tief ? q : p;
     });
   }
@@ -987,7 +990,7 @@ export function init(game) {
   function rumpfAnLand(weg, L, B, g, abst) {
     // Tiefe auf 1 m gerundet zwischenspeichern: die vielen Versuche eines Wegs fragen fast dieselben
     // Stellen (im Bodden dauerte ein Seeweg sonst rund 10 s, jetzt unter 1 s)
-    const roh = game.landscape.tiefeBei, cache = (g.tiefeCache ||= new Map());
+    const roh = tiefePlan, cache = (g.tiefeCache ||= new Map());
     const tb = (x, z) => {
       const xi = Math.round(x), zi = Math.round(z), key = (xi + 4096) * 8192 + (zi + 4096);
       let v = cache.get(key);
@@ -1147,6 +1150,10 @@ export function init(game) {
    * mit Abstand zu allen Liegeplaetzen. Ergebnis { start, punkte } oder null.
    */
   function vorbeiWeg(info) {
+    // Vor dem ersten Spielstand noch keinen Weg: im Testmodus (?stufe=6/7) plante ein Vorbeifahrer sonst auf
+    // der Karte der Stufe 1 und fuhr durch die Pieren P und MA (Pruefwelle 29.11.). Die Karte nicht mit der
+    // Stufe aus der Adresse vorab rechnen: das kostete auf grossen Kuesten rund 20 s beim Laden.
+    if (!game.state) return null;
     const k = karteJetzt();
     // Randabschnitte, die mit dem Hafen verbunden sind (fuer ein kleines Boot); ob das grosse Schiff
     // durchpasst, entscheidet die Wegsuche mit seinem eigenen Mass
@@ -1191,7 +1198,7 @@ export function init(game) {
   }
 
   function wegTief(pts, t) {
-    const tb = game.landscape.tiefeBei;
+    const tb = tiefePlan;
     for (let j = 1; j < pts.length; j++) {
       const a = pts[j - 1], b = pts[j], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 4));
       for (let q = 0; q < n; q++) if (tb(a.x + (b.x - a.x) * q / n, a.z + (b.z - a.z) * q / n) < t) return false;
@@ -1391,7 +1398,7 @@ export function init(game) {
   function seeBahn(pts) {
     if (!pts || pts.length < 2) return pts;
     const k = karteJetzt();
-    const tief = (x, z) => (game.landscape?.tiefeBei?.(x, z) ?? 99) >= 2.5;
+    const tief = (x, z) => (tiefePlan(x, z) ?? 99) >= 2.5;
     const ok = (x, z) => {
       const drin = x > k.x0 + 20 && x < k.x1 - 20 && z > k.z0 + 20 && z < k.z1 - 20;
       return drin ? befahrbar(k, x, z, 4, 2) : tief(x, z);
