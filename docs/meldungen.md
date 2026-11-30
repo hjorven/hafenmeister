@@ -13,7 +13,7 @@ warten ausgeblendet, ihre Zeit läuft solange nicht ab, und sie kommen danach. D
 | 80 | Karte des Tagesabschlusses (`#hm-tagesabschluss`) | `ui/tagesabschluss.js`, zählt von selbst |
 | 75 | Winterpause am ersten Wintertag und Gruß zum Saisonbeginn (`#hm-winter`) | `features/winter.js` |
 | 70 | Morgen-Zettel (`#hm-ta-zettel`) | `ui/tagesabschluss.js` |
-| 65 | Dauerlieger früher zurück (hat eine Frist bis zum Abend) | `features/dauerlieger.js` |
+| 65 | Dauerlieger früher zurück (hat eine Frist bis zum Abend): 20 s sichtbar, dann ruht der Hinweis; ein knappes Drittel Spieltag später erinnert er einmal, ein weiterer wartender Dauerlieger zeigt ihn sofort | `features/dauerlieger.js` |
 | 62 | Notruf: Havarist treibt vor der Einfahrt, Box geben? (`#hm-havarie`, Frist 45 s) | `ui/havarie-meldung.js` |
 | 57 | Anmeldung per Funk: Box freihalten? (`#hm-funk-anmeldung`) | `ui/funk-anmeldung.js` |
 | 56 | Preistafel: Preise festlegen (`#hm-preis-karte`), beim Freischalten, im Winter und nach einem Ausbau | `features/preisstufe.js` |
@@ -29,6 +29,15 @@ warten ausgeblendet, ihre Zeit läuft solange nicht ab, und sie kommen danach. D
 | 20 | Bewertung eines Boots außerhalb des Bildes (`#hm-gb-meldungen`, die Blasen über Booten im Bild zählen nicht) | `ui/gaestebuch.js` |
 
 Bei gleichem Vorrang bleibt, wer zuerst da war.
+
+## Atempause für kleine Neuigkeiten
+
+Stand: 29.11.2026 (Prüfwelle Überladung). Neu im Logbuch, Neu im Hafenwissen, Post eines Stammgasts und Bewertungen
+außerhalb des Bildes (Vorrang bis 24, `RUHE_BIS_VORRANG`) kamen im laufenden Spiel bis zu 15-mal an einem Spieltag
+und lösten einander im Sekundentakt ab, jede mit Hinweiston. Hat eine von ihnen gestanden, ist jetzt 20 Sekunden
+Atempause (`RUHE_MS`, echte Zeit); was in der Zeit dazukommt, wartet und wird im Modul zusammengezählt
+(„3 neu im Logbuch“). Wichtigere Meldungen (Fotoauftrag, Erfolg, Funk, Karten) kommen sofort. Prüfung:
+`tests/meldungen.test.mjs`. Gemessen mit `node tools/pruefwelle/ueberladung.cjs` ([zusammenspiel.md](zusammenspiel.md)).
 
 ## Eine neue Meldung anschließen
 

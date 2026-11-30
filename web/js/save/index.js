@@ -282,7 +282,7 @@ export function init(game) {
   // P57 Teil 5: Nordsee frei (erster Ostsee-Hafen auf Stufe reviere.abStufe)
   game.on('revier:frei', () => {
     setTimeout(() => game.banner?.zeige?.('welle', 'Die Nordsee ist frei',
-      'Unter Spielstände, Neues Spiel kannst du auf der Seekarte einen Hafen an der Nordsee gründen: Ebbe und Flut, Watt und Kutter. Dein Ruf bringt Startgeld mit.', 12), 1500);
+      'Unter Spielstände, Neues Spiel: ein Hafen an der Nordsee mit Ebbe, Flut und Watt. Dein Ruf bringt Startgeld mit.', 12), 1500);
   });
 
   game.spielstand = {

@@ -71,7 +71,7 @@ const TEXTE = [
       nordsee: {
         title: 'Sturm mit Windstau',
         teaser: 'Morgen Sturm aus Nordwest, das Wasser steigt',
-        text: 'Der Wind drückt das Wasser hoch, das Sieltor bleibt zu. Von See läuft niemand ein, Gäste bleiben eine Nacht länger. Wer offen am Stegkopf liegt, bewertet schlechter.',
+        text: 'Windstau, Sieltor zu: Niemand läuft ein, Gäste bleiben eine Nacht länger. Offene Stegköpfe bewerten schlechter.',
       },
     },
   },
@@ -152,19 +152,21 @@ const TEXTE = [
     statt: 'hansewoche',
     title: 'Kutterkorso',
     teaser: 'In zehn Tagen ist Kutterkorso',
-    text: 'Zwei Tage Fest: Die Krabbenkutter fahren geschmückt in langer Reihe hinaus, Gastschiffe und viele Besucher kommen. Abends Feuerwerk.',
+    text: 'Zwei Tage Fest: Geschmückte Kutter fahren in Reihe hinaus, Gastschiffe und Besucher kommen, abends Feuerwerk.',
     weather: { wind: 0.35, fog: 0, rain: 0, sun: 0.85 },
     evening: 'feuerwerk',
   },
 ];
 
 // Nachspiel (G3): kurze Texte für die Tage nach einem Ereignis (Zahlen in ECONOMY.ereignisse.nachspiel)
+// vorab: derselbe Satz für die Ergebnis-Karte am Abend davor (events/vorbereiten-ui.js). Steht er dort,
+// kommt am Morgen keine eigene Nachspiel-Karte mehr (Prüfwelle Überladung: eine Karte weniger je Ereignis).
 export const NACHSPIEL_TEXTE = {
-  sturm: { title: 'Nach dem Sturm', text: 'Wer draußen gewartet hat, läuft heute ein.' },
-  regatta: { title: 'Nach der Regatta', text: 'Nachzügler der Regatta suchen heute einen Platz.' },
-  hafenfest: { title: 'Nach dem Hafenfest', text: 'Das Fest hat sich herumgesprochen: mehr Besucher.' },
-  hansewoche: { title: 'Nach der Hanse-Woche', text: 'Noch zwei Tage mehr Besucher und Traditionssegler.' },
-  kutterkorso: { title: 'Nach dem Kutterkorso', text: 'Noch zwei Tage mehr Besucher und Gastschiffe.' },
+  sturm: { title: 'Nach dem Sturm', text: 'Wer draußen gewartet hat, läuft heute ein.', vorab: 'Morgen läuft ein, wer draußen gewartet hat.' },
+  regatta: { title: 'Nach der Regatta', text: 'Nachzügler der Regatta suchen heute einen Platz.', vorab: 'Morgen suchen Nachzügler der Regatta einen Platz.' },
+  hafenfest: { title: 'Nach dem Hafenfest', text: 'Das Fest hat sich herumgesprochen: mehr Besucher.', vorab: 'Das Fest spricht sich herum: in den nächsten Tagen mehr Besucher.' },
+  hansewoche: { title: 'Nach der Hanse-Woche', text: 'Noch zwei Tage mehr Besucher und Traditionssegler.', vorab: 'Noch zwei Tage mehr Besucher und Traditionssegler.' },
+  kutterkorso: { title: 'Nach dem Kutterkorso', text: 'Noch zwei Tage mehr Besucher und Gastschiffe.', vorab: 'Noch zwei Tage mehr Besucher und Gastschiffe.' },
 };
 
 /** Revier eines Spielstands oder Planers: 'nordsee' oder 'ostsee' (alles andere zählt als Ostsee). */

@@ -179,3 +179,22 @@ for (const stufe of [1, 3, 5]) {
     }
   });
 }
+
+test('Badestellen sind nie der nächste Punkt für Versammlung, Laden oder Heimweg (Härtetest 30.11.)', () => {
+  const fehler = [];
+  try {
+    for (const typ of [2, 4]) {
+      formSetzen(typ, 1);
+      const netz = baueNetz({ hafen: HAFEN, stufe: 6, gebaeude: GEB });
+      const baeder = netz.nodes.map((n, i) => (n.art === 'wasser' ? i : -1)).filter((i) => i >= 0);
+      assert.ok(baeder.length > 0, `Küste ${typ}: keine Badestelle, Test sagt nichts`);
+      // genau auf jede Badestelle zeigen: naechster() muss einen Knoten an Land oder Steg liefern
+      for (const b of baeder) {
+        const n = netz.nodes[b];
+        const k = netz.naechster(n.x, n.y, netz.komp[b]);
+        if (k < 0 || netz.nodes[k].art === 'wasser') fehler.push(`Küste ${typ}: Badestelle ${b} ist nächster Punkt`);
+      }
+    }
+  } finally { formSetzen(1, 1); }
+  assert.deepEqual(fehler.slice(0, 6), []);
+});

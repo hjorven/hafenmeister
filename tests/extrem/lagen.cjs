@@ -17,8 +17,8 @@ const LAGEN = [
   {
     id: 'viele-boote',
     titel: '60 Boote auf einmal',
-    was: 'Stufe 6, 60 Gastboote kommen innerhalb von 40 Spielsekunden von See, dazu der normale Verkehr. Bojen voll, Selbst-Einfahren, Abweisen.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8, 60 Gastboote kommen innerhalb von 40 Spielsekunden von See, dazu der normale Verkehr. Bojen voll, Selbst-Einfahren, Abweisen.',
+    adresse: '?stufe=8&services=alle',
     async lauf(t) {
       const n = await t.ex('boote', 60, 40);
       t.messe('eingeplante Boote', n);
@@ -30,9 +30,9 @@ const LAGEN = [
   {
     id: 'bojen-erreichbar',
     titel: 'Erreichen Gäste sichtbar eine Boje?',
-    was: 'Je Stufe 2 bis 6 ein normaler Spieltag ohne Eingriff: Wie viele Boote der Warteschlange liegen sichtbar an einer Boje, wie viele fahren bei Andrang direkt aus der Anfahrt ein, wie viele nichts davon? Fund, wenn mehr als ein Viertel nichts davon tut oder kein Boot an einer Boje liegt.',
+    was: 'Je Stufe 2 bis 8 ein normaler Spieltag ohne Eingriff: Wie viele Boote der Warteschlange liegen sichtbar an einer Boje, wie viele fahren bei Andrang direkt aus der Anfahrt ein, wie viele nichts davon? Fund, wenn mehr als ein Viertel nichts davon tut oder kein Boot an einer Boje liegt.',
     adresse: '',
-    varianten: (t) => (t.kurz ? [2, 5] : [2, 3, 4, 5, 6]).map((n) => ({ name: `stufe-${n}`, extra: `?stufe=${n}` })),
+    varianten: (t) => (t.kurz ? [2, 5] : [2, 3, 4, 5, 6, 7, 8]).map((n) => ({ name: `stufe-${n}`, extra: `?stufe=${n}` })),
     async lauf(t) {
       // Je Boot der Warteschlange das Ergebnis: sichtbar an einer Boje, bei Andrang direkt aus der Anfahrt
       // in die Box (sim.js selfEnter: mehr als die Hälfte der Bojen vergeben, Absicht seit PR 280), am Ende
@@ -62,8 +62,8 @@ const LAGEN = [
   {
     id: 'voll-sturm',
     titel: 'Voller Hafen bei Sturm',
-    was: 'Stufe 6, alle 98 Plätze belegt, Sturm. Liegende Boote bleiben in ihren Boxen, nichts treibt durch Stege, Leinen bleiben am Boot.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8, alle Plätze belegt, Sturm. Liegende Boote bleiben in ihren Boxen, nichts treibt durch Stege, Leinen bleiben am Boot.',
+    adresse: '?stufe=8&services=alle',
     async lauf(t) {
       t.messe('belegt', await t.ex('fuellen', true));
       t.messe('ereignis', await t.ex('ereignis', 'sturm', 2));
@@ -76,8 +76,8 @@ const LAGEN = [
   {
     id: 'alle-einfahren',
     titel: 'Alle fahren gleichzeitig ein',
-    was: 'Stufe 6, für jede freie Box ein Boot, alle bekommen im selben Augenblick ihren Platz und fahren los.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8, für jede freie Box ein Boot, alle bekommen im selben Augenblick ihren Platz und fahren los.',
+    adresse: '?stufe=8&services=alle',
     async lauf(t) {
       t.messe('zugewiesen', await t.ex('fuellen', false));
       await t.ex('tempo', 3);
@@ -88,8 +88,8 @@ const LAGEN = [
   {
     id: 'alle-ablegen',
     titel: 'Alle legen gleichzeitig ab',
-    was: 'Stufe 6, voller Hafen, am nächsten Morgen reisen alle Gäste in einem Fenster von wenigen Spielsekunden ab.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8, voller Hafen, am nächsten Morgen reisen alle Gäste in einem Fenster von wenigen Spielsekunden ab.',
+    adresse: '?stufe=8&services=alle',
     async lauf(t) {
       t.messe('belegt', await t.ex('fuellen', true));
       t.messe('reisen ab', await t.ex('allesAblegen'));
@@ -105,7 +105,7 @@ const LAGEN = [
     titel: 'Päckchen im vollen Hafen',
     was: 'Voller Hafen, an jeden möglichen Päckchenplatz fährt im selben Augenblick ein Boot längsseits (P27); am nächsten Morgen reisen alle fast gleichzeitig ab, außen vor innen. Kein Rumpf berührt Stege, Land oder andere Boote. Funde mit den Booten aus "päckchen.boote" gehen aufs Päckchen.',
     adresse: '?services=alle',
-    varianten: (t) => (t.kurz ? [3] : [2, 3, 4, 6]).map((n) => ({ name: `stufe-${n}`, extra: `&stufe=${n}` })),
+    varianten: (t) => (t.kurz ? [3] : [2, 3, 4, 6, 8]).map((n) => ({ name: `stufe-${n}`, extra: `&stufe=${n}` })),
     async lauf(t) {
       t.messe('belegt', await t.ex('fuellen', true));
       const p = await t.ex('paeckchenFuellen', false);
@@ -128,8 +128,8 @@ const LAGEN = [
   {
     id: 'grossschiffe-eng',
     titel: 'Großschiffe in engem Gelände',
-    was: 'Stufe 6 mit allen Services, alle Großschiff-Besuche (Kreuzfahrt, Windjammer, Flotte) am selben Tag, in Bodden, Schären, Förde und Inselhafen.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8 mit allen Services, alle Großschiff-Besuche (Kreuzfahrt, Windjammer, Flotte) am selben Tag, in Bodden, Schären, Förde und Inselhafen.',
+    adresse: '?stufe=8&services=alle',
     varianten: (t) => (t.kurz ? [8] : [4, 5, 8, 10]).map((g) => ({ name: `gelaende-${g}`, extra: `&gelaende=${g}&seed=${g * 7}` })),
     async lauf(t) {
       t.messe('besuche', await t.ex('grossschiffeMorgen'));
@@ -176,8 +176,8 @@ const LAGEN = [
   {
     id: 'speichern-gewusel',
     titel: 'Speichern und Laden mitten im Gewusel',
-    was: 'Stufe 6 als echter Spielstand, voller Hafen und 40 Boote unterwegs; dreimal mitten in der Bewegung speichern und neu laden.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8 als echter Spielstand, voller Hafen und 40 Boote unterwegs; dreimal mitten in der Bewegung speichern und neu laden.',
+    adresse: '?stufe=8&services=alle',
     async lauf(t) {
       await t.ex('fuellen', true, 0.7);
       await t.ex('echterSpielstand');
@@ -219,7 +219,7 @@ const LAGEN = [
     id: 'ereignisse-uebereinander',
     titel: 'Ereignisse übereinander',
     was: 'Sturm läuft, Regatta angekündigt, Hanse-Woche geplant, Nebel-Nachspiel offen, alles am selben Tag; danach drei Tage durchlaufen.',
-    adresse: '?stufe=6&services=alle',
+    adresse: '?stufe=8&services=alle',
     async lauf(t) {
       await t.ex('fuellen', true, 0.6);
       t.messe('ereignisse', await t.ex('uebereinander'));
@@ -264,8 +264,8 @@ const LAGEN = [
   {
     id: 'versorgung-voll',
     titel: 'Viele Menschen an der Versorgung',
-    was: 'Stufe 6, alle Services, voller Hafen am Abend: alle Crews gehen an Land zu WC, Dusche, Kiosk und Gastro; Rundgang des Hafenmeisters.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8, alle Services, voller Hafen am Abend: alle Crews gehen an Land zu WC, Dusche, Kiosk und Gastro; Rundgang des Hafenmeisters.',
+    adresse: '?stufe=8&services=alle',
     async lauf(t) {
       await t.ex('fuellen', true);
       await t.ex('tempo', 3);
@@ -314,8 +314,8 @@ const LAGEN = [
   {
     id: 'schwache-fps',
     titel: 'Schwaches Gerät',
-    was: 'Stufe 6 mit 40 Booten, Rechenleistung per CPU-Drossel auf ein Sechstel, Tempo 8x: Spielzeit läuft weiter, Boote springen nicht über Land, Knöpfe reagieren.',
-    adresse: '?stufe=6&services=alle',
+    was: 'Stufe 8 mit 40 Booten, Rechenleistung per CPU-Drossel auf ein Sechstel, Tempo 8x: Spielzeit läuft weiter, Boote springen nicht über Land, Knöpfe reagieren.',
+    adresse: '?stufe=8&services=alle',
     echteZeit: true,
     async lauf(t) {
       await t.ex('fuellen', true, 0.6);

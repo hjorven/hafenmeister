@@ -13,6 +13,7 @@
 //   --bild 10          alle n Sekunden Echtzeit ein Bildschirmfoto
 //   --stufe 1          Startstufe (1 = neues Spiel; ab 2 Testmodus ?stufe=n, der nicht speichert)
 //   --bis 6            Lauf endet, wenn diese Stufe erreicht und ihr Ziel erfüllt ist
+//   --danach 10        bei --bis 7 oder höher: Lauf endet so viele Spieltage nach dem Erreichen der Stufe
 //   --gelaende n / --seed s / --stegbild n / --landbild n   werden an die Adresse gehängt (?gelaende=n usw.)
 //   --revier nordsee   neuer Hafen an der Nordsee wie über "Neues Spiel" (Nordsee frei, Startgeld aus Ruf 4 Anker)
 //   --web web          Ordner mit dem Spiel (Standard web/ im Repo)
@@ -36,6 +37,7 @@ const MINUTEN = Number(opt('minuten', 120));   // ganzes Spiel rund 115 min (5-M
 const BILD_S = Number(opt('bild', 10));
 const START = Number(opt('stufe', 1));
 const BIS = Number(opt('bis', 6));
+const DANACH = Number(opt('danach', 10));
 const WEB = path.resolve(opt('web', path.join(REPO, 'web')));
 const OUT = path.resolve(opt('out', path.join(require('os').tmpdir(), 'zeitraffer')));
 // Saisonlänge für die Speicherprüfung (economy.js zeit.saisonTage, 16 seit PR 331)
@@ -499,7 +501,13 @@ if (require.main !== module) return;
       bildNr++;
       R.bilder.push({ ...(await bildschirmfoto(`${GERAET}-${String(bildNr).padStart(4, '0')}`, `Stufe ${zustand.stufe}, Tag ${zustand.tag}, ${zustand.phase === 'day' ? 'Tag' : 'Abend'}, ${Math.round(zustand.geld)} €${zustand.ereignis ? ', ' + zustand.ereignis : ''}`)), w: zustand.w, stufe: zustand.stufe, tag: zustand.tag });
     }
-    if (zustand.stufe >= BIS && zustand.ziel?.ok) { R.ende = `Ziel der Stufe ${zustand.stufe} erreicht an Tag ${zustand.tag}`; break; }
+    // Bis Stufe 6: Ende, sobald das Ziel erfüllt ist. Ab Stufe 7 (Stufe 8 hat kein eigenes Ziel vor P72)
+    // noch DANACH Spieltage in der letzten Stufe weiterspielen, damit sie wirklich gespielt wird.
+    if (zustand.stufe >= BIS && (BIS <= 6 ? zustand.ziel?.ok : true)) {
+      if (BIS <= 6) { R.ende = `Ziel der Stufe ${zustand.stufe} erreicht an Tag ${zustand.tag}`; break; }
+      R.bisErreicht ??= zustand.tag;
+      if (zustand.tag >= R.bisErreicht + DANACH) { R.ende = `Stufe ${zustand.stufe} an Tag ${R.bisErreicht} erreicht, ${DANACH} Tage weitergespielt bis Tag ${zustand.tag}`; break; }
+    }
     await page.waitForTimeout(700);
   }
   if (!R.ende) { const v = tz(); R.ende = `Zeit abgelaufen (${MINUTEN} min), erreicht: Stufe ${v?.stufe}, Tag ${v?.tag}`; }
