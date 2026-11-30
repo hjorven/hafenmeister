@@ -55,7 +55,7 @@ test('Großschiffe fahren auch vor dem Bodden (Küste 4) vorbei', async ({ page,
   test.setTimeout(150_000);
   void problems;
   await page.goto('./?stufe=6&gelaende=4&seed=1');
-  await page.waitForFunction(() => window.hafenmeister?.fahrwasser?.vorbeiWeg && window.hafenmeister?.landscape?.tiefeBei
+  await page.waitForFunction(() => window.hafenmeister?.fahrwasser?.vorbeiWeg && window.hafenmeister.state && window.hafenmeister?.landscape?.tiefeBei
     && window.hafenmeister.time > 0.1, null, { timeout: 60_000 });
   await page.evaluate(() => window.hafenmeister.setPaused?.(true));
   const erg = await page.evaluate(() => {
