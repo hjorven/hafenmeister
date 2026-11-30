@@ -168,7 +168,10 @@ export function wellenbrecher(stufe) {
       if (land) teil[teil.length - 1] = [xe, y];
       else if (yu != null) { teil[teil.length - 1] = [xe, y]; teil.push([xe, yu]); }
       else {
+        // Auch der Anschluss bleibt aus dem Yachthafen Ost heraus: Er lief sonst bei x 284 quer über Steg E
+        // (Küste 3 Seed 7, 7/8, 10/5). Ohne Platz für ihn bleibt der Wall vor dem Becken frei im Wasser.
         for (let xb = ende0 - richtung * 16; richtung < 0 ? xb < teil[0][0] - 40 : xb > teil[0][0] + 40; xb -= richtung * 16) {
+          if (!frei(xb)) continue;
           const yb = ufer(xb);
           if (yb != null) { anschluss = { name: `${name} Anschluss`, punkte: [[xb, y], [xb, yb]], breite: 11 }; break; }
         }
@@ -702,7 +705,24 @@ export function punkt(px, py, stufe, region) {
     // Schilfufer: flacher Saum vor dem Land, in dem das Schilf steht
     if (q.stil.ufer === 'schilf' && dw < 7 && pflichtAbstand(px, py, N) > 4) h = Math.max(h, -0.25 - 0.06 * dw);
     // Mindesttiefe vor der Einfahrt (Reede, Ankerfelder) und in der Zufahrt
-    const reede = smooth(0, -50, seeAbstand(px, py, N));
+    const sa = seeAbstand(px, py, N);
+    let reede = smooth(0, -50, sa);
+    // Kartenprüfung 29.11. (Küste 4 bis 6): In flachem Wasser (Bodden, Schären) lag die Reede als scharfes
+    // Rechteck aus dunklem Wasser im Bild, wie ein Schwimmbecken. Sie läuft darum nach allen Seiten unregelmäßig
+    // und breit aus (30 bis 150 Einheiten), weich zum Ufer hin. Innen bleibt alles wie zuvor (nur tiefer, nie
+    // flacher). An der Südkante höchstens 60 Einheiten weit und nicht am Engpass (Seegatt, Durchstich, Nehrung).
+    if (sa < 160 && sa > -50) {
+      // am Engpass auch nördlich der Südkante nicht (Seegatt-Mündung mit Pricken, Stufe 1 und 2)
+      const amEngpass = (1 - smooth(60, 140, Math.abs(px - ENGPASS_X))) * (1 - smooth(SEE_NORD.y0 + 30, SEE_NORD.y0 + 90, py));
+      // vor den Großschiffpiers bleibt die Nordkante wie bisher: dort rechnen Fähre und Kreuzfahrtschiff ihre Wege
+      // (tests/specs/grossschiffe.spec.mjs, Küste 4 Seed 1: sonst streifte die Inselfähre die Liegewanne)
+      const vorPiers = smooth(-440, -400, px) * (1 - smooth(60, 100, px)) * smooth(SEE_NORD.y1 - 100, SEE_NORD.y1 - 60, py);
+      const sued = (py >= SEE_NORD.y0 ? 1 : smooth(SEE_NORD.y0 - 60, SEE_NORD.y0, py)) * (1 - amEngpass) * (1 - vorPiers);
+      if (sued > 0) {
+        const e = 30 + 120 * fbm(px / 130, py / 130, 83);
+        reede = Math.max(reede, sued * smooth(0, 25, dw) * smooth(e, -50, sa));
+      }
+    }
     if (reede > 0) h = Math.min(h, h + (-4.6 - (g.gezeiten || 0) - h) * reede);
     // Fahrrinne in die offene See: ausgebaggert, wo das Wasser von Natur aus flacher ist
     const R = fahrrinne();

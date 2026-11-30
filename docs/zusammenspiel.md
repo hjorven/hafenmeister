@@ -477,6 +477,40 @@ Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Boo
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
 
+## Kartenprüfung Küste 4 bis 6 (29.11.2026)
+
+Bodden, Schären und Steilküste in Stufe 1 bis 8, PC und Handy, mit Bildern: [docs/kartenpruefung-4-6.md](kartenpruefung-4-6.md). Behoben: Die Reede lag im flachen Wasser als scharfes Rechteck (`gelaende.js` `punkt()`). Neues Prüfwerkzeug für Draufsichten: `node tools/kuesten/karte-bild.mjs <ordner> <kuesten> <seeds> <stufen>`.
+
+## Karten 13 bis 15 (Prüfwelle 29.11.2026)
+
+Thread "Karten 13 bis 15 mit Screenshots prüfen". Shilshole Bay (13), Bucht von Kotor (14) und Porto Cervo (15), je Ostsee und Nordsee (`?revier=nordsee`), Stufe 1 bis 7, Handy und PC, Seed 1: 84 Lagen, je ein Bild der Startansicht und eins der ganzen Küste von oben; dazu Stufe 8 (Fährhafen, P71) an der Ostsee nach dem Merge von P71.
+
+```bash
+bash tools/build-pages.sh && (cd tests && node server.mjs 4180) &
+node tools/zusammenspiel/karten-bilder.cjs /tmp/karten --kuesten 13-15 --stufen 1-7 --reviere ostsee,nordsee --geraete handy,pc
+```
+
+Bilder: `/mnt/project-files/kartenpruefung/kueste-13/` bis `kueste-15/` (je Küste eine Übersicht Stufe 1 bis 7 je Revier, `daten.json` mit Stufenname, Ausbauname und Engpassart je Lage).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Konsolenfehler in 84 Lagen | keine |
+| `node tools/seeds-pruefen.mjs 30 1 13,14,15` (Fahrwasser, Bojen, Anker, Liegeplätze, Leuchttürme, Seeweg) | 90 Seeds, 0 durchgefallen |
+| Engpass | 13 Durchstich (Lücke im Wellenbrecher), 14 und 15 Molen |
+| Nordsee | Küste 13 bis 15 sind nicht in der Nordsee-Auswahl (`data/regions.js` kuesten 7, 3, 1, 10, 9); nur über die Adresse erreichbar |
+
+### Funde
+
+| Nr | Fund | Was passiert ist |
+|---|---|---|
+| K13-1 | Bucht von Kotor und Porto Cervo: Der Ausbau "Molen und Wellenbrecher" zog in Stufe 3 und 4 einen rund 250 m langen Steinwall quer durch die Bucht, an beiden Enden offen im Wasser. | Erst mit kurzen Molenflügeln gelöst (PR 504, erster Stand). Inzwischen schwenken die Wälle auf main an jeder offenen Küste bis ans Ufer (Fund K13-4, "Wellenbrecher an offenen Küsten reichen jetzt bis ans Ufer"): Auf 14 und 15 entsteht so ein geschlossenes Hafenbecken mit Einfahrt, wie in einer echten Marina. Kurze Flügel hätten dort mitten durch die Stege zum Ufer schwenken müssen; darum gilt jetzt die Lösung auf main, PR 504 ändert am Gelände nichts mehr. |
+| K13-2 | Küste 13: Ausbau "Durchstich zur Ostsee", obwohl dort eine schon vorhandene Lücke im Wellenbrecher ausgebaut wird; Küste 14 und 15 "Bootssteg am See". | an Thread "Karten 7 bis 9" gegeben, der die Namen in `data/kuestennamen.js` zentral setzt ("Einfahrt im Wellenbrecher", "in der Bucht") |
+| K13-3 | Ab Stufe 5 liegen Kai und Piers auf 14 und 15 frei im Wasser (auf 13 hängt der Wall im Westen am Land). | gemeldet an Thread "Karten 10 bis 12", der das zentral in `gelaende.js` behebt |
+| K13-4 | Nordsee an offenen Küsten: Die "Seeschleuse zwischen den Molen" sitzt zwischen Wällen, die an ihren Enden offen sind; Boote könnten außen herum fahren. Auf 13 bis 15 nur über die Adresse zu sehen, betrifft aber die Nordsee-Küsten 9 und 10. | an den Koordinator gemeldet, auf main behoben (Wälle schwenken zum Ufer) |
+
+Geprüft und in Ordnung: Stege, Gebäude und Bojen an Land beziehungsweise im Wasser auf allen drei Küsten, Ankerfeld und Wartebojen im freien Wasser, Großschiffpiers ab Stufe 6 im tiefen Wasser, Steg E (Stufe 7) im Becken Ost, Fähranleger (Stufe 8) an der Westseite der Pier P im tiefen Wasser auf allen drei Küsten. Auf Shilshole Bay trägt der natürliche Wellenbrecher ab Stufe 5 Kai und Piers mit Landanschluss im Westen, das passt zum echten Vorbild.
+
+![Küste 14 und 15, Stufe 3 auf main 30.11.: oben Küste 14, unten 15, links Nordsee, rechts Ostsee; Becken bis ans Ufer geschlossen](zusammenspiel/karten-14-15-wellenbrecher.jpg)
 ## Kartenprüfung Küste 1 bis 3 (29.11.2026)
 
 Thread "Karten 1 bis 3 mit Screenshots prüfen" (Jorven: alle Karten mit Bildern prüfen, weil zum Beispiel der Durchstich nicht überall gebraucht wird). Geprüft: Küste 1 Nehrung, 2 Offene Bucht, 3 Flussmündung, Seeds 1 und 5, Ostsee und Nordsee (Nordsee nur 1 und 3, `REVIERE.nordsee.kuesten`), Stufen 1 bis 7 (Stufe 8 ist noch nicht auf main), PC und Handy: 280 Bilder, je Lage Startansicht und Draufsicht. Dazu Geländekarten aus `punkt()` für 24 bis 100 Seeds. Bilder: `/mnt/project-files/kartenpruefung/kueste-1/` bis `kueste-3/`.
@@ -509,7 +543,7 @@ Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Stra
 | K8 | Küste 9 Seed 2 und 3: auch dort kommt das Kreuzfahrtschiff schräg (Hinweis 4 bzw. 30 Rumpfpunkte, beim Verholen achteraus); nördlich liegt aber der Haken selbst (Land bis 7 m) | bleibt; eine Rinne durch den Haken würde die Küste zerschneiden. Weiter beim Großschiff-Thema. Behoben 29.11.: Die Schlepper ziehen es erst über Eck hinter die Pierspitze, dann dreht es (`tools/grossschiffe/pruefen.cjs --stufe 8`: 0 Funde auf allen 15 Küsten) |
 | K9 | Ab Stufe 5/6 liegen Kai und Pierfläche als Insel ohne Landverbindung, die Nehrungsstraße endet über Wasser (auch Küste 7 bis 9) | Thread Karten 10 bis 12 (`gelaende.js` strasseNehrung, Stufe-6-Block) |
 | K10 | Nordsee, offene Küste: Die geöffneten Schleusentore fahren in Torkammern östlich der Ostmole, die im Wasser stehen | so gelassen (Entscheidung P57: Kammer zwischen den Molen, Torkammer daneben) |
-| K11 | Offene Küsten (vor allem Nordsee mit Seeschleuse): Die Wellenbrecher auf y 212 endeten frei im Wasser, Boote hätten Schleuse und Einfahrt umfahren können | behoben: `wellenbrecher()` in gelaende.js führt ein frei endendes Wallende weiter bis Land oder schwenkt mit einem Schenkel zum Ufer; findet es keins, schließt ein Anschluss weiter innen. Teilstücke hinter einer Landzunge, die den Wall berührt, bekommen keinen Schenkel (dort liegt eine Bucht außerhalb des Hafens, Seebrücke und Naturecke behalten ihren Platz). Ab Stufe 7 schwenkt der Ostwall erst östlich von x 370 (Becken Ost bleibt frei). Durchlass-, Boot- und Landmessung (`tools/fahrwasser-pruefen.cjs`) ohne neue Treffer; Land-Treffer an FK01/FK02 (Kutter am Kai, Stufe 5) bestanden schon vorher |
+| K11 | Offene Küsten (vor allem Nordsee mit Seeschleuse): Die Wellenbrecher auf y 212 endeten frei im Wasser, Boote hätten Schleuse und Einfahrt umfahren können | behoben: `wellenbrecher()` in gelaende.js führt ein frei endendes Wallende weiter bis Land oder schwenkt mit einem Schenkel zum Ufer; findet es keins, schließt ein Anschluss weiter innen. Teilstücke hinter einer Landzunge, die den Wall berührt, bekommen keinen Schenkel (dort liegt eine Bucht außerhalb des Hafens, Seebrücke und Naturecke behalten ihren Platz). Ab Stufe 7 schwenkt der Ostwall erst östlich von x 370 (Becken Ost bleibt frei). Nachtrag 30.11.: Auch der Anschluss hält sich aus dem Becken heraus (lief vorher auf Küste 3 Seed 7, 7/8, 10/5 bei x 284 über Steg E; Test in gelaendeform.test.mjs); findet er östlich davon kein Ufer, bleibt der Wall vor dem Becken frei im Wasser. Durchlass-, Boot- und Landmessung (`tools/fahrwasser-pruefen.cjs`) ohne neue Treffer; Land-Treffer an FK01/FK02 (Kutter am Kai, Stufe 5) bestanden schon vorher |
 
 Geprüft und in Ordnung: Namen und Texte der Küsten (Watt mit Prielen und Halligen, Förde mit Hafen am inneren Ende, Haken mit Leuchtturm), Molen und Wellenbrecher statt Durchstich auf allen 3 x 3 Karten, Stege und Liegeplätze im Wasser, Bojen und Ankerplätze, Seezugänge, Großschiffpiers im tiefen Wasser, Großschiffe 0 Funde auf 7 bis 9 (Seeds 1 bis 3).
 
