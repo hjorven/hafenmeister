@@ -11,6 +11,9 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 29.11.2026
 
+- Anlegen am Stegkopf und am Kai: Kleine und mittlere Boote kommen jetzt parallel neben ihren Platz und schieben sich das letzte Stück seitlich an den Steg. Vorher blieben sie schräg liegen, mit dem Bug im Steg. Beim Ablegen gehen sie erst ein Stück seitlich frei, bevor sie drehen.
+- Nordsee: Boote fahren nicht mehr über Land. Ihre Wege werden jetzt immer für Niedrigwasser geplant. Vorher galt, was beim Planen gerade unter Wasser stand: Bei Sturmflut fuhren Segelboote danach tagelang über die Wiese hinter dem Kai und quer über die Nehrung, und bei Ebbe über trockenes Watt.
+- Die beiden kurzen Stege am Travellift reichen nicht mehr in die Gasse vor Steg D; große Yachten streifen sie beim Einparken nicht mehr.
 - Bodden und Schären: Das tiefere Wasser vor der Hafeneinfahrt läuft jetzt unregelmäßig ins flache Wasser aus. Vorher lag es als scharfes dunkles Rechteck im Bodden, wie ein Schwimmbecken.
 - Kreuzfahrtschiff: Die Schlepper ziehen es beim Ablegen und Einlaufen erst ganz von der Pier weg, bevor es dreht. In engen Häfen wie dem Bodden drehen sie es um den Bug, damit das Heck vom Steg weg ins Becken schwenkt. Vorher strich es auf vielen Küsten mit dem Bug über die Pier, über die Seebrücke oder durch den Ankerplatz der Traditionssegler.
 - Inselfähre im Fährhafen: Sie fährt jetzt bis hinter die Kreuzfahrtpier, bevor sie eindreht, und rutscht dafür notfalls quer. Vorher schwenkte ihr Rumpf beim Ein- und Auslaufen über die Pierspitze und auf manchen Küsten durch den Liegeplatz des Kreuzfahrtschiffs. Die Fähre ist mit 52 m etwas kürzer geworden.
