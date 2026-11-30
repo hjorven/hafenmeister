@@ -80,6 +80,18 @@ export const RUHE_MS = 20000;
 export const ruhig = (w) => w.vorrang > 0 && w.vorrang <= RUHE_BIS_VORRANG;
 
 /**
+ * Anzeigezeit und Tempo (Prüfwelle Überladung, 29.11.2026): Meldungen zählen ihre Zeit in echten Sekunden, ein Spieltag
+ * dauert bei 3x aber nur 100 s. Dort war der Meldeplatz über 90 % der Zeit belegt. Beim Vorspulen läuft die Uhr der
+ * längeren Meldungen darum schneller, um die Wurzel des Tempos (3x: 1,7-mal, 8x: 2,8-mal), aber nie unter LESEN_S
+ * Sekunden Anzeige. Funk, Besucher und alle Entscheidungen bleiben sichtbar, nur kürzer. Bei 1x ändert sich nichts.
+ */
+export const LESEN_S = 6;
+export function tempoFaktor(speed, gesamtSek) {
+  if (!(speed > 1) || !(gesamtSek > LESEN_S)) return 1;
+  return Math.max(1, Math.min(Math.sqrt(speed), gesamtSek / LESEN_S));
+}
+
+/**
  * Welche Meldung darf stehen? wuensche: [{ id, vorrang, seit }]. Gibt die id zurück (oder null).
  * Höchster Vorrang gewinnt, bei Gleichstand der ältere Wunsch.
  */
@@ -296,6 +308,10 @@ export function init(game) {
       wechsel();
     },
     darf(id) { return waehle(waehlbar(alle())) === id; },
+    /** Echte Sekunden dt einer Meldung mit gesamtSek Anzeigezeit, beim Vorspulen schneller (tempoFaktor) */
+    uhr(dt, gesamtSek) { return dt * tempoFaktor(game.speed, gesamtSek); },
+    /** Anzeigezeit (Sekunden), wenn eine Meldung beim Zeigen einmal ihre Zeit festlegt (setTimeout) */
+    dauer(gesamtSek) { return gesamtSek / tempoFaktor(game.speed, gesamtSek); },
     /** Wer steht (mit Vorrang) und wer wartet; vorrang ist -Infinity, wenn nichts steht */
     stand() {
       const liste = alle();

@@ -5,7 +5,7 @@
 //
 // Aufruf (im Hauptordner, einmal vorher: cd tests && npm ci && cd ..):
 //   node tools/pruefwelle/ueberladung.cjs --geraet handy --minuten 40 --out /tmp/ul/handy
-// Optionen wie kernschleife.cjs: --geraet, --tempo, --minuten, --bis, --gelaende, --seed
+// Optionen wie kernschleife.cjs: --geraet, --tempo, --minuten, --bis, --gelaende, --seed; dazu --spieltempo 3 (Knopf 3x)
 
 const fs = require('fs');
 const path = require('path');
@@ -17,6 +17,8 @@ const argv = process.argv.slice(2);
 const opt = (name, dflt) => { const i = argv.indexOf('--' + name); return i >= 0 ? argv[i + 1] : dflt; };
 const GERAET = opt('geraet', 'pc');
 const TEMPO = Number(opt('tempo', 300));
+// --spieltempo 3: das Spieltempo wie mit dem Knopf (game.speed), --tempo ist dann der Zeitraffer darüber (meist 1)
+const SPIELTEMPO = Number(opt('spieltempo', 1));
 const MINUTEN = Number(opt('minuten', 40));
 const BIS = Number(opt('bis', 6));
 const WEB = path.resolve(opt('web', path.join(REPO, 'web')));
@@ -105,6 +107,7 @@ const { chromium } = ladePlaywright();
   await page.waitForFunction(() => window.hafenmeister?.sim && window.hafenmeister?.meldungen && document.getElementById('boot')?.classList.contains('done'), null, { timeout: 90000 });
   // Einstieg bleibt an: er gehört zum Spiel. Nur die Kamera zurück.
   await page.evaluate(`(${BEOBACHTER})()`);
+  if (SPIELTEMPO !== 1) await page.evaluate((v) => { window.hafenmeister.speed = v; window.hafenmeister.emit?.('ui:vorspulen', { speed: v }); }, SPIELTEMPO);
   const t0 = Date.now(); const ende = t0 + MINUTEN * 60000;
   let stufe = 0; let naechstesBild = 0; let letzt = null;
   while (Date.now() < ende) {
@@ -132,6 +135,7 @@ const { chromium } = ladePlaywright();
       }
       if (G.paused) G.setPaused(false);
     });
+    if (SPIELTEMPO !== 1) await page.evaluate((v) => { if (window.hafenmeister.speed !== v) window.hafenmeister.speed = v; }, SPIELTEMPO);
     if (process.env.UL_DEBUG || Date.now() >= (R._log || 0)) { R._log = Date.now() + 60000; console.log(`${Math.round((Date.now() - t0) / 60000)} min: Stufe ${z.stufe}, Tag ${z.tag}`); }
     if (z.stufe >= BIS && z.ziel?.ok) break;
     await page.waitForTimeout(500);
