@@ -804,7 +804,7 @@ async function start(game) {
     box.classList.toggle('zurueck', !darf);
     const cl = document.body.classList;
     if (!darf || cl.contains('card-open') || cl.contains('building') || cl.contains('foto')) return;
-    aktuell.sichtbar += dt;
+    aktuell.sichtbar += game.meldungen?.uhr?.(dt, SICHTBAR_S) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js)
     if (aktuell.sichtbar >= SICHTBAR_S) fertig();
   }
   setInterval(takt, 250);

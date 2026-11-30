@@ -84,7 +84,7 @@ export function initBanner(game) {
     const darf = !game.meldungen || game.meldungen.darf(ID);
     banner.classList.toggle('zurueck', !darf);
     if (!darf || document.hidden) return;
-    steht.rest -= dt;
+    steht.rest -= game.meldungen?.uhr?.(dt, steht.seconds) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js)
     if (steht.rest <= 0.4) banner.classList.add('leaving');
     if (steht.rest <= 0) naechste();
   }, 200);

@@ -500,6 +500,8 @@ Nachher (gleiche Seeds; die Läufe streuen, weil der Spieler in Echtzeit handelt
 
 Offen (größere Entscheidung, nicht in diesem PR): Auch nachher ist der Meldeplatz bei 3x über 90 % der Zeit belegt. Die Summe der Anzeigezeiten (Funk 25 s, Tipps 20 s, Ereigniskarten 9 bis 15 s, alles echte Sekunden) ist bei 3x fast so lang wie ein Spieltag (100 s). Weiter ruhiger würde es nur mit kürzeren Zeiten bei schnellem Tempo oder mit Funk und Besuchern nur in der Funkliste statt im Meldeplatz.
 
+Folge-PR (Anzeigezeit beim Vorspulen, [meldungen.md](meldungen.md)): Uhr der längeren Meldungen läuft beim Vorspulen um die Wurzel des Tempos schneller, nie unter 6 s. Gemessen bei 3x (`--tempo 1 --spieltempo 3`, gleiche Seeds): Im Mittel warteten wichtige Meldungen (ohne Logbuch, Wissen, Post, Gästebuch) Handy Stufe 6 2,5 auf 1,6 zugleich, PC Stufe 4 1,6 auf 1,4; Funk stand 544 auf 407 Spielsekunden, Einstieg-Tipps 370 auf 224. Die Belegung bleibt um 92 %, weil wartende Meldungen jetzt früher nachrücken statt veraltet zu warten. Die längere „unsichtbare“ Zeit im Werkzeug ist der Bau-Rat „Als Nächstes“, der nur bei freiem Platz steht. Funk und Besucher bleiben im Meldeplatz (Entscheidung Koordinator).
+
 Bewusst gelassen: „Ton“ steht im Menü und in den Einstellungen (schneller Weg zum Stummschalten); Hilfe hat sechs kurze Abschnitte, nichts ohne Wirkung gefunden.
 
 Bilder: `/mnt/project-files/pruefwelle/ueberladung/` (Sturm-Ergebnis mit dem Folgetag an Handy und PC).

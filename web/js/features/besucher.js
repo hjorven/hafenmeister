@@ -690,9 +690,9 @@ async function start(game) {
     leuchte(steht ? ziel : null);
     if (!steht) return;
     zeichne();
-    // Bei Pause steht die Meldung, bis der Spieler entscheidet (wer anhält, will in Ruhe lesen)
-    if (!game.paused) aktuell.sichtbar += dt;
     const grenze = aktuell.typ === 'verpasst' ? KURZ_S : SICHTBAR_S;
+    // Bei Pause steht die Meldung, bis der Spieler entscheidet (wer anhält, will in Ruhe lesen); beim Vorspulen kürzer (ui/meldungen.js tempoFaktor)
+    if (!game.paused) aktuell.sichtbar += game.meldungen?.uhr?.(dt, grenze) ?? dt;
     if (aktuell.sichtbar >= grenze) fertig();
   }
   const tierGezeigt = new Set();
