@@ -72,6 +72,8 @@ export function initBanner(game) {
     if (!panel.hidden) toggle(false);
     banner.hidden = false;
     game.meldungen?.wunsch(ID, game.meldungen.VORRANG?.ankuendigung ?? 55);
+    // Gleich fragen, nicht erst im nächsten Takt: sonst blitzt das Schild bis zu 0,2 s neben der stehenden Meldung auf
+    banner.classList.toggle('zurueck', !!game.meldungen && !game.meldungen.darf(ID));
   }
   let letzte = performance.now();
   setInterval(() => {

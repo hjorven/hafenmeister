@@ -783,6 +783,15 @@ export async function init(game) {
   document.head.appendChild(stil);
   let hinweisTimer = 0;
   let hinweisArt = null;          // 'wartet' oder null
+  // Ein früher zurückgekehrter Dauerlieger hat bis zum Abend Zeit. Sein Hinweis (Vorrang 65) hielt den Meldeplatz
+  // bisher bis zum Abend besetzt, Funk, Notruf und Ereignisse warteten dahinter (Prüfwelle Überladung, 29.11.2026).
+  // Jetzt: 20 Sekunden sichtbar, dann ruht er; ein knappes Drittel Spieltag später erinnert er einmal. Ein weiterer
+  // Dauerlieger, der früher zurückkommt, zeigt ihn sofort wieder.
+  const WARTET_SICHTBAR_S = 20;
+  let wartetSichtbar = 0;
+  let ruht = null;                // { sig, tag, clock }
+  let erinnertTag = null;         // Spieltag, an dem schon einmal erinnert wurde
+  const wartetSig = () => wartende().map((x) => x.platzId).sort().join(',');
   const schlange = [];
   function fuelle(symbol, titel, text) {
     hinweis.replaceChildren();
@@ -810,11 +819,32 @@ export async function init(game) {
   // Offene Karten und Fenster: solange steht der Hinweis zurück (ausgeblendet, seine Zeit läuft nicht ab)
   const FENSTER = '.hm-ta, .tz-wahl, #hm-feier, #hm-menue, #hm-einstellungen, .hm-ziel-panel, #weather-panel';
   const fensterOffen = () => document.body.classList.contains('card-open') || [...document.querySelectorAll(FENSTER)].some(sichtbar);
+  function ruhen() {
+    ruht = { sig: wartetSig(), tag: api.state.day, clock: api.state.clock };
+    hinweisArt = null;
+    wartetSichtbar = 0;
+    hinweis.hidden = true;
+    game.meldungen?.fertig('dauer');
+    if (schlange.length) naechster();
+  }
+  function ruhtNoch() {
+    if (!ruht) return false;
+    const st = api.state;
+    if (st.day !== ruht.tag || wartetSig() !== ruht.sig) { ruht = null; return false; }
+    // Einmal erinnern, wenn ein knappes Drittel des Tages vergangen ist (aber nicht mehr am Abend)
+    const L = api.ctx?.rules?.dayLength ?? 270;
+    if (erinnertTag !== st.day && st.phase === 'day' && st.clock - ruht.clock >= 0.3 * L) { erinnertTag = st.day; ruht = null; return false; }
+    return true;
+  }
   function platziereHinweis() {
-    if (hinweis.hidden) return;
+    if (hinweis.hidden) {
+      if (ruht && wartende().length && !ruhtNoch()) zeigeWartende();
+      return;
+    }
     // Meldungs-Ordnung (ui/meldungen.js): Einstieg und Tipps gehen vor, ein wartender Dauerlieger mit Frist geht vor sie
     hinweis.classList.toggle('zurueck', fensterOffen() || (game.meldungen ? !game.meldungen.darf('dauer') : false));
     if (hinweis.classList.contains('zurueck')) return;
+    if (hinweisArt === 'wartet' && (wartetSichtbar += 0.3) >= WARTET_SICHTBAR_S) { ruhen(); return; }
     // Im gemeinsamen Meldeplatz (ui/meldungen.js) legt der Platz die Lage fest
     if (game.meldungen?.imPlatz?.(hinweis)) return;
     const h = host.getBoundingClientRect();
@@ -883,7 +913,7 @@ export async function init(game) {
   }
   function naechster() {
     clearTimeout(hinweisTimer);
-    if (wartende().length) { zeigeWartende(); return; }
+    if (wartende().length && !ruhtNoch()) { zeigeWartende(); return; }
     hinweisArt = null;
     const m = schlange.shift();
     if (!m) { hinweis.hidden = true; game.meldungen?.fertig('dauer'); return; }
@@ -901,8 +931,10 @@ export async function init(game) {
     .filter(([, p]) => p.wartet && api.state.boats[p.gastId]).map(([platzId, p]) => ({ platzId, p }));
   function zeigeWartende() {
     const w = wartende();
-    if (!w.length) { if (hinweisArt === 'wartet') naechster(); return; }
+    if (!w.length) { ruht = null; if (hinweisArt === 'wartet') naechster(); return; }
+    if (ruhtNoch()) return;
     clearTimeout(hinweisTimer);
+    if (hinweisArt !== 'wartet') wartetSichtbar = 0;
     hinweisArt = 'wartet';
     const erster = w[0];
     if (w.length === 1) {
@@ -1193,7 +1225,7 @@ export async function init(game) {
   });
   game.on('sim:select', ({ boatId }) => { if (boatId != null) { umlegen = null; offen = null; leuchtet = false; } });
   game.on('ui:cancel', schliessen);
-  game.on('spielstand-geladen', () => { alteErgaenzen(); schliessen(); schlange.length = 0; hinweisArt = null; hinweis.hidden = true; game.meldungen?.fertig('dauer'); setTimeout(wartendeZeigen, 300); });
+  game.on('spielstand-geladen', () => { alteErgaenzen(); schliessen(); schlange.length = 0; hinweisArt = null; ruht = null; erinnertTag = null; wartetSichtbar = 0; hinweis.hidden = true; game.meldungen?.fertig('dauer'); setTimeout(wartendeZeigen, 300); });
 
   game.dauerlieger = {
     machDauerplatz: (id) => api.dispatch(machDauerplatz(api.state, api.ctx, id).events),
