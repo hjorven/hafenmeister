@@ -168,7 +168,10 @@ export function wellenbrecher(stufe) {
       if (land) teil[teil.length - 1] = [xe, y];
       else if (yu != null) { teil[teil.length - 1] = [xe, y]; teil.push([xe, yu]); }
       else {
+        // Auch der Anschluss bleibt aus dem Yachthafen Ost heraus: Er lief sonst bei x 284 quer über Steg E
+        // (Küste 3 Seed 7, 7/8, 10/5). Ohne Platz für ihn bleibt der Wall vor dem Becken frei im Wasser.
         for (let xb = ende0 - richtung * 16; richtung < 0 ? xb < teil[0][0] - 40 : xb > teil[0][0] + 40; xb -= richtung * 16) {
+          if (!frei(xb)) continue;
           const yb = ufer(xb);
           if (yb != null) { anschluss = { name: `${name} Anschluss`, punkte: [[xb, y], [xb, yb]], breite: 11 }; break; }
         }

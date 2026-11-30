@@ -223,6 +223,20 @@ test('Viele Seeds je Küstentyp: Fahrwasser, Wartebojen, Liegeplätze und Leucht
   } finally { formSetzen(1); }
 });
 
+test('Kein Wellenbrecher läuft durch den Yachthafen Ost (Steg E, Stufe 7 und 8)', () => {
+  // Fund 30.11.2026: Der Anschluss des Ostwalls lief auf Küste 3 Seed 7, 7/8 und 10/5 bei x 284 über Steg E
+  try {
+    for (const [nr, seed] of [[3, 7], [7, 8], [10, 5], [1, 1]]) {
+      formSetzen(nr, seed);
+      for (const st of [7, 8]) for (const m of molen(st)) {
+        const xs = m.punkte.map((q) => q[0]), ys = m.punkte.map((q) => q[1]);
+        const quer = Math.max(...xs) > 226 && Math.min(...xs) < 362 && Math.min(...ys) < 200;
+        assert.ok(!quer, `Typ ${nr} Seed ${seed} Stufe ${st}: ${m.name} liegt im Yachthafen Ost ${JSON.stringify(m.punkte)}`);
+      }
+    }
+  } finally { formSetzen(1); }
+});
+
 test('Strandkörbe stehen nur auf ebenem, trockenem Sand, die Seebrücke führt vom Sandufer ins freie Wasser', async () => {
   const { strandLagen, seebrueckeStrecke } = await import('../web/js/render/landschaft/strand.js');
   const { natur } = await import('../web/js/render/landschaft/formen.js');
