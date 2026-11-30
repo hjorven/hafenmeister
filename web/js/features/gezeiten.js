@@ -147,7 +147,7 @@ export async function init(game) {
     if (!s.queue.some((id) => s.boats[id]?.flut != null)) return;
     m.erklaert = true;
     game.banner?.zeige?.('welle', 'Ebbe in der Zufahrt',
-      'Boote mit viel Tiefgang warten an der Boje auf die Flut, ihre Geduld ruht so lange. Hoch- und Niedrigwasser stehen im Wetterbericht.', 9);
+      'Tiefgehende Boote warten an der Boje auf die Flut, ohne ungeduldig zu werden. Die Zeiten stehen im Wetterbericht.', 9);
   }
 
   // Pegel für die Landschaft (Wasserfläche, trockenfallendes Watt). region.js sendet ohne dieses Modul nichts.

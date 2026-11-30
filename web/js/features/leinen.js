@@ -370,6 +370,9 @@ export function init(game) {
     const pruefen = jetzt - pruefT > ZWISCHEN_MS;
     if (pruefen) { pruefT = jetzt; neueSuchen(); }
     const alle = new Set(boote());
+    // Zwei Angebote dicht nebeneinander (Nachbarboxen, weit weg gezoomt): nur eins zeigen, sonst liegen
+    // Knopf und Text übereinander. Das zweite kommt, sobald das erste angenommen oder fest ist.
+    const gezeigt = [];
     for (const a of [...angebote.values()]) {
       const anim = a.anim;
       // Abgebrochen: anderer Platz, Boot fort, legt wieder ab
@@ -381,7 +384,9 @@ export function init(game) {
       const gross = pxProMeter(a.punkt) >= 2;
       const drin = !!s && s.x > 8 && s.y > 8 && s.x < (rr?.width ?? 0) - 8 && s.y < (rr?.height ?? 0) - 8;
       if (pruefen) a.verdeckt = drin && (bedienelement(s.x, s.y) || bedienelement(s.x, s.y - 18) || bedienelement(s.x, s.y + 18));
-      const zeigen = drin && gross && !a.verdeckt && !verborgen();
+      const frei = !!s && !gezeigt.some((q) => Math.abs(q.x - s.x) < 110 && Math.abs(q.y - s.y) < 70);
+      const zeigen = drin && gross && !a.verdeckt && !verborgen() && frei;
+      if (zeigen) gezeigt.push(s);
       a.sichtbar = zeigen;
       if (zeigen) {
         a.knopf.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;

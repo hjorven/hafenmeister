@@ -1784,7 +1784,8 @@ function stil() {
       .bau-zeile { padding: 8px 10px; }
       .bau-zeile:not(.gesperrt) .bau-zeile-text { display: none; }
       .bau-zeile-text { font-size: 0.78rem; }
-      .bau-rat { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      /* Zwei Zeilen statt einer: der Rat soll am Handy lesbar bleiben (Abnahme 30.11.: endete mitten im Satz) */
+      .bau-rat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }
       .bau-rat .bau-tipp-titel { display: none; }
       #card.bau-karte { gap: 6px; }
       .bau-nutzen, .bau-bedarf { font-size: 0.86rem; }
