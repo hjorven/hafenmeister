@@ -3450,8 +3450,11 @@ export function canAdvanceStage(state, ctx) {
   const kreativ = state.modules?.kreativ?.an === true;
   if (!kreativ && guests < goal.guests) missing.push('guests');
   if (!kreativ && rep < goal.reputation) missing.push('reputation');
+  // Abfahrten der Inselfähre in dieser Stufe (P72, Ziel der Stufe 8 Fährhafen); zählt addStageFerries
+  const ferries = state.stageFerries || 0;
+  if (!kreativ && ferries < (goal.ferries || 0)) missing.push('ferries');
   if (state.money < goal.cost) missing.push('money');
-  return { ok: missing.length === 0, missing, goal, guests, reputation: rep };
+  return { ok: missing.length === 0, missing, goal, guests, reputation: rep, ferries };
 }
 
 /**
@@ -3472,6 +3475,17 @@ export function regionGoal(state, ctx) {
   if (rep < (goal.reputation || 0)) missing.push('reputation');
   if (goal.allBerths && open > 0) missing.push('berths');
   return { active: true, ok: missing.length === 0, missing, goal, visits, reputation: rep, openBerths: open, done: !!state.regionDone };
+}
+
+/**
+ * Abfahrten der Inselfähre zählen (P72): Ziel der Stufe 8 (economy.js ziel.faehrfahrten). bridge.js ruft es mit
+ * jeder Abrechnung der Fährlinie (services:besuch, fahrten). Meldet 'stageReady', wenn das Ziel damit steht.
+ */
+export function addStageFerries(state, ctx, n = 1) {
+  if (!(n > 0)) return [];
+  const vorher = canAdvanceStage(state, ctx).ok;
+  state.stageFerries = (state.stageFerries || 0) + n;
+  return !vorher && canAdvanceStage(state, ctx).ok ? [{ type: 'stageReady', stage: state.stage + 1 }] : [];
 }
 
 /** Besuch eines großen Schiffs zählen (Services-Modul). Meldet einmal 'regionDone', wenn das Ziel steht. */
@@ -3515,6 +3529,7 @@ export function applyTestStage(state, ctx, stage) {
   }
   state.guests = guests;
   state.stageGuests = 0;
+  state.stageFerries = 0;
   state.ratings = Array(r.reputation.minCount ?? r.reputation.window).fill(4);
   state.ratingDays = [];
   const next = r.stageGoals[n];
@@ -3540,6 +3555,7 @@ export function advanceStage(state, ctx, opts = {}) {
   const from = state.stage;
   state.stage++;
   state.stageGuests = 0;
+  state.stageFerries = 0;
   const events = [{ type: 'stageUp', stage: state.stage }];
   clearVanishedBerths(state, ctx, from, events);
   dropVanishedReservations(state, ctx, events);

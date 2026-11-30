@@ -1272,10 +1272,149 @@ function faehre(stufe, { lage = { x: -210, y: 211 }, uhr } = {}) {
   };
 }
 
+// Werft (P72, Stufe 9) am Anker aus data/services.js (Mitte des Werftgeländes, render/landschaft/gelaende.js WERFT9).
+// Plan des Geländes (Planeinheiten): Schiffslift als Dock von Westen her (LIFT9, x 352 bis 434, y 168 bis 192), daneben
+// Hubtürme mit Windenhäusern; südlich das Winterlager (Reihen bei y 148, 128, 108, Schiffe Ost-West), am Ostrand das
+// Werftbüro. Schiff, Liftplattform und Schiffe im Winterlager zeichnet render/services-besuch.js (sie bewegen sich
+// und kommen aus den Bootsmodellen). Vorbilder: Werften mit Schiffslift an Ostseehäfen (docs/werfthafen.md).
+// 1 Schiffslift: Hubtürme, Werftbüro, Werkstatt, Böcke im Winterlager, Kran am Dock
+// 2 Großes Winterlager: große Halle mit Tonnendach südlich des Lagers, dritte Reihe Böcke
+// 3 Lackier- und Takelhalle: hohe Halle am Ostrand mit Tor zum Lager, Mastkran
+// 4 Refit für Großyachten: Portalkran über dem Dock, Refit-Büro mit Glasfront
+export const WERFT_LIFT = { x0: 352, x1: 434, y0: 168, y1: 192, schiff: [393, 180] };
+export const WERFT_REIHEN = [148, 128, 108];
+function werft(stufe, { lage = { x: 410, y: 110 } } = {}) {
+  const g = new THREE.Group();
+  const L = (x, y) => P(x - lage.x, y - lage.y);   // Plan -> lokal
+  const Lf = WERFT_LIFT;
+  // Betonstreifen an beiden Seiten des Docks (der Boden des Geländes ist schon gepflastert)
+  for (const y of [Lf.y0 - 5, Lf.y1 + 5]) {
+    const [cx, cz] = L((362 + Lf.x1 + 8) / 2, y);
+    flaeche(g, (Lf.x1 + 8 - 362) * U, 6 * U, FARBE.road, cx, cz);
+  }
+  // Hubtürme an beiden Seiten des Docks, je mit Windenhaus oben
+  const turmFarbe = FARBE.blue;
+  for (const x of [362, 380, 398, 416, 430]) for (const y of [Lf.y0 - 2.5, Lf.y1 + 2.5]) {
+    const [tx, tz] = L(x, y);
+    box(g, 1.1, 9, 1.1, turmFarbe, tx, LAND_Y, tz);
+    box(g, 2, 1.4, 2, FARBE.white, tx, LAND_Y + 9, tz);
+  }
+  // Laufsteg oben über den Türmen an beiden Seiten
+  for (const y of [Lf.y0 - 2.5, Lf.y1 + 2.5]) {
+    const [ax, az] = L(362, y), [bx] = L(430, y);
+    box(g, bx - ax + 1.2, 0.35, 0.9, turmFarbe, (ax + bx) / 2, LAND_Y + 8.4, az);
+  }
+  // Poller und gelbe Kante am Dock
+  for (const y of [Lf.y0 - 0.6, Lf.y1 + 0.6]) {
+    const [ax, az] = L(Lf.x0 + 2, y), [bx] = L(Lf.x1, y);
+    box(g, bx - ax, 0.12, 0.35, FARBE.yellow, (ax + bx) / 2, LAND_Y + 0.02, az);
+  }
+  for (const x of [356, 372, 390, 408, 426]) for (const y of [Lf.y0 - 3.6, Lf.y1 + 3.6]) { const [px, pz] = L(x, y); poller(g, px, pz); }
+  // Werftbüro am Ostende des Docks (zwei Geschosse, Fensterband zum Dock)
+  {
+    const [hx, hz] = L(456, 184);
+    haus(g, 12, 6.2, 9, FARBE.white, FARBE.navy, hx, hz, Math.PI / 2, 2.4);
+  }
+  // Böcke im Winterlager: zwei Reihen, mit dem großen Winterlager drei
+  const reihen = stufe >= 2 ? 3 : 2;
+  for (let r = 0; r < reihen; r++) {
+    const y = WERFT_REIHEN[r];
+    for (const x of [376, 392, 408, 424]) {
+      const [bx, bz] = L(x, y);
+      for (const s of [-1, 1]) box(g, 0.5, 1.6, 0.5, FARBE.wood2, bx, LAND_Y, bz + s * 2.2);
+      box(g, 0.8, 0.5, 5.4, FARBE.steel, bx, LAND_Y + 1.6, bz);
+    }
+  }
+  // Schienen vom Dock ins Lager (Querverschiebung, wie bei echten Schiffsliften)
+  for (const x of [380, 406]) {
+    const [ax, az] = L(x, WERFT_REIHEN[reihen - 1] - 6), [, bz] = L(x, Lf.y0 - 1);
+    box(g, 0.4, 0.1, bz - az, FARBE.steel, ax, LAND_Y + 0.03, (az + bz) / 2);
+  }
+  // Werkstatt (Stufe 1) oder große Winterlagerhalle (ab Stufe 2) im Süden
+  if (stufe >= 2) {
+    const h = new THREE.Group();
+    const [hx, hz] = L(416, 58);
+    h.position.set(hx, LAND_Y, hz);
+    const lang = 52, tief = 34;
+    box(h, lang, 7, tief, FARBE.white);
+    const dach = add(h, new THREE.CylinderGeometry(tief / 2 + 0.3, tief / 2 + 0.3, lang + 0.4, 14, 1, false, 0, Math.PI), FARBE.steel, 0, 7, 0);
+    dach.rotation.z = Math.PI / 2;
+    dach.rotation.x = Math.PI / 2;
+    dach.scale.set(1, 1, 0.42);
+    for (let i = 0; i < 3; i++) box(h, 11, 6.2, 0.12, FARBE.grey, -16 + i * 16, 0, -tief / 2 - 0.06);   // Tore zum Lager
+    box(h, 14, 1.4, 0.12, FARBE.navy, 0, 9.6, -tief / 2 - 0.2);                                        // Schriftband
+    g.add(h);
+  } else {
+    const [hx, hz] = L(400, 58);
+    haus(g, 22, 7, 14, FARBE.steel, FARBE.grey, hx, hz, 0, 3.4);
+    box(g, 8, 6, 0.12, FARBE.ink, hx, LAND_Y, hz - 7.08);
+  }
+  // Kran am Dock (Stufe 1 bis 3): Turmdrehkran an der Nordseite
+  const kran = new THREE.Group();
+  const fl = [];
+  if (stufe < 4) {
+    const [kx, kz] = L(444, 200);
+    kran.position.set(kx, LAND_Y, kz);
+    box(kran, 1.6, 18, 1.6, FARBE.yellow, 0, 0, 0);
+    const ausleger = new THREE.Group();
+    ausleger.position.y = 18;
+    box(ausleger, 26, 1, 1.2, FARBE.yellow, -9, 0, 0);
+    box(ausleger, 4, 2, 2, FARBE.ink, 4.5, -1, 0);
+    zyl(ausleger, 0.05, 8, FARBE.ink, -18, -8, 0, 4);
+    kran.add(ausleger);
+    kran.userData.nichtSammeln = true;
+    kran.traverse((o) => { o.userData.nichtSammeln = true; });
+    kran.userData.ausleger = ausleger;
+    g.add(kran);
+  }
+  if (stufe >= 3) {
+    // Lackier- und Takelhalle am Ostrand: hoch, rot-weiß, großes Tor nach Westen zum Lager
+    const [hx, hz] = L(456, 130);
+    const h = new THREE.Group();
+    h.position.set(hx, LAND_Y, hz);
+    box(h, 16, 13, 34, FARBE.white);
+    box(h, 16.4, 2, 34.4, FARBE.red, 0, 11, 0);
+    gable(h, 34, 3, 16, FARBE.red, 0, 13, 0, Math.PI / 2);
+    box(h, 0.12, 10, 14, FARBE.grey, -8.06, 0, 0);
+    g.add(h);
+    // Mastkran zum Takeln (schlanker Stahlmast mit Ausleger) am Dock
+    const [mx, mz] = L(436, 160);
+    box(g, 0.8, 24, 0.8, FARBE.red, mx, LAND_Y, mz);
+    box(g, 8, 0.5, 0.5, FARBE.red, mx - 3.6, LAND_Y + 23.5, mz);
+    zyl(g, 0.04, 10, FARBE.ink, mx - 7.4, LAND_Y + 13.5, mz, 4);
+  }
+  if (stufe >= 4) {
+    // Portalkran über dem Dock (Refit für Großyachten) und Refit-Büro mit Glasfront
+    const [px, pz] = L(392, 180);
+    const breite = (Lf.y1 - Lf.y0 + 9) * U;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 1, 20, 1, FARBE.blue, px + sx * 6, LAND_Y, pz + sz * breite / 2);
+    for (const sx of [-1, 1]) box(g, 1.2, 1.6, breite + 1, FARBE.blue, px + sx * 6, LAND_Y + 20, pz);
+    box(g, 13, 1.2, 1.4, FARBE.blue, px, LAND_Y + 21.6, pz - 2);
+    box(g, 13, 1.2, 1.4, FARBE.blue, px, LAND_Y + 21.6, pz + 2);
+    box(g, 2.4, 2.4, 2.4, FARBE.yellow, px + 6, LAND_Y + 17, pz - breite / 2 + 1.5);
+    const [bx, bz] = L(456, 92);
+    box(g, 14, 7, 10, FARBE.glass, bx, LAND_Y, bz);
+    box(g, 14.6, 0.5, 10.6, FARBE.white, bx, LAND_Y + 7, bz);
+    box(g, 14.6, 0.4, 10.6, FARBE.white, bx, LAND_Y + 3.4, bz);
+  }
+  {
+    const [fx, fz] = L(446, 198);
+    fl.push(flagge(g, fx + 6, fz, 8, FARBE.navy));
+  }
+  return {
+    group: g,
+    update(dt, t) {
+      fl.forEach((f, i) => wehen(f, t, i));
+      const a = kran.userData.ausleger;
+      if (a) a.rotation.y = 0.6 + Math.sin(t * 0.07) * 0.9;
+    },
+  };
+}
+
 export const MODELLE = {
   bootsverleih, slip, raeucherei, fischhalle, segelclub, mastenkran, ausruester, travellift, winterlager,
   segelmacher, seenotretter, fahrgastanleger, museumshafen, kreuzfahrtterminal, marineanleger,
-  baecker, hafencafe, grillplatz, fahrradverleih, eisdiele, barkasse, laeden, faehre,
+  baecker, hafencafe, grillplatz, fahrradverleih, eisdiele, barkasse, laeden, faehre, werft,
 };
 
 // Baut ein Modell. Unbekannte ids bekommen ein schlichtes Haus, damit nichts unsichtbar bleibt.

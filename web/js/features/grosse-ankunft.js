@@ -40,6 +40,11 @@ export const DIENST_ARTEN = {
     titel: 'Großsegler laufen ein', satz: 'Drei Traditionssegler kommen unter Segeln und ankern vor der Pier.',
     sym: 'kogge', horn: { groesse: 'XL', stoesse: 2, kurz: true }, breite: 220,   // drei Schiffe hintereinander
   },
+  // P72 Werfthafen: ein Großsegler oder eine Großyacht kommt zur Überholung ins Dock (alle 3 bis 4 Tage)
+  ueberholung: {
+    titel: 'Werftkunde läuft ein', satz: 'Ein großes Schiff kommt zur Überholung. Der Schiffslift hebt es aus dem Wasser.',
+    sym: 'schiff', horn: { groesse: 'XL', stoesse: 1 },
+  },
 };
 
 // Hörner der seltenen Besucher (P40)

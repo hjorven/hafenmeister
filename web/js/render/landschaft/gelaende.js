@@ -158,7 +158,8 @@ export function wellenbrecher(stufe) {
       const ende0 = teil[teil.length - 1][0];
       // Ab Stufe 7 liegt der Yachthafen Ost (BECKEN7, x 226 bis 362) südlich des Walls: Der Ostwall schwenkt
       // erst östlich davon zum Ufer, sonst ginge er mitten durch das Becken
-      const frei = (xe) => !(richtung > 0 && stufe >= 7 && xe < 370);
+      // Ab Stufe 9 (P72) liegt östlich davon das Werftgelände (bis x 472): der Wall schwenkt erst dahinter
+      const frei = (xe) => !(richtung > 0 && stufe >= 7 && xe < (stufe >= 9 ? 480 : 370));
       let xe = ende0, yu = frei(xe) ? ufer(xe) : null, land = false;
       for (let n = 0; yu == null && n < 12; n++) {
         const nx = xe + richtung * 16;
@@ -255,7 +256,7 @@ export function buhnen(stufe) {
   for (let x = -380; x <= 400; x += 80) {
     if (x > 110 && x < 245) continue;                       // Engpass und Einfahrt
     if (stufe >= 5 && x > -40 && x < 245) continue;         // Außenhafen
-    if (stufe >= 7 && x > 190 && x < 380) continue;         // Yachthafen Ost (P70)
+    if (stufe >= 7 && x > 190 && x < (stufe >= 9 ? 490 : 380)) continue;   // Yachthafen Ost (P70), Werft (P72)
     if (x > -230 && x < 110) continue;                      // Stege
     // Strand von Norden her suchen: erstes Land unter offener See
     for (let y = 520; y > 0; y -= 4) {
@@ -306,7 +307,8 @@ export function wegePlan(stufe) {
   if (stufe >= 5) w.push(strasseNehrung());
   if (stufe >= 7) {
     // Hafenpromenade Ost (P70) mit zwei Zugängen von der Landstraße
-    w.push({ id: 'promenade-ost', typ: 'promenade', punkte: [[202, -3], [358, -3]], breite: 19 });
+    // Stufe 9 (P72): die Promenade führt bis auf das Werftgelände
+    w.push({ id: 'promenade-ost', typ: 'promenade', punkte: [[202, -3], [stufe >= 9 ? 376 : 358, -3]], breite: 19 });
     for (const x of [262, 342]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
   }
   return w;
@@ -371,13 +373,26 @@ export function hafenAbstand(px, py, stufe = 6) {
   if (stufe < 7) return a;
   // Stufe 7 (P70): Yachthafen Ost mit Promenade gehört dazu
   const O = HAFENFLAECHE_OST7;
-  return Math.min(a, Math.max(O.x0 - px, px - O.x1, O.y0 - py, py - O.y1));
+  const b = Math.min(a, Math.max(O.x0 - px, px - O.x1, O.y0 - py, py - O.y1));
+  if (stufe < 9) return b;
+  // Stufe 9 (P72): Werftgelände östlich davon
+  const W9 = HAFENFLAECHE_WERFT9;
+  return Math.min(b, Math.max(W9.x0 - px, px - W9.x1, W9.y0 - py, py - W9.y1));
 }
 const HAFENFLAECHE_KLEIN_X1 = 0;
 /** Stufe 7 (P70): Yachthafen Ost, Promenade und Läden östlich der Barkasse. */
 export const HAFENFLAECHE_OST7 = { x0: 200, x1: 366, y0: -92, y1: 226 };
 /** Stufe 7: aufgeschüttete Promenade Ost (wie KAIFLAECHE, Pflaster bis y -13, dahinter Gras für die Läden). */
 export const KAI7 = { x0: 202, x1: 358, y0: -48, y1: 6 };
+/**
+ * Stufe 9 (P72): Werftgelände östlich des Yachthafens Ost, aufgeschüttet (wie KAI7) von der Promenade bis an den
+ * Wellenbrecher. Der Schiffslift (LIFT9) ist als Dock von Westen her hineingegraben: Schiffe laufen aus dem
+ * Becken Ost mit dem Bug voraus hinein. Gleiche Maße in skripte/konzeptbilder/hafen_von_oben.py.
+ */
+export const WERFT9 = { x0: 358, x1: 472, y0: -48, y1: 204 };
+export const LIFT9 = [[352, 168], [434, 168], [434, 192], [352, 192]];
+/** Stufe 9: Hafenfläche der Werft (Natur und Bewuchs bleiben draußen). */
+export const HAFENFLAECHE_WERFT9 = { x0: 356, x1: 480, y0: -92, y1: 226 };
 
 function inPoly(px, py, poly) {
   let inside = false;
@@ -586,7 +601,8 @@ export function punkt(px, py, stufe, region) {
   const hafenAb = hafenAbstand(px, py, stufe);
   // Ab Stufe 3 wird die Kaifläche aufgeschüttet, auch wo die Natur dort eine Bucht hatte
   const kai = (stufe >= 3 && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && py <= Math.min(KAIFLAECHE.y1, stegUfer(px)) && py > KAIFLAECHE.y0)
-    || (stufe >= 7 && px > KAI7.x0 && px <= KAI7.x1 && py <= KAI7.y1 && py > KAI7.y0);
+    || (stufe >= 7 && px > KAI7.x0 && px <= KAI7.x1 && py <= KAI7.y1 && py > KAI7.y0)
+    || (stufe >= 9 && px > WERFT9.x0 && px <= WERFT9.x1 && py <= WERFT9.y1 && py > WERFT9.y0);
   let h, typ;
 
   if (q.L >= 0 || kai) {
@@ -792,6 +808,12 @@ export function punkt(px, py, stufe, region) {
       const v7 = h;
       h = graben(h, px, py, BECKEN7, 3.8 + 0.3 * wob, 12);
       if (v7 >= 0 && h < 0) typ = 'wasser';
+    }
+    if (stufe >= 9) {
+      // Schiffslift der Werft (P72): Dock mit senkrechten Wänden, tief genug für Traditionssegler und Großyachten
+      const v9 = h;
+      h = graben(h, px, py, LIFT9, 4.6, 4, 1.5);
+      if (v9 >= 0 && h < 0) typ = 'wasser';
     }
   } else if (py > SEEGATT_RINNE.y0 && py < SEEGATT_RINNE.y1) {
     // Natürliches Seegatt durch die Nehrung: Rinne mit flachen Rändern, an den Enden Sandhaken.

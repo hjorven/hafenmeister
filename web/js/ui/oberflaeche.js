@@ -224,6 +224,8 @@ export function init(game) {
         // Ausbau nach der Regionsfeier (Yachthafen Ost) hat kein Gästeziel
         g.guests > 0 ? { name: 'Gäste', ist: Math.min(adv.guests, g.guests), soll: g.guests, text: `${ganz(Math.min(adv.guests, g.guests))} von ${ganz(g.guests)}` } : null,
         { name: 'Ruf', ist: Math.min(adv.reputation, g.reputation), soll: g.reputation, text: `${num1(adv.reputation)} von ${num1(g.reputation)}` },
+        // Stufe 8 Fährhafen (P72): Abfahrten der Inselfähre
+        g.ferries > 0 ? { name: 'Fährabfahrten', ist: Math.min(adv.ferries ?? 0, g.ferries), soll: g.ferries, text: `${Math.min(adv.ferries ?? 0, g.ferries)} von ${g.ferries}` } : null,
         kasse,
       ].filter(Boolean);
     const bereit = begonnen ? !ab.imBau && geld >= preis

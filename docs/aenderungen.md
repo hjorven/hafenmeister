@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 30.11.2026
 
+- Neue Stufe 9 Werfthafen: Im Fährhafen braucht der nächste Ausbau jetzt auch 40 Abfahrten der Inselfähre. Dann entsteht östlich des Yachthafens ein Werftgelände mit Schiffslift. Alle paar Tage läuft ein Traditionssegler oder eine Großyacht zur Überholung ein, der Lift hebt sie aus dem Wasser, und im Winter liegen große Schiffe auf Böcken an Land. Dazu drei Werftausbauten, ein neuer Gästewunsch (Werftblick, Flagge X) und ein Messingschild.
 - Yachthafen Ost (ab Stufe 7): Auf einigen Küsten (zum Beispiel Flussmündung, Watt, Inselhafen) lief ein Stück Wellenbrecher quer durch das neue Becken und über die Hälfte von Steg E. Dort konnte kein Boot festmachen. Der Wall endet jetzt vor dem Becken, Steg E liegt überall frei im tiefen Wasser.
 
 ## 29.11.2026

@@ -560,6 +560,8 @@ export async function initBridge(game) {
   // auch der Tag der offenen Tür des Marinestützpunkts zählt). Einziger Zähler: state.bigVisits.
   game.on('services:besuch', (b = {}) => {
     if (GROSSSCHIFF_BESUCHE.includes(b.art)) dispatch(sim.addBigVisit(state, ctx));
+    // Abfahrten der Inselfähre zählen für das Ziel der Stufe 8 (P72: ziel.faehrfahrten)
+    if (b.art === 'faehre' && b.fahrten > 0) dispatch(sim.addStageFerries(state, ctx, b.fahrten));
     // Die Besuchsschiffe kommen ins Logbuch (sie legen nicht über die Spielregeln an)
     for (const m of besuchModelle(b.id)) sichten(m);
   });
