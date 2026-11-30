@@ -477,6 +477,10 @@ Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Boo
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
 
+## Kartenprüfung Küste 4 bis 6 (29.11.2026)
+
+Bodden, Schären und Steilküste in Stufe 1 bis 8, PC und Handy, mit Bildern: [docs/kartenpruefung-4-6.md](kartenpruefung-4-6.md). Behoben: Die Reede lag im flachen Wasser als scharfes Rechteck (`gelaende.js` `punkt()`). Neues Prüfwerkzeug für Draufsichten: `node tools/kuesten/karte-bild.mjs <ordner> <kuesten> <seeds> <stufen>`.
+
 ## Karten 13 bis 15 (Prüfwelle 29.11.2026)
 
 Thread "Karten 13 bis 15 mit Screenshots prüfen". Shilshole Bay (13), Bucht von Kotor (14) und Porto Cervo (15), je Ostsee und Nordsee (`?revier=nordsee`), Stufe 1 bis 7, Handy und PC, Seed 1: 84 Lagen, je ein Bild der Startansicht und eins der ganzen Küste von oben; dazu Stufe 8 (Fährhafen, P71) an der Ostsee nach dem Merge von P71.
