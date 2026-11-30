@@ -208,7 +208,7 @@ test('Stufenwechsel mit vollem Hafen: nach jedem Ausbau liegt kein Boot auf eine
     }
     const vorschau = sim.stageUpPreview(s, c);
     const vorher = sim.mooredBoats(s).length;
-    s.money = 1e7; s.stageGuests = 1e5; s.guests = 1e5; s.ratings = Array(20).fill(5);
+    s.money = 1e7; s.stageGuests = 1e5; s.guests = 1e5; s.stageFerries = 1e5; s.ratings = Array(20).fill(5);
     s.regionDone = true;   // über die Abschlussstufe (6) hinaus erst nach dem Regionsabschluss (P67, P70)
     const r = sim.advanceStage(s, c);
     assert.ok(r.ok, `Ausbau ${n} nach ${n + 1}`);

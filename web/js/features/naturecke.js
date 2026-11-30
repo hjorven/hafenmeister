@@ -30,7 +30,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
-import { naturLage, naturLageSpaeter, imSchilf as imSchilfLage, inWelt } from '../render/landschaft/naturecke-lage.js';
+import { naturLage, naturLageSpaeter, imSchilf as imSchilfLage, inWelt, lageStufeVon } from '../render/landschaft/naturecke-lage.js';
 import { gelaendeform } from '../render/landschaft/formen.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { REGELN, wahl as wahlVon, angebote as angeboteVon, entscheiden as entscheidenVon, haengeEin, nState } from './naturecke-regeln.js';
@@ -115,8 +115,9 @@ export async function init(game) {
   // Die Suche dauert am PC 0,2 bis 2 s. Sie läuft kurz nach dem Start (nicht beim Laden der Seite) und das
   // Ergebnis kommt in den Spielstand, damit ein geladener Hafen es nicht noch einmal rechnet.
   // Stufe 7 (P70): eigene Lage, falls der Yachthafen Ost die alte Stelle braucht (naturecke-lage.js)
-  const lageStufe = () => ((st()?.stage ?? 1) >= 7 ? 7 : 6);
-  const schluessel = () => { const f = gelaendeform(); return `${f.nr}|${f.seed}|${regionId()}|${HAFEN.stegbild?.nr ?? 0}${lageStufe() >= 7 ? '|7' : ''}`; };
+  // Stufe der Lage: 6, 7 (Yachthafen Ost, P70) oder 9 (Werftgelände, P72), naturecke-lage.js lageStufeVon
+  const lageStufe = () => lageStufeVon(st()?.stage ?? 1);
+  const schluessel = () => { const f = gelaendeform(); const l = lageStufe(); return `${f.nr}|${f.seed}|${regionId()}|${HAFEN.stegbild?.nr ?? 0}${l >= 9 ? '|9' : l >= 7 ? '|7' : ''}`; };
   let lage = null, lageFuer = null, rechenMs = 0;
   function holeLage(rechnen = true) {
     const s = st();

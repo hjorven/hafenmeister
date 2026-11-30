@@ -84,6 +84,7 @@ export function bauflaechen(stufe) {
   out.push(r('hinterland-ost', 220, -84, 340, stufe >= 7 ? -52 : -20, null));   // ab Stufe 7 stehen davor die Läden (P70)
   if (stufe >= 5) out.push(r('aussenkai', 2, 214, 150, 229, 1.3));
   if (stufe >= 7) out.push(r('promenade-ost', 202, -48, 358, -13, 1.2));   // P70: Läden an der Promenade
+  if (stufe >= 9) out.push(r('werft', 362, -44, 470, 160, 1.2));   // P72: Werftgelände mit Halle und Winterlager
   return out;
 }
 

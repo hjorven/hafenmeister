@@ -31,7 +31,7 @@ test('Zahlen stehen in economy.js: volle Kasse, Höchstzahl der Stücke', () => 
   assert.equal(KREATIV, ECONOMY.kreativ);
   assert.ok(KREATIV.kasse >= 100000, 'Kasse reicht für jeden Ausbau');
   assert.ok(KREATIV.maxStuecke >= 50 && KREATIV.maxStuecke <= 300);
-  assert.deepEqual(START_STUFEN, [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(START_STUFEN, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(new Set(STUECKE.map((s) => s.id)).size, STUECKE.length);
   for (const s of STUECKE) assert.ok(s.r > 0 && s.r < 3 && s.name && s.kurz && ['deko', 'ziel'].includes(s.quelle), s.id);
 });
@@ -51,7 +51,7 @@ test('Kreativ-Start: echter Spielstand (kein Testmodus), Stufe wie gewählt, all
     }
   }
   // Unbekannte Stufe: Stufe 1
-  assert.equal(kreativ(9).state.stage, 1);
+  assert.equal(kreativ(10).state.stage, 1);
 });
 
 test('Ein normales Spiel ist kein Kreativ-Hafen und braucht weiter Gäste und Ruf', () => {

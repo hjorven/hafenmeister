@@ -498,6 +498,8 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
       // wie im Spiel (render/services.js): state.bigVisits zählt für Abschluss und Saisonziele
       if (weiter && n) sim.addBigVisit(state, ctx, n);
     }
+    // Abfahrten der Inselfähre zählen für das Ziel der Stufe 8 (P72, wie bridge.js im Spiel)
+    for (const bs of abschluss.besuche) if (bs.art === 'faehre' && bs.fahrten > 0) sim.addStageFerries(state, ctx, bs.fahrten);
     lauf.einStufe[stufe] = (lauf.einStufe[stufe] || 0) + state.stats.totalIncome - geldVorher;
 
     if (zielErreicht()) {
@@ -614,7 +616,7 @@ function langzeit(laeufe, saisons) {
     const ok = res.filter((x) => x.ende);
     const q = (f) => quantil(ok.map(f).filter((v) => v != null), 0.5);
     console.log(`\nLangzeit ${profil} (${ok.length} von ${laeufe} Läufen bis zum Abschluss, danach ${weiter} Tage = ${saisons} Saisons)`);
-    console.log(`Abschluss an Tag ${q((x) => x.ende)}, Geld dabei ${q((x) => x.nach.geldBeiAbschluss)} €, ${[ab + 1, ab + 2].filter((n) => n <= RULES.maxStage).map((n) => `Stufe ${n} ${q((x) => x.stufeTag[n] != null ? x.stufeTag[n] - x.ende : null)} Tage danach`).join(', ')}, letzter Kauf ${q((x) => (x.nach.letzterKaufTag ?? x.ende) - x.ende)} Tage danach`);
+    console.log(`Abschluss an Tag ${q((x) => x.ende)}, Geld dabei ${q((x) => x.nach.geldBeiAbschluss)} €, ${Array.from({ length: RULES.maxStage - ab }, (_, i) => ab + 1 + i).map((n) => `Stufe ${n} ${q((x) => x.stufeTag[n] != null ? x.stufeTag[n] - x.ende : null)} Tage danach`).join(', ')}, letzter Kauf ${q((x) => (x.nach.letzterKaufTag ?? x.ende) - x.ende)} Tage danach`);
     console.log(`Saisontage ohne Kauf nach dem Abschluss: ${q((x) => x.nach.leerTage)} von ${q((x) => x.nach.saisonTage)}, Geld am Ende ${q((x) => x.nach.geldAmEnde)} €`);
     const tage = {}; const summe = {};
     for (const x of ok) {

@@ -511,6 +511,7 @@ export function init(game) {
       const fehlt = [];
       if (!begonnen && adv.missing.includes('guests')) fehlt.push(`${adv.goal.guests - adv.guests} Gäste`);
       if (!begonnen && adv.missing.includes('reputation')) fehlt.push(`Ruf ${num1(adv.goal.reputation)}`);
+      if (!begonnen && adv.missing.includes('ferries')) fehlt.push(`${adv.goal.ferries - adv.ferries} Fährabfahrten`);
       if (mehr) {
         nutzen.push(ab.imBau
           ? `Baustelle läuft: Abschnitt ${ab.fertig + 1} von ${ab.n} ist morgen früh fertig.`
@@ -522,6 +523,8 @@ export function init(game) {
         : [
           adv.goal.guests > 0 ? { name: 'Zufriedene Gäste in dieser Stufe', ist: adv.guests, soll: adv.goal.guests, text: `${adv.guests} von ${adv.goal.guests}` } : null,
           { name: 'Ruf', ist: adv.reputation, soll: adv.goal.reputation, text: `${num1(adv.reputation)} von ${num1(adv.goal.reputation)}` },
+          // Stufe 8 Fährhafen (P72): Abfahrten der Inselfähre in dieser Stufe
+          adv.goal.ferries > 0 ? { name: 'Abfahrten der Inselfähre', ist: adv.ferries ?? 0, soll: adv.goal.ferries, text: `${Math.min(adv.ferries ?? 0, adv.goal.ferries)} von ${adv.goal.ferries}` } : null,
         ].filter(Boolean);
       const nr = mehr ? Math.min(ab.n, ab.fertig + 1) : 1;
       out.push({

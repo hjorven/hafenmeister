@@ -421,10 +421,10 @@ export function dorfPlan() {
 }
 
 /** Anteil der Dorfhäuser, die in einer Hafenstufe stehen (1 Badesteg: Fischerdorf, 6 Seehafen: Kleinstadt). */
-export const DORF_ANTEIL = [0, 0.4, 0.55, 0.7, 0.82, 0.93, 1, 1, 1];
+export const DORF_ANTEIL = [0, 0.4, 0.55, 0.7, 0.82, 0.93, 1, 1, 1, 1];
 /** Höhere Häuser je Stufe: Anteil der innersten Häuser mit 2 bzw. 3 Geschossen. */
-const DORF_ZWEI = [0, 0, 0.1, 0.2, 0.35, 0.5, 0.6, 0.75, 0.85];
-const DORF_DREI = [0, 0, 0, 0, 0, 0.12, 0.25, 0.4, 0.55];
+const DORF_ZWEI = [0, 0, 0.1, 0.2, 0.35, 0.5, 0.6, 0.75, 0.85, 0.9];
+const DORF_DREI = [0, 0, 0, 0, 0, 0.12, 0.25, 0.4, 0.55, 0.65];
 
 /**
  * Welche Häuser des Dorfplans in einer Stufe stehen und wie hoch: vom Kern an der Kreuzung nach außen.
@@ -444,7 +444,7 @@ export function dorfWachstum(plan, stufe) {
 }
 
 /** Wie viele Häuser des Hafenorts je Stufe stehen (Index = Stufe). */
-export const HAFENORT_ANZAHL = [0, 0, 4, 9, 15, 22, 31, 31, 31];
+export const HAFENORT_ANZAHL = [0, 0, 4, 9, 15, 22, 31, 31, 31, 31];
 const HAFENORT_Y = -107;
 /**
  * Bauplätze der Häuserzeile am Hafenort, nach Nähe zur Hafenmitte geordnet; die ersten
@@ -467,9 +467,10 @@ export function hafenortZeile(stufe) {
   return plaetze.slice(0, n).map((p, i) => {
     // Nah an der Hafenmitte zuerst höher: ab Stufe 4 zweigeschossig, in Stufe 6 dreigeschossig;
     // in der Hafenstadt (Stufe 7) ist die halbe Zeile dreigeschossig, keine Hütte bleibt eingeschossig;
-    // im Fährhafen (Stufe 8, P71) sind es sieben von zehn (die Zeile ist schon voll, sie wächst nach oben)
+    // im Fährhafen (Stufe 8, P71) sind es sieben von zehn (die Zeile ist schon voll, sie wächst nach oben),
+    // im Werfthafen (Stufe 9, P72) neun von zehn
     const nah = i < n * 0.4;
-    const geschosse = s >= 8 ? (i < n * 0.7 ? 3 : 2) : s >= 7 ? (i < n * 0.5 ? 3 : 2) : s >= 6 && i < n * 0.3 ? 3 : s >= 4 && nah ? 2 : 1;
+    const geschosse = s >= 9 ? (i < n * 0.9 ? 3 : 2) : s >= 8 ? (i < n * 0.7 ? 3 : 2) : s >= 7 ? (i < n * 0.5 ? 3 : 2) : s >= 6 && i < n * 0.3 ? 3 : s >= 4 && nah ? 2 : 1;
     return {
       px: p.px, py: p.py, dreh: Math.PI / 2 + (p.w - 0.5) * 0.05,
       breite: p.breite, laenge: p.laenge, geschosse,
