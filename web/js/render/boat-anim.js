@@ -618,7 +618,11 @@ class PathTask {
     if (!first) { this.curve = null; return; }
     const dx = first.x - b.x, dz = first.z - b.z;
     const want = Math.atan2(-dz, dx);
-    if (Math.hypot(dx, dz) > b.info.length * 0.5 && Math.abs(wrapAngle(want - b.heading)) > 1.7 && b.speed < 0.4) {
+    // Nach dem Ablegen aus einer engen Ecke (b.engAbgelegt, pushUndock) schon ab 30 Grad auf der Stelle drehen:
+    // dort ist nur der Drehkreis frei, eine Kurve schwenkte das Heck über den Kai (Kutter an FK01/FK02)
+    const eng = b.engAbgelegt;
+    b.engAbgelegt = false;
+    if (Math.hypot(dx, dz) > b.info.length * 0.5 && Math.abs(wrapAngle(want - b.heading)) > (eng ? 0.5 : 1.7) && b.speed < 0.4) {
       this.pivot = true;          // erst auf der Stelle drehen, sonst faehrt das Boot eine Schleife
       this.pivotTo = want;
       return;
@@ -1239,7 +1243,14 @@ class BoatAnim {
     } else if (!big) {
       // laengsseits: parallel neben den Platz, dann die letzte halbe Breite seitlich an den Steg
       // (Leine ueber und heranholen) und dabei genau auf den Platzkurs
-      this.push(new PathTask(pts, { speed, brake, route: opts.route, thrusters: this.info.size !== 'S' && this.info.size !== 'M' }));
+      // Liegt achteraus vom Platz kein freies Wasser (Kutter an FK01/FK02: Kai hinter und vor dem Platz, Steg
+      // dahinter), kommt das Boot von der Seite: querab an eine Stelle mit freiem Drehkreis, dort auf der
+      // Stelle auf den Platzkurs drehen und seitlich heran.
+      const seit = this.rumpfWegFrei(pts.slice(0, 2), b.heading) ? null : this.drehStelleQuerab(b, f);
+      if (seit) {
+        this.push(new PathTask([...(opts.via ?? []), seit], { speed, brake, route: opts.route, thrusters: this.info.size !== 'S' && this.info.size !== 'M' }));
+        this.push(new DrehTask(b.heading));
+      } else this.push(new PathTask(pts, { speed, brake, route: opts.route, thrusters: this.info.size !== 'S' && this.info.size !== 'M' }));
       this.push(new StraightTask(f, { sideways: true, thrusters: this.info.size !== 'S', speed: 0.45, heading: b.heading, ausrichten: true }));
     } else {
       // Grosse Schiffe: parallel zur Kante stoppen, dann mit Querstrahlrudern seitlich heran.
@@ -1411,15 +1422,23 @@ class BoatAnim {
       // Kleine und mittlere Boote laengsseits (Stirnplatz, Kai): so weit seitlich frei, dass sie danach auf
       // der Stelle drehen koennen, ohne mit Bug oder Heck ueber den Steg zu schwenken (Pruefwelle 29.11.,
       // Steg E Kopf: ein L-Boot drehte 2,7 m neben dem Steg und schwenkte darueber). Nur so weit Wasser frei ist.
+      let eng = false;
       if (!pk && !big) {
         const frei = this.mgr.frei, t = (this.info.draft ?? 1) + 0.2;
         const ziel = Math.max(off, L * 0.5 - B * 0.5 + 0.6);
-        for (let o2 = ziel; o2 > off; o2 -= 0.5) {
-          if (!frei || frei(this.x + px * out * o2, this.z + pz * out * o2, B / 2 + 0.3, t)) { off = o2; break; }
+        // Liegt voraus und achteraus kein freies Wasser (enge Ecke am Kai), so weit seitlich hinaus, bis der
+        // ganze Drehkreis frei ist; dort dreht das Boot auf der Stelle (PathTask, b.engAbgelegt)
+        const geradeFrei = this.rumpfWegFrei([{ x: this.x + px * out * ziel, z: this.z + pz * out * ziel }, { x: this.x + px * out * ziel + dx * L, z: this.z + pz * out * ziel + dz * L }], b.heading, true);
+        const dreh = !geradeFrei && frei ? this.drehStelleQuerab(b, { x: this.x, z: this.z }) : null;
+        if (dreh) { off = Math.hypot(dreh.x - this.x, dreh.z - this.z); eng = true; } else {
+          for (let o2 = ziel; o2 > off; o2 -= 0.5) {
+            if (!frei || frei(this.x + px * out * o2, this.z + pz * out * o2, B / 2 + 0.3, t)) { off = o2; break; }
+          }
         }
       }
       const querab = { x: this.x + px * out * off, z: this.z + pz * out * off };
       this.push(new StraightTask(querab, { sideways: true, thrusters: big || pk, speed: big ? 0.35 : pk ? 0.5 : Math.min(0.5, 0.3 + off * 0.03), heading: b.heading }));
+      if (eng) this.push(new CallTask((bt) => { bt.engAbgelegt = true; }));
       // Grosse Schiffe fahren erst geradeaus an der Kante entlang frei, bevor sie abdrehen: sonst
       // schwenkt das Heck gleich neben dem Platz ueber die Kaikante (P84)
       if (big && !pk) {
@@ -1524,6 +1543,22 @@ class BoatAnim {
     }
     const e = pts[pts.length - 1];
     return rumpf(e.x, e.z, endKurs);
+  }
+
+  /** Kleine und mittlere Boote laengsseits: die naechste Stelle querab vom Platz (Pose f), an der der ganze
+   *  Drehkreis frei ist.
+   *  null, wenn es bis anderthalb Bootslaengen hinaus keine gibt. */
+  drehStelleQuerab(b, f) {
+    const frei = this.mgr.frei;
+    if (!frei) return null;
+    const L = this.info.length, B = this.info.beam, t = (this.info.draft ?? 1) + 0.2;
+    const px = Math.sin(b.heading), pz = Math.cos(b.heading), out = -b.side;
+    const r = Math.hypot(L / 2, B / 2) + 0.5;
+    for (let o = Math.max(laengsAbstand(B), L * 0.5 - B * 0.5 + 0.6); o <= L * 1.5; o += 0.5) {
+      const q = { x: f.x + px * out * o, z: f.z + pz * out * o };
+      if (frei(q.x, q.z, r, t)) return q;
+    }
+    return null;
   }
 
   /** Anlauf von vorn fuer grosse Schiffe: Drehpunkt voraus (Drehkreis frei), von dort rueckwaerts mit
