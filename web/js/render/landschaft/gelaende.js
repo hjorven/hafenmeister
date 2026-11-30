@@ -709,7 +709,12 @@ export function punkt(px, py, stufe, region) {
     // und breit aus (30 bis 150 Einheiten), weich zum Ufer hin. Innen bleibt alles wie zuvor (nur tiefer, nie
     // flacher). An der Südkante höchstens 60 Einheiten weit und nicht am Engpass (Seegatt, Durchstich, Nehrung).
     if (sa < 160 && sa > -50) {
-      const sued = py >= SEE_NORD.y0 ? 1 : smooth(SEE_NORD.y0 - 60, SEE_NORD.y0, py) * smooth(60, 140, Math.abs(px - ENGPASS_X));
+      // am Engpass auch nördlich der Südkante nicht (Seegatt-Mündung mit Pricken, Stufe 1 und 2)
+      const amEngpass = (1 - smooth(60, 140, Math.abs(px - ENGPASS_X))) * (1 - smooth(SEE_NORD.y0 + 30, SEE_NORD.y0 + 90, py));
+      // vor den Großschiffpiers bleibt die Nordkante wie bisher: dort rechnen Fähre und Kreuzfahrtschiff ihre Wege
+      // (tests/specs/grossschiffe.spec.mjs, Küste 4 Seed 1: sonst streifte die Inselfähre die Liegewanne)
+      const vorPiers = smooth(-440, -400, px) * (1 - smooth(60, 100, px)) * smooth(SEE_NORD.y1 - 100, SEE_NORD.y1 - 60, py);
+      const sued = (py >= SEE_NORD.y0 ? 1 : smooth(SEE_NORD.y0 - 60, SEE_NORD.y0, py)) * (1 - amEngpass) * (1 - vorPiers);
       if (sued > 0) {
         const e = 30 + 120 * fbm(px / 130, py / 130, 83);
         reede = Math.max(reede, sued * smooth(0, 25, dw) * smooth(e, -50, sa));
