@@ -117,7 +117,7 @@ export function init(game) {
     if (sig !== rundeSig) {
       rundeSig = sig;
       const r = rundeGrund(st);
-      rundeWert = r && ls?.tiefeBei ? rundeImWasser(r, (x, z) => ls.tiefeBei(x, z), { innen: (ANZAHL.see[st] ?? 3) * 8 - 6, meide: meideRunde(ls) }) : r;
+      rundeWert = r && ls?.tiefeBei ? rundeImWasser(r, (x, z) => (ls.tiefeNiedrig ?? ls.tiefeBei)(x, z), { innen: (ANZAHL.see[st] ?? 3) * 8 - 6, meide: meideRunde(ls) }) : r;
     }
     return rundeWert;
   }

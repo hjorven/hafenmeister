@@ -437,7 +437,7 @@ export function initBesuche(game, services) {
   // je Karte zwischengespeichert (die Suche dauert im engen Bodden einige hundert Millisekunden)
   const verholCache = new Map();
   function verholWeg(start, kursL, L, B, tief, see) {
-    const fw = game.fahrwasser, k = fw?.karte, roh = game.landscape?.tiefeBei;
+    const fw = game.fahrwasser, k = fw?.karte, roh = game.landscape?.tiefeNiedrig ?? game.landscape?.tiefeBei;
     if (!fw?.freiRadius || !fw.seeWeg || !k?.sperre || !roh) return null;
     const schluessel = [start.x, start.z, kursL, L, B, tief, see.x, see.z].map((v) => v.toFixed(2)).join('|');
     const alt = verholCache.get(schluessel);

@@ -1,6 +1,6 @@
 // Prueft im laufenden Spiel jede Bootsfahrt gegen Land, Stege und andere Boote.
 //
-//   node tools/fahrwasser-pruefen.cjs [--stufen 1-6] [--stegbilder 0-12 oder 0,7,12] [--sekunden 40] [--geraet pc|handy] [--gelaende 1-10] [--bilder ordner]
+//   node tools/fahrwasser-pruefen.cjs [--stufen 1-6] [--stegbilder 0-12 oder 0,7,12] [--sekunden 40] [--geraet pc|handy] [--gelaende 1-10] [--bilder ordner] [--extra 'revier=nordsee&seed=3']
 //
 // Startet das Spiel mit ?stufe=n&stegbild=m (Testmodus: alles der Stufe gebaut), stellt Tempo 8x ein,
 // laesst wartende Boote laufend selbst einfahren und kassiert. In jedem Bild prueft es alle sichtbaren Boote:
@@ -30,6 +30,7 @@ const SEKUNDEN = Number(arg('sekunden', '40'));
 const GERAET = arg('geraet', 'pc');
 const GELAENDE = arg('gelaende', '') ? bereich(arg('gelaende', '')) : [null];   // Geländeformen 1 bis 10 (?gelaende=N)
 const BILDER = arg('bilder', '');
+const EXTRA = arg('extra', '');   // weitere Adressparameter, z. B. 'revier=nordsee&seed=3'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 
 function serve() {
@@ -138,7 +139,7 @@ function pruefer() {
       const page = await ctx.newPage();
       const log = [];
       page.on('pageerror', (e) => log.push(e.message));
-      await page.goto(`${url}?stufe=${st}&stegbild=${sb}${gf ? `&gelaende=${gf}` : ''}`);
+      await page.goto(`${url}?stufe=${st}&stegbild=${sb}${gf ? `&gelaende=${gf}` : ''}${EXTRA ? '&' + EXTRA : ''}`);
       await page.waitForFunction(() => window.hafenmeister?.sim && window.hafenmeister?.boatView && window.hafenmeister?.fahrwasser, null, { timeout: 30000 });
       await page.waitForTimeout(1500);
       await page.evaluate(pruefer);
@@ -168,7 +169,7 @@ function pruefer() {
         await page.evaluate(({ x, z }) => { const G = window.hafenmeister; G.speed = 0; G.camera?.flyTo?.(x, z); }, b);
         await page.waitForTimeout(1500);
         fs.mkdirSync(BILDER, { recursive: true });
-        await page.screenshot({ path: path.join(BILDER, `fahrwasser-sb${sb}-s${st}-${GERAET}.png`) });
+        await page.screenshot({ path: path.join(BILDER, `fahrwasser-${gf ? 'g' + gf + '-' : ''}sb${sb}-s${st}-${GERAET}.png`) });
       }
       await ctx.close();
     }
