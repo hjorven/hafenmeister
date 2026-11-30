@@ -866,7 +866,9 @@ export function punkt(px, py, stufe, region) {
     // Leuchttürme im Randbereich behalten ihre Landzunge
     for (const [lx, ly] of F.leuchttuerme || []) k *= smooth(50, 140, Math.hypot(px - lx, py - ly));
     if (k > 0) {
-      const ziel = -5;
+      // Reviere mit Gezeiten: 5 m auch bei Niedrigwasser. Vorher 5 m bei mittlerem Pegel, an der Nordsee bei
+      // Ebbe 3,2 m: Korvette und Kreuzfahrtschiff (Wege bei Niedrigwasser geplant) kamen nicht mehr hinaus
+      const ziel = -5 - (g.gezeiten || 0);
       const vorher = h;
       h = h + (ziel - h) * k * k * (3 - 2 * k);
       if (vorher >= 0 && h < 0) return { h, typ: 'wasser', see: 1 };
