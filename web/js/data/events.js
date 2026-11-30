@@ -71,7 +71,7 @@ const TEXTE = [
       nordsee: {
         title: 'Sturm mit Windstau',
         teaser: 'Morgen Sturm aus Nordwest, das Wasser steigt',
-        text: 'Der Wind drückt das Wasser hoch, das Sieltor bleibt zu. Von See läuft niemand ein, Gäste bleiben eine Nacht länger. Wer offen am Stegkopf liegt, bewertet schlechter.',
+        text: 'Windstau, Sieltor zu: Niemand läuft ein, Gäste bleiben eine Nacht länger. Offene Stegköpfe bewerten schlechter.',
       },
     },
   },
@@ -152,7 +152,7 @@ const TEXTE = [
     statt: 'hansewoche',
     title: 'Kutterkorso',
     teaser: 'In zehn Tagen ist Kutterkorso',
-    text: 'Zwei Tage Fest: Die Krabbenkutter fahren geschmückt in langer Reihe hinaus, Gastschiffe und viele Besucher kommen. Abends Feuerwerk.',
+    text: 'Zwei Tage Fest: Geschmückte Kutter fahren in Reihe hinaus, Gastschiffe und Besucher kommen, abends Feuerwerk.',
     weather: { wind: 0.35, fog: 0, rain: 0, sun: 0.85 },
     evening: 'feuerwerk',
   },
