@@ -38,7 +38,7 @@ test('Liegeplätze und Wartebojen sind in jedem Geländebild gleich tief', () =>
           assert.ok(ist >= soll - 0.4, `Bild ${nr} ${name} ${p.id} Stufe ${stufe}: ${ist.toFixed(2)} m statt ${soll} m`);
         }
       }
-      for (let stufe = 1; stufe <= 6; stufe++) {
+      for (let stufe = 1; stufe <= 7; stufe++) {
         for (const b of warteplaetze(stufe, r).bojen) {
           assert.ok(punkt(b.px, b.py, stufe, r).h < -1, `Bild ${nr} ${name} Boje ${b.id} Stufe ${stufe} zu flach`);
         }
@@ -51,7 +51,7 @@ test('Liegeplätze und Wartebojen sind in jedem Geländebild gleich tief', () =>
 test('Bauplätze der Services und Bauflächen bleiben in jedem Geländebild gleich (eben, kein Wald, keine Häuser)', () => {
   const proben = [];
   for (const sv of SERVICES) for (const l of [sv.lage, ...(sv.stufen || []).map((s) => s.lage)].filter(Boolean)) proben.push([l.x, l.y, 'alle']);
-  for (let stufe = 1; stufe <= 6; stufe++) {
+  for (let stufe = 1; stufe <= 7; stufe++) {
     for (const f of bauflaechen(stufe)) {
       const xs = f.poly.map((q) => q[0]), ys = f.poly.map((q) => q[1]);
       for (let k = 0; k < 25; k++) {
@@ -65,11 +65,11 @@ test('Bauplätze der Services und Bauflächen bleiben in jedem Geländebild glei
   for (const name of REVIERE) {
     const r = region(name);
     setzeBild(0);
-    const ref = proben.map(([px, py, st]) => (st === 'alle' ? [1, 3, 5, 6] : [st]).map((s) => punkt(px, py, s, r)));
+    const ref = proben.map(([px, py, st]) => (st === 'alle' ? [1, 3, 5, 6, 7] : [st]).map((s) => punkt(px, py, s, r)));
     for (const nr of BILDER.slice(1)) {
       setzeBild(nr);
       proben.forEach(([px, py, st], i) => {
-        (st === 'alle' ? [1, 3, 5, 6] : [st]).forEach((s, j) => {
+        (st === 'alle' ? [1, 3, 5, 6, 7] : [st]).forEach((s, j) => {
           const p = punkt(px, py, s, r);
           assert.ok(Math.abs(p.h - ref[i][j].h) < 1e-9, `Bild ${nr} ${name} (${px.toFixed(0)}, ${py.toFixed(0)}) Stufe ${s}: Höhe ${p.h.toFixed(2)} statt ${ref[i][j].h.toFixed(2)}`);
           assert.ok(!verboten.has(p.typ), `Bild ${nr} ${name} (${px.toFixed(0)}, ${py.toFixed(0)}) Stufe ${s}: ${p.typ} auf Baufläche`);

@@ -19,11 +19,13 @@ Zahlen in economy.js ändern und die Datei neu schreiben. `tests/zahlen.test.mjs
 | Stufe | Name | Ankünfte/Tag | Mix | Ziel | Ausbau |
 |---|---|---|---|---|---|
 | 1 | Bootssteg am See | 8 | S 1 | 20 Gäste, Ruf 2,5 | Dorfhafen am See, 140 € |
-| 2 | Dorfhafen am See | 18 | S 0,45, M 0,55 | 90 Gäste, Ruf 3 | Durchstich zur Ostsee, 2.200 € |
+| 2 | Dorfhafen am See | 18 | S 0,45, M 0,55 | 90 Gäste, Ruf 3 | Durchstich zur Ostsee, 1.500 € |
 | 3 | Durchstich zur Ostsee | 25 | S 0,32, M 0,4, L 0,28 | 340 Gäste, Ruf 3,5 | Schwimmsteg D, 9.000 € |
 | 4 | Marina | 29 | S 0,24, M 0,34, L 0,42 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai, 19.000 € |
 | 5 | Küstenmarina | 31 | S 0,2, M 0,33, L 0,41, XL 0,06 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe, 31.500 € |
-| 6 | Seehafen | 31 | S 0,18, M 0,32, L 0,42, XL 0,08 | 6 Großschiffbesuche, Ruf 4,5, alle Plätze | - |
+| 6 | Seehafen | 31 | S 0,18, M 0,32, L 0,42, XL 0,08 | 6 Großschiffbesuche, Ruf 4,5, alle Plätze | Yachthafen Ost, 120.000 € |
+| 7 | Hafenstadt | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | 600 Gäste, Ruf 4,5 | Fähranleger, 230.000 € |
+| 8 | Fährhafen | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | Saisonziele | - |
 
 ## Liegegeld je Klasse
 
@@ -58,6 +60,8 @@ Liegegeld je angefangenem Meter Bootslänge (B10); der Grundpreis ist der Schnit
 | Gabelung an Steg D | 5 | 11.000 € | 7 |
 | Steg B verlängern | 5 | 4.000 € | 6 |
 | Yachtsteg | 6 | 13.500 € | 2 |
+| Steg E verlängern | 7 | 38.000 € | 14 |
+| Kopf an Steg E | 7 | 32.000 € | 2 |
 
 ## Versorgung
 
@@ -77,6 +81,12 @@ Liegegeld je angefangenem Meter Bootslänge (B10); der Grundpreis ist der Schnit
 |  | 4 | Restaurant mit Terrasse | 5 | 11.000 € | 200 |
 | Tankstelle | 1 | Zapfsäule | 4 | 2.700 € | 30 |
 |  | 2 | Bootstankstelle | 5 | 6.100 € | 80 |
+| WLAN | 1 | WLAN am Hafenbüro | 3 | 400 € | 12 |
+|  | 2 | WLAN-Antennen an den Stegen | 4 | 1.200 € | 40 |
+| Wäscherei | 1 | Waschmaschine und Trockner | 4 | 600 € | 6 |
+|  | 2 | Waschsalon | 5 | 1.400 € | 20 |
+| Absaugstation | 1 | Absaugstation | 5 | 900 € | 12 |
+|  | 2 | Zweite Absaugstation | 6 | 1.800 € | 30 |
 | Stromsäulen | 1 | Stromsäulen an Steg B | 3 | 1.100 € | - |
 
 ## Hafenbüro
@@ -89,6 +99,93 @@ Liegegeld je angefangenem Meter Bootslänge (B10); der Grundpreis ist der Schnit
 | 4 | Hafenleitstelle | 4 | 4.300 € | automatik |
 
 Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab der Stufe mit nebenkosten: 10 % auf jedes kassierte Liegegeld. Von Hand eingewiesen: +0,25 Anker. Sonderfälle fahren nach 25 s selbst ein.
+
+## Wind
+
+| Was | Wert |
+|---|---|
+| Starkwind | ab Windstärke 0,55, Windlage zählt ab Stufe 2 (nicht am Sturmtag) |
+| Windlage | offen ab 90 m Wellenweg (−0,5 Anker), geschützt bis 35 m (+0,5 Anker), Schwimmsteg dämpft auf 60 % |
+| Große Boote | L, XL: Wind von achtern (Kosinus unter -0,5) −0,25 Anker, Anlegen mit 60 % Tempo |
+| Richtungen | west 24 %, suedwest 20 %, nordwest 14 %, sued 8 %, nord 8 %, ost 10 %, nordost 8 %, suedost 8 %; Wetterlage 3 Tage, ±20 Grad je Tag, Sturm aus west, nordwest |
+
+## Baggern
+
+| Was | Wert |
+|---|---|
+| ab Hafenstufe | 2 |
+| Zieltiefe je Platzgröße | S 1,2 m, M 2 m, L 2,5 m |
+| Platzarten | box, stirn, finger |
+| Kosten je Steg | 160 € plus je flachem Platz und Meter Tiefe: S 80 €, M 110 €, L 150 € |
+| Niedrigwasser | Stufe 2 bis 5, Wind aus west, suedwest, nordwest ab Stärke 0,55: Pegel 0,3 bis 0,6 m tiefer; wer auf Grund sitzt −0,3 Anker |
+
+## Nordsee (Ebbe und Flut)
+
+| Was | Wert |
+|---|---|
+| Revierfaktoren | Hafengeld mal 0,9, Ankünfte mal 1; Bootsarten mal fischer 2, mehrrumpf 1,6, motorboot 1,2, segelyacht 0,8 |
+| Tide | Hub 2,8 m, Periode 12,42 h, erstes Hochwasser 9,5 Uhr, Spring und Nipp alle 14,8 Tage (±20 %) |
+| Zufahrt bei Niedrigwasser | Stufe 1: 0 m, Stufe 2: 0,2 m, Stufe 3: 1,2 m, Stufe 4: 1,6 m, Stufe 5: 2,4 m, Stufe 6: 2,8 m |
+| Skipper planen | 75 % der Boote, die bei Ebbe kämen, legen ihre Ankunft ins Tidenfenster |
+| Nordsee freischalten und Startgeld | frei ab Ostsee-Stufe 5; Startgeld 200 € je Anker Ruf, 600 bis 1000 € |
+| Schleuse (Ausbau zu Stufe 3, Küsten mit Durchstich) | ab Stufe 3, Tor alle 16 s Spielzeit 7 s offen |
+| Trockenfallplätze (Bojenfeld im Watt) | Plate 0,55 m unter dem mittleren Wasser, Ort mit mindestens 0,2 m Wasser, Schwoikreis 7 m |
+| Trockenfallen dürfen | ruderboot, paddelboot, beiboot, jolle, motorboot, fischer |
+| Bonus auf der Plate | fischer +0,3 Anker, motorboot +0,1 Anker |
+
+## Flottillen
+
+| Was | Wert |
+|---|---|
+| ab Hafenstufe | 3 |
+| Tage mit Flottille | Stufe 3: 15 %, Stufe 4: 20 %, Stufe 5: 22 %, Stufe 6: 25 % |
+| Ankunft | 0,35 bis 0,75 des Tages, im Konvoi alle 2,5 s |
+| Bewertung je Crew | alle an einem Steg +0,5 Anker, aufgeteilt −0,5 Anker |
+
+## Havaristen
+
+| Was | Wert |
+|---|---|
+| ab Hafenstufe | 2 |
+| Tage mit Havarist | Stufe 2: 10 %, Stufe 3: 12 %, Stufe 4: 12 %, Stufe 5: 12 %, Stufe 6: 12 %; mindestens 3 Tage Pause |
+| Notruf | 0,12 bis 0,55 des Tages, 45 s Zeit für die Antwort |
+| Belohnung | +1 Anker, Schlepplohn S 30 €, M 60 €, L 90 €, sofort Stammgast |
+
+## Preisstufe
+
+Am Hafenbüro ab Hafenbüro-Stufe 1, eine Wahl je Saison (im Winter für die kommende) und nach jedem Ausbau, Start: normal.
+
+| Stufe | Liegegeld | Ankünfte | Klassen | Anker | Anspruch |
+|---|---|---|---|---|---|
+| guenstig | −10 % | +20 % | S +15 % | +0,25 | Nachsicht bis +0,5 Anker, wenn kein Wunsch erfüllt |
+| normal | - | - | - | - | - |
+| gehoben | +30 % | −15 % | S −20 %, L +20 % | −0,25 | bis −1 Anker, wenn kein Wunsch erfüllt |
+
+## Seltene Besucher
+
+| Was | Wert |
+|---|---|
+| Tage mit Besuch | Stufe 1: 0 %, Stufe 2: 10 %, Stufe 3: 12 %, Stufe 4: 12 %, Stufe 5: 12 %, Stufe 6: 12 %; mindestens 3 Tage Abstand, nie am ersten Tag, nie im Winter |
+| Noch nie gesehen | 4-faches Gewicht bei der Wahl |
+| Ankunft | 0,3 bis 0,7 des Tages |
+| weltumsegler | ab Stufe 2, 3 Nächte, Gewicht 1, Wünsche ehrenplatz, wasser, dusche, waesche |
+| museumsschiff | ab Stufe 3, 2 Nächte, Gewicht 1, Wünsche ehrenplatz, wasser, 12 Tagesgäste |
+| forschungsschiff | ab Stufe 4, 2 Nächte, Gewicht 1, Wünsche ehrenplatz, strom, wlan |
+| koenigsyacht | ab Stufe 5, 1 Nacht, Gewicht 0,7, Wünsche ehrenplatz, strom, wasser, essen |
+| Schaulustige am Ehrenplatz | je Abend Stufe 1: 0 €, Stufe 2: 30 €, Stufe 3: 60 €, Stufe 4: 110 €, Stufe 5: 180 €, Stufe 6: 260 €; koenigsyacht ×2, museumsschiff ×1,5; 10 Leute |
+| schwaene | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 13, 0,1 bis 0,55 des Tages, 160 s im Bild |
+| schweinswal | ab Stufe 3, an 12 % der Tage, Saisontag 1 bis 16, 0,1 bis 0,6 des Tages, 100 s im Bild |
+| seehunde | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 15, 0,1 bis 0,5 des Tages, 240 s im Bild |
+| Foto | Motiv mindestens 6 % der kürzeren Bildseite, 8 % Rand frei |
+
+## Naturecke am Schilf
+
+Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
+
+| Wahl | Kosten | Wirkung |
+|---|---|---|
+| schützen | 300 € | +0,1 Anker für jeden Gast, der einen Abend in der Saison im Hafen lag |
+| bebauen | 900 € | je Abend in der Saison Stufe 2: 20 €, Stufe 3: 50 €, Stufe 4: 90 €, Stufe 5: 140 €, Stufe 6: 200 €, plus 2 € je Gastboot im Hafen |
 
 ## Services
 
@@ -110,9 +207,9 @@ Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab 
 | Grillplatz | 1 | Grillplatz | 2 | 180 € | - | ruf 0,05 |
 | Fahrradverleih | 1 | Fahrradverleih | 3 | 900 € | - | kunden {anteil:0.12, preis:8, wetter:{regen:0.3, sturm:0}}; dienst {anteil:0.18, nur:{klasse:[S, M, L], naechteMax:2}, naechte:1, preis:30, wetter:{regen:0.3, sturm:0}}; tagesgaeste 8 |
 | Eisdiele | 1 | Eisdiele | 4 | 2.200 € | - | kunden {anteil:1.1, preis:3.5, wetter:{regen:0.2, sturm:0}}; tagesgaeste 20; gaeste {S:1.1}; ruf 0,03 |
-| Segelclub | 1 | Segelclub | 3 | 2.200 € | - | proTag 20; ruf 0,08; gaeste {S:1.2}; freischalten [regatta] |
-|  | 2 | Segelschule | 4 | 6.500 € | - | proTag 120; wetter {regen:0.6, sturm:0}; ruf 0,12; gaeste {S:1.3, M:1.05}; freischalten [regatta] |
-|  | 3 | Regattaverein | 4 | 6.800 € | 3,8 | proTag 150; wetter {regen:0.6, sturm:0}; ruf 0,16; gaeste {S:1.15, M:1.1, L:1.05}; freischalten [regatta]; regatta 1,3 |
+| Segelclub | 1 | Segelclub | 3 | 2.200 € | - | proTag 20; ruf 0,08; gaeste {S:1.2}; freischalten [regatta]; jugend 5 |
+|  | 2 | Segelschule | 4 | 6.500 € | - | proTag 120; wetter {regen:0.6, sturm:0}; ruf 0,12; gaeste {S:1.3, M:1.05}; freischalten [regatta]; jugend 8 |
+|  | 3 | Regattaverein | 4 | 6.800 € | 3,8 | proTag 150; wetter {regen:0.6, sturm:0}; ruf 0,16; gaeste {S:1.15, M:1.1, L:1.05}; freischalten [regatta]; regatta 1,3; jugend 11 |
 | Mastenkran | 1 | Mastenkran | 3 | 1.800 € | - | dienst {anteil:0.3, nur:{antrieb:segel, klasse:[M, L]}, naechte:1, preis:45}; gaeste {M:1.2}; dauerlieger {krantage:true, preis:45, nur:{antrieb:segel}} |
 | Bootsausrüster | 1 | Bootsausrüster | 3 | 2.000 € | - | kunden {anteil:0.25, preis:8} |
 |  | 2 | Yachtausrüster mit Motorenwerkstatt | 4 | 4.000 € | - | kunden {anteil:0.25, preis:24}; synergie [{id:travellift, faktor:1.15}]; ruf 0,04 |
@@ -135,6 +232,23 @@ Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab 
 |  | 2 | Kreuzfahrtterminal | 6 | 54.000 € | 4,5 | freischalten [kreuzfahrtschiff]; ruf 0,1; Besuch alle 2 Tage, 9.500 € |
 | Marineanleger | 1 | Marineanleger | 6 | 22.500 € | 4 | freischalten [marine]; sturmschutz 0,1; Besuch alle 5 Tage, 3.600 € |
 |  | 2 | Marinestützpunkt | 6 | 45.000 € | 4,6 | proTag 450; freischalten [marine]; sturmschutz 0,2; ruf 0,08; Besuch alle 3 Tage, 4.200 € |
+| Läden an der Promenade | 1 | Ladenzeile | 7 | 14.000 € | - | kunden {anteil:0.45, preis:9, wetter:{regen:0.7, sturm:0.3}}; tagesgaeste 30; ruf 0,05 |
+|  | 2 | Ladenzeile mit Markthalle | 7 | 32.000 € | 4,4 | kunden {anteil:0.7, preis:11, wetter:{regen:0.85, sturm:0.4}}; tagesgaeste 60; ruf 0,1; synergie [{id:fischhalle, faktor:1.1}] |
+| Fährlinie | 1 | Inselfähre | 8 | 0 € | - | wetter {regen:0.8, sturm:0}; Besuch alle 1 Tage, 650 € |
+|  | 2 | Fährterminal mit Wartehalle | 8 | 30.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
+|  | 3 | Sommerfahrplan | 8 | 40.000 € | 4,6 | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
+|  | 4 | Autodeck mit Vorstau | 8 | 45.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,1; Besuch alle 1 Tage, 1.200 € |
+
+## Jugendtraining
+
+| Was | Wert |
+|---|---|
+| braucht | Segelclub und Slipanlage |
+| Trainingstage | jeden 4. Saisontag ab dem 3.; nicht bei Sturm, Starkwind oder Regatta |
+| Zeit | ins Wasser bei 0,25 des Tages, ohne Bild 0,4 des Tages draußen |
+| Trainerboot | S3-3, 4,8 m, braucht eine Box für den Tag |
+| Belohnung | +0,2 Anker für jeden Gast im Hafen, Beitrag 15 € / 25 € / 40 € |
+| Gruppe je Ausbau | 1: 5 Optis; 2: 6 Optis und 2 Jollen; 3: 8 Optis und 3 Jollen |
 
 ## Ereignisse
 
@@ -144,9 +258,12 @@ Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab 
 | Sommertag | 1 | 8 | 1 | 3 bis 14 | arrivalFactor 1,25; sizeFactor {S:2, M:1.2}; visitorFactor 1,5; serviceIncomeFactor 1,3 |
 | Sturm | 3 | 8 | 1 | 2 bis 16 | seaArrivals false; extraNights 1; satisfaction {outer:-1} |
 | Regatta | 3 | 9 | 1 | 2 bis 16 | arrivalFactor 1,6; kindFactor {jolle:3, segelyacht:3, mehrrumpf:2}; visitorFactor 1,5; serviceIncomeFactor 1,3; ratingBonus 0,25 |
-| Hafenfest | 4 | 11 | 1 | 5 bis 13 | arrivalFactor 1,3; kindFactor {traditionssegler:6}; sizeFactor {XL:2}; visitorFactor 2; serviceIncomeFactor 1,5; ratingBonus 0,25 |
+| Hafenfest | 3 | 18 | 1 | 3 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6}; sizeFactor {XL:2}; visitorFactor 1,6; serviceIncomeFactor 1,3; ratingBonus 0,1 |
 | Mittsommer | 2 | 18 | 1 | 7 bis 7 | arrivalFactor 1,15; visitorFactor 1,6; serviceIncomeFactor 1,3; extraNights 1 |
 | Heringstage | 2 | 18 | 1 | 3 bis 3 | visitorFactor 1,5; serviceIncomeFactor 1,2; kindFactor {M4:2} |
 | Holzboot-Treffen | 3 | 11 | 1 | 3 bis 15 | arrivalFactor 1,2; kindFactor {M2:5, S1:2}; visitorFactor 1,3; ratingBonus 0,15 |
 | Hanse-Woche | 5 | 18 | 2 | 11 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6, M2:2}; sizeFactor {XL:2, L:1.3}; visitorFactor 2,2; serviceIncomeFactor 1,6; ratingBonus 0,3 |
+| Krabbenfest | 2 | 18 | 1 | 7 bis 7 | arrivalFactor 1,15; visitorFactor 1,6; serviceIncomeFactor 1,3; extraNights 1 |
+| Matjestage | 2 | 18 | 1 | 3 bis 3 | visitorFactor 1,5; serviceIncomeFactor 1,2; kindFactor {M4:2} |
+| Kutterkorso | 5 | 18 | 2 | 11 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6, M2:2}; sizeFactor {XL:2, L:1.3}; visitorFactor 2,2; serviceIncomeFactor 1,6; ratingBonus 0,3 |
 

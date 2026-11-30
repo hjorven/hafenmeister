@@ -10,7 +10,7 @@
 // zum Beispiel für die Regel "Wassertiefe mindestens 0,3 m größer als der Tiefgang".
 
 import * as vielfalt from './vielfalt.js';
-import { gelaendeform, natur, beiFormwechsel } from './formen.js';
+import { gelaendeform, natur, beiFormwechsel, engpassArt } from './formen.js';
 import { SEE_NORD, WELT, BEREICH, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
 import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { region as regionNach } from './regionen.js';
@@ -97,6 +97,14 @@ export const seegattHalb = (py) => Math.min(34, 20 + 0.03 * (py - 205) ** 2);
 export const SEEGATT_TIEFE = 2.2;
 
 /** Molen je Stufe als Linienzüge in Planeinheiten, mit Breite. Ab Stufe 3 dazu Wellenbrecher (wellenbrecher). */
+/**
+ * Schwimmwellenbrecher im See ab Stufe 4 (Kette von Betonpontons, render/buildings.js zeichnet ihn),
+ * Öffnung nach Osten zum Fahrwasser. Planeinheiten; breite in Planeinheiten (2,6 m).
+ * Er endet westlich von Steg C: weiter östlich lag er je nach Stegbild nur 1 bis 9 m vor dem Stegkopf
+ * und mitten auf den Kopfplätzen, dort blieb kein Fahrwasser (er ist ein Hindernis in render/boat-view.js).
+ */
+export const SCHWIMMWELLENBRECHER = { ab: 4, punkte: [[-150, 136], [-110, 147], [-80, 151]], breite: 4.2 };
+
 export function molen(stufe) {
   const fest = stufe >= 5 ? [
     { name: 'Westmole', punkte: [[-2, 224], [-10, 282], [18, 312], [96, 320]], breite: 9 },
@@ -136,7 +144,41 @@ export function wellenbrecher(stufe) {
         fertig();
       }
     }
+    // Endet der Wall frei im Wasser, schwenkt er zum Ufer: Sonst führe man außen um ihn herum ins Becken,
+    // und Einfahrt und Seeschleuse (Nordsee) wären umsonst (Kartenprüfung 29.11.2026)
+    // Liegt dort bis zum Ufer nur Wasser (Bucht), läuft er weiter (höchstens 190), bis er Land trifft oder
+    // zum Ufer schwenken kann. Geht beides nicht (Inselhafen, Stufe 6 weit im Westen), schließt ein eigener
+    // Anschluss weiter innen das Becken zum Ufer hin; der Rest des Walls bleibt als Schutz davor.
+    let anschluss = null;
+    const ufer = (xe) => { let yy = y - 8; while (yy > -150 && wasser(xe, yy)) yy -= 8; return wasser(xe, yy) ? null : yy + 4; };
+    // Ein Teilstück hinter einer Landzunge (nr > 1), deren Ufer den Wall berührt, schützt nur eine Bucht außerhalb
+    // des Hafens: kein Schenkel (dort sucht die Seebrücke ihren Strand)
+    const angebunden = nr > 1 && teil && (() => { const yu0 = ufer(teil[0][0]); return yu0 != null && y - yu0 <= 16; })();
+    if (teil && teil.length >= 2 && !angebunden) {
+      const ende0 = teil[teil.length - 1][0];
+      // Ab Stufe 7 liegt der Yachthafen Ost (BECKEN7, x 226 bis 362) südlich des Walls: Der Ostwall schwenkt
+      // erst östlich davon zum Ufer, sonst ginge er mitten durch das Becken
+      const frei = (xe) => !(richtung > 0 && stufe >= 7 && xe < 370);
+      let xe = ende0, yu = frei(xe) ? ufer(xe) : null, land = false;
+      for (let n = 0; yu == null && n < 12; n++) {
+        const nx = xe + richtung * 16;
+        if (!wasser(nx, y) && frei(nx)) { xe = nx - richtung * 4; land = true; break; }
+        xe = nx; yu = frei(xe) ? ufer(xe) : null;
+      }
+      if (land) teil[teil.length - 1] = [xe, y];
+      else if (yu != null) { teil[teil.length - 1] = [xe, y]; teil.push([xe, yu]); }
+      else {
+        // Auch der Anschluss bleibt aus dem Yachthafen Ost heraus: Er lief sonst bei x 284 quer über Steg E
+        // (Küste 3 Seed 7, 7/8, 10/5). Ohne Platz für ihn bleibt der Wall vor dem Becken frei im Wasser.
+        for (let xb = ende0 - richtung * 16; richtung < 0 ? xb < teil[0][0] - 40 : xb > teil[0][0] + 40; xb -= richtung * 16) {
+          if (!frei(xb)) continue;
+          const yb = ufer(xb);
+          if (yb != null) { anschluss = { name: `${name} Anschluss`, punkte: [[xb, y], [xb, yb]], breite: 11 }; break; }
+        }
+      }
+    }
     fertig();
+    if (anschluss) out.push(anschluss);
   };
   if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
   else zug('Wellenbrecher West', [146, 222], -1, -250, 212);
@@ -164,15 +206,40 @@ function flaechenCache(stufe) {
 }
 
 /**
- * Nehrungsstraße ab Stufe 6: vom Westland auf die Nehrung und auf der Seeseite des Binnensees nach Osten
- * bis zum Kai des Außenhafens. Die Anlagen (Marine, Kreuzfahrt, Fischhalle) stehen nördlich davon.
+ * Nehrungsstraße ab Stufe 5: vom Westland auf die Nehrung und auf der Seeseite des Binnensees nach Osten
+ * bis zum Kai des Außenhafens. Die Anlagen (Marine, Kreuzfahrt, Fischhalle) stehen ab Stufe 6 nördlich davon.
+ * Wo keine Nehrung ist (die meisten Küsten), läuft sie als Straßendamm durchs Wasser, sonst wären Kai und
+ * Pieranlagen eine Insel ohne Zufahrt (Kartenprüfung 29.11.2026, docs/zusammenspiel.md).
  */
+/** Breite der Steinböschung neben dem Straßendamm (Planeinheiten). */
+const DAMM_BOESCHUNG = 4;
+/** Westliches Stück der Landstraße (wegePlan, id 'strasse'), an das der Straßendamm anschließt. */
+const DAMM_ANSCHLUSS = [[-330, -88], [-200, -88]];
+
 export function strasseNehrung() {
   return { id: 'nehrungsstrasse', typ: 'strasse', punkte: [[-330, -88], [-366, -40], [-378, 100], [-370, 182], [-350, 192], [0, 192]], breite: 7 };
 }
 
 const _molen = new Map();
 beiFormwechsel(() => { _molen.clear(); });
+
+// Wird die Zufahrt ZUFAHRT6 gebaggert? Nur wenn sie gebraucht wird, nur durch Wasser und flaches Watt
+// (Stand Stufe 5 unter 0,5 m) und nur, wenn sie im tiefen Wasser endet (keine Sackgasse im Watt).
+const _zufahrt = new Map();
+beiFormwechsel(() => { _zufahrt.clear(); });
+function zufahrtFrei(region) {
+  if (!_zufahrt.has(region)) {
+    // frei: kein Land über 0,5 m in der Rinne; noetig: irgendwo flacher als 5 m; tief: Ende im tiefen Wasser
+    let frei = true, noetig = false, tief = true;
+    for (let y = 520; y <= 950 && frei; y += 10) for (let x = -170; x <= -75 && frei; x += 5) {
+      const h = punkt(x, y, 5, region).h;
+      if (h >= 0.5) frei = false; else if (h > -5) noetig = true;
+    }
+    for (let x = -170; x <= -75 && tief; x += 5) if (punkt(x, 990, 5, region).h > -4) tief = false;
+    _zufahrt.set(region, frei && noetig && tief);
+  }
+  return _zufahrt.get(region);
+}
 function molenCache(stufe) {
   if (!_molen.has(stufe)) _molen.set(stufe, molen(stufe));
   return _molen.get(stufe);
@@ -188,6 +255,7 @@ export function buhnen(stufe) {
   for (let x = -380; x <= 400; x += 80) {
     if (x > 110 && x < 245) continue;                       // Engpass und Einfahrt
     if (stufe >= 5 && x > -40 && x < 245) continue;         // Außenhafen
+    if (stufe >= 7 && x > 190 && x < 380) continue;         // Yachthafen Ost (P70)
     if (x > -230 && x < 110) continue;                      // Stege
     // Strand von Norden her suchen: erstes Land unter offener See
     for (let y = 520; y > 0; y -= 4) {
@@ -235,7 +303,12 @@ export function wegePlan(stufe) {
     for (const x of [-120, 20, 160]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
   }
   if (stufe >= 5) w.push({ id: 'kai-aussenhafen', typ: 'promenade', punkte: [[2, 222], [150, 222]], breite: 13 });
-  if (stufe >= 6) w.push(strasseNehrung());
+  if (stufe >= 5) w.push(strasseNehrung());
+  if (stufe >= 7) {
+    // Hafenpromenade Ost (P70) mit zwei Zugängen von der Landstraße
+    w.push({ id: 'promenade-ost', typ: 'promenade', punkte: [[202, -3], [358, -3]], breite: 19 });
+    for (const x of [262, 342]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
+  }
   return w;
 }
 
@@ -294,9 +367,17 @@ function uferArt(art, px, py, h, typ, d, hafenAb) {
 export function hafenAbstand(px, py, stufe = 6) {
   // Stufe 1 und 2 bebauen nur den Westteil (Steg A und B); östlich davon reicht die Natur bis an den Ort
   const x1 = stufe <= 2 ? HAFENFLAECHE_KLEIN_X1 : HAFENFLAECHE.x1;
-  return Math.max(HAFENFLAECHE.x0 - px, px - x1, HAFENFLAECHE.y0 - py, py - HAFENFLAECHE.y1);
+  const a = Math.max(HAFENFLAECHE.x0 - px, px - x1, HAFENFLAECHE.y0 - py, py - HAFENFLAECHE.y1);
+  if (stufe < 7) return a;
+  // Stufe 7 (P70): Yachthafen Ost mit Promenade gehört dazu
+  const O = HAFENFLAECHE_OST7;
+  return Math.min(a, Math.max(O.x0 - px, px - O.x1, O.y0 - py, py - O.y1));
 }
 const HAFENFLAECHE_KLEIN_X1 = 0;
+/** Stufe 7 (P70): Yachthafen Ost, Promenade und Läden östlich der Barkasse. */
+export const HAFENFLAECHE_OST7 = { x0: 200, x1: 366, y0: -92, y1: 226 };
+/** Stufe 7: aufgeschüttete Promenade Ost (wie KAIFLAECHE, Pflaster bis y -13, dahinter Gras für die Läden). */
+export const KAI7 = { x0: 202, x1: 358, y0: -48, y1: 6 };
 
 function inPoly(px, py, poly) {
   let inside = false;
@@ -463,7 +544,15 @@ const BARKASSE6 = [[200, 0], [252, 0], [252, 150], [226, 178], [200, 178]];
 // Stufe 1 und 2: natürliche Rinne im See vor und hinter dem Seegatt (Mittellinie, halbe Breite)
 const SEEGATT_RINNE = { y0: 110, y1: 300, halb: 14 };
 // Stufe 6: Liegewanne an der Grossschiffspier westlich der Westmole (wie skripte/konzeptbilder/hafen_von_oben.py)
-const PIERWANNE6 = [[-365, 228], [20, 228], [20, 520], [-365, 520]];   // Marinepier und Kreuzfahrtpier, nach Norden auslaufend (Abstimmung Thread Anlagen)
+const PIERWANNE6 = [[-365, 228], [20, 228], [20, 520], [-365, 520]];
+// Zufahrt zum Kreuzfahrtplatz (Kartenprüfung 29.11.2026): Der Platz liegt am Nordrand der Pierwanne. Lag
+// nördlich davon flaches Watt (Küste 7, Seed 3), kam das 180-m-Schiff schräg von der Seite und schwenkte beim
+// Einlaufen über die eigene Pier und die XL-Wanne. Gebaggert wird nur, wenn in der Rinne kein Land über 0,5 m
+// liegt (keine Sandbank, Nehrung oder Insel, siehe zufahrtFrei); auf tiefen Küsten ändert sie nichts.
+const ZUFAHRT6 = [[-175, 500], [-70, 500], [-70, 960], [-175, 960]];
+// Stufe 7 (P70): Yachthafen Ost, ins Land gegraben östlich der Barkasse (wie BECKEN7 in skripte/konzeptbilder/hafen_von_oben.py)
+// Nach Norden bis y 220 offen, damit XL-Yachten an den Kopfplätzen E27/E28 auf jeder Küste Raum zum Drehen haben
+export const BECKEN7 = [[226, 0], [358, 0], [362, 100], [360, 220], [226, 220]];
 
 // ------------------------------------------------------------------ Geländeformen (formen.js, natur.js)
 
@@ -496,7 +585,8 @@ export function punkt(px, py, stufe, region) {
   const see = seeOffen;
   const hafenAb = hafenAbstand(px, py, stufe);
   // Ab Stufe 3 wird die Kaifläche aufgeschüttet, auch wo die Natur dort eine Bucht hatte
-  const kai = stufe >= 3 && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && py <= Math.min(KAIFLAECHE.y1, stegUfer(px)) && py > KAIFLAECHE.y0;
+  const kai = (stufe >= 3 && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && py <= Math.min(KAIFLAECHE.y1, stegUfer(px)) && py > KAIFLAECHE.y0)
+    || (stufe >= 7 && px > KAI7.x0 && px <= KAI7.x1 && py <= KAI7.y1 && py > KAI7.y0);
   let h, typ;
 
   if (q.L >= 0 || kai) {
@@ -584,6 +674,8 @@ export function punkt(px, py, stufe, region) {
         }
       }
     }
+    // Straße über den Damm zum Festland, wenn der Hafenort sonst auf einer Insel läge (natur.js landweg)
+    if (N.landweg && abstandZuLinie(px, py, N.landweg.punkte) < 4.5) typ = 'weg';
   } else {
     // ---------------- Wasser: Lagune, Bodden, Fluss, Förde oder offene See
     const dw = Math.max(0, -q.d);
@@ -613,7 +705,24 @@ export function punkt(px, py, stufe, region) {
     // Schilfufer: flacher Saum vor dem Land, in dem das Schilf steht
     if (q.stil.ufer === 'schilf' && dw < 7 && pflichtAbstand(px, py, N) > 4) h = Math.max(h, -0.25 - 0.06 * dw);
     // Mindesttiefe vor der Einfahrt (Reede, Ankerfelder) und in der Zufahrt
-    const reede = smooth(0, -50, seeAbstand(px, py, N));
+    const sa = seeAbstand(px, py, N);
+    let reede = smooth(0, -50, sa);
+    // Kartenprüfung 29.11. (Küste 4 bis 6): In flachem Wasser (Bodden, Schären) lag die Reede als scharfes
+    // Rechteck aus dunklem Wasser im Bild, wie ein Schwimmbecken. Sie läuft darum nach allen Seiten unregelmäßig
+    // und breit aus (30 bis 150 Einheiten), weich zum Ufer hin. Innen bleibt alles wie zuvor (nur tiefer, nie
+    // flacher). An der Südkante höchstens 60 Einheiten weit und nicht am Engpass (Seegatt, Durchstich, Nehrung).
+    if (sa < 160 && sa > -50) {
+      // am Engpass auch nördlich der Südkante nicht (Seegatt-Mündung mit Pricken, Stufe 1 und 2)
+      const amEngpass = (1 - smooth(60, 140, Math.abs(px - ENGPASS_X))) * (1 - smooth(SEE_NORD.y0 + 30, SEE_NORD.y0 + 90, py));
+      // vor den Großschiffpiers bleibt die Nordkante wie bisher: dort rechnen Fähre und Kreuzfahrtschiff ihre Wege
+      // (tests/specs/grossschiffe.spec.mjs, Küste 4 Seed 1: sonst streifte die Inselfähre die Liegewanne)
+      const vorPiers = smooth(-440, -400, px) * (1 - smooth(60, 100, px)) * smooth(SEE_NORD.y1 - 100, SEE_NORD.y1 - 60, py);
+      const sued = (py >= SEE_NORD.y0 ? 1 : smooth(SEE_NORD.y0 - 60, SEE_NORD.y0, py)) * (1 - amEngpass) * (1 - vorPiers);
+      if (sued > 0) {
+        const e = 30 + 120 * fbm(px / 130, py / 130, 83);
+        reede = Math.max(reede, sued * smooth(0, 25, dw) * smooth(e, -50, sa));
+      }
+    }
     if (reede > 0) h = Math.min(h, h + (-4.6 - (g.gezeiten || 0) - h) * reede);
     // Fahrrinne in die offene See: ausgebaggert, wo das Wasser von Natur aus flacher ist
     const R = fahrrinne();
@@ -658,7 +767,9 @@ export function punkt(px, py, stufe, region) {
       typ = 'wasser';
     } else if (py > ln - 50 && py <= ln - 12 && dx < halb + 24 && h < 0 && h > -ziel) {
       h += (-ziel - h) * zunge;
-    } else if (py > ln - 4 && py < 226 && dx < halb + fase + 4 && h > -0.5) {
+    } else if (py > ln - 4 && py < 226 && dx < halb + fase + 4 && h > -0.5 && engpassArt() === 'durchstich') {
+      // Steinschüttung an den Ufern des Durchstichs. An offenen Küsten gibt es kein Ufer zu sichern: dort hob
+      // sie flaches Wasser neben der Einfahrt als graue Platte auf 1 m (Kartenprüfung 29.11.2026, Küste 7 bis 9).
       h = 1.0; typ = 'steinschuettung';
     }
     if (stufe >= 5) {
@@ -672,8 +783,15 @@ export function punkt(px, py, stufe, region) {
     if (stufe >= 6) {
       const v6 = h;
       h = graben(h, px, py, PIERWANNE6, 8.5, 40, 2);
+      if (py > 480 && py < 1000 && px > -215 && px < -30 && zufahrtFrei(region)) h = graben(h, px, py, ZUFAHRT6, 8.5, 30, 2);
       if (py > 6) h = graben(h, px, py, BARKASSE6, 2.4, 10);
       if (v6 >= 0 && h < 0) typ = 'wasser';
+    }
+    if (stufe >= 7 && py > 6) {
+      // Yachthafen Ost (P70): Becken ins Land gegraben, tief genug für XL am Kopf von Steg E
+      const v7 = h;
+      h = graben(h, px, py, BECKEN7, 3.8 + 0.3 * wob, 12);
+      if (v7 >= 0 && h < 0) typ = 'wasser';
     }
   } else if (py > SEEGATT_RINNE.y0 && py < SEEGATT_RINNE.y1) {
     // Natürliches Seegatt durch die Nehrung: Rinne mit flachen Rändern, an den Enden Sandhaken.
@@ -711,14 +829,25 @@ export function punkt(px, py, stufe, region) {
     if (px < f.bb[0] || px > f.bb[2] || py < f.bb[1] || py > f.bb[3]) continue;
     if (inPoly(px, py, f.poly)) { h = f.hoehe ?? 1.2; typ = f.typ ?? 'pflaster'; }
   }
-  if (stufe >= 6 && px < 4 && (h >= 0 || py > 150)) {
+  if (stufe >= 5 && px < 8 && px > -400) {
     const w = strasseNehrung();
+    // Der Damm reicht ein Stück unter den Kai (ab x -4), damit kein Wasserspalt an der Straßenspitze bleibt
+    // (nur zur See hin, hafenseitig bleibt die Spitze bei x 0: dort fahren die Boote zu Steg C)
+    const punkte = py >= 192 ? [...w.punkte.slice(0, -1), [6, 192]] : w.punkte;
+    // Damm bis an die Landstraße heran: ihr Westende bei x -330 liegt auf manchen Küsten noch im Wasser
+    const dw = Math.min(abstandZuLinie(px, py, punkte), py < -60 ? abstandZuLinie(px, py, DAMM_ANSCHLUSS) : Infinity);
     // Auf der Seeseite eine Einheit breiter als gezeichnet: schließt den Spalt zu den Anlagenflächen, die bei
     // y 196 beginnen. Zum Hafen hin bleibt es bei der gezeichneten Breite (dort liegen Gassen vor den Boxen)
-    if (abstandZuLinie(px, py, w.punkte) < w.breite / 2 + (py > 194 ? 1 : 0)) {
-      typ = 'weg';
-      if (py > 150) h = Math.max(0.6, Math.min(h, 1.0));   // auf der Nehrung eben, am Seeufer aufgeschüttet
-    } else if (h < 0 && py > 194 && abstandZuLinie(px, py, w.punkte) < w.breite / 2 + 9 && q.L > -5) {
+    if (dw < w.breite / 2 + (py > 194 ? 1 : 0)) {
+      if (h >= 0 || py > 150) typ = 'weg';
+      // auf der Nehrung eben, am Seeufer und über offenem Wasser als Damm aufgeschüttet
+      if (py > 150 || h < 0.6) { h = Math.max(0.6, Math.min(h, 1.0)); typ = 'weg'; }
+    } else if (h < 0 && (px < -340 || py < -60) && dw < w.breite / 2 + DAMM_BOESCHUNG) {
+      // Böschung des Straßendamms: Steinschüttung bis knapp unter Wasser. Nur am Stück nach Süden; längs des
+      // Hafens (y 192) endet der Damm mit gerader Kante, dort liegen die Gassen vor den Boxen von Steg C
+      h = Math.max(h, 0.5 - (dw - w.breite / 2) * (1.3 / DAMM_BOESCHUNG));
+      typ = 'steinschuettung';
+    } else if (h < 0 && py > 194 && dw < w.breite / 2 + 9 && q.L > -5) {
       // Flache Wasserpfütze zwischen Straße und dem Naturland gleich dahinter: als Strand verfüllt
       h = 0.3; typ = 'sand';
     }

@@ -68,7 +68,9 @@ test('Keine Wellen: in jeder Stufe, bei Ruf 5 und an Regattatagen mindestens der
         s.day = 2;
         sim.tick(s, c, 0);
         const t = s.upcoming.map((b) => b.arriveAt);
-        for (let i = 1; i < t.length; i++) assert.ok(t[i] - t[i - 1] >= gap - 0.05, `Stufe ${stufe}, Faktor ${faktor}: ${t[i - 1]} -> ${t[i]}`);
+        // Ausnahme: eine Flottille (P32) kommt gewollt dicht im Konvoi
+        const konvoi = (i) => s.upcoming[i].flotte && s.upcoming[i - 1].flotte?.id === s.upcoming[i].flotte.id;
+        for (let i = 1; i < t.length; i++) assert.ok(konvoi(i) || t[i] - t[i - 1] >= gap - 0.05, `Stufe ${stufe}, Faktor ${faktor}: ${t[i - 1]} -> ${t[i]}`);
       }
     }
   }
@@ -83,13 +85,15 @@ test('Kein Fließband: Abstände unregelmäßig, keine lange Lücke bei vollem T
       // voller Tag: Hochsaison (P20 G5), im Frühling kommen weniger Boote mit längeren Abständen
       s.day = RULES.seasonParts?.find((p) => p.id === 'sommer')?.from ?? 2;
       sim.tick(s, ctx, 0);
-      const t = s.upcoming.map((b) => b.arriveAt);
+      // Spätankömmling (P53): das letzte Boot kommt abends, der späte Nachmittag ist dann um einen Abstand ruhiger
+      const spaet = s.upcoming.some((b) => b.spaet);
+      const t = s.upcoming.filter((b) => !b.spaet).map((b) => b.arriveAt);
       if (t.length < 12) continue;
       const d = t.slice(1).map((x, i) => Math.round((x - t[i]) * 10) / 10);
       const from = RULES.dayLength * RULES.arrivalFrom;
       const bis = RULES.dayLength * RULES.arrivalWindow;
       assert.ok(t[0] - from <= RULES.arrivalMaxGap + 0.05, `Stufe ${stufe}: Loch am Anfang ${t[0]}`);
-      assert.ok(bis - t.at(-1) <= 2 * RULES.arrivalMaxGap, `Stufe ${stufe}: Loch am Ende ${t.at(-1)}`);
+      assert.ok(bis - t.at(-1) <= (spaet ? 3 : 2) * RULES.arrivalMaxGap, `Stufe ${stufe}: Loch am Ende ${t.at(-1)}`);
       // Bei weniger Booten als dem Höchstwert werden die Abstände etwas gestreckt
       assert.ok(Math.max(...d) <= 1.5 * RULES.arrivalMaxGap, `Stufe ${stufe}: Lücke ${d}`);
       // nicht im Takt: mindestens drei verschiedene Abstände (auf ganze Sekunden) und nicht alle gleich lang

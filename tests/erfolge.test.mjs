@@ -37,9 +37,13 @@ function partie(seed) {
 
 // Diese Erfolge kommen aus Modulen der Oberfläche (Tagesziele, Stammgäste, Ereignisse) oder erst im
 // Endlosspiel nach dem Abschluss; sie werden unten einzeln geprüft.
-const NICHT_IN_PARTIE = ['tagesziele', 'wochenziel', 'stammgast', 'stammgaeste', 'sturm', 'gesamt-2', 'region', 'fuenf-anker'];
+// Seltene Besucher (P40) kommen aus features/besucher.js (Hooks und Fotomodus), eigener Test in tests/besucher.test.mjs.
+// stufe-7, stufe-8: Die Partie endet mit dem Regionsabschluss, Stufe 7 (Hafenstadt, P70) und 8 (Fährhafen, P71)
+// kommen erst danach (eigener Test unten).
+const NICHT_IN_PARTIE = ['stufe-7', 'stufe-8', 'tagesziele', 'wochenziel', 'stammgast', 'stammgaeste', 'sturm', 'gesamt-2', 'region', 'fuenf-anker',
+  'hoher-besuch', 'seltene-schiffe', 'tierfreund', 'fotoalbum', 'postkarten', 'hafenfreunde'];
 
-test('Liste: eindeutige ids, gültige Gruppen und Dinge, Schilder für Stufe 2 bis 6', () => {
+test('Liste: eindeutige ids, gültige Gruppen und Dinge, Schilder für Stufe 2 bis 8', () => {
   const ids = E.ERFOLGE.map((e) => e.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const e of E.ERFOLGE) {
@@ -47,7 +51,7 @@ test('Liste: eindeutige ids, gültige Gruppen und Dinge, Schilder für Stufe 2 b
     assert.ok(['wimpel', 'pokal', 'schild'].includes(e.ding), `${e.id}: Ding`);
     assert.ok(e.titel && e.text, `${e.id}: Texte`);
   }
-  assert.deepEqual(E.ERFOLGE.filter((e) => e.ding === 'schild').map((e) => e.stufeSchild), [2, 3, 4, 5, 6]);
+  assert.deepEqual(E.ERFOLGE.filter((e) => e.ding === 'schild').map((e) => e.stufeSchild), [2, 3, 4, 5, 6, 7, 8]);
   assert.ok(E.ERFOLGE.filter((e) => e.ding === 'pokal').length <= 7, 'Pokaltreppe hat 7 Plätze');
   assert.ok(E.ERFOLGE.filter((e) => e.ding === 'wimpel').length <= 24, 'Erfolgsmast hat 24 Plätze');
 });
@@ -95,6 +99,28 @@ test('Erfolge aus der Oberfläche: Tagesziele, Wochenziel, Sturm, Stammgäste, A
   assert.deepEqual(E.pruefen(state, h).map((e) => e.id).sort(), ['stammgaeste', 'stammgast']);
   E.zaehle(state, [{ type: 'regionDone', region: 'ostsee', day: 5 }]);
   assert.deepEqual(E.pruefen(state, h).map((e) => e.id), ['region']);
+});
+
+test('Schild der Hafenstadt (Stufe 7, P70): erst mit dem Ausbau nach der Regionsfeier', () => {
+  const state = createState({ seed: 1 });
+  const h = { fortschritt: null, ruf: 4.5 };
+  state.stage = 6;
+  assert.ok(!E.pruefen(state, h).some((e) => e.id === 'stufe-7'));
+  state.stage = 7;
+  const neu = E.pruefen(state, h).find((e) => e.id === 'stufe-7');
+  assert.ok(neu, 'Schild Stufe 7');
+  assert.equal(neu.titel, 'Hafenstadt');
+});
+
+test('Schild des Fährhafens (Stufe 8, P71): mit dem Fähranleger', () => {
+  const state = createState({ seed: 1 });
+  const h = { fortschritt: null, ruf: 4.5 };
+  state.stage = 7;
+  assert.ok(!E.pruefen(state, h).some((e) => e.id === 'stufe-8'));
+  state.stage = 8;
+  const neu = E.pruefen(state, h).find((e) => e.id === 'stufe-8');
+  assert.ok(neu, 'Schild Stufe 8');
+  assert.equal(neu.titel, 'Fährhafen');
 });
 
 test('5 Sterne und Woche nur Lob zählen die schlechteste Bewertung des Abends', () => {

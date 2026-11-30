@@ -110,6 +110,28 @@ test('Tag 1: nur Boote der Stufe 1 kommen, verteilt auf den Tag', () => {
   assert.equal(s.upcoming.length, 0);
 });
 
+test('Einstieg hält ein Boot mit ruhender Geduld: es fährt nicht weg, nach dem Loslassen zählt die Geduld neu', () => {
+  const s = quietState();
+  const b = waitingBoat(s);
+  sim.holdBoat(s, b.id, true, { geduld: false });
+  let ev = sim.tick(s, ctx, RULES.queue.patience * 3);
+  assert.ok(!ev.some((e) => e.type === 'turnedAway'), 'gehaltenes Boot fährt nicht aus Ungeduld weg');
+  assert.equal(sim.patienceLeft(s, ctx, b.id), RULES.queue.patience);
+  assert.equal(sim.patienceRunning(s, ctx, b.id), false);
+  sim.holdBoat(s, b.id, false);
+  assert.equal(s.boats[b.id].geduldRuht, undefined);
+  assert.equal(sim.patienceLeft(s, ctx, b.id), RULES.queue.patience, 'nach dem Loslassen volle Geduld');
+  ev = sim.tick(s, ctx, RULES.queue.patience - 2);
+  assert.ok(!ev.some((e) => e.type === 'turnedAway'));
+  ev = sim.tick(s, ctx, 3);
+  assert.ok(ev.some((e) => e.type === 'turnedAway' && e.boatId === b.id && e.reason === 'patience'));
+  // Ausgewählt (ohne Option) bleibt die Geduld wie bisher
+  const s2 = quietState();
+  const b2 = waitingBoat(s2);
+  sim.holdBoat(s2, b2.id, true);
+  assert.ok(sim.tick(s2, ctx, RULES.queue.patience + 1).some((e) => e.type === 'turnedAway' && e.boatId === b2.id));
+});
+
 test('Warten: wer zu lange wartet oder keinen Platz in der Schlange hat, fährt weiter', () => {
   const s = quietState();
   const b = waitingBoat(s);
@@ -892,4 +914,23 @@ test('A10 mit echtem Hafen: wenig gebaut heißt seltener, ausgebaut kommt die vo
   // Alle Stegprojekte der Stufe gebaut: volle Mischung
   const voll = sim.applyTestStage(createState({ seed: 4, rules: echt.rules }), echt, 3);
   for (const v of Object.values(sim.sizeBerthFactors(voll, echt))) assert.equal(v, 1);
+});
+
+test('Die Ansicht meldet die echte Boje: zwei Wartende teilen keine Bojennummer', () => {
+  const s = quietState();
+  const make = (id) => ({ ...waitingBoat(createState({ seed: id })), id, status: 'waiting', waitSpot: 1, atBuoy: false, atBuoySince: null });
+  s.boats[301] = make(301); s.boats[302] = make(302); s.boats[303] = make(303);
+  s.queue = [301, 302, 303];
+  // 301 liegt an Boje 1; 302 fand sie belegt und liegt an Boje 2; 303 ankert
+  sim.markAtBuoy(s, ctx, 301, 1);
+  sim.markAtBuoy(s, ctx, 302, 2);
+  sim.markAtBuoy(s, ctx, 303, null);
+  assert.deepEqual([s.boats[301].waitSpot, s.boats[302].waitSpot, s.boats[303].waitSpot], [1, 2, null]);
+  assert.equal(s.boats[302].atBuoy, true);
+  // eine Boje, an der schon ein anderes Boot liegt, wird nicht doppelt vergeben
+  sim.markAtBuoy(s, ctx, 302, 1);
+  assert.equal(s.boats[302].waitSpot, 2);
+  // ohne Angabe (alte Meldung) bleibt die Nummer
+  sim.markAtBuoy(s, ctx, 301);
+  assert.equal(s.boats[301].waitSpot, 1);
 });

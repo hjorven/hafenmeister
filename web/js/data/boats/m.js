@@ -47,9 +47,9 @@ const C = {
 // Gästeprofil je Art (Roadmap P19): wishes = Wünsche, die diese Art haben kann (Schnitt mit den Wünschen
 // der Stufe), feeFactor = Liegegeld mal Grundpreis M, arrivalWeight = wie oft sie unter den M-Booten kommt.
 export const TYPES = [
-  { id: 'M1', name: 'Kleinkreuzer', fromStage: 2, crew: [2, 4], length: [6, 8.5], beam: [2.2, 2.8], draft: [0.3, 1.4], wishes: ['wc', 'dusche', 'essen', 'strom'], feeFactor: 1.0, arrivalWeight: 3 },
-  { id: 'M2', name: 'Klassiker aus Holz', fromStage: 3, crew: [2, 4], length: [7, 9], beam: [2.0, 2.8], draft: [1.1, 1.5], wishes: ['wc', 'dusche', 'essen'], feeFactor: 1.0, arrivalWeight: 1 },
-  { id: 'M3', name: 'Kajütmotorboot', fromStage: 2, crew: [2, 5], length: [6.5, 9], beam: [2.5, 3.2], draft: [0.6, 0.9], wishes: ['wc', 'dusche', 'strom', 'diesel'], feeFactor: 1.1, arrivalWeight: 2 },
+  { id: 'M1', name: 'Kleinkreuzer', fromStage: 2, crew: [2, 4], length: [6, 8.5], beam: [2.2, 2.8], draft: [0.3, 1.4], wishes: ['wc', 'dusche', 'essen', 'strom', 'wasser'], feeFactor: 1.0, arrivalWeight: 3, group: [3, 5] },
+  { id: 'M2', name: 'Klassiker aus Holz', fromStage: 3, crew: [2, 4], length: [7, 9], beam: [2.0, 2.8], draft: [1.1, 1.5], wishes: ['wc', 'dusche', 'essen', 'wasser'], feeFactor: 1.0, arrivalWeight: 1, group: [3, 4] },
+  { id: 'M3', name: 'Kajütmotorboot', fromStage: 2, crew: [2, 5], length: [6.5, 9], beam: [2.5, 3.2], draft: [0.6, 0.9], wishes: ['wc', 'dusche', 'strom', 'diesel', 'wasser', 'wlan', 'absaugen'], feeFactor: 1.1, arrivalWeight: 2, group: [3, 4] },
   { id: 'M4', name: 'Fischerboot', fromStage: 2, crew: [2, 5], length: [6, 9], beam: [2.4, 3.2], draft: [0.6, 1.0], wishes: [], feeFactor: 1.0, arrivalWeight: 1 },
 ];
 
@@ -389,6 +389,40 @@ export const MODELS = [
     palettes: [
       { hull: C.blau, deck: C.hellgrau, cabin: C.weiss, trim: C.rot, cover: C.persenningRot, under: C.antifoulingRot, accent: C.gelb },
       { hull: C.dunkelrot, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningBlau, under: C.antifouling, accent: C.gelb },
+    ],
+  },
+  // Krabbenkutter (Nordsee, P89): nur in Nordsee-Häfen (revier), dort bekommen die Fischerplätze zuerst sie
+  // (sim.js fillReservedBerths). Vorbild: Krabbenkutter in Neuharlingersiel, Greetsiel und Büsum, kleiner
+  // gezeichnet (Klasse M), mit den hochgeklappten Auslegern, an denen die Baumkurren hängen.
+  {
+    id: 'M4-6', typeId: 'M4', name: 'Kleiner Krabbenkutter', fromStage: 2, revier: 'nordsee',
+    length: 7.4, beam: 2.6, draft: 0.6, airDraft: 5.6, mooring: 'fischer',
+    form: 'Steuerhaus achtern, Mast mit zwei Auslegern, Baumkurren, Krabbenkocher',
+    look: {
+      hull: { bowWidth: 0, sternWidth: 0.7, fullness: 0.7, freeboard: 0.95, sheerBow: 0.35, sheerStern: 0.1, depth: 0.5, bottom: 'flach', bowOver: 0.03, sternOver: 0.02, keelPow: 4, keel: 'kurz', rudder: 'angehaengt', bulwark: 0.35 },
+      cabins: [{ x0: -0.42, x1: -0.2, hw: 0.36, h: 1.45, inset: 0.02, rakeAft: 0.0, rakeFore: 0.04, taper: 0.0, windows: { kind: 'band', from: 0.55, to: 0.85 }, roof: 'trim' }],
+      rig: { kind: 'keins' },
+      extras: [{ kind: 'ausleger', x: 0.08, height: 4.8 }, { kind: 'kocher', x: -0.1 }, { kind: 'netzkisten', count: 2 }, { kind: 'reifenfender', count: 4 }],
+    },
+    palettes: [
+      { hull: C.dunkelgruen, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningSand, under: C.antifoulingRot, accent: C.gelb },
+      { hull: C.blau, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningSand, under: C.antifoulingRot, accent: C.gelb },
+      { hull: C.dunkelrot, deck: C.hellgrau, cabin: C.weiss, trim: C.weiss, cover: C.persenningSand, under: C.antifouling, accent: C.gelb },
+    ],
+  },
+  {
+    id: 'M4-7', typeId: 'M4', name: 'Krabbenkutter', fromStage: 3, revier: 'nordsee',
+    length: 9.0, beam: 3.2, draft: 0.9, airDraft: 6.8, mooring: 'fischer',
+    form: 'Ruderhaus vorn, lange Ausleger, Arbeitsdeck achtern',
+    look: {
+      hull: { bowWidth: 0, sternWidth: 0.72, fullness: 0.7, freeboard: 1.0, sheerBow: 0.4, sheerStern: 0.08, depth: 0.55, bottom: 'flach', bowOver: 0.03, sternOver: 0.02, keelPow: 4, keel: 'kurz', rudder: 'angehaengt', bulwark: 0.35 },
+      cabins: [{ x0: 0.1, x1: 0.32, hw: 0.36, h: 1.5, inset: 0.02, rakeAft: 0.0, rakeFore: 0.05, taper: 0.1, windows: { kind: 'band', from: 0.55, to: 0.88 }, roof: 'trim' }],
+      rig: { kind: 'keins' },
+      extras: [{ kind: 'ausleger', x: -0.05, height: 5.8, laenge: 5.4 }, { kind: 'kocher', x: -0.3 }, { kind: 'fischkoerbe', count: 3 }, { kind: 'reifenfender', count: 4 }],
+    },
+    palettes: [
+      { hull: C.marine, deck: C.hellgrau, cabin: C.weiss, trim: C.gelb, cover: C.persenningSand, under: C.antifoulingRot, accent: C.rot },
+      { hull: C.dunkelgruen, deck: C.hellgrau, cabin: C.weiss, trim: C.rot, cover: C.persenningSand, under: C.antifoulingRot, accent: C.gelb },
     ],
   },
 ];

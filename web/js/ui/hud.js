@@ -11,15 +11,25 @@ const SONDERFALL_LABEL = {
   gross: 'Großes Schiff',
   sondergast: 'Sondergast',
   einzigerPlatz: 'Nur eine Box passt',
+  flottille: 'Flottille',
 };
-const FACILITY_LABEL = { wc: 'Toilette', dusche: 'Dusche', essen: 'Kiosk', diesel: 'Tankstelle' };
+const FACILITY_LABEL = { wc: 'Toilette', dusche: 'Dusche', essen: 'Kiosk', diesel: 'Tankstelle', wlan: 'WLAN', waesche: 'Wäscherei', absaugen: 'Absaugstation' };
 const REASON_LABEL = {
   length: 'Das Boot ist zu lang für diesen Platz.',
   beam: 'Das Boot ist zu breit für diesen Platz.',
   draft: 'Hier ist das Wasser zu flach für dieses Boot.',
+  niedrigwasser: 'Heute ist Niedrigwasser: Hier bleibt gerade zu wenig Wasser unter dem Kiel.',
+  tide: 'Ebbe: In der Zufahrt ist zu wenig Wasser für dieses Boot. Es wartet auf die Flut.',
+  kiel: 'Die Plate fällt bei Ebbe trocken: Dort liegen nur Boote ohne tiefen Kiel (Kutter, Motorboote, Jollen, Ruder- und Paddelboote).',
+  schleuse: 'Die Schleuse ist gerade zu. Mit der nächsten Schleusung läuft das Boot ein.',
+  platte: 'Über der Plate steht gerade zu wenig Wasser für dieses Boot. Erst wenn die Flut aufläuft, kommt es hierher.',
   size: 'Dieser Platz ist für andere Schiffsgrößen.',
   reserved: 'Dieser Platz ist fest vergeben.',
   funk: 'Diese Box ist für ein angemeldetes Boot frei gehalten.',
+  dauer: 'Das ist ein Dauerplatz.',
+  dauerZurueck: 'Der Dauerlieger dieses Platzes kommt vorher zurück.',
+  dauerTag: 'Der Dauerlieger ist nur auf Tagestörn: hier darf bis zu seiner Rückkehr nur ein kurzer Halt liegen.',
+  dauerBald: 'Der Dauerlieger kommt bald von seinem Tagestörn zurück.',
   nachbar: 'Das Boot am Nachbarplatz lässt nicht genug Platz.',
   occupied: 'Der Platz ist schon belegt.',
   noBerth: 'Diesen Platz gibt es noch nicht.',
@@ -40,6 +50,8 @@ const REASON_LABEL = {
 import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { pixelBild } from './pixel-symbole.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
+import { regelAn } from '../data/herausforderungen.js';
+import { wort } from '../core/geraet.js';
 
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const num1 = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -150,7 +162,8 @@ export function init(game) {
   }
 
   function renderStats(sim, st) {
-    money.textContent = euro(st.money);
+    // Kreativmodus (P45): die Kasse ist immer voll, statt einer Zahl steht dort "Kreativ"
+    money.textContent = st.modules?.kreativ?.an === true ? 'Kreativ' : euro(st.money);
     // Der Stern davor steht für den Ruf (oberflaeche.css), die Zahl reicht
     rep.textContent = num1(sim.reputation());
     rep.title = `Ruf ${num1(sim.reputation())} von 5,0`;
@@ -198,7 +211,7 @@ export function init(game) {
               }
             },
           },
-          `${b.size} ${b.name}${b.besuche > 1 ? ' · Stammgast' : ''}${sim.sonderfall?.(b.id) ? ' · für dich' : ''}`,
+          `${b.size} ${b.name}${b.flotte ? ' · Flottille' : ''}${b.besuche > 1 ? ' · Stammgast' : ''}${sim.sonderfall?.(b.id) ? ' · für dich' : ''}`,
         ),
       ),
     );
@@ -218,6 +231,10 @@ export function init(game) {
     const platzWunsch = b.wishes.filter((w) => sim.ctx.rules.berthWishes?.[w]).map((w) => WISH_LABEL[w] ?? w);
     const vorschlag = sim.vorschlag?.(b.id) ?? null;
     vorschlagZeigen(vorschlag);
+    const flotte = b.flotte ? sim.flottille?.(b.id) ?? null : null;
+    // Stege, an denen die Gruppe zusammen liegen kann (dort leuchten die Plätze gold)
+    const flotteStege = flotte ? [...new Set(gold.map((p) => sim.flottillenSteg?.(p)).filter(Boolean))] : [];
+    const flotteSteg = flotteStege.length ? (flotteStege.length === 1 ? `Steg ${flotteStege[0]}` : `den Stegen ${flotteStege.slice(0, -1).join(', ')} und ${flotteStege.at(-1)}`) : null;
     const schliessen = () => { sim.select(null); closeCard(); };
     // Kurz und auf einen Blick: Name, Eckdaten als Schilder, ein Satz, zwei Knöpfe.
     // "Einfahren" steht immer groß in der Karte, auf jedem Gerät an derselben Stelle.
@@ -228,10 +245,20 @@ export function init(game) {
           el('h2', {}, b.name),
           // Name am Heck und Heimathafen (features/stammgaeste.js), falls vorhanden
           b.bootsname ? el('p', { class: 'card-boatname' }, game.stammgaeste?.beschreibung(b) ?? `„${b.bootsname}“`) : null,
+          // Stammgast (P25): Lieblingsplatz und was diesmal neu ist
+          ...(game.stammgaeste?.hinweise?.(b) ?? []).map((h) => el('p', { class: `card-geschichte card-stamm card-stamm-${h.art}${h.frei === false ? ' belegt' : ''}` }, h.text)),
           // Anlass des Boots (Bootsgeschichten, geschichten/geschichten.js)
           game.geschichten?.text(b) ? el('p', { class: 'card-geschichte' }, game.geschichten.text(b)) : null,
           // Dienst eines Service (P23: Mast legen, Radtour, Reparatur): darum bleibt das Boot länger
-          game.services?.dienstText?.(b) ? el('p', { class: 'card-geschichte card-dienst' }, game.services.dienstText(b)) : null),
+          game.services?.dienstText?.(b) ? el('p', { class: 'card-geschichte card-dienst' }, game.services.dienstText(b)) : null,
+          // Flottille (P32): wer dazugehört und was die Gruppe will
+          flotte ? el('p', { class: 'card-geschichte card-flotte' }, flotteKopf(b, flotte)) : null,
+          // Starkwind (P34): was Schild, Welle und Windlinien über den Boxen bedeuten
+          game.wind?.kartenSatz?.(b) ? el('p', { class: 'card-geschichte card-wind' }, game.wind.kartenSatz(b)) : null,
+          // Niedrigwasser (P29): Kiel im Schlick
+          game.baggern?.kartenSatz?.(b) ? el('p', { class: 'card-geschichte card-wind' }, game.baggern.kartenSatz(b)) : null,
+          // Nordsee (P57): wartet auf die Flut
+          game.gezeiten?.kartenSatz?.(b) ? el('p', { class: 'card-geschichte card-wind card-tide' }, game.gezeiten.kartenSatz(b)) : null),
         el('button', { type: 'button', class: 'hm-zu', 'aria-label': 'Schließen', title: 'Schließen', onclick: schliessen }, 'Schließen')),
       el('ul', { class: 'hm-fakten', 'aria-label': 'Eckdaten' },
         el('li', { class: 'groesse', title: 'Größenklasse' }, `Größe ${b.size}`),
@@ -240,18 +267,24 @@ export function init(game) {
         el('li', { title: 'Aufenthalt' }, nacht),
         // Versorgung heute schon voll (Kapazität sichtbar, P19): steht gleich am Wunsch
         ...b.wishes.map((w) => (wert?.full?.includes(w)
-          ? el('li', { class: 'wunsch voll', title: 'Für heute ist diese Versorgung voll' }, `Wunsch: ${WISH_LABEL[w] ?? w} (heute voll)`)
-          : el('li', { class: 'wunsch', title: 'Wunsch' }, `Wunsch: ${WISH_LABEL[w] ?? w}`)))),
-      sonderfallHinweis(sim.sonderfall?.(b.id), fitting.length, sim.bueroAutomatik?.(b.size)),
+          ? el('li', { class: 'wunsch voll', title: 'Für heute ist diese Versorgung voll' }, game.hafenwissen?.flaggeBild?.(w), `Wunsch: ${WISH_LABEL[w] ?? w} (heute voll)`)
+          // Signalflagge des Wunschs (P49): dieselbe weht am Boot
+          : el('li', { class: 'wunsch', title: 'Wunsch' }, game.hafenwissen?.flaggeBild?.(w), `Wunsch: ${WISH_LABEL[w] ?? w}`)))),
+      flotte ? el('p', { class: 'card-hint hm-flotte' }, pixelBild('rauteGold', 14), flotteLage(flotte, flotteSteg, sim.sonderfall?.(b.id) === 'flottille' && sim.bueroAutomatik?.(b.size))) : null,
+      flotte ? null : sonderfallHinweis(sim.sonderfall?.(b.id), fitting.length, sim.bueroAutomatik?.(b.size)),
       vorschlag ? el('p', { class: 'card-hint hm-vorschlag' }, pixelBild('rauteGold', 14), vorschlagText(b, vorschlag)) : null,
       wert ? el('p', { class: 'card-zahlt' }, zahltText(wert.fee, gold.length ? sim.platzWert(b.id, gold[0])?.fee ?? wert.fee : null, gold.length > 0 && gold.length >= fitting.length,
         b.nights === 0 ? 0 : Math.max(1, Math.min(sim.ctx.rules.prepay || 1, b.nights || 1)), !!sim.ctx.rules.tip?.sizes?.includes(b.size))) : null,
       el('p', { class: 'card-hint' }, !fitting.length
+        // Nordsee (P57): bei Ebbe ist die Zufahrt zu, nicht jede Box voll
+        ? (game.gezeiten?.kartenSatz?.(b) ? (game.gezeiten.offen(b.id) ? 'Sobald das Schleusentor öffnet, leuchten hier die passenden Plätze.' : 'Sobald die Flut reicht, leuchten hier die passenden Plätze.')
         // Päckchen (P27): ist keine Box frei, darf es längsseits an ein gleich großes oder größeres Boot
-        ? ((sim.paeckchenZiele?.(b.id) ?? []).length
+        : (sim.paeckchenZiele?.(b.id) ?? []).length
           ? 'Keine Box frei. Ins Päckchen: auf ein Boot mit weißem Rahmen ziehen (halbes Liegegeld, eine Nacht).'
           : 'Gerade ist kein passender Platz frei.')
-        : [`${fitting.length} passende ${fitting.length === 1 ? 'Platz leuchtet' : 'Plätze leuchten'}${platzWunsch.length ? `, ${gold.length && gold.length >= fitting.length ? 'alle' : gold.length} gold mit ${platzWunsch.join(' und ')}` : ''}.`,
+        : [`${fitting.length} passende ${fitting.length === 1 ? 'Platz leuchtet' : 'Plätze leuchten'}${flotte
+          ? (flotteSteg ? `, ${gold.length && gold.length >= fitting.length ? 'alle' : gold.length} gold an ${flotteSteg}` : '')
+          : platzWunsch.length ? `, ${gold.length && gold.length >= fitting.length ? 'alle' : gold.length} gold mit ${platzWunsch.join(' und ')}` : ''}.`,
           // Die Anleitung tritt am Handy zurück (der Einstieg erklärt das Ziehen), die Karte bleibt flach
           el('span', { class: 'card-wie' }, ` Zieh das Boot hin oder ${vorschlag ? 'nimm den Vorschlag an' : 'lass es einfahren'}.`)]),
       note ? el('p', { class: 'card-note', role: 'status' }, note) : null,
@@ -264,6 +297,23 @@ export function init(game) {
         el('button', { type: 'button', class: 'hud-btn hm-gefahr', onclick: () => { sim.dismiss(b.id); closeCard(); } }, 'Abweisen'),
       ),
     );
+  }
+
+  // Flottille (P32): Kopfzeile und Lage der Gruppe
+  function flotteKopf(b, f) {
+    const art = sim0()?.flottillenArt?.(f.art);
+    return `Flottille „${f.name}“${art ? `, ${art.anlass}` : ''}: ${f.n} ${art?.mehrzahl ?? 'Boote'}, ${b.flotte.nr + 1}. im Konvoi.`;
+  }
+  function flotteLage(f, steg, leitstelle) {
+    const r = sim0()?.ctx?.rules?.flotilla;
+    const anker = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+    let satz;
+    if (f.zerrissen) satz = `Ein Boot der Gruppe ist weitergefahren: jede Crew gibt ${anker(r?.apart ?? 0.5)} Anker weniger.`;
+    else if (f.together === false) satz = `Die Gruppe liegt schon getrennt (Steg ${Object.keys(f.stege).join(' und ')}): jede Crew gibt ${anker(r?.apart ?? 0.5)} Anker weniger.`;
+    else if (f.liegen > 0) satz = `${f.liegen} von ${f.n} liegen an Steg ${f.steg}. Alle dorthin: jede Crew gibt ${anker(r?.together ?? 0.5)} Anker mehr.`;
+    else satz = `Wollen zusammen an einem Steg liegen${steg ? `, an ${steg} ist Platz für alle` : ''}: jede Crew gibt dann ${anker(r?.together ?? 0.5)} Anker mehr, getrennt ${anker(r?.apart ?? 0.5)} weniger.`;
+    const sek = game.sim?.ctx?.rules?.office?.special?.selfEnterAfter;
+    return leitstelle && sek ? `${satz} Die Leitstelle lässt dir die Wahl, sonst fahren sie nach ${sek} s selbst ein.` : satz;
   }
 
   // Vorschlag des Hafenbüros (ab Bürostufe 3): beste Box, welche Wünsche sie erfüllt
@@ -362,7 +412,7 @@ export function init(game) {
     }
     const office = sim.ctx.rules.office;
     const next = st.office + 1;
-    if (office.cost[next] && st.stage >= office.fromStage[next]) {
+    if (office.cost[next] && st.stage >= office.fromStage[next] && !regelAn(st, 'ohneBuero')) {
       rows.push(
         el(
           'button',
@@ -602,7 +652,7 @@ export function init(game) {
     doneShown = true;
     goalLine.hidden = false;
     goalLine.classList.add('done');
-    goalLine.textContent = 'Geschafft: Dein Seehafen ist fertig ausgebaut. Antippen zum Schließen.';
+    goalLine.textContent = `Geschafft: Das Ziel der Region ist erreicht. ${wort('Antippen', 'Anklicken')} zum Schließen.`;
   });
   game.on('sim:select', ({ boatId, berths }) => {
     note = '';
@@ -618,8 +668,20 @@ export function init(game) {
     schedule();
     return boatId;
   });
-  game.on('sim:assignFailed', ({ reason }) => {
+  game.on('sim:assignFailed', ({ reason, berthId, boatId }) => {
     note = REASON_LABEL[reason] ?? '';
+    // Nordsee (P57): wann das Boot durch die Zufahrt kommt
+    if (reason === 'tide') {
+      const ab = game.gezeiten?.abUhr?.(boatId);
+      if (ab) note = `Ebbe: In der Zufahrt ist zu wenig Wasser für dieses Boot. Es läuft ab etwa ${ab} Uhr ein.`;
+    }
+    // Baggern (P29): Lässt sich der Steg ausbaggern und passt das Boot dann, sagt die Karte es
+    if ((reason === 'draft' || reason === 'niedrigwasser') && berthId != null) {
+      const steg = game.sim?.ctx?.berthById?.[berthId]?.jetty;
+      const a = steg && game.baggern?.angebote?.().find((x) => x.steg === steg);
+      const boot = game.sim?.state?.boats?.[boatId];
+      if (a && a.plaetze.includes(berthId) && !(boot?.draft > a.bisTiefgang + (game.baggern?.pegel?.() ?? 0) + 1e-9)) note += ` Ausbaggern im Baumenü macht ${a.name.replace(/ ausbaggern$/, '')} tiefer.`;
+    }
     if (cardMode === 'boat') schedule();
   });
   game.on('ui:cancel', () => {
@@ -638,7 +700,7 @@ export function init(game) {
   updateSaveBtn();
   // Die Uhr läuft auch ohne Ereignis weiter (Tagesbalken)
   game.onTick(() => {
-    if (game.sim?.state) day.dataset.progress = String(Math.round((game.sim.state.clock / (game.sim.ctx.rules.dayLength + game.sim.ctx.rules.eveningLength)) * 100));
+    if (game.sim?.state) day.dataset.progress = String(Math.round(Math.min(1, (game.sim.state.clock - (game.sim.state.nachtHalt || 0)) / (game.sim.ctx.rules.dayLength + game.sim.ctx.rules.eveningLength)) * 100));
   });
   schedule();
 }

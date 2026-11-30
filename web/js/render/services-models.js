@@ -6,8 +6,9 @@
 // Marine mit breiten Betonpiers und Backsteinbau (Kiel), Museumshafen vor Speichern (Ebeltoft),
 // Werft mit grosser Halle am Becken (Heiligenhafen, Marstal), Seenotretter am eigenen Steg (Laboe).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HAFEN } from '../data/harbor.js';
-import { seenotPlatz, seenotEinsatzWeg } from '../data/besuchswege.js';
+import { seenotPlatz, seenotEinsatzWeg, faehrplan, AUFTRITTE } from '../data/besuchswege.js';
 
 export const LAND_Y = 0.3;
 const U = 0.62;                       // Meter je Planeinheit
@@ -69,6 +70,29 @@ function haus(g, w, h, d, wand, dach, x = 0, z = 0, ry = 0, dachH = null) {
   box(o, 1.1, Math.min(2.1, h * 0.75), 0.08, FARBE.ink, 0, 0, d / 2 + 0.04);
   g.add(o);
   return o;
+}
+
+// Bewegte Modelle (Inselfähre, P71) sammelt render/sammler.js nicht: ihre direkten Teile je Material
+// zu einem Netz zusammenfassen, damit sie nur wenige Zeichenaufrufe kosten (Leistungsbudget Handy).
+// Untergruppen (Klappen, Autos) bleiben eigene Teile und werden für sich zusammengefasst.
+export function zusammenfassen(g) {
+  const je = new Map();
+  for (const o of [...g.children]) {
+    if (!o.isMesh || o.userData.einzeln) continue;
+    o.updateMatrix();
+    const geo = o.geometry.index ? o.geometry : null;
+    if (!geo) continue;
+    if (!je.has(o.material)) je.set(o.material, []);
+    je.get(o.material).push(o);
+  }
+  for (const [m, teile] of je) {
+    if (teile.length < 2) continue;
+    const geo = mergeGeometries(teile.map((o) => o.geometry.clone().applyMatrix4(o.matrix)));
+    if (!geo) continue;
+    for (const o of teile) { g.remove(o); o.geometry.dispose(); }
+    g.add(new THREE.Mesh(geo, m));
+  }
+  return g;
 }
 
 export function zyl(g, r, h, c, x = 0, y = 0, z = 0, seg = 8, r2 = r) {
@@ -291,22 +315,10 @@ function segelclub(stufe, { ufer = 6 } = {}) {
   // Jollen auf Slipwagen vor dem Haus
   const farben = [FARBE.white, FARBE.red, FARBE.yellow, FARBE.navy, FARBE.white];
   for (let i = 0; i < 5; i++) rumpf(g, 2.4, 1.15, 0.4, farben[i], -9 + i * 2, LAND_Y + 0.35, -9, Math.PI / 2);
-  // Jollensteg
-  steg(g, 4, -6, 4, -(ufer + 16), 1.4);
-  const optis = [];
-  if (stufe >= 2) {
-    // Optimisten der Segelschule im Kreis
-    for (let i = 0; i < 6; i++) {
-      const o = rumpf(g, 2.3, 1.1, 0.4, FARBE.white, 0, 0, 0);
-      zyl(o, 0.04, 2.6, FARBE.white, 0.5, 0.3, 0, 4);
-      const s = add(o, new THREE.PlaneGeometry(1.6, 1.6), FARBE.sail, -0.2, 1.8, 0);
-      s.material = new THREE.MeshLambertMaterial({ color: i === 0 ? FARBE.red : FARBE.sail, side: THREE.DoubleSide });
-      s.rotation.z = 0.5;
-      optis.push(o);
-    }
-    // Motorboot des Trainers
-    optis.push(rumpf(g, 4.5, 1.9, 0.6, FARBE.grey, 0, 0, 0));
-  }
+  // Jollensteg (nur, wenn das Wasser nah genug ist; sonst lag er an Land)
+  if (ufer < 14) steg(g, 4, -6, 4, -(ufer + 16), 1.4);
+  // Die Optimisten der Segelschule segeln beim Jugendtraining wirklich (P39, render/jugend-bild.js):
+  // über den Slip ins Wasser und aus dem Hafen. Vorher fuhren sie hier im Kreis, oft über die Wiese.
   if (stufe >= 3) {
     // Startturm mit Signalflaggen
     box(g, 2.4, 4.5, 2.4, FARBE.wood, 9, LAND_Y, -2);
@@ -319,13 +331,6 @@ function segelclub(stufe, { ufer = 6 } = {}) {
     group: g,
     update(dt, t) {
       flaggen.forEach((f, i) => wehen(f, t, i));
-      optis.forEach((o, i) => {
-        const trainer = i === 6;
-        const a = t * 0.08 + (i / 6) * Math.PI * 2;
-        const rx = trainer ? 10 : 14, rz = trainer ? 5 : 7;
-        o.position.set(Math.cos(a) * rx, Math.sin(t * 1.5 + i) * 0.05, -(ufer + 26) + Math.sin(a) * rz);
-        o.rotation.y = -a - Math.PI / 2;
-      });
     },
   };
 }
@@ -670,6 +675,70 @@ export function barkasseBoot() {
   for (let i = 0; i < 6; i++) zyl(g, 0.22, 0.8, farben[i], -6.4 + (i % 3) * 1.4, 1.1, i < 3 ? -1.3 : 1.3, 6);
   const fl = flagge(g, -7.8, 0, 1.8, FARBE.red, 0.8);
   return { group: g, laenge: 16, breite: 4.2, fl };
+}
+
+// Inselfähre (P71, Stufe 8): Doppelendfähre 52 x 12 m wie die Fähren zu den Inseln in Ost- und Nordsee.
+// Beide Enden gleich (sie dreht nie, fährt mal mit dem einen, mal mit dem anderen Ende voraus), offenes Autodeck
+// mit Klappen an beiden Enden, Aufbau mit Fahrgastdeck und Brücke mittig auf Stützen über dem Autodeck.
+// autos: Gruppe mit Autos auf dem Deck (sichtbar mit dem Ausbau Autodeck, render/services-besuch.js).
+export function inselfaehre() {
+  const g = new THREE.Group();
+  const L = 52, B = 12;
+  // Rumpf: Mittelteil und an beiden Enden schmaler werdende Teile (spiegelgleich)
+  box(g, L - 8, 3.4, B, FARBE.navy, 0, -2.2, 0);
+  for (const s of [-1, 1]) {
+    box(g, 4, 3.4, B - 1.2, FARBE.navy, s * (L / 2 - 6), -2.2, 0);
+    box(g, 2.6, 3.2, B - 3, FARBE.navy, s * (L / 2 - 2.6), -2.0, 0);
+  }
+  box(g, L - 2, 0.5, B + 0.05, FARBE.red, 0, 0.6, 0);                       // roter Wasserpass-Streifen oben
+  box(g, L - 3, 0.12, B - 1.6, FARBE.steel, 0, 1.1, 0);                     // Autodeck
+  for (const z of [-2.6, 0, 2.6]) box(g, L - 8, 0.02, 0.15, FARBE.white, 0, 1.22, z);   // Fahrspuren
+  // Seitenwände des Autodecks (weiß), offen an beiden Enden
+  for (const z of [-1, 1]) box(g, L - 12, 2.4, 0.4, FARBE.white, 0, 1.1, z * (B / 2 - 0.4));
+  // Klappen (Rampen) an beiden Enden, hochgeklappt
+  const klappen = [];
+  for (const s of [-1, 1]) {
+    const k = new THREE.Group();
+    k.position.set(s * (L / 2 - 1.2), 1.2, 0);
+    box(k, 0.3, 3.2, B - 4, FARBE.white, 0, 0, 0);
+    k.rotation.z = s * 0.12;
+    g.add(k);
+    klappen.push(k);
+  }
+  // Fahrgastdeck auf Stützen über dem Autodeck, mit Fensterband und offenem Sonnendeck
+  for (const x of [-10, -3, 3, 10]) for (const z of [-1, 1]) box(g, 0.5, 3.2, 0.5, FARBE.white, x, 1.2, z * (B / 2 - 0.8));
+  box(g, 26, 2.6, B - 0.6, FARBE.white, 0, 4.4, 0);
+  for (const z of [-1, 1]) box(g, 24, 0.9, 0.08, FARBE.glass, 0, 5.4, z * (B / 2 - 0.25));
+  box(g, 16, 2.2, B - 2.4, FARBE.white, 0, 7.0, 0);                         // Brücke über die ganze Breite
+  for (const x of [-1, 1]) box(g, 0.08, 0.9, B - 2.6, FARBE.glass, x * 8.02, 8.0, 0);   // Fenster nach beiden Enden
+  for (const z of [-1, 1]) box(g, 14, 0.7, 0.08, FARBE.glass, 0, 8.0, z * (B / 2 - 1.15));
+  box(g, 17, 0.25, B - 2, FARBE.pont, 0, 9.2, 0);
+  // Zwei Schornsteine an den Seiten (weiß mit rotem Band), Mast mittig
+  for (const z of [-1, 1]) {
+    box(g, 2.2, 3.2, 1.6, FARBE.white, 0, 9.2, z * 3.6);
+    box(g, 2.25, 0.6, 1.65, FARBE.red, 0, 11.6, z * 3.6);
+  }
+  zyl(g, 0.12, 4.5, FARBE.white, 0, 9.4, 0, 5);
+  // Rettungsinseln und Fahrgäste an der Reling des Sonnendecks
+  for (const x of [-11, -7, 7, 11]) for (const z of [-1, 1]) zyl(g, 0.45, 0.9, FARBE.white, x, 7.0, z * (B / 2 - 1.2), 8);
+  const farben = [FARBE.yellow, FARBE.navy, FARBE.coral, FARBE.green, FARBE.blue, FARBE.red];
+  for (let i = 0; i < 10; i++) zyl(g, 0.25, 0.9, farben[i % 6], -12 + i * 2.6, 7.0, (i % 2 ? 1 : -1) * (B / 2 - 2.2), 6);
+  // Autos auf dem Deck (drei Spuren)
+  const autos = new THREE.Group();
+  autos.name = 'autos';
+  const aFarben = [FARBE.red, FARBE.white, FARBE.blue, FARBE.yellow, FARBE.grey, FARBE.green, FARBE.navy, FARBE.creme];
+  let i = 0;
+  for (const z of [-3.9, -1.3, 1.3, 3.9]) for (let x = -20.8; x <= 20.9; x += 5.2) {
+    if (Math.abs(x) < 3 && Math.abs(z) < 2) continue;
+    const c = aFarben[(i++ * 5) % aFarben.length];
+    box(autos, 4.2, 1.1, 1.8, c, x, 1.25, z);
+    box(autos, 2.2, 0.6, 1.6, c === FARBE.white ? FARBE.grey : FARBE.white, x - 0.3, 2.35, z);
+  }
+  zusammenfassen(autos);
+  for (const k of klappen) zusammenfassen(k);
+  zusammenfassen(g);
+  g.add(autos);
+  return { group: g, laenge: L, breite: B, autos, klappen };
 }
 
 // Pierlinien der Stufe 6 aus harbor.js (bauart 'pier'), steg 'P' Kreuzfahrt, 'MA' Marine
@@ -1031,10 +1100,182 @@ export function tankstelle(stufe) {
   };
 }
 
+// Absaugstation (P31, Versorgung "absaugen"): grüner Pumpenschrank auf dem Dienststeg, Saugschlauch auf
+// einer Trommel, Schild mit Tropfen. Stufe 2 bekommt einen zweiten Schrank. Gleiches Deck wie die Tankstelle.
+export function absaugstation(stufe) {
+  const g = new THREE.Group();
+  const DECK = 0.46;
+  const trommeln = [];
+  const schrank = (x) => {
+    box(g, 0.9, 1.3, 0.6, '#3f7a4f', x, DECK, -0.4);
+    box(g, 0.96, 0.12, 0.66, FARBE.white, x, DECK + 1.3, -0.4);
+    box(g, 0.5, 0.5, 0.04, FARBE.white, x, DECK + 0.7, -0.72);
+    box(g, 0.2, 0.26, 0.05, '#3f7a4f', x, DECK + 0.82, -0.75);
+    const t = new THREE.Group();
+    t.position.set(x + 0.62, DECK + 0.55, -0.4);
+    add(t, new THREE.CylinderGeometry(0.32, 0.32, 0.2, 10), FARBE.ink, 0, 0, 0).rotation.z = Math.PI / 2;
+    add(t, new THREE.TorusGeometry(0.24, 0.06, 4, 10), '#d8c64a', 0, 0, 0).rotation.y = Math.PI / 2;
+    g.add(t);
+    trommeln.push(t);
+  };
+  schrank(0);
+  if (stufe >= 2) schrank(-2.2);
+  // Pfosten mit Schild "Absaugung"
+  zyl(g, 0.05, 2.4, FARBE.white, 1.4, DECK, 0.25, 5);
+  box(g, 0.9, 0.5, 0.06, '#3f7a4f', 1.4, DECK + 1.9, 0.25);
+  g.traverse((o) => { if (o !== g) o.userData.fest = true; });
+  return {
+    group: g,
+    update(dt, t) { trommeln.forEach((tr, i) => { tr.rotation.x = Math.sin(t * 0.6 + i) * 0.05; }); },
+  };
+}
+
+// ------------------------------------------------------------------ Läden an der Promenade (P70, Stufe 7)
+// Ladenzeile an der Hafenpromenade Ost: schmale Giebelhäuser in Hafenfarben mit Markisen und Auslagen,
+// Schaufenster zum Wasser (lokal -z). Stufe 2 bringt am Ostende eine Markthalle mit Glasfront.
+// Bewusst aus wenigen Quadern (Leistungsbudget Handy, docs/ausbau-stufe-7-20.md 6.6).
+function laeden(stufe, { uhr } = {}) {
+  const g = new THREE.Group();
+  const wand = [FARBE.creme, FARBE.mint, FARBE.rosa, FARBE.white, FARBE.yellow];
+  const dach = [FARBE.coral, FARBE.navy, FARBE.brick, FARBE.green, FARBE.coral];
+  const markiseFarbe = [FARBE.red, FARBE.green, FARBE.navy, FARBE.orange, FARBE.blue];
+  const n = 5, breite = 4.6, x0 = stufe >= 2 ? -15 : -10;
+  const markisen = [];
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (breite + 0.4);
+    haus(g, breite, 3.4 + (i % 2) * 0.6, 5, wand[i], dach[i], x, 0, 0, 2.4);
+    // Markise über dem Schaufenster, tagsüber ausgefahren
+    const m = box(g, breite - 0.4, 0.08, 1.6, markiseFarbe[i], x, LAND_Y + 2.5, -3.2);
+    m.rotation.x = -0.22;
+    m.userData.nichtSammeln = true;   // bewegt sich (P68 Teil 2: render/sammler.js lässt es einzeln)
+    markisen.push(m);
+    // Auslage vor dem Laden: Kisten oder ein Ständer
+    box(g, 1.4, 0.7, 0.7, i % 2 ? FARBE.wood : FARBE.teak, x - 1, LAND_Y, -3.4);
+    if (i % 2 === 0) box(g, 0.5, 1.4, 0.5, FARBE.white, x + 1.3, LAND_Y, -3.3);
+  }
+  if (stufe >= 2) {
+    // Markthalle: lange Halle mit Glasfront und flachem Satteldach
+    const mx = x0 + n * (breite + 0.4) + 6;
+    haus(g, 11, 4.2, 8, FARBE.brick, FARBE.grey, mx, 0.8, 0, 2.2);
+    box(g, 9, 2.6, 0.08, FARBE.glass, mx, LAND_Y + 0.4, -3.25);
+    for (let i = 0; i < 4; i++) {
+      tisch(g, mx - 3.6 + i * 2.4, -5.6);
+      const sm = schirm(g, mx - 3.6 + i * 2.4, -5.6, i % 2 ? FARBE.yellow : FARBE.coral, 1.1);
+      sm.traverse?.((o) => { o.userData.nichtSammeln = true; });
+      markisen.push(sm);
+    }
+  }
+  const fl = flagge(g, x0 - 3.4, -2.8, 4.4, FARBE.coral);
+  return {
+    group: g,
+    update(dt, t) {
+      const auf = offen(uhr, 0.25, 0.8) ? 1 : 0.2;
+      for (const m of markisen) m.scale.z = hin(m.scale.z, auf, dt, 2);
+      wehen(fl, t);
+    },
+  };
+}
+
+// Fährhafen (P71, Stufe 8) am Anker aus data/services.js (Fährterminal westlich des Kreuzfahrtterminals):
+// 1 Inselfähre: Landklappe (Rampe) an der Wurzel der Kreuzfahrtpier, wo FA01 liegt, Fahrkartenhäuschen, Dalben
+//   an der Westseite des Liegeplatzes, Fahrplantafel
+// 2 Fährterminal mit Wartehalle: Halle mit Glasfront und Vordach zum Weg an die Rampe
+// 3 Sommerfahrplan: große Abfahrtstafel mit drei Zeilen, Fahrradständer, Wimpel
+// 4 Autodeck mit Vorstau: drei Spuren, auf denen sich vor jeder Abfahrt Autos sammeln (verschwinden beim Ablegen)
+function faehre(stufe, { lage = { x: -210, y: 211 }, uhr } = {}) {
+  const g = new THREE.Group();
+  const fa = HAFEN.plaetze?.find((q) => q.id === 'FA01');
+  const [fx, fy] = fa?.lage?.['8'] ?? [-164.8, 278.3];
+  const faehreL = (AUFTRITTE.faehre?.schiffe?.[0]?.masse?.[0] ?? 52) / U;   // Länge der Fähre in Planeinheiten
+  const heck = fy - faehreL / 2;                        // Ende der Fähre an der Rampe (Planeinheiten)
+  flaeche(g, 32, 18, FARBE.pave, 0, 0);
+  // Weg vom Terminal zur Rampe (nördlich am Kreuzfahrtterminal vorbei)
+  const [rx, rz] = P(fx - lage.x, heck - 4 - lage.y);
+  flaeche(g, rx + 2, 3, FARBE.road, rx / 2, rz + 1.2, LAND_Y + 0.03);
+  // Landklappe: Stahlrampe vom Kai hinunter zur Fähre, zwei Hubtürme mit Querträger
+  const rampe = new THREE.Group();
+  rampe.position.set(rx, 0, rz);
+  rampe.userData.fest = true;
+  const deckR = box(rampe, 7, 0.35, 7, FARBE.steel, 0, LAND_Y + 0.2, -2.5);
+  deckR.rotation.x = 0.08;
+  for (const x of [-4.2, 4.2]) {
+    box(rampe, 0.9, 7, 0.9, FARBE.yellow, x, LAND_Y, 0);
+    box(rampe, 0.6, 0.6, 0.6, FARBE.ink, x, LAND_Y + 7, 0);
+  }
+  box(rampe, 9.4, 0.7, 0.8, FARBE.yellow, 0, LAND_Y + 6.4, 0);
+  g.add(rampe);
+  // Dalben an der Westseite des Liegeplatzes (die Pier liegt an der Ostseite)
+  const dalben = new THREE.Group();
+  dalben.userData.fest = true;
+  for (const dy of [-20, 10, 40]) {
+    const [dx, dz] = P(fx - 12.5 - lage.x, fy + dy - lage.y);
+    zyl(dalben, 0.7, 5, FARBE.pile, dx, -2.5, dz, 8);
+    zyl(dalben, 0.75, 0.4, FARBE.yellow, dx, 2.4, dz, 8);
+  }
+  g.add(dalben);
+  // Fahrkartenhäuschen und Fahrplantafel am Weg zur Rampe
+  haus(g, 3.4, 2.6, 2.6, FARBE.white, FARBE.blue, 10, -5.5, 0, 1.2);
+  box(g, 1.6, 0.9, 0.08, FARBE.glass, 10, LAND_Y + 1.2, -6.85);
+  box(g, 0.15, 2.2, 0.15, FARBE.steel, 13.2, LAND_Y, -6.6);
+  box(g, 1.8, 1.1, 0.12, FARBE.navy, 13.2, LAND_Y + 1.6, -6.6);
+  const fl = [flagge(g, 6.5, -7.5, 7, FARBE.blue)];
+  if (stufe >= 2) {
+    // Wartehalle: Glasfront nach Norden (zum Wasser), flaches Dach mit Überstand, Vordach zum Weg
+    box(g, 15, 4, 7, FARBE.white, -4, LAND_Y, -2.5);
+    box(g, 14, 2.6, 0.1, FARBE.glass, -4, LAND_Y + 0.6, -6.05);
+    box(g, 16.4, 0.4, 8.4, FARBE.blue, -4, LAND_Y + 4, -2.5);
+    box(g, 6, 0.25, 3, FARBE.blue, 4.5, LAND_Y + 3, -7.5);
+    for (const x of [2, 7]) box(g, 0.2, 3, 0.2, FARBE.steel, x, LAND_Y, -8.8);
+    box(g, 5, 0.9, 0.12, FARBE.navy, -4, LAND_Y + 4.5, -6.6);          // Schild über der Glasfront
+  }
+  if (stufe >= 3) {
+    // Große Abfahrtstafel mit drei Zeilen (drei Abfahrten), Fahrradständer, Wimpel an der Halle
+    box(g, 0.2, 3.2, 0.2, FARBE.steel, 15.5, LAND_Y, -2);
+    box(g, 0.2, 3.2, 0.2, FARBE.steel, 15.5, LAND_Y, 1);
+    box(g, 0.15, 1.9, 3.6, FARBE.ink, 15.5, LAND_Y + 1.6, -0.5);
+    for (let i = 0; i < 3; i++) box(g, 0.05, 0.22, 2.8, FARBE.yellow, 15.6, LAND_Y + 2.9 - i * 0.55, -0.5);
+    for (let i = 0; i < 5; i++) fahrrad(g, -15 + i * 1.1, -5.6, [FARBE.red, FARBE.blue, FARBE.green, FARBE.yellow, FARBE.navy][i]);
+    fl.push(flagge(g, -12, -7, 6, FARBE.yellow), flagge(g, -9.5, -7, 6, FARBE.red));
+  }
+  const vorstau = [];
+  if (stufe >= 4) {
+    // Vorstau: drei Spuren an der Südseite, Autos rollen vor jeder Abfahrt nacheinander an
+    for (let r = 0; r < 3; r++) {
+      const z = 2.6 + r * 2.4;
+      for (let x = -14; x <= 12; x += 6.5) box(g, 3, 0.02, 0.12, FARBE.white, x, LAND_Y + 0.04, z + 1.2);
+    }
+    const farben = [FARBE.red, FARBE.white, FARBE.blue, FARBE.yellow, FARBE.grey, FARBE.green, FARBE.navy, FARBE.creme];
+    for (let i = 0; i < 15; i++) {
+      const r = i % 3, nr = Math.floor(i / 3);
+      const a = new THREE.Group();
+      a.position.set(11 - nr * 5.4, 0, 2.6 + r * 2.4);
+      const c = farben[(i * 3) % farben.length];
+      box(a, 4.2, 1.1, 1.8, c, 0, LAND_Y + 0.15, 0);
+      box(a, 2.2, 0.6, 1.6, c === FARBE.white ? FARBE.grey : FARBE.white, -0.3, LAND_Y + 1.25, 0);
+      a.traverse((o) => { o.userData.nichtSammeln = true; });
+      a.visible = false;
+      g.add(a);
+      vorstau.push(a);
+    }
+  }
+  return {
+    group: g,
+    update(dt, t) {
+      fl.forEach((f, i) => wehen(f, t, i));
+      if (!vorstau.length) return;
+      // Autos sammeln sich in den 0,1 Tagen vor einer Abfahrt, beim Ablegen sind sie an Bord
+      const u = uhr?.() ?? 0.5;
+      let n = 0;
+      for (const [ab] of faehrplan(3)) if (u >= ab - 0.1 && u < ab) n = Math.ceil(((u - (ab - 0.1)) / 0.1) * vorstau.length);
+      vorstau.forEach((a, i) => { a.visible = i < n; });
+    },
+  };
+}
+
 export const MODELLE = {
   bootsverleih, slip, raeucherei, fischhalle, segelclub, mastenkran, ausruester, travellift, winterlager,
   segelmacher, seenotretter, fahrgastanleger, museumshafen, kreuzfahrtterminal, marineanleger,
-  baecker, hafencafe, grillplatz, fahrradverleih, eisdiele, barkasse,
+  baecker, hafencafe, grillplatz, fahrradverleih, eisdiele, barkasse, laeden, faehre,
 };
 
 // Baut ein Modell. Unbekannte ids bekommen ein schlichtes Haus, damit nichts unsichtbar bleibt.

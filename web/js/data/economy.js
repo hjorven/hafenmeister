@@ -54,7 +54,7 @@ export const ECONOMY = {
   // mit Hafenbüro sofort in die mit den meisten erfüllten Wünschen.
   warten: {
     geduld: 30,
-    plaetze: { 1: 3, 2: 6, 3: 5, 4: 7, 5: 8, 6: 8 },
+    plaetze: { 1: 3, 2: 6, 3: 5, 4: 7, 5: 8, 6: 8, 7: 8 },
     selbstEinfahrenNach: 8,   // Sekunden zum Selbstlenken, dann sucht sich das Boot selbst eine freie Box
     andrangImBildFaktor: 2.5, // bei Andrang mit 3D-Ansicht: so viel länger im Revier, bevor das Boot ohne Boje selbst einfährt
     ueberNacht: true,         // wer abends noch wartet, bleibt über Nacht an der Boje (ohne Bewertung)
@@ -81,10 +81,33 @@ export const ECONOMY = {
   // Wird das äußere in eine Box verholt, entfällt sein Abzug.
   paeckchen: { abStufe: 2, platzarten: ['stirn', 'kai'], liegegeld: 0.5, ruf: 0.5, naechteHoechstens: 1, laengeMehr: 0.5 },
 
+  // Wind im Hafen (P34, F5 und F35, docs/wind.md). Die Windstärke des Tages (0 bis 1) kommt aus dem
+  // Wetter (zeit.jahreszeitWirkung.wind, Ereignisse), die Richtung aus richtungen: eine Wetterlage hält
+  // wetterlageTage Tage, jeder Tag dreht bis streuung Grad davon weg, Sturm kommt aus sturmAus.
+  // Windlage eines Platzes: Wellenweg gegen den Wind bis Land, Mole oder Kai (Schwimmstege dämpfen um
+  // stegDaempfung). Ab offenAb Metern liegt der Platz offen, bis geschuetztBis geschützt.
+  // Ab stark (Starkwind) und ab abStufe: Gast an offenem Platz gibt unruhig Anker weniger, an
+  // geschütztem geschuetzt Anker mehr (Sturmtage nicht, dort gilt das Sturm-Ereignis).
+  // Große Boote (grosse): mit dem Wind von achtern (Kosinus Bug zu Wind unter rueckenwindAb) legen sie
+  // bei Starkwind langsamer an (anlegenTempo) und geben rueckenwind Anker weniger; Bug gegen den Wind
+  // (ab gegenWindAb) ist leicht. wahl: Vorliebe der Platzwahl von Büro und "Einfahren lassen".
+  wind: {
+    stark: 0.55, abStufe: 2, unruhig: 0.5, geschuetzt: 0.5,
+    offenAb: 90, geschuetztBis: 35, stegDaempfung: 0.6,
+    grosse: ['L', 'XL'], rueckenwind: 0.25, rueckenwindAb: -0.5, gegenWindAb: 0.5, anlegenTempo: 0.6,
+    wahl: { geschuetzt: 40, offen: -40, gegenWind: 30 },
+    richtungen: { west: 0.24, suedwest: 0.2, nordwest: 0.14, sued: 0.08, nord: 0.08, ost: 0.1, nordost: 0.08, suedost: 0.08 },
+    wetterlageTage: 3, streuung: 20, sturmAus: ['west', 'nordwest'],
+  },
+
   // Tagestörn: Gäste mit 2 oder mehr Nächten fahren mit dieser Wahrscheinlichkeit tagsüber
   // hinaus und kommen in dieselbe Box zurück (Box bleibt reserviert, Liegegeld zählt weiter).
   // raus und zurueck sind Anteile des Tages.
   tagestoern: { anteil: 0.35, raus: [0.12, 0.3], zurueck: [0.6, 0.85] },
+  // Fangfahrt: Die Fischkutter an ihren festen Plätzen laufen an so vielen Tagen früh am Morgen aus
+  // und kommen mittags mit dem Fang zurück (Prüfwelle 29.11.2026; wie im echten Fischereihafen).
+  // Kein Geld, keine Gäste: nur Leben im Hafen. Nicht im Winter, nicht bei Sturm.
+  fangfahrt: { anteil: 0.8, raus: [0.0, 0.06], zurueck: [0.32, 0.5] },
 
   // Kurzhalt (docs/bootsgeschichten.md 3.2): Boote, die nur kurz anlegen (WC, Brötchen, Tanken, Eis)
   // und am selben Tag wieder ablegen. anteil je Stufe, bleibt = Liegezeit als Tagesanteil [min, max],
@@ -186,6 +209,10 @@ export const ECONOMY = {
       fischmarkt:     { g: 10, kommt: [0.15, 0.6], naechte: [0, 0], bleibt: [0.15, 0.3] },
       holztreffen:    { g: 10, kommt: [0.3, 0.8], naechte: [1, 2] },
       hansegast:      { g: 10, kommt: [0.3, 0.8], naechte: [1, 3] },
+      // Nordsee (P89): wie Mittsommerfeuer, Heringstage und Hanse-Woche
+      krabbenpulen:   { g: 10, kommt: [0.6, 0.95], naechte: [1, 1] },
+      matjes:         { g: 10, kommt: [0.15, 0.6], naechte: [0, 0], bleibt: [0.15, 0.3] },
+      korsogast:      { g: 10, kommt: [0.3, 0.8], naechte: [1, 3] },
     },
   },
 
@@ -225,11 +252,19 @@ export const ECONOMY = {
 
   wuensche: {
     //      ab Stufe, welche Klassen ihn haben können, Bauwerk, das ihn erfüllt
+    // durch 'platz': der Liegeplatz erfüllt ihn (eigenschaft: power = Strom, water = Wasserhahn am Steg).
+    // abNaechte: nur Gäste, die mindestens so viele Nächte bleiben, haben diesen Wunsch.
+    // Welche Bootsart welchen Wunsch haben kann, steht zusätzlich in data/boats (wishes).
     wc:     { abStufe: 1, klassen: ['S', 'M', 'L', 'XL'], durch: 'wc' },
     dusche: { abStufe: 2, klassen: ['S', 'M', 'L', 'XL'], durch: 'dusche' },
     essen:  { abStufe: 2, klassen: ['S', 'M', 'L', 'XL'], durch: 'essen' },
-    strom:  { abStufe: 3, klassen: ['M', 'L', 'XL'], durch: 'platz' },   // Platz mit Strom
+    // Neue Wünsche (P31, docs/gaestewuensche.md): je Ausbaustufe mindestens einer
+    wasser: { abStufe: 2, klassen: ['M', 'L', 'XL'], durch: 'platz', eigenschaft: 'water' },   // Wasserhahn am Steg (nachruesten.wasser)
+    strom:  { abStufe: 3, klassen: ['M', 'L', 'XL'], durch: 'platz', eigenschaft: 'power' },   // Platz mit Strom
+    wlan:   { abStufe: 3, klassen: ['M', 'L', 'XL'], durch: 'wlan' },
     diesel: { abStufe: 4, klassen: ['S', 'M', 'L', 'XL'], durch: 'diesel', nurMotor: true },
+    waesche: { abStufe: 4, klassen: ['M', 'L', 'XL'], durch: 'waesche', abNaechte: 3 },
+    absaugen: { abStufe: 5, klassen: ['M', 'L', 'XL'], durch: 'absaugen' },
   },
   // Wie viele Wünsche ein Boot hat: [min, max] je Klasse (gekappt auf verfügbare Wünsche)
   wunschAnzahl: { S: [0, 2], M: [1, 2], L: [1, 3], XL: [2, 3], XXL: [0, 0] },
@@ -239,7 +274,7 @@ export const ECONOMY = {
   // er wie eine Dusche. anteil: so viele Boote haben je Stufe einen solchen Wunsch zusätzlich.
   // Je Wunsch: Service, ab Stufe (gewünscht wird es erst, wenn man es bauen kann), Klassen, nurSegel.
   angebotWunsch: {
-    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5 },
+    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5, 7: 0.55, 8: 0.55 },
     wuensche: {
       broetchen:   { service: 'baecker',        abStufe: 1, klassen: ['S', 'M', 'L', 'XL'] },
       cafe:        { service: 'hafencafe',      abStufe: 2, klassen: ['S', 'M', 'L', 'XL'] },
@@ -252,6 +287,9 @@ export const ECONOMY = {
       eis:         { service: 'eisdiele',       abStufe: 4, klassen: ['S', 'M', 'L'] },
       werft:       { service: 'travellift',     abStufe: 4, klassen: ['L', 'XL'] },
       segelmacher: { service: 'segelmacher',    abStufe: 4, klassen: ['M', 'L', 'XL'], nurSegel: true },
+      barkasse:    { service: 'barkasse',       abStufe: 6, klassen: ['M', 'L', 'XL'] },   // P31: Hafenrundfahrt im Seehafen
+      bummeln:     { service: 'laeden',         abStufe: 7, klassen: ['M', 'L', 'XL'] },   // P70: Läden an der Promenade
+      insel:       { service: 'faehre',         abStufe: 8, klassen: ['M', 'L', 'XL'] },   // P71: mit der Fähre zur Insel
     },
   },
 
@@ -267,6 +305,8 @@ export const ECONOMY = {
     pier:         { gast: false },
     marine:       { gast: false },
     seenotretter: { gast: false },
+    // Stufe 8 (P71): Fähranleger, fest für die Inselfähre (services.faehre), kein Liegegeld
+    faehre:       { gast: false },
   },
   stromAnSteg: { C: true, CS: true, D: true, K: true },  // A und B erst mit bauwerke.strom
 
@@ -326,7 +366,9 @@ export const ECONOMY = {
     vorauskasse: true,         // true: Saisonpacht im Voraus (Rest der Saison, dann jede Saison neu);
                                // false: jeden Abend anteilGastpreis des Gastpreises
     hoechstAnteil: 0.25,       // höchstens ein Viertel der Plätze (fest vergebene zählen nicht)
-    tagestoernChance: 0.4,     // je Tag: morgens raus, abends zurück
+    tagestoernChance: 0.4,     // je Tag: morgens raus, am Nachmittag zurück
+    tagestoernZurueck: [0.62, 0.85],  // dann zu diesem Anteil des Tages (liegt noch ein kurzer Halt in der Box: sobald sie frei ist)
+    kurzVorlauf: 0.08,         // H9: ein kurzer Halt darf in die Box, wenn er so viel Tag vor der Rückkehr fort ist
     toernChance: 0.12,         // je Tag: Törn über mehrere Tage, Platz frei für Gäste
     toernTage: [1, 2],
     frueherZurueck: 0.35,      // Anteil der Törns, von denen das Boot schon am Nachmittag des letzten Tages zurückkommt
@@ -344,7 +386,21 @@ export const ECONOMY = {
   // stammAbBesuch (Zusammenspiel K2: sonst wird fast jeder Gast sofort Stammgast); Länge der Liste
   // (Stammgäste gehen vor, dann die zuletzt zufriedenen Gäste); ab diesem Besuch als Dauerlieger zu
   // behalten; namenGedaechtnis: so viele zuletzt vergebene Bootsnamen kommen möglichst nicht gleich wieder
-  stammgaeste: { chance: 0.15, abBewertung: 4, stammAbBesuch: 2, maxListe: 40, dauerAbBesuch: 5, namenGedaechtnis: 30 },
+  // P25 (docs/stammgaeste.md): rufGewicht = so oft zählt die Bewertung eines echten Stammgasts beim Ruf (C8);
+  // platzBonus = Anker extra, wenn er wieder an seinem Lieblingsplatz liegt (plan 9a, H6), platzVorliebe =
+  // so viel zählt der Lieblingsplatz bei der Platzwahl (ein erfüllter Platz-Wunsch zählt 1000); wimpelJe =
+  // ein Treuewimpel je so vielen Besuchen (H7); wachsen (H8): ab Besuch abBesuch mit Wahrscheinlichkeit
+  // chance ein größeres Modell oder ein Wunsch mehr (höchstens maxWuensche)
+  stammgaeste: {
+    chance: 0.15, abBewertung: 4, stammAbBesuch: 2, maxListe: 40, dauerAbBesuch: 5, namenGedaechtnis: 30,
+    rufGewicht: 2, platzBonus: 0.5, platzVorliebe: 500, wimpelJe: 5,
+    wachsen: { abBesuch: 3, chance: 0.25, maxWuensche: 4 },
+    // Gästepost (F37, features/gaestepost.js): nach einem zufriedenen Besuch schreibt ein Stammgast mit
+    // Wahrscheinlichkeit chance eine Karte, die nach unterwegs Tagen ankommt. Anteil empfehlung: Freunde
+    // kommen besuchFreunde Tage nach der Karte (ein Boot mehr), sonst kündigt er sich an und kommt
+    // besuchNach Tage nach der Karte selbst. Pinnwand hält höchstens pinnwand Karten.
+    post: { chance: 0.2, unterwegs: [1, 3], empfehlung: 0.4, besuchNach: [2, 5], besuchFreunde: [1, 2], pinnwand: 12 },
+  },
   // Tagesziele (features/tagesziele.js, docs/neue-features.md Abschnitt 6). Morgens drei Karten
   // (leicht, mittel, schwer), der Spieler nimmt eine; es zählen nur eigene Handlungen.
   // geld: Belohnung eines leichten Ziels je Ausbaustufe. schwere: soll = Grundmenge mal Faktor,
@@ -353,7 +409,7 @@ export const ECONOMY = {
   // kassieren: Anteil des Liegegelds, das der Spieler heute selbst einstreichen kann (mit allen Nächten).
   // wochenziele: Anteil von sieben Tagen Booten bzw. Liegegeld. gutschein.hoechstens mal geld[stufe].
   tagesziele: {
-    geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150 },
+    geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150, 7: 180 },
     schwere: {
       leicht: { soll: 1, geld: 1 },
       mittel: { soll: 1.6, geld: 2 },
@@ -402,7 +458,8 @@ export const ECONOMY = {
       ziel: { gaeste: 90, ruf: 3.0 },
       // nameOffen: Name auf Küsten, an denen der Hafen schon am offenen Wasser liegt (keine Nehrung am
       // Engpass, data/kuestennamen.js). Dort baut das Projekt Molen und Wellenbrecher statt eines Durchstichs.
-      ausbau: { id: 'durchstich', name: 'Durchstich zur Ostsee', nameOffen: 'Molen und Wellenbrecher', kosten: 2200, bautage: 2,
+      // kosten 1.500 (bis 29.11.: 2.200): beim Gästeziel ist die Kasse leer, vorher 5 bis 7 Tage nur Warten (docs/balancing.md, Prüfwelle 29.11.)
+      ausbau: { id: 'durchstich', name: 'Durchstich zur Ostsee', nameOffen: 'Molen und Wellenbrecher', kosten: 1500, bautage: 2,
         plaetze: ['B23', 'B24', 'B25', 'B26', 'F02'] } },
     { stufe: 3, name: 'Durchstich zur Ostsee', nameOffen: 'Hafen hinter der Mole', ankuenfte: 25, mix: { S: 0.32, M: 0.40, L: 0.28 },
       ziel: { gaeste: 340, ruf: 3.5 },
@@ -425,8 +482,34 @@ export const ECONOMY = {
       // Abschluss der Region: so viele Besuche großer Schiffe (Kreuzfahrtschiff, Flottenbesuch)
       // in Stufe 6, dieser Ruf und alle Plätze gebaut. Alles davon sieht der Spieler im Hafen.
       ziel: { grossschiffBesuche: 6, ruf: 4.5, allePlaetze: true },
+      // P70: Das Projekt der Stufe 7 erscheint erst nach der Regionsfeier (sim.canAdvanceStage). Ziel dafür ist
+      // genau der Regionsabschluss oben, darum kein eigenes Gäste- oder Rufziel (gaeste 0).
+      ausbau: { id: 'yachthafen-ost', name: 'Yachthafen Ost', kosten: 120000, bautage: 3,
+        plaetze: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19'] } },
+    // Stufe 7 Hafenstadt (P70, docs/hafenstadt.md): Yachthafen Ost mit Steg E, Hafenpromenade mit Läden,
+    // Belegungsplan in der Leitstelle. Mehr große Gäste, weil es jetzt Platz für sie gibt.
+    // P71: Ziel 600 Gäste in Stufe 7 und Ruf 4,5, dann der Fähranleger (230.000 €, rund 10 Tage Einnahmen der
+    // Stufe 7, docs/ausbau-stufe-7-20.md Geldrahmen). Er bringt den Platz FA01 an der Westseite der Kreuzfahrtpier;
+    // die Inselfähre (services.faehre Stufe 1) fährt ab dem Morgen nach dem Bau.
+    { stufe: 7, name: 'Hafenstadt', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
+      ziel: { gaeste: 600, ruf: 4.5 },
+      ausbau: { id: 'faehranleger', name: 'Fähranleger', kosten: 230000, bautage: 3, plaetze: ['FA01'] } },
+    // Stufe 8 Fährhafen (P71, docs/faehrhafen.md): Inselfähre nach Fahrplan, Fahrgäste gehen in den Ort.
+    // Gleich viele Boote wie Stufe 7: das Wachstum kommt über die Fähre und ihre Ausbauten (services.faehre).
+    // Letzte Stufe, bis Stufe 9 (P72) gebaut ist: danach geht es mit den Saisonzielen weiter.
+    { stufe: 8, name: 'Fährhafen', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
       ausbau: null },
   ],
+  // Hafenverbund (Welle 6, docs/ausbau-stufe-7-20.md): abschlussStufe = Stufe, in der das Abschlussziel
+  // der Region (ziel.grossschiffBesuche oben) gilt. Kommen Stufen ab 7 dazu, bleibt der Regionsabschluss
+  // hier; der Ausbau über diese Stufe hinaus geht erst nach der Regionsfeier (sim.canAdvanceStage, P67).
+  verbund: { abschlussStufe: 6 },
+  // Belegungsplan (P70, features/belegungsplan.js, docs/hafenstadt.md): ab Stufe 7 mit der Hafenleitstelle legt
+  // der Spieler je Steg fest, wer dort liegt. Leitstelle, Vorschläge und Selbst-Einfahren nehmen einen Steg mit
+  // fremdem Plan nur, wenn sonst nichts passt. Gäste an einem Steg, dessen Plan zu ihnen passt, geben anker mehr
+  // (liegen unter Gleichgesinnten). An einem Dauerliegersteg liegen keine Gäste (außer als letzte Wahl).
+  // vorrang und fremd sind Punkte der Platzwahl (ein erfüllter Platz-Wunsch zählt 1000).
+  belegungsplan: { abStufe: 7, office: 4, anker: 0.25, vorrang: 300, fremd: 100000 },
 
   // ---------------------------------------------------------------- Stegausbauten
   // Jeder Liegeplatz gehört genau einem Projekt (Start, Ausbau einer Stufe oder einem Projekt
@@ -474,6 +557,11 @@ export const ECONOMY = {
     // und Traditionssegler (XL). Mehr XL-Plätze bringen mehr XL-Gäste (A10).
     { id: 'yachtsteg',    stufe: 6, name: 'Yachtsteg',                kosten: 13500,
       plaetze: ['Y01', 'Y02'] },
+    // P70, Stufe 7: Steg E im Yachthafen Ost wächst nach Norden, am Kopf zwei Plätze längsseits für XL
+    { id: 'e-lang',       stufe: 7, name: 'Steg E verlängern',        kosten: 38000,
+      plaetze: ['E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26'] },
+    { id: 'e-kopf',       stufe: 7, name: 'Kopf an Steg E',           kosten: 32000,
+      plaetze: ['E27', 'E28'] },
   ],
 
   // ---------------------------------------------------------------- Versorgung
@@ -501,6 +589,21 @@ export const ECONOMY = {
       { name: 'Zapfsäule',      abStufe: 4, kosten: 2700, versorgt: 30 },
       { name: 'Bootstankstelle', abStufe: 5, kosten: 6100, versorgt: 80 },
     ] },
+    // Neue Wünsche (P31): WLAN, Waschmaschine, Absaugstation für Bordtoiletten
+    // versorgt nach dem Bedarf in der Rechnung (tools/balance.mjs, höchstens rund 18 WLAN-, 17 Absaug- und
+    // 10 Wäsche-Gäste am Tag): die erste Stufe reicht für den Anfang, die zweite für den vollen Hafen.
+    wlan: { name: 'WLAN', stufen: [
+      { name: 'WLAN am Hafenbüro',           abStufe: 3, kosten: 400,  versorgt: 12 },
+      { name: 'WLAN-Antennen an den Stegen', abStufe: 4, kosten: 1200, versorgt: 40 },
+    ] },
+    waesche: { name: 'Wäscherei', stufen: [
+      { name: 'Waschmaschine und Trockner',  abStufe: 4, kosten: 600,  versorgt: 6 },
+      { name: 'Waschsalon',                  abStufe: 5, kosten: 1400, versorgt: 20 },
+    ] },
+    absaugen: { name: 'Absaugstation', stufen: [
+      { name: 'Absaugstation',               abStufe: 5, kosten: 900,  versorgt: 12 },
+      { name: 'Zweite Absaugstation',        abStufe: 6, kosten: 1800, versorgt: 30 },
+    ] },
     // Strom an den Holzstegen A und B (C, D, Kai haben ihn von Anfang an)
     strom: { name: 'Stromsäulen', stufen: [
       { name: 'Stromsäulen an Steg B', abStufe: 3, kosten: 1100, stege: ['B'] },
@@ -514,6 +617,44 @@ export const ECONOMY = {
   // kosten: Umbau zur Doppelbox, rueckbau: zurück zu zwei Boxen. Beide Boxen müssen dabei frei sein.
   doppelbox: { klassen: ['L'], abStufe: 4, kosten: 990, rueckbau: 220, maxBreite: 8 },
 
+  // ---------------------------------------------------------------- Bojenfeld (P36, F10)
+  // Muringbojen im See (data/bojenfeld.js, features/bojenfeld.js, docs/bojenfeld.md): billig gebaut,
+  // nur für Boote bis maxLaenge/maxBreite (Klassen S und M). Wünsche am Steg (Strom, Wasser) bleiben dort
+  // unerfüllt; gedacht für Gäste ohne Wünsche, die sonst keinen Platz fänden.
+  // Gäste zahlen den Anteil liegegeld vom Hafengeld; ein Bojenplatz liegt offen (Sturm, Starkwind).
+  // abschnitte: Bauabschnitte nacheinander (bojen je Abschnitt, ab Ausbaustufe, kosten).
+  // tiefe: Wassertiefe, mit der die Passregel rechnet (Tiefgang + 0,3 m); die Lage wird so gesucht, dass
+  // der ganze Schwoikreis (schwoikreisM) in jeder Stufe mindestens tiefe + tiefeReserve tief ist.
+  // abstaende: Abstand der Bojen im Raster in Planeinheiten (0,62 m), erst der weite, sonst der enge.
+  // stegAbstand, platzAbstand, korridorAbstand: Abstand zu Stegen, Liegeplätzen und dem Weg zum Seegatt
+  // (Planeinheiten); nordGrenze: höchstens so weit nach Norden (nie im Außenhafen oder an der Großschiffspier).
+  bojenfeld: {
+    abStufe: 2,
+    abschnitte: [
+      { bojen: 6, abStufe: 2, kosten: 240 },
+      { bojen: 6, abStufe: 4, kosten: 900 },
+    ],
+    klasse: 'M', klassen: ['S', 'M'], maxLaenge: 9, maxBreite: 3.4,
+    tiefe: 1.6, tiefeReserve: 0.2, schwoikreisM: 10,
+    liegegeld: 0.6,
+    abstand: 22, abstaende: [22, 19],
+    stegAbstand: 30, platzAbstand: 24, korridorAbstand: 14, nordGrenze: 205,
+    // Findet sich so kein Feld (enger See, Schären), nacheinander mit diesen Werten statt der obigen
+    lockern: [
+      { stegAbstand: 24, platzAbstand: 20, korridorAbstand: 8, schwoikreisM: 8 },
+      { stegAbstand: 20, platzAbstand: 16, korridorAbstand: 4, schwoikreisM: 7, abstaende: [19, 17], tiefeReserve: 0.1 },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Leinen annehmen (P48)
+  // Logik in web/js/features/leinen.js, Beschreibung in docs/leinen.md. Fährt ein Gast an seinen Platz am Steg
+  // oder Kai, steht dort ein Leinen-Symbol. Wer es antippt, nimmt die Leinen an, die Crew gibt
+  // trinkgeld (Euro je Klasse). Kein Abzug ohne Hilfe, die Crew macht dann selbst fest.
+  // abstandM: ab so vielen Metern vor dem Platz steht das Symbol; gleichzeitig: höchstens so viele
+  // Symbole zugleich; warteSek: so lange (echte Sekunden) hält die Crew die erste Leine bereit, bis
+  // Tempo warteBisTempo (bei 8x wartet niemand, und es kommen keine neuen Symbole).
+  leinen: { trinkgeld: { S: 2, M: 3, L: 6, XL: 12, XXL: 20 }, abstandM: 60, gleichzeitig: 2, warteSek: 1.4, warteBisTempo: 3 },
+
   // ---------------------------------------------------------------- Stege nachrüsten (P30)
   // Logik in web/js/features/nachruesten.js, Beschreibung in docs/nachruesten.md. Je Steg einmal.
   // kosten = grund + jePlatz[Klasse] für jeden betroffenen Gastplatz, der am Steg gerade liegt (auf 10 €
@@ -523,7 +664,50 @@ export const ECONOMY = {
     // Wie ein Schwimmsteg mit Fingern (platzarten.finger.rufBonus)
     finger: { name: 'Fingerstege', abStufe: 3, grund: 400, jePlatz: { S: 90, M: 140, L: 200 }, anker: 0.5, nurArt: 'box' },
     licht:  { name: 'Steglaternen', abStufe: 2, grund: 150, jePlatz: { S: 20, M: 25, L: 30, XL: 40 }, anker: 0.2 },
+    // P31: Wasserhähne erfüllen den Wunsch Frischwasser (wuensche.wasser) für alle Plätze des Stegs
+    wasser: { name: 'Wasserhähne', abStufe: 2, grund: 90, jePlatz: { S: 10, M: 15, L: 20, XL: 30 }, anker: 0, wunsch: 'wasser' },
   },
+
+  // ---------------------------------------------------------------- Hafen verschönern (P60, D8)
+  // Logik in web/js/features/verschoenern.js, Beschreibung in docs/verschoenern.md. Im Baumenü, Reiter "Deko".
+  // Jede Art wird in Abschnitten gebaut (stueck je Abschnitt, ab Ausbaustufe, kosten). Die Stücke suchen
+  // sich selbst einen Platz an Land (Bänke am Wasser, Laternen und Bäume an den Wegen, Kübel bei den Häusern).
+  // anker: so viel besser bewertet jeder Gast den Hafen je gebautem Abschnitt (alle Arten zusammen).
+  // anstrich: Hafenhäuser in einer Farbe streichen, einmal je Saison (kosten je Ausbaustufe 1 bis 8);
+  // der erste Anstrich hebt die Bewertung um anker, ein neuer Anstrich ändert nur die Farbe.
+  verschoenern: {
+    anker: 0.03,
+    arten: {
+      baenke:   { name: 'Bänke am Wasser', abschnitte: [{ stueck: 2, abStufe: 1, kosten: 40 }, { stueck: 3, abStufe: 3, kosten: 650 }, { stueck: 3, abStufe: 5, kosten: 3400 }, { stueck: 4, abStufe: 7, kosten: 12000 }] },
+      kuebel:   { name: 'Blumenkübel', abschnitte: [{ stueck: 3, abStufe: 1, kosten: 30 }, { stueck: 4, abStufe: 3, kosten: 480 }, { stueck: 4, abStufe: 5, kosten: 2700 }] },
+      baeume:   { name: 'Bäume', abschnitte: [{ stueck: 3, abStufe: 2, kosten: 180 }, { stueck: 4, abStufe: 4, kosten: 1600 }, { stueck: 4, abStufe: 6, kosten: 4800 }] },
+      laternen: { name: 'Laternen am Weg', abschnitte: [{ stueck: 3, abStufe: 2, kosten: 240 }, { stueck: 4, abStufe: 4, kosten: 1900 }, { stueck: 4, abStufe: 6, kosten: 5200 }] },
+    },
+    // Bäume wachsen nach dem Pflanzen so viele Spieltage, bis sie ausgewachsen sind
+    baumWachsTage: 3,
+    anstrich: { abStufe: 2, anker: 0.04, kosten: [60, 90, 600, 1500, 3000, 4500, 9000, 13500] },
+  },
+
+  // ---------------------------------------------------------------- Kreativmodus (P45, F24)
+  // Logik in web/js/features/kreativ.js, Beschreibung in docs/kreativ.md. Eigener Spielstand ohne Geld und
+  // Zeitdruck: Die Kasse steht immer auf kasse (alles kostenlos), Ausbaustufen ohne Gäste- und Rufziel.
+  // maxStuecke: so viele Stücke lassen sich frei auf dem Land setzen (Bänke, Bäume, Kübel ...), damit
+  // Laufnetz der Menschen und Bild flüssig bleiben.
+  kreativ: { kasse: 1000000, maxStuecke: 150 },
+
+  // ---------------------------------------------------------------- Baggern (P29)
+  // Logik in web/js/features/baggern.js, Regel in sim.js (syncDredge), Beschreibung in docs/baggern.md.
+  // Je Steg einmal: seine Gastplätze (Platzarten arten) werden mindestens ziel[Klasse] Meter tief. Ein
+  // Boot passt, wenn das Wasser 0,3 m tiefer ist als sein Tiefgang (passregel), also nach dem Baggern an
+  // M-Plätzen bis 1,7 m Tiefgang. kosten = grund + jeMeter[Klasse] für jeden Meter, den ein Gastplatz
+  // tiefer wird (auf 10 € gerundet). Plätze, die später an diesem Steg dazukommen, sind gleich mit tief.
+  // Angeboten wird nur, wo danach eine Bootsart der Stufe passt, die es vorher nicht tat.
+  // niedrigwasser: Starker Wind (ab ab, Sturm zählt als 1) aus diesen Richtungen senkt den Pegel um tiefe[0]
+  // bis tiefe[1] Meter (je stärker, desto mehr). Dann passt ein Boot nur, wo auch heute 0,3 m unter dem Kiel
+  // bleiben; wer schon liegt und den Grund berührt, bewertet um anker schlechter. Von abStufe bis bisStufe, nicht im Winter (im Seehafen
+  // hält die Hafenverwaltung die Tiefe, dort hilft Baggern auch nicht mehr).
+  baggern: { abStufe: 2, ziel: { S: 1.2, M: 2.0, L: 2.5 }, arten: ['box', 'stirn', 'finger'], grund: 160, jeMeter: { S: 80, M: 110, L: 150 },
+    niedrigwasser: { abStufe: 2, bisStufe: 5, richtungen: ['west', 'suedwest', 'nordwest'], ab: 0.55, tiefe: [0.3, 0.6], anker: 0.3 } },
 
   // ---------------------------------------------------------------- Kassieren
   // ---------------------------------------------------------------- Hafenbüro
@@ -557,7 +741,8 @@ export const ECONOMY = {
     klassen: ['XL', 'XXL'],      // große Schiffe
     // weitere Fälle: 'sondergast' (Traditionssegler, Behördenboote, sondergast in den Bootsdaten)
     // und 'einzigerPlatz' (nur noch genau eine passende freie Box)
-    auch: ['sondergast', 'einzigerPlatz'],
+    // 'flottille': Boote einer Flottille (P32) ohne frei gehaltene Box, die Gruppe soll zusammen liegen
+    auch: ['sondergast', 'einzigerPlatz', 'flottille'],
     selbstEinfahrenNach: 25,
   } },
 
@@ -571,6 +756,88 @@ export const ECONOMY = {
   //   bonusAnteil  Bonus beim Einlaufen in die frei gehaltene Box, Anteil des Liegegelds einer Nacht
   //   ruf          so viele Anker mehr in der Bewertung des Gastes
   funkAnmeldung: { fruehestens: 0.35, zweiAnteil: 0.4, bonusAnteil: 0.5, ruf: 0.25 },
+
+  // ---------------------------------------------------------------- Preisstufe (P35, docs/preisstufe.md)
+  // Am Hafenbüro legt der Spieler einmal je Saison die Preisliste fest: günstig, normal oder gehoben.
+  // Frei ab Hafenbüro-Stufe abBuero (1 = "Hafenmeister mit Funk"). Im Winter gilt die Wahl für die
+  // kommende Saison. Am Tag der Wahl darf er noch umentscheiden, danach erst wieder in der nächsten Saison.
+  //   liegegeld  Faktor auf das Liegegeld (wie priceFactor der Ereignisse)
+  //   ankuenfte  Faktor auf die Ankünfte des Tages
+  //   klassen    Faktor je Bootsklasse (günstig lockt kleine Boote, gehoben große Yachten)
+  //   ruf        Anker auf jede Bewertung (faire Preise loben die Gäste, hohe merken sie)
+  //   anspruch   Anker weniger mal Anteil der unerfüllten Wünsche (wer viel zahlt, erwartet viel);
+  //              negativ: Nachsicht, bei günstigen Preisen sehen Gäste fehlende Wünsche eher nach
+  preisstufe: {
+    abBuero: 1,
+    start: 'normal',
+    stufen: {
+      guenstig: { liegegeld: 0.9, ankuenfte: 1.2, klassen: { S: 1.15 }, ruf: 0.25, anspruch: -0.5 },
+      normal:   { liegegeld: 1, ankuenfte: 1, ruf: 0, anspruch: 0 },
+      gehoben:  { liegegeld: 1.3, ankuenfte: 0.85, klassen: { S: 0.8, L: 1.2 }, ruf: -0.25, anspruch: 1 },
+    },
+  },
+
+  // ---------------------------------------------------------------- Flottillen (P32, docs/flottillen.md)
+  // Drei bis fünf Boote einer Art (Feld group in den Bootsdaten) kommen zusammen im Konvoi und wollen am
+  // selben Steg liegen. Liegen alle an einem Steg, gibt jede Crew zusammen Anker mehr, wird die Gruppe
+  // aufgeteilt (oder ein Boot weggeschickt), getrennt Anker weniger. Die Flottille ersetzt Boote des Tages,
+  // es kommen nicht mehr Gäste. Auswahl aus Seed und Tag, verbraucht keinen Spielzufall.
+  //   anteil      Anteil der Tage mit einer Flottille je Hafenstufe (ab abStufe)
+  //   fruehestens, spaetestens  Ankunft des ersten Boots als Tagesanteil
+  //   abstand     Sekunden Spielzeit zwischen zwei Booten im Konvoi
+  flottillen: {
+    abStufe: 3,
+    anteil: { 3: 0.15, 4: 0.2, 5: 0.22, 6: 0.25 },
+    fruehestens: 0.35, spaetestens: 0.75,
+    abstand: 2.5,
+    zusammen: 0.5,
+    getrennt: 0.5,
+  },
+
+  // ---------------------------------------------------------------- Havaristen (P37, docs/havarie.md)
+  // Ein Boot mit Schaden (Motor, Ruder, Leine in der Schraube, Mast) treibt vor der Einfahrt. Der Spieler gibt
+  // ihm eine Box, ein Helfer (Fischer, Arbeitsboot oder das Rettungsboot der Seenotretter-Station) schleppt es
+  // hinein. Es zahlt Liegegeld und Schlepplohn, bewertet besser und wird gleich Stammgast; mit Werft bleibt es
+  // zur Reparatur länger (Dienst der Werft). Auswahl aus Seed und Tag, verbraucht keinen Spielzufall.
+  //   anteil      Anteil der Tage mit einem Havaristen je Hafenstufe (ab abStufe)
+  //   pause       so viele Tage mindestens von einem Havaristen zum nächsten
+  //   fruehestens, spaetestens  wann er auftaucht (Tagesanteil)
+  //   frist       so viele Sekunden steht die Meldung sichtbar, dann holt ihn ein fremder Helfer
+  //   anker       Anker mehr auf seine Bewertung (in Not aufgenommen)
+  //   schlepplohn Betrag je Klasse, den er für den Schlepp zahlt (Tagesabschluss: Sonstiges)
+  havarie: {
+    abStufe: 2,
+    anteil: { 2: 0.1, 3: 0.12, 4: 0.12, 5: 0.12, 6: 0.12 },
+    pause: 3,
+    fruehestens: 0.12, spaetestens: 0.55,
+    frist: 45,
+    anker: 1,
+    schlepplohn: { S: 30, M: 60, L: 90 },
+  },
+
+  // ---------------------------------------------------------------- Spätankömmling (P53, docs/spaetankoemmling.md)
+  // An manchen Saisonabenden kommt der letzte Übernachter des Tages erst nach Sonnenuntergang: Er läuft
+  // mit Positionslichtern und Taschenlampe ein. Es kommt kein Boot mehr als sonst (das Boot ist eines
+  // der Boote des Tages, nur später), Auswahl aus Seed und Tag, verbraucht keinen Spielzufall.
+  //   abTag       frühestens an diesem Spieltag (Einstieg und erste Tage bleiben ruhig)
+  //   anteil      Anteil der Saisonabende, an denen einer kommen kann; es kommt nur, wenn das letzte Boot
+  //               des Tages ein passender Übernachter ist (so etwa jeder dritte Abend)
+  //   ankunft     [von, bis] Sekunden nach Beginn des Abends, wann er draußen auftaucht
+  //   arten       nur Boote mit Kajüte und Lichtern (kein Ruderboot, Tretboot oder Jolle in der Nacht, kein
+  //               großes Schiff; in Stufe 1 gibt es deshalb noch keinen Spätankömmling)
+  //   rest        so viele Sekunden vor dem Morgen hält die Nacht an (etwa 23 Uhr), solange er
+  //               noch unterwegs ist und eine passende Box frei ist
+  //   haltMax     höchstens so viele Sekunden Spielzeit hält die Nacht an
+  //   anker       Anker mehr auf seine Bewertung, wenn er noch in der Nacht eine Box bekommt
+  spaetankoemmling: {
+    abTag: 3,
+    anteil: 0.5,
+    ankunft: [1, 4],
+    arten: ['segelyacht', 'motorboot', 'motoryacht', 'mehrrumpf'],
+    rest: 4,
+    haltMax: 90,
+    anker: 0.25,
+  },
 
   // ---------------------------------------------------------------- Services
   // Format abgestimmt mit dem Services-Thread (web/js/data/services.js hat Startwerte, was
@@ -648,11 +915,12 @@ export const ECONOMY = {
     ] },
     segelclub: { abStufe: 3, stufen: [   // Segelclub
       // Segelclub
-      { kosten: 2200, wirkung: { proTag: 20, ruf: 0.08, gaeste: { S: 1.2 }, freischalten: ['regatta'] } },
+      // jugend: Boote der Jugendgruppe (P39, gleich optis + jollen in ECONOMY.jugendtraining.gruppe), braucht die Slipanlage
+      { kosten: 2200, wirkung: { proTag: 20, ruf: 0.08, gaeste: { S: 1.2 }, freischalten: ['regatta'], jugend: 5 } },
       // Segelschule
-      { kosten: 6500, abStufe: 4, wirkung: { proTag: 120, wetter: { regen: 0.6, sturm: 0 }, ruf: 0.12, gaeste: { S: 1.3, M: 1.05 }, freischalten: ['regatta'] } },
+      { kosten: 6500, abStufe: 4, wirkung: { proTag: 120, wetter: { regen: 0.6, sturm: 0 }, ruf: 0.12, gaeste: { S: 1.3, M: 1.05 }, freischalten: ['regatta'], jugend: 8 } },
       // Regattaverein
-      { kosten: 6800, abStufe: 4, ruf: 3.8, wirkung: { proTag: 150, wetter: { regen: 0.6, sturm: 0 }, ruf: 0.16, gaeste: { S: 1.15, M: 1.1, L: 1.05 }, freischalten: ['regatta'], regatta: 1.3 } },
+      { kosten: 6800, abStufe: 4, ruf: 3.8, wirkung: { proTag: 150, wetter: { regen: 0.6, sturm: 0 }, ruf: 0.16, gaeste: { S: 1.15, M: 1.1, L: 1.05 }, freischalten: ['regatta'], regatta: 1.3, jugend: 11 } },
     ] },
     mastenkran: { abStufe: 3, stufen: [   // Mastenkran
       // Mastenkran
@@ -720,6 +988,28 @@ export const ECONOMY = {
       // Barkasse
       { kosten: 4000, braucht: [{ id: 'fahrgastanleger', stufe: 1 }], wirkung: { proTag: 220, wetter: { regen: 0.5, sturm: 0 }, ruf: 0.03 } },
     ] },
+    // P70, Stufe 7: Läden an der Hafenpromenade Ost. Verdienen an den Crews im Hafen (kunden) und an den
+    // Tagesgästen großer Schiffe; Gäste mit dem Wunsch "Bummeln" wollen sie haben.
+    laeden: { abStufe: 7, stufen: [   // Läden an der Promenade
+      // Ladenzeile
+      { kosten: 14000, wirkung: { kunden: { anteil: 0.45, preis: 9, wetter: { regen: 0.7, sturm: 0.3 } }, tagesgaeste: 30, ruf: 0.05 } },
+      // Ladenzeile mit Markthalle
+      { kosten: 32000, ruf: 4.4, wirkung: { kunden: { anteil: 0.7, preis: 11, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },
+    ] },
+    // P71, Stufe 8: Fährhafen. Stufe 1 (Inselfähre) kommt kostenlos mit dem Ausbau Fähranleger (geschenkt), die
+    // weiteren sind die Ausbauten der Stufe 8 (zusammen rund 4,5 Tage Einnahmen). besuch.fahrten: Abfahrten am
+    // Tag; einnahme und gaeste gelten je Abfahrt (Fahrgeldanteil, Liegegeld der Reederei, Fahrgäste in den Ort).
+    // Bei Sturm fällt die Fähre aus (kein Geld, keine Fahrgäste), bei Regen fahren weniger mit.
+    faehre: { abStufe: 8, geschenkt: true, stufen: [   // Fährhafen
+      // Inselfähre
+      { kosten: 0, wirkung: { wetter: { regen: 0.8, sturm: 0 }, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 2, einnahme: 650, gaeste: 150 } } },
+      // Fährterminal mit Wartehalle
+      { kosten: 30000, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.05, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 2, einnahme: 850, gaeste: 190 } } },
+      // Sommerfahrplan
+      { kosten: 40000, ruf: 4.6, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.05, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 850, gaeste: 190 } } },
+      // Autodeck mit Vorstau
+      { kosten: 45000, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.1, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 1200, gaeste: 220 } } },
+    ] },
     kreuzfahrtterminal: { abStufe: 6, stufen: [   // Kreuzfahrtterminal
       // Kreuzfahrtpier
       { kosten: 27000, ruf: 4, braucht: [{ id: 'fahrgastanleger', stufe: 1 }], wirkung: { freischalten: ['kreuzfahrtschiff'], besuch: { art: 'kreuzfahrt', alleTage: 4, ersterNach: 2, dauer: 1, einnahme: 6500, gaeste: 1500 } } },
@@ -764,10 +1054,28 @@ export const ECONOMY = {
                  // Vorbereiten (events/vorbereiten.js): so viele Plätze je Stufe für Segler freihalten,
                  // jedes Segelboot darauf zahlt einmal Startgeld je Klasse (Klassen ohne Betrag nehmen nicht teil)
                  vorbereiten: { plaetze: { 3: 3, 4: 4, 5: 5, 6: 6 }, startgeld: { S: 8, M: 15, L: 25 } } },
-    hafenfest: { abStufe: 4, alleTage: 11, dauer: 1, vorrang: 4, saison: [5, 13],
-                 // Traditionssegler (XL) kommen erst ab Stufe 5, vorher nur mehr Boote und Besucher
-                 wirkung: { arrivalFactor: 1.3, kindFactor: { traditionssegler: 6 }, sizeFactor: { XL: 2 },
-                   visitorFactor: 2, serviceIncomeFactor: 1.5, ratingBonus: 0.25 } },
+    // Hafenfest (P38, F12): kommt nicht von selbst (selbst), der Spieler setzt es einmal je Saison an
+    // (features/hafenfest.js). saison: erlaubte Saisontage. Traditionssegler (XL) kommen erst ab Stufe 5.
+    hafenfest: { abStufe: 3, selbst: true, alleTage: 18, dauer: 1, vorrang: 4, saison: [3, 15],
+                 wirkung: { arrivalFactor: 1.5, kindFactor: { traditionssegler: 6 }, sizeFactor: { XL: 2 },
+                   visitorFactor: 1.6, serviceIncomeFactor: 1.3, ratingBonus: 0.1 },
+                 menschen: { ort: 1.5, abends: { ort: 1.6 } },
+                 // eigen: vorlauf = frühestens so viele Tage nach heute. kosten je Ausbaustufe 1 bis 6, beim
+                 // Ansetzen bezahlt (Tagesabschluss: Ausgaben "Hafenfest"); absagen bis zum Vorabend gibt
+                 // erstattung (Anteil) zurück. Teile wirken zusätzlich zur Wirkung oben: Faktoren
+                 // multiplizieren sich, ratingBonus und extraNights zählen dazu. menschen: mehr Leute an Land.
+                 // standgeld: Markt bringt abends Geld je Ausbaustufe (Einnahmen: Sonstiges, "hafenfest").
+                 eigen: {
+                   vorlauf: 2, erstattung: 0.5,
+                   kosten: [0, 0, 150, 350, 600, 900],
+                   teile: {
+                     schmuck:   { kosten: [0, 0, 80, 180, 320, 480], wirkung: { ratingBonus: 0.25 } },
+                     musik:     { kosten: [0, 0, 120, 260, 450, 650], wirkung: { visitorFactor: 1.5 }, menschen: 1.4 },
+                     markt:     { kosten: [0, 0, 100, 220, 380, 560], standgeld: [0, 0, 160, 340, 560, 820],
+                                  wirkung: { serviceIncomeFactor: 1.3 } },
+                     feuerwerk: { kosten: [0, 0, 180, 380, 650, 950], wirkung: { extraNights: 1 } },
+                   },
+                 } },
     // ---- Neue Ereignisse (P24, F17) und Bindung an Bauten (G7) ----------------------------------
     // menschen: mehr Spaziergänger (ort) und Badegäste (strand) im Bild (render/people.js), abends: wer bleibt.
     // bauten: gebaute Services machen das Ereignis größer. Je Bau und Ereignistag abends Geld (proTag je
@@ -805,6 +1113,30 @@ export const ECONOMY = {
                   bauten: { museumshafen: { proTag: [300, 500], text: 'Museumshafen: Hanse-Markt am Kai' },
                             hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
                   vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
+    // ---- Nordsee (P89): eigene Feste statt Mittsommer, Heringstage und Hanse-Woche ------------------------
+    // Gleiche Zahlen wie das Gegenstück an der Ostsee (Balancing gleich), nur die Bauten passen zur Nordsee.
+    // Welches Revier ein Ereignis hat, steht in data/events.js (revier).
+    // Krabbenfest: am festen Saisontag 7 wie Mittsommer; abends Laternen am Kai (events/laternen.js)
+    krabbenfest: { abStufe: 2, amTag: 7, alleTage: 18, dauer: 1, vorrang: 6, saison: [7, 7],
+                   wirkung: { arrivalFactor: 1.15, visitorFactor: 1.6, serviceIncomeFactor: 1.3, extraNights: 1 },
+                   menschen: { ort: 1.6, strand: 1.5, abends: { ort: 1.8, strand: 1.5 } },
+                   bauten: { fischhalle: { proTag: [60, 100], text: 'Fischhalle: Krabbenpulen um die Wette' },
+                             hafencafe: { proTag: [40, 70], text: 'Hafencafé: Krabbenbrötchen' } } },
+    // Matjestage: der erste Matjes der Saison, nur mit Räucherei (wie die Heringstage)
+    matjestage: { abStufe: 2, braucht: 'raeucherei', amTag: 3, alleTage: 18, dauer: 1, vorrang: 5, saison: [3, 3],
+                  wirkung: { visitorFactor: 1.5, serviceIncomeFactor: 1.2, kindFactor: { M4: 2 } },
+                  menschen: { ort: 1.6 },
+                  bauten: { raeucherei: { proTag: [70, 140], text: 'Räucherei: Matjesbrötchen' },
+                            fischhalle: { proTag: [120, 200], text: 'Fischhalle: Matjesmarkt' } } },
+    // Kutterkorso: groß, einmal im Jahr ab Stufe 5 wie die Hanse-Woche. Die Kutter laufen geschmückt aus
+    // (render/kutterkorso.js), große Gastschiffe kommen; Plätze freihalten wie zur Hanse-Woche.
+    kutterkorso: { abStufe: 5, alleTage: 18, dauer: 2, vorrang: 9, ankuendigen: 5, saison: [11, 15],
+                   wirkung: { arrivalFactor: 1.5, kindFactor: { traditionssegler: 6, M2: 2 }, sizeFactor: { XL: 2, L: 1.3 },
+                     visitorFactor: 2.2, serviceIncomeFactor: 1.6, ratingBonus: 0.3 },
+                   menschen: { ort: 2, strand: 1.4, abends: { ort: 1.6 } },
+                   bauten: { fischhalle: { proTag: [300, 500], text: 'Fischhalle: Krabbenmarkt am Kai' },
+                             hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
+                   vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
     // Nachspiel (G3): nach dem letzten Ereignistag wirkt etwas nach (tage, wirkung). Wer vorbereitet war
     // (Sturmklar, Plätze freigehalten), bekommt zusätzlich wirkungVorbereitet. Steht im Wetterbericht.
     nachspiel: {
@@ -815,6 +1147,8 @@ export const ECONOMY = {
       hafenfest:  { tage: 2, wirkung: { arrivalFactor: 1.15, visitorFactor: 1.3 } },
       hansewoche: { tage: 2, wirkung: { arrivalFactor: 1.2, visitorFactor: 1.4, kindFactor: { traditionssegler: 2 } },
                     wirkungVorbereitet: { ratingBonus: 0.1 } },
+      kutterkorso: { tage: 2, wirkung: { arrivalFactor: 1.2, visitorFactor: 1.4, kindFactor: { traditionssegler: 2 } },
+                     wirkungVorbereitet: { ratingBonus: 0.1 } },
     },
     // Wintertage: Boote im Winterlager, kaum Gäste
     winter:    { wirkung: { winter: true, arrivalFactor: 0.15, visitorFactor: 0.3, serviceIncomeFactor: 0.5 } },
@@ -831,8 +1165,100 @@ export const ECONOMY = {
     werbung:  { kosten: [20, 80, 220, 580, 1200, 1900], faktor: 1.25, bisTag: 4 },
     // Sanitär winterfest machen: Gäste mit Wunsch Toilette oder Dusche bewerten um bonus Anker besser
     sanitaer: { kosten: [20, 70, 200, 500, 990, 1600], bonus: 0.2, wuensche: ['wc', 'dusche'] },
-    // Hafenbecken ausbaggern: große Boote kommen öfter (Faktor je Klasse), ab Stufe 3
+    // Fahrrinne ausbaggern: große Boote kommen öfter (Faktor je Klasse), ab Stufe 3. Nicht verwechseln mit
+    // dem Ausbaggern einzelner Stege (baggern, P29), das Plätze tiefer macht
     baggern:  { abStufe: 3, kosten: [0, 0, 400, 990, 1900, 3100], faktor: 1.25, klassen: ['L', 'XL'] },
+  },
+
+  // ---------------------------------------------------------------- Seltene Besucher (P40, F16)
+  // Selten läuft ein besonderes Schiff ein und will einen Ehrenplatz (längsseits am Stegkopf oder am
+  // Kai), dazu schwimmen manchmal Schwäne oder ein Schweinswal durchs Bild. Alles ist Fotomotiv für das
+  // Logbuch. Logik in web/js/features/besucher-regeln.js, Beschreibung in docs/besucher.md.
+  // Zufall aus Seed und Tag (kein Spielzufall): Zeitraffer und Rechnung bleiben gleich.
+  seltenerBesuch: {
+    // Anteil der Saisontage mit einem besonderen Schiff je Stufe (nie am ersten Tag, nie im Winter)
+    anteil: { 1: 0, 2: 0.1, 3: 0.12, 4: 0.12, 5: 0.12, 6: 0.12 },
+    pause: 3,               // mindestens so viele Tage zwischen zwei Schiffen
+    neuGewicht: 4,          // ein Schiff, das noch nie im Hafen war, kommt so viel öfter
+    ankunft: [0.3, 0.7],    // Ankunft im Tag (Anteil der Tageslänge), lieber nachmittags
+    // Schiffe: ab Stufe, Nächte, Wünsche (ehrenplatz = Stirnplatz am Stegkopf oder Kai; die anderen nur,
+    // wenn die Stufe sie kennt), Gewicht beim Auswählen, Leute an Bord, die zum Schauen kommen (Tagesgäste)
+    schiffe: {
+      weltumsegler:     { abStufe: 2, naechte: 3, wuensche: ['ehrenplatz', 'wasser', 'dusche', 'waesche'], gewicht: 1, tagesgaeste: 0 },
+      museumsschiff:    { abStufe: 3, naechte: 2, wuensche: ['ehrenplatz', 'wasser'], gewicht: 1, tagesgaeste: 12 },
+      forschungsschiff: { abStufe: 4, naechte: 2, wuensche: ['ehrenplatz', 'strom', 'wlan'], gewicht: 1, tagesgaeste: 0 },
+      koenigsyacht:     { abStufe: 5, naechte: 1, wuensche: ['ehrenplatz', 'strom', 'wasser', 'essen'], gewicht: 0.7, tagesgaeste: 0 },
+    },
+    // Schaulustige: Liegt das Schiff am Ehrenplatz, kommen Leute aus dem Ort schauen und kaufen ein.
+    // geld je Abend und Stufe 1 bis 6 (Quelle sonstiges), leute = Figuren am Platz (nur Bild).
+    zuschauer: { geld: [0, 30, 60, 110, 180, 260], leute: 10, faktor: { koenigsyacht: 2, museumsschiff: 1.5 } },   // faktor: so viel mehr Schaulustige
+    // Tiere als Fotomotiv: ab Stufe, Anteil der Tage, erlaubte Saisontage, Uhrzeit (Anteil des Tages), Dauer in Spielsekunden
+    tiere: {
+      schwaene:    { abStufe: 1, anteil: 0.15, saison: [2, 13], zeit: [0.1, 0.55], dauer: 160 },
+      schweinswal: { abStufe: 3, anteil: 0.12, saison: [1, 16], zeit: [0.1, 0.6], dauer: 100 },
+      // Seehunde (Nordsee, P89, statt der Schwäne): liegen länger auf der Sandbank, darum längere Dauer
+      seehunde:    { abStufe: 1, anteil: 0.15, saison: [2, 15], zeit: [0.1, 0.5], dauer: 240 },
+    },
+    // Foto für das Logbuch: das Motiv muss im Bild sein (Mitte des Bildes, Rand frei) und groß genug
+    foto: { rand: 0.08, mindestGroesse: 0.06 },
+  },
+
+  // ---------------------------------------------------------------- Jugendtraining (P39, F13)
+  // Mit Segelclub und Slipanlage segeln an festen Tagen Optimisten (ab der Segelschule auch Jollen) als
+  // Gruppe aus dem Hafen, trainieren draußen und kommen zurück. Das Trainerboot braucht für den Tag eine
+  // Box, die der Spieler vergibt. Logik features/jugendtraining.js, Beschreibung docs/jugendtraining.md.
+  jugendtraining: {
+    braucht: { segelclub: 1, slip: 1 },   // gebaute Stufe je Service
+    alle: 4,             // jeden 4. Saisontag ...
+    ersterTag: 3,        // ... ab dem 3. (Saisontag 3, 7, 11, 15, 19, 23, 27)
+    beginn: 0.25,        // Tagesanteil: die Gruppe geht am Slip ins Wasser (das Bild holt sie bis 0,82 zurück)
+    dauer: 0.4,          // so lange ist sie draußen, wenn niemand zusieht (Regeln ohne Bild)
+    notfall: 0.65,       // mit Bild: so lange nach dem Beginn zählt sie spätestens als zurück (falls das Bild hängt)
+    // Trainerboot: Festrumpf-Schlauchboot (data/boats/s.js S3-3)
+    trainerboot: { modell: 'S3-3', laenge: 4.8, breite: 2.0, tiefgang: 0.4 },
+    ruf: 0.2,            // Anker für jeden Gast, der beim Zurückkommen im Hafen liegt
+    // je Ausbau des Segelclubs: Gruppe und was der Verein für die Box zahlt (am Tag des Trainings)
+    gruppe: [
+      { optis: 5, jollen: 0, beitrag: 15, eltern: 4 },   // Segelclub
+      { optis: 6, jollen: 2, beitrag: 25, eltern: 6 },   // Segelschule
+      { optis: 8, jollen: 3, beitrag: 40, eltern: 8 },   // Regattaverein
+    ],
+  },
+
+  // ---------------------------------------------------------------- Fotoaufträge und Postkarten (P43)
+  // Logik in web/js/features/fotoauftraege-regeln.js, Beschreibung in docs/fotoauftraege.md.
+  // Ein Postkartenverlag bestellt ab und zu ein Foto; im Fotomodus (P) wird es zur Postkarte, der Verlag
+  // zahlt einmal ein Honorar. Der Zeitraffer-Bot fotografiert nie, das Balancing bleibt gleich.
+  fotoauftraege: {
+    abTag: 2,                 // erster Auftrag frühestens am Morgen dieses Spieltags (Tag 1 gehört dem Einstieg)
+    dauerTage: 3,             // so viele Spieltage gilt ein Auftrag, der erste mitgezählt
+    pauseTage: 1,             // danach so viele Tage ohne neuen Auftrag
+    // Honorar je Ausbaustufe, etwa ein gutes mittleres Tagesziel
+    honorar: { 1: 25, 2: 45, 3: 80, 4: 120, 5: 170, 6: 240 },
+    sonderFaktor: 1.5,        // Sonderauftrag für einen besonderen Tag (Besuch, Großschiff, Ereignis)
+    nachdruckFaktor: 0.5,     // Motiv schon als Postkarte da: Nachdruck mit neuem Bild
+    // Bild: Motiv mindestens so weit vom Rand (Anteil der halben Bildbreite), Mindestgröße (Anteil der kürzeren Seite)
+    // regenMax: ab dieser Regenstärke (0 bis 1, Ereignis 'weather') gibt es kein Sonnenuntergangs- oder Morgenbild
+    foto: { rand: 0.1, mindestGroesse: 0.07, regenMax: 0.3 },
+    abend: [18.5, 21.5],      // Uhrzeit für den Sonnenuntergang
+    morgen: [6.5, 8.5],       // Uhrzeit für die Morgenstimmung
+    mindestBoote: 3,          // so viele Boote mindestens im Bild (Stimmungsbilder)
+    vollerSteg: { mindestPlaetze: 4 },
+    ganzerHafen: { anteil: 0.85, mindestBoote: 4 },
+    anlegen: { abstand: 50 }, // Meter bis zum Platz
+  },
+
+  // ---------------------------------------------------------------- Naturecke am Schilf (P52, F39)
+  // Neben dem Hafen wächst ein Schilfgürtel (Lage: render/landschaft/naturecke-lage.js). Ab abStufe entscheidet
+  // der Spieler einmal und endgültig (Baumenü, Reiter Hafen): schützen oder bebauen. Logik in
+  // features/naturecke-regeln.js, Beschreibung docs/naturecke.md.
+  // schuetzen: Bohlenweg mit Beobachtungshütte. Jeder Gast, der einen Abend im Hafen lag, bewertet um anker besser.
+  // bebauen: Ufer aufschütten, Park- und Trailerplatz. Jeden Abend in der Saison grund[Stufe] plus jeGast für
+  // jedes Gastboot, das an diesem Abend im Hafen liegt (Autos und Trailer der Crews).
+  naturecke: {
+    abStufe: 2,
+    schuetzen: { kosten: 300, anker: 0.1 },
+    bebauen: { kosten: 900, grund: [0, 0, 20, 50, 90, 140, 200], jeGast: 2 },
   },
 
   // ---------------------------------------------------------------- Endlosspiel (P16)
@@ -843,16 +1269,64 @@ export const ECONOMY = {
   // start = Ziel der ersten Saison, jeSaison = Zuwachs je weitere Saison, max = Obergrenze.
   // Beginnt das Endlosspiel mitten in der Saison, gelten die Zählziele anteilig für die
   // restlichen Tage; sind es weniger als mindestTage, beginnen die Ziele mit der nächsten Saison.
+  // ---------------------------------------------------------------- Nordsee (P57)
+  // Zweites Revier mit Ebbe und Flut. Regeln ohne Grafik: web/js/features/gezeiten-regeln.js, im Browser
+  // web/js/features/gezeiten.js; Beschreibung docs/nordsee.md. Alle Zahlen des Reviers stehen nur hier
+  // (andere Pakete ändern diesen Block nicht, P57 ändert nichts außerhalb davon).
+  // Alles wirkt nur in einem Nordsee-Hafen (state.region 'nordsee'); die Ostsee bleibt unverändert.
+  nordsee: {
+    // Revierfaktoren (wie Modifikatoren): Hafengeld und Zahl der Ankünfte mal, Bootsarten (type.kind) mal.
+    // An der Nordsee liegen mehr Kutter und Mehrrumpfboote (fallen gut trocken), weniger Kielyachten.
+    // Die kleinen Sielhäfen sind etwas günstiger als Ostsee-Marinas. Angleich 29.11. (Zeitraffer 0ae327e8: Nordsee
+    // 5 bis 9 Tage schneller, weniger Abweisungen): Hafengeld 1,1 auf 0,9, Ankünfte 0,9 auf 1,0, Startgeld kleiner.
+    // Wer auf die Flut wartet, verliert keine Geduld; darum weist die Nordsee trotzdem etwas weniger ab.
+    hafengeld: 0.9,
+    ankuenfte: 1.0,
+    arten: { fischer: 2.0, mehrrumpf: 1.6, motorboot: 1.2, segelyacht: 0.8 },
+    // Ebbe und Flut: Wasserstand in Metern über Seekartennull (mittleres Niedrigwasser). Die Tiefen der
+    // Hafendaten gelten bei Niedrigwasser. Die Uhrzeit im Spiel folgt dem Tageslauf (6:30 bis 19:00 Tag),
+    // nachts läuft die Tide in der kurzen Nacht weiter: Hochwasser kommt jeden Tag rund 50 Minuten später.
+    // springNippTage: einmal Spring- und Nipptide in so vielen Tagen; springFaktor: so viel mehr (Spring)
+    // oder weniger (Nipp) Hub als im Mittel.
+    gezeiten: { hub: 2.8, periodeStunden: 12.42, hochwasserTag1: 9.5, springNippTage: 14.8, springFaktor: 0.2 },
+    // Trockenfallplätze (K4): an der Nordsee liegt das Bojenfeld auf einer Plate im Watt. suche: so viel Wasser
+    // (Meter unter dem mittleren Wasser) braucht der Ort mindestens, an dem das Feld liegt; platte: dort liegt
+    // der Grund der Plate (Meter unter dem mittleren Wasser), bei Niedrigwasser liegen die Boote trocken.
+    // Nur Boote ohne tiefen Kiel (arten) dürfen dort liegen; sie kommen nur hin und weg, wenn über der Plate
+    // genug Wasser steht (Tiefgang plus Wasser unter dem Kiel). kreisM: Schwoikreis im Watt.
+    // bonus: so viel mehr Anker in der Bewertung je Bootsart (Kutter fallen gern trocken, wie zu Hause).
+    // Schleuse (Ausbau zu Stufe 3, im Durchstich oder an offener Küste als Seeschleuse): Das Tor öffnet im Takt. Alle takt Sekunden
+    // Spielzeit steht es offen Sekunden lang offen; wer ein- oder ausläuft, wartet auf die nächste Schleusung.
+    // namen: Namen der Stufe 3 und ihres Ausbaus an der Nordsee (Küste mit Durchstich / offene Küste).
+    // stufenNamen: Namen der ersten Stufen an der Nordsee. "am See" stimmte dort nicht: Der Hafen liegt von
+    // Anfang an an einem Priel im Watt (Prüfwelle 29.11.); der Ausbau aus Stufe 1 heißt wie Stufe 2.
+    stufenNamen: { 1: 'Bootssteg am Priel', 2: 'Dorfhafen am Priel' },
+    schleuse: { abStufe: 3, takt: 16, offen: 7,
+      namen: { ausbau: 'Durchstich mit Schleuse', ausbauOffen: 'Seeschleuse zwischen den Molen', stufe: 'Hafen mit Schleuse', stufeOffen: 'Hafen mit Seeschleuse' } },
+    // Freischalten und Start (Teil 5): Die Nordsee wird frei, sobald ein Ostsee-Hafen Stufe abStufe erreicht.
+    // Startgeld eines neuen Nordsee-Hafens aus dem Ruf des besten Ostsee-Hafens: je Anker geldJeAnker Euro,
+    // auf volle Hundert gerundet, mindestens geldMin, höchstens geldMax (save/reviere.js).
+    start: { abStufe: 5, geldJeAnker: 200, geldMin: 600, geldMax: 1000 },
+    trockenfallen: { suche: 0.2, platte: 0.55, kreisM: 7, arten: ['ruderboot', 'paddelboot', 'beiboot', 'jolle', 'motorboot', 'fischer'], bonus: { fischer: 0.3, motorboot: 0.1 } },
+    // Zufahrt (Priel durchs Watt, ab Stufe 3 Fahrrinne und Schleuse): Wassertiefe bei Niedrigwasser je Stufe.
+    // Ein- und Auslaufen geht nur, wenn zufahrt + Wasserstand >= Tiefgang + passregel.wasserUnterKiel.
+    // Wer nicht hindurch kann, wartet an der Boje (ohne Geduldverlust) oder bleibt in der Box, bis die Flut kommt.
+    zufahrt: { 1: 0, 2: 0.2, 3: 1.2, 4: 1.6, 5: 2.4, 6: 2.8 },
+    // So viele der Boote, deren Ankunft bei Niedrigwasser läge, legen sie ins Tidenfenster (Skipper planen
+    // mit dem Tidenkalender); die übrigen kommen zu früh und warten an der Boje auf die Flut.
+    planen: 0.75,
+  },
+
   endlos: {
     mindestTage: 4,
     ziele: {
-      gaeste:       { start: 450,    jeSaison: 30,    max: 650 },
-      ruf:          { start: 4.4,    jeSaison: 0.05,  max: 4.8 },
-      grossschiffe: { start: 5,      jeSaison: 1,     max: 9 },
-      einnahmen:    { start: 150000, jeSaison: 10000, max: 230000 },   // in ungeraden Saisons
-      xl:           { start: 40,     jeSaison: 5,     max: 80 },       // in geraden Saisons
+      gaeste:       { start: 450,    jeSaison: 30,    max: 600 },
+      ruf:          { start: 4.5,    jeSaison: 0.05,  max: 4.8 },
+      grossschiffe: { start: 5,      jeSaison: 1,     max: 8 },
+      einnahmen:    { start: 300000, jeSaison: 10000, max: 360000 },   // in ungeraden Saisons
+      xl:           { start: 15,     jeSaison: 1,     max: 25 },       // in geraden Saisons, Ziel auf 5 gerundet: 20, ab Saison 8 25
     },
-    belohnung: { jeZiel: 2300, alleZiele: 4500 },
+    belohnung: { jeZiel: 7000, alleZiele: 14000 },
     // Rang nach gesammelten Sternen (ein Stern je erreichtem Saisonziel)
     raenge: [
       { sterne: 0,  titel: 'Hafenmeister' },

@@ -14,7 +14,7 @@
 // den Spielstand. Schnittstelle: game.vorschau = { wunschSymbole, funkAn(), aktualisieren() }.
 import { uhrzeitAusUhr } from '../render/landschaft/zeit.js';
 import { ringZustand, ringBild } from './geduldsring.js';
-import { ANGEBOT_BILDER } from './wunsch-bilder.js';
+import { ANGEBOT_BILDER, NEUE_BILDER } from './wunsch-bilder.js';
 
 // ------------------------------------------------------------------ Pixel-Grafik
 // '#' ist die Glyphe (weiß auf farbigem Schild), '.' ist leer. 12 x 12 wie die Oberfläche.
@@ -41,13 +41,19 @@ export const WUNSCH = {
   },
 };
 // Wünsche an Angebote an Land (P19): Bilder aus ui/wunsch-bilder.js
-Object.assign(WUNSCH, ANGEBOT_BILDER);
+// Neue Wünsche aus P31 (Wasser, WLAN, Wäsche, Absaugen) ebenso
+Object.assign(WUNSCH, ANGEBOT_BILDER, NEUE_BILDER);
 // Unbekannter Wunsch (neue Wünsche aus späteren Paketen): Fragezeichen, bis jemand ein Bild einträgt
 const UNBEKANNT = {
   name: null, farbe: '#5a6a7c',
   raster: ['............', '...######...', '..##....##..', '..##....##..', '.......##...', '......##....', '.....##.....', '.....##.....', '............', '.....##.....', '.....##.....', '............'],
 };
 const HAKEN = ['......', '.....#', '....##', '#..##.', '####..', '.##...'];
+// Wiederkehrer und Stammgast (P25): kleiner Doppelstander, wie der Treuewimpel am Boot (render/stammgast-zeichen.js)
+export const STAMM_ZEICHEN = {
+  farbe: '#23395d',
+  raster: ['............', '.#..........', '.#######....', '.#########..', '.##########.', '.########...', '.#######....', '.##########.', '.#########..', '.#######....', '.#..........', '.#..........'],
+};
 
 export const wunschBild = (key) => WUNSCH[key] ?? UNBEKANNT;
 export const wunschName = (key) => WUNSCH[key]?.name ?? String(key);
@@ -191,8 +197,25 @@ export function funkDaten(state, ctx, liste) {
       // Anmeldung per Funk (P28): angemeldet, und welche Box frei gehalten ist
       angemeldet: !!b.funk,
       platz: b.funk?.platz ?? null,
+      // Flottille (P32): die Gruppe steht als eine Karte im Funk
+      flotte: b.flotte ? { id: b.flotte.id, n: b.flotte.n, nr: b.flotte.nr, name: b.flotte.name } : null,
     };
   });
+}
+
+/** Eine Karte je Flottille: nur das erste noch erwartete Boot der Gruppe bleibt, mit der Zahl der übrigen. */
+export function flottenZusammenfassen(daten) {
+  const gesehen = new Map();
+  const out = [];
+  for (const d of daten) {
+    if (!d.flotte) { out.push(d); continue; }
+    const k = gesehen.get(d.flotte.id);
+    if (k) { k.flotteRest++; if (d.platz && !k.flottePlaetze.includes(d.platz)) k.flottePlaetze.push(d.platz); continue; }
+    const neu = { ...d, flotteRest: 1, flottePlaetze: d.platz ? [d.platz] : [] };
+    gesehen.set(d.flotte.id, neu);
+    out.push(neu);
+  }
+  return out;
 }
 
 /**
@@ -216,6 +239,11 @@ const listeText = (l) => (l.length <= 1 ? l.join('') : `${l.slice(0, -1).join(',
 export function funkSatz(d) {
   const w = d.wuensche.length ? `, möchte ${listeText(d.wuensche.map(wunschName))}` : ', ohne Wünsche';
   const a = d.platz ? `, angemeldet, Box ${d.platz} frei gehalten` : d.angemeldet ? ', hat sich angemeldet' : '';
+  if (d.flotte) {
+    const n = d.flotteRest ?? d.flotte.n;
+    const boxen = d.flottePlaetze?.length ? `, Boxen ${listeText(d.flottePlaetze)} frei gehalten` : d.angemeldet ? ', hat sich angemeldet' : '';
+    return `Flottille „${d.flotte.name}“: ${n} × ${d.name}, ${d.zeit === 'gleich' ? 'gleich da' : `gegen ${d.zeit}`}, wollen zusammen an einen Steg${w}${boxen}`;
+  }
   return `${d.name}, ${meter(d.laenge)} lang, ${d.zeit === 'gleich' ? 'gleich da' : `gegen ${d.zeit}`}${w}${a}`;
 }
 
@@ -278,6 +306,8 @@ body.hm-ruhig .hm-wunsch.hm-geduld.eilig { animation: none; background-color: #f
 #hm-funk .hm-funk-boot.angemeldet.gehalten { outline: 2px solid #d9a514; }
 #hm-funk .hm-funk-marke { font: 700 11px/1 var(--hm-text, inherit); padding: 2px 4px; background: #3f7cc4; color: #fff; }
 #hm-funk .hm-funk-boot.gehalten .hm-funk-marke { background: #d9a514; color: #24364a; }
+#hm-funk .hm-funk-marke.hm-funk-flotte { background: #23897d; color: #fff; }
+#hm-funk .hm-funk-boot.gehalten .hm-funk-marke.hm-funk-flotte { background: #d9a514; color: #24364a; }
 #hm-funk .hm-funk-boot.neu { animation: hm-funk-neu .5s steps(4) both; }
 @keyframes hm-funk-neu { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 540px), (max-height: 420px) {
@@ -310,6 +340,7 @@ export function init(game) {
   style.id = 'hm-vorschau-stil';
   style.textContent = CSS + Object.entries(WUNSCH).map(([k, w]) => `.hm-wunsch[data-w="${k}"] { --f: ${w.farbe}; --g: ${svgUrl(rasterSvg(w.raster))}; }`).join('\n') +
     `\n.hm-wunsch { --f: ${UNBEKANNT.farbe}; --g: ${svgUrl(rasterSvg(UNBEKANNT.raster))}; }` +
+    `\n.hm-wunsch.hm-stamm { --f: ${STAMM_ZEICHEN.farbe}; --g: ${svgUrl(rasterSvg(STAMM_ZEICHEN.raster))}; }` +
     `\n:root { --haken: ${svgUrl(rasterSvg(HAKEN))}; --px-funk: ${svgUrl(rasterSvg(FUNK_RASTER, '#000'))}; }`;
   document.head.append(style);
 
@@ -340,6 +371,14 @@ export function init(game) {
       const ring = el('i', 'hm-wunsch hm-geduld');
       ring.title = 'Geduld: so lange wartet das Boot noch an der Boje';
       node.append(ring);
+      // Wiederkehrer und Stammgast (P25): kleiner Stander gleich hinter dem Ring
+      const b = st()?.boats?.[id];
+      if (b?.stammId && b.besuche > 1) {
+        const z = el('i', 'hm-wunsch hm-stamm');
+        z.dataset.w = 'stamm';
+        z.title = b.stamm ? `Stammgast, ${b.besuche}. Besuch` : `Kommt wieder, ${b.besuche}. Besuch`;
+        node.append(z);
+      }
     }
     wuensche.forEach((w, i) => {
       const s = symbol(w, erfuellt ? (erfuellt.has(w) ? 'ja' : 'nein') : '');
@@ -375,7 +414,7 @@ export function init(game) {
       const a = game.boatView?.boot?.(id);
       if (!a || (a.berth && a.berth.kind !== 'buoy')) continue;
       soll.add(id);
-      const key = (b.wishes ?? []).join(',');
+      const key = (b.wishes ?? []).join(',') + (b.stammId && b.besuche > 1 ? '|stamm' : '');
       const r = reihen.get(id);
       if (r && r.art === 'warten' && r.key === key) continue;
       if (r) entferneReihe(id);
@@ -489,9 +528,15 @@ export function init(game) {
     const bild = ringBild(z);
     if (r.ringBild !== bild) { ring.style.setProperty('--ring', bild); r.ringBild = bild; }
     if (r.eilig !== z.eilig) { ring.classList.toggle('eilig', z.eilig); r.eilig = z.eilig; }
-    if (r.laeuft !== laeuft) {
+    // Nordsee (P57): wartet auf die Flut
+    const flut = laeuft ? null : game.sim?.state?.boats?.[id]?.flut;
+    const titel = laeuft ? 'Geduld: so lange wartet das Boot noch an der Boje'
+      : flut != null ? `Wartet auf die Flut${flut >= 0 ? `, läuft ab etwa ${uhrzeitText(flut, game.sim?.ctx?.rules)} Uhr ein` : ''}. Die Geduld ruht so lange.`
+      : 'Geduld ruht: abends und bis zum Vormittag nach einer Nacht an der Boje wartet das Boot ohne Eile';
+    if (r.titel !== titel) {
       r.laeuft = laeuft;
-      ring.title = laeuft ? 'Geduld: so lange wartet das Boot noch an der Boje' : 'Geduld ruht: abends und bis zum Vormittag nach einer Nacht an der Boje wartet das Boot ohne Eile';
+      r.titel = titel;
+      ring.title = titel;
     }
   }
   game.onTick?.((dt) => {
@@ -623,8 +668,8 @@ export function init(game) {
     const winter = frei && sim()?.season?.()?.winter;
     funk.hidden = !frei || !!winter;
     if (funk.hidden) { funkSchluessel = ''; return; }
-    const daten = funkDaten(s, ctx, funkListe(sim()?.preview?.() ?? [], sim()?.angemeldet?.() ?? []));
-    const schluessel = JSON.stringify([s?.phase, daten.map((d) => [d.id, d.zeit, d.wuensche, d.angemeldet, d.platz])]);
+    const daten = flottenZusammenfassen(funkDaten(s, ctx, funkListe(sim()?.preview?.() ?? [], sim()?.angemeldet?.() ?? [])));
+    const schluessel = JSON.stringify([s?.phase, daten.map((d) => [d.id, d.zeit, d.wuensche, d.angemeldet, d.platz, d.flotteRest, d.flottePlaetze])]);
     if (schluessel === funkSchluessel) return;
     funkSchluessel = schluessel;
     const vorher = bekannt;
@@ -653,9 +698,10 @@ export function init(game) {
       const w = el('span', 'hm-funk-wuensche');
       for (const x of d.wuensche) w.append(symbol(x));
       b.append(img, zeile, w);
-      if (d.angemeldet) b.append(el('span', 'hm-funk-marke', d.platz ? `Box ${d.platz}` : 'angemeldet'));
+      if (d.flotte) b.append(el('span', 'hm-funk-marke hm-funk-flotte', `Flottille ×${d.flotteRest}`));
+      else if (d.angemeldet) b.append(el('span', 'hm-funk-marke', d.platz ? `Box ${d.platz}` : 'angemeldet'));
       // Angemeldete Boote: Antippen öffnet die Anmeldung (Box freihalten), sonst der Satz dazu
-      b.addEventListener('click', (e) => { e.stopPropagation(); if (!(d.angemeldet && game.funkAnmeldung?.zeige(d.id))) zeigeSatz(d, b); });
+      b.addEventListener('click', (e) => { e.stopPropagation(); if (!(d.angemeldet && (game.besucher?.zeige?.(d.id) || game.funkAnmeldung?.zeige(d.id)))) zeigeSatz(d, b); });
       return b;
     }));
     kuerzen();

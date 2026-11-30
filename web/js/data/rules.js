@@ -60,6 +60,8 @@ export function rulesFromEconomy(E = ECONOMY) {
     ? { from: ka.strichTrinkgeld.abMuenzen, perCoin: ka.strichTrinkgeld.jeMuenze, max: ka.strichTrinkgeld.hoechstens }
     : null;
   r.underKeelClearance = E.passregel?.wasserUnterKiel ?? 0;
+  // Baggern (P29): Zieltiefe je Größenklasse für ausgebaggerte Stege, nur diese Platzarten, ab dieser Stufe
+  r.dredge = E.baggern ? { depth: { ...E.baggern.ziel }, kinds: [...(E.baggern.arten ?? [])], fromStage: E.baggern.abStufe ?? 1 } : null;
 
   // Wünsche
   const stages = (E.stufen || []).map((s) => s.stufe);
@@ -81,7 +83,9 @@ export function rulesFromEconomy(E = ECONOMY) {
   r.offerWishShare = { ...(aw.anteil || {}) };
   r.offerWishes = Object.fromEntries(Object.entries(aw.wuensche || {}).map(([k, w]) => [k,
     { service: w.service, minStage: w.abStufe ?? 1, sizes: w.klassen ?? null, sailOnly: !!w.nurSegel }]));
-  r.berthWishes = Object.fromEntries(Object.entries(E.wuensche || {}).filter(([, w]) => w.durch === 'platz').map(([k]) => [k, 'power']));
+  r.berthWishes = Object.fromEntries(Object.entries(E.wuensche || {}).filter(([, w]) => w.durch === 'platz').map(([k, w]) => [k, w.eigenschaft ?? 'power']));
+  // Wünsche nur für längere Aufenthalte (P31: Waschmaschine ab 3 Nächten)
+  r.wishMinNights = Object.fromEntries(Object.entries(E.wuensche || {}).filter(([, w]) => w.abNaechte > 0).map(([k, w]) => [k, w.abNaechte]));
 
   // Liegeplätze: Platzarten, Strom an Stegen
   r.comfortBonus = 1;   // comfort eines Platzes ist direkt der Bonus in Ankern (platzarten.rufBonus)
@@ -95,6 +99,12 @@ export function rulesFromEconomy(E = ECONOMY) {
     if (p.offen) k.exposed = true;
     r.berthKinds[kind] = k;
   }
+  // Bojenfeld (P36): Muringbojen im See für kleine Boote, ohne Wunscherfüllung, billiger, offen, als letzte Wahl
+  const bf = E.bojenfeld;
+  if (bf) {
+    r.berthKinds.boje = { ...(r.berthKinds.boje || {}), exposed: true, sizes: [...(bf.klassen || ['S', 'M'])], feeFactor: bf.liegegeld ?? 1 };
+    r.buoyField = { from: bf.abStufe ?? 2, fee: bf.liegegeld ?? 1, sizes: [...(bf.klassen || ['S', 'M'])], lastChoice: bf.letzteWahl ?? 5000 };
+  }
   r.berthJetties = Object.fromEntries(Object.keys(E.stromAnSteg || {}).filter((k) => E.stromAnSteg[k]).map((k) => [k, { power: true }]));
   // Strom an weiteren Stegen über ein Bauwerk (zum Beispiel Stromsäulen an Steg B)
   r.jettyPowerBuildings = {};
@@ -104,6 +114,9 @@ export function rulesFromEconomy(E = ECONOMY) {
   const f = E.ruf || {};
   r.startMoney = E.start?.geld ?? 0;
   r.reputation = { window: f.hoechstens ?? f.fenster, days: f.tage ?? 0, minCount: f.mindestens ?? f.fenster, start: f.start, startSamples: f.startBewertungen ?? 0, min: ANKER_MIN, max: ANKER_MAX };
+  // Stammgäste (P25, features/stammgaeste.js): Gewicht beim Ruf (C8) und Anker am Lieblingsplatz (H6)
+  const sg = E.stammgaeste || {};
+  r.regular = { reputationWeight: sg.rufGewicht ?? 1, favouriteBonus: sg.platzBonus ?? 0 };
   r.rating = { noWishes: f.ohneWunsch, min: ANKER_MIN, max: ANKER_MAX, noneMet: f.wunschNote?.keiner ?? ANKER_MIN, allMet: f.wunschNote?.alle ?? ANKER_MAX };
   r.arrivalFactorAtRep = { 1: f.ankunftBasis, 5: f.ankunftBasis + 4 * f.ankunftJeAnker };
   r.turnAway = { chance: f.abgewiesen?.chance ?? 0, rating: f.abgewiesen?.wertung ?? ANKER_MIN };
@@ -121,17 +134,24 @@ export function rulesFromEconomy(E = ECONOMY) {
   r.sizeMix = {};
   r.stageGoals = {};
   r.regionGoal = null;
+  // Abschluss der Region (P67): gilt in der Stufe verbund.abschlussStufe, ohne diesen Eintrag in der
+  // Stufe, deren Ziel Besuche großer Schiffe verlangt, sonst in der letzten Stufe. Nicht mehr einfach
+  // "letzte Stufe", damit spätere Stufen (7 bis 9, docs/ausbau-stufe-7-20.md) den Abschluss nicht verschieben.
+  const regionEintrag = (E.stufen || []).filter((s) => s.ziel?.grossschiffBesuche != null);
+  const regionStufe = E.verbund?.abschlussStufe ?? (regionEintrag.length ? Math.min(...regionEintrag.map((s) => s.stufe)) : null);
   for (const s of E.stufen || []) {
     r.arrivalsPerDay[s.stufe] = s.ankuenfte;
     r.sizeMix[s.stufe] = s.mix;
-    if (!s.ausbau && s.ziel?.grossschiffBesuche != null) {
+    if (s.stufe === regionStufe && s.ziel?.grossschiffBesuche != null) {
       r.regionGoal = { bigVisits: s.ziel.grossschiffBesuche, reputation: s.ziel.ruf, allBerths: !!s.ziel.allePlaetze };
     }
     if (s.ausbau) {
-      r.stageGoals[s.stufe] = { guests: s.ziel.gaeste, reputation: s.ziel.ruf, cost: s.ausbau.kosten, project: s.ausbau.id, get name() { return ausbauName(s); }, perStage: true };
+      r.stageGoals[s.stufe] = { guests: s.ziel?.gaeste ?? 0, reputation: s.ziel?.ruf ?? 0, cost: s.ausbau.kosten, project: s.ausbau.id, get name() { return ausbauName(s); }, perStage: true };
     }
   }
   r.maxStage = stages.length ? Math.max(...stages) : 1;
+  // Stufe, in der das Abschlussziel der Region gilt (heute 6 = maxStage); ab ihr zählen Besuche großer Schiffe
+  r.regionStage = Math.min(r.maxStage, regionStufe ?? r.maxStage);
 
   // Liegeplätze und Projekte
   r.startBerths = [...(E.start?.plaetze || [])];
@@ -185,12 +205,21 @@ export function rulesFromEconomy(E = ECONOMY) {
   // Päckchen (P27): längsseits an ein liegendes Boot, wenn keine Box frei ist
   const pk = E.paeckchen;
   r.raft = pk ? { from: pk.abStufe ?? 2, kinds: [...(pk.platzarten || [])], fee: pk.liegegeld ?? 1, rating: pk.ruf ?? 0, maxNights: pk.naechteHoechstens ?? 1, slack: pk.laengeMehr ?? 0 } : null;
+  // Wind im Hafen (P34): Windlage der Plätze bei Starkwind, große Boote mit Rückenwind (features/wind.js)
+  const wi = E.wind;
+  r.wind = wi ? {
+    strong: wi.stark, from: wi.abStufe ?? 1, exposed: wi.unruhig ?? 0, sheltered: wi.geschuetzt ?? 0,
+    tailwind: wi.rueckenwind ?? 0, tailwindBelow: wi.rueckenwindAb ?? -0.5, headwindFrom: wi.gegenWindAb ?? 0.5,
+    sizes: [...(wi.grosse || [])], score: { ...(wi.wahl || {}) },
+  } : null;
   r.leaveMax = w.ausBoxMax ?? 0;
   r.previewCount = w.vorschau ?? 0;
 
   // Tagestörn
   const t = E.tagestoern;
   r.trips = t ? { chance: t.anteil, out: t.raus, back: t.zurueck } : null;
+  const ff = E.fangfahrt;
+  r.fishing = ff ? { chance: ff.anteil, out: ff.raus, back: ff.zurueck } : null;
 
   // Hafenbüro (docs/spielregeln.md, Punkt 3b). Fehlt eine Wirkung in den Stufen, gibt es sie nie;
   // nur der Knopf "Kassieren" ist dann von Anfang an da.
@@ -224,6 +253,7 @@ export function rulesFromEconomy(E = ECONOMY) {
       sizes: sf.klassen ?? [],
       specialGuests: (sf.auch ?? []).includes('sondergast'),
       onlyBerth: (sf.auch ?? []).includes('einzigerPlatz'),
+      flotilla: (sf.auch ?? []).includes('flottille'),
       selfEnterAfter: sf.selbstEinfahrenNach ?? null,
     };
   }
@@ -235,6 +265,30 @@ export function rulesFromEconomy(E = ECONOMY) {
   // Anmeldung per Funk (P28)
   const fa = E.funkAnmeldung;
   r.funk = fa ? { leadShare: fa.fruehestens, twoShare: fa.zweiAnteil, bonusShare: fa.bonusAnteil, rating: fa.ruf } : null;
+  // Preisstufe (P35, features/preisstufe-regeln.js): Faktoren je Stufe, Anker auf die Bewertung
+  const ps = E.preisstufe;
+  r.priceLevels = ps ? {
+    fromOffice: ps.abBuero ?? 1,
+    start: ps.start ?? 'normal',
+    levels: Object.fromEntries(Object.entries(ps.stufen || {}).map(([id, l]) => [id, {
+      fee: l.liegegeld ?? 1, arrivals: l.ankuenfte ?? 1, sizes: { ...(l.klassen || {}) }, rating: l.ruf ?? 0, demand: l.anspruch ?? 0,
+    }])),
+  } : null;
+  // Flottillen (P32)
+  const fl = E.flottillen;
+  r.flotilla = fl ? {
+    fromStage: fl.abStufe, share: { ...fl.anteil }, from: fl.fruehestens, to: fl.spaetestens, gap: fl.abstand,
+    together: fl.zusammen, apart: fl.getrennt,
+  } : null;
+  // Jugendtraining (P39, features/jugendtraining.js): Anker für Gäste, die der Gruppe zugesehen haben
+  r.youth = E.jugendtraining ? { rating: E.jugendtraining.ruf } : null;
+  // Havaristen (P37, features/havarie.js): Anker mehr auf die Bewertung eines eingeschleppten Boots
+  r.havarie = E.havarie ? { rating: E.havarie.anker } : null;
+  // Spätankömmling (P53, docs/spaetankoemmling.md): der letzte Übernachter kommt erst nachts
+  const sp = E.spaetankoemmling;
+  r.lateArrival = sp ? {
+    fromDay: sp.abTag, share: sp.anteil, at: [...sp.ankunft], kinds: [...sp.arten], rest: sp.rest, holdMax: sp.haltMax, rating: sp.anker,
+  } : null;
   return r;
 }
 

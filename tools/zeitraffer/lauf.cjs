@@ -14,6 +14,7 @@
 //   --stufe 1          Startstufe (1 = neues Spiel; ab 2 Testmodus ?stufe=n, der nicht speichert)
 //   --bis 6            Lauf endet, wenn diese Stufe erreicht und ihr Ziel erfüllt ist
 //   --gelaende n / --seed s / --stegbild n / --landbild n   werden an die Adresse gehängt (?gelaende=n usw.)
+//   --revier nordsee   neuer Hafen an der Nordsee wie über "Neues Spiel" (Nordsee frei, Startgeld aus Ruf 4 Anker)
 //   --web web          Ordner mit dem Spiel (Standard web/ im Repo)
 //   --out dir          Ausgabeordner (Standard /tmp/zeitraffer: Bilder, ergebnis-<gerät>.json)
 //
@@ -39,6 +40,7 @@ const WEB = path.resolve(opt('web', path.join(REPO, 'web')));
 const OUT = path.resolve(opt('out', path.join(require('os').tmpdir(), 'zeitraffer')));
 // Saisonlänge für die Speicherprüfung (economy.js zeit.saisonTage, 16 seit PR 331)
 const SAISON = 16;
+const REVIER = opt('revier', 'ostsee');
 const EXTRA = ['gelaende', 'seed', 'stegbild', 'landbild'].filter((k) => opt(k) != null).map((k) => `&${k}=${opt(k)}`).join('');
 
 function ladePlaywright() {
@@ -94,6 +96,15 @@ const BOT = () => {
         for (const [bid, l] of Object.entries(st0.leaving || {})) if (l.off) { m.ablegenSek += dt; const k = bid + ':' + l.boatId; if (!lseen.has(k)) { lseen.add(k); m.ablegenN++; } }
         for (const id of st0.queue) { const b = st0.boats[id]; if (!b) continue; if (!seen.has(id)) { seen.set(id, G.time); m.ank++; } if (b.atBuoy) m.bojeSek += dt; else m.anfahrtSek += dt; }
       }
+      // Flottillen (P32): angekommene Gruppen, zusammen gelegt, getrennt oder zerrissen, als Ganzes weitergefahren
+      const fseen = W.fseen ||= new Set();
+      for (const b of Object.values(st0.boats)) if (b.flotte?.id && !fseen.has(b.flotte.id)) { fseen.add(b.flotte.id); m.flotten = (m.flotten || 0) + 1; }
+      if (!W.flHoert && G.on) {
+        W.flHoert = true;
+        G.on('sim:flotillaComplete', () => { const mm = W.mess?.[S.state.stage]; if (mm) mm.flZusammen = (mm.flZusammen || 0) + 1; });
+        G.on('sim:flotillaSplit', () => { const mm = W.mess?.[S.state.stage]; if (mm) mm.flGetrennt = (mm.flGetrennt || 0) + 1; });
+        G.on('sim:flotillaLeft', () => { const mm = W.mess?.[S.state.stage]; if (mm) mm.flWeiter = (mm.flWeiter || 0) + 1; });
+      }
       for (const [id, t] of seen) { const b = st0.boats[id]; if (!b || b.status !== 'waiting') { if (b && b.berthId != null) { m.fest++; m.bisFestSek += G.time - t; } seen.delete(id); } }
       m.abgewiesen = (st0.stats?.turnedAway ?? 0) - m.ab0; m.einnahmen = (st0.stats?.totalIncome ?? 0) - m.ein0; m.tage = st0.day - m.tag0;
     }
@@ -112,13 +123,26 @@ const BOT = () => {
           const u = S.facilityUpgrade(k);
           if (u && u.available) o.push({ art: 'bauwerk', id: k, kosten: u.cost, prio: 3, tu: () => S.upgradeFacility(k).ok });
         }
+        // Wasserhähne am Steg (P31): wie Versorgung, über das Bauen-Menü
+        for (const e of G.bauen?.eintraege?.() ?? []) {
+          if (e.nachruesten === 'wasser' && !e.gesperrt) o.push({ art: 'nachruesten', id: e.key, kosten: e.kosten, prio: 3, tu: () => !!e.kaufen()?.ok });
+          // Baggern (P29) wie "Als Nächstes": wenn mindestens zwei Boote an diesem Steg zu wenig Wasser hatten
+          if (e.baggern && !e.gesperrt && (e.vermisst ?? 0) >= 2) o.push({ art: 'baggern', id: e.key, kosten: e.kosten, prio: e.vermisst >= 3 ? 1 : 2, tu: () => !!e.kaufen()?.ok });
+        }
         for (const x of G.services?.liste?.() ?? []) {
           const p = G.services.pruefe(x.id);
-          if (p && p.freigeschaltet && !p.fertig && !p.umbau) o.push({ art: 'service', id: x.id, kosten: p.kosten, prio: st.stage >= r.maxStage ? 1 : 3, tu: () => !!G.services.bauen(x.id)?.ok });
+          if (p && p.freigeschaltet && !p.fertig && !p.umbau) o.push({ art: 'service', id: x.id, kosten: p.kosten, prio: st.stage >= (r.regionStage ?? r.maxStage) ? 1 : 3, tu: () => !!G.services.bauen(x.id)?.ok });
         }
         return o;
       };
       const kaufe = (k) => { const ok = k.tu(); W.kaeufe.push({ art: k.art, id: k.id, kosten: k.kosten, ok, tag: st.day, stufe: st.stage }); return ok; };
+      // Preisstufe (P35) wie geschickt in tools/balance.mjs: je Saison und nach jedem Ausbau nach der Faustregel (klugeWahl)
+      const pd = G.preisstufe?.darf?.();
+      if (pd?.ok && !pd.heuteNoch && (st.modules?.preisstufe?.jahr !== pd.jahr || pd.ausbau)) {
+        const w = G.preisstufe.klug();
+        const pr = G.preisstufe.waehle(w);
+        W.kaeufe.push({ art: 'preis', id: w, kosten: 0, ok: !!pr?.ok, tag: st.day, stufe: st.stage });
+      }
       // Ausbau der Stufe wie ein Mensch über das Bauen-Menü (ui/bauen.js, P18): bei mehreren
       // Bauabschnitten jeder einzeln bezahlt, über Nacht gebaut, der nächste erst am nächsten Morgen.
       // Der Bot kauft morgens, der Abschnitt von gestern ist dann schon fertig ('day:start').
@@ -316,6 +340,8 @@ if (require.main !== module) return;
   const ctx = await browser.newContext({ ...GERAETE[GERAET], deviceScaleFactor: 1, serviceWorkers: 'block' });
   await ctx.addInitScript(require('./bildwasser.cjs').BILDWASSER);   // window.__bildWasser für PROBE
   const page = await ctx.newPage();
+  // Bei mehreren Läufen gleichzeitig kann das Laden länger als 30 s dauern
+  page.setDefaultNavigationTimeout(120000);
   const fehler = []; const warnungen = []; const fehlendeDateien = [];
   let R = null;
   const tz = () => (R && R.verlauf.length ? R.verlauf[R.verlauf.length - 1] : null);
@@ -334,7 +360,9 @@ if (require.main !== module) return;
   try { R.commit = fs.readFileSync(path.join(WEB, 'version.txt'), 'utf8').trim(); } catch { /* lokal */ }
 
   const laden = async (q) => {
-    await page.goto(url + q);
+    // Ein zweiter Versuch, falls das Laden trotz langer Frist abläuft
+    try { await page.goto(url + q); }
+    catch (e) { if (e.name !== 'TimeoutError') throw e; await page.goto(url + q); }
     await page.waitForFunction(() => window.hafenmeister?.sim && window.hafenmeister?.boatAnim && document.getElementById('boot')?.classList.contains('done'), null, { timeout: 60000 });
     await page.evaluate(() => { const G = window.hafenmeister; G.einstieg?.beenden?.(); G.camera.reset(); if (G.paused) G.setPaused(false);
       const W = window.__zrp ||= {}; W.frames = 0; W.f0 = performance.now(); W.raf = true;
@@ -342,6 +370,21 @@ if (require.main !== module) return;
     await page.waitForTimeout(500);
   };
   await laden(query);
+  // Nordsee (P57): so anlegen wie save/index.js neuesSpielAnlegen: frischer Stand, Revier nordsee,
+  // Startgeld aus dem Ruf des besten Ostsee-Hafens (hier Stufe 5 mit 4 Ankern), speichern, neu laden.
+  if (REVIER !== 'ostsee') {
+    R.revier = await page.evaluate(async (rv) => {
+      const G = window.hafenmeister; const st = G.sim.state;
+      localStorage.setItem('hafenmeister.reviere', JSON.stringify({ ostsee: { stufe: 5, ruf: 4 } }));
+      const reviere = await import('./js/save/reviere.js');
+      st.region = rv;
+      st.money = reviere.startgeldGemerkt(localStorage);
+      G.spielstand.speichern();
+      return { region: st.region, geld: st.money };
+    }, REVIER);
+    await laden(query);
+    R.revier.nachLaden = await page.evaluate(() => ({ region: window.hafenmeister.sim.state.region, revier: window.hafenmeister.region?.id, tide: !!window.hafenmeister.region?.hatTide?.() }));
+  }
 
   const t0 = Date.now(); const ende = t0 + MINUTEN * 60000;
   let naechstesBild = 0; let naechsteProbe = 0; let bildNr = 0; let letzteStufe = null; let speicherNachTag = 10;   // dann jede Saison (16 Tage), rund sechsmal in einem Spiel von etwa 100 Tagen
@@ -378,7 +421,8 @@ if (require.main !== module) return;
     // Was steht wirklich im Speicher? (zeigt, ob eine Abweichung beim Speichern oder beim Laden entsteht)
     const gespeichert = await page.evaluate(() => { try { const r = JSON.parse(localStorage.getItem('hafenmeister.spielstand')); const g = r.spiel ?? r.game ?? r; return { geld: Math.round(g.money), tag: g.day, phase: g.phase, uhr: g.clock }; } catch (e) { return { fehler: e.message }; } });
     // Fast angehaltene Zeit (testtempo=0.001), damit zwischen Laden und Vergleich nichts passiert
-    await page.goto(url + '?testtempo=0.001' + EXTRA);
+    try { await page.goto(url + '?testtempo=0.001' + EXTRA); }
+    catch (e) { if (e.name !== 'TimeoutError') throw e; await page.goto(url + '?testtempo=0.001' + EXTRA); }
     // So früh wie möglich anhalten, sonst laufen Hafenbüro und Services schon weiter
     await page.waitForFunction(() => { const G = window.hafenmeister; if (G?.sim && G.setPaused) { G.setPaused(true); return true; } return false; }, null, { timeout: 60000, polling: 5 });
     await page.waitForFunction(() => document.getElementById('boot')?.classList.contains('done'), null, { timeout: 60000 });
@@ -464,7 +508,7 @@ if (require.main !== module) return;
   R.messung = {};
   for (const ab of messAbschnitte) for (const [st, x] of Object.entries(ab || {})) {
     const a = R.messung[st] ||= {};
-    for (const k of ['sek', 'ablegenSek', 'ablegenN', 'anfahrtSek', 'bojeSek', 'ank', 'fest', 'bisFestSek', 'abgewiesen', 'einnahmen', 'tage']) a[k] = (a[k] || 0) + (x[k] || 0);
+    for (const k of ['sek', 'ablegenSek', 'ablegenN', 'anfahrtSek', 'bojeSek', 'ank', 'fest', 'bisFestSek', 'abgewiesen', 'einnahmen', 'tage', 'flotten', 'flZusammen', 'flGetrennt', 'flWeiter']) a[k] = (a[k] || 0) + (x[k] || 0);
   }
   R.dauerMin = +((Date.now() - t0) / 60000).toFixed(1);
   R.fehler = fehler; R.warnungen = warnungen; R.fehlendeDateien = fehlendeDateien;

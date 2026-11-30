@@ -20,6 +20,7 @@
 //   game.events.season(day)  Jahreslauf: Saison und Winter (ECONOMY.zeit, 16 und 2 Tage)
 //   game.events.forecast(n), game.events.weather(day), game.events.current, game.events.planned
 //   game.events.gross (angekündigtes großes Ereignis), game.events.nachspiel (heute), game.events.bauStufe(id)
+//   game.events.eigen (angesetztes eigenes Hafenfest, P38)
 //   game.events.save(), game.events.load(daten)
 //
 // Mit den Spielregeln (sim.js) folgt das Modul game.state.day und game.state.phase; der eigene
@@ -46,7 +47,9 @@ function loadCss() {
 
 export function init(game) {
   const seed = (game.state?.seed ?? Math.floor(Math.random() * 2 ** 31)) >>> 0;
-  const scheduler = createScheduler({ seed });
+  // Revier (P89): Spielstand (state.region) vor dem Revier der Adresse; an der Nordsee andere Feste
+  const revierJetzt = () => game.state?.region ?? game.region?.id ?? 'ostsee';
+  const scheduler = createScheduler({ seed, revier: revierJetzt() });
 
   let stage = game.state?.stufe ?? game.state?.stage ?? 1;
   const buildings = { ...(game.state?.buildings ?? {}) };
@@ -90,7 +93,7 @@ export function init(game) {
   function newDay(day) {
     if (!(day > today)) return;
     today = day;
-    const changes = scheduler.advanceTo(day, { stage, buildings: readBuildings() });
+    const changes = scheduler.advanceTo(day, { stage, buildings: readBuildings(), revier: revierJetzt() });
     for (const c of changes) {
       if (c.type === 'announce') game.emit('event:announce', { event: c.event, day: c.day, startDay: c.startDay, endDay: c.endDay });
       if (c.type === 'start') {
@@ -191,11 +194,13 @@ export function init(game) {
     scheduler,
     modifiers: () => {
       syncSim();
-      scheduler.advanceTo(today, { stage, buildings: readBuildings() });   // Schutzbauten aktuell halten
+      scheduler.advanceTo(today, { stage, buildings: readBuildings(), revier: revierJetzt() });   // Schutzbauten aktuell halten
       return serviceBoost(scheduler.modifiers({ vorbereitet, extra: bautenWirkung() }));
     },
     bauStufe,
     get gross() { return scheduler.gross; },
+    /** Vom Spieler angesetztes Hafenfest (P38, features/hafenfest.js), solange es noch kommt */
+    get eigen() { return scheduler.eigen; },
     get nachspiel() { return scheduler.nachspiel; },
     weather: (day) => scheduler.weather(day),
     forecast: (n) => scheduler.forecast(n),
@@ -228,6 +233,8 @@ export function init(game) {
     if (typeof s === 'number') { stage = s; scheduler.setStage(s); }
   };
   game.on('stufe', onStage);   // Name laut docs/grundgeruest.md
+  // Neuer Hafen in einem anderen Revier (P89): Ankündigungen des alten Reviers fallen weg
+  game.on('region', () => { if (scheduler.setRevier(revierJetzt())) store(); });
   game.on('stage', onStage);
   game.on('build', (d) => {
     if (d?.id) { buildings[d.id] = d.level ?? 1; scheduler.setBuilding(d.id, buildings[d.id]); }

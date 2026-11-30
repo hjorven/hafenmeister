@@ -36,6 +36,7 @@ Bis zu 8 Häfen liegen nebeneinander im Browser (`web/js/save/plaetze.js`, Fenst
 | Schlüssel im localStorage | Inhalt |
 |---|---|
 | `hafenmeister.plaetze` | Verzeichnis: `{ format, aktiv, naechste, plaetze: [...], papierkorb: [...] }` |
+| `hafenmeister.reviere` | Bester Stand an der Ostsee `{ ostsee: { stufe, ruf } }` für die Nordsee (P57 Teil 5, `save/reviere.js`); nur besser, nie schlechter |
 | `hafenmeister.spielstand` | Stand des aktiven Hafens (Umschlag wie unten). `data/stegbild.js` und `render/landschaft/formen.js` lesen hier schon vor dem Start. |
 | `hafenmeister.spielstand.vorher` | Sicherung vor dem letzten Speichern des aktiven Hafens |
 | `hafenmeister.platz.<id>` | Stand jedes anderen Hafens und der Häfen im Papierkorb |
@@ -57,7 +58,7 @@ Abläufe:
 
 Schutz: Ein Tab merkt sich beim Start seinen Platz. Hat ein anderer Tab inzwischen gewechselt, speichert er nicht mehr. Ist das Verzeichnis beschädigt, werden die Plätze aus den `hafenmeister.platz.*`-Schlüsseln wiedergefunden.
 
-Neues Spiel: Name (Vorschlag), Stegbild (Zufall oder 1 bis 12), Küste (Zufall oder eine der 10 Geländeformen), Einführung ja oder nein. Die Auswahl steht in `modules.stegbild.nr`, `modules.gelaende.nr` und `modules.einstieg` des neuen Stands. Das Landbild (Felder, Wald, Dorf) folgt aus dem `seed`. Einstellungen (zum Beispiel "Boote fahren selbst ein") gelten je Gerät und bleiben nach einem neuen Spiel erhalten.
+Neues Spiel: Name (Vorschlag), Stegbild (Zufall oder 1 bis 12), Küste (Zufall oder eine der 10 Geländeformen), Einführung ja oder nein. „Einführung zeigen“ ist vorbelegt, solange kein normaler Hafen Tag 3 oder Stufe 2 erreicht hat; Kreativ-Häfen zählen dabei nicht (wer zuerst den Kreativmodus ausprobiert, hat das Einweisen noch nie gesehen). Spielart Hafenmeister, Kreativ oder Wochenhafen ([kreativ.md](kreativ.md), [wochenhafen.md](wochenhafen.md)): Kreativ fragt eine Startstufe 1 bis 7, gibt beide Reviere frei, lässt die Einführung weg und legt `modules.kreativ` an. Die Auswahl steht in `modules.stegbild.nr`, `modules.gelaende.nr` und `modules.einstieg` des neuen Stands. Das Landbild (Felder, Wald, Dorf) folgt aus dem `seed`. Einstellungen (zum Beispiel "Boote fahren selbst ein") gelten je Gerät und bleiben nach einem neuen Spiel erhalten.
 
 Start: Gibt es mehrere Häfen, fragt eine kleine Karte "Weiter" (pausiert bis dahin), "Anderer Hafen" oder "Neues Spiel". Mit nur einem Hafen startet das Spiel direkt.
 
@@ -84,6 +85,7 @@ Prüfung beim Laden: `sim.repairBerths` legt Gäste um, die in einer Box liegen,
 | 1 | erster Stand |
 | 2 | `modules.gelaende.nr` (Geländeform, alt: 1) und `modules.stegbild.nr` (Stegbild, alt: 0) stehen immer im Stand |
 | 3 | `modules.logbuch` (Logbuch und Chronik, P21): altes Logbuch bleibt ohne Tag, die letzten Tage aus `stats.verlauf` kommen in die Chronik ([logbuch.md](logbuch.md)) |
+| 4 | `flagge` (eigene Hafenflagge, P44): ältere Häfen bekommen die Flagge zu ihrem Seed ([hafenflagge.md](hafenflagge.md)) |
 
 ## Einbindung (für das Grundgerüst)
 

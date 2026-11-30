@@ -40,6 +40,7 @@ import { REGIONEN } from '../render/landschaft/regionen.js';
 import { natur } from '../render/landschaft/formen.js';
 import { seebrueckeStrecke } from '../render/landschaft/strand.js';
 import * as vielfalt from '../render/landschaft/vielfalt.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 
 /** Bereich des Laufnetzes (Planeinheiten): Kernbereich des Gelaendes bis hinter die Seepiers der Stufe 6. */
 export const LAUFBEREICH = { x0: -420, x1: 430, y0: -200, y1: 520 };
@@ -60,7 +61,7 @@ const KOSTEN = {
 const kostenVon = (typ) => KOSTEN[typ] ?? 1.2;
 const U = 0.62;
 
-const stufeVon = (s) => Math.max(1, Math.min(6, Math.round(Number(s) || 1)));
+const stufeVon = (s) => bildStufe(s);
 const regionVon = (r) => (r && typeof r === 'object' ? r : REGIONEN[r] ?? REGIONEN.ostsee);
 
 function naechsterAufStrecke(px, py, ax, ay, bx, by) {
@@ -246,6 +247,7 @@ export function baueNetz({ hafen, stufe, region = 'ostsee', gebaeude = [], hinde
   const plaetzeRoh = [];
   for (const p of hafen.plaetze) {
     if (gebaut?.plaetze && !gebaut.plaetze.has(p.id)) continue;
+    if (p.art === 'boje') continue;   // Bojenfeld (P36): kein Steg, die Crew bleibt an Bord
     const lage = p.lage[String(stufe)];
     if (!lage) continue;
     const [x, y, richtung] = lage;
@@ -409,7 +411,7 @@ export function baueNetz({ hafen, stufe, region = 'ostsee', gebaeude = [], hinde
     const nd = Number.isFinite(kostenBei(tuer.x, tuer.y)) ? add(tuer.x, tuer.y, 'land') : gk;
     if (nd !== gk) link(nd, gk, 1);
     if (g.art === 'wohnhaus') zuhause.push(nd);
-    else ziele.push({ node: nd, art: g.art, id: g.id });
+    else ziele.push({ node: nd, art: g.art, id: g.id, ...(g.blick != null ? { blick: g.blick } : {}), ...(g.sitz ? { sitz: g.sitz } : {}) });
   }
   for (const hd of aussicht) ziele.push({ node: haken[hd], art: nodes[haken[hd]].art === 'bruecke' ? 'seebruecke' : 'aussicht', id: nodes[haken[hd]].art === 'bruecke' ? 'seebruecke' : null });
 

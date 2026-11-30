@@ -13,9 +13,22 @@ import {
   installState, promptInstall, onInstallStateChange, exportReminderDue, IOS_INSTALL_TEXT,
 } from './pwa.js';
 import { STEGBILDER } from '../data/stegbilder.js';
+import { START_STUFEN } from '../features/kreativ.js';
 import { HAFEN } from '../data/harbor.js';
 import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { FORMEN } from '../render/landschaft/formen.js';
+import { REVIERE } from '../data/regions.js';
+import { REGELN, REGEL_BY_ID, regelnSauber, regelnText } from '../data/herausforderungen.js';
+
+/** Küstenformen, die es im Revier gibt (P57 Teil 6: die Nordsee hat ihre eigene Auswahl). */
+export function formenFuer(revier) {
+  const nr = REVIERE[revier]?.kuesten;
+  return nr ? FORMEN.filter((f) => nr.includes(f.nr)) : FORMEN;
+}
+import { flaggenBaukasten } from '../ui/hafenflagge.js';
+import { CODE_MAX, codeAus, codeBeschreibung } from '../data/hafencode.js';
+import { flaggeAusSeed } from '../data/hafenflagge.js';
+import { wort } from '../core/geraet.js';
 
 const CSS = `
 .hm-save-backdrop{position:fixed;inset:0;background:rgba(20,34,50,.5);display:flex;
@@ -91,10 +104,27 @@ img.hm-sp-bild{box-shadow:0 0 0 var(--sp-px) rgba(36,54,74,.35)}
 .hm-sp-steg[aria-checked=true]{outline:calc(var(--sp-px) * 2) solid var(--sp-tinte);outline-offset:2px}
 .hm-sp-steg[aria-checked=true]::after{content:"";position:absolute;right:4px;bottom:4px;width:12px;height:12px;
   background:var(--hm-gold,#f2c14e);box-shadow:0 0 0 2px var(--sp-tinte)}
+.hm-sp-seekarte{display:block;width:100%;max-width:360px;margin:4px auto 0;background:#e9dfca;
+  box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}
+.hm-sp-seekarte .land{fill:#b8cf94;stroke:#8f7a55;stroke-width:.8}
+.hm-sp-seekarte .wasser{fill:#7fbcc4;stroke:none}
+.hm-sp-revier{cursor:pointer;outline:none}
+.hm-sp-revier .name{font:9px var(--hm-pixel,'Pixelify Sans',sans-serif);fill:#24364a;pointer-events:none}
+.hm-sp-revier .schloss{font:7px var(--hm-pixel,'Pixelify Sans',sans-serif);fill:#24364a;opacity:.7;pointer-events:none}
+.hm-sp-revier.zu .wasser{fill:#a9b9bb}
+.hm-sp-revier[aria-checked=true] .wasser{fill:#4fa3b0;stroke:#24364a;stroke-width:1.6}
+.hm-sp-revier[aria-checked=true] .name{fill:#fffaf0}
+.hm-sp-revier:focus-visible .wasser{stroke:#f2c14e;stroke-width:2}
 .hm-sp-kueste{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
 .hm-sp-kueste .hm-sp-k{min-height:40px;font-size:14px}
 .hm-neu .hm-sp .hm-sp-kueste .hm-sp-k[aria-checked=true]{border-image-source:var(--rahmen-tinte);color:var(--sp-papier)}
 body:not(.hm-neu) .hm-sp-kueste .hm-sp-k[aria-checked=true]{background:var(--sp-tinte);color:#fff}
+.hm-sp-codebox{margin-top:8px;padding:8px 10px;background:#fff;box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}
+.hm-sp-codebox p{margin:4px 0 0}
+.hm-sp .hm-sp-code{display:block;width:100%;margin:2px 0 0;padding:6px 8px;background:var(--sp-mulde);color:var(--sp-tinte);
+  font:600 17px/1.35 var(--hm-pixel,system-ui,sans-serif);letter-spacing:.06em;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.hm-sp .hm-sp-code.lang{font-size:13px;max-height:7.5em;overflow:auto}
+.hm-sp input[type=text].hm-sp-code-ein{letter-spacing:.04em;text-transform:uppercase}
 .hm-sp label.hm-sp-haken{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;cursor:pointer}
 .hm-sp label.hm-sp-haken input{width:22px;height:22px;accent-color:var(--sp-meer)}
 .hm-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));
@@ -111,7 +141,7 @@ body:not(.hm-neu) .hm-sp-kueste .hm-sp-k[aria-checked=true]{background:var(--sp-
 .hm-neu #hm-seite .hm-probe-chip{border-image-source:var(--rahmen-gold)}
 `;
 
-function ensureStyle() {
+export function ensureStyle() {
   if (document.getElementById('hm-save-style')) return;
   const s = document.createElement('style');
   s.id = 'hm-save-style';
@@ -133,6 +163,22 @@ function el(tag, props = {}, ...kinder) {
 }
 
 const knopf = (text, onclick, art = '') => el('button', { type: 'button', class: `hm-px hm-sp-k ${art}`.trim(), onclick }, text);
+
+/** Text in die Zwischenablage; ohne Clipboard-API über eine Auswahl. true, wenn es geklappt hat. */
+async function textKopieren(text, anzeige = null) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* weiter mit Auswahl */ }
+  try {
+    const ta = el('textarea', { readonly: true, style: 'position:fixed;left:-9999px;top:0;opacity:0' });
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand?.('copy');
+    ta.remove();
+    if (ok) return true;
+  } catch { /* weiter */ }
+  try { if (anzeige) { const r = document.createRange(); r.selectNodeContents(anzeige); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } } catch { /* egal */ }
+  return false;
+}
 
 // ---------------------------------------------------------------------------
 // Texte
@@ -166,13 +212,65 @@ function mb(bytes) {
   return `${(bytes / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
 }
 
-function stufenName(n) {
-  return kuestenStufenName(n);
+function stufenName(n, revier) {
+  return kuestenStufenName(n, revier);
 }
+
+export const REVIER_NAME = { ostsee: 'Ostsee', nordsee: 'Nordsee' };
 
 export function infoText(info) {
   if (!info) return 'Noch nicht gespielt';
-  return `Stufe ${info.stufe} ${stufenName(info.stufe)} · Tag ${info.tag} · ${geld(info.geld)}`;
+  const r = info.region === 'nordsee' ? 'nordsee' : 'ostsee';
+  // Das Revier nur nennen, wenn es nicht die Ostsee ist (alle alten Spielstände liegen an der Ostsee)
+  const vorne = r === 'nordsee' ? `${REVIER_NAME[r]} · ` : '';
+  // Kreativ-Häfen (P45): ohne Geld, dafür als Kreativ erkennbar
+  if (info.kreativ) return `Kreativ · ${vorne}Stufe ${info.stufe} ${stufenName(info.stufe, r)} · Tag ${info.tag}`;
+  // Herausforderung (P42): Sonderregeln vorne nennen
+  const hf = Number.isInteger(info.woche) && info.woche >= 1 && info.woche <= 53 ? `Wochenhafen KW ${info.woche} · `
+    : Array.isArray(info.hf) && regelnText(info.hf) ? `Herausforderung (${regelnText(info.hf)}) · ` : '';
+  return `${hf}${vorne}Stufe ${info.stufe} ${stufenName(info.stufe, r)} · Tag ${info.tag} · ${geld(info.geld)}`;
+}
+
+// Seekarte (P57 Teil 5): Nord- und Ostsee als kleine Pixelkarte, Deutschland unten, Jütland in der Mitte.
+// Ein Revier antippen wählt es; ein gesperrtes zeigt, wann es frei wird.
+const SEEKARTE_LAND = '0,100 0,74 22,70 40,72 52,64 56,40 60,22 68,14 76,20 74,40 70,56 80,62 96,66 110,62 128,60 146,66 160,62 160,100';
+const SEEKARTE_INSELN = ['84,58 90,54 94,58 88,62', '100,50 108,46 112,52 104,56', '18,64 24,62 26,66 20,67', '30,62 36,61 37,64 31,65'];
+export function seekarte({ wahl, frei, beiWahl }) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 100');
+  svg.setAttribute('class', 'hm-sp-seekarte');
+  svg.setAttribute('role', 'radiogroup');
+  svg.setAttribute('aria-label', 'Seekarte: Revier wählen');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  const neu = (tag, attrs, text) => {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text) e.textContent = text;
+    return e;
+  };
+  const meer = {
+    nordsee: '0,0 68,0 68,14 60,22 56,40 52,64 40,72 22,70 0,74',
+    ostsee: '68,0 160,0 160,62 146,66 128,60 110,62 96,66 80,62 70,56 74,40 76,20 68,14',
+  };
+  const knoepfe = {};
+  for (const [id, pts] of Object.entries(meer)) {
+    const g = neu('g', { role: 'radio', tabindex: '0', class: `hm-sp-revier${frei[id] ? '' : ' zu'}`, 'data-revier': id,
+      'aria-checked': String(wahl === id), 'aria-label': `${REVIER_NAME[id]}${frei[id] ? '' : ', noch gesperrt'}` });
+    g.append(neu('polygon', { points: pts, class: 'wasser' }));
+    const x = id === 'nordsee' ? 28 : 118, y = id === 'nordsee' ? 34 : 30;
+    g.append(neu('text', { x, y, 'text-anchor': 'middle', class: 'name' }, REVIER_NAME[id]));
+    if (!frei[id]) g.append(neu('text', { x, y: y + 12, 'text-anchor': 'middle', class: 'schloss' }, 'gesperrt'));
+    const waehlen = () => beiWahl(id);
+    g.addEventListener('click', waehlen);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waehlen(); } });
+    knoepfe[id] = g;
+    svg.append(g);
+  }
+  svg.append(neu('polygon', { points: SEEKARTE_LAND, class: 'land' }));
+  for (const p of SEEKARTE_INSELN) svg.append(neu('polygon', { points: p, class: 'land' }));
+  const markieren = (w) => { for (const [id, g] of Object.entries(knoepfe)) g.setAttribute('aria-checked', String(w === id)); };
+  return { element: svg, markieren };
 }
 
 export function zuletzt(iso, now = Date.now()) {
@@ -340,7 +438,7 @@ export function openSavePanel(opts) {
       zeichne();
       const rest = liste.length - namen.length;
       say(namen.length === 1
-        ? `"${namen[0]}" ist jetzt unter Weitere Häfen. Tippe auf Spielen, um ihn zu öffnen.`
+        ? `"${namen[0]}" ist jetzt unter Weitere Häfen. ${wort('Tippe', 'Klicke')} auf Spielen, um ihn zu öffnen.`
         : `${namen.length} Häfen geladen, sie stehen unter Weitere Häfen.${rest > 0 ? ` ${rest} passten nicht mehr hinein (höchstens ${P.MAX_PLAETZE}).` : ''}`);
     }, 'Die Datei konnte nicht gelesen werden.'));
     laden.disabled = voll;
@@ -470,7 +568,15 @@ export function openSavePanel(opts) {
         reihe.append(probeK);
       }
       if (test) reihe.firstElementChild.disabled = true;
+      // Hafen als Code (P42, F41): Ort, Welt und Ausbau zum Weitergeben
+      if (opts.hafencode) {
+        const teilen = knopf(codeOffen ? 'Code zuklappen' : 'Als Code teilen', () => { codeOffen = !codeOffen; zeichne(); });
+        teilen.id = 'hm-code-teilen';
+        teilen.setAttribute('aria-expanded', String(codeOffen));
+        reihe.append(teilen);
+      }
       karte.append(reihe);
+      if (opts.hafencode && codeOffen) karte.append(codeBox());
       if (!test && !p.probeVon) {
         karte.append(el('p', { class: 'hm-sp-info', style: 'margin:6px 0 0' },
           'Probe-Kopie: Probiere einen teuren Ausbau in einer Kopie aus. Gefällt er nicht, gehst du zurück zum Original.'));
@@ -502,6 +608,45 @@ export function openSavePanel(opts) {
       }
     }
     return karte;
+  }
+
+  // Hafen als Code (P42, F41): Code des laufenden Hafens, Kopieren und Teilen
+  let codeOffen = false;
+  let codeMitDeko = false;
+  function codeBox() {
+    const box = el('div', { class: 'hm-sp-codebox', id: 'hm-codebox' });
+    const dekoZahl = opts.hafencode.dekoZahl();
+    if (!dekoZahl) codeMitDeko = false;
+    let code;
+    try { code = opts.hafencode.vomLaufenden({ mitDeko: codeMitDeko }); } catch {
+      box.append(el('p', { class: 'hm-sp-msg fehler' }, 'Für diesen Hafen lässt sich gerade kein Code bilden.'));
+      return box;
+    }
+    const link = opts.hafencode.link(code);
+    const zeile = el('output', { class: `hm-sp-code${code.length > 80 ? ' lang' : ''}`, id: 'hm-code-text', 'aria-label': 'Hafen-Code' }, code);
+    const status = el('p', { class: 'hm-sp-msg', id: 'hm-code-status', role: 'status', style: 'margin:8px 0 0' });
+    const melde = (ok, gut) => {
+      status.textContent = ok ? gut : 'Kopieren ging nicht. Halte den Code gedrückt und kopiere ihn von Hand.';
+      status.classList.toggle('fehler', !ok);
+    };
+    const kopieren = knopf('Kopieren', async () => melde(await textKopieren(code, zeile), 'Code kopiert. Schick ihn weiter, zum Beispiel per Nachricht.'), 'hm-primaer');
+    kopieren.id = 'hm-code-kopieren';
+    const reihe = el('div', { class: 'hm-sp-reihe' }, kopieren);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      reihe.append(knopf('Teilen', async () => {
+        try { await navigator.share({ title: 'Hafenmeister', text: `Mein Hafen als Code: ${code}`, url: link }); } catch { /* abgebrochen */ }
+      }));
+    }
+    reihe.append(knopf('Link kopieren', async () => melde(await textKopieren(link, zeile), 'Link kopiert. Wer ihn öffnet, landet direkt bei "Neues Spiel" mit deinem Hafen.')));
+    box.append(el('strong', {}, 'Hafen-Code'), zeile, reihe, status,
+      el('p', { class: 'hm-sp-info' }, 'Darin stehen Küste, Stegbild, Startwert, Flagge und dein Ausbau, aber keine Boote, kein Geld und keine Gäste. ',
+        'Wer den Code unter Neues Spiel eingibt, bekommt dieselbe Welt als neuen Hafen oder sieht deinen Ausbau im Kreativmodus an.'));
+    if (dekoZahl) {
+      const haken = el('input', { type: 'checkbox', checked: codeMitDeko, id: 'hm-code-deko' });
+      haken.addEventListener('change', () => { codeMitDeko = haken.checked; zeichne(); });
+      box.append(el('label', { class: 'hm-sp-haken' }, haken, `Mit Deko (${dekoZahl} ${dekoZahl === 1 ? 'Stück' : 'Stücke'}, der Code wird länger)`));
+    }
+    return box;
   }
 
   // Ein Spielstand ließ sich nicht laden: als Datei sichern oder verwerfen
@@ -546,17 +691,113 @@ export function openSavePanel(opts) {
   let neuStegbild = 0; // 0 = Zufall
   let neuGelaende = 0; // 0 = Zufall
   let neuEinstieg = null;
+  let neuFlagge = null; // eigene Flagge (P44), Start: gewürfelt
+  let neuRevier = 'ostsee'; // P57 Teil 5: Revier des neuen Hafens (Seekarte)
+  let neuKreativ = false;   // P45: Spielart Kreativ (frei bauen, ohne Geld und Zeitdruck)
+  let neuStartStufe = 1;    // P45: Startstufe im Kreativmodus
+  let kuesteNeu = null; // zeichnet die Küsten des gewählten Reviers neu
+  let neuWoche = false;     // P42 F42: Spielart Wochenhafen (fester Hafen der Kalenderwoche, 30 Tage)
+  let neuRegeln = [];       // P42 F21: Sonderregeln einer Herausforderung (data/herausforderungen.js)
+  let neuCode = null;       // P42 F41: gelesener Hafen-Code { code, hafen } oder null
+  let codeEingabe = '';     // was im Feld "Hafen aus Code" steht
+  let codeFeldOffen = false;
+  let codeFehler = '';
+  /** Code übernehmen: setzt Revier, Flagge und Startstufe aus dem Code. true, wenn er gültig war. */
+  function codeUebernehmen(text) {
+    const r = opts.hafencode?.lesen(text);
+    if (!r?.ok) { codeFehler = r?.text ?? 'Das ist kein Hafen-Code.'; return false; }
+    neuCode = { code: codeAus(r.hafen), hafen: r.hafen };
+    codeFehler = '';
+    codeFeldOffen = false;
+    neuRevier = r.hafen.revier;
+    neuFlagge = { ...r.hafen.flagge, farben: [...r.hafen.flagge.farben] };
+    neuStartStufe = r.hafen.stufe;
+    neuRegeln = [...r.hafen.regeln];
+    if (neuRegeln.length) neuKreativ = false;
+    return true;
+  }
+  if (opts.startCode) { codeEingabe = String(opts.startCode).slice(0, CODE_MAX + 400); if (!codeUebernehmen(codeEingabe)) codeFeldOffen = true; }
 
   function zeichneNeu() {
     titel.textContent = 'Neues Spiel';
     const v = P.verzeichnis();
     const voll = v.plaetze.length >= P.MAX_PLAETZE;
     if (neuName === null) neuName = opts.namensVorschlag();
-    if (neuEinstieg === null) neuEinstieg = !v.plaetze.some((p) => (p.info?.tag ?? 1) >= 3 || (p.info?.stufe ?? 1) >= 2);
+    // Einführung vorbelegt, solange kein echter Hafen weiter gespielt ist. Kreativ-Häfen zählen nicht:
+    // Wer zuerst Stufe 7 im Kreativmodus anschaut, hat das Einweisen und Kassieren noch nie gemacht.
+    if (neuEinstieg === null) neuEinstieg = !v.plaetze.some((p) => !p.info?.kreativ && ((p.info?.tag ?? 1) >= 3 || (p.info?.stufe ?? 1) >= 2));
 
     const zurueck = el('button', { type: 'button', class: 'hm-sp-zurueck', onclick: () => { ansicht = 'liste'; say(''); zeichne(); } }, '< Zurück zu den Spielständen');
     inhalt.append(zurueck, msg);
     if (voll) say(`Alle ${P.MAX_PLAETZE} Plätze sind belegt. Lösche zuerst einen Hafen.`, true);
+    if (opts.hafencode && !neuWoche) inhalt.append(codeTeil());
+
+    // Spielart (P45): normales Spiel oder Kreativmodus. Wechseln zeichnet das Fenster neu (Revier, Stufe, Einführung)
+    const radioReihe = (label, id, optionen, wert, beiWahl) => {
+      const reihe = el('div', { class: 'hm-sp-kueste', role: 'radiogroup', 'aria-labelledby': id });
+      for (const o of optionen) {
+        const b = knopf(o.name, () => beiWahl(o.wert));
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(wert === o.wert));
+        b.dataset.wert = String(o.wert);
+        reihe.append(b);
+      }
+      return [el('h3', { id }, label), reihe];
+    };
+    const arten = [{ name: 'Hafenmeister', wert: false }, { name: 'Kreativ', wert: true }];
+    if (opts.wochenhafen && !neuCode) arten.push({ name: 'Wochenhafen', wert: 'woche' });
+    if (neuCode) neuWoche = false;
+    inhalt.append(...radioReihe('Spielart', 'hm-neu-spielart', arten, neuWoche ? 'woche' : neuKreativ,
+      (w) => { const k = w === true, wo = w === 'woche'; if (k !== neuKreativ || wo !== neuWoche) { neuKreativ = k; neuWoche = wo; const oben = [box.scrollTop, inhalt.scrollTop]; zeichne(); [box.scrollTop, inhalt.scrollTop] = oben; } }),
+    el('p', { class: 'hm-sp-info', id: 'hm-neu-spielart-info', style: 'margin-top:6px' }, neuWoche
+      ? 'Der Hafen dieser Kalenderwoche: für alle gleich, 30 Spieltage, dann kommt deine Ergebniskarte als Bild.'
+      : neuKreativ
+        ? 'Frei bauen und gestalten: Alles ist kostenlos, Ausbaustufen gehen jederzeit, Bänke, Bäume und mehr setzt du selbst. Erfolge zählen hier nicht.'
+        : 'Vom alten Steg zum Seehafen: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.'));
+    if (neuWoche) inhalt.append(wocheTeil());
+    if (neuKreativ && !neuCode) {
+      const stufen = START_STUFEN.map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));   // bis Stufe 7 (P70)
+      const [kopf, reihe] = radioReihe('Startstufe', 'hm-neu-startstufe', stufen, neuStartStufe, (n) => {
+        neuStartStufe = n;
+        for (const k of reihe.children) k.setAttribute('aria-checked', String(k.dataset.wert === String(n)));
+      });
+      reihe.id = 'hm-neu-stufen';
+      inhalt.append(kopf, reihe, el('p', { class: 'hm-sp-info', style: 'margin-top:6px' }, 'Alles bis zu dieser Stufe steht schon. Weiter ausbauen kannst du jederzeit im Baumenü.'));
+    }
+    if (!neuKreativ && !neuWoche) inhalt.append(regelTeil());
+
+    // Revier (P57 Teil 5): Seekarte mit Ostsee und Nordsee. Die Nordsee wird frei, sobald ein Hafen an der
+    // Ostsee die Stufe reviere.abStufe hat; ihr Startgeld kommt aus dem Ruf (save/reviere.js).
+    const rvRoh = opts.reviere?.();
+    // Im Kreativmodus sind beide Reviere frei (nichts muss erspielt werden)
+    const rv = rvRoh && neuKreativ ? { ...rvRoh, frei: { ostsee: true, nordsee: true } } : rvRoh;
+    // Mit Code steht das Revier fest; die Nordsee braucht im normalen Spiel trotzdem die Freischaltung
+    const codeGesperrt = !!neuCode && neuCode.hafen.revier === 'nordsee' && !neuKreativ && rv && !rv.frei.nordsee;
+    if (codeGesperrt) say(`Dieser Hafen liegt an der Nordsee. Die wird im normalen Spiel frei, sobald einer deiner Häfen an der Ostsee Stufe ${rv.abStufe} erreicht. Als Kreativ-Ansicht kannst du ihn sofort öffnen.`, true);
+    if (rv && !neuCode && !neuWoche) {
+      if (!rv.frei[neuRevier]) neuRevier = 'ostsee';
+      const hinweis = el('p', { class: 'hm-sp-info', id: 'hm-neu-revier-info', style: 'margin-top:6px' });
+      const zeigeHinweis = (gesperrt = null) => {
+        if (gesperrt === 'nordsee') {
+          hinweis.textContent = `Die Nordsee wird frei, sobald einer deiner Häfen an der Ostsee Stufe ${rv.abStufe} erreicht (bisher Stufe ${rv.besteStufe || 1}).`;
+        } else if (neuRevier === 'nordsee') {
+          hinweis.textContent = neuKreativ ? 'Ebbe und Flut, Watt und Kutter.' : `Ebbe und Flut, Watt und Kutter. Dein Ruf von der Ostsee bringt ${geld(rv.startgeld)} Startgeld mit.`;
+        } else {
+          hinweis.textContent = 'Ruhiges Wasser ohne Tide, Strand und Schären. Der Hafen beginnt mit einem alten Steg.';
+        }
+      };
+      const karte = seekarte({ wahl: neuRevier, frei: rv.frei, beiWahl: (id) => {
+        if (!rv.frei[id]) { zeigeHinweis(id); return; }
+        neuRevier = id;
+        karte.markieren(id);
+        zeigeHinweis();
+        kuesteNeu?.();
+        // Stufennamen hängen am Revier (Kreativ: Startstufe)
+        for (const k of document.querySelectorAll('#hm-neu-stufen .hm-sp-k')) k.textContent = `${k.dataset.wert} ${stufenName(Number(k.dataset.wert), neuRevier)}`;
+      } });
+      zeigeHinweis();
+      inhalt.append(el('h3', { id: 'hm-neu-revier' }, 'Revier'), karte.element, hinweis);
+    }
 
     // Name
     const input = el('input', { type: 'text', id: 'hm-neu-name', value: neuName, maxlength: String(P.NAME_MAX), autocomplete: 'off' });
@@ -565,9 +806,14 @@ export function openSavePanel(opts) {
     inhalt.append(el('h3', {}, el('label', { for: 'hm-neu-name' }, 'Name des Hafens')),
       el('div', { class: 'hm-sp-namezeile' }, input, wuerfel));
 
+    // Flagge (P44): weht später am Hafenmast und am Schild an der Einfahrt
+    if (!neuFlagge) neuFlagge = flaggeAusSeed(Math.floor(Math.random() * 2 ** 32));
+    const baukasten = flaggenBaukasten({ flagge: neuFlagge, beiAenderung: (f) => { neuFlagge = f; } });
+    inhalt.append(el('h3', {}, 'Flagge'), baukasten.element);
+
     // Stegbild
     const anzahl = Math.min(opts.stegbildAnzahl() || STEGBILDER.varianten.length, STEGBILDER.varianten.length);
-    if (anzahl > 0) {
+    if (anzahl > 0 && !neuCode && !neuWoche) {
       inhalt.append(el('h3', { id: 'hm-neu-steg' }, 'Stegbild'),
         el('p', { class: 'hm-sp-info' }, 'So liegen die Stege, wenn der Hafen fertig ausgebaut ist. Am Anfang baust du nur einen kleinen Teil davon.'));
       const raster = el('div', { class: 'hm-sp-stegbilder', role: 'radiogroup', 'aria-labelledby': 'hm-neu-steg' });
@@ -591,16 +837,21 @@ export function openSavePanel(opts) {
       inhalt.append(raster);
     }
 
-    // Küste (Geländeform)
-    if (FORMEN.length > 1) {
-      inhalt.append(el('h3', { id: 'hm-neu-kueste' }, 'Küste'));
+    // Küste (Geländeform), je Revier eigene Auswahl; wechselt das Revier, wird die Reihe neu gezeichnet
+    const kuesteBox = el('div', { id: 'hm-neu-kuesten' });
+    const zeichneKueste = () => {
+      const formen = formenFuer(neuRevier);
+      if (neuGelaende && !formen.some((f) => f.nr === neuGelaende)) neuGelaende = 0;
+      kuesteBox.replaceChildren();
+      if (formen.length <= 1) return;
+      kuesteBox.append(el('h3', { id: 'hm-neu-kueste' }, 'Küste'));
       const idee = el('p', { class: 'hm-sp-info', style: 'margin-top:6px' });
       const zeigeIdee = () => {
-        const f = FORMEN.find((x) => x.nr === neuGelaende);
+        const f = formen.find((x) => x.nr === neuGelaende);
         idee.textContent = f ? f.idee : 'Eine der Küstenformen wird ausgewürfelt.';
       };
       const reihe = el('div', { class: 'hm-sp-kueste', role: 'radiogroup', 'aria-labelledby': 'hm-neu-kueste' });
-      for (const f of [{ nr: 0, name: 'Zufall' }, ...FORMEN]) {
+      for (const f of [{ nr: 0, name: 'Zufall' }, ...formen]) {
         const b = knopf(f.name, () => {
           neuGelaende = f.nr;
           for (const k of reihe.children) k.setAttribute('aria-checked', String(k === b));
@@ -612,13 +863,20 @@ export function openSavePanel(opts) {
         reihe.append(b);
       }
       zeigeIdee();
-      inhalt.append(reihe, idee);
-    }
+      kuesteBox.append(reihe, idee);
+    };
+    if (!neuCode && !neuWoche) {
+      zeichneKueste();
+      kuesteNeu = zeichneKueste;
+      inhalt.append(kuesteBox);
+    } else kuesteNeu = null;
 
-    // Einführung
-    const haken = el('input', { type: 'checkbox', checked: neuEinstieg });
-    haken.addEventListener('change', () => { neuEinstieg = haken.checked; });
-    inhalt.append(el('label', { class: 'hm-sp-haken' }, haken, 'Einführung zeigen'));
+    // Einführung (nicht im Kreativmodus: dort gibt es nichts zu verdienen)
+    if (!neuKreativ) {
+      const haken = el('input', { type: 'checkbox', checked: neuEinstieg });
+      haken.addEventListener('change', () => { neuEinstieg = haken.checked; });
+      inhalt.append(el('label', { class: 'hm-sp-haken' }, haken, 'Einführung zeigen'));
+    }
 
     const aktiv = v.plaetze.find((p) => p.id === v.aktiv);
     if (aktiv && !opts.testmodus()) {
@@ -628,12 +886,95 @@ export function openSavePanel(opts) {
     const los = knopf('Hafen gründen', sicher(() => {
       const anz = Math.max(1, anzahl);
       const nr = neuStegbild || (anzahl ? 1 + Math.floor(Math.random() * anz) : 0);
-      const form = neuGelaende || FORMEN[Math.floor(Math.random() * FORMEN.length)]?.nr || 1;
-      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuEinstieg });
+      const auswahl = formenFuer(neuRevier);
+      const form = neuGelaende || auswahl[Math.floor(Math.random() * auswahl.length)]?.nr || 1;
+      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, flagge: neuFlagge, revier: neuRevier,
+        ...(neuKreativ ? { kreativ: true, startStufe: neuStartStufe } : {}), ...(neuCode ? { code: neuCode.code } : {}), regeln: neuKreativ ? [] : neuRegeln,
+        ...(neuWoche ? { woche: opts.wochenhafen.jetzt(), kreativ: false } : {}) });
     }, 'Das neue Spiel konnte nicht angelegt werden.'), 'hm-primaer breit');
     los.id = 'hm-neu-los';
-    los.disabled = voll;
+    los.disabled = voll || codeGesperrt;
     inhalt.append(los);
+  }
+
+  // Wochenhafen (P42, F42): was diese Woche gespielt wird
+  function wocheTeil() {
+    const w = opts.wochenhafen.jetzt();
+    const kueste = formenFuer('ostsee').find((f) => f.nr === w.form)?.name ?? `Küste ${w.form}`;
+    return el('div', { class: 'hm-sp-codebox', id: 'hm-neu-woche' },
+      el('strong', {}, `Wochenhafen KW ${w.woche} · ${w.jahr}`),
+      el('p', { class: 'hm-sp-info', id: 'hm-neu-woche-info' }, `Ostsee · ${kueste} · Stegbild ${w.stegbild} · ${w.regeln.length ? `Regel der Woche: ${regelnText(w.regeln, true)}` : 'ohne Sonderregel'}`),
+      el('p', { class: 'hm-sp-info' }, `${w.regeln.length ? `${w.regeln.map((id) => REGEL_BY_ID.get(id).text).join(' ')} ` : ''}Nach 30 Spieltagen hältst du deine Ergebniskarte in der Hand. Nächste Woche gibt es einen neuen Hafen.`));
+  }
+
+  // Herausforderung (P42, F21): Sonderregeln zum Ankreuzen; mit Code stehen sie fest
+  function regelTeil() {
+    const teil = el('div', { id: 'hm-neu-hf' });
+    const fest = !!neuCode;
+    const info = el('p', { class: 'hm-sp-info', id: 'hm-neu-hf-info', style: 'margin-top:6px' });
+    const zeigeInfo = () => {
+      info.textContent = fest
+        ? (neuRegeln.length ? `Die Regeln kommen aus dem Code: ${regelnText(neuRegeln, true)}.` : 'Der Code hat keine Sonderregeln.')
+        : neuRegeln.length
+          ? `${neuRegeln.map((id) => REGEL_BY_ID.get(id).text).join(' ')} Gilt für diesen Hafen bis zum Schluss, Erfolge werden als Herausforderung markiert.`
+          : 'Wähle Sonderregeln für ein schwereres Spiel, oder spiel ohne.';
+    };
+    const reihe = el('div', { class: 'hm-sp-kueste', role: 'group', 'aria-labelledby': 'hm-neu-hf-titel' });
+    for (const r of REGELN) {
+      const b = knopf(r.name, () => {
+        neuRegeln = neuRegeln.includes(r.id) ? neuRegeln.filter((x) => x !== r.id) : regelnSauber([...neuRegeln, r.id]);
+        b.setAttribute('aria-checked', String(neuRegeln.includes(r.id)));
+        zeigeInfo();
+      });
+      b.setAttribute('role', 'checkbox');
+      b.setAttribute('aria-checked', String(neuRegeln.includes(r.id)));
+      b.dataset.regel = r.id;
+      b.title = r.text;
+      if (fest) b.disabled = true;
+      reihe.append(b);
+    }
+    zeigeInfo();
+    teil.append(el('h3', { id: 'hm-neu-hf-titel' }, 'Herausforderung'), reihe, info);
+    return teil;
+  }
+
+  // Hafen aus Code (P42, F41): Feld zum Eingeben oder der übernommene Code mit Beschreibung
+  function codeTeil() {
+    const teil = el('div', { id: 'hm-neu-code' });
+    const neuZeichnen = () => { const oben = [box.scrollTop, inhalt.scrollTop]; zeichne(); [box.scrollTop, inhalt.scrollTop] = oben; };
+    if (neuCode) {
+      const h = neuCode.hafen;
+      const besch = codeBeschreibung(h, { kuesteName: (nr) => formenFuer(h.revier).find((f) => f.nr === nr)?.name ?? null, stufenName });
+      const erklaerung = neuKreativ
+        ? `Ansicht im Kreativmodus: Der Hafen steht so ausgebaut wie im Code (Stufe ${h.stufe})${h.deko.length ? ', mit seiner Deko' : ''}. Alles kostenlos, du kannst weiterbauen.`
+        : `Dieselbe Küste, dasselbe Stegbild und dieselben Boote wie im Code. Du fängst wie immer mit dem alten Steg an.${h.stufe > 1 || h.ausbau ? ` Den Ausbau aus dem Code (Stufe ${h.stufe}) siehst du mit Spielart Kreativ.` : ''}`;
+      teil.append(el('div', { class: 'hm-sp-codebox' },
+        el('strong', {}, 'Hafen aus Code'),
+        el('output', { class: `hm-sp-code${neuCode.code.length > 80 ? ' lang' : ''}`, id: 'hm-neu-code-text' }, neuCode.code),
+        el('p', { class: 'hm-sp-info', id: 'hm-neu-code-info' }, besch),
+        el('p', { class: 'hm-sp-info' }, erklaerung),
+        el('div', { class: 'hm-sp-reihe' }, knopf('Ohne Code gründen', () => { neuCode = null; codeEingabe = ''; neuZeichnen(); }))));
+      return teil;
+    }
+    if (!codeFeldOffen) {
+      const auf = knopf('Hafen aus Code', () => { codeFeldOffen = true; neuZeichnen(); setTimeout(() => document.getElementById('hm-neu-code-ein')?.focus(), 0); }, 'breit');
+      auf.id = 'hm-neu-code-auf';
+      teil.append(auf);
+      return teil;
+    }
+    const input = el('input', { type: 'text', id: 'hm-neu-code-ein', class: 'hm-sp-code-ein', value: codeEingabe, maxlength: String(CODE_MAX + 400),
+      autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'HM-...', 'aria-label': 'Hafen-Code' });
+    const pruefen = () => { codeEingabe = input.value; codeUebernehmen(codeEingabe); neuZeichnen(); };
+    input.addEventListener('input', () => { codeEingabe = input.value; });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') pruefen(); });
+    const ok = knopf('Öffnen', pruefen, 'hm-primaer');
+    ok.id = 'hm-neu-code-ok';
+    teil.append(el('h3', {}, el('label', { for: 'hm-neu-code-ein' }, 'Hafen aus Code')),
+      el('div', { class: 'hm-sp-namezeile' }, input, ok),
+      codeFehler ? el('p', { class: 'hm-sp-msg fehler', id: 'hm-neu-code-fehler', role: 'alert', style: 'margin-top:6px' }, codeFehler)
+        : el('p', { class: 'hm-sp-info', style: 'margin-top:6px' }, 'Einen Code bekommst du von jemandem, der seinen Hafen teilt (Spielstände, Als Code teilen). Er beginnt mit HM.'),
+      el('div', { class: 'hm-sp-reihe' }, knopf('Abbrechen', () => { codeFeldOffen = false; codeFehler = ''; neuZeichnen(); })));
+    return teil;
   }
 
   // ------------------------------------------------------------- Schließen

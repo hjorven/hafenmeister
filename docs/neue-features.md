@@ -54,7 +54,7 @@ Eine echte Marina hat nicht nur Gastplätze, sondern feste Plätze mit Dauerlieg
 - **Stammgast fragt an:** Ein Stammgast ab dem 5. Besuch, der gerade hier liegt, fragt selbst nach seinem Platz. Antippen seiner Box: „Als Dauerlieger behalten“, auch er zahlt die Saisonpacht im Voraus.
 - **Neue Saison:** Am ersten Saisontag zahlen alle Dauerlieger die ganze Saison im Voraus (Hinweis „Neue Saison: Pacht bezahlt“). Wer im Winter vermietet, zahlt gleich die ganze nächste Saison.
 - **Kündigen:** Zum Saisonende kostenlos (lässt sich zurücknehmen), das Boot verlässt den Hafen am ersten Wintertag. Sofort kündigen kostet die Pacht der restlichen Tage zurück plus 20 % einer Saisonpacht als Entschädigung. Vermieten und gleich wieder kündigen bringt also nichts ein.
-- **Tagestörn:** An etwa 4 von 10 Tagen läuft das Boot morgens aus und kommt abends zurück. Der Platz bleibt in der Zeit belegt (rotes Schild).
+- **Tagestörn:** An etwa 4 von 10 Tagen läuft das Boot morgens aus und kommt am Nachmittag zurück. Das Schild bleibt rot, aber bis dahin darf ein Boot für einen kurzen Halt in die Box, wenn es vorher wieder fort ist (Roadmap H9, P25); die Platzkarte sagt das. Liegt der kurze Halt noch dort, kreist der Dauerlieger draußen, bis die Box frei ist, ohne Ärger.
 - **Mehrtägiger Törn:** An etwa 1 von 8 Tagen geht es für 1 bis 3 Tage weg. Dann ist das Schild grün, und der Platz leuchtet für Gäste auf, die spätestens in der Nacht abreisen, in der das Boot zurückkommt. Bei Sturm und im Winter bleiben Dauerlieger im Hafen.
 - **Früher zurück, Gast umlegen:** Etwa jeder dritte Törn endet schon am Nachmittag des letzten Tages. Ist die Box frei, legt das Boot gleich an. Liegt noch ein Gast darin, kreist der Dauerlieger auf freiem Wasser vor dem Hafen (auch nach dem Laden eines Spielstands), das Vorspulen springt auf normales Tempo zurück und ein Hinweis im Pixel-Rahmen bleibt stehen, bis alle wartenden Dauerlieger drin sind (bei mehreren nennt er alle Plätze; andere Meldungen kommen danach). Den Gast (oder den Hinweis, dann fliegt die Kamera zum Platz) antippen: Die freien passenden Boxen leuchten, ein Tipp auf eine davon legt den Gast um. Erst wenn er dort fest ist, fährt der Dauerlieger herein. Wer bis zum Abend nicht umlegt, verärgert den Dauerlieger: Er kündigt zum Saisonende und kommt nachts trotzdem an seinen Platz.
 - Antippen eines Dauerplatzes zeigt Boot, bezahlte Pacht, Saisonende, Rot oder Grün mit Rückkehrtag und die Knöpfe zum Kündigen.
@@ -69,11 +69,12 @@ Gebaut: `web/js/features/stammgaeste.js`, Namen in `web/js/data/bootsnamen.js`, 
 Jedes Gastboot hat einen Namen am Heck und einen Heimathafen (echte Häfen an Ostsee und Nordsee). Namen sind im Hafen eindeutig, die zuletzt vergebenen kommen möglichst nicht gleich wieder. Gäste, die mit 4 oder 5 Ankern bewerten, merken sich den Hafen und können wiederkommen. Stammgast sind sie erst, wenn sie wiederkommen und wieder zufrieden abreisen (ab dem 2. Besuch, `ECONOMY.stammgaeste.stammAbBesuch`); vorher wurde fast jeder Gast sofort Stammgast, rund 1500 je Spiel (Zusammenspiel-Prüfung, 20.11.). Die Liste hält höchstens 40 Boote, echte Stammgäste bleiben beim Kürzen vor den Erstbesuchern. Logbuch und die Erfolge „Kommt gern wieder“ und „Bekannte Gesichter“ zählen nur echte Stammgäste.
 
 - Ein neues Boot ist mit 15 Prozent Wahrscheinlichkeit ein Wiederkehrer von der Liste: gleiche Art, gleiches Modell, gleicher Name und dieselben Wünsche wie beim letzten Mal, so dass man sich vorbereiten kann.
-- In der Warteleiste steht „Stammgast“ am Boot, auf der Bootskarte „„Möwe“ aus Kappeln · Stammgast, 3. Besuch“.
+- Über dem wartenden Boot steht in der Wunschreihe ein kleiner Stander, auf der Bootskarte „„Möwe“ aus Kappeln · Stammgast, 3. Besuch“.
 - Wer zweimal unzufrieden abreist, kommt nicht mehr. Die Liste hat höchstens 40 Boote, die am längsten nicht mehr da waren, fallen raus.
 - Ab dem 5. Besuch (und ab Stufe 2): den liegenden Stammgast antippen, „Als Dauerlieger behalten“. Er bleibt an seinem Platz.
 - Keine Gesichter, keine Texte, nur Bootsname, Modell und Heimathafen.
 - Daten: Boot `{ bootsname, heimathafen, stammId, besuche }`, Spielstand `state.modules.stamm`. Ereignis `stammgast:neu` (für Ton oder Logbuch).
+- Wirkung seit P25 (Ruf doppelt, Lieblingsplatz, Treuewimpel, wachsen mit, Gästepost): [stammgaeste.md](stammgaeste.md).
 
 ## 5. Wetter an der Flagge
 

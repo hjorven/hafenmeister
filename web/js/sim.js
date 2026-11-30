@@ -6,6 +6,9 @@
 import { RULES, rulesFromEconomy } from './data/rules.js';
 import { random, randomInt, randomRange, randomWeighted, randomPick } from './random.js';
 import { liegeGeometrie, platzGrenzen, nachbarFrei } from './data/liegelage.js';
+import { FLOTTILLEN_ARTEN, FLOTTILLEN_NAMEN } from './data/flottillen.js';
+import { stufenWert } from './data/stufen-werte.js';
+import { regelModifikator, regelAn } from './data/herausforderungen.js';
 
 // ---------------------------------------------------------------------------
 // Kontext: Daten einlesen und nachschlagbar machen
@@ -17,6 +20,12 @@ import { liegeGeometrie, platzGrenzen, nachbarFrei } from './data/liegelage.js';
  */
 export function createContext({ boatTypes = [], berths, harbor, rules = RULES } = {}) {
   const r = structuredClone(rules);
+  // structuredClone liest Getter nur einmal aus. Die Namen der Ausbauten hängen aber an Revier und Küste
+  // (data/kuestennamen.js, rules.js): ohne das hieß der Ausbau an der Nordsee "Dorfhafen am See" (Prüfwelle 29.11.)
+  for (const [k, g] of Object.entries(rules?.stageGoals ?? {})) {
+    const d = g && Object.getOwnPropertyDescriptor(g, 'name');
+    if (d?.get && r.stageGoals?.[k]) Object.defineProperty(r.stageGoals[k], 'name', d);
+  }
   const types = boatTypes.map(normalizeType);
   const list = (berths ?? (harbor ? berthsFromHarbor(harbor, r) : [])).map(normalizeBerth);
   return {
@@ -28,7 +37,7 @@ export function createContext({ boatTypes = [], berths, harbor, rules = RULES } 
     berths: list,
     // Päckchenplätze (P27) stehen nur hier, nicht in berths: Listen, Schilder und Auslastung kennen sie nicht
     berthById: Object.fromEntries([...list, ...raftBerths(list, r)].map((b) => [b.id, b])),
-    hooks: { modifiers: [], arrival: [], arrivals: [], evening: [], night: [], fit: [], stageUp: [], tick: [], rating: [], walk: [], score: [], relocate: [] },
+    hooks: { modifiers: [], arrival: [], arrivals: [], evening: [], eveningTick: [], night: [], fit: [], stageUp: [], tick: [], rating: [], walk: [], score: [], relocate: [], berthHas: [], schoen: [], hold: [], departAt: [] },
   };
 }
 
@@ -37,6 +46,10 @@ export function createContext({ boatTypes = [], berths, harbor, rules = RULES } 
  *   modifiers  fn(state, ctx) -> Teil von DEFAULT_MODIFIERS, wird jeden Tag und bei jeder Ankunft gelesen
  *   rating     fn({ ctx, boat }) -> Anker, die zur Platzart (comfort) einer Bewertung dazukommen
  *              (zum Beispiel ein im Winter überholter Steg, features/winter.js)
+ *   schoen     fn({ ctx, boat }) -> Anker für einen schönen Hafen (P60, features/verschoenern.js), eigener
+ *              Teil der Bewertung (ratingParts().schoen, im Gästebuch "schöner Hafen")
+ *   berthHas   fn({ state, ctx, berth, prop }) -> true, wenn ein Modul dem Platz diese Eigenschaft gibt
+ *              (zum Beispiel 'water' an einem Steg mit Wasserhähnen, features/nachruesten.js, P31)
  *   walk       fn({ state, ctx, berth, wish }) -> Meter vom Platz zum nächsten Gebäude, das den
  *              Wunsch erfüllt, oder null (unbekannt). Weiter als rules.walk.far zählt der Wunsch nur
  *              zum Anteil rules.walk.share (P19 B9, features/wege.js kennt die Gebäude im Bild)
@@ -51,6 +64,12 @@ export function createContext({ boatTypes = [], berths, harbor, rules = RULES } 
  *              freigehaltene Regattaplätze für Segler (events/vorbereiten.js)
  *   fit        fn({ state, ctx, boat, berth }) -> Grund (Text) oder null; zusätzliche Passregel
  *              für freie Plätze (zum Beispiel Dauerplätze, deren Boot gerade draußen ist)
+ *   hold       fn({ state, ctx, boat }) -> true, wenn ein ankommendes Boot gerade nicht einlaufen kann und
+ *              darauf wartet (zum Beispiel auf die Flut, features/gezeiten-regeln.js). Sind alle Bojen
+ *              belegt, geht es dann vor Anker, statt abzudrehen.
+ *   departAt   fn({ state, ctx, boat, at, tag }) -> Spieluhr (Sekunden des Tages tag), ab der das Boot
+ *              ablegen kann, oder nichts (= at). Nachts für die Abreise am nächsten Vormittag; für einen
+ *              Kurzhalter mit at = jetzt (eine spätere Zeit hält ihn in der Box, zum Beispiel bis die Flut kommt)
  *   stageUp    fn({ state, ctx, from, to, gone, moves, findBerth, events }) nach einem Stufenausbau:
  *              gone = Plätze, die es in der neuen Stufe nicht mehr gibt, moves = umgezogene feste
  *              Boote [{ boatId, from, to }], findBerth(boot) sucht einen freien passenden Platz
@@ -147,8 +166,9 @@ export function berthsFromHarbor(harbor, rules = RULES) {
       kind: p.art,
       jetty: p.steg,
       size: p.klasse,
-      stages: [...p.stufen],
-      stage: Math.min(...p.stufen),
+      // Bojenfeld (P36): Stufen nach den Regeln, auch wenn die Lage im Gelände noch nicht feststeht
+      stages: [...(p.stufenRegel ?? p.stufen)],
+      stage: Math.min(...(p.stufenRegel ?? p.stufen)),
       maxLength: p.maxLaenge,
       maxBeam: p.maxBreite,
       depth,
@@ -200,6 +220,7 @@ export const DEFAULT_MODIFIERS = Object.freeze({
   ratingBonus: 0, // wird bei jeder Abreise auf die Bewertung addiert
   unlock: {}, // { kreuzfahrt: true } schaltet Bootsarten mit type.unlock frei
   offers: {}, // { baecker: 1 } gebaute Angebote an Land mit Stufe: erfüllen Wünsche (rules.offerWishes)
+  motorGuests: true, // false: Boote mit Motor kommen nicht als Gäste (Herausforderung "Nur Segler", P42)
 });
 
 /** Alle Modifikatoren zusammengerechnet: Faktoren werden multipliziert, Zahlen addiert. */
@@ -207,7 +228,9 @@ export function modifiers(state, ctx) {
   const m = structuredClone({ ...DEFAULT_MODIFIERS, satisfaction: { ...DEFAULT_MODIFIERS.satisfaction } });
   // Jahreszeit (P20, G5) wirkt wie ein Modifikator vor allen anderen
   const jz = seasonEffect(state, ctx);
-  for (const fn of [() => jz, ...ctx.hooks.modifiers]) {
+  // Sonderregeln einer Herausforderung (P42, data/herausforderungen.js) gelten wie ein Modifikator, auch ohne Browser
+  const hf = regelModifikator(state);
+  for (const fn of [() => jz, () => hf, ...ctx.hooks.modifiers]) {
     let p;
     try {
       p = fn(state, ctx);
@@ -219,6 +242,7 @@ export function modifiers(state, ctx) {
     for (const k of ['arrivalFactor', 'visitorFactor', 'serviceIncomeFactor', 'priceFactor']) if (p[k] != null) m[k] *= p[k];
     for (const k of ['extraNights', 'ratingBonus']) if (p[k] != null) m[k] += p[k];
     if (p.seaArrivals === false) m.seaArrivals = false;
+    if (p.motorGuests === false) m.motorGuests = false;
     for (const k of ['sizeFactor', 'kindFactor']) {
       for (const [key, f] of Object.entries(p[k] || {})) m[k][key] = (m[k][key] ?? 1) * f;
     }
@@ -262,13 +286,17 @@ export function reputation(state, rules = RULES) {
   return r.length ? r.reduce((a, b) => a + b, 0) / r.length : 3;
 }
 
-function pushRating(state, ctx, value) {
+// boat: wer bewertet; echte Stammgäste (boat.stamm, features/stammgaeste.js) zählen rules.regular.reputationWeight-fach (P25 C8)
+function pushRating(state, ctx, value, boat = null) {
   const { window, min, max } = ctx.rules.reputation;
   // Tage von hinten ausrichten: ältere Bewertungen ohne Tag behalten keinen
   const tage = (state.ratingDays ||= []);
   if (tage.length > state.ratings.length) tage.splice(0, tage.length - state.ratings.length);
-  state.ratings.push(Math.min(max, Math.max(min, value)));
-  tage.push(state.day);
+  const mal = boat?.stamm ? Math.max(1, Math.round(ctx.rules.regular?.reputationWeight ?? 1)) : 1;
+  for (let i = 0; i < mal; i++) {
+    state.ratings.push(Math.min(max, Math.max(min, value)));
+    tage.push(state.day);
+  }
   while (state.ratings.length > window) state.ratings.shift();
   while (tage.length > state.ratings.length) tage.shift();
 }
@@ -328,14 +356,99 @@ export function reputationFactor(rep, rules = RULES) {
 // ---------------------------------------------------------------------------
 // Liegeplätze und Passregel
 
-/** Wassertiefe eines Platzes in einer Ausbaustufe (Baggern macht Plätze tiefer). */
+/**
+ * Wassertiefe eines Platzes in einer Ausbaustufe. Der Stufenausbau baggert das Becken (Tiefe je Stufe
+ * aus data/harbor.js), dazu kann der Spieler einzelne Stege ausbaggern (P29, berth.gebaggert, siehe syncDredge).
+ */
 export function berthDepth(berth, stage) {
+  return Math.max(naturalDepth(berth, stage), berth.gebaggert || 0);
+}
+
+/** Wassertiefe ohne ausgebaggerten Steg (nur die Stufe). */
+export function naturalDepth(berth, stage) {
   if (typeof berth.depth === 'number') return berth.depth;
   if (!berth.depth) return 0;
   if (berth.depth[stage] != null) return berth.depth[stage];
   // Nächste bekannte Stufe darunter
   const known = Object.keys(berth.depth).map(Number).filter((s) => s <= stage).sort((a, b) => b - a);
   return known.length ? berth.depth[known[0]] : 0;
+}
+
+// ---------------------------------------------------------------------------
+// Baggern (P29, docs/baggern.md): Ein ausgebaggerter Steg steht als state.buildings['bagger:B'] im Spielstand.
+// Seine Gastplätze der Platzarten rules.dredge.kinds sind dann mindestens rules.dredge.depth[Klasse] tief,
+// auch Plätze, die später an diesem Steg dazukommen. Die Passregel (whyNotFit) bekommt keinen Spielstand,
+// darum trägt syncDredge die Tiefe als berth.gebaggert an die Plätze des Kontexts. tick() ruft es bei jedem
+// Schritt (kostet nur einen Blick auf die Bauten), Bauen, Rückgängig und Laden rufen es sofort.
+
+export const DREDGE_PREFIX = 'bagger:';
+
+/** Zieltiefe eines Platzes, wenn sein Steg ausgebaggert wird (0: Baggern ändert hier nichts). */
+export function dredgeTarget(rules, berth) {
+  const d = rules?.dredge;
+  if (!d || !berth?.jetty || berth.reserved || berth.raft) return 0;
+  if (d.kinds && !d.kinds.includes(berth.kind)) return 0;
+  return d.depth?.[berth.size] ?? 0;
+}
+
+/**
+ * Stege, an denen dieses Boot einen freien Platz hätte, wenn der Steg ausgebaggert wäre (P29): Der Platz ist
+ * frei und passt in allem außer der Tiefe. Für das Baumenü ("Boote fanden kein tiefes Wasser").
+ */
+export function dredgeWouldHelp(state, ctx, boat) {
+  const d = ctx.rules.dredge;
+  if (!d || !boat || boat.stationed || state.stage < (d.fromStage ?? 1)) return [];
+  const fertig = new Set(dredgedJetties(state));
+  const out = new Set();
+  const lvl = waterLevel(ctx);
+  const clr = ctx.rules.underKeelClearance ?? 0;
+  for (const b of availableBerths(state, ctx)) {
+    if (out.has(b.jetty) || fertig.has(b.jetty) || !isFree(state, b.id)) continue;
+    const t = dredgeTarget(ctx.rules, b);
+    if (!(t > 0)) continue;
+    // Zu flach: immer (Passregel) oder heute bei Niedrigwasser
+    const why = whyNotFit(boat, b, ctx.rules, state.stage);
+    const heute = why === null && boat.draft + clr > berthDepth(b, state.stage) + lvl + 1e-9;
+    if (why !== 'draft' && !heute) continue;
+    // Passt in allem anderen, und ausgebaggert wäre genug Wasser (auch heute)
+    if (whyNotFit(boat, { ...b, gebaggert: 99 }, ctx.rules, state.stage) || boat.draft + clr > t + lvl + 1e-9) continue;
+    const h = hookWhyNotFit(state, ctx, boat, b);
+    if (h && h !== 'niedrigwasser') continue;
+    out.add(b.jetty);
+  }
+  return [...out].sort();
+}
+
+/**
+ * Wasserstand gegenüber Mittelwasser in Metern, höchstens 0 (P29: Niedrigwasser bei starkem Westwind,
+ * features/baggern.js setzt ctx.waterLevel jeden Tag aus dem Wetter). Gilt für neue Zuweisungen über den
+ * Hook 'fit' (Grund 'niedrigwasser'), nicht für die Passregel selbst: Beim Laden muss niemand umziehen.
+ */
+export function waterLevel(ctx) {
+  return Math.min(0, Number(ctx?.waterLevel) || 0);
+}
+
+/** Ausgebaggerte Stege laut Spielstand. */
+export function dredgedJetties(state) {
+  const out = [];
+  for (const k of Object.keys(state?.buildings || {})) if (k.startsWith(DREDGE_PREFIX) && state.buildings[k]) out.push(k.slice(DREDGE_PREFIX.length));
+  return out.sort();
+}
+
+/** Tiefe aus dem Spielstand an die Plätze tragen (berth.gebaggert). Gibt true zurück, wenn sich etwas änderte. */
+export function syncDredge(state, ctx) {
+  const stege = dredgedJetties(state);
+  const key = stege.join(',');
+  if (ctx._dredgeKey === key && ctx._dredgeState === state) return false;
+  ctx._dredgeKey = key;
+  ctx._dredgeState = state;
+  const set = new Set(stege);
+  for (const b of ctx.berths) {
+    const t = set.has(b.jetty) ? dredgeTarget(ctx.rules, b) : 0;
+    if (t > 0) b.gebaggert = t;
+    else delete b.gebaggert;
+  }
+  return true;
 }
 
 /** Ist der Liegeplatz im aktuellen Hafen vorhanden? */
@@ -419,8 +532,9 @@ export function berthHas(state, ctx, berth, prop) {
   if (berth[prop]) return true;
   if (prop === 'power') {
     const building = ctx.rules.jettyPowerBuildings?.[berth.jetty];
-    return !!(building && state.facilities[building] > 0);
+    if (building && state.facilities[building] > 0) return true;
   }
+  for (const fn of ctx.hooks.berthHas || []) if (fn({ state, ctx, berth, prop })) return true;
   return false;
 }
 
@@ -437,6 +551,22 @@ export function hookWhyNotFit(state, ctx, boat, berth) {
     if (why) return why;
   }
   return null;
+}
+
+/** Wartet dieses ankommende Boot auf etwas, das ein Modul bestimmt (Hook 'hold', zum Beispiel die Flut)? */
+export function holdsForHook(state, ctx, boat) {
+  for (const fn of ctx.hooks.hold || []) if (fn({ state, ctx, boat })) return true;
+  return false;
+}
+
+/** Ab wann (Spieluhr des Tages tag) dieses Boot ablegen kann, nach den Hooks 'departAt' (ohne Hooks: at). */
+export function departTime(state, ctx, boat, at, tag = state.day) {
+  let t = at;
+  for (const fn of ctx.hooks.departAt || []) {
+    const n = fn({ state, ctx, boat, at: t, tag });
+    if (Number.isFinite(n)) t = n;
+  }
+  return t;
 }
 
 // Längsseits am selben Steg (Kai, Yachtsteg): Ein Boot, das länger ist als sein Abschnitt, braucht Platz
@@ -472,7 +602,9 @@ function berthScore(state, ctx, boat, berth) {
 
 /** Zusätzliche Vorliebe für einen Platz aus den Hooks 'score' (0 ohne Hooks) */
 function hookScore(state, ctx, boat, berth) {
-  let n = 0;
+  let n = flotillaScore(state, ctx, boat, berth) - flotillaHoldScore(state, ctx, boat, berth);
+  // Bojenfeld (P36): Büro, "Einfahren lassen" und Selbst-Einfahren nehmen eine Boje erst, wenn keine Box passt
+  if (berth.kind === 'boje') n -= ctx.rules.buoyField?.lastChoice ?? 0;
   for (const fn of ctx.hooks.score ?? []) n += fn({ state, ctx, boat, berth }) || 0;
   return n;
 }
@@ -507,11 +639,14 @@ export function eligibleTypes(state, ctx, mods = modifiers(state, ctx)) {
       t.minStage <= state.stage &&
       (!t.unlock || mods.unlock[t.unlock]) &&
       (mods.seaArrivals || !t.fromSea) &&
+      (mods.motorGuests !== false || !t.motor) &&
       couldEverFit(state, ctx, smallestOf(t)),
   );
 }
 
-function rollWishes(state, ctx, type) {
+// rnd: eigene Zahlenfolge (Flottillen, Havaristen, ohne Spielzufall); ohne Angabe der Spielzufall
+export function rollWishes(state, ctx, type, rnd = null) {
+  const zufall = rnd ?? (() => random(state));
   const { rules } = ctx;
   if (type.noWishes) return [];
   // Wünsche der Stufe, die diese Bootsart haben kann (type.wishes aus data/boats, Roadmap P19 B7)
@@ -521,14 +656,14 @@ function rollWishes(state, ctx, type) {
       && (!eigene || eigene.includes(w)),
   );
   const [lo, hi] = rules.wishCountBySize?.[type.size] || rules.wishCount[state.stage] || [0, 0];
-  const n = Math.min(pool.length, randomInt(state, lo, hi));
+  const n = Math.min(pool.length, rnd ? lo + Math.floor(zufall() * (hi - lo + 1)) : randomInt(state, lo, hi));
   const left = [...pool];
   const out = [];
-  for (let i = 0; i < n; i++) out.push(left.splice(Math.floor(random(state) * left.length), 1)[0]);
+  for (let i = 0; i < n; i++) out.push(left.splice(Math.floor(zufall() * left.length), 1)[0]);
   // Dazu manchmal ein Wunsch an ein Angebot an Land (rules.offerWishes, P19 C3)
   const angebote = offerWishPool(state, ctx, type);
-  if (angebote.length && random(state) < (rules.offerWishShare?.[state.stage] ?? 0)) {
-    out.push(angebote[Math.floor(random(state) * angebote.length)]);
+  if (angebote.length && zufall() < stufenWert(rules.offerWishShare, state.stage)) {
+    out.push(angebote[Math.floor(zufall() * angebote.length)]);
   }
   return out;
 }
@@ -577,7 +712,7 @@ export function sizeBerthFactors(state, ctx, types = eligibleTypes(state, ctx), 
     const [nMin, nMax] = range(ctx.rules.nightsBySize?.[size] ?? ctx.rules.nights);
     // Kurzhalter belegen eine Box nur einen Tagesanteil (docs/bootsgeschichten.md 3.2)
     const sh = ctx.rules.shortStay;
-    const kurz = sh && (!sh.sizes || sh.sizes.includes(size)) ? sh.share?.[state.stage] ?? 0 : 0;
+    const kurz = sh && (!sh.sizes || sh.sizes.includes(size)) ? stufenWert(sh.share, state.stage) : 0;
     const naechte = (1 - kurz) * (nMin + nMax) / 2 + (kurz ? kurz * (sh.stay[0] + sh.stay[1]) / 2 : 0);
     const bedarf = n * w * (extra[size] ?? 1) * naechte;
     out[size] = bedarf > 0 ? Math.max(pm.mindestens, Math.min(1, (anzahl * pm.auslastung) / bedarf)) : 1;
@@ -633,8 +768,19 @@ export function rollBoat(state, ctx, mods = modifiers(state, ctx)) {
     if (couldEverFit(state, ctx, boat)) break;
   }
   if (boat) rollShortStay(state, ctx, boat);
+  if (boat) dropStayWishes(ctx, boat);
   for (const fn of ctx.hooks.arrival) fn({ state, ctx, boat });
   return boat;
+}
+
+/**
+ * Wünsche nur für längere Aufenthalte (rules.wishMinNights, P31: Waschmaschine ab 3 Nächten): Wer kürzer
+ * bleibt, verliert den Wunsch wieder. Ändert nur boat.wishes, verbraucht keinen Zufall.
+ */
+export function dropStayWishes(ctx, boat) {
+  const min = ctx.rules.wishMinNights;
+  if (!min || !boat?.wishes?.length) return;
+  boat.wishes = boat.wishes.filter((w) => !(min[w] > 0) || (boat.nights || 0) >= min[w]);
 }
 
 /**
@@ -646,7 +792,7 @@ function rollShortStay(state, ctx, boat) {
   const sh = ctx.rules.shortStay;
   if (!sh || boat.special || boat.stationed) return;
   if (sh.sizes && !sh.sizes.includes(boat.size)) return;
-  const share = sh.share?.[state.stage] ?? 0;
+  const share = stufenWert(sh.share, state.stage);
   if (!(share > 0) || random(state) >= share) return;
   boat.nights = 0;
   boat.stay = Math.round((sh.stay[0] + random(state) * (sh.stay[1] - sh.stay[0])) * 1000) / 1000;
@@ -683,7 +829,8 @@ function lateShortStays(state, ctx, list) {
   const cut = shortStayCutoff(ctx) - (ctx.rules.shortStay.stay?.[0] ?? 0.1) * ctx.rules.dayLength;
   const spaet = list.filter((b) => isShortStay(b) && b.arriveAt > cut);
   if (!spaet.length) return;
-  const frueh = list.filter((b) => !isShortStay(b) && b.arriveAt <= cut && !b.funk && !b.stationed).sort((a, b) => b.arriveAt - a.arriveAt);
+  // Flottillen (P32) tauschen nicht: ihr Konvoi bleibt zusammen
+  const frueh = list.filter((b) => !isShortStay(b) && b.arriveAt <= cut && !b.funk && !b.flotte && !b.stationed).sort((a, b) => b.arriveAt - a.arriveAt);
   for (const b of spaet) {
     const t = frueh.shift();
     if (t) [b.arriveAt, t.arriveAt] = [t.arriveAt, b.arriveAt];
@@ -726,10 +873,17 @@ export function season(state, ctx) {
   return { year: Math.floor((state.day - 1) / len) + 1, day: i + 1, winter: i >= seasonDays };
 }
 
+/** Modelle einer Bootsart, die es im Revier des Hafens gibt (P89: Krabbenkutter nur an der Nordsee). */
+export function modelleImRevier(type, state) {
+  const r = state?.region === 'nordsee' ? 'nordsee' : 'ostsee';
+  return (type?.models || []).filter((m) => !m.revier || m.revier === r);
+}
+
 /**
  * Fest vergebene Plätze (Fischer) bekommen ihr Boot, sobald es den Platz gibt. Welcher Kutter: zuerst
  * einer, der noch nicht im Logbuch steht (in der Reihenfolge der Bootsdaten), sonst der erste, der passt.
- * So kommen über die Stufen und Jahre alle Fischkutter einmal in den Hafen.
+ * So kommen über die Stufen und Jahre alle Fischkutter einmal in den Hafen. Modelle des eigenen Reviers
+ * (Krabbenkutter an der Nordsee, P89) kommen vor allen anderen, wie im echten Krabbenhafen.
  */
 function fillReservedBerths(state, ctx, events) {
   for (const berth of availableBerths(state, ctx)) {
@@ -737,8 +891,11 @@ function fillReservedBerths(state, ctx, events) {
     const type = ctx.types.find((t) => t.stationed && t.kind === berth.kind && t.minStage <= state.stage);
     if (!type) continue;
     const seen = state.logbook?.[type.id] || [];
-    const models = (type.models || []).filter((m) => (m.fromStage ?? 1) <= state.stage);
-    const order = [...models.filter((m) => !seen.includes(m.id)), ...models.filter((m) => seen.includes(m.id))];
+    const models = modelleImRevier(type, state).filter((m) => (m.fromStage ?? 1) <= state.stage);
+    const neu = (m) => !seen.includes(m.id);
+    const eigene = models.filter((m) => m.revier);
+    const andere = models.filter((m) => !m.revier);
+    const order = [...eigene.filter(neu), ...eigene.filter((m) => !neu(m)), ...andere.filter(neu), ...andere.filter((m) => !neu(m))];
     let r = { ok: false, events: [] };
     for (const m of order) { r = stationBoat(state, ctx, type.id, berth.id, m.id); if (r.ok) break; }
     if (!r.ok) r = stationBoat(state, ctx, type.id, berth.id);
@@ -751,7 +908,7 @@ function rotateStationed(state, ctx, events) {
   for (const boat of Object.values(state.boats)) {
     if (!boat?.stationed || !ctx.berthById[boat.berthId]?.reserved) continue;
     const type = ctx.typeById[boat.typeId];
-    if (!type || !(type.models || []).some((m) => m.id !== boat.modelId && (m.fromStage ?? 1) <= state.stage)) continue;
+    if (!type || !modelleImRevier(type, state).some((m) => m.id !== boat.modelId && (m.fromStage ?? 1) <= state.stage)) continue;
     events.push(...unstationBoat(state, ctx, boat.id).events);
   }
 }
@@ -805,14 +962,34 @@ function startDay(state, ctx, events) {
   const maxN = dense > 0 ? Math.max(1, Math.floor(window / dense)) : Infinity;
   const n = Math.min(maxN, Math.floor(rate) + (random(state) < rate - Math.floor(rate) ? 1 : 0));
   const list = [];
-  for (let i = 0; i < n; i++) {
+  // Flottille (P32): ersetzt so viele Boote des Tages, wie sie Boote hat (nie mehr als ins Fenster passen)
+  const flotte = state.day > 1 ? planFlotilla(state, ctx, mods, sea.winter) : null;
+  const normal = flotte ? Math.max(0, Math.min(n, maxN - flotte.length) - flotte.length) : n;
+  for (let i = 0; i < normal; i++) {
     const boat = rollBoat(state, ctx, mods);
     if (!boat) break;
     boat.id = state.nextId++;
     list.push(boat);
   }
-  const end = from + window;
+  if (flotte) {
+    for (const b of flotte) b.id = state.nextId++;
+    for (const b of flotte) b.flotte.id = flotte[0].id;
+    // Module sehen die Boote der Flottille wie jedes neue Boot (Bootsname, Geschichte ...); was die
+    // Gruppe ausmacht (Art, Maße, Wünsche, Nächte), bleibt danach gleich
+    for (const b of flotte) {
+      const fest = { typeId: b.typeId, modelId: b.modelId, name: b.name, size: b.size, kind: b.kind, length: b.length, beam: b.beam, draft: b.draft, motor: b.motor, wishes: [...b.wishes], nights: b.nights, flotte: b.flotte };
+      for (const fn of ctx.hooks.arrival) fn({ state, ctx, boat: b });
+      Object.assign(b, fest);
+      for (const k of ['stay', 'arrivalWish', 'tripPlan', 'stammId', 'story']) delete b[k];
+      if (b.besuche > 1) b.besuche = 1;
+    }
+  }
+  // Die Flottille nimmt im Tageslauf einen Platz ein (ihr erstes Boot); die übrigen folgen nach den
+  // Modulen im Konvoi, alle Späteren rücken um die Länge des Konvois nach hinten (expandFlotilla)
+  const konvoi = flotte ? (flotte.length - 1) * ctx.rules.flotilla.gap : 0;
+  const end = from + window - konvoi;
   sortByArrivalWish(state, ctx, list);
+  if (flotte) list.splice(Math.min(list.length, Math.round(list.length * (ctx.rules.flotilla.from + hash01(state, 22) * (ctx.rules.flotilla.to - ctx.rules.flotilla.from)))), 0, flotte[0]);
   // Erster Tag eines neuen Spiels: Das erste Boot kommt gleich, damit niemand auf leeres Wasser schaut.
   const first = ctx.rules.firstArrivalAt;
   if (state.day === 1 && first != null) {
@@ -827,14 +1004,25 @@ function startDay(state, ctx, events) {
     placeArrivals(list.slice(1), Math.min(calm, end), end, ctx.rules, () => random(state));
   } else {
     placeArrivals(list, from, end, ctx.rules, () => random(state));
+    if (flotte) expandFlotilla(state, ctx, list, flotte);
   }
   // Erst späte Kurzhalter tauschen, dann die Module (Geschichten entzerren die Tagesabschnitte auf den
   // endgültigen Zeiten); ein zweiter Durchgang fängt Kurzhalter, die ein Modul spät gelegt hat.
   lateShortStays(state, ctx, list);
   for (const fn of ctx.hooks.arrivals) fn({ state, ctx, list });
   lateShortStays(state, ctx, list);
+  // Flottille: alle bleiben gleich lange (die längste Nacht zählt, zum Beispiel wegen eines Dienstes)
+  if (flotte) {
+    const nights = Math.max(1, ...flotte.map((b) => b.nights || 1));
+    for (const b of flotte) { b.nights = nights; delete b.stay; }
+  }
+  // Spätankömmling (P53): der letzte Übernachter des Tages kommt an manchen Abenden erst nach Sonnenuntergang
+  planLateArrival(state, ctx, list, sea);
   // Herkunft in der Reihenfolge der Ankunft, damit zwei Boote hintereinander nie aus derselben Ecke kommen
   list.forEach((boat, i) => { boat.origin = boatOrigin(state, state.day * 7 + i); });
+  // Eine Flottille kommt aus derselben Richtung (Konvoi)
+  const spitze = list.find((b) => b.flotte);
+  if (spitze) for (const b of list) if (b.flotte) b.origin = spitze.origin;
   state.upcoming = list;
   state.scheduledDay = state.day;
   events.push({ type: 'dayStart', day: state.day, stage: state.stage, expected: list.length, winter: sea.winter, year: sea.year });
@@ -914,6 +1102,92 @@ export function preview(state, ctx) {
 }
 
 // ---------------------------------------------------------------------------
+// Spätankömmling (P53, docs/spaetankoemmling.md)
+//
+// An manchen Saisonabenden (rules.lateArrival.share, ab fromDay) kommt der letzte Übernachter des Tages
+// erst nach Sonnenuntergang (boat.spaet = Tag). Er bleibt dafür abends in state.upcoming und läuft
+// rules.lateArrival.at Sekunden nach Beginn des Abends ein. Solange er unterwegs ist und eine passende
+// Box frei ist, hält die Nacht kurz vor dem Morgen an (state.nachtHalt verlängert den Abend, höchstens
+// holdMax Sekunden): Die Uhr läuft weiter, nur der Morgen kommt später. Bekommt er noch in der Nacht
+// eine Box, gibt er rules.lateArrival.rating Anker mehr. Es kommt kein Boot mehr als sonst, die Auswahl
+// verbraucht keinen Spielzufall (Hash aus Seed und Tag).
+
+/** Ende des Abends (dann kommt die Nacht und der nächste Morgen), mit angehaltener Nacht. */
+export function eveningEnd(state, ctx) {
+  return ctx.rules.dayLength + ctx.rules.eveningLength + (state.nachtHalt || 0);
+}
+
+/** Uhr für Tageslicht und Tagesbalken: steht still, solange die Nacht anhält (Sekunden seit Morgen). */
+export function displayClock(state) {
+  return Math.max(0, (state.clock || 0) - (state.nachtHalt || 0));
+}
+
+function planLateArrival(state, ctx, list, sea) {
+  const s = ctx.rules.lateArrival;
+  // nicht am letzten Saisontag (morgen ist Winter, wer an der Boje wartet, müsste weiterfahren)
+  if (!s || sea.winter || sea.day >= ctx.rules.seasonDays || state.day < (s.fromDay ?? 1) || list.length < 2) return;
+  if (hash01(state, 41) >= (s.share ?? 0)) return;
+  // Das letzte Boot des Tages, wenn es ein gewöhnlicher Übernachter ist (keine Flottille, kein Besucher, kein
+  // Havarist, nichts Großes, kein Ruder- oder Tretboot). Nur das letzte: so bleibt im Tageslauf keine Lücke,
+  // nur der späte Nachmittag wird etwas ruhiger.
+  const boat = list.at(-1);
+  if (isShortStay(boat) || boat.stationed || boat.flotte || boat.besucher || boat.havarie || boat.jugend || boat.dauer) return;
+  if (s.kinds && !s.kinds.includes(boat.kind)) return;
+  const [von, bis] = s.at ?? [1, 4];
+  list.splice(list.indexOf(boat), 1);
+  boat.arriveAt = Math.round((ctx.rules.dayLength + von + hash01(state, 42) * (bis - von)) * 10) / 10;
+  boat.spaet = state.day;
+  list.push(boat);
+}
+
+/** Der Spätankömmling dieses Abends (erwartet, wartend oder schon in der Box), sonst null. */
+export function lateArrivalBoat(state) {
+  for (const b of state.upcoming || []) if (b.spaet === state.day) return b;
+  for (const b of Object.values(state.boats || {})) if (b.spaet === state.day) return b;
+  return null;
+}
+
+/**
+ * Wartet die Nacht noch auf den Spätankömmling? Ja, solange er noch draußen ist, auf der Anfahrt, an der
+ * Boje mit einer passenden freien Box, oder schon zugewiesen und noch nicht sichtbar fest.
+ * Findet er keinen Platz, wartet er wie jeder andere über Nacht an der Boje (dann hält nichts an).
+ */
+export function lateArrivalPending(state, ctx) {
+  const b = lateArrivalBoat(state);
+  if (!b) return false;
+  if (b.status === 'expected') return true;
+  if (b.status === 'waiting') {
+    if (!b.atBuoy || b.held) return true;
+    return !!reservedBerthReady(state, ctx, b) || fittingBerths(state, ctx, b.id).length > 0;
+  }
+  return b.status === 'moored' && b.spaetFest === false;
+}
+
+/** Die Ansicht meldet: der Spätankömmling ist sichtbar fest in seiner Box. */
+export function lateDocked(state, boatId) {
+  const b = state.boats[boatId];
+  if (!b || b.status !== 'moored' || b.spaetFest !== false) return false;
+  b.spaetFest = true;
+  return true;
+}
+
+/** Abends: Spätankömmling einlaufen lassen und, solange er unterwegs ist, die Nacht anhalten. */
+function lateArrivalStep(state, ctx, events, step) {
+  while (state.upcoming.length && state.upcoming[0].arriveAt <= state.clock) {
+    const b = state.upcoming.shift();
+    arrive(state, ctx, b, events);
+    if (state.boats[b.id]) events.push({ type: 'lateArrival', boatId: b.id });
+  }
+  const s = ctx.rules.lateArrival;
+  if (!s) return;
+  const halt = state.nachtHalt || 0;
+  if (halt >= (s.holdMax ?? 0) || state.clock + (s.rest ?? 3) < eveningEnd(state, ctx)) return;
+  if (!lateArrivalPending(state, ctx)) return;
+  if (!halt) events.push({ type: 'nightHold', boatId: lateArrivalBoat(state)?.id ?? null });
+  state.nachtHalt = Math.round((halt + Math.min(step, s.holdMax - halt)) * 1000) / 1000;
+}
+
+// ---------------------------------------------------------------------------
 // Anmeldung per Funk (P28, docs/funk-anmeldung.md)
 //
 // Ab der Bürostufe mit 'anmeldung' melden sich morgens ein bis zwei der heute erwarteten Boote
@@ -944,7 +1218,10 @@ function announce(state, ctx, events) {
   if (!announcementsOpen(state, ctx)) return;
   const f = ctx.rules.funk;
   const ab = (f.leadShare ?? 0) * ctx.rules.dayLength;
-  const pool = state.upcoming.filter((b) => !b.stationed && b.arriveAt >= ab);
+  // Schon angemeldete Boote (seltener Besuch, P40) zählen nicht mit
+  const pool = state.upcoming.filter((b) => !b.stationed && !b.flotte && !b.funk && b.arriveAt >= ab);
+  // Eine Flottille (P32) meldet sich immer an, als Gruppe
+  announceFlotilla(state, ctx, events);
   if (!pool.length) return;
   const n = Math.min(pool.length, hash01(state, 1) < (f.twoShare ?? 0) ? 2 : 1);
   const ids = [];
@@ -1073,6 +1350,419 @@ function keepReservation(state, ctx, boat, berthId, events) {
 }
 
 // ---------------------------------------------------------------------------
+// Flottillen (P32, docs/flottillen.md)
+//
+// An manchen Tagen (rules.flotilla.share je Stufe) kommen drei bis fünf Boote einer Art zusammen
+// (Feld group der Bootsdaten): ein Segelverein, eine Charterflotte, ein Klassikertreffen. Sie fahren im
+// Konvoi ein (rules.flotilla.gap Sekunden Abstand, gleiche Herkunft) und wollen am selben Steg liegen.
+// Liegen alle an einem Steg, gibt jede Crew rules.flotilla.together Anker mehr; wird die Gruppe aufgeteilt
+// oder ein Boot weggeschickt, rules.flotilla.apart weniger. Die Flottille ersetzt Boote des Tages (es kommen
+// nicht mehr Gäste), Art, Größe, Modelle und Maße kommen aus Seed und Tag (verbraucht keinen Spielzufall).
+// Jedes Boot trägt boat.flotte = { id, name, n, nr, art, palette } (id = Boot-id des ersten Boots), daraus
+// ergibt sich alles andere; der Spielstand braucht kein eigenes Feld.
+
+const FLOTTE_SCORE = 5000;   // Vorliebe für den Steg der Gruppe, mehr als jeder Platz-Wunsch (1000 je Wunsch)
+const FLOTTE_NAH = 900;      // dazu am Steg: je näher an einem Boot der Gruppe, desto lieber (nebeneinander)
+
+/** Steg eines Platzes: Feld jetty, sonst die Buchstaben vor der Nummer ('C12' -> 'C'). */
+export function jettyOf(berth) {
+  if (!berth) return null;
+  return berth.jetty ?? String(berth.raft ?? berth.id).match(/^[A-Za-z]+/)?.[0] ?? String(berth.id);
+}
+
+/** Folge fester Zahlen aus Seed, Tag und Salz (wie hash01, verbraucht keinen Spielzufall). */
+function hashFolge(state, salt) {
+  let i = 0;
+  return () => hash01(state, salt + 131 * i++);
+}
+
+/** Bootsarten, die heute als Flottille kommen können (group bis mindestens 3, Texte in data/flottillen.js). */
+export function flotillaTypes(state, ctx, mods = modifiers(state, ctx)) {
+  return eligibleTypes(state, ctx, mods).filter((t) => FLOTTILLEN_ARTEN[t.id] && range(t.group ?? 1)[1] >= 3 && !t.special);
+}
+
+/** Wie viele gebaute Plätze je Steg ein Boot dieser Maße nehmen kann (frei oder belegt). */
+function jettyCapacity(state, ctx, probe) {
+  const out = new Map();
+  for (const b of availableBerths(state, ctx)) {
+    if (b.reserved || !fits(probe, b, ctx.rules, state.stage)) continue;
+    const j = jettyOf(b);
+    out.set(j, (out.get(j) || 0) + 1);
+  }
+  return out;
+}
+
+/** Morgens: Flottille des Tages auswürfeln (oder null). Boote ohne id, sortiert nach Platz im Konvoi. */
+function planFlotilla(state, ctx, mods, winter) {
+  const f = ctx.rules.flotilla;
+  if (!f || winter || state.stage < f.fromStage) return null;
+  const stufen = Object.keys(f.share).map(Number);
+  const share = f.share[state.stage] ?? f.share[Math.max(...stufen)] ?? 0;
+  if (!(hash01(state, 21) < share)) return null;
+  const rnd = hashFolge(state, 300);
+  const mix = ctx.rules.sizeMix[state.stage] || {};
+  let types = flotillaTypes(state, ctx, mods).filter((t) => (mix[t.size] ?? 0) > 0);
+  const zahl = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  const masz = (lo, hi) => Math.round((lo + rnd() * (hi - lo)) * 10) / 10;
+  while (types.length) {
+    const gewicht = types.map((t) => (t.weight || 1) * (mix[t.size] ?? 0));
+    let r = rnd() * gewicht.reduce((a, b) => a + b, 0);
+    let i = 0;
+    while (i < types.length - 1 && (r -= gewicht[i]) >= 0) i++;
+    const type = types[i];
+    types = types.filter((t) => t !== type);
+    const [gMin, gMax] = range(type.group);
+    // Mittleres Boot der Art: an so viele Plätze eines Stegs muss die Gruppe passen
+    const probe = { size: type.size, length: (type.length[0] + type.length[1]) / 2, beam: (type.beam[0] + type.beam[1]) / 2, draft: (type.draft[0] + type.draft[1]) / 2 };
+    const platz = Math.max(0, ...jettyCapacity(state, ctx, probe).values());
+    const n = Math.min(zahl(gMin, gMax), platz);
+    if (n < Math.max(3, gMin)) continue;
+    const art = FLOTTILLEN_ARTEN[type.id];
+    const selten = new Set(ctx.rules.reputationDraw?.rare ?? []);
+    const models = type.models.filter((m) => (m.minStage ?? type.minStage) <= state.stage && !selten.has(m.id));
+    const fest = art.gleichesModell && models.length ? models[Math.floor(rnd() * models.length)] : null;
+    const [nMin, nMax] = range(type.nights ?? ctx.rules.nightsBySize?.[type.size] ?? ctx.rules.nights);
+    const nights = Math.max(1, zahl(nMin, nMax));
+    const wishes = rollWishes(state, ctx, type, rnd);
+    const name = FLOTTILLEN_NAMEN[Math.floor(hash01(state, 23) * FLOTTILLEN_NAMEN.length)];
+    const palette = Math.floor(hash01(state, 24) * 4);
+    const boote = [];
+    for (let k = 0; k < n; k++) {
+      let boat = null;
+      for (let versuch = 0; versuch < 8; versuch++) {
+        const model = fest ?? (models.length ? models[Math.floor(rnd() * models.length)] : null);
+        const dim = (key) => (model && model[key] != null ? model[key] : masz(...type[key]));
+        boat = makeBoat({
+          typeId: type.id, modelId: model ? model.id : null, name: model ? model.name : type.name,
+          size: type.size, kind: type.kind, length: dim('length'), beam: dim('beam'), draft: dim('draft'),
+          motor: type.motor, special: false, dayVisitors: type.dayVisitors, wishes: [...wishes], nights,
+          flotte: { id: null, name, n, nr: k, art: type.id, palette },
+        });
+        if (couldEverFit(state, ctx, boat)) break;
+        boat = null;
+      }
+      if (boat) { dropStayWishes(ctx, boat); boote.push(boat); }
+    }
+    if (boote.length < 3) continue;
+    for (const b of boote) b.flotte.n = boote.length;
+    return boote;
+  }
+  return null;
+}
+
+/**
+ * Nach dem Verteilen der Ankunftszeiten: Hinter dem ersten Boot der Flottille kommen die übrigen im
+ * Konvoi (rules.flotilla.gap), alle Boote danach rücken um die Länge des Konvois nach hinten (so bleibt
+ * zu allen anderen der Mindestabstand). Module, die danach Zeiten tauschen, lassen Flottillen aus.
+ */
+function expandFlotilla(state, ctx, list, flotte) {
+  const f = ctx.rules.flotilla;
+  const spitze = flotte[0];
+  if (!list.includes(spitze)) return;
+  const t0 = spitze.arriveAt;
+  const konvoi = (flotte.length - 1) * f.gap;
+  for (const b of list) if (b !== spitze && b.arriveAt > t0) b.arriveAt = Math.round((b.arriveAt + konvoi) * 10) / 10;
+  flotte.forEach((b, i) => {
+    b.arriveAt = Math.round((t0 + i * f.gap) * 10) / 10;
+    if (i > 0) list.push(b);
+  });
+  list.sort((a, b) => a.arriveAt - b.arriveAt || (a.flotte?.nr ?? 0) - (b.flotte?.nr ?? 0));
+}
+
+/** Alle Boote einer Flottille, die heute erwartet werden oder da sind (wartend oder liegend). */
+export function flotillaMembers(state, flotteId) {
+  const out = (state.upcoming || []).filter((b) => b?.flotte?.id === flotteId);
+  for (const b of Object.values(state.boats || {})) if (b?.flotte?.id === flotteId) out.push(b);
+  return out.sort((a, b) => a.flotte.nr - b.flotte.nr);
+}
+
+/** Flottillen des Tages (Ids der Gruppen, die erwartet werden oder da sind). */
+export function flotillaIds(state) {
+  const ids = new Set();
+  for (const b of state.upcoming || []) if (b?.flotte) ids.add(b.flotte.id);
+  for (const b of Object.values(state.boats || {})) if (b?.flotte) ids.add(b.flotte.id);
+  return [...ids];
+}
+
+/**
+ * Lage einer Flottille: wie viele da sind, liegen, warten, an welchen Stegen.
+ * together: true (alle n liegen an einem Steg), false (aufgeteilt oder ein Boot weggeschickt),
+ * null (noch offen, nicht alle liegen).
+ */
+export function flotillaState(state, ctx, flotteId) {
+  const alle = flotillaMembers(state, flotteId);
+  if (!alle.length) return null;
+  const ref = alle[0].flotte;
+  const stege = {};
+  let liegen = 0, warten = 0, erwartet = 0;
+  for (const b of alle) {
+    if (b.status === 'moored') {
+      liegen++;
+      const j = jettyOf(ctx.berthById[b.berthId]);
+      stege[j] = (stege[j] || 0) + 1;
+    } else if (b.status === 'waiting') warten++;
+    else erwartet++;
+  }
+  const zerrissen = alle.some((b) => b.flotte.zerrissen);
+  const namen = Object.keys(stege);
+  const together = zerrissen || namen.length > 1 ? false : liegen === ref.n ? true : null;
+  return { id: flotteId, name: ref.name, art: ref.art, n: ref.n, da: alle.length, liegen, warten, erwartet, stege, steg: namen.length === 1 ? namen[0] : null, together, zerrissen };
+}
+
+/** Ein Boot der Flottille fährt ohne Platz: die Gruppe ist auseinander (die anderen merken es sich). */
+function breakFlotilla(state, boat, events) {
+  if (!boat?.flotte) return;
+  const rest = flotillaMembers(state, boat.flotte.id).filter((b) => b !== boat && b.id !== boat.id);
+  for (const b of rest) b.flotte.zerrissen = true;
+  if (rest.length && !boat.flotte.gemeldet) {
+    for (const b of rest) b.flotte.gemeldet = true;
+    events.push({ type: 'flotillaSplit', flotte: boat.flotte.id, name: boat.flotte.name, boatId: boat.id, zerrissen: true, stege: {} });
+  }
+}
+
+/** Nachts vor der Abreise: jede Crew einer Flottille merkt sich, ob die Gruppe zusammen liegt. */
+function rateFlotillas(state, ctx) {
+  for (const id of flotillaIds(state)) {
+    const st = flotillaState(state, ctx, id);
+    if (!st) continue;
+    // Noch nicht alle da oder fest: wer jetzt liegt, liegt nicht mit der ganzen Gruppe zusammen.
+    // Sind die übrigen schon abgereist (Päckchen: höchstens eine Nacht), bleibt die Wertung von vorher.
+    const wert = st.together ?? (st.warten + st.erwartet > 0 ? false : null);
+    if (wert == null) continue;
+    for (const b of flotillaMembers(state, id)) if (b.status === 'moored') b.flotte.zusammen = wert;
+  }
+}
+
+/** Freie Plätze je Steg, die dieses Boot jetzt nehmen könnte (ohne Platzwahl, keine Rekursion). */
+// klasse: nur Plätze der Größenklasse des Boots zählen (Stege, die für diese Boote gebaut sind)
+function freeByJetty(state, ctx, boat, klasse = false) {
+  const out = new Map();
+  for (const b of availableBerths(state, ctx)) {
+    if (klasse && b.size !== boat.size) continue;
+    if (!isFree(state, b.id) || !fits(boat, b, ctx.rules, state.stage) || hookWhyNotFit(state, ctx, boat, b)) continue;
+    const j = jettyOf(b);
+    out.set(j, (out.get(j) || 0) + 1);
+  }
+  return out;
+}
+
+/**
+ * Stege, an denen ein Boot der Flottille liegen möchte: der Steg, an dem schon andere aus der Gruppe
+ * liegen (bei mehreren der mit den meisten); liegt noch keins, alle Stege mit genug freien Plätzen für
+ * alle, die noch keinen haben (sonst der mit den meisten). Leere Menge, wenn nichts passt; null ohne Flottille.
+ */
+export function flotillaTargets(state, ctx, boat) {
+  if (!boat?.flotte) return null;
+  const alle = flotillaMembers(state, boat.flotte.id);
+  const key = `${boat.id}|${state.day}|${state.clock}|${state.stage}|${Object.keys(state.berths).length}|${alle.map((b) => `${b.status}${b.berthId ?? ''}${b.funk?.platz ?? ''}`).join(',')}`;
+  const cache = ctx.flotteCache ?? (ctx.flotteCache = new Map());
+  if (cache.has(key)) return cache.get(key);
+  const stege = new Map();
+  for (const b of alle) {
+    if (b === boat || b.id === boat.id || b.status !== 'moored') continue;
+    const j = jettyOf(ctx.berthById[b.berthId]);
+    stege.set(j, (stege.get(j) || 0) + 1);
+  }
+  let out;
+  if (stege.size) {
+    const best = Math.max(...stege.values());
+    out = new Set([...stege].filter(([, n]) => n === best).map(([j]) => j));
+  } else {
+    const { genug, frei } = flotillaRoom(state, ctx, boat, alle);
+    const best = Math.max(0, ...frei.values());
+    out = new Set(genug.length ? genug : best > 0 ? [...frei].filter(([, n]) => n === best).map(([j]) => j) : []);
+  }
+  if (cache.size > 200) cache.clear();
+  cache.set(key, out);
+  return out;
+}
+
+/**
+ * Stege, an denen gerade alle Boote der Flottille Platz hätten, die noch keine Box haben (genug), und die
+ * freien Plätze je Steg für dieses Boot (frei). Am liebsten Stege ihrer Größe (Kajütboote an den M-Steg,
+ * nicht in die großen Boxen).
+ */
+function flotillaRoom(state, ctx, boat, alle = flotillaMembers(state, boat.flotte.id)) {
+  const offen = alle.filter((b) => b.status !== 'moored' || b.id === boat.id).length;
+  const passend = freeByJetty(state, ctx, boat, true);
+  const frei = freeByJetty(state, ctx, boat);
+  const genugPassend = [...passend].filter(([, n]) => n >= offen).map(([j]) => j);
+  const genug = genugPassend.length ? genugPassend : [...frei].filter(([, n]) => n >= offen).map(([j]) => j);
+  return { genug, frei };
+}
+
+/**
+ * Fährt dieses Boot der Flottille jetzt von selbst ein? Liegt schon eins aus der Gruppe, ja (es sucht
+ * den Steg der Gruppe). Liegt noch keins, nur wenn ein Steg Platz für alle hat: eine Flottille teilt sich
+ * nicht von selbst auf. Sonst wartet sie an der Boje auf den Spieler (Umlegen, Boxen von Hand) und
+ * fährt, wenn die Geduld zu Ende ist, als Ganzes weiter (turnAway).
+ */
+function flotillaMayEnter(state, ctx, boat) {
+  if (!boat?.flotte || !ctx.rules.flotilla) return true;
+  const alle = flotillaMembers(state, boat.flotte.id);
+  if (alle.some((b) => b.status === 'moored')) return true;
+  return flotillaRoom(state, ctx, boat, alle).genug.length > 0;
+}
+
+/**
+ * Plätze, die eine Flottille gerade braucht: Liegt ein Teil der Gruppe schon an einem Steg und kommen
+ * die übrigen noch (an der Boje oder unterwegs), hält die Crew die passenden freien Boxen daneben für
+ * ihre Freunde frei ("da kommt noch wer"), solange dort nicht mehr frei ist, als die Gruppe braucht.
+ * Map Steg -> { boote: Boote ohne Box, flotte: id }. Je Spielstand und Uhrzeit nur einmal gerechnet.
+ */
+function flotillaHolds(state, ctx) {
+  const key = `${state.day}|${state.clock}|${state.stage}|${Object.keys(state.berths).length}|${Object.keys(state.leaving || {}).length}|${state.queue.length}|${state.upcoming?.length ?? 0}`;
+  const cache = ctx.flotteHold ?? (ctx.flotteHold = new WeakMap());
+  const alt = cache.get(state);
+  if (alt?.key === key) return alt.out;
+  const out = new Map();
+  for (const id of flotillaIds(state)) {
+    const alle = flotillaMembers(state, id);
+    const fest = alle.filter((b) => b.status === 'moored');
+    const offen = alle.filter((b) => b.status !== 'moored' && !b.funk?.platz);
+    if (!fest.length || !offen.length || alle.some((b) => b.flotte.zerrissen)) continue;
+    const stege = new Map();
+    for (const b of fest) { const j = jettyOf(ctx.berthById[b.berthId]); stege.set(j, (stege.get(j) || 0) + 1); }
+    const j = [...stege].sort((a, b) => b[1] - a[1])[0][0];
+    const frei = freeByJetty(state, ctx, offen[0]).get(j) || 0;
+    if (frei > 0 && frei <= offen.length) out.set(j, { boote: offen, flotte: id });
+  }
+  cache.set(state, { key, out });
+  return out;
+}
+
+/** Abzug für fremde Boote an Boxen, die eine Flottille gerade für ihre übrigen Boote frei hält. */
+function flotillaHoldScore(state, ctx, boat, berth) {
+  if (!ctx.rules.flotilla || !berth || isRaftBerth(berth.id)) return 0;
+  const h = flotillaHolds(state, ctx).get(jettyOf(berth));
+  if (!h || boat?.flotte?.id === h.flotte) return 0;
+  return h.boote.some((b) => fits(b, berth, ctx.rules, state.stage)) ? FLOTTE_SCORE : 0;
+}
+
+/** Vorliebe bei der Platzwahl (Selbst-Einfahren, Vorschlag des Büros): Steg der Gruppe zuerst. */
+function flotillaScore(state, ctx, boat, berth) {
+  if (!boat?.flotte || !ctx.rules.flotilla) return 0;
+  const ziel = flotillaTargets(state, ctx, boat);
+  if (!ziel?.has(jettyOf(berth))) return 0;
+  return FLOTTE_SCORE + flotillaNear(state, ctx, boat, berth);
+}
+
+/** Nebeneinander: Bonus bis FLOTTE_NAH für Plätze dicht an einem schon liegenden Boot der Gruppe. */
+function flotillaNear(state, ctx, boat, berth) {
+  let geo;
+  try { geo = liegeGeometrie(ctx.harbor, state.stage); } catch { return 0; }
+  const ich = geo?.get(raftInner(berth.id) ?? berth.id);
+  if (!ich) return 0;
+  let d = Infinity;
+  for (const b of flotillaMembers(state, boat.flotte.id)) {
+    if (b.id === boat.id || b.status !== 'moored') continue;
+    const g = geo.get(raftInner(b.berthId) ?? b.berthId);
+    if (g) d = Math.min(d, Math.hypot(g.c[0] - ich.c[0], g.c[1] - ich.c[1]));
+  }
+  return Number.isFinite(d) ? Math.round(FLOTTE_NAH * 8 / (8 + d)) : 0;
+}
+
+/** Erwartete Wertung, wenn dieses Boot an diesen Platz kommt (für das Schild beim Einrasten). */
+function flotillaExpect(state, ctx, boat, berth) {
+  const st = flotillaState(state, ctx, boat.flotte.id);
+  if (!st) return null;
+  const j = jettyOf(berth);
+  let andere = 0, fremd = 0;
+  for (const b of flotillaMembers(state, boat.flotte.id)) {
+    if (b.id === boat.id || b.status !== 'moored') continue;
+    if (jettyOf(ctx.berthById[b.berthId]) === j) andere++;
+    else fremd++;
+  }
+  return { zusammen: !st.zerrissen && fremd === 0, steg: j, dort: andere, woanders: fremd, n: st.n, name: st.name };
+}
+
+/** Flottille per Funk angemeldet (alle Boote haben boat.funk). */
+function announceFlotilla(state, ctx, events) {
+  const boote = state.upcoming.filter((b) => b.flotte && !b.funk && !b.stationed);
+  if (!boote.length) return;
+  for (const b of boote) b.funk = { platz: null };
+  events.push({ type: 'announced', boatIds: boote.map((b) => b.id), flotte: boote[0].flotte.id });
+}
+
+/**
+ * Stege, an denen man der angemeldeten Flottille alle Boxen frei halten kann, der beste zuerst:
+ * [{ jetty, plaetze: { bootId: platzId } }]. Die eigenen Reservierungen der Gruppe zählen dabei nicht.
+ */
+export function flotillaReservable(state, ctx, flotteId) {
+  const boote = flotillaMembers(state, flotteId).filter((b) => b.funk && (b.status === 'expected' || b.status === 'waiting'));
+  if (!boote.length) return [];
+  const alt = boote.map((b) => b.funk.platz);
+  for (const b of boote) b.funk.platz = null;
+  try {
+    // Größte zuerst, damit die kleinen nicht die großen Boxen nehmen
+    const order = [...boote].sort((a, b) => b.length - a.length || b.beam - a.beam || a.flotte.nr - b.flotte.nr);
+    const frei = new Map(order.map((b) => [b.id, reservableBerths(state, ctx, b.id)]));
+    const stege = new Set(availableBerths(state, ctx).map(jettyOf));
+    const out = [];
+    for (const j of stege) {
+      const plaetze = {};
+      const vergeben = new Set();
+      let wert = 0;
+      let ok = true;
+      for (const b of order) {
+        const p = frei.get(b.id).find((id) => !vergeben.has(id) && jettyOf(ctx.berthById[id]) === j);
+        if (!p) { ok = false; break; }
+        plaetze[b.id] = p;
+        vergeben.add(p);
+        wert += berthScore(state, ctx, b, ctx.berthById[p]);
+      }
+      if (ok) out.push({ jetty: j, plaetze, wert });
+    }
+    return out.sort((a, b) => b.wert - a.wert || String(a.jetty).localeCompare(String(b.jetty))).map(({ jetty, plaetze }) => ({ jetty, plaetze }));
+  } finally {
+    boote.forEach((b, i) => { b.funk.platz = alt[i]; });
+  }
+}
+
+/** Der ganzen Flottille Boxen an einem Steg frei halten (ohne jetty: am besten Steg). */
+export function reserveFlotilla(state, ctx, flotteId, jetty = null) {
+  const events = [];
+  const wahl = flotillaReservable(state, ctx, flotteId);
+  const o = jetty != null ? wahl.find((w) => w.jetty === jetty) : wahl[0];
+  if (!o) return { ok: false, reason: jetty != null ? 'notReservable' : 'noFreeBerth', events };
+  for (const b of flotillaMembers(state, flotteId)) {
+    const ziel = o.plaetze[b.id];
+    if (!ziel || !b.funk) continue;
+    if (b.funk.platz === ziel) continue;
+    if (b.funk.platz) events.push({ type: 'reservationReleased', boatId: b.id, berthId: b.funk.platz, reason: 'moved' });
+    b.funk.platz = ziel;
+    events.push({ type: 'reserved', boatId: b.id, berthId: ziel, flotte: flotteId });
+  }
+  events.push({ type: 'flotillaReserved', flotte: flotteId, jetty: o.jetty, berthIds: Object.values(o.plaetze) });
+  return { ok: true, jetty: o.jetty, berthIds: Object.values(o.plaetze), events };
+}
+
+/** Frei gehaltene Boxen der ganzen Flottille wieder freigeben. */
+export function releaseFlotilla(state, ctx, flotteId) {
+  const events = [];
+  for (const b of flotillaMembers(state, flotteId)) {
+    if (b.funk?.platz && (b.status === 'expected' || b.status === 'waiting')) dropReservation(b, events, 'released');
+  }
+  return { ok: events.length > 0, events };
+}
+
+/**
+ * Nach dem Festmachen oder Umlegen eines Boots der Flottille: liegen alle zusammen, 'flotillaComplete';
+ * ist die Gruppe zum ersten Mal aufgeteilt, einmal 'flotillaSplit' (für Oberfläche und Logbuch).
+ */
+function flotillaMoored(state, ctx, boat, events) {
+  if (!boat?.flotte) return;
+  const st = flotillaState(state, ctx, boat.flotte.id);
+  if (!st) return;
+  if (st.together === true) {
+    events.push({ type: 'flotillaComplete', flotte: st.id, name: st.name, n: st.n, jetty: st.steg, boatId: boat.id });
+  } else if (st.together === false && !boat.flotte.gemeldet) {
+    for (const b of flotillaMembers(state, st.id)) b.flotte.gemeldet = true;
+    events.push({ type: 'flotillaSplit', flotte: st.id, name: st.name, boatId: boat.id, stege: { ...st.stege }, zerrissen: st.zerrissen });
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Päckchen (P27, F1): Ist keine passende Box frei, darf ein Boot längsseits an ein liegendes Boot,
 // das mindestens gleich groß ist. Der Platz außen heißt wie der innere mit RAFT ('B27+'). Er steht in
 // ctx.berthById, aber nicht in ctx.berths (Listen, Schilder und Auslastung zählen ihn nicht).
@@ -1190,6 +1880,12 @@ function moor(state, ctx, boat, berthId, events, hand = false) {
   state.berths[berthId] = boat.id;
   if (!boat.stationed) heute(state).angelegt++;
   const ev = { type: 'moored', boatId: boat.id, berthId };
+  // Spätankömmling (P53): noch in der Nacht aufgenommen; die Nacht wartet, bis er sichtbar fest ist
+  if (boat.spaet === state.day && state.phase === 'evening') {
+    boat.spaetDank = true;
+    if (ctx.ansichtMeldetFest?.()) boat.spaetFest = false;
+    ev.spaet = true;
+  }
   // Päckchen (P27): außen höchstens rules.raft.maxNights Nächte, beide Crews merken es sich
   const inner = raftInner(berthId);
   if (inner) {
@@ -1202,6 +1898,7 @@ function moor(state, ctx, boat, berthId, events, hand = false) {
   }
   if (hand) ev.hand = true;
   if (boat.snug) ev.passgenau = true;
+  if (boat.flotte) ev.flotte = boat.flotte.id;
   events.push(ev);
   const seen = (state.logbook[boat.typeId] ||= []);
   const key = boat.modelId ?? boat.typeId;
@@ -1224,6 +1921,7 @@ function moor(state, ctx, boat, berthId, events, hand = false) {
   // Wie im echten Hafen: Das Liegegeld für die kommende Nacht wird gleich nach dem Anlegen fällig.
   if (!boat.stationed) chargeFee(state, ctx, boat, modifiers(state, ctx), events);
   if (kept) events.push(kept);
+  flotillaMoored(state, ctx, boat, events);
 }
 
 /**
@@ -1274,6 +1972,9 @@ export function berthWishesMet(state, ctx, boat, berth) {
 export function wishBerths(state, ctx, boatId) {
   const boat = state.boats[boatId];
   if (!boat) return [];
+  // Flottille (P32): gold leuchten die Plätze am Steg, an dem die Gruppe zusammen liegen kann
+  const ziel = ctx.rules.flotilla ? flotillaTargets(state, ctx, boat) : null;
+  if (ziel) return fittingBerths(state, ctx, boatId).filter((id) => ziel.has(jettyOf(ctx.berthById[id])));
   return fittingBerths(state, ctx, boatId).filter((id) => berthWishesMet(state, ctx, boat, ctx.berthById[id]).length > 0);
 }
 
@@ -1311,7 +2012,8 @@ export function berthValue(state, ctx, boatId, berthId = null) {
   }
   // Päckchen (P27): außen nur der Anteil rules.raft.fee, beide Crews geben weniger Anker
   const raft = !!berth?.raft;
-  const night = nightlyFee(state, ctx, boat, met.length, mods.priceFactor * (raft ? ctx.rules.raft?.fee ?? 1 : 1));
+  // Bojenfeld (P36): an der Boje nur der Anteil feeFactor
+  const night = nightlyFee(state, ctx, boat, met.length, mods.priceFactor * (raft ? ctx.rules.raft?.fee ?? 1 : 1) * (berth?.feeFactor ?? 1));
   // Kurzhalter zahlen das Tagesliegegeld (Anteil vom Nachtpreis), wie chargeFee
   const fee = isShortStay(boat) ? Math.max(1, Math.round(night * (ctx.rules.shortStay?.fee ?? 0.5))) : night;
   const snug = !!berth && isSnug(state, ctx, boat, berth);
@@ -1323,8 +2025,13 @@ export function berthValue(state, ctx, boatId, berthId = null) {
     probe.umgelegt = (boat.umgelegt || 0) + 1;
     malus = Math.round((relocatePenalty(ctx, probe) - relocatePenalty(ctx, boat)) * 100) / 100;
   }
+  // Flottille (P32): zusammen mit der Gruppe oder getrennt
+  const flotte = boat.flotte && berth && ctx.rules.flotilla ? flotillaExpect(state, ctx, boat, berth) : null;
+  if (flotte) probe.flotte = { ...boat.flotte, zusammen: flotte.zusammen };
   const anchors = rateBoat(ctx, probe, mods.ratingBonus);
   const out = { fee, wishesMet: met, wishes: [...boat.wishes], anchors, snug, comfort: (berth?.comfort || 0) > 0, far, full };
+  if (berth && boat.lieblingsplatz != null && berth.id === boat.lieblingsplatz) out.lieblingsplatz = true;   // P25
+  if (flotte) out.flotte = { ...flotte, wert: flotte.zusammen ? ctx.rules.flotilla.together : -ctx.rules.flotilla.apart };
   if (raft) Object.assign(out, { paeckchen: berth.raft, malus: raftPenalty(ctx, probe) });
   if (relocate) Object.assign(out, { relocate: true, malus, mal: probe.umgelegt });
   return out;
@@ -1358,7 +2065,9 @@ export function officeProposals(state, ctx) {
     const boat = state.boats[id];
     if (!boat || boat.status !== 'waiting' || waitsForReservation(state, ctx, boat)) continue;
     const fitting = fittingBerths(state, ctx, id);
-    if (!fitting.length || officeSpecialCase(state, ctx, id, fitting)) continue;
+    // Für eine Flottille schlägt das Büro trotzdem vor (Steg der Gruppe), weist aber nicht selbst zu
+    const sonder = fitting.length ? officeSpecialCase(state, ctx, id, fitting) : null;
+    if (!fitting.length || (sonder && sonder !== 'flottille')) continue;
     const frei = fitting.find((p) => !vergeben.has(p));
     if (!frei) continue;
     out[id] = frei;
@@ -1409,6 +2118,8 @@ export function officeSpecialCase(state, ctx, boatId, fitting = null) {
   if (sp.kinds?.includes(boat.kind)) return 'mehrrumpf';
   if (sp.sizes?.includes(boat.size)) return 'gross';
   if (sp.specialGuests && boat.special) return 'sondergast';
+  // Flottille (P32): die Gruppe soll zusammen liegen, das entscheidet der Spieler (mit frei gehaltener Box nicht)
+  if (sp.flotilla && boat.flotte && !boat.funk?.platz && ctx.rules.flotilla) return 'flottille';
   // Nur noch eine passende Box: jedes Mal neu bewertet. Ist sie belegt, gibt es nichts zu
   // entscheiden; werden mehr frei, ist das Boot wieder ein Standardfall für die Leitstelle.
   // Warten mehrere Boote auf dieselbe Box, gibt die Leitstelle sie dem, der am längsten wartet
@@ -1498,7 +2209,7 @@ export function selfEnter(state, ctx) {
   const order = [...state.queue].sort((a, b) => (state.boats[b]?.overnight || 0) - (state.boats[a]?.overnight || 0));
   for (const id of order) {
     const b = state.boats[id];
-    if (!b || b.held || waitsForReservation(state, ctx, b)) continue;
+    if (!b || b.held || waitsForReservation(state, ctx, b) || !flotillaMayEnter(state, ctx, b)) continue;
     // Mit Hafenbüro wartet ein Sonderfall länger auf den Spieler (ohne Andrang-Abkürzung)
     if (office && state.officeAuto?.[b.size] !== false && officeSpecialCase(state, ctx, id)) {
       const wait = ctx.rules.office.special?.selfEnterAfter;
@@ -1537,10 +2248,18 @@ export function selfEnter(state, ctx) {
   return events;
 }
 
-/** Spieler hält ein wartendes Boot fest (ausgewählt, im Schlepp): es fährt nicht von selbst ein. */
-export function holdBoat(state, boatId, held = true) {
+/**
+ * Spieler hält ein wartendes Boot fest (ausgewählt, im Schlepp): es fährt nicht von selbst ein.
+ * opts.geduld === false (Einstieg, features/einstieg.js): Solange es gehalten wird, läuft auch seine
+ * Geduld nicht ab, sonst führe es weiter, während ein neuer Spieler noch liest. Beim Loslassen
+ * zählt die Geduld von vorn (geduldAb).
+ */
+export function holdBoat(state, boatId, held = true, opts = {}) {
   const b = state.boats[boatId];
-  if (b && b.status === 'waiting') b.held = !!held;
+  if (!b || b.status !== 'waiting') return;
+  b.held = !!held;
+  if (held && opts.geduld === false) b.geduldRuht = true;
+  else if (!held && b.geduldRuht) { delete b.geduldRuht; b.geduldAb = state.clock; }
 }
 
 // ---------------------------------------------------------------------------
@@ -1559,6 +2278,25 @@ function planTrips(state, ctx, mods, winter) {
     const at = (range) => Math.round((range[0] + random(state) * (range[1] - range[0])) * ctx.rules.dayLength);
     boat.trip = { out: at(p.out ?? t.out), back: at(p.back ?? t.back), away: false };
     if (p.regatta) boat.trip.regatta = true;
+  }
+  planFishing(state, ctx);
+}
+
+/**
+ * Fangfahrt: Fischkutter an fest vergebenen Plätzen laufen früh aus und kommen mittags zurück
+ * (rules.fishing aus ECONOMY.fangfahrt). Der Platz bleibt ihrer, Pacht und Geld ändern sich nicht.
+ * Die Auswahl verbraucht keinen Spielzufall (hash01), damit Spielstände und das Balancing gleich bleiben.
+ */
+function planFishing(state, ctx) {
+  const f = ctx.rules.fishing;
+  if (!f) return;
+  for (const boat of mooredBoats(state)) {
+    if (!boat.stationed || boat.dauer || ctx.typeById[boat.typeId]?.kind !== 'fischer') continue;
+    if (!ctx.berthById[boat.berthId]?.reserved) continue;
+    const n = Number(String(boat.id).replace(/\D/g, '')) || 0;
+    if (hash01(state, 5000 + n) >= f.chance) continue;
+    const at = (range, salt) => Math.round((range[0] + hash01(state, salt + n) * (range[1] - range[0])) * ctx.rules.dayLength);
+    boat.trip = { out: at(f.out, 6000), back: at(f.back, 7000), away: false, fang: true };
   }
 }
 
@@ -1653,8 +2391,15 @@ export function unstationBoat(state, ctx, boatId) {
 // ---------------------------------------------------------------------------
 // Ankunft und Warten
 
-function turnAway(state, ctx, boat, events, why) {
+function turnAway(state, ctx, boat, events, why, gruppe = true) {
+  if (!boat) return;
   dropReservation(boat, events, why);
+  // Liegt noch keins aus der Flottille, fahren alle zusammen weiter (die Gruppe bleibt beisammen);
+  // liegt schon ein Teil, ist die Gruppe zerrissen
+  const weiter = gruppe && boat.flotte && !flotillaMembers(state, boat.flotte.id).some((b) => b.status === 'moored');
+  if (!weiter && gruppe) breakFlotilla(state, boat, events);
+  // Baggern (P29): Hätte ein ausgebaggerter Steg dem Boot einen freien Platz gegeben?
+  const zuFlach = why === 'winter' || why === 'spaet' || why === 'rebuild' ? [] : dredgeWouldHelp(state, ctx, boat);
   state.queue = state.queue.filter((id) => id !== boat.id);
   delete state.boats[boat.id];
   // Winterbeginn: Wer über Nacht an der Boje lag, fährt ins Winterlager. Das zählt nicht als weggefahren.
@@ -1666,7 +2411,17 @@ function turnAway(state, ctx, boat, events, why) {
     weg[why] = (weg[why] || 0) + 1;
   }
   const rated = turnAwayRating(state, ctx, boat, why);
-  events.push({ type: 'turnedAway', boatId: boat.id, reason: why, rated, ...(rated ? { rating: ctx.rules.turnAway.rating, guest: guestInfo(boat), day: state.day } : {}) });
+  events.push({ type: 'turnedAway', boatId: boat.id, reason: why, rated, ...(rated ? { rating: ctx.rules.turnAway.rating, guest: guestInfo(boat), day: state.day } : {}), ...(zuFlach.length ? { zuFlach } : {}) });
+  if (weiter) flotillaGoesOn(state, ctx, boat, events, why);
+}
+
+/** Die übrigen Boote der Flottille fahren mit weiter (wartende an der Boje, angekündigte kommen nicht mehr). */
+function flotillaGoesOn(state, ctx, boat, events, why) {
+  const fid = boat.flotte.id;
+  const rest = flotillaMembers(state, fid);
+  state.upcoming = state.upcoming.filter((b) => b?.flotte?.id !== fid);
+  for (const b of rest) if (state.boats[b.id] && b.status === 'waiting') turnAway(state, ctx, b, events, why, false);
+  events.push({ type: 'flotillaLeft', flotte: fid, name: boat.flotte.name, n: boat.flotte.n, reason: why, boatId: boat.id });
 }
 
 /**
@@ -1680,7 +2435,7 @@ function turnAwayRating(state, ctx, boat, why) {
   if (why === 'queueFull' || why === 'rebuild' || why === 'winter' || why === 'spaet' || !couldEverFit(state, ctx, boat)) return false;
   const ta = ctx.rules.turnAway;
   const rated = random(state) < ta.chance;
-  if (rated) pushRating(state, ctx, ta.rating);
+  if (rated) pushRating(state, ctx, ta.rating, boat);
   return rated;
 }
 
@@ -1710,7 +2465,7 @@ export function freeWaitSpot(state, ctx) {
 
 function arrive(state, ctx, boat, events) {
   state.boats[boat.id] = boat;
-  const spot = freeWaitSpot(state, ctx);
+  let spot = freeWaitSpot(state, ctx);
   // Angemeldet und Box frei gehalten (P28): Das Boot fährt ohne Halt an der Boje in seine Box
   const res = reservedBerthReady(state, ctx, boat);
   if (res) {
@@ -1723,6 +2478,10 @@ function arrive(state, ctx, boat, events) {
     moor(state, ctx, boat, res, events);
     return;
   }
+  // Flottille (P32): Sind alle Bojen belegt, gehen die Boote der Gruppe trotzdem vor Anker (die Ansicht
+  // legt sie auf die nächste freie Boje oder ins Ankerfeld); eine Flottille dreht nicht einzeln ab
+  // Wartet das Boot auf etwas (Hook 'hold', zum Beispiel auf die Flut), geht es ebenso vor Anker
+  if (spot == null && ((boat.flotte && ctx.rules.flotilla) || holdsForHook(state, ctx, boat))) spot = state.queue.length % Math.max(1, waitSpotCount(state, ctx));
   if (spot == null) {
     // Alle Bojen belegt: Wer eine passende freie Box sieht, hält direkt darauf zu statt abzudrehen
     const direct = ctx.rules.queue.selfEnterAfter != null ? selfBerth(state, ctx, boat.id) : null;
@@ -1769,6 +2528,8 @@ export function settleWaiting(state) {
   for (const b of Object.values(state.boats || {})) {
     if (b.status === 'waiting' && !b.atBuoy) { b.atBuoy = true; b.atBuoySince = state.clock; }
     if (b.held) b.held = false; // nach dem Laden ist nichts ausgewählt
+    if (b.geduldRuht) { delete b.geduldRuht; b.geduldAb = state.clock; }   // Einstieg hält nach dem Laden neu fest
+    if (b.spaetFest === false) b.spaetFest = true; // nach dem Laden liegt er gleich in der Box (P53)
   }
   // Abreisende Boote zeigt die 3D-Ansicht nach dem Laden nicht mehr, ihre Boxen sind frei.
   state.leaving = {};
@@ -1782,9 +2543,18 @@ export function markInHarbor(state, ctx, boatId) {
   return { ok: true, events: [] };
 }
 
-export function markAtBuoy(state, ctx, boatId) {
+// spot: an welcher Boje das Boot wirklich liegt (Nummer), null = im Ankerfeld; undefined = unbekannt.
+// Die Ansicht legt ein Boot auf die naechste freie Boje oder ins Ankerfeld, wenn seine Boje noch
+// belegt ist. Ohne diese Rueckmeldung trugen zwei wartende Boote dieselbe Bojennummer (Schichttest).
+export function markAtBuoy(state, ctx, boatId, spot) {
   const boat = state.boats[boatId];
-  if (!boat || boat.status !== 'waiting' || boat.atBuoy) return { ok: false, events: [] };
+  if (!boat || boat.status !== 'waiting') return { ok: false, events: [] };
+  if (spot === null) boat.waitSpot = null;
+  else if (Number.isInteger(spot) && spot >= 0 && spot < waitSpotCount(state, ctx)) {
+    const besetzt = waitingBoats(state).some((o) => o !== boat && o.atBuoy && o.waitSpot === spot);
+    if (!besetzt) boat.waitSpot = spot;
+  }
+  if (boat.atBuoy) return { ok: false, events: [] };
   boat.atBuoy = true;
   boat.atBuoySince = state.clock;
   return { ok: true, events: [{ type: 'atBuoy', boatId }] };
@@ -1816,7 +2586,8 @@ export function patienceRunning(state, ctx, boatId) {
  * frei werdende Boxen zuerst (selfEnter, autoAssign).
  */
 export function patienceFrom(state, ctx, b) {
-  const since = b.atBuoySince ?? 0;
+  if (b.geduldRuht) return Infinity;   // vom Einstieg gehalten: Geduld steht (holdBoat)
+  const since = Math.max(b.atBuoySince ?? 0, b.geduldAb ?? -Infinity);
   if (!b.overnight) return since;
   const r = ctx.rules;
   const morning = Math.round((r.departWindow?.[1] ?? 0) * r.dayLength + (r.leaveMax ?? 0));
@@ -1833,12 +2604,14 @@ export function dismiss(state, ctx, boatId) {
   if (!boat || boat.status !== 'waiting') return { ok: false, events: [] };
   const pre = [];
   dropReservation(boat, pre, 'dismissed');
+  breakFlotilla(state, boat, pre);
+  const zuFlach = dredgeWouldHelp(state, ctx, boat);   // P29: wäre an einem ausgebaggerten Steg Platz gewesen?
   state.queue = state.queue.filter((id) => id !== boatId);
   delete state.boats[boatId];
   const weg = heute(state).weggefahren;
   weg.weggeschickt = (weg.weggeschickt || 0) + 1;
   const rated = turnAwayRating(state, ctx, boat, 'dismissed');
-  return { ok: true, events: [...pre, { type: 'dismissed', boatId, rated, ...(rated ? { rating: ctx.rules.turnAway.rating, guest: guestInfo(boat), day: state.day } : {}) }] };
+  return { ok: true, events: [...pre, { type: 'dismissed', boatId, rated, ...(rated ? { rating: ctx.rules.turnAway.rating, guest: guestInfo(boat), day: state.day } : {}), ...(zuFlach.length ? { zuFlach } : {}) }] };
 }
 
 // ---------------------------------------------------------------------------
@@ -2001,10 +2774,10 @@ function startEvening(state, ctx, events) {
   // Wer noch wartet, fährt weiter
   // (außer sie dürfen über Nacht an der Boje bleiben und morgens weitermachen)
   if (!ctx.rules.queue.overnight) {
-    for (const id of [...state.queue]) turnAway(state, ctx, state.boats[id], events, 'evening');
+    for (const id of [...state.queue]) if (state.boats[id]) turnAway(state, ctx, state.boats[id], events, 'evening');
   }
   // Kurzhalter, die noch an der Boje warten, brauchen den Halt nicht mehr und fahren weiter (ohne Bewertung)
-  for (const id of [...state.queue]) if (isShortStay(state.boats[id])) turnAway(state, ctx, state.boats[id], events, 'spaet');
+  for (const id of [...state.queue]) if (state.boats[id] && isShortStay(state.boats[id])) turnAway(state, ctx, state.boats[id], events, 'spaet');
 
   let visitors = 0;
   for (const boat of mooredBoats(state)) {
@@ -2064,6 +2837,8 @@ function checkWishes(state, ctx, boat, mods = modifiers(state, ctx)) {
   }
   boat.wishesMet += weight;
   boat.wishesTotal += boat.wishes.length;
+  // Was heute erfüllt ist (Signalflaggen P49: erfüllte Wünsche holt die Crew ein)
+  boat.erfuellt = [...metList];
   return metList;
 }
 
@@ -2079,6 +2854,9 @@ function chargeFee(state, ctx, boat, mods, events) {
   if (boat.feeDay === state.day) return; // heute schon abgerechnet
   // Päckchen (P27): außen zahlt nur den Anteil rules.raft.fee
   if (isRaftBerth(boat.berthId) && ctx.rules.raft) mods = { ...mods, priceFactor: (mods.priceFactor ?? 1) * ctx.rules.raft.fee };
+  // Bojenfeld (P36): an der Boje zahlt der Gast nur den Anteil feeFactor
+  const fb = ctx.berthById[boat.berthId]?.feeFactor;
+  if (fb != null && fb !== 1) mods = { ...mods, priceFactor: (mods.priceFactor ?? 1) * fb };
   const metList = checkWishes(state, ctx, boat, mods);
   boat.feeDay = state.day;
   if (boat.paidThrough != null && state.day <= boat.paidThrough) return; // schon im Voraus bezahlt
@@ -2248,8 +3026,36 @@ export function relocateGuest(state, ctx, boatId, berthId, { grund = 'hand', zae
   if (boat.snug) ev.passgenau = true;
   if (ausPaeckchen) ev.ausPaeckchen = raftInner(from);
   events.push(ev);
+  flotillaMoored(state, ctx, boat, events);
   for (const fn of ctx.hooks.relocate || []) fn({ state, ctx, boat, from, to: berthId, grund, events });
   return { ok: true, events };
+}
+
+/**
+ * Wind (P34, features/wind.js setzt die Felder am Boot): boat.windLage 'offen' (bei Starkwind unruhig
+ * gelegen) oder 'geschuetzt' (ruhig gelegen), boat.windRuecken (großes Boot musste mit Rückenwind
+ * anlegen). Anker dazu, negativ = weniger (rules.wind).
+ */
+export function windRating(ctx, boat) {
+  const w = ctx.rules.wind;
+  if (!w || !boat) return 0;
+  let n = 0;
+  if (boat.windLage === 'offen') n -= w.exposed || 0;
+  else if (boat.windLage === 'geschuetzt') n += w.sheltered || 0;
+  if (boat.windRuecken) n -= w.tailwind || 0;
+  return n;
+}
+
+/**
+ * Preisstufe (P35, features/preisstufe-regeln.js setzt boat.preisstufe bei der Ankunft): faire Preise loben
+ * die Gäste (rating), wer viel zahlt, erwartet viel (demand mal Anteil der unerfüllten Wünsche).
+ */
+export function priceRating(ctx, boat) {
+  const l = ctx.rules.priceLevels?.levels?.[boat?.preisstufe];
+  if (!l) return 0;
+  let n = l.rating || 0;
+  if (l.demand && boat.wishesTotal > 0) n -= l.demand * Math.max(0, 1 - (boat.wishesMet || 0) / boat.wishesTotal);
+  return Math.round(n * 100) / 100;
 }
 
 export function ratingParts(ctx, boat, ratingBonus = 0) {
@@ -2267,13 +3073,31 @@ export function ratingParts(ctx, boat, ratingBonus = 0) {
   const snug = boat.snug && r.snug ? r.snug.rating : 0;     // Päckchen/eng liegen
   const byHand = boat.byHand ? r.handAssignBonus ?? 0 : 0;  // von Hand zugewiesen (P10)
   const funk = boat.funk?.kept ? r.funk?.rating ?? 0 : 0;   // angemeldet, Box frei gehalten (P28)
+  // Flottille (P32): alle an einem Steg oder aufgeteilt
+  const flotte = boat.flotte?.zusammen === true ? r.flotilla?.together ?? 0 : boat.flotte?.zusammen === false ? -(r.flotilla?.apart ?? 0) : 0;
   const penalty = boat.penalty || 0;
   const moved = relocatePenalty(ctx, boat);                   // zu oft umgelegt (P33)
   const raft = raftPenalty(ctx, boat);                        // im Päckchen gelegen (P27)
-  const raw = base + comfort + special + snug + byHand + funk + ratingBonus - penalty - moved - raft;
+  // Stammgast wieder an seinem Lieblingsplatz (P25, plan 9a "Ruf am alten Platz")
+  const stammPlatz = boat.lieblingsplatz != null && boat.berthId === boat.lieblingsplatz ? r.regular?.favouriteBonus ?? 0 : 0;
+  const wind = windRating(ctx, boat);                         // Windlage bei Starkwind (P34)
+  const jugend = boat.jugend ? r.youth?.rating ?? 0 : 0;      // dem Jugendtraining zugesehen (P39)
+  const preis = priceRating(ctx, boat);                       // Preisstufe (P35)
+  const havarie = boat.havarie ? r.havarie?.rating ?? 0 : 0;  // in Not eingeschleppt (P37)
+  const spaet = boat.spaetDank ? r.lateArrival?.rating ?? 0 : 0; // nachts noch aufgenommen (P53)
+  // Schöner Hafen (P60): Bänke, Kübel, Bäume, Laternen, Anstrich (features/verschoenern.js, Hook 'schoen')
+  let schoen = 0;
+  for (const fn of ctx.hooks?.schoen || []) {
+    try { schoen += Number(fn({ ctx, boat })) || 0; } catch (err) { console.error('Fehler im Hook schoen', err); }
+  }
+  const raw = base + comfort + special + snug + byHand + funk + flotte + stammPlatz + jugend + havarie + spaet + schoen + ratingBonus - penalty - moved - raft + wind + preis;
   const value = Math.round(Math.min(r.rating.max, Math.max(r.rating.min, raw)) * 10) / 10;
   return {
-    value, base, comfort, special, snug, byHand, funk, bonus: ratingBonus, penalty, moved, umgelegt: boat.umgelegt || 0, paeckchen: raft,
+    value, base, comfort, special, snug, byHand, funk, flotte, stammPlatz, jugend, havarie, spaet, schoen, bonus: ratingBonus, penalty, moved, umgelegt: boat.umgelegt || 0, paeckchen: raft,
+    wind, windLage: boat.windLage ?? null, windRuecken: !!boat.windRuecken,
+    aufGrund: boat.aufGrund != null,                           // bei Niedrigwasser im Schlick gelegen (P29, Abzug über Hook 'rating')
+    natur: !!boat.natur,                                       // einen Abend an der geschützten Naturecke (P52, Bonus über Hook 'rating')
+    preis, preisstufe: boat.preisstufe ?? null,
     wishes: [...(boat.wishes || [])], wishesMet: boat.wishesMet || 0, wishesTotal: boat.wishesTotal || 0, missed: { ...(boat.missed || {}) },
     far: { ...(boat.far || {}) },
   };
@@ -2287,7 +3111,7 @@ export function rateBoat(ctx, boat, ratingBonus = 0) {
 /** Kurzbeschreibung eines Gastes für Bewertungsereignisse (Gästebuch). */
 function guestInfo(boat) {
   const g = { typeId: boat.typeId, modelId: boat.modelId, name: boat.name, size: boat.size, kind: boat.kind };
-  for (const k of ['bootsname', 'heimathafen', 'stammId', 'besuche']) if (boat[k] != null) g[k] = boat[k];
+  for (const k of ['bootsname', 'heimathafen', 'stammId', 'besuche', 'stamm', 'lieblingsplatz']) if (boat[k] != null) g[k] = boat[k];
   return g;
 }
 
@@ -2298,7 +3122,7 @@ function guestInfo(boat) {
 function departBoat(state, ctx, boat, mods, events, leaveAt, kurz) {
   const parts = ratingParts(ctx, boat, mods.ratingBonus);
   const rating = parts.value;
-  pushRating(state, ctx, rating);
+  pushRating(state, ctx, rating, boat);
   const h = heute(state);
   h.abgereist++;
   if (kurz) h.kurzhalt = (h.kurzhalt || 0) + 1;
@@ -2321,12 +3145,14 @@ function shortStayStep(state, ctx, events) {
   let mods = null;
   // Nach 'spätestens' fährt kein Kurzhalter mehr ein: wer noch an der Boje wartet, fährt weiter (ohne Bewertung)
   if (state.phase === 'day' && state.clock >= shortStayCutoff(ctx)) {
-    for (const id of [...state.queue]) if (isShortStay(state.boats[id])) turnAway(state, ctx, state.boats[id], events, 'spaet');
+    for (const id of [...state.queue]) if (state.boats[id] && isShortStay(state.boats[id])) turnAway(state, ctx, state.boats[id], events, 'spaet');
   }
   for (const boat of mooredBoats(state)) {
     if (!isShortStay(boat) || boat.leaveClock == null || state.clock < boat.leaveClock || boat.trip?.away) continue;
     // noch nicht sichtbar fest: warten (Notfall: nach einem Viertel Tag geht es trotzdem los)
     if (boat.wartetFest && state.clock < (boat.mooredClock ?? 0) + ctx.rules.dayLength * 0.25 + (boat.stay ?? 0.2) * ctx.rules.dayLength) continue;
+    // Ein Modul hält das Boot noch in der Box (Hook 'departAt', zum Beispiel bis genug Wasser in der Zufahrt ist)
+    if (ctx.hooks.departAt?.length && departTime(state, ctx, boat, state.clock) > state.clock) continue;
     if (boat.pendingFee > 0) {
       const r = collectOnRound(state, ctx, boat.id, { night: true });
       events.push(...r.events);
@@ -2367,6 +3193,8 @@ function night(state, ctx, events) {
       events.push({ type: 'buoyFee', amount: buoy, boats: state.queue.length, perBoat });
     }
   }
+  // Flottillen (P32): Liegt die Gruppe zusammen? Vor der Abreise, solange alle noch da sind
+  rateFlotillas(state, ctx);
   // Abreise (Kurzhalter, die noch liegen, legen spätestens jetzt ab)
   // Päckchen (P27): Reist das innere Boot ab, muss das äußere vorher weg (es reist mit ab)
   const innenFort = new Set();
@@ -2380,7 +3208,9 @@ function night(state, ctx, events) {
     if (boat.nights > 0 && !(isRaftBerth(boat.berthId) && innenFort.has(raftInner(boat.berthId)))) continue;
     // Abgerechnet wird nachts, abgelegt am nächsten Vormittag zu einer eigenen Zeit je Boot
     const w = ctx.rules.departWindow;
-    const leaveAt = w ? Math.round((w[0] + random(state) * (w[1] - w[0])) * ctx.rules.dayLength * 10) / 10 : 0;
+    let leaveAt = w ? Math.round((w[0] + random(state) * (w[1] - w[0])) * ctx.rules.dayLength * 10) / 10 : 0;
+    // Module können die Abreise verschieben (Hook 'departAt', zum Beispiel bis die Flut kommt)
+    if (ctx.hooks.departAt?.length) leaveAt = Math.round(departTime(state, ctx, boat, leaveAt, state.day + 1) * 10) / 10;
     departBoat(state, ctx, boat, mods, events, leaveAt, false);
   }
   raftDepartOrder(state, ctx);
@@ -2398,6 +3228,7 @@ function night(state, ctx, events) {
   state.day++;
   state.phase = 'day';
   state.clock = 0;
+  state.nachtHalt = 0;
   // Wer über Nacht an der Boje lag, macht morgens mit frischer Geduld weiter
   for (const id of state.queue) {
     const b = state.boats[id];
@@ -2434,6 +3265,7 @@ function queueStep(state, ctx, events, countPatience) {
   const { queue } = ctx.rules;
   for (const id of [...state.queue]) {
     const b = state.boats[id];
+    if (!b) continue; // mit der Flottille weitergefahren
     // Alte Spielstände kennen atBuoy nicht: dann gilt die Wartezeit ab Ankunft
     if (b.atBuoy === undefined) {
       b.atBuoy = true;
@@ -2468,6 +3300,7 @@ function queueStep(state, ctx, events, countPatience) {
  */
 export function tick(state, ctx, dt) {
   const events = [];
+  syncDredge(state, ctx);
   if (state.scheduledDay !== state.day) startDay(state, ctx, events);
   const { dayLength, eveningLength, queue } = ctx.rules;
   let rest = Math.max(0, dt);
@@ -2495,16 +3328,25 @@ export function tick(state, ctx, dt) {
       shortStayStep(state, ctx, events);
       for (const fn of ctx.hooks.tick) fn({ state, ctx, events });
       if (state.clock >= dayLength) {
-        for (const b of state.upcoming) dropReservation(b, events, 'evening');
-        state.upcoming = []; // wer heute nicht mehr eingelaufen ist, kommt nicht
+        // wer heute nicht mehr eingelaufen ist, kommt nicht (außer dem Spätankömmling, P53)
+        const spaet = [];
+        for (const b of state.upcoming) {
+          if (b.spaet === state.day) spaet.push(b);
+          else dropReservation(b, events, 'evening');
+        }
+        state.upcoming = spaet;
         startEvening(state, ctx, events);
       }
-    } else if (state.clock >= dayLength + eveningLength) {
-      night(state, ctx, events);
     } else {
-      // Abends läuft keine Geduld ab, aber wer noch an der Boje liegt, kann weiter einfahren
-      if (queue.overnight) queueStep(state, ctx, events, false);
-      shortStayStep(state, ctx, events);
+      lateArrivalStep(state, ctx, events, step);
+      if (state.clock >= dayLength + eveningLength + (state.nachtHalt || 0)) {
+        night(state, ctx, events);
+      } else {
+        // Abends läuft keine Geduld ab, aber wer noch an der Boje liegt, kann weiter einfahren
+        if (queue.overnight) queueStep(state, ctx, events, false);
+        shortStayStep(state, ctx, events);
+        for (const fn of ctx.hooks.eveningTick) fn({ state, ctx, events });
+      }
     }
   }
   return events;
@@ -2514,8 +3356,11 @@ export function tick(state, ctx, dt) {
 export function runDay(state, ctx) {
   // Die Ereignisse des Tagesbeginns (fest liegende Boote, Logbuch) gehören dazu
   const start = state.scheduledDay !== state.day ? tick(state, ctx, 0) : [];
-  const left = ctx.rules.dayLength + ctx.rules.eveningLength - state.clock;
-  return [...start, ...tick(state, ctx, left)];
+  const events = [...start];
+  // Spätankömmling (P53): Hält die Nacht an, kommt der Morgen später
+  const day = state.day;
+  for (let i = 0; i < 100 && state.day === day; i++) events.push(...tick(state, ctx, Math.max(0.001, eveningEnd(state, ctx) - state.clock)));
+  return events;
 }
 
 // ---------------------------------------------------------------------------
@@ -2569,20 +3414,42 @@ export function upgradeOffice(state, ctx) {
   const next = state.office + 1;
   if (!o.cost[next]) return { ok: false, reason: 'max' };
   if (state.stage < o.fromStage[next]) return { ok: false, reason: 'stage' };
+  // Herausforderung "Ohne Hafenbüro" (P42)
+  if (regelAn(state, 'ohneBuero')) return { ok: false, reason: 'herausforderung' };
   if (!spend(state, o.cost[next])) return { ok: false, reason: 'money' };
   state.office = next;
   return { ok: true, events: [{ type: 'built', id: 'office', level: next, cost: o.cost[next] }] };
 }
 
-/** Ziel für die nächste Ausbaustufe und was noch fehlt ('guests', 'reputation', 'money' oder 'max'). */
+/** Stufe, in der das Abschlussziel der Region gilt (P67: rules.regionStage, ältere Regeln ohne: letzte Stufe). */
+export function regionStage(ctx) {
+  return Math.min(ctx.rules.maxStage, ctx.rules.regionStage ?? ctx.rules.maxStage);
+}
+
+/** true, solange der Spielstand in (oder über) der Abschlussstufe steht und die Region noch nicht abgeschlossen ist. */
+function regionOffen(state, ctx) {
+  // Kreativmodus (P45): keine Ziele, also auch keine Sperre bis zum Regionsabschluss (Entscheidung P70)
+  if (state.modules?.kreativ?.an === true) return false;
+  return !!ctx.rules.regionGoal && state.stage >= regionStage(ctx) && !state.regionDone;
+}
+
+/**
+ * Ziel für die nächste Ausbaustufe und was noch fehlt ('guests', 'reputation', 'money', 'max' oder
+ * 'region': über die Abschlussstufe der Region hinaus geht es erst nach dem Regionsabschluss, P67).
+ */
 export function canAdvanceStage(state, ctx) {
   const goal = ctx.rules.stageGoals[state.stage];
   if (!goal || state.stage >= ctx.rules.maxStage) return { ok: false, missing: ['max'] };
+  // Ohne Regionsabschluss gibt es kein Ziel darüber (kein goal): Bauen, Hafenziel und Tipps zeigen dann
+  // weiter das Abschlussziel der Region, wie heute in der letzten Stufe
+  if (regionOffen(state, ctx)) return { ok: false, missing: ['region'] };
   const rep = reputation(state);
   const guests = goal.perStage ? state.stageGuests || 0 : state.guests;
   const missing = [];
-  if (guests < goal.guests) missing.push('guests');
-  if (rep < goal.reputation) missing.push('reputation');
+  // Kreativmodus (P45, features/kreativ.js): ausbauen ohne Gäste- und Rufziel
+  const kreativ = state.modules?.kreativ?.an === true;
+  if (!kreativ && guests < goal.guests) missing.push('guests');
+  if (!kreativ && rep < goal.reputation) missing.push('reputation');
   if (state.money < goal.cost) missing.push('money');
   return { ok: missing.length === 0, missing, goal, guests, reputation: rep };
 }
@@ -2593,12 +3460,13 @@ export function canAdvanceStage(state, ctx) {
  */
 export function regionGoal(state, ctx) {
   const goal = ctx.rules.regionGoal;
-  if (!goal || state.stage < ctx.rules.maxStage) return { active: false, ok: false, missing: ['stage'] };
+  if (!goal || state.stage < regionStage(ctx)) return { active: false, ok: false, missing: ['stage'] };
   const rep = reputation(state);
   const visits = state.bigVisits || 0;
   // Doppelboxen (P59) sind ein Umbau, keine fehlenden Plätze; zusammengelegte Einzelboxen auch nicht
+  // Das Bojenfeld (P36) ist eine freie Entscheidung, kein fehlender Platz
   const open = ctx.berths.filter((b) => (b.stages ? b.stages.includes(state.stage) : b.stage <= state.stage) && !berthAvailable(state, b)
-    && !b.doppel && !b.ohne?.some((k) => state.buildings[k])).length;
+    && !b.doppel && !b.ohne?.some((k) => state.buildings[k]) && b.kind !== 'boje').length;
   const missing = [];
   if (visits < (goal.bigVisits || 0)) missing.push('bigVisits');
   if (rep < (goal.reputation || 0)) missing.push('reputation');
@@ -2608,7 +3476,7 @@ export function regionGoal(state, ctx) {
 
 /** Besuch eines großen Schiffs zählen (Services-Modul). Meldet einmal 'regionDone', wenn das Ziel steht. */
 export function addBigVisit(state, ctx, n = 1) {
-  if (state.stage < ctx.rules.maxStage) return [];
+  if (state.stage < regionStage(ctx)) return [];
   state.bigVisits = (state.bigVisits || 0) + n;
   return checkRegionGoal(state, ctx);
 }
@@ -2630,6 +3498,8 @@ export function applyTestStage(state, ctx, stage) {
   const n = Math.max(1, Math.min(r.maxStage, Math.floor(Number(stage)) || 1));
   state.stage = n;
   state.testmodus = true;
+  // Über der Abschlussstufe der Region (ab P70 Stufe 7) ist die Region schon geschafft, sonst ginge es nie weiter
+  if (r.regionGoal && n > regionStage(ctx)) state.regionDone = true;
   let guests = 0;
   for (let k = 1; k < n; k++) {
     const g = r.stageGoals[k];
@@ -2654,11 +3524,13 @@ export function applyTestStage(state, ctx, stage) {
 }
 
 export function advanceStage(state, ctx, opts = {}) {
+  syncDredge(state, ctx);   // P29: ausgebaggerte Stege des Spielstands zählen (auch direkt nach dem Laden)
   // prepaid: Ausbau in Bauabschnitten (ui/bauen.js, Roadmap P18) ist schon abschnittsweise bezahlt
   // und begonnen; der letzte Abschnitt schliesst ihn ab, ohne Ziel und Kasse erneut zu pruefen.
   const goal = ctx.rules.stageGoals[state.stage];
   if (opts.prepaid) {
     if (!goal || state.stage >= ctx.rules.maxStage) return { ok: false, missing: ['max'] };
+    if (regionOffen(state, ctx)) return { ok: false, missing: ['region'] };
   } else {
     const check = canAdvanceStage(state, ctx);
     if (!check.ok) return { ok: false, missing: check.missing };
@@ -2681,6 +3553,7 @@ export function advanceStage(state, ctx, opts = {}) {
  * Rechnet den Ausbau an einer Kopie des Spielstands durch, damit Vorschau und Ausbau übereinstimmen.
  */
 export function stageUpPreview(state, ctx) {
+  syncDredge(state, ctx);   // P29: ausgebaggerte Stege des Spielstands zählen (auch direkt nach dem Laden)
   const next = state.stage + 1;
   const inStage = (b, st) => (b.stages ? b.stages.includes(st) : b.stage <= st);
   const gone = ctx.berths.filter((b) => berthAvailable(state, b) && !inStage(b, next)).map((b) => b.id);
@@ -2796,6 +3669,7 @@ function clearVanishedBerths(state, ctx, from, events) {
  * Gibt die Liste der Änderungen zurück: [{ boatId, from, to }] (to = null: abgereist).
  */
 export function repairBerths(state, ctx) {
+  syncDredge(state, ctx);   // P29: ausgebaggerte Stege des Spielstands zählen (auch direkt nach dem Laden)
   const changes = [];
   const exists = (b) => b && berthAvailable(state, b);
   // Päckchen (P27): äußere Boote zuletzt, sie brauchen ihr inneres Boot noch an seinem Platz
@@ -2835,7 +3709,7 @@ export function repairBerths(state, ctx) {
 function settleWaitSpots(state, ctx, events) {
   const count = waitSpotCount(state, ctx);
   for (const boat of waitingBoats(state)) {
-    if (boat.waitSpot < count) continue;
+    if (!state.boats[boat.id] || boat.waitSpot < count) continue; // mit der Flottille weitergefahren
     const from = boat.waitSpot;
     boat.waitSpot = null;
     const spot = freeWaitSpot(state, ctx);

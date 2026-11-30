@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { Engstellen } from './boat-channel.js';
 import { liegeGeometrie, liegeVersatz } from '../data/liegelage.js';
+import { ECONOMY } from '../data/economy.js';
 
 const U = 0.62;               // Meter je Planeinheit (wie main.js und harbor.js)
 const TAU = Math.PI * 2;
@@ -211,6 +212,7 @@ class BoatAnimManager {
     this.sea = 0.25;                                  // 0 = glatt, 1 = Sturm
     this.wind = { from: (250 * Math.PI) / 180, strength: 0.5 };  // aus Westsuedwest
     this.shelter = defaultShelter;                    // (x, z) => 0..1, Landschaft darf ersetzen
+    this.anlegeFaktor = null;                         // (info, berth) => Tempo-Faktor beim Anlegen (Wind P34)
     this.frame = 0;
     this.lowPower = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
@@ -454,6 +456,10 @@ function manager(game) {
       setSea: (l) => m.setSea(l),
       setWind: (d, s) => m.setWind(d, s),
       setShelter: (fn) => { m.shelter = fn || defaultShelter; },
+      // Schutz vor Seegang an einer Stelle (0 bis 1), wie ihn das Schaukeln nutzt (boot-lod.js)
+      schutz: (x, z) => m.shelter(x, z),
+      // Wind beim Anlegen (P34, features/wind.js): (info, berth) => Faktor fürs Tempo der letzten Meter (1 = normal)
+      setAnlegeFaktor: (fn) => { m.anlegeFaktor = fn || null; },
       berthFromPlatz,
       // Fremdes Schiff (z. B. Kreuzfahrtschiff der Services) als Hindernis anmelden: Boote weichen aus,
       // warten davor und fahren nie hinein. Gibt eine Funktion zum Abmelden zurueck.
@@ -466,6 +472,8 @@ function manager(game) {
       // Fahrwege aus der Karte: fn(boat, ziel, opts) => { punkte, engstellen }. Neue Karte: engstellenNeu().
       setRouter: (fn) => { m.router = fn || null; },
       setFrei: (fn) => { m.frei = fn || null; },
+      // (x, z, r, tiefe) => true, wenn dort freies Wasser ist (aus der Fahrwasserkarte), oder null
+      get frei() { return m.frei; },
       setSicht: (fn) => { m.sicht = fn || null; },
       engstellenNeu: () => m.engstellen.reset(),
       // Nur fuer Tests: Boote ohne Bild um dt Sekunden weiterbewegen
@@ -936,7 +944,7 @@ class CallTask {
 class LinesTask {
   constructor(on) { this.on = on; }
   start(b) {
-    this.i = 0; this.t = 0; this.told = -1;
+    this.i = 0; this.t = 0; this.told = -1; this.halt = 0;
     if (this.on) b.makeLines();
     this.n = b.lines.length;
     this.order = this.on ? b.lines.map((_, i) => i) : b.lines.map((_, i) => this.n - 1 - i);
@@ -946,14 +954,24 @@ class LinesTask {
       if (!this.on) b.lines.length = 0;
       return true;
     }
-    const dur = this.on ? 0.5 : 0.35;
+    // Leinen annehmen (P48, features/leinen.js): Vor der ersten Leine wartet die Crew kurz, ob jemand
+    // am Steg sie annimmt (b.leinenHalten(), höchstens 20 s Spielzeit). Mit Helfer gehen die Leinen zügiger.
+    if (this.on && this.told === -1 && this.halt < 20 && b.leinenHalten?.()) {
+      this.halt += dt;
+      b.setSpeed(0, dt);
+      return false;
+    }
+    const dur = this.on ? (b.leinenHelfer ? 0.32 : 0.5) : 0.35;
     const line = b.lines[this.order[this.i]];
     if (this.told !== this.i) { this.told = this.i; b.emit('boat:line', { on: this.on, index: this.order[this.i] }); }
     this.t += dt;
     line.p = this.on ? clamp(this.t / dur, 0, 1) : clamp(1 - this.t / dur, 0, 1);
     if (this.t >= dur) {
-      // Leine fest: Klick (Modul audio.js), nur beim Festmachen im Spiel, nicht beim Laden
-      if (this.on && b.berth?.kind !== 'buoy') b.game.emit('sound', { name: 'leine-einrasten', volume: 0.6 });
+      // Leine fest: Klick (Modul audio.js), nur beim Festmachen im Spiel, nicht beim Laden. Nur für Boote im
+      // Bild, und bei 3x/8x nur die letzte Leine: sonst klickt es bei vollem Hafen zweimal je Sekunde
+      if (this.on && b.berth?.kind !== 'buoy' && (this.i === this.n - 1 || !(b.game.speed > 1)) && b.mgr?.inView?.(b.x, b.z, b.info?.length ?? 8) !== false) {
+        b.game.emit('sound', { name: 'leine-einrasten', volume: 0.6 });
+      }
       this.i++; this.t = 0;
     }
     b.setSpeed(0, dt);
@@ -1189,6 +1207,9 @@ class BoatAnim {
     // Kleine Boote sollen nach dem Zuweisen in wenigen Sekunden am Platz sein: Tempo nach Weglaenge,
     // zuegig beschleunigen und kraeftig abbremsen.
     let speed = opts.speed, brake = 1;
+    // Wind (P34): große Boote mit Wind von achtern legen bei Starkwind vorsichtiger an
+    let wf = 1;
+    try { wf = clamp(Number(this.mgr.anlegeFaktor?.(this.info, b)) || 1, 0.2, 1); } catch { wf = 1; }
     if (speed === undefined) {
       if (big) speed = this.cfg.harbor;
       else {
@@ -1197,6 +1218,7 @@ class BoatAnim {
         speed = clamp(len / (opts.seconds ?? 8), this.cfg.cruise, this.cfg.cruise * 2.4);
         brake = 2.2;
       }
+      if (wf < 1) { speed *= wf; brake = Math.max(1, brake * wf); }
     }
     if (b.kind === 'paeckchen') {
       // Paeckchen (P27): parallel neben das Boot innen, dann seitlich heran (Leinen ueber, heranholen),
@@ -1215,8 +1237,8 @@ class BoatAnim {
         this.push(new DrehTask(b.heading));
         if (vonVorn.linie) this.push(new StraightTask(vonVorn.linie, { sideways: true, thrusters: true, speed: 0.5, heading: b.heading }));
         this.push(new StraightTask(vonVorn.querab, { reverse: true, thrusters: true, speed: 0.6, heading: b.heading }));
-      } else this.push(new PathTask(pts, { harbor: true, route: opts.route }));
-      this.push(new StraightTask(f, { sideways: true, thrusters: true, speed: 0.35, heading: b.heading }));
+      } else this.push(new PathTask(pts, { harbor: true, route: opts.route, ...(wf < 1 ? { speed: this.cfg.harbor * wf } : {}) }));
+      this.push(new StraightTask(f, { sideways: true, thrusters: true, speed: 0.35 * wf, heading: b.heading }));
     }
     this.push(new CallTask((bt) => {
       bt.heading = wrapAngle(bt.heading);
@@ -1584,25 +1606,30 @@ class BoatAnim {
   // Festmacher je nach Platzart: Box = 2 Vorleinen zum Steg, 2 Achterleinen zu den Pfaehlen;
   // laengsseits = Vor- und Achterleine, ab 9 m dazu zwei Springs.
   makeLines() {
-    const b = this.berth;
     this.lines.length = 0;
-    if (!b) return;
+    this.lines.push(...this.linienFuer(this.berth));
+  }
+
+  /** Festmacher für einen Liegeplatz: [{ from (am Boot, lokal), to (Welt), p: 0, slack }], ohne das Boot zu ändern. */
+  linienFuer(b) {
+    const lines = [];
+    if (!b) return lines;
     const L = this.info.length, B = this.info.beam, c = this.cleat;
     const f = this.finalPose(b);
     const dx = Math.cos(b.heading), dz = -Math.sin(b.heading);
     const px = Math.sin(b.heading), pz = Math.cos(b.heading);
     const at = (along, across, y) => new THREE.Vector3(b.x + dx * along + px * across, y, b.z + dz * along + pz * across);
     const atF = (along, across, y) => new THREE.Vector3(f.x + dx * along + px * across, y, f.z + dz * along + pz * across);
-    const add = (from, to, slack = 1) => { if (this.lines.length < MAX_LINES) this.lines.push({ from, to, p: 0, slack }); };
+    const add = (from, to, slack = 1) => { if (lines.length < MAX_LINES) lines.push({ from, to, p: 0, slack }); };
 
     if (b.kind === 'buoy') {
       add(c.bow, new THREE.Vector3(b.x, b.deck, b.z), 1.2);
-      return;
+      return lines;
     }
     if (b.bollards?.length) {
       // eigene Poller vom Liegeplatz: abwechselnd Bug und Heck
       b.bollards.forEach((p, i) => add(i % 2 ? c.stern : c.bow, new THREE.Vector3(p.x, p.y ?? b.deck, p.z)));
-      return;
+      return lines;
     }
     if (BOX_KINDS.has(b.kind)) {
       const half = b.length / 2;
@@ -1612,7 +1639,7 @@ class BoatAnim {
       const sternTo = b.kind === 'finger' ? half - 1.2 : half;
       add(c.sternPort ?? c.stern, at(-sternTo, -b.width / 2, b.kind === 'finger' ? b.deck : 1.0), 1.2);
       add(c.sternStbd ?? c.stern, at(-sternTo, b.width / 2, b.kind === 'finger' ? b.deck : 1.0), 1.2);
-      return;
+      return lines;
     }
     const s = b.side;
     const edge = s * (B / 2 + Math.max(0.6, B * 0.15));
@@ -1624,6 +1651,7 @@ class BoatAnim {
       add(mid, atF(-L * 0.3, edge, b.deck), 0.5);
       add(mid, atF(L * 0.3, edge, b.deck), 0.5);
     }
+    return lines;
   }
 
   emit(name, data = {}) {
@@ -1658,6 +1686,8 @@ class BoatAnim {
     // fest an Steg, Kai oder in der Box: die Anfahrwege sind dafuer gebaut. Ein Boot im Paeckchen
     // (laengsseits aussen an einem anderen) ragt ins Fahrwasser: dem weichen Vorbeifahrende aus.
     if (o.berth && o.berth.kind !== 'buoy' && o.berth.kind !== 'paeckchen' && (o.moored || o.state === 'casting-off')) return null;
+    // Schleppverband (P37, render/havarie-bild.js): Helfer und Havarist an derselben Leine stehen sich nie im Weg
+    if (o.angehaengtAn === this || this.angehaengtAn === o) return null;
     const dir = this.heading + (this.reverse ? Math.PI : 0);
     const fx = Math.cos(dir), fz = -Math.sin(dir);
     const p = o.pose();
@@ -1699,6 +1729,7 @@ class BoatAnim {
     const A = hull(x, z, h, this.info.length * 0.92, this.info.beam * 0.92);
     for (const o of this.mgr.alle()) {
       if (o === this || o.model.visible === false || o.ghost > 0) continue;
+      if (o.angehaengtAn === this || this.angehaengtAn === o) continue;   // Schleppverband (P37)
       // im Notfall-Durchlass nur durch Boote, nie durch ein grosses fremdes Schiff
       if (this.ghost > 0 && !(o instanceof Hindernis)) continue;
       // in die eigene Box hinein: Nachbarn in ihren Boxen begrenzen die Box, nicht die Fahrt
@@ -1736,6 +1767,15 @@ class BoatAnim {
     return false;
   }
 
+  /** Liegt das Boot noch genau so fest wie beim Einsammeln (boot-lod.js)? Jeder Auftrag, ein neuer
+   *  Platz, Segel, Fender oder ein Ruck beim Anlegen weckt es auf. */
+  lodRuhig() {
+    const p = this.lodPose;
+    return !!p && this.moored && this.state === 'moored' && !this.task && !this.tasks.length && this.bump === 0
+      && this.berth === p.berth && this.x === p.x && this.z === p.z && this.heading === p.heading
+      && this.sail === this.sailTarget && this.fender === this.fenderTarget && this.model.visible !== false;
+  }
+
   priorityOver(o) {
     // Hafenregel: Auslaufende haben Vorrang vor Einlaufenden (wer hinaus will, macht Platz frei)
     const raus = (b) => (b.state === 'leaving' ? 1 : 0);
@@ -1760,6 +1800,12 @@ class BoatAnim {
   }
 
   update(dt, t) {
+    // Detailstufen (render/boot-lod.js, P68): ein ruhig liegendes Boot wird gesammelt gezeichnet und
+    // schaukelt im Shader mit genau dieser Formel weiter. Solange sich nichts ändert, rechnet es hier nichts.
+    if (this.lodRuht) {
+      if (this.lodRuhig()) return;
+      this.lodRuht = false;
+    }
     this.prevSpeed = this.speed;
     this.turnRate *= 0.9;
     // Zeitraffer: ausserhalb des Bildes faehrt ein Boot auf freier Strecke viermal so schnell,
@@ -1860,7 +1906,23 @@ class BoatAnim {
     }
 
     const ch = Math.cos(yaw), sh = Math.sin(yaw);
-    m.position.set(px + ch * sx, heave, pz - sh * sx);
+    // Ebbe und Flut (Nordsee, P57): Boote schwimmen auf dem Wasser, das mit dem Pegel steigt und fällt
+    const pegel = this.game.landscape?.pegel ?? 0;
+    this.pegelY = pegel;
+    let y = heave + pegel;
+    // Trockenfallplätze (Nordsee): an der Muringboje auf der Plate liegt das Boot bei Ebbe auf dem Schlick,
+    // leicht schräg, und schwojt nicht
+    const tf = ECONOMY.nordsee?.trockenfallen;
+    if (tf && this.moored && bb?.kind === 'buoy' && this.game.landscape?.region === 'nordsee') {
+      const grund = -tf.platte + (info.draft ?? 0.5) * 0.6;
+      if (y < grund) {
+        y = grund;
+        roll = 0.07 + 0.03 * Math.sin(this.ph[0] * 7);
+        pitch = 0.02;
+        yaw = bb.heading;
+      }
+    }
+    m.position.set(px + ch * sx, y, pz - sh * sx);
     m.rotation.set(roll, yaw, pitch);
 
     this.applyParts(step, t, lee, rel);
@@ -1955,7 +2017,7 @@ class BoatAnim {
       const len = L * (0.9 + k * 1.6);
       const wid = B * 0.5 + len * 0.36;
       const bow = L * 0.48;
-      this.wake.position.set(this.x + ch * bow, 0.04, this.z - sh * bow);
+      this.wake.position.set(this.x + ch * bow, 0.04 + (this.pegelY ?? 0), this.z - sh * bow);
       this.wake.rotation.y = this.heading;
       this.wake.scale.set(len, 1, wid * (0.95 + Math.sin(t * 2.3 + this.ph[0]) * 0.05));
     }
@@ -1967,7 +2029,7 @@ class BoatAnim {
         if (!on) continue;
         const along = i === 0 ? L * 0.38 : -L * 0.4;
         const out = (this.berth ? -this.berth.side : 1) * this.info.beam * 0.8;
-        f.position.set(this.x + ch * along + sh * out, 0.05, this.z - sh * along + ch * out);
+        f.position.set(this.x + ch * along + sh * out, 0.05 + (this.pegelY ?? 0), this.z - sh * along + ch * out);
         const r = this.info.beam * (0.45 + 0.25 * Math.sin(t * 5 + i * 2)) * this.thrusters;
         f.scale.set(r, 1, r);
       }

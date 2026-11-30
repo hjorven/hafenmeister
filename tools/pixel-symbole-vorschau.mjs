@@ -18,6 +18,7 @@ const NAMEN = {
   pfeilschraeg: 'Pfeil schräg', warnung: 'Achtung', hinweis: 'Neuigkeit', muenze: 'Geld', stern: 'Ruf', sonne: 'Sonne',
   mond: 'Mond', wolke: 'Wolken', regen: 'Regen', sturm: 'Sturm', nebel: 'Nebel', schnee: 'Schnee', regatta: 'Regatta',
   fest: 'Hafenfest', schiff: 'Kreuzfahrt', feuer: 'Mittsommer', fisch: 'Heringstage', holzboot: 'Holzboote', kogge: 'Hanse-Woche',
+  krabbe: 'Krabbenfest', kutter: 'Kutterkorso',
 };
 
 const kachel = ([k, r]) => {

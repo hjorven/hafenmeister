@@ -19,6 +19,8 @@ export function zeichen(forecast) {
   const id = (w) => w?.event?.id ?? w?.event ?? null;
   return {
     wind: Math.max(0, Math.min(1, heute?.weather?.wind ?? heute?.wind ?? 0.2)),
+    // Richtung, aus der der Wind kommt (P34, Grad wie boat-anim: 0 = Osten, 90 = Norden)
+    richtung: Number.isFinite(heute?.weather?.richtung) ? heute.weather.richtung : 180,
     sturmMorgen: id(morgen) === 'sturm',
     regatta: id(heute) === 'regatta' || id(morgen) === 'regatta',
   };
@@ -89,7 +91,15 @@ export async function init(game) {
     const a = HAFEN.plaetze.filter((p) => p.steg === 'A').map((p) => platzInWelt(p, stufe)).filter(Boolean);
     if (!a.length) { mast.visible = false; return; }
     const ufer = a.reduce((best, p) => (p.z > best.z ? p : best));
-    mast.position.set(ufer.x - 6, 0, ufer.z + 2);
+    // Auf festen Grund: vom Platz landwärts (Süden, +z) bis zur Kaikante, dann gut einen Meter auf den Kai.
+    // Früher stand der Mast 2 m hinter dem Platz im Wasser (in der Nordsee bei Ebbe sichtbar, P57).
+    const boden = (z) => game.landschaft?.hoeheBei?.(ufer.x - 6, z);
+    let z = ufer.z + 2, y = 0;
+    if (Number.isFinite(boden(z))) {
+      for (let i = 0; i < 40; i++, z += 0.5) if (boden(z) > 0.3) { z += 1.2; y = Math.max(0, boden(z) ?? 0); break; }
+      if (!(y > 0)) { z = ufer.z + 2; y = 0; }
+    }
+    mast.position.set(ufer.x - 6, y, z);
     mast.visible = true;
   }
 
@@ -101,19 +111,25 @@ export async function init(game) {
   }
 
   let t = 0;
+  let dreh = (stand.richtung * Math.PI) / 180 + Math.PI;
   game.onTick((dt) => {
     t += dt || 0.016;
     // Windsack: bei Flaute hängt er (fast senkrecht), bei Sturm steht er waagerecht und zittert
     const w = stand.wind;
     const winkel = -Math.PI / 2 + w * (Math.PI / 2) * 0.95;
     gelenk.rotation.z = winkel + Math.sin(t * (2 + w * 8)) * (0.03 + w * 0.08);
-    gelenk.rotation.y = 0.4 + Math.sin(t * 0.3) * 0.15;
+    // Der Sack zeigt nach Lee: lokal +x, gedreht um die Hochachse auf die Richtung, in die der Wind weht
+    const ziel = (stand.richtung * Math.PI) / 180 + Math.PI;
+    let d = ((ziel - dreh + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    dreh += d * Math.min(1, (dt || 0.016) * 1.5);
+    gelenk.rotation.y = dreh + Math.sin(t * 0.3) * (0.15 - w * 0.08);
     sack.children.forEach((teil, i) => { teil.rotation.x = Math.sin(t * (3 + w * 10) + i) * 0.08 * w; });
     wimpel.children.forEach((f, i) => { f.rotation.x = Math.sin(t * 6 + i) * 0.3 * (0.3 + w); });
   });
 
   for (const n of ['weather', 'event:announce', 'event:start', 'event:end', 'event:loaded', 'day:start']) game.on(n, aktualisiere);
   game.on('stufe', lage);
+  game.on('landschaft:geaendert', () => setTimeout(lage, 0));
   game.on('spielstand-geladen', () => { lage(); aktualisiere(); });
 
   // Antippen des Masts öffnet den Wetterbericht

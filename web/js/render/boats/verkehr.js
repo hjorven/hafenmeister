@@ -109,6 +109,7 @@ export function init(game) {
   const meideRunde = (ls) => [
     ...(ls.warteplaetze?.bojen ?? []).map((b) => ({ x: b.x, z: b.z, r: 10 })),
     ...(ls.warteplaetze?.ankerplaetze ?? []).map((a) => ({ x: a.x, z: a.z, r: (a.schwoikreisM ?? 8) + 4 })),
+    ...(ls.bojenfeld ?? []).map((b) => ({ x: b.x, z: b.z, r: 12 })),   // Bojenfeld (P36)
   ];
   function seeRunde(st) {
     const ls = game.landscape;
@@ -175,8 +176,27 @@ export function init(game) {
   }
 
   // --- Paddler am Ufer: hin und her, an den Enden kurz Pause
-  function uferBoot() {
+  // Die Strecke aus data/verkehr.js liegt im Grundbild im Wasser; im Gelaende aus Seed (z. B. Offene
+  // Bucht, Stufe 2) kann ein Stueck davon Wiese sein. Darum nur das laengste Stueck nehmen, das mit
+  // etwas Abstand im Wasser liegt; ist es kuerzer als 20 Planeinheiten, gibt es keinen Paddler.
+  function uferFrei() {
     const u = uferStrecke(stufeAktiv, undefined, [...(game.landscape?.warteplaetze?.bojen ?? []).map((o) => [o.px, o.py]), ...(game.landscape?.warteplaetze?.ankerbereiche ?? []).map((o) => [o.px, o.py, o.radius])]);
+    const frei = game.boatAnim?.frei;
+    if (!u || !frei) return u;
+    let best = null, von = null;
+    for (let x = u.x0; x <= u.x1 + 0.01; x += 2) {
+      const ok = [-3, 0, 3].every((dy) => { const p = welt(x, u.y + dy); return frei(p.x, p.z, 2, 0.6); });
+      if (ok && von == null) von = x;
+      if ((!ok || x + 2 > u.x1) && von != null) {
+        const bis = ok ? x : x - 2;
+        if (!best || bis - von > best.x1 - best.x0) best = { x0: von, x1: bis, y: u.y };
+        von = null;
+      }
+    }
+    return best && best.x1 - best.x0 >= 20 ? best : null;
+  }
+  function uferBoot() {
+    const u = uferFrei();
     if (!u) return;
     const gebaut = baue(zufall(FLOTTE.ufer));
     if (!gebaut) return;
@@ -190,7 +210,7 @@ export function init(game) {
   }
 
   function pendeln(b, richtung) {
-    const u = uferStrecke(stufeAktiv, undefined, [...(game.landscape?.warteplaetze?.bojen ?? []).map((o) => [o.px, o.py]), ...(game.landscape?.warteplaetze?.ankerbereiche ?? []).map((o) => [o.px, o.py, o.radius])]);
+    const u = uferFrei();
     if (!u || !boote.has(b)) return;
     const ziel = welt(richtung > 0 ? u.x1 : u.x0, u.y + (Math.random() * 6 - 3));
     b.anim.sailTo([ziel], { stop: true }).then((ok) => {
@@ -308,7 +328,7 @@ export function init(game) {
     stufeAktiv = stufe();
     const nSee = ANZAHL.see[stufeAktiv] ?? 0;
     for (let i = 0; i < nSee; i++) seeBoot(i);
-    if (uferStrecke(stufeAktiv)) uferBoot();
+    if (uferFrei()) uferBoot();
     // Beim Start schon ein paar Boote unterwegs, verteilt auf der Bahn
     const nMeer = Math.min(3, ANZAHL.meer[stufeAktiv] ?? 3);
     for (let i = 0; i < nMeer; i++) meerBoot(0.15 + 0.7 * Math.random());
@@ -319,7 +339,12 @@ export function init(game) {
     if (!dt) return;
     laufzeit += dt;
     if (stufe() !== stufeAktiv) aufbauen();
+    // Wer ein Boot des Hafens aufhaelt (Gast oder Dauerlieger steht seit Sekunden hinter ihm), macht
+    // sofort Platz: hinter einem stehenden Vorbeifahrer staute sich sonst die ganze Anfahrt von See
+    const haeltAuf = new Set();
+    for (const o of game.boatAnim?.boats ?? []) if (o.hinderer && (o.blockedFor ?? 0) > 3 && o.state !== 'sailing') haeltAuf.add(o.hinderer);
     for (const b of boote) {
+      if (haeltAuf.has(b.anim) && !(b.anim.ghost > 0)) { b.anim.ghost = 8; b.wartet = 45; b.treibtBis = b.treibtBis ? laufzeit : 0; }
       if (b.pauseBis && laufzeit >= b.pauseBis) { b.pauseBis = 0; pendeln(b, b.richtung); }
       if (b.treibtBis) {
         if (laufzeit < b.treibtBis) { b.anim.cfg.cruise = 0; continue; }

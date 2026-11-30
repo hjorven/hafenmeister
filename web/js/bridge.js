@@ -9,6 +9,7 @@ import { BOAT_CATALOG } from './data/boat-catalog.js';
 import { ECONOMY } from './data/economy.js';
 import { GROSSSCHIFF_BESUCHE } from './data/services.js';
 import { besuchModelle } from './data/besuchswege.js';
+import { FLOTTILLEN_ARTEN } from './data/flottillen.js';
 
 const BOAT_FILES = ['./data/boats/s.js', './data/boats/m.js', './data/boats/l.js', './data/boats/xl.js', './data/boats/xxl.js'];
 
@@ -93,7 +94,10 @@ export async function initBridge(game) {
   // (nur am Liegeplatz, nicht an der Warteboje oder im Ankerfeld)
   game.on('boat:moored', (d) => {
     const b = state && d?.id != null ? state.boats[d.id] : null;
-    if (b && d.berth != null && b.berthId != null && String(b.berthId).startsWith(String(d.berth))) sim.shortStayDocked(state, ctx, d.id);
+    if (b && d.berth != null && b.berthId != null && String(b.berthId).startsWith(String(d.berth))) {
+      sim.shortStayDocked(state, ctx, d.id);
+      sim.lateDocked(state, d.id); // Spätankömmling (P53): jetzt darf der Morgen kommen
+    }
   });
   // Päckchen (P27): Die Ansicht (render/paeckchen.js) prüft, ob das Boot außen frei im Wasser läge.
   // Ohne Ansicht (Tests, Balancing) gilt jeder Päckchenplatz als frei.
@@ -146,7 +150,9 @@ export async function initBridge(game) {
   // Kurzbeschreibung eines Boots für Grafik und Figuren
   function bootInfo(b) {
     return {
-      id: b.id, groesse: b.size, art: b.typeId, modell: b.modelId, palette: b.id % 4, name: b.name, herkunft: b.origin ?? null,
+      // Flottille (P32): alle Boote der Gruppe in denselben Farben
+      id: b.id, groesse: b.size, art: b.typeId, modell: b.modelId, palette: b.flotte ? b.flotte.palette ?? b.flotte.id % 4 : b.id % 4, name: b.name, herkunft: b.origin ?? null,
+      flotte: b.flotte ? { id: b.flotte.id, nr: b.flotte.nr, n: b.flotte.n, name: b.flotte.name } : null,
       platz: b.berthId, boje: b.waitSpot, zustand: b.status === 'moored' ? 'liegt' : b.status === 'waiting' ? 'wartet' : 'kommt',
       bezahlt: b.status === 'moored' ? (b.stationed ? true : b.paid !== false && !(b.pendingFee > 0)) : false, offen: b.pendingFee || 0,
     };
@@ -180,8 +186,12 @@ export async function initBridge(game) {
       // Stufenausbau mit weniger Bojen: ein wartendes Boot verholt an eine andere Boje
       if (e.type === 'waitSpotChanged') game.emit('boot:boje', { id: e.boatId, boje: e.waitSpot });
       // Tagestörn eines Gastes: gleiche Ereignisse wie die Runde der Dauerlieger
-      if (e.type === 'tripOut') game.emit('dauer:auslaufen', { id: e.boatId, platzId: e.berthId, tage: 0, gast: true });
-      if (e.type === 'tripBack') game.emit('dauer:einlaufen', { id: e.boatId, platzId: e.berthId, gast: true });
+      // Fangfahrt der Kutter (P89): hinaus bis aus dem Bild wie ein Törn, zurück von See (features/nordsee-leben.js)
+      if (e.type === 'tripOut') {
+        const t = state.boats[e.boatId]?.trip;
+        game.emit('dauer:auslaufen', { id: e.boatId, platzId: e.berthId, tage: t?.fang ? 1 : 0, gast: true, fang: !!t?.fang, korso: !!t?.korso });
+      }
+      if (e.type === 'tripBack') game.emit('dauer:einlaufen', { id: e.boatId, platzId: e.berthId, gast: true, fang: !!state.boats[e.boatId]?.trip?.fang });
       if (BERTH_EVENTS.has(e.type)) berthsChanged = true;
       switch (e.type) {
         case 'dayStart':
@@ -261,7 +271,7 @@ export async function initBridge(game) {
     // damit niemand Münzen oder Boote verpasst. Dauerhaft schneller: game.speed.
     fastForward(seconds) {
       const r = ctx.rules;
-      const end = state.phase === 'day' ? r.dayLength : r.dayLength + r.eveningLength;
+      const end = state.phase === 'day' ? r.dayLength : sim.eveningEnd(state, ctx);
       dispatch(sim.tick(state, ctx, Math.max(0, Math.min(seconds, end - state.clock))));
     },
     dismiss: run((boatId) => {
@@ -342,6 +352,18 @@ export async function initBridge(game) {
     freigeben: run((boatId) => sim.releaseBerth(state, ctx, boatIdOf(boatId))),
     freigehaltenFuer: (berthId) => sim.reservedFor(state, berthIdOf(berthId)),
     funkBonus: (boatId) => sim.reservationBonus(state, ctx, sim.announcedBoats(state).find((b) => b.id === boatIdOf(boatId)) ?? state.boats[boatIdOf(boatId)]),
+    // Flottillen (P32, docs/flottillen.md): Lage der Gruppe eines Boots, Stege der Gruppe, Funk für alle
+    flottille: (boatId) => {
+      const id = boatIdOf(boatId);
+      const b = state.boats[id] ?? state.upcoming.find((x) => x.id === id);
+      return b?.flotte ? sim.flotillaState(state, ctx, b.flotte.id) : null;
+    },
+    flottillenArt: (art) => FLOTTILLEN_ARTEN[art] ?? null,
+    flottillenSteg: (berthId) => sim.jettyOf(ctx.berthById[berthIdOf(berthId)]),
+    flottillenMitglieder: (flotteId) => sim.flotillaMembers(state, Number(flotteId)),
+    flotteFreihaltbar: (flotteId) => sim.flotillaReservable(state, ctx, Number(flotteId)),
+    flotteFreihalten: run((flotteId, jetty = null) => sim.reserveFlotilla(state, ctx, Number(flotteId), jetty)),
+    flotteFreigeben: run((flotteId) => sim.releaseFlotilla(state, ctx, Number(flotteId))),
     season: () => sim.season(state, ctx),
     canAdvanceStage: () => sim.canAdvanceStage(state, ctx),
     facilityUpgrade: (key) => sim.facilityUpgrade(state, ctx, key),
@@ -358,13 +380,19 @@ export async function initBridge(game) {
     geduldRuht: (boatId) => {
       const b = state.boats[boatIdOf(boatId)];
       if (!b || b.status !== 'waiting') return false;
-      return state.phase !== 'day' || (!!b.atBuoy && !sim.patienceRunning(state, ctx, b.id));
+      // Nordsee (P57): wer auf die Flut wartet (boat.flut, features/gezeiten-regeln.js), verliert keine Geduld
+      return state.phase !== 'day' || b.flut != null || (!!b.atBuoy && !sim.patienceRunning(state, ctx, b.id));
     },
     // Versorgung heute: { wc: { versorgt, kapazitaet }, ... } für gebaute Versorgung (Auslastung am Gebäude)
     auslastung: () => sim.facilityLoad(state, ctx),
     /** Anteil, den der Hafenmeister für liegengebliebene Münzen abliefert (0,8 = vier Fünftel). */
     rundgangAnteil: () => sim.roundShare(ctx),
-    tagesAnteil: () => Math.min(1, state.clock / (ctx.rules.dayLength + ctx.rules.eveningLength)),
+    // Spätankömmling (P53): solange die Nacht anhält, steht der Tagesanteil kurz vor 1
+    tagesAnteil: () => Math.min(1, sim.displayClock(state) / (ctx.rules.dayLength + ctx.rules.eveningLength)),
+    // Spätankömmling (P53, docs/spaetankoemmling.md)
+    spaet: () => sim.lateArrivalBoat(state),
+    spaetUnterwegs: () => sim.lateArrivalPending(state, ctx),
+    nachtHalt: () => state.nachtHalt || 0,
     wartet: (boatId) => state.boats[boatIdOf(boatId)]?.status === 'waiting',
     // Grün-Rot-Schild: 'frei' | 'belegt' | 'ausflug' | 'reserviert' | 'aus'
     platzZustand: (berthId) => sim.berthState(state, ctx, berthIdOf(berthId)),
@@ -372,7 +400,7 @@ export async function initBridge(game) {
     aufAusflug: (boatId) => !!state.boats[boatIdOf(boatId)]?.trip?.away,
     regionGoal: () => sim.regionGoal(state, ctx),
     stageUpPreview: () => sim.stageUpPreview(state, ctx),
-    holdBoat: (boatId, held = true) => sim.holdBoat(state, boatIdOf(boatId), held),
+    holdBoat: (boatId, held = true, opts) => sim.holdBoat(state, boatIdOf(boatId), held, opts),
     // Hat das Boot sein Liegegeld für die kommende Nacht bezahlt? (Bändchen am Bug, Hafenmeister-Rundgang)
     istBezahlt: (boatId) => {
       const id = boatIdOf(boatId);
@@ -432,7 +460,13 @@ export async function initBridge(game) {
   // Testmodus ?stufe=n: frischer Spielstand dieser Stufe (alles bis dahin gebaut), der echte
   // gespeicherte Spielstand wird weder geladen noch überschrieben. Ohne Parameter wie gehabt.
   const testStufe = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('stufe')) : 0;
-  const testState = () => sim.applyTestStage(createState({ rules: ctx.rules }), ctx, testStufe);
+  // Mit ?revier=nordsee (oder ?region=) gilt das Revier im Testmodus auch für die Spielregeln (Ebbe und Flut, P57)
+  const testRevier = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('revier') ?? new URLSearchParams(location.search).get('region')) : null;
+  const testState = () => {
+    const st = sim.applyTestStage(createState({ rules: ctx.rules }), ctx, testStufe);
+    if (testRevier === 'ostsee' || testRevier === 'nordsee') st.region = testRevier;
+    return st;
+  };
   if (testStufe >= 1) setState(testState());
   else setState(loadSaved() ?? createState());
 
@@ -470,7 +504,10 @@ export async function initBridge(game) {
   // 3D-Ansicht meldet: Boot ist an der Warteboje fest, ab jetzt zählt seine Geduld
   game.on('boot:an-boje', (d = {}) => {
     const id = boatIdOf(d.id ?? d.boot ?? d);
-    if (id != null) dispatch(sim.markAtBuoy(state, ctx, id).events);
+    // platz: wo das Boot wirklich liegt ('boje-2', 'anker-0'); die Regeln merken sich die echte Boje
+    const platz = typeof d.platz === 'string' ? d.platz : null;
+    const spot = platz?.startsWith('boje-') ? Number(platz.slice(5)) : platz?.startsWith('anker-') ? null : undefined;
+    if (id != null) dispatch(sim.markAtBuoy(state, ctx, id, spot).events);
   });
   // 3D-Ansicht meldet: abreisendes Boot ist aus der Box heraus, der Platz ist wieder frei
   game.on('boot:aus-box', (d = {}) => {

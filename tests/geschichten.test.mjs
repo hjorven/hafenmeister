@@ -18,11 +18,11 @@ function kontext(umfeld = () => ({})) {
   return ctx;
 }
 
-test('Katalog: 50 Alltagsgeschichten, 14 für besondere Tage, Zahlen in economy.js, Texte gültig', () => {
+test('Katalog: 50 Alltagsgeschichten, 17 für besondere Tage (3 davon Nordsee, P89), Zahlen in economy.js, Texte gültig', () => {
   const alltag = GESCHICHTEN.filter((g) => g.art !== 'besonders');
   const besonders = GESCHICHTEN.filter((g) => g.art === 'besonders');
   assert.ok(alltag.length >= 50, `${alltag.length} Alltagsgeschichten`);
-  assert.equal(besonders.length, 14);
+  assert.equal(besonders.length, 17);
   assert.equal(new Set(GESCHICHTEN.map((g) => g.id)).size, GESCHICHTEN.length, 'ids eindeutig');
   const ereignisse = Object.keys(ECONOMY.ereignisse);
   for (const g of GESCHICHTEN) {
@@ -50,7 +50,8 @@ test('Jedes neue Boot hat eine passende Geschichte, Art passt zur Aufenthaltsdau
     for (let tag = 0; tag < 3; tag++) {
       sim.runDay(s, ctx);
       for (const b of s.upcoming) {
-        if (b.special || b.size === 'XXL') continue;
+        // Flottillen (P32): die Gruppe ist ihre Geschichte (Bootskarte nennt Anlass und Namen)
+        if (b.special || b.size === 'XXL' || b.flotte) continue;
         assert.ok(b.story, `Boot ${b.typeId} Stufe ${stufe} ohne Geschichte`);
         const g = G.BY_ID[b.story.id];
         assert.ok(g.abStufe <= stufe, `${g.id} erst ab Stufe ${g.abStufe}`);
@@ -80,13 +81,13 @@ test('Ohne gebautes Angebot kommt keine Geschichte, die es braucht', () => {
   assert.ok(gesehen.size >= 12, `nur ${gesehen.size} verschiedene Geschichten`);
 });
 
-test('Wiederholung: selten am selben Tag, nie zweimal im selben Abschnitt, keine Kombination doppelt', () => {
+test('Wiederholung: selten am selben Tag, fast nie zweimal im selben Abschnitt, keine Kombination doppelt', () => {
   const ctx = kontext();
   const s = sim.applyTestStage(createState({ seed: 21, rules }), ctx, 5);
   s.facilities = { wc: 2, dusche: 2, essen: 2, diesel: 1 };
   const grenzen = ECONOMY.geschichten.abschnitte;
   const kombis = new Set();
-  let boote = 0, verschieden = new Set();
+  let boote = 0, doppelt = 0, verschieden = new Set();
   for (let tag = 0; tag < 10; tag++) {
     sim.runDay(s, ctx);
     const seen = new Set();
@@ -95,8 +96,9 @@ test('Wiederholung: selten am selben Tag, nie zweimal im selben Abschnitt, keine
       boote++;
       verschieden.add(b.story.id);
       const k = `${b.story.id}@${G.abschnitt(b.arriveAt / rules.dayLength, grenzen)}`;
-      // erster Tag eines Spiels darf das erste Boot nicht verschieben, ab Tag 2 gilt die Regel streng
-      assert.ok(!seen.has(k), `Tag ${s.day}: ${k} doppelt`);
+      // Doppelte werden getauscht oder neu gewählt; nur wenn im Abschnitt schon alle passenden Geschichten
+      // vorkommen, bleibt eine doppelt (Befund P31: Seed-Abhängigkeit, rund 1 von 2000 Booten)
+      if (seen.has(k)) doppelt++;
       seen.add(k);
       const key = G.kombiSchluessel(b.story);
       assert.ok(!kombis.has(key), `Kombination doppelt: ${key}`);
@@ -107,6 +109,7 @@ test('Wiederholung: selten am selben Tag, nie zweimal im selben Abschnitt, keine
     for (let i = 1; i < t.length; i++) assert.ok(t[i] >= t[i - 1]);
   }
   assert.ok(boote > 100);
+  assert.ok(doppelt <= Math.max(1, boote / 300), `${doppelt} doppelte bei ${boote} Booten`);
   assert.ok(verschieden.size >= 20, `nur ${verschieden.size} Geschichten in 10 Tagen`);
 });
 

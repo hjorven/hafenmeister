@@ -10,7 +10,7 @@
 //   game.services.oeffnen(id)        Baukarte zeigen
 //
 // Ereignisse, die dieses Modul sendet:
-//   services:gebaut { id, stufe, name, kosten }     services:abrechnung { tag, einnahmen, summe, besuche }
+//   services:gebaut { id, stufe, name, kosten, geschenkt? }   (geschenkt: kam mit dem Ausbau, P71 Inselfähre)     services:abrechnung { tag, einnahmen, summe, besuche }
 //   services:besuch-angekuendigt { id, art, tag, text }   services:besuch { id, art, tag, dauer, einnahme, gaeste }
 //   services:einsatz { id: 'seenotretter' }          services:karte { id } (Karte offen)
 // Ereignisse, auf die es hoert: stufe, tap, ui:cancel, tag:ende, sturm, spielstand-geladen.
@@ -20,12 +20,13 @@
 import * as THREE from 'three';
 import { SERVICES, GROSSSCHIFF_BESUCHE, DIENST_TEXTE } from '../data/services.js';
 import { erstelleRegeln, neuerZustand, mitZahlen } from '../services/rules.js';
-import { baueModell, tPier, tankstelle, LAND_Y, mat, FARBE } from './services-models.js';
+import { baueModell, tPier, tankstelle, absaugstation, LAND_Y, mat, FARBE } from './services-models.js';
 import { buendeln } from './buendeln.js';
 import { HAFEN } from '../data/harbor.js';
 import { initBesuche } from './services-besuch.js';
 import { initWirkung } from './services-wirkung.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 
 const U = 0.62;
 
@@ -110,7 +111,7 @@ export function init(game) {
     m.group.name = `service-${id}`;
     m.group.userData.pick = { type: 'building', id };
     gruppe.add(m.group);
-    const a = { stufe: n, group: m.group, update: m.update, einsatz: m.einsatz, pop: mitAnimation ? 0 : 1 };
+    const a = { stufe: n, group: m.group, update: m.update, einsatz: m.einsatz, boot: m.boot ?? null, pop: mitAnimation ? 0 : 1 };
     if (mitAnimation) m.group.scale.set(1, 0.01, 1);
     anlagen.set(id, a);
   }
@@ -172,6 +173,14 @@ export function init(game) {
     kameraNachNorden();
     zeigePier();
     const z = zustand();
+    // Geschenkte erste Stufen (P71): die Inselfähre kommt mit dem Ausbau Fähranleger (Stufe 8)
+    const geschenkt = R.geschenke(z, kontext());
+    if (geschenkt.length) {
+      queueMicrotask(() => {
+        for (const id of geschenkt) game.emit('services:gebaut', { id, stufe: 1, name: R.byId[id].stufen[0].name, kosten: 0, geschenkt: true });
+        game.emit('services:effekte', R.effekte(zustand()));
+      });
+    }
     for (const s of R.katalog) {
       if (!sichtbar(s.id)) continue;
       zeigeAnlage(s.id, s.id === mitAnimationFuer);
@@ -369,6 +378,8 @@ export function init(game) {
     // Gutgeschrieben wird summe von den Spielregeln (js/bridge.js hoert auf services:abrechnung).
     for (const a of r.angekuendigt) game.emit('services:besuch-angekuendigt', a);
     for (const b of r.besuche) game.emit('services:besuch', b);
+    // Fähre nach Fahrplan fiel heute wegen Sturm aus (P71, rules.js ausfall)
+    for (const a of r.ausfall ?? []) game.emit('services:ausfall', a);
     game.emit('services:abrechnung', r);
     return r;
   }
@@ -403,7 +414,7 @@ export function init(game) {
     return Number(game.sim?.state?.facilities?.diesel) || 0;
   }
   function tankLage() {
-    const st = HAFEN.stufen?.[Math.min(6, Math.max(4, stufe))] ?? {};
+    const st = HAFEN.stufen?.[Math.max(4, bildStufe(stufe))] ?? {};
     const d = (st.dienste ?? []).find((x) => x.art === 'tankstelle');
     // Dienststeg der Tankstelle (steg null, an der Lage des Dienstes vorbei), sonst die Lage selbst
     const l = (st.stege ?? []).find((x) => x.steg == null && x.punkte?.length === 2 && d &&
@@ -432,11 +443,54 @@ export function init(game) {
   game.on('stufe', () => queueMicrotask(() => zeigeTankstelle(false)));
   game.on('ready', () => zeigeTankstelle(false));
 
+  // ------------------------------------------------------------------ Absaugstation (Versorgung "absaugen", P31)
+  // Steht auf demselben Dienststeg wie die Tankstelle, ein Stück weiter westlich, auch ohne Tankstelle.
+  const ABSAUG_STUFE = { 1: 5, 2: 6 };
+  const ABSAUG_VERSATZ = -9;                     // Planeinheiten nach Westen von der Tankstelle
+  let absaug = null;
+  function absaugStufe() {
+    if (testStufe) return testStufe >= ABSAUG_STUFE[2] ? 2 : testStufe >= ABSAUG_STUFE[1] ? 1 : 0;
+    return Number(game.sim?.state?.facilities?.absaugen) || 0;
+  }
+  function absaugLage() {
+    const l = tankLage();
+    return l ? { x: l.x + ABSAUG_VERSATZ, y: l.y } : null;
+  }
+  function zeigeAbsaugstation(mitAnimation) {
+    const n = absaugStufe();
+    if (absaug && absaug.stufe === n) return;
+    if (absaug) { gruppe.remove(absaug.group); entsorge(absaug.group); absaug = null; }
+    const lage = n > 0 ? absaugLage() : null;
+    if (!lage) return;
+    const m = absaugstation(n);
+    buendeln(m.group, m.update);
+    m.group.position.set(lage.x * U, 0, -lage.y * U);
+    m.group.rotation.y = Math.PI;
+    m.group.name = 'service-absaugstation';
+    gruppe.add(m.group);
+    absaug = { stufe: n, group: m.group, update: m.update, pop: mitAnimation ? 0 : 1 };
+    if (mitAnimation) m.group.scale.set(1, 0.01, 1);
+  }
+  game.on('build', (e) => { if (!e || e.id === 'absaugen' || e.key === 'absaugen') zeigeAbsaugstation(true); });
+  game.on('sim:change', () => zeigeAbsaugstation(false));
+  game.on('stufe', () => queueMicrotask(() => zeigeAbsaugstation(false)));
+  game.on('ready', () => zeigeAbsaugstation(false));
+
   game.on('tag:ende', (d) => abrechnen(d));
   game.on('day:start', (d) => { winter = !!d?.winter; });
   game.on('sturm', () => {
     const a = anlagen.get('seenotretter');
     if (a?.einsatz) { a.einsatz(game.time); game.emit('services:einsatz', { id: 'seenotretter' }); }
+  });
+  // Übungsfahrt (Prüfwelle 29.11.2026): An jedem vierten Saisontag läuft das Rettungsboot gegen
+  // Mittag ohne Alarm zu einer kurzen Übung aus, damit die Station nicht nur bei Sturm lebt. Nur Optik,
+  // ohne Ton und ohne Regeln; nicht im Winter und nicht am Sturmtag (da rückt es ohnehin aus).
+  let uebungUm = -1;
+  game.on('day:start', (d) => {
+    uebungUm = -1;
+    if (d?.winter || !Number.isFinite(d?.day) || d.day % 4 !== 2) return;
+    const tag = game.sim?.ctx?.rules?.dayLength ?? 270;
+    uebungUm = game.time + tag * 0.4;
   });
   game.on('spielstand-geladen', (st) => {
     if (st?.modules?.services) eigenerZustand = st.modules.services;
@@ -447,12 +501,21 @@ export function init(game) {
   // ------------------------------------------------------------------ Animation
   game.onTick((dt, g) => {
     const t = g.time;
-    if (tank) {
-      tank.update(dt, t);
-      if (tank.pop < 1) {
-        tank.pop = Math.min(1, tank.pop + dt / 0.9);
-        const p = tank.pop;
-        tank.group.scale.set(1, Math.max(0.01, 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2)), 1);
+    if (uebungUm >= 0 && t >= uebungUm) {
+      uebungUm = -1;
+      const a = anlagen.get('seenotretter');
+      if (a?.einsatz && !winter && game.events?.current?.id !== 'sturm') {
+        a.einsatz(t);
+        game.emit('services:einsatz', { id: 'seenotretter', uebung: true });
+      }
+    }
+    for (const x of [tank, absaug]) {
+      if (!x) continue;
+      x.update(dt, t);
+      if (x.pop < 1) {
+        x.pop = Math.min(1, x.pop + dt / 0.9);
+        const p = x.pop;
+        x.group.scale.set(1, Math.max(0.01, 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2)), 1);
       }
     }
     for (const a of anlagen.values()) {
@@ -502,6 +565,8 @@ export function init(game) {
   const api = {
     katalog: R.katalog,
     zustand,
+    // Lage der Absaugstation in Welt-Metern (P31, für die Bau-Vorschau), null ohne Dienststeg
+    absaugOrt: () => { const l = absaugLage(); return l ? { x: l.x * U, z: -l.y * U } : null; },
     liste: () => R.liste(zustand(), kontext()).filter((x) => sichtbar(x.id)),
     pruefe: (id) => R.pruefe(zustand(), id, kontext()),
     stufeVon: (id) => R.stufeVon(zustand(), id),
@@ -515,6 +580,9 @@ export function init(game) {
     bilanz: (id) => R.bilanz(zustand(), id),
     schaetzung: (id) => R.schaetzung(zustand(), id, letzterTag),
     dienstText: (boot) => dienstText(boot),
+    // P37: Rettungsboot der Seenotretter-Station (THREE.Group am Liegeplatz) oder null; features/havarie.js
+    // blendet es aus, solange eine Kopie einen Havaristen einschleppt
+    seenotBoot: () => anlagen.get('seenotretter')?.boot ?? null,
     wahlen: () => R.wahlen,
     _regeln: () => R,
     abrechnen,
@@ -560,6 +628,7 @@ export function init(game) {
     game.sim.addHook('arrivals', ({ state, ctx, list }) => {
       const wetter = wetterVon(state.day);
       for (const boat of list ?? []) {
+        if (boat.besucher) continue;   // seltener Besuch (P40) bleibt so lange, wie er geplant ist
         const typ = ctx?.typeById?.[boat.typeId];
         const b = { id: boat.id, klasse: boat.size, antrieb: boat.motor ? 'motor' : typ?.sail ? 'segel' : 'ruder',
           nights: boat.nights, special: boat.special, stationed: boat.stationed };

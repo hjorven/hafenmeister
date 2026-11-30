@@ -31,6 +31,8 @@
 // bei offener Karte wählen 1 bis 9 die Knöpfe in #card.
 //   hover {x, y, world, hit}  Maus bewegt sich ohne gedrückte Taste
 
+import { einFenster } from './fenster.js';
+
 const DRAG_PX = 6;
 const PAN_SPEED = 900;          // Pixel pro Sekunde bei gehaltener Taste
 const FAST = 3;                 // Vorspulen mit Taste F, wie der Knopf 3x
@@ -61,6 +63,7 @@ export function init(game) {
     if (game.describe) { const t = game.describe(hit); if (t) return t; }
     // Überraschende Gesten (ui/hafengesten.js): Büro und Glocke verraten, was sie können
     if (hit.type === 'building' && hit.id === 'glocke') return 'Hafenglocke: anklicken';
+    if (hit.type === 'building' && hit.id === 'hafenflagge') return 'Hafenflagge: anklicken für Name und Flagge';
     if (hit.type === 'building' && (hit.id === 'hafenmeister' || hit.id === 'hafenbuero')) {
       const name = hit.id === 'hafenbuero' ? 'Hafenbüro' : 'Hafenmeister';
       return game.hafengesten?.hornErlaubt?.() ? `${name}: anklicken für das Gästebuch, gedrückt halten für das Hafenhorn (kassiert alles)` : `${name}: anklicken für das Gästebuch`;
@@ -84,6 +87,7 @@ export function init(game) {
     ['Liegendes Boot gedrückt halten, dann ziehen', 'In eine andere freie Box umlegen (ab dem zweiten Mal kostet es Bewertung)', () => !!game.sim?.umlegbar],
     ['Doppelklick auf wartendes Boot', 'Boot fährt selbst in den besten Platz', () => true],
     ['Maustaste halten und über Münzen streichen', 'Alles in einem Zug kassieren', () => true],
+    ['Tau-Symbol am Steg anklicken', 'Leinen annehmen, die Crew gibt Trinkgeld', () => !!game.leinen],
     ['Tempo-Knöpfe unten links', 'Pause, 1x, 3x, 8x', () => true],
     ['<kbd>F</kbd>', '3x an und aus', () => true],
     ['<kbd>G</kbd>', '8x an und aus', () => !!game.oberflaeche?.tempo],
@@ -123,9 +127,11 @@ export function init(game) {
   help.className = 'pc-help';
   help.hidden = true;
   root.appendChild(help);
+  const fensterAuf = einFenster(game, 'tastenhilfe', () => { if (!help.hidden) toggleHelp(false); });
   help.addEventListener('click', (e) => { if (e.target === help || e.target.closest('[data-close]')) toggleHelp(false); });
 
   function toggleHelp(show = help.hidden) {
+    if (show && help.hidden) fensterAuf();
     if (show) {
       // Ohne innerHTML (Audit C05): <kbd> in den festen Texten oben wird zu echten Elementen
       const mitTasten = (text) => text.split(/<kbd>(.*?)<\/kbd>/).map((t, i) => {
@@ -313,7 +319,7 @@ export function init(game) {
     return true;
   }
   const cardButtons = () => [...document.querySelectorAll('#card button:not(:disabled)')]
-    .filter((b) => !b.matches('.card-close, [aria-label="Schließen"]'));
+    .filter((b) => !b.matches('.card-close, .hm-zu, [aria-label="Schließen"]'));
   const center = () => ({ x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 });
 
   function setFast(on) {
@@ -328,6 +334,8 @@ export function init(game) {
     const t = e.target;
     if (t.closest && t.closest('input, textarea, select, [contenteditable="true"], dialog[open]')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Hat ein Fenster die Taste schon selbst benutzt (Gestalten: R dreht das Stück), nichts doppelt
+    if (e.defaultPrevented) return;
     const k = e.key;
     if (!help.hidden && k !== '?' && e.code !== 'F1') {
       if (k === 'Escape' || k === 'Enter' || e.code === 'Space') { toggleHelp(false); e.preventDefault(); }
@@ -335,6 +343,8 @@ export function init(game) {
     }
     // Knöpfe und Fenster anderer Module bekommen Enter und Leertaste selbst
     if ((k === 'Enter' || e.code === 'Space') && t !== document.body && t.closest && t.closest('button, a, [role="button"], [role="slider"]')) return;
+    // Statistik und Logbuch blättern mit den Pfeiltasten, dann bleibt die Karte stehen
+    if (/^Arrow/.test(e.code) && (game.statistik?.offen?.() || game.logbuch?.offen)) return;
     if (PAN_KEYS[e.code]) { held.add(e.code); e.preventDefault(); return; }
     const cardOpen = document.body.classList.contains('card-open');
     if (/^[1-9]$/.test(k)) {

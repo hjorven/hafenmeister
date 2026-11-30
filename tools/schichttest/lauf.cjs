@@ -31,7 +31,7 @@ const WIEDER = opt('wieder') != null ? Number(opt('wieder')) : Infinity;
 const NUR = opt('nur') ? opt('nur').split(',').map(Number) : null;
 const WEB = path.resolve(opt('web', path.join(REPO, 'web')));
 const OUT = path.resolve(opt('out', path.join(require('os').tmpdir(), 'schichttest')));
-const EXTRA = ['seed', 'gelaende', 'stegbild'].filter((k) => opt(k) != null).map((k) => `${k}=${opt(k)}`);
+const EXTRA = ['seed', 'gelaende', 'stegbild', 'stufe'].filter((k) => opt(k) != null).map((k) => `${k}=${opt(k)}`);
 
 function ladePlaywright() {
   for (const p of [path.join(REPO, 'tests', 'node_modules', '@playwright', 'test'), 'playwright', '@playwright/test']) {
@@ -144,6 +144,8 @@ function serve(root) {
       if (!NUR) {
         const frueher = laufListe.filter((x) => x.nr < schicht.nr && x.wieder);
         const spaeter = frueher.filter((x) => x.nr > 7).slice(-WIEDER);
+        // Winterbilanz deckt den ganzen Bildschirm ab; außer in der Winter-Schicht selbst erst wegtippen
+        if (schicht.nr !== 20) await require('./ausbau2.cjs').winterWeg(t);
         for (const alt of frueher.filter((x) => x.nr <= 7 || spaeter.includes(x))) {
           aktuell = `S${schicht.nr}/S${alt.nr}`;
           console.log(` wieder Schicht ${alt.nr}: ${alt.name}`);

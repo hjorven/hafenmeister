@@ -15,9 +15,13 @@
 // Die Prüfung läuft an festen Stellen (Ereignisse der Spielregeln, Ziele, Bauen); sie ist billig und
 // prüft immer alle noch offenen Erfolge.
 
+import { aktuellesRevier } from '../data/kuestennamen.js';
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { katalog as logbuchKatalog, fortschritt as logbuchFortschritt } from '../ui/logbuch-daten.js';
+import { fortschritt as besucherFortschritt } from './besucher-regeln.js';
+import { fortschritt as postkartenFortschritt } from './fotoauftraege-regeln.js';
+import { regelnVon } from '../data/herausforderungen.js';
 
 const istObjekt = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -34,7 +38,8 @@ export const GRUPPEN = {
 const zahl = (ist, soll) => ({ ist: Math.min(ist, soll), soll });
 const Z = ECONOMY.erfolge;
 const tsd = (n) => n.toLocaleString('de-DE');
-const STUFEN_NAME = { 2: 'Dorfhafen', 3: 'Zur Ostsee', 4: 'Marina', 5: 'Küstenmarina', 6: 'Seehafen' };
+// Stufe 3 und der Pokal heißen nach dem Revier des laufenden Spiels (P57 Teil 5)
+const STUFEN_NAME = { 2: 'Dorfhafen', get 3() { return aktuellesRevier() === 'nordsee' ? 'Zur Nordsee' : 'Zur Ostsee'; }, 4: 'Marina', 5: 'Küstenmarina', 6: 'Seehafen', 7: 'Hafenstadt', 8: 'Fährhafen' };
 
 export const ERFOLGE = [
   // ---------------------------------------------------------------- Hafenbetrieb
@@ -75,11 +80,11 @@ export const ERFOLGE = [
   // ---------------------------------------------------------------- Ausbau
   { id: 'grundstein', gruppe: 'ausbau', ding: 'wimpel', titel: 'Grundstein', text: 'Das erste Bauwerk steht.',
     stand: (s) => Object.values(s.facilities || {}).some((n) => n > 0) || Object.keys(s.buildings || {}).length > 0 || (s.office || 0) > 0 || (s.stage || 1) > 1 },
-  ...[2, 3, 4, 5, 6].map((n) => ({
-    id: `stufe-${n}`, gruppe: 'ausbau', ding: 'schild', stufeSchild: n, titel: STUFEN_NAME[n], text: `Ausbaustufe ${n} erreicht.`,
+  ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({
+    id: `stufe-${n}`, gruppe: 'ausbau', ding: 'schild', stufeSchild: n, get titel() { return STUFEN_NAME[n]; }, text: `Ausbaustufe ${n} erreicht.`,
     stand: (s) => zahl(s.stage || 1, n),
   })),
-  { id: 'region', gruppe: 'ausbau', ding: 'pokal', titel: 'Hafenmeister der Ostsee', text: 'Das Ziel der letzten Stufe geschafft.',
+  { id: 'region', gruppe: 'ausbau', ding: 'pokal', get titel() { return aktuellesRevier() === 'nordsee' ? 'Hafenmeister der Nordsee' : 'Hafenmeister der Ostsee'; }, text: 'Das Ziel der letzten Stufe geschafft.',
     stand: (s) => !!s.regionDone || !!z(s).region },
   // ---------------------------------------------------------------- Logbuch
   ...Z.logbuch.map((n, i) => ({
@@ -89,6 +94,22 @@ export const ERFOLGE = [
   })),
   { id: 'alle-groessen', gruppe: 'sammeln', ding: 'wimpel', titel: 'Von klein bis groß', text: 'Je ein Boot der Größen S, M, L und XL im Logbuch.',
     stand: (s, h) => zahl(['S', 'M', 'L', 'XL'].filter((g) => (h.fortschritt?.je?.[g]?.gesehen ?? 0) > 0).length, 4) },
+  // Seltene Besucher (P40, docs/besucher.md): state.modules.besucher, geschrieben von features/besucher.js
+  { id: 'hoher-besuch', gruppe: 'sammeln', ding: 'wimpel', titel: 'Hoher Besuch', text: 'Ein seltener Besucher lag am Ehrenplatz.',
+    stand: (s) => besucherFort(s).ehrenplatz > 0 },
+  { id: 'seltene-schiffe', gruppe: 'sammeln', ding: 'wimpel', titel: 'Seltene Gäste', text: 'Alle vier besonderen Schiffe waren im Hafen.',
+    stand: (s) => zahl(besucherFort(s).schiffe, besucherFort(s).schiffeGesamt) },
+  { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: 'Tierfreund',
+    get text() { return `${aktuellesRevier() === 'nordsee' ? 'Seehunde' : 'Schwäne'} und Schweinswal fürs Logbuch fotografiert.`; },
+    stand: (s) => zahl(besucherFort(s).tierFotos, 2) },
+  { id: 'fotoalbum', gruppe: 'sammeln', ding: 'pokal', titel: 'Fotoalbum', text: 'Alle sechs seltenen Besucher fürs Logbuch fotografiert.',
+    stand: (s) => zahl(besucherFort(s).fotos, besucherFort(s).gesamt) },
+  // Fotoaufträge (P43, docs/fotoauftraege.md): state.modules.fotoauftraege, geschrieben von features/fotoauftraege.js
+  { id: 'postkarten', gruppe: 'sammeln', ding: 'wimpel', titel: 'Postkartenständer', text: 'Alle zwölf Postkarten für den Verlag fotografiert.',
+    stand: (s) => { const f = postkartenFortschritt(s); return zahl(f.karten, f.gesamt); } },
+  // Hafentiere (P51, docs/hafentiere.md)
+  { id: 'hafenfreunde', gruppe: 'sammeln', ding: 'wimpel', titel: 'Hafenfreunde', text: 'Hafenkatze, Hafenhund und Graureiher fürs Logbuch fotografiert.',
+    stand: (s) => zahl(besucherFort(s).hafentierFotos, besucherFort(s).hafentiereGesamt) },
   { id: 'traditionssegler', gruppe: 'sammeln', ding: 'wimpel', titel: 'Großer Bahnhof', text: `${Z.traditionssegler} Traditionssegler zugleich im Hafen.`,
     stand: (s) => zahl(Object.values(s.boats || {}).filter((b) => b?.typeId === 'XL1' && b.status === 'moored').length, Z.traditionssegler) },
   // ---------------------------------------------------------------- Jahreslauf
@@ -120,6 +141,7 @@ export function erfolgeState(state) {
 const z = (s) => erfolgeState(s).z;
 // Echte Stammgäste: wiedergekommen (features/stammgaeste.js, ab dem 2. Besuch), nicht jeder zufriedene Gast
 const stammZahl = (s) => (Array.isArray(s.modules?.stamm?.liste) ? s.modules.stamm.liste.filter((g) => g.stamm ?? (g.besuche ?? 1) >= (ECONOMY.stammgaeste.stammAbBesuch ?? 2)).length : 0);
+const besucherFort = (s) => besucherFortschritt(s);
 const besterTag = (s) => Math.max(s.stats?.besterTag?.summe || 0, s.stats?.bestDayIncome || 0);
 
 /** Fortschritt eines Erfolgs als { ist, soll, fertig }. */
@@ -131,7 +153,7 @@ export function stand(state, erfolg, h = {}) {
 
 /** Hilfsdaten für die Prüfung: Logbuch-Fortschritt und Ruf. */
 export function hilfsdaten(state, { types = null, ruf = null } = {}) {
-  const kat = types ? logbuchKatalog(types) : null;
+  const kat = types ? logbuchKatalog(types, state?.region === 'nordsee' ? 'nordsee' : 'ostsee') : null;
   return { fortschritt: kat ? logbuchFortschritt(state, kat) : null, ruf };
 }
 
@@ -145,6 +167,9 @@ export function pruefen(state, h = {}) {
     try { fertig = stand(state, e, h).fertig; } catch { fertig = false; }
     if (!fertig) continue;
     m.erreicht[e.id] = { tag: state.day, stufe: state.stage };
+    // In einem Hafen mit Sonderregeln (P42) erreicht: Regeln merken, das Logbuch zeigt es an
+    const hf = regelnVon(state);
+    if (hf.length) m.erreicht[e.id].h = hf;
     m.neu.push(e.id);
     neu.push(e);
   }

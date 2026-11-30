@@ -11,6 +11,7 @@
 // (ohne Ereignismodul: {}). Gebaute Angebote und Bauwerke liest das Modul selbst aus dem Spielstand.
 import { GESCHICHTEN, HAEFEN, CREW, ERSATZ } from '../data/geschichten.js';
 import { random } from '../random.js';
+import { engpassArt } from '../data/kuestennamen.js';
 
 export const BY_ID = Object.fromEntries(GESCHICHTEN.map((g) => [g.id, g]));
 
@@ -105,7 +106,8 @@ function gewichtet(state, eintraege) {
 
 /** Ziele je nach Stufe und Region. */
 export function haefen(state) {
-  if (state.stage <= 2) return HAEFEN.see;
+  // Am See nur hinter einer Nehrung (engpassArt 'durchstich'); offene Küsten und die Nordsee haben Ziele an der Küste
+  if (state.stage <= 2) return state.region === 'nordsee' || engpassArt() === 'einfahrt' ? HAEFEN.kueste : HAEFEN.see;
   return HAEFEN[state.region] ?? HAEFEN.ostsee;
 }
 
@@ -115,7 +117,7 @@ export function haefen(state) {
  * bei besonderen Tagen boat.nights, sicherer Wunsch in boat.wishes, boat.tripPlan.
  * @returns {string|null} id der Geschichte
  */
-export function waehle({ state, ctx, boat, mods, umfeld = {}, nurText = false }) {
+export function waehle({ state, ctx, boat, mods, umfeld = {}, nurText = false, ohne = null }) {
   const zahlen = ctx.rules.stories;
   if (!zahlen || !boat || boat.stationed || boat.special || boat.size === 'XXL') return null;
   const st = stand(state);
@@ -142,7 +144,8 @@ export function waehle({ state, ctx, boat, mods, umfeld = {}, nurText = false })
     }
   }
   if (!g) {
-    const alltag = GESCHICHTEN.filter((x) => x.art !== 'besonders' && passt(x, info));
+    // ohne: Geschichten, die nicht in Frage kommen (Nachtrag gegen Doppelte im selben Tagesabschnitt)
+    const alltag = GESCHICHTEN.filter((x) => x.art !== 'besonders' && passt(x, info) && !ohne?.has(x.id));
     g = gewichtet(state, alltag.map((x) => ({ g: x, w: gewicht(x) }))) ?? BY_ID[ERSATZ[ART_NACH_NAECHTEN(boat.nights)]];
   }
   if (!g) return null;
@@ -236,7 +239,8 @@ export function zeitenEntzerren({ state, ctx, list }) {
       let best = -1, bestD = Infinity;
       for (let j = 0; j < list.length; j++) {
         const x = list[j];
-        if (j === i || x === erster || x.story?.id === b.story.id) continue;
+        // Flottillen (P32) kommen im Konvoi, ihre Zeiten bleiben
+        if (j === i || x === erster || x.flotte || x.story?.id === b.story.id) continue;
         if ((kurz(b) && x.arriveAt > spaet) || (kurz(x) && b.arriveAt > spaet)) continue;
         const ax = abs(x);
         if (ax === a) continue;
@@ -256,6 +260,30 @@ export function zeitenEntzerren({ state, ctx, list }) {
     if (!geaendert) break;
   }
   return getauscht;
+}
+
+/**
+ * Was zeitenEntzerren nicht tauschen konnte (kein freier Partner, zum Beispiel weil eine Flottille ihre
+ * Zeiten behält, P32): das zweite Boot bekommt eine andere Alltagsgeschichte, Aufenthalt und Wünsche
+ * bleiben. Höchstens acht Versuche je Boot. @returns {number} Zahl der neu gewählten Geschichten
+ */
+export function doppelteNeuWaehlen({ state, ctx, list, mods, umfeld = {} }) {
+  const grenzen = ctx.rules.stories?.abschnitte;
+  if (!grenzen) return 0;
+  const tag = ctx.rules.dayLength || 1;
+  const abs = (b) => abschnitt(b.arriveAt / tag, grenzen);
+  const doppelt = (b) => list.some((x) => x !== b && list.indexOf(x) < list.indexOf(b) && x.story?.id === b.story?.id && abs(x) === abs(b));
+  let n = 0;
+  for (const b of list) {
+    if (!b.story || !doppelt(b)) continue;
+    // Geschichten, die im Abschnitt dieses Boots schon vorkommen, scheiden aus (sonst trifft der Würfel
+    // bei wenigen passenden Geschichten oft wieder dieselbe, Befund P31). Kommen alle passenden schon vor
+    // (volle Häfen ab Stufe 5, kleine Boote mit wenigen Geschichten), bleibt die Ersatzgeschichte doppelt.
+    const ohne = new Set(list.filter((x) => x !== b && x.story && abs(x) === abs(b)).map((x) => x.story.id));
+    for (let versuch = 0; versuch < 8 && doppelt(b); versuch++) waehle({ state, ctx, boat: b, mods, umfeld, nurText: true, ohne });
+    n++;
+  }
+  return n;
 }
 
 /** Text für die Bootskarte: "Nur kurz aufs WC, dann weiter nach Schleimünde. Zu zweit an Bord." */
@@ -293,7 +321,10 @@ export function installiere(ctx, sim, { umfeld = () => ({}) } = {}) {
     if (!boat) return;
     waehle({ state, ctx: c, boat, mods: sim.modifiers(state, c), umfeld: lies(state) });
   });
-  const ab2 = sim.addHook(ctx, 'arrivals', zeitenEntzerren);
+  const ab2 = sim.addHook(ctx, 'arrivals', ({ state, ctx: c, list }) => {
+    zeitenEntzerren({ state, ctx: c, list });
+    doppelteNeuWaehlen({ state, ctx: c, list, mods: sim.modifiers(state, c), umfeld: lies(state) });
+  });
   // Nachts: Regattaboote bekommen für einen Regattatag morgen ihren Ausflug zur Bahn
   const ab3 = sim.addHook(ctx, 'night', ({ state, ctx: c }) => regattaPlanen(state, c, lies(state).morgen));
   return () => { ab1(); ab2(); ab3(); };

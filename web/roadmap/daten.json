@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "21.11.2026",
-  "commit": "ec2fa7a"
+  "datum": "29.11.2026",
+  "commit": "d491be0"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -655,9 +655,12 @@
    "id": "P25",
    "titel": "Stammgäste mit Wirkung und Gästepost",
    "inhalt": "Ruf am alten Platz (plan 9a), F37",
-   "thread": "neu",
+   "thread": "erledigt: Teil 1 bis 3 gebaut, auch C8, H6 bis H9 (PR 394, PR 397, stammgaeste.md)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    394,
+    397
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F37",
@@ -667,8 +670,12 @@
     "H8",
     "H9"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    85,
+    86,
+    124
+   ]
   },
   {
    "id": "P26",
@@ -733,15 +740,20 @@
    "id": "P29",
    "titel": "Baggern für tiefere Liegeplätze",
    "inhalt": "F7",
-   "thread": "neu",
+   "thread": "erledigt (PR 420, baggern.md: Steg ausbaggern im Bauen-Menü, Niedrigwasser bei Westwind)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    420
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F7"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    98,
+    99
+   ]
   },
   {
    "id": "P30",
@@ -762,31 +774,43 @@
   {
    "id": "P31",
    "titel": "Neue Gästewünsche",
-   "inhalt": "F9",
-   "thread": "neu",
+   "inhalt": "F9, B8",
+   "thread": "erledigt (PR 406, gaestewuensche.md: Wasserhähne, WLAN, Waschmaschine, Absaugstation, Hafenrundfahrt)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    406
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F9",
     "B8"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    102,
+    103
+   ]
   },
   {
    "id": "P32",
    "titel": "Flottillen",
    "inhalt": "F3, Gruppen-Ankunft",
-   "thread": "neu",
+   "thread": "erledigt (PR 393: Konvoi, gemeinsamer Steg, Funk für die Gruppe, flottillen.md; beim Selbst-Einfahren zusammen (PR 414); Rest Prio B: Boxen frei halten, gemeinsam weiterfahren)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    393,
+    414
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F3"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    83,
+    84,
+    91
+   ]
   },
   {
    "id": "P33",
@@ -811,100 +835,132 @@
    "id": "P34",
    "titel": "Wind im Hafen spürbar machen",
    "inhalt": "F5, F35",
-   "thread": "neu",
+   "thread": "erledigt (PR 392, wind.md)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    392
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F5",
     "F35"
    ],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
    "id": "P35",
    "titel": "Preisstufe am Hafenbüro",
    "inhalt": "F6",
-   "thread": "neu",
+   "thread": "erledigt (PR 413, preisstufe.md: günstig, normal, gehoben; Faustregel für die Bots, Zeitraffer wieder nahe 105)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    413
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F6"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    94,
+    95
+   ]
   },
   {
    "id": "P36",
    "titel": "Bojenfeld im See",
    "inhalt": "F10",
-   "thread": "neu",
+   "thread": "erledigt (PR 421, bojenfeld.md)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    421
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F10"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    96,
+    97
+   ]
   },
   {
    "id": "P37",
    "titel": "Havarist einschleppen",
    "inhalt": "F11",
-   "thread": "neu",
+   "thread": "erledigt (PR 408, havarie.md)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    408
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F11"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    100,
+    101
+   ]
   },
   {
    "id": "P38",
    "titel": "Eigenes Hafenfest ansetzen",
    "inhalt": "F12",
-   "thread": "neu",
+   "thread": "erledigt (PR 405, hafenfest.md)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    405
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F12"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    87,
+    88
+   ]
   },
   {
    "id": "P39",
    "titel": "Jugendtraining am Segelclub",
    "inhalt": "F13",
-   "thread": "neu",
+   "thread": "erledigt (PR 412, jugendtraining.md)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    412
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F13"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    89,
+    90
+   ]
   },
   {
    "id": "P40",
    "titel": "Seltene Besucher",
    "inhalt": "F16 (nach P21)",
-   "thread": "neu",
+   "thread": "erledigt (PR 416, docs/besucher.md)",
    "welle": 3,
-   "prs": [],
+   "prs": [
+    416
+   ],
    "abschnitt": "Welle 3: Tiefe und Hafenleben (Extras)",
    "punkte": [
     "F16"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    92,
+    93
+   ]
   },
   {
    "id": "P41",
@@ -930,122 +986,164 @@
    "id": "P42",
    "titel": "Herausforderungen, Wochenhafen und Hafen als Code",
    "inhalt": "F21, F41, F42 (nach P09, P45)",
-   "thread": "neu",
+   "thread": "erledigt: Hafen als Code (PR 468, hafencode.md), Herausforderungen (PR 471, herausforderungen.md) und Wochenhafen (PR 471, wochenhafen.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    468,
+    471
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F21",
     "F41",
     "F42"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    131,
+    132,
+    133
+   ]
   },
   {
    "id": "P43",
    "titel": "Fotoaufträge und Postkarten",
    "inhalt": "F22",
-   "thread": "bestehend: \"Spielschleife zusammenbauen und Vorschläge einbauen\" (Fotomodus)",
+   "thread": "erledigt (PR 436, Thread \"Fotoaufträge ins Spiel bringen\", fotoauftraege.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    436
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F22",
     "L6"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    122,
+    123
+   ]
   },
   {
    "id": "P44",
    "titel": "Hafenname und Flagge",
    "inhalt": "F23, F27 (Auswahl beim Start)",
-   "thread": "neu",
+   "thread": "erledigt (PR 429, Thread \"Hafenname und eigene Flagge geben\", Hafenflagge)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    429
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F23",
     "F27",
     "C05"
    ],
-   "status": "teilweise",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    112,
+    113
+   ]
   },
   {
    "id": "P45",
    "titel": "Kreativmodus",
    "inhalt": "F24",
-   "thread": "neu",
+   "thread": "erledigt (PR 464, Thread \"Kreativmodus bauen\", kreativ.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    464
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F24",
     "K7"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    129,
+    130
+   ]
   },
   {
    "id": "P46",
    "titel": "Ruhiger Abend und Serien-Akkord",
    "inhalt": "F29, F30",
-   "thread": "bestehend: \"Ton und Musik hinzufügen\"",
+   "thread": "erledigt (PR 427, Thread \"Ruhigen Abend und Serien-Akkord bauen\")",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    427
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F29",
     "F30",
     "L1"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    104,
+    105
+   ]
   },
   {
    "id": "P47",
    "titel": "Große Ankünfte ankündigen",
    "inhalt": "F31",
-   "thread": "bestehend: \"Kamera frei neigen und drehen\"",
+   "thread": "erledigt (PR 428, Thread \"Große Ankünfte ankündigen\", docs/grosse-ankuenfte.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    428
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F31"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    106,
+    107
+   ]
   },
   {
    "id": "P48",
    "titel": "Leinen annehmen beim Anlegen",
    "inhalt": "F32",
-   "thread": "bestehend: \"Schiffsanimationen umsetzen\"",
+   "thread": "erledigt (PR 430, Thread \"Leinen beim Anlegen annehmen lassen\", leinen.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    430
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F32"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    108,
+    109
+   ]
   },
   {
    "id": "P49",
    "titel": "Signalflaggen und Hafenwissen",
    "inhalt": "F33, F34 (nach P21)",
-   "thread": "neu",
+   "thread": "erledigt (PR 433, Thread \"Signalflaggen ins Spiel bringen\", signalflaggen.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    433
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F33",
     "F34"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    114,
+    115
+   ]
   },
   {
    "id": "P50",
@@ -1068,43 +1166,58 @@
    "id": "P51",
    "titel": "Hafentiere",
    "inhalt": "F38",
-   "thread": "bestehend: \"Menschen im Hafen herumlaufen lassen\"",
+   "thread": "erledigt (PR 435, docs/hafentiere.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    435
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F38"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    110,
+    111
+   ]
   },
   {
    "id": "P52",
    "titel": "Naturecke am Schilf",
    "inhalt": "F39",
-   "thread": "bestehend: \"Landschaft und Wasser gestalten\"",
+   "thread": "erledigt (PR 440, docs/naturecke.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    440
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F39"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    120,
+    121
+   ]
   },
   {
    "id": "P53",
    "titel": "Spätankömmling in der Nacht",
    "inhalt": "F40",
-   "thread": "neu",
+   "thread": "erledigt (PR 439, docs/spaetankoemmling.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    439
+   ],
    "abschnitt": "Welle 4: Langzeit, Spielgefühl, Welt (Extras)",
    "punkte": [
     "F40"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    116,
+    117
+   ]
   },
   {
    "id": "P54",
@@ -1149,10 +1262,15 @@
    "id": "P57",
    "titel": "Nordsee mit Gezeiten spielbar machen",
    "inhalt": "Revierfaktoren, Gezeiten, Schleuse, Trockenfallplätze, docs/regionen.md",
-   "thread": "bestehend: \"Hafenregionen Ostsee und Nordsee gestalten\"",
+   "thread": "erledigt: Teil 1 Gezeiten in den Regeln (PR 448), Teil 2 Tide sichtbar und Teil 3 Trockenfallplätze (PR 450), Teil 4 Schleuse (PR 452), Teil 5 Freischalten, Seekarte, Startgeld (PR 453), Teil 6 Nordsee-Küsten (PR 455); docs/nordsee.md",
    "welle": 5,
    "prs": [
-    177
+    177,
+    448,
+    450,
+    452,
+    453,
+    455
    ],
    "abschnitt": "Welle 5: Regionen und Online (Extras)",
    "punkte": [
@@ -1163,8 +1281,13 @@
     "K5",
     "K6"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    125,
+    126,
+    127,
+    128
+   ]
   },
   {
    "id": "P58",
@@ -1208,15 +1331,20 @@
    "id": "P60",
    "titel": "Hafen verschönern",
    "inhalt": "D8",
-   "thread": "neu",
+   "thread": "erledigt (PR 441, verschoenern.md)",
    "welle": 4,
-   "prs": [],
+   "prs": [
+    441
+   ],
    "abschnitt": "Zusätzliche Pakete aus den Detailpunkten",
    "punkte": [
     "D8"
    ],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    118,
+    119
+   ]
   },
   {
    "id": "P61",
@@ -1322,7 +1450,7 @@
    "id": "P66",
    "titel": "Boote ums Gelände herum führen",
    "inhalt": "T2, T3, T4, T8, T9 und P54: Bootswege nur über Wasser, um Stege und Land herum, kein Steckenbleiben und Zittern, Ankünfte einzeln und aus zufälligen Richtungen der offenen See, Engpass-Regel; Ausgangspunkt ist der Patch \"hafenmeister-engpass-fix\" (boat-channel.js, boat-routes.js, Tests boot-engpass, boot-routen)",
-   "thread": "in Arbeit (PR 180, 181, 199, 228, 240, 254, 256, 258, 262, 280, 327, 332, 351, 372, 375): Ausweichen über freies Wasser, Fahrwasserkarte; Abendstau, Pulk am Eingang und Ablegetakt (PR 228); Vorrang für Auslaufende (PR 240); Wartebojen seitlich, Anfahrt von weit draußen aus verschiedenen Richtungen (PR 280); Geduld erst ab sichtbarer Boje, Box frei bei Abreise unterwegs, Ankerfeld seltener im Rückfall (PR 327); erstes Boot vom Bildrand (PR 332); Anfahrt kürzer, Boote sichtbar an der Boje, Einfahrt als Einbahn gegen den Pulk (PR 351); Vorbeifahrer sperren die Einfahrt nicht mehr dauerhaft, Winter-Sprung ohne Geisterboote (PR 372); Boote einigen sich bei Begegnungen und weichen früher aus (PR 375). Noch offen: Pulk und \"ineinander fest\" beim gleichzeitigen Ablegen (Stufe 5, Offene Bucht), Abnahme-Serie über alle 15 Küsten; übernimmt P54",
+   "thread": "erledigt (PR 180, 181, 199, 228, 240, 254, 256, 258, 262, 280, 327, 332, 351, 372, 375, 378, 381): Ausweichen über freies Wasser, Fahrwasserkarte; Abendstau, Pulk am Eingang und Ablegetakt (PR 228); Vorrang für Auslaufende (PR 240); Wartebojen seitlich, Anfahrt von weit draußen aus verschiedenen Richtungen (PR 280); Geduld erst ab sichtbarer Boje, Box frei bei Abreise unterwegs, Ankerfeld seltener im Rückfall (PR 327); erstes Boot vom Bildrand (PR 332); Anfahrt kürzer, Boote sichtbar an der Boje, Einfahrt als Einbahn gegen den Pulk (PR 351); Vorbeifahrer sperren die Einfahrt nicht mehr dauerhaft, Winter-Sprung ohne Geisterboote (PR 372); Boote einigen sich bei Begegnungen und weichen früher aus (PR 375); Wartende halten sich rechts, eine Schlange vor der nächsten Engstelle gilt nicht mehr als Blockade (PR 378); Paddler am Ufer nur im Wasser (PR 381); Roadmap auf erledigt (PR 384). Messwert Küste 14 nach PR 378: 42 bis 90 feste Paare statt 182 bis 377. Übernimmt P54. Reste als Prio B ausgelagert, eigenes kleines Paket nach der Abnahme (Arbeitsplan Abschnitt 2): Offene Bucht Stufe 5 und 6 mit 19 bis 61 festen Paaren vor der Einfahrt in 12 Minuten Zeitraffer; neue Mole beim Wechsel auf Stufe 5 eine Probe lang unter fahrenden Booten; Vorbeifahrer im engen Fahrwasser gelegentlich dicht an Großschiffen (zwei Versuche gemessen und verworfen). Die Abnahme-Serie über alle 15 Küsten läuft.",
    "welle": 0,
    "prs": [
     81,
@@ -1340,7 +1468,10 @@
     332,
     351,
     372,
-    375
+    375,
+    378,
+    381,
+    384
    ],
    "abschnitt": "Pakete der Welle 0",
    "punkte": [
@@ -1350,7 +1481,7 @@
     "T8",
     "T9"
    ],
-   "status": "arbeit",
+   "status": "erledigt",
    "bilder": [
     30,
     37,
@@ -1362,61 +1493,91 @@
    "id": "P67",
    "titel": "Stufe-6-Annahmen lösen",
    "inhalt": "regionDone an verbund.abschlussStufe statt maxStage, Grenzen in vielfalt.js, Schlüssel 7 bis 9 in economy.js, Tests mit Test-Stufe 7; nichts Sichtbares",
-   "thread": "neu",
+   "thread": "erledigt (PR 463 und PR 467, 28.11.: Abschlussstufe verbund.abschlussStufe, stufenWert, bildStufe, tests/stufe7.test.mjs; Einträge 7 bis 9 kommen mit P70 bis P72)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    28,
+    463,
+    467
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
    "id": "P68",
    "titel": "Leistung für große Häfen",
-   "inhalt": "Detailstufen für liegende Boote, gesammeltes Zeichnen, Leistungsbudget je Szene (Abschnitt 6.6 des Plans)",
-   "thread": "neu (mit Kamera-Thread)",
+   "inhalt": "Detailstufen für liegende Boote, gesammeltes Zeichnen, Leistungsbudget je Szene (Abschnitt 6.6 des Plans); Teil 2: feste Teile an Land gesammelt (leistung-gebaeude.md)",
+   "thread": "erledigt (PR 473, Teil 2 PR 478, Fahrbild ferner Boote PR 479)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    473,
+    478,
+    479
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    135
+   ]
   },
   {
    "id": "P69",
    "titel": "Bedienung großer Häfen",
    "inhalt": "Zeiger zu wartenden Booten, Sprung zu Stegen",
-   "thread": "neu",
+   "thread": "erledigt (PR 470, Handy-Nachbesserung PR 488): Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; hafenzeichen.md Abschnitt 3a und 3b",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    470,
+    488
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    134,
+    139
+   ]
   },
   {
    "id": "P70",
    "titel": "Stufe 7 Hafenstadt",
    "inhalt": "Yachthafen Ost (Steg E), Promenade, Belegungsplan je Steg; harbor.js Stufe 7, Gelände und Seeds geprüft",
-   "thread": "neu",
+   "thread": "erledigt (PR 477, 29.11.: Steg E mit 28 Plätzen, Läden an der Promenade, Belegungsplan, Ausbau 54.000 € nach der Regionsfeier, hafenstadt.md)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    29,
+    477
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    136,
+    137,
+    138
+   ]
   },
   {
    "id": "P71",
    "titel": "Stufe 8 Fährhafen",
    "inhalt": "Fähranleger, Inselfähre nach Fahrplan",
-   "thread": "neu",
+   "thread": "erledigt (PR 497, 29.11.: Fähranleger an der Kreuzfahrtpier 230.000 €, Inselfähre nach Fahrplan mit drei Ausbauten, Gästewunsch Inselausflug, faehrhafen.md)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    29,
+    497
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    143,
+    144,
+    145
+   ]
   },
   {
    "id": "P72",
@@ -1584,12 +1745,15 @@
    "abschnitt": "Pakete aus den Funden vom 15.11.2026",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    146,
+    147
+   ]
   },
   {
    "id": "P85",
    "titel": "Zusammenspiel nach Welle 0 prüfen",
-   "inhalt": "Jorvens Auftrag vom 14.11.: alle Features noch da, neue Features im normalen Spiel wirklich genutzt, Welle 1 wirklich gefixt, Übersehenes finden. Drei Threads (Kernschleife und Regeln; Oberfläche und Geräte; Welt, Boote, Ereignisse), gemeinsame Datei docs/zusammenspiel.md",
+   "inhalt": "Jorvens Auftrag vom 14.11.: alle Features weiter vorhanden, neue Features im normalen Spiel wirklich genutzt, Welle 1 wirklich gefixt, Übersehenes finden. Drei Threads (Kernschleife und Regeln; Oberfläche und Geräte; Welt, Boote, Ereignisse), gemeinsame Datei docs/zusammenspiel.md",
    "thread": "erledigt: Teil 1 Kernschleife und Regeln erledigt (PR 354, Funde K1 bis K5), Teil 2 Oberfläche und Geräte erledigt (PR 352), beide in docs/zusammenspiel.md; Teil 3 Welt: Ausbauten je Küste geprüft (Abschnitt \"Ausbauten je Küste\", Fund W1 Durchstich nur auf Nehrungsküsten), Stegbilder je Küste, Ereignisse und Bildrate je Wetter geprüft (PR 366 und 373, Fund S1 behoben; Aufstiegsname nach Küste)",
    "welle": 1,
    "prs": [
@@ -1600,7 +1764,7 @@
    ],
    "abschnitt": "Pakete aus den Funden vom 15.11.2026",
    "punkte": [],
-   "status": "teilweise",
+   "status": "erledigt",
    "bilder": [
     77,
     78,
@@ -1640,6 +1804,41 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": []
+  },
+  {
+   "id": "P88",
+   "titel": "Engstellen nach ihrer Länge regeln",
+   "inhalt": "Reste aus P66 (Abnahme Welle 0 auf ae9e34f, 21.11.): Auslaufende warten vor der Einfahrt gegenseitig auf Vorfahrt (PC Küste 14 126 feste Proben in Stufe 5 und 6, Handy Küste 15 88, Handy Küste 3 83, PC Küste 15 25), im langen Bodden-Seegatt (Küste 4) läuft die Wartegrenze von 120 s ab und Boote stecken Bug an Bug. Konvoigröße und Wartegrenze je Engstelle aus ihrer Länge ableiten, eine feste Wartegrenze für alle verschlechtert andere Küsten (240 s gemessen und verworfen). Der Großschiff-Vortritt ist gestrichen (siehe unten). Messung über alle 15 Küsten, PC und Handy. Teil 1 (22.11.): Der Knoten sitzt an der Hafeneinfahrt, die auf allen Küsten gleich lang ist (32 m, schon Konvoi 6 und 300 s), nicht in einer langen Engstelle; darum getrennte Bahnen für Ein- und Auslaufende in offenem Wasser (bis 24 m Abstand) statt längenabhängiger Werte, gemessen über alle 15 Küsten. Teil 2 (22.11.): Vorbeifahrer und Segler, die ein Hafenboot aufhalten, fahren sofort weiter (Küste 14 Stufe 6: Ankommende stapelten sich in 3 von 8 Läufen draußen auf See, danach in 0 von 4). Teil 3 (22.11.): Auch der Seeweg hat je Richtung eine eigene Bahn; vorher trafen sich An- und Abreisende eines Seezugangs im selben Übergabepunkt am Kartenrand (Küste 15 Stufe 5: fest 16 und 14 statt 116 und 32; Bodden 2 statt 33; Küste 14 Stufe 6: Ankommende ineinander 155 und 460 statt 630 bis 10600). Großschiff-Vortritt gestrichen (Koordinator 22.11.), drei Fassungen gemessen und verworfen: Größenregel Boot gegen Boot (Bodden-Seegatt fest 208 statt 14 bis 38), größerer Abstand der Vorbeifahrer zu fahrenden Großschiffen (Bodden 0 statt 4 nahe Vorbeifahrten, Nehrung 4 statt 1), Vortritt an der Einfahrt (Küste 14 Stufe 6: Großschiffe 86 und 92 lange Proben statt 14 und 6). Abnahme durch die nächste Zeitraffer-Serie",
+   "thread": "erledigt (PR 390, 400 und Teil 3)",
+   "welle": 3,
+   "prs": [
+    390,
+    400
+   ],
+   "abschnitt": "Pakete aus den Funden vom 15.11.2026",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": [
+    82
+   ]
+  },
+  {
+   "id": "P89",
+   "titel": "Eigenes Hafenleben Nordsee",
+   "inhalt": "Lücke aus der Prüfwelle 29.11. (arbeitsplan.md Abschnitt 2a): eigene Ereignisse statt Mittsommer, Heringstage und Hanse-Woche, Ereignisse und Planer kennen das Revier; eigene Tiere (Seehunde, Austernfischer); Krabbenkutter mit Fangfahrt; eigene Musikfarbe; Fang mit Folge am Kai; data/regions.js auf Gebautes kürzen",
+   "thread": "gebaut 29.11. (PR 496): Krabbenfest, Matjestage, Kutterkorso, Sturm mit Windstau; Krabbenkutter; Seehunde, Austernfischer; Musik mit Akkordeon; Möwen und Leute am Kutter; regions.js mit Feld eigenes (nordsee.md)",
+   "welle": 5,
+   "prs": [
+    496
+   ],
+   "abschnitt": "Pakete aus den Funden vom 15.11.2026",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": [
+    140,
+    141,
+    142
+   ]
   }
  ],
  "punkte": [
@@ -1983,8 +2182,8 @@
   {
    "code": "F3",
    "text": "Flottillen: drei bis fünf Boote wollen am selben Steg liegen (Feld group)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P32, flottillen.md)",
    "pakete": [
     "P32"
    ],
@@ -2007,19 +2206,21 @@
   {
    "code": "F5",
    "text": "Windseite: bei Starkwind Außenplätze unruhig, geschützte Plätze +0,5 Anker (Feld exposed)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (PR 392, wind.md): Windlage je Platz aus Wellenweg gegen den Wind des Tages, ab Stufe 2, Zeichen beim Ziehen",
    "pakete": [
     "P34"
    ],
-   "prs": [],
+   "prs": [
+    392
+   ],
    "abschnitt": "Kernspiel"
   },
   {
    "code": "F6",
    "text": "Preisstufe am Hafenbüro: günstig, normal, gehoben, eine Entscheidung pro Saison",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P35, preisstufe.md): Preistafel im Gästebuch und Aufsteller am Hafenmeisterhaus, einmal je Saison und nach jedem Ausbau, Gäste schreiben über die Preise",
    "pakete": [
     "P35"
    ],
@@ -2029,19 +2230,21 @@
   {
    "code": "F7",
    "text": "Baggern: Wassertiefe je Steg als Bauprojekt",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P29, PR 420, baggern.md): je Steg ab Stufe 2 im Bauen-Menü, Bagger mit Schute, dazu Niedrigwasser bei starkem Westwind, an dem knapp liegende Boote im Schlick sitzen",
    "pakete": [
     "P29"
    ],
-   "prs": [],
+   "prs": [
+    420
+   ],
    "abschnitt": "Kernspiel"
   },
   {
    "code": "F8",
    "text": "Stege nachrüsten: Wasser, Strom für Steg A, Fingerstege, Beleuchtung, am Steg sichtbar",
    "status": "entfaellt",
-   "statusText": "erledigt (PR 297): Fingerstege und Steglaternen je Steg, Stromsäulen sichtbar; Strom für A entfällt (nur S-Boote), Wasser mit P31, nachruesten.md",
+   "statusText": "erledigt (PR 297): Fingerstege und Steglaternen je Steg, Stromsäulen sichtbar; Strom für A entfällt (nur S-Boote), Wasserhähne seit P31, nachruesten.md",
    "pakete": [
     "P30"
    ],
@@ -2053,8 +2256,8 @@
   {
    "code": "F9",
    "text": "Neue Wünsche: WLAN, Waschmaschine, Frischwasser, Absaugstation, Brötchen",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P31, gaestewuensche.md): Frischwasser über Wasserhähne am Steg (Stufe 2), WLAN (3), Waschmaschine ab 3 Nächten (4), Absaugstation (5), Hafenrundfahrt mit der Barkasse (6); Brötchen seit P19",
    "pakete": [
     "P31"
    ],
@@ -2064,8 +2267,8 @@
   {
    "code": "F10",
    "text": "Bojenfeld: billige Muringbojen im See für kleine Boote ohne Wünsche",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P36, bojenfeld.md): 6 Bojen ab Stufe 2, 6 weitere ab Stufe 4, Lage je Küste im tiefen Wasser, Boote S und M bis 9 m, 60 % Liegegeld, ohne Strom und Wasser, letzte Wahl für Büro und Selbst-Einfahren, kein Dauerplatz",
    "pakete": [
     "P36"
    ],
@@ -2075,8 +2278,8 @@
   {
    "code": "F11",
    "text": "Havarist wird eingeschleppt, braucht sofort einen Platz, Ruf und neuer Stammgast",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P37, havarie.md): Notruf im Meldeplatz, Box wählen, Fischer, Arbeitsboot oder Seenotretter schleppen ihn herein; Schlepplohn, +1 Anker, sofort Stammgast, Werft repariert",
    "pakete": [
     "P37"
    ],
@@ -2086,8 +2289,8 @@
   {
    "code": "F12",
    "text": "Eigenes Hafenfest einmal pro Saison ansetzen",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P38, hafenfest.md): Tag wählen, Schmuck, Musik, Marktstände, Feuerwerk, Bilanz am Abend",
    "pakete": [
     "P38"
    ],
@@ -2097,8 +2300,8 @@
   {
    "code": "F13",
    "text": "Jugendtraining: Opti-Gruppe mit Trainerboot, braucht Slip und Segelclub",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P39, jugendtraining.md): jeden 4. Saisontag Optis und Jollen über den Slip hinaus, Dreieckskurs vor den Stegen, Trainerboot braucht eine Box (feste Trainerbox möglich), wartende Boote halten das Fahrwasser frei, Beitrag und +0,2 Anker für zusehende Gäste",
    "pakete": [
     "P39"
    ],
@@ -2134,8 +2337,8 @@
   {
    "code": "F16",
    "text": "Seltene Besucher: Weltumsegler, Schweinswal, Schwäne; Logbuch und Fotomotiv",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P40): vier Schiffe mit Ehrenplatz, Schwäne und Schweinswal, Fotos im Logbuch-Reiter „Besucher“, vier Erfolge, docs/besucher.md",
    "pakete": [
     "P40"
    ],
@@ -2193,8 +2396,8 @@
   {
    "code": "F21",
    "text": "Herausforderungen mit Seed (nur Segler, kein Hafenbüro, doppelte Ankünfte)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P42 Teil 2): Neues Spiel, Herausforderung mit drei Schaltern, fest im Spielstand, Erfolge markiert, im Hafen-Code enthalten, herausforderungen.md",
    "pakete": [
     "P42"
    ],
@@ -2204,8 +2407,8 @@
   {
    "code": "F22",
    "text": "Fotoaufträge und Postkarte",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P43): Postkartenverlag bestellt Fotos, zwölf Motive (Sonnenuntergang, Anleger, voller Steg, Sonderaufträge an besonderen Tagen), Zettel und goldener Knopf im Fotomodus, Honorar, Reiter „Postkarten“ im Logbuch, Postkarte sichern, docs/fotoauftraege.md",
    "pakete": [
     "P43"
    ],
@@ -2215,8 +2418,8 @@
   {
    "code": "F23",
    "text": "Hafenname und Flagge, sichtbar an Einfahrt und Mast",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P44, Hafenflagge)",
    "pakete": [
     "P44"
    ],
@@ -2226,8 +2429,8 @@
   {
    "code": "F24",
    "text": "Kreativmodus als eigener Spielstand",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P45): Spielart Kreativ im Fenster Neues Spiel mit Startstufe 1 bis 6, volle Kasse, Ausbau ohne Ziel, keine Tagesziele und Erfolge, Chip Gestalten mit acht frei setzbaren Stücken, kreativ.md",
    "pakete": [
     "P45"
    ],
@@ -2258,9 +2461,9 @@
   },
   {
    "code": "F27",
-   "text": "Neues Spiel mit Auswahl: Hafenname, Stegbild, später Herausforderung oder Revier",
+   "text": "Neues Spiel mit Auswahl: Hafenname, Flagge, Stegbild, später Herausforderung oder Revier",
    "status": "erledigt",
-   "statusText": "erledigt für Name, Stegbild, Küste, Einführung; Herausforderung und Revier folgen",
+   "statusText": "erledigt für Name, Flagge, Stegbild, Küste, Einführung; Herausforderung und Revier folgen",
    "pakete": [
     "P09",
     "P44"
@@ -2282,30 +2485,34 @@
   {
    "code": "F29",
    "text": "Ruhiger Abend: alles kassiert und versorgt, Lichterketten an, Musik wärmer",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (PR 427, stimmung.md): Lichterketten an allen Stegen gehen vom Land nach außen an, Glockentöne, wärmere Abendmusik bis zum Morgen",
    "pakete": [
     "P46"
    ],
-   "prs": [],
+   "prs": [
+    427
+   ],
    "abschnitt": "Spielgefühl"
   },
   {
    "code": "F30",
    "text": "Serien ohne Druck: drei passgenaue Zuweisungen ergeben einen Akkord",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (PR 427, stimmung.md): Grundton, Terz, Akkord passend zur Musik, goldene Noten über der Box, ohne Zeitgrenze",
    "pakete": [
     "P46"
    ],
-   "prs": [],
+   "prs": [
+    427
+   ],
    "abschnitt": "Spielgefühl"
   },
   {
    "code": "F31",
    "text": "Große Ankünfte mit Horn, Kamera schwenkt auf Wunsch zur Einfahrt",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P47): Kreuzfahrt, Flotte, Windjammer und seltene Besucher tuten beim Einlaufen, Meldung mit Ansehen, kurze Kamerafahrt nur wenn der Spieler nichts tut, Einstellung Mit Kamera/Nur Horn/Aus, docs/grosse-ankuenfte.md",
    "pakete": [
     "P47"
    ],
@@ -2315,8 +2522,8 @@
   {
    "code": "F32",
    "text": "Leinen annehmen: Symbol am Steg, Antippen bringt Trinkgeld",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (leinen.md): Tau am Steg, Festmacher fängt die Leine, Töne je Leine, Trinkgeld 2 bis 20 €",
    "pakete": [
     "P48"
    ],
@@ -2326,8 +2533,8 @@
   {
    "code": "F33",
    "text": "Signalflaggen als Wunschanzeige, Lexikon im Logbuch",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (signalflaggen.md): Gäste setzen je Wunsch eine Flagge, erfüllte holen sie ein, Blauer Peter vor dem Auslaufen, Lexikon im Reiter Wissen",
    "pakete": [
     "P49"
    ],
@@ -2337,8 +2544,8 @@
   {
    "code": "F34",
    "text": "Hafenwissen zum Sammeln (Tonnen, Molenfeuer, Knoten, Lichter)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (signalflaggen.md): 13 Einträge zu Seezeichen, Feuer und Lichtern, Knoten, dazu Positionslichter an fahrenden Booten",
    "pakete": [
     "P49"
    ],
@@ -2348,12 +2555,14 @@
   {
    "code": "F35",
    "text": "Wind beim Anlegen: große Boote brauchen länger, bevorzugen Plätze gegen den Wind",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (PR 392, wind.md): L und XL mit Rückenwind langsamer und −0,25 Anker, Büro wählt Bug gegen den Wind",
    "pakete": [
     "P34"
    ],
-   "prs": [],
+   "prs": [
+    392
+   ],
    "abschnitt": "Seemannschaft"
   },
   {
@@ -2370,8 +2579,8 @@
   {
    "code": "F37",
    "text": "Gästepost von Stammgästen, hängt im Hafenbüro",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt: Ankündigung und Empfehlung, Pinnwand im Gästebuch",
    "pakete": [
     "P25"
    ],
@@ -2381,8 +2590,8 @@
   {
    "code": "F38",
    "text": "Hafentiere: Katze, Hund, Reiher, im Fotomodus festhalten",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (hafentiere.md): wohnen im Hafen, Tagesablauf, Antippen, Foto ins Logbuch, Erfolg Hafenfreunde",
    "pakete": [
     "P51"
    ],
@@ -2392,8 +2601,8 @@
   {
    "code": "F39",
    "text": "Naturecke: Schilfgürtel erhalten oder bebauen, nicht umkehrbar",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (naturecke.md): Schilf auf allen 15 Küsten, schützen (Bohlenweg, Taucher, +0,1 Anker) oder bebauen (Parkplatz, Geld je Abend), ohne Rückgängig",
    "pakete": [
     "P52"
    ],
@@ -2403,8 +2612,8 @@
   {
    "code": "F40",
    "text": "Spätankömmling: nachts läuft ein Boot mit Lichtern ein",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (spaetankoemmling.md): an manchen Abenden kommt der letzte Übernachter im Dunkeln mit Taschenlampe und Positionslichtern, Meldung, Schein an der Box, die Nacht wartet bis er fest ist, ein Viertel Anker Dank",
    "pakete": [
     "P53"
    ],
@@ -2414,19 +2623,21 @@
   {
    "code": "F41",
    "text": "Hafen als Code: Startwert, Stegbild, Ausbau als kurzer Code, Ansicht im Kreativmodus",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P42 Teil 1, PR 468): Spielstände, Als Code teilen; Neues Spiel, Hafen aus Code oder Link ?code=; als normaler Hafen dieselbe Welt, als Kreativ-Ansicht derselbe Ausbau, hafencode.md",
    "pakete": [
     "P42"
    ],
-   "prs": [],
+   "prs": [
+    468
+   ],
    "abschnitt": "Teilen ohne Server"
   },
   {
    "code": "F42",
    "text": "Wochenhafen: fester Startwert je Kalenderwoche, 30 Tage, Ergebniskarte als Bild",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P42 Teil 3): Spielart Wochenhafen, gleicher Hafen und Regel je Kalenderwoche, Chip mit Tag, nach Tag 30 Ergebniskarte als PNG mit Hafenbild, Flagge und Kennzahlen; Bestenliste mit P58, wochenhafen.md",
    "pakete": [
     "P42"
    ],
@@ -2648,8 +2859,8 @@
   {
    "code": "B8",
    "text": "Neue Wünsche in späten Stufen, je Stufe mindestens einer (= F9)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P31): jede Stufe 1 bis 6 hat mindestens einen neuen Wunsch, Test in tests/gaestewuensche.test.mjs",
    "pakete": [
     "P31"
    ],
@@ -2773,8 +2984,8 @@
   {
    "code": "C8",
    "text": "Stammgäste zählen beim Ruf doppelt",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P25)",
    "pakete": [
     "P25"
    ],
@@ -2888,8 +3099,8 @@
   {
    "code": "D8",
    "text": "Verschönern: Bäume, Bänke, Laternen, Kübel, Mast, Farbe",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P60): Reiter Deko im Baumenü mit Bänken, Kübeln, Bäumen, Laternen in Abschnitten und Anstrich der Hafenhäuser, Wirkung auf jede Bewertung; Mast schon mit P44, verschoenern.md",
    "pakete": [
     "P60"
    ],
@@ -3016,8 +3227,8 @@
   {
    "code": "E8",
    "text": "Neue Aufgaben für den Hafenmeister (Reservierungen, Havaristen, Feste)",
-   "status": "teilweise",
-   "statusText": "teilweise: Reservierungen erledigt (P28, PR 288); Havaristen und Feste kommen mit P37, P38",
+   "status": "erledigt",
+   "statusText": "erledigt: Reservierungen (P28, PR 288), Havaristen (P37), eigene Feste (P38)",
    "pakete": [
     "P02"
    ],
@@ -3041,7 +3252,7 @@
    "code": "Svc F2",
    "text": "Jeder Service ändert das Spiel (Slip, Mastenkran, Fahrradverleih, Räucherei, Werft)",
    "status": "erledigt",
-   "statusText": "erledigt (P23): Trailerboote am Slip, Mast legen und Radtour verlängern den Aufenthalt, Werft holt Reparaturboote, Räucherei bekommt Abendgäste; Havaristen folgen mit P37",
+   "statusText": "erledigt (P23): Trailerboote am Slip, Mast legen und Radtour verlängern den Aufenthalt, Werft holt Reparaturboote, Räucherei bekommt Abendgäste; Werft repariert eingeschleppte Havaristen (P37)",
    "pakete": [
     "P23"
    ],
@@ -3311,8 +3522,8 @@
   {
    "code": "H6",
    "text": "Lieblingsplatz eines Stammgasts",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P25): Box des letzten zufriedenen Besuchs, Stander über der Box",
    "pakete": [
     "P25"
    ],
@@ -3322,8 +3533,8 @@
   {
    "code": "H7",
    "text": "Sichtbare Treue: Wimpel je fünf Besuche",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P25): Doppelstander am Heck",
    "pakete": [
     "P25"
    ],
@@ -3333,8 +3544,8 @@
   {
    "code": "H8",
    "text": "Stammgäste wachsen mit (Wünsche, größeres Boot)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P25)",
    "pakete": [
     "P25"
    ],
@@ -3344,8 +3555,8 @@
   {
    "code": "H9",
    "text": "Leere Box während eines Tagestörns für einen Tagesgast",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P25): Box eines Dauerliegers auf Tagestörn nimmt bis zur Rückkehr am Nachmittag einen kurzen Halt (stammgaeste.md)",
    "pakete": [
     "P25"
    ],
@@ -3605,8 +3816,8 @@
   {
    "code": "K2",
    "text": "Gezeiten als Kernidee: Tiefgang nur bei Hochwasser",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P57 Teil 1: Zufahrt nur im Tidenfenster, Warten auf die Flut, docs/nordsee.md)",
    "pakete": [
     "P57"
    ],
@@ -3616,8 +3827,8 @@
   {
    "code": "K3",
    "text": "Kleinster spielbarer Kern: eigene Karte, Pegel, Tiefgang-Fenster, Kutter",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P57: Pegel und Tidenfenster Teil 1 und 2, eigene Küsten Teil 6, mehr Kutter als Revierfaktor)",
    "pakete": [
     "P57"
    ],
@@ -3627,30 +3838,34 @@
   {
    "code": "K4",
    "text": "Trockenfallen als Platzart",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P57 Teil 3: Bojenfeld im Watt, PR 450)",
    "pakete": [
     "P57"
    ],
-   "prs": [],
+   "prs": [
+    450
+   ],
    "abschnitt": "K Reviere und Nordsee"
   },
   {
    "code": "K5",
    "text": "Seekarte zum Wechseln, Spielstand und Ruf je Hafen",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P57 Teil 5: Seekarte im Fenster Neues Spiel, Revier je Spielstand, Startgeld aus dem Ruf, PR 453)",
    "pakete": [
     "P57"
    ],
-   "prs": [],
+   "prs": [
+    453
+   ],
    "abschnitt": "K Reviere und Nordsee"
   },
   {
    "code": "K6",
    "text": "Freischalten an einer Stelle festlegen",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P57 Teil 5: ECONOMY.nordsee.start.abStufe, save/reviere.js)",
    "pakete": [
     "P57"
    ],
@@ -3660,8 +3875,8 @@
   {
    "code": "K7",
    "text": "Nordsee-Stimmung bis dahin als Farbthema im Kreativ- oder Fotomodus",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P45): statt Farbthema die echte Nordsee (P57), im Kreativmodus ohne Freischalten wählbar, kreativ.md",
    "pakete": [
     "P45"
    ],
@@ -3671,12 +3886,14 @@
   {
    "code": "L1",
    "text": "Ton für Bewertung, Tagesziel, Stammgast, neues Modell, Stufenziel",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (PR 427): Stammgast und Stufenziel neu, die anderen klangen schon",
    "pakete": [
     "P46"
    ],
-   "prs": [],
+   "prs": [
+    427
+   ],
    "abschnitt": "L Hafenleben, Ton und Fotomodus"
   },
   {
@@ -3726,8 +3943,8 @@
   {
    "code": "L6",
    "text": "Fotoaufträge und Postkarte (= F22)",
-   "status": "offen",
-   "statusText": "offen",
+   "status": "erledigt",
+   "statusText": "erledigt (P43, docs/fotoauftraege.md)",
    "pakete": [
     "P43"
    ],
@@ -4392,7 +4609,7 @@
   },
   {
    "code": "C05",
-   "text": "HTML per innerHTML (render/services.js, ui/input-pc.js): heute nur interne Texte; sobald Boots-, Hafen- oder importierte Namen hineinkommen, textContent oder Escapen, dazu Test mit präparierten Namen",
+   "text": "HTML per innerHTML (render/services.js, ui/input-pc.js): heute nur interne Texte; sobald Boots-, Hafen- oder importierte Namen hineinkommen, textContent oder Escapen, dazu Test mit präparierten Namen. Hafenname erledigt mit P44 (hafenNameSauber, nur textContent/Canvas, tests/hafenflagge.test.mjs)",
    "status": null,
    "statusText": "",
    "pakete": [
@@ -4452,9 +4669,9 @@
     "P84"
    ],
    "zaehler": {
-    "erledigt": 5,
+    "erledigt": 6,
     "teilweise": 0,
-    "arbeit": 1,
+    "arbeit": 0,
     "frage": 0,
     "offen": 0,
     "entfaellt": 0,
@@ -4480,8 +4697,8 @@
     "P87"
    ],
    "zaehler": {
-    "erledigt": 11,
-    "teilweise": 1,
+    "erledigt": 12,
+    "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
     "offen": 0,
@@ -4542,16 +4759,17 @@
     "P39",
     "P40",
     "P59",
-    "P86"
+    "P86",
+    "P88"
    ],
    "zaehler": {
-    "erledigt": 9,
+    "erledigt": 21,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 11,
+    "offen": 0,
     "entfaellt": 0,
-    "alle": 20
+    "alle": 21
    }
   },
   {
@@ -4574,11 +4792,11 @@
     "P60"
    ],
    "zaehler": {
-    "erledigt": 2,
-    "teilweise": 1,
+    "erledigt": 14,
+    "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 11,
+    "offen": 0,
     "entfaellt": 0,
     "alle": 14
    }
@@ -4588,16 +4806,17 @@
    "titel": "Regionen und Online",
    "pakete": [
     "P57",
-    "P58"
+    "P58",
+    "P89"
    ],
    "zaehler": {
-    "erledigt": 0,
+    "erledigt": 2,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 2,
+    "offen": 1,
     "entfaellt": 0,
-    "alle": 2
+    "alle": 3
    }
   },
   {
@@ -4622,31 +4841,31 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 0,
+    "erledigt": 5,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 16,
+    "offen": 11,
     "entfaellt": 0,
     "alle": 16
    }
   }
  ],
  "gesamt": {
-  "erledigt": 42,
-  "teilweise": 2,
-  "arbeit": 1,
+  "erledigt": 75,
+  "teilweise": 0,
+  "arbeit": 0,
   "frage": 0,
-  "offen": 40,
+  "offen": 12,
   "entfaellt": 1,
-  "alle": 86
+  "alle": 88
  },
  "punkteGesamt": {
-  "erledigt": 166,
-  "teilweise": 6,
+  "erledigt": 209,
+  "teilweise": 5,
   "arbeit": 0,
   "frage": 1,
-  "offen": 45,
+  "offen": 3,
   "entfaellt": 1,
   "alle": 219
  },
@@ -5634,109 +5853,893 @@
    "datum": "2026-11-21",
    "quelle": "kuesten-ausbau/teil2/ereignisse-laeuft-pc.jpg",
    "nr": 81
+  },
+  {
+   "datei": "p88-pr390-pc-bahnen.jpg",
+   "pakete": [
+    "P88"
+   ],
+   "titel": "Getrennte Bahnen für Ein- und Auslaufende vor der Einfahrt",
+   "pr": 390,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "p66/bahnen/nachher-pc-1.png",
+   "nr": 82
+  },
+  {
+   "datei": "p32-pr393-handy-zusammen.jpg",
+   "pakete": [
+    "P32"
+   ],
+   "titel": "Flottille zusammen an einen Steg ziehen: Bonus im Hinweis",
+   "pr": 393,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "flottillen/handy-zusammen.png",
+   "nr": 83
+  },
+  {
+   "datei": "p32-pr393-pc-zusammen.jpg",
+   "pakete": [
+    "P32"
+   ],
+   "titel": "Flottille wird gemeinsam an einen Steg zugewiesen",
+   "pr": 393,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "flottillen/pc-zusammen.png",
+   "nr": 84
+  },
+  {
+   "datei": "p25-pr394-handy-pinnwand.jpg",
+   "pakete": [
+    "P25"
+   ],
+   "titel": "Gästepost an der Pinnwand im Hafenbüro, Stammgäste mit Lieblingsbox",
+   "pr": 394,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "stammgaeste/handy-pinnwand.png",
+   "nr": 85
+  },
+  {
+   "datei": "p25-pr394-pc-stammgast.jpg",
+   "pakete": [
+    "P25"
+   ],
+   "titel": "Stammgast meldet sich an und wünscht seinen alten Platz",
+   "pr": 394,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "stammgaeste/pc-stammgast-wartet.png",
+   "nr": 86
+  },
+  {
+   "datei": "p38-pr405-pc-planer.jpg",
+   "pakete": [
+    "P38"
+   ],
+   "titel": "Hafenfest ansetzen: Tag wählen, Schmuck, Musik, Marktstände, Feuerwerk",
+   "pr": 405,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "hafenfest/pc-s4-2-planer.png",
+   "nr": 87
+  },
+  {
+   "datei": "p38-pr405-pc-festtag.jpg",
+   "pakete": [
+    "P38"
+   ],
+   "titel": "Festtag am Hafen: Bühne, Marktstände und Wimpel",
+   "pr": 405,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "hafenfest/pc-s4-5a-buehne.png",
+   "nr": 88
+  },
+  {
+   "datei": "p39-pr412-pc-slip.jpg",
+   "pakete": [
+    "P39"
+   ],
+   "titel": "Jugendtraining: Jollen am Slip des Segelclubs",
+   "pr": 412,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "jugendtraining/pc-2-slip.png",
+   "nr": 89
+  },
+  {
+   "datei": "p39-pr412-pc-kurs.jpg",
+   "pakete": [
+    "P39"
+   ],
+   "titel": "Jugendtraining: Optis segeln ihren Kurs vor dem Hafen",
+   "pr": 412,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "jugendtraining/pc-3-kurs.png",
+   "nr": 90
+  },
+  {
+   "datei": "p32-pr414-pc-einfahrt.jpg",
+   "pakete": [
+    "P32"
+   ],
+   "titel": "Flottille fährt geschlossen ein und legt nebeneinander an",
+   "pr": 414,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "flottillen-zusammen/pc-flottille-einfahrt.png",
+   "nr": 91
+  },
+  {
+   "datei": "p40-pr416-pc-besucherschiffe.jpg",
+   "pakete": [
+    "P40"
+   ],
+   "titel": "Seltene Besucher: vier besondere Schiffe",
+   "pr": 416,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "besucher/01-vier-schiffe.png",
+   "nr": 92
+  },
+  {
+   "datei": "p40-pr416-pc-koenigsyacht.jpg",
+   "pakete": [
+    "P40"
+   ],
+   "titel": "Königsyacht meldet sich per Funk, Ehrenplatz freihalten",
+   "pr": 416,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "besucher/02-pc-funk-koenigsyacht.png",
+   "nr": 93
+  },
+  {
+   "datei": "p35-pr413-handy-preistafel.jpg",
+   "pakete": [
+    "P35"
+   ],
+   "titel": "Preistafel im Gästebuch: günstig, normal, gehoben",
+   "pr": 413,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "preisstufe/handy-3-gehoben.png",
+   "nr": 94
+  },
+  {
+   "datei": "p35-pr413-pc-tafel.jpg",
+   "pakete": [
+    "P35"
+   ],
+   "titel": "Preistafel am Hafenbüro",
+   "pr": 413,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "preisstufe/pc-4-tafel.png",
+   "nr": 95
+  },
+  {
+   "datei": "p36-pr421-pc-bojenfeld.jpg",
+   "pakete": [
+    "P36"
+   ],
+   "titel": "Bojenfeld im See mit Booten an Muringbojen",
+   "pr": 421,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "bojenfeld/pc-bojenfeld-stufe4.png",
+   "nr": 96
+  },
+  {
+   "datei": "p36-pr421-pc-boje-ziehen.jpg",
+   "pakete": [
+    "P36"
+   ],
+   "titel": "Boot auf eine Muringboje ziehen",
+   "pr": 421,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "bojenfeld/pc-boot-auf-boje-ziehen.png",
+   "nr": 97
+  },
+  {
+   "datei": "p29-pr420-pc-bagger.jpg",
+   "pakete": [
+    "P29"
+   ],
+   "titel": "Bagger vertieft einen Steg auf 2,0 m",
+   "pr": 420,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "baggern/pc-3-bagger.png",
+   "nr": 98
+  },
+  {
+   "datei": "p29-pr420-pc-schlick.jpg",
+   "pakete": [
+    "P29"
+   ],
+   "titel": "Niedrigwasser bei Westwind: Boote liegen im Schlick",
+   "pr": 420,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "baggern/pc-6-schlick.png",
+   "nr": 99
+  },
+  {
+   "datei": "p37-pr408-pc-schlepp.jpg",
+   "pakete": [
+    "P37"
+   ],
+   "titel": "Havarist wird in den Hafen geschleppt",
+   "pr": 408,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "havarie/pc-3-schlepp.png",
+   "nr": 100
+  },
+  {
+   "datei": "p37-pr408-handy-notruf.jpg",
+   "pakete": [
+    "P37"
+   ],
+   "titel": "Notruf: Box für den Havaristen wählen",
+   "pr": 408,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "havarie/handy-1-notruf.png",
+   "nr": 101
+  },
+  {
+   "datei": "p31-pr406-pc-absaugstation.jpg",
+   "pakete": [
+    "P31"
+   ],
+   "titel": "Absaugstation am Service-Steg",
+   "pr": 406,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "gaestewuensche/p31-pc-service-absaugstation.png",
+   "nr": 102
+  },
+  {
+   "datei": "p31-pr406-handy-waschhaus.jpg",
+   "pakete": [
+    "P31"
+   ],
+   "titel": "Waschhaus an Land",
+   "pr": 406,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "gaestewuensche/p31-handy-waschhaus.png",
+   "nr": 103
+  },
+  {
+   "datei": "p46-pr427-pc-lichterketten.jpg",
+   "pakete": [
+    "P46"
+   ],
+   "titel": "Ruhiger Abend: Lichterketten an den Stegen",
+   "pr": 427,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "stimmung/pc-2-lichterketten-an.png",
+   "nr": 104
+  },
+  {
+   "datei": "p46-pr427-handy-abend.jpg",
+   "pakete": [
+    "P46"
+   ],
+   "titel": "Abendstimmung im großen Hafen",
+   "pr": 427,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "stimmung/handy-1-lichterketten-stufe6.png",
+   "nr": 105
+  },
+  {
+   "datei": "p47-pr428-pc-kreuzfahrt.jpg",
+   "pakete": [
+    "P47"
+   ],
+   "titel": "Kreuzfahrtschiff läuft ein: Meldung und Kamerafahrt",
+   "pr": 428,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "ankuenfte/pc-kreuzfahrt-2-kamerafahrt.png",
+   "nr": 106
+  },
+  {
+   "datei": "p47-pr428-handy-koenigsyacht.jpg",
+   "pakete": [
+    "P47"
+   ],
+   "titel": "Königsyacht wird angekündigt",
+   "pr": 428,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "ankuenfte/handy-koenigsyacht.png",
+   "nr": 107
+  },
+  {
+   "datei": "p48-pr430-pc-trinkgeld.jpg",
+   "pakete": [
+    "P48"
+   ],
+   "titel": "Leine angenommen: Festmacher und Trinkgeld",
+   "pr": 430,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "leinen/annehmen/pc-3-trinkgeld.png",
+   "nr": 108
+  },
+  {
+   "datei": "p48-pr430-handy-symbol.jpg",
+   "pakete": [
+    "P48"
+   ],
+   "titel": "\"Leine annehmen\" an den Boxen",
+   "pr": 430,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "leinen/annehmen/handy-1-symbol.png",
+   "nr": 109
+  },
+  {
+   "datei": "p51-pr435-pc-hafenkatze.jpg",
+   "pakete": [
+    "P51"
+   ],
+   "titel": "Hafenkatze auf dem Steg",
+   "pr": 435,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "hafentiere/pc-5-katze-herz.png",
+   "nr": 110
+  },
+  {
+   "datei": "p51-pr435-pc-reiher.jpg",
+   "pakete": [
+    "P51"
+   ],
+   "titel": "Graureiher am Ufer",
+   "pr": 435,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "hafentiere/pc-3-reiher.png",
+   "nr": 111
+  },
+  {
+   "datei": "p44-pr429-pc-hafenmast.jpg",
+   "pakete": [
+    "P44"
+   ],
+   "titel": "Eigene Flagge am Hafenmast",
+   "pr": 429,
+   "geraet": "pc",
+   "datum": "2026-11-22",
+   "quelle": "hafenflagge/pc-3-hafenmast.png",
+   "nr": 112
+  },
+  {
+   "datei": "p44-pr429-handy-flagge-bauen.jpg",
+   "pakete": [
+    "P44"
+   ],
+   "titel": "Name und Flagge im Baukasten",
+   "pr": 429,
+   "geraet": "handy",
+   "datum": "2026-11-22",
+   "quelle": "hafenflagge/handy-2-flagge-bauen.png",
+   "nr": 113
+  },
+  {
+   "datei": "p49-pr433-pc-flaggen.jpg",
+   "pakete": [
+    "P49"
+   ],
+   "titel": "Signalflaggen zeigen die Wünsche der Boote",
+   "pr": 433,
+   "geraet": "pc",
+   "datum": "2026-11-27",
+   "quelle": "signalflaggen/pc-flaggen-segelboot.png",
+   "nr": 114
+  },
+  {
+   "datei": "p49-pr433-handy-wissen.jpg",
+   "pakete": [
+    "P49"
+   ],
+   "titel": "Logbuch-Reiter Wissen mit Signalflaggen",
+   "pr": 433,
+   "geraet": "handy",
+   "datum": "2026-11-27",
+   "quelle": "signalflaggen/handy-lexikon.png",
+   "nr": 115
+  },
+  {
+   "datei": "p53-pr439-pc-lampe.jpg",
+   "pakete": [
+    "P53"
+   ],
+   "titel": "Spätankömmling läuft nachts mit Lampe ein",
+   "pr": 439,
+   "geraet": "pc",
+   "datum": "2026-11-27",
+   "quelle": "spaetankoemmling/pc-2-lampe.png",
+   "nr": 116
+  },
+  {
+   "datei": "p53-pr439-handy-kajuete.jpg",
+   "pakete": [
+    "P53"
+   ],
+   "titel": "Licht in der Kajüte nach dem Festmachen",
+   "pr": 439,
+   "geraet": "handy",
+   "datum": "2026-11-27",
+   "quelle": "spaetankoemmling/handy-4-kajuete.png",
+   "nr": 117
+  },
+  {
+   "datei": "p60-pr441-pc-laternen.jpg",
+   "pakete": [
+    "P60"
+   ],
+   "titel": "Laternen, Bänke und Bäume am Abend",
+   "pr": 441,
+   "geraet": "pc",
+   "datum": "2026-11-27",
+   "quelle": "verschoenern/pc-7-nacht.png",
+   "nr": 118
+  },
+  {
+   "datei": "p60-pr441-handy-baenke.jpg",
+   "pakete": [
+    "P60"
+   ],
+   "titel": "Bänke am Wasser bauen",
+   "pr": 441,
+   "geraet": "handy",
+   "datum": "2026-11-27",
+   "quelle": "verschoenern/handy-2-vorschau-baenke.png",
+   "nr": 119
+  },
+  {
+   "datei": "p52-pr440-pc-schilf.jpg",
+   "pakete": [
+    "P52"
+   ],
+   "titel": "Naturecke: Schilfgürtel am Ufer",
+   "pr": 440,
+   "geraet": "pc",
+   "datum": "2026-11-27",
+   "quelle": "naturecke/s2-natur.png",
+   "nr": 120
+  },
+  {
+   "datei": "p52-pr440-handy-schuetzen.jpg",
+   "pakete": [
+    "P52"
+   ],
+   "titel": "Schilf schützen oder Ufer bebauen",
+   "pr": 440,
+   "geraet": "handy",
+   "datum": "2026-11-27",
+   "quelle": "naturecke/handy-schutz.jpg",
+   "nr": 121
+  },
+  {
+   "datei": "p43-pr436-pc-postkarte.jpg",
+   "pakete": [
+    "P43"
+   ],
+   "titel": "Postkarte aus dem Fotomodus: Auftrag erfüllt, Bild sichern",
+   "pr": 436,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "fotoauftraege/pc-n3-postkarte.png",
+   "nr": 122
+  },
+  {
+   "datei": "p43-pr436-handy-postkarte.jpg",
+   "pakete": [
+    "P43"
+   ],
+   "titel": "Fotoauftrag auf dem Handy: fertige Postkarte mit Lohn",
+   "pr": 436,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "fotoauftraege/handy-n3-postkarte.png",
+   "nr": 123
+  },
+  {
+   "datei": "p25-pr397-handy-tagestoern.jpg",
+   "pakete": [
+    "P25"
+   ],
+   "titel": "Dauerlieger auf Tagestörn: Box frei für einen kurzen Halt",
+   "pr": 397,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "stammgaeste/h9-handy-2-platzkarte.png",
+   "nr": 124
+  },
+  {
+   "datei": "p57-pr450-pc-pegellatte.jpg",
+   "pakete": [
+    "P57"
+   ],
+   "titel": "Nordsee: Pegellatte und Tidenstand oben links",
+   "pr": 450,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "nordsee/teil2-pc-pegellatte-hochwasser.png",
+   "nr": 125
+  },
+  {
+   "datei": "p57-pr450-handy-trockenfallen.jpg",
+   "pakete": [
+    "P57"
+   ],
+   "titel": "Nordsee: Boot fällt bei Ebbe im Watt trocken",
+   "pr": 450,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "nordsee/teil3-handy-trockenfallen-ebbe.png",
+   "nr": 126
+  },
+  {
+   "datei": "p57-pr452-pc-schleuse.jpg",
+   "pakete": [
+    "P57"
+   ],
+   "titel": "Nordsee: Schleuse an der Hafeneinfahrt, Ausbau zu Stufe 3",
+   "pr": 452,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "nordsee/teil4-pc-schleuse-offen.png",
+   "nr": 127
+  },
+  {
+   "datei": "p57-pr453-pc-seekarte.jpg",
+   "pakete": [
+    "P57"
+   ],
+   "titel": "Neues Spiel: Seekarte mit Ostsee und freigeschalteter Nordsee",
+   "pr": 453,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "nordsee/teil5-pc-seekarte-frei.png",
+   "nr": 128
+  },
+  {
+   "datei": "p45-pr464-pc-gestaltet.jpg",
+   "pakete": [
+    "P45"
+   ],
+   "titel": "Kreativmodus: frei gestalteter Hafen ohne Geld- und Zeitdruck",
+   "pr": 464,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "kreativmodus/pc-4-gestalteter-hafen.png",
+   "nr": 129
+  },
+  {
+   "datei": "p45-pr464-handy-gestalten.jpg",
+   "pakete": [
+    "P45"
+   ],
+   "titel": "Kreativmodus: Gestalten-Menü mit Bank, Baum, Laterne und mehr",
+   "pr": 464,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "kreativmodus/handy-3-gestalten.png",
+   "nr": 130
+  },
+  {
+   "datei": "p42-pr468-handy-hafencode.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Hafen als Code: Code kopieren und teilen",
+   "pr": 468,
+   "geraet": "handy",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f41-handy-1-als-code-teilen.png",
+   "nr": 131
+  },
+  {
+   "datei": "p42-pr471-pc-herausforderung.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Neues Spiel mit Herausforderung (nur Segler, ohne Hafenbüro, doppelte Ankünfte)",
+   "pr": 471,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f21-pc-1-neues-spiel.png",
+   "nr": 132
+  },
+  {
+   "datei": "p42-pr471-pc-wochenhafen.jpg",
+   "pakete": [
+    "P42"
+   ],
+   "titel": "Wochenhafen: Ergebniskarte nach der Woche",
+   "pr": 471,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "herausforderungen-p42/f42-pc-3-ergebniskarte.png",
+   "nr": 133
+  },
+  {
+   "datei": "p69-pr470-pc-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Großer Hafen: Stegschilder mit freien Plätzen",
+   "pr": 470,
+   "geraet": "pc",
+   "datum": "2026-11-28",
+   "quelle": "bedienung-p69/pc-1-stufe6-stegschilder.png",
+   "nr": 134
+  },
+  {
+   "datei": "p68-pr473-pc-voller-hafen.jpg",
+   "pakete": [
+    "P68"
+   ],
+   "titel": "Voller Seehafen mit Detailstufen für liegende Boote",
+   "pr": 473,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "leistung-p68/pc-lod.png",
+   "nr": 135
+  },
+  {
+   "datei": "p70-pr477-pc-steg-e.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Steg E im Yachthafen Ost voll belegt",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-6-steg-e-belebt.png",
+   "nr": 136
+  },
+  {
+   "datei": "p70-pr477-pc-promenade.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Läden an der Promenade",
+   "pr": 477,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/pc-3-promenade-laeden.png",
+   "nr": 137
+  },
+  {
+   "datei": "p70-pr477-handy-belegungsplan.jpg",
+   "pakete": [
+    "P70"
+   ],
+   "titel": "Stufe 7: Belegungsplan je Steg",
+   "pr": 477,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "stufe7-p70/handy-4-belegungsplan.png",
+   "nr": 138
+  },
+  {
+   "datei": "p69-pr488-handy-stegschilder.jpg",
+   "pakete": [
+    "P69"
+   ],
+   "titel": "Stegschilder mit freien Plätzen am Handy (Stufe 7)",
+   "pr": 488,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "pruefwelle/handy/handy-stufe7-stegschilder.png",
+   "nr": 139
+  },
+  {
+   "datei": "p89-pr496-pc-seehunde.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Seehunde auf der Sandbank bei Niedrigwasser",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/seehunde-pc.png",
+   "nr": 140
+  },
+  {
+   "datei": "p89-pr496-handy-krabbenkutter.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenkutter am Steg",
+   "pr": 496,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/kutter-handy.png",
+   "nr": 141
+  },
+  {
+   "datei": "p89-pr496-pc-krabbenfest.jpg",
+   "pakete": [
+    "P89"
+   ],
+   "titel": "Krabbenfest als eigenes Nordsee-Ereignis",
+   "pr": 496,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "nordsee-p89/krabbenfest-pc.png",
+   "nr": 142
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre am Fähranleger",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-am-anleger.png",
+   "nr": 143
+  },
+  {
+   "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Inselfähre legt nach Fahrplan ab",
+   "pr": 497,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/pc-faehre-legt-ab.png",
+   "nr": 144
+  },
+  {
+   "datei": "p71-pr497-handy-faehre-anleger.jpg",
+   "pakete": [
+    "P71"
+   ],
+   "titel": "Stufe 8: Fähre mit Autos am Anleger",
+   "pr": 497,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "ausbau-p71/handy-faehre-am-anleger.png",
+   "nr": 145
+  },
+  {
+   "datei": "p84-pr513-pc-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff verholt im Bodden ohne Pierberührung",
+   "pr": 513,
+   "geraet": "pc",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/pc-kueste4-verholen.png",
+   "nr": 146
+  },
+  {
+   "datei": "p84-pr513-handy-verholen.jpg",
+   "pakete": [
+    "P84"
+   ],
+   "titel": "Kreuzfahrtschiff dreht vor der Pier (Handy)",
+   "pr": 513,
+   "geraet": "handy",
+   "datum": "2026-11-29",
+   "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png",
+   "nr": 147
   }
  ],
  "neueBilder": [
-  81,
-  80,
-  79,
-  77,
-  76,
-  75,
-  73,
-  71,
-  69
+  147,
+  145,
+  142,
+  139,
+  138,
+  135,
+  134,
+  133,
+  131
  ],
  "merges": [
   {
-   "datum": "2026-11-21",
-   "titel": "Roadmap-Pflege: P66 Ausweichen (PR 375), P85 Teil 3 fertig (PR 373)",
-   "pr": 377,
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bilder für P84 Großschiffwege (PR 513)",
+   "pr": 514,
    "pakete": [
-    "P66",
-    "P85"
+    "P84"
    ]
   },
   {
-   "datum": "2026-11-21",
-   "titel": "Zusammenspiel 3 Teil 2: Stegbilder je Küste, Ereignisse, Bildrate je Wetter (P85 Teil 3 fertig)",
-   "pr": 373,
-   "pakete": [
-    "P85"
-   ]
-  },
-  {
-   "datum": "2026-11-21",
-   "titel": "P66: Boote einigen sich bei Begegnungen und weichen früher aus",
-   "pr": 375,
-   "pakete": [
-    "P66"
-   ]
-  },
-  {
-   "datum": "2026-11-21",
-   "titel": "Roadmap-Pflege: P66 mit PR 372",
-   "pr": 376,
-   "pakete": [
-    "P66"
-   ]
-  },
-  {
-   "datum": "2026-11-21",
-   "titel": "Gesten-Test wartet auf Signale statt fester Zeiten (Fernglas, Möwen, Wellenring)",
-   "pr": 374,
+   "datum": "2026-11-29",
+   "titel": "Kreuzfahrtschiff verholt ohne Pierberührung (alle 15 Küsten, Stufe 7 und 8)",
+   "pr": 513,
    "pakete": []
   },
   {
-   "datum": "2026-11-21",
-   "titel": "Schichttest: Schichten 21 bis 23 (Ruf, Ereignisse, Angebote) und Serie 11",
-   "pr": 371,
+   "datum": "2026-11-29",
+   "titel": "Inselfähre streift Pier P nicht mehr, Großschiffprüfung zählt Stege und fremde Wannen",
+   "pr": 512,
    "pakete": []
   },
   {
-   "datum": "2026-11-21",
-   "titel": "P66: Vorbeifahrer sperren die Einfahrt nicht mehr dauerhaft, Winter-Sprung ohne Geisterboote",
-   "pr": 372,
-   "pakete": [
-    "P66"
-   ]
-  },
-  {
-   "datum": "2026-11-21",
-   "titel": "Roadmap-Pflege: P85 Teil 3 (PR 366) mit Bildern",
-   "pr": 370,
-   "pakete": [
-    "P85"
-   ]
-  },
-  {
-   "datum": "2026-11-21",
-   "titel": "Arbeitsplan: Stand 21.11., Welle 0 bis 2 bis auf P66-Pulk und P85 Teil 3 fertig",
-   "pr": 369,
-   "pakete": [
-    "P66",
-    "P85"
-   ]
-  },
-  {
-   "datum": "2026-11-21",
-   "titel": "Erfolge-Meldung unter Last stabil: zählt Bildzeit, hält unter Zeiger oder Fokus",
-   "pr": 368,
+   "datum": "2026-11-29",
+   "titel": "Nordsee-Schwierigkeit an die Ostsee angleichen",
+   "pr": 510,
    "pakete": []
   },
   {
-   "datum": "2026-11-21",
-   "titel": "Ausbauten je Küste: Durchstich nur auf Nehrungsküsten (P85 Teil 3)",
-   "pr": 366,
+   "datum": "2026-11-29",
+   "titel": "Zeitraffer: Laden mit längerer Frist und zweitem Versuch",
+   "pr": 509,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Wellenbrecher an offenen Küsten bis ans Ufer führen",
+   "pr": 507,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Arbeitsplan: Prüfwelle, P71, P89 gemergt; Abnahme 0ae327e8; Nordsee über Land und Tempo, danach P72",
+   "pr": 508,
    "pakete": [
-    "P85"
+    "P71",
+    "P89",
+    "P72"
    ]
   },
   {
-   "datum": "2026-11-21",
-   "titel": "Einfahren-Knopf bleibt im Bild, Meldeplatz rechnet die Zeitsteuerung immer mit (Schichttest F6)",
-   "pr": 367,
+   "datum": "2026-11-29",
+   "titel": "Kartenprüfung Küste 1 bis 3: Hafenort nie mehr auf einer Insel",
+   "pr": 502,
    "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Kartenprüfung 10-12: Straßendamm zum Kai, Pieranlagen nicht mehr als Insel",
+   "pr": 503,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Roadmap-Pflege: Bilder und PR 497 für P71 Stufe 8 Fährhafen",
+   "pr": 506,
+   "pakete": [
+    "P71"
+   ]
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Kartenprüfung Küste 7 bis 9: Namen je Küste, Molen und Kaimauern an offenen Küsten, Zufahrt zum Kreuzfahrtplatz im Watt",
+   "pr": 501,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-29",
+   "titel": "Stufe 8 Fährhafen: Fähranleger und Inselfähre nach Fahrplan (P71)",
+   "pr": 497,
+   "pakete": [
+    "P71"
+   ]
   }
  ]
 }

@@ -18,10 +18,14 @@
 //   weather     Wetter für Landschaft, Ton und Effekte: wind, fog, rain, snow, sun je 0 bis 1
 //   evening     optional: Abendeffekt (z. B. 'feuerwerk')
 //   title, teaser, text   Texte für die Ankündigung (kurz, ohne Story)
+//   revier      optional: nur in diesem Revier ('ostsee' oder 'nordsee', P89). Ohne: in beiden
+//   statt       optional: Gegenstück im anderen Revier (Krabbenfest statt Mittsommer), nur zur Beschreibung
+//   fassung     optional: andere Texte je Revier ({ nordsee: { title, teaser, text } }), siehe fuerRevier()
 //
 // Felder in EVENTS (für events/scheduler.js):
 //   stage, every, duration, weight, requires, season, announceDays, mods, protect { building, factor },
 //   amTag (fester Saisontag), gross (eigener Platz im Planer, lange vorher angekündigt), menschen, bauten,
+//   selbst (kommt nicht von selbst, der Spieler setzt es an: Hafenfest P38), eigen (Zahlen dazu),
 //   nachspiel { tage, mods, modsVorbereitet, title, text }
 
 // Standardwerte, wenn nichts los ist. Die Sim liest diese Felder, alle sind optional.
@@ -62,6 +66,14 @@ const TEXTE = [
     teaser: 'Morgen zieht ein Sturm auf',
     text: 'Von See läuft niemand ein, Gäste bleiben eine Nacht länger. Wer offen am Stegkopf liegt, bewertet schlechter.',
     weather: { wind: 1, fog: 0.2, rain: 1, sun: 0 },
+    // An der Nordsee drückt der Sturm das Wasser in die Bucht (Windstau, features/gezeiten.js zeigt es am Pegel)
+    fassung: {
+      nordsee: {
+        title: 'Sturm mit Windstau',
+        teaser: 'Morgen Sturm aus Nordwest, das Wasser steigt',
+        text: 'Der Wind drückt das Wasser hoch, das Sieltor bleibt zu. Von See läuft niemand ein, Gäste bleiben eine Nacht länger. Wer offen am Stegkopf liegt, bewertet schlechter.',
+      },
+    },
   },
   {
     id: 'regatta',
@@ -73,14 +85,15 @@ const TEXTE = [
   {
     id: 'hafenfest',
     title: 'Hafenfest',
-    teaser: 'Morgen ist Hafenfest',
-    text: 'Traditionssegler laufen ein, viele Tagesgäste an Land. Abends Feuerwerk.',
+    teaser: 'Morgen ist dein Hafenfest',
+    text: 'Dein Hafenfest: Boote kommen von überall, viele Besucher an Land. Der Hafen wird voll.',
     weather: { wind: 0.3, fog: 0, rain: 0, sun: 0.9 },
     evening: 'feuerwerk',
   },
   // Neue Ereignisse (P24, F17). Was ein gebauter Service dazu beiträgt, steht in economy.js (bauten).
   {
     id: 'mittsommer',
+    revier: 'ostsee',
     title: 'Mittsommer',
     teaser: 'Morgen ist Mittsommer',
     text: 'Die hellste Nacht des Jahres. Viele Gäste am Strand, Crews bleiben eine Nacht länger.',
@@ -89,6 +102,7 @@ const TEXTE = [
   },
   {
     id: 'heringstage',
+    revier: 'ostsee',
     title: 'Heringstage',
     teaser: 'Morgen beginnen die Heringstage',
     text: 'Zwei Tage Frühjahrsfang. Viele Besucher kommen für Räucherfisch an den Hafen.',
@@ -103,10 +117,43 @@ const TEXTE = [
   },
   {
     id: 'hansewoche',
+    revier: 'ostsee',
     title: 'Hanse-Woche',
     teaser: 'In zehn Tagen beginnt die Hanse-Woche',
-    text: 'Vier Tage Fest: Traditionssegler, große Schiffe und viele Besucher. Abends Feuerwerk.',
+    text: 'Zwei Tage Fest: Traditionssegler, große Schiffe und viele Besucher. Abends Feuerwerk.',
     weather: { wind: 0.35, fog: 0, rain: 0, sun: 0.9 },
+    evening: 'feuerwerk',
+  },
+  // Nordsee (P89): eigene Feste statt Mittsommer, Heringstage und Hanse-Woche. Vorbilder: Krabbenkutter-Regatta
+  // und Kutterkorso in Greetsiel, Neuharlingersiel und Büsum, Matjestage in Emden und Glückstadt.
+  // Die Zahlen sind die ihres Gegenstücks (economy.js), das Balancing bleibt gleich.
+  {
+    id: 'krabbenfest',
+    revier: 'nordsee',
+    statt: 'mittsommer',
+    title: 'Krabbenfest',
+    teaser: 'Morgen ist Krabbenfest',
+    text: 'Am Kai wird um die Wette gepult, die Kutter sind geschmückt. Viele Besucher, Crews bleiben eine Nacht länger.',
+    weather: { wind: 0.3, fog: 0, rain: 0, sun: 0.9 },
+    evening: 'laternen',
+  },
+  {
+    id: 'matjestage',
+    revier: 'nordsee',
+    statt: 'heringstage',
+    title: 'Matjestage',
+    teaser: 'Morgen beginnen die Matjestage',
+    text: 'Der erste Matjes der Saison. Viele Besucher kommen für Matjesbrötchen an den Hafen.',
+    weather: { wind: 0.4, fog: 0.1, rain: 0, sun: 0.6 },
+  },
+  {
+    id: 'kutterkorso',
+    revier: 'nordsee',
+    statt: 'hansewoche',
+    title: 'Kutterkorso',
+    teaser: 'In zehn Tagen ist Kutterkorso',
+    text: 'Zwei Tage Fest: Die Krabbenkutter fahren geschmückt in langer Reihe hinaus, Gastschiffe und viele Besucher kommen. Abends Feuerwerk.',
+    weather: { wind: 0.35, fog: 0, rain: 0, sun: 0.85 },
     evening: 'feuerwerk',
   },
 ];
@@ -117,7 +164,23 @@ export const NACHSPIEL_TEXTE = {
   regatta: { title: 'Nach der Regatta', text: 'Nachzügler der Regatta suchen heute einen Platz.' },
   hafenfest: { title: 'Nach dem Hafenfest', text: 'Das Fest hat sich herumgesprochen: mehr Besucher.' },
   hansewoche: { title: 'Nach der Hanse-Woche', text: 'Noch zwei Tage mehr Besucher und Traditionssegler.' },
+  kutterkorso: { title: 'Nach dem Kutterkorso', text: 'Noch zwei Tage mehr Besucher und Gastschiffe.' },
 };
+
+/** Revier eines Spielstands oder Planers: 'nordsee' oder 'ostsee' (alles andere zählt als Ostsee). */
+export const revierVon = (r) => (r === 'nordsee' ? 'nordsee' : 'ostsee');
+
+/** Gibt es dieses Ereignis im Revier? (def.revier fehlt: in beiden) */
+export const imRevier = (def, revier) => !def?.revier || def.revier === revierVon(revier);
+
+/**
+ * Ereignis mit den Texten seines Reviers (def.fassung[revier]), sonst unverändert. Für Ankündigung,
+ * Wetterbericht und Meldungen; Zahlen und id bleiben gleich.
+ */
+export function fuerRevier(def, revier) {
+  const f = def?.fassung?.[revierVon(revier)];
+  return f ? { ...def, ...f } : def;
+}
 
 // Jahreslauf: Saison und Winter aus ECONOMY.zeit. Im Winter gibt es keine Ereignisse,
 // die Boote stehen im Winterlager.
@@ -132,6 +195,8 @@ export const YEAR = {
   // Wind je Jahreszeit (P20 G5), Zuschlag auf das Alltagswetter
   wind: Object.fromEntries(Object.entries(Z.jahreszeitWirkung || {}).map(([id, w]) => [id, w.wind ?? 0])),
   winterWeather: { wind: 0.3, fog: 0.2, rain: 0, snow: 1, sun: 0.3 },
+  // Windrichtung je Tag (P34, world/wind.js windRichtung)
+  windRichtung: ECONOMY.wind ?? null,
 };
 
 // Abstände und Zufall
@@ -162,6 +227,9 @@ export function mitZahlen(texte, zahlen) {
     if (z.amTag) def.amTag = z.amTag;
     if (z.menschen) def.menschen = z.menschen;
     if (z.bauten) def.bauten = z.bauten;
+    // Eigenes Fest (P38): plant sich nicht selbst, der Spieler setzt es an (features/hafenfest.js)
+    if (z.selbst) def.selbst = true;
+    if (z.eigen) def.eigen = z.eigen;
     const n = zahlen.nachspiel?.[t.id];
     if (n) def.nachspiel = { tage: n.tage, mods: n.wirkung ?? {}, modsVorbereitet: n.wirkungVorbereitet ?? null, ...(NACHSPIEL_TEXTE[t.id] ?? {}) };
     return def;

@@ -555,6 +555,21 @@ export async function init(game) {
     const rechtsStehen = h.height < 500 && k && k.x < h.width * 0.6;
     let breite = rechtsStehen ? Math.min(300, rechts - 12) : Math.min(360, rechts - 12);
     let links = rechtsStehen ? rechts - breite : null;
+    // Querformat: Die Blase steht ganz neben dem Kreis, nie halb darüber (iPhone quer: wartendes Boot
+    // knapp links der Mitte lag sonst halb unter der rechten Blase). Lieber etwas schmaler auf der
+    // gewohnten Seite (rechts, dort liegen selten die Stege), sonst links daneben.
+    if (h.height < 500 && k && !nebenSeite) {
+      const frei = { rechts: rechts - (k.x + k.w / 2 + 10), links: k.x - k.w / 2 - 10 - 12 };
+      const deckt = (lx, b) => k.x + k.w / 2 > lx - 6 && k.x - k.w / 2 < lx + b + 6;
+      if (deckt(links ?? 12, breite)) {
+        const seite = rechtsStehen ? (frei.rechts >= 220 ? 'rechts' : frei.links >= 220 ? 'links' : null)
+          : (frei.links >= 220 ? 'links' : frei.rechts >= 220 ? 'rechts' : null);
+        if (seite) {
+          breite = Math.min(breite, frei[seite]);
+          links = seite === 'rechts' ? rechts - breite : null;
+        }
+      }
+    }
     if (nebenSeite) {
       links = seite + 10;
       breite = Math.min(rechtsStehen ? 300 : 360, rechts - links - 10);
@@ -614,7 +629,8 @@ export async function init(game) {
   function halte(an) {
     if (!api.holdBoat) return;
     if (an) {
-      for (const b of api.waitingBoats()) if (!b.held) { api.holdBoat(b.id, true); gehalten.add(b.id); }
+      // Auch die Geduld ruht: Wer den Text noch liest, soll das erste Boot nicht wegfahren sehen
+      for (const b of api.waitingBoats()) if (!gehalten.has(b.id)) { api.holdBoat(b.id, true, { geduld: false }); gehalten.add(b.id); }
     } else if (gehalten.size) {
       for (const id of gehalten) if (id !== api.selected) api.holdBoat(id, false);
       gehalten.clear();
@@ -672,7 +688,14 @@ export async function init(game) {
     // Flaches Querformat: immer mittig rahmen, der Steg liegt dort sonst knapp über dem Rand
     const f = freieFlaeche(60);
     if (!QUER.matches && imBild(punktAufBildschirm(best.w), f)) return;
-    game.camera.flyTo((bp.x + mx) / 2, (bp.z + mz) / 2);
+    // Liegt das Boot noch weit draußen (PC: die Kamera ist zum anfahrenden Boot gefahren), passt die Mitte
+    // allein nicht: dann so weit herauszoomen, dass Boot und Steg beide im Bild sind (nie hinein, gedeckelt).
+    const cam = game.camera;
+    const seite = (cam.screenW || 1) / (cam.screenH || 1);
+    const noetig = Math.max(Math.abs(bp.x - mx), Math.abs(bp.z - mz) * seite) * 1.5 + 20;
+    const breite = Number.isFinite(cam.viewWidth) && noetig > cam.viewWidth
+      ? Math.min(noetig, cam.viewWidth * 2.2) : undefined;
+    cam.flyTo((bp.x + mx) / 2, (bp.z + mz) / 2, breite);
   }
 
   function setzeKreis() {
@@ -706,7 +729,7 @@ export async function init(game) {
   }
   const darf = () => !game.meldungen || game.meldungen.darf('einstieg');
   function hinweisTakt(e) {
-    const ruhig = !document.body.classList.contains('card-open') && !document.body.classList.contains('building') && !document.body.classList.contains('foto') && !document.body.classList.contains('hm-feier-an');
+    const ruhig = !document.body.classList.contains('card-open') && !document.body.classList.contains('building') && !document.body.classList.contains('foto') && !document.body.classList.contains('hm-feier-an') && !document.querySelector('.hm-save-backdrop');
     if (aktuell?.startsWith('hinweis:')) {
       const jetzt = performance.now();
       const dt = Math.min(250, Math.max(0, jetzt - hinweisTaktZuletzt));
@@ -758,7 +781,8 @@ export async function init(game) {
 
   function entscheide() {
     // Überblicksflug beim Laden (main.js, body.hm-ueberblick): nichts zeigen, Willkommen zählt erst danach
-    if (document.body.classList.contains('hm-ueberblick')) {
+    // Ebenso solange ein Fenster der Spielstände über allem liegt (Start-Karte, beschädigter Stand)
+    if (document.body.classList.contains('hm-ueberblick') || document.querySelector('.hm-save-backdrop')) {
       tipp.hidden = true; ring.hidden = true; k = null;
       willkommenSeit = performance.now();
       return;

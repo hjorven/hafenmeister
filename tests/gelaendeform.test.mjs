@@ -10,7 +10,7 @@ import { FORMEN, formSetzen, formWaehlen } from '../web/js/render/landschaft/for
 import { HAFEN } from '../web/js/data/harbor.js';
 import { leuchttuerme } from '../web/js/render/landschaft/gelaende.js';
 
-const STUFEN = [1, 2, 3, 4, 5, 6];
+const STUFEN = [1, 2, 3, 4, 5, 6, 7];
 
 test('Engpass ist in jeder Stufe und jedem Revier breit genug, auch bei Niedrigwasser', () => {
   for (const name of Object.keys(REGIONEN)) {
@@ -219,6 +219,20 @@ test('Viele Seeds je Küstentyp: Fahrwasser, Wartebojen, Liegeplätze und Leucht
         assert.ok(-punkt(l[0], l[1], Number(st), reg).h >= soll - 0.4, `Typ ${F.nr} Seed ${seed}: ${p.id} Stufe ${st} zu flach`);
       }
       for (const [x, y] of leuchttuerme()) assert.ok(punkt(x, y, 3, reg).h > 0.3, `Typ ${F.nr} Seed ${seed}: Leuchtturm bei ${x},${y} im Wasser`);
+    }
+  } finally { formSetzen(1); }
+});
+
+test('Kein Wellenbrecher läuft durch den Yachthafen Ost (Steg E, Stufe 7 und 8)', () => {
+  // Fund 30.11.2026: Der Anschluss des Ostwalls lief auf Küste 3 Seed 7, 7/8 und 10/5 bei x 284 über Steg E
+  try {
+    for (const [nr, seed] of [[3, 7], [7, 8], [10, 5], [1, 1]]) {
+      formSetzen(nr, seed);
+      for (const st of [7, 8]) for (const m of molen(st)) {
+        const xs = m.punkte.map((q) => q[0]), ys = m.punkte.map((q) => q[1]);
+        const quer = Math.max(...xs) > 226 && Math.min(...xs) < 362 && Math.min(...ys) < 200;
+        assert.ok(!quer, `Typ ${nr} Seed ${seed} Stufe ${st}: ${m.name} liegt im Yachthafen Ost ${JSON.stringify(m.punkte)}`);
+      }
     }
   } finally { formSetzen(1); }
 });

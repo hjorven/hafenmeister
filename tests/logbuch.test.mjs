@@ -130,7 +130,7 @@ test('Katalog und Fortschritt: alle Modelle aller Größen, gesehene werden gez�
 });
 
 test('Spielstand Version 2 wird Version 3: Logbuch bleibt, letzte Tage kommen in die Chronik', async () => {
-  assert.equal(SAVE_VERSION, 3);
+  assert.ok(SAVE_VERSION >= 3);   // seit P44 Version 4 (Flagge), der Umbau von 2 nach 3 gilt weiter
   const { ctx, state } = await neu(9, 2);
   spiele(state, ctx, 34);
   // So sah ein Stand vor P21 aus: kein modules.logbuch
@@ -195,6 +195,16 @@ test('Texte für Steckbrief und fehlende Modelle', () => {
   assert.equal(L.fehltText({ minStage: 2 }, { minStage: 2 }, 3), 'Noch nicht gesehen');
 });
 
+test('Nordsee (P89): Fischerplätze bekommen zuerst Krabbenkutter', async () => {
+  const { ctx, state } = await neu(5, 5);
+  for (const b of Object.values(state.boats)) if (b.stationed && b.typeId === 'M4') sim.unstationBoat(state, ctx, b.id);
+  state.region = 'nordsee';
+  sim.runDay(state, ctx);
+  const fischer = Object.values(state.boats).filter((b) => b.stationed && b.typeId === 'M4').map((b) => b.modelId);
+  assert.ok(fischer.length >= 2, 'mehrere Fischerplätze');
+  assert.ok(fischer.includes('M4-6') && fischer.includes('M4-7'), `Krabbenkutter zuerst: ${fischer}`);
+});
+
 test('Fischkutter: freie Fischerplätze bekommen erst Kutter, die noch fehlen; zur neuen Saison wechseln sie', async () => {
   const { ctx, state } = await neu(5, 5);
   sim.runDay(state, ctx);
@@ -207,7 +217,9 @@ test('Fischkutter: freie Fischerplätze bekommen erst Kutter, die noch fehlen; z
   while (state.day <= seasonDays + winterDays) { sim.runDay(state, ctx); sim.collectAll(state, ctx, true); }
   sim.runDay(state, ctx);
   const alle = new Set(state.logbook.M4);
-  const modelle = ctx.typeById.M4.models.filter((m) => (m.fromStage ?? 1) <= 5).map((m) => m.id);
+  // Krabbenkutter gibt es nur an der Nordsee (P89), dieser Hafen liegt an der Ostsee
+  const modelle = sim.modelleImRevier(ctx.typeById.M4, state).filter((m) => (m.fromStage ?? 1) <= 5).map((m) => m.id);
+  assert.ok(!modelle.some((id) => id === 'M4-6' || id === 'M4-7') && !alle.has('M4-6') && !alle.has('M4-7'), 'keine Krabbenkutter an der Ostsee');
   assert.deepEqual([...alle].sort(), [...new Set([...erste, ...fischer()])].sort());
   assert.ok(alle.size > erste.length, 'neue Saison bringt andere Kutter');
   assert.ok(alle.size >= Math.min(modelle.length, 2 * erste.length));

@@ -12,7 +12,7 @@ const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)'
 export const KARTEN = [
   {
     bild: 'schiff', titel: 'Boote warten an den Bojen',
-    text: 'Gastboote kommen übers Wasser und warten an den gelben Bojen. Nach einer Weile fahren sie selbst in eine freie Box; passt keine, fahren sie weiter. Der Ring über dem Boot zeigt seine Geduld, Pfeile am Rand zeigen Boote außerhalb des Bildes.',
+    text: `Gastboote kommen übers Wasser und warten an den gelben Bojen. Nach einer Weile fahren sie selbst in eine freie Box; passt keine, fahren sie weiter. Der Ring über dem Boot zeigt seine Geduld, Pfeile am Rand zeigen Boote außerhalb des Bildes; nach dem ${TOUCH ? 'Antippen' : 'Anklicken'} führt derselbe Pfeil zum nächsten wartenden Boot. Ab zwei Stegen zeigen Schilder am Steg die freien Plätze: ${TOUCH ? 'antippen' : 'anklicken'} fährt hin, zweimal zeigt den ganzen Steg.`,
   },
   {
     bild: 'pfeil', titel: 'Boot einweisen',
@@ -23,8 +23,8 @@ export const KARTEN = [
   {
     bild: 'muenze', titel: 'Liegegeld einstreichen',
     text: TOUCH
-      ? 'Liegt ein Boot fest, zahlt es: Tipp auf die Münze oder streich mit dem Finger über mehrere. Was liegen bleibt, holt abends der Hafenmeister, aber nicht ganz.'
-      : 'Liegt ein Boot fest, zahlt es: Klick auf die Münze oder fahr mit gedrückter Maustaste über mehrere. Was liegen bleibt, holt abends der Hafenmeister, aber nicht ganz.',
+      ? 'Liegt ein Boot fest, zahlt es: Tipp auf die Münze oder streich mit dem Finger über mehrere. Was liegen bleibt, holt abends der Hafenmeister, aber nicht ganz. Steht beim Anlegen ein Tau am Steg, tipp es an: Du nimmst die Leinen an, die Crew gibt Trinkgeld.'
+      : 'Liegt ein Boot fest, zahlt es: Klick auf die Münze oder fahr mit gedrückter Maustaste über mehrere. Was liegen bleibt, holt abends der Hafenmeister, aber nicht ganz. Steht beim Anlegen ein Tau am Steg, klick es an: Du nimmst die Leinen an, die Crew gibt Trinkgeld.',
   },
   {
     bild: 'tempo2', titel: 'Zeit',
@@ -41,6 +41,12 @@ export const KARTEN = [
     text: 'Links liegen jeden Morgen drei Tagesziele zur Wahl, leicht, mittel und schwer. Eins nimmst du; geschafft bringt es Geld, einen Bau-Gutschein, Deko oder besseren Ruf. Darunter steht das Ziel der Ausbaustufe: Ist es geschafft, kann der Hafen wachsen.',
   },
 ];
+
+/** Im Kreativmodus (P45) ersetzt diese Karte die Tagesziele: dort gibt es nichts zu verdienen. */
+export const KREATIV_KARTE = {
+  bild: 'gestalten', titel: 'Kreativmodus',
+  text: `Alles ist kostenlos, Ausbaustufen gehen jederzeit im Baumenü (Reiter Hafen). Links unter „Gestalten“ setzt du Bänke, Bäume, Laternen und Hafenkram frei aufs Land: Stück wählen, aufs Land ${TOUCH ? 'tippen' : 'klicken'}; ein gesetztes Stück ${TOUCH ? 'antippen' : 'anklicken'} zum Drehen, Verschieben oder Wegnehmen. Erfolge zählen hier nicht.`,
+};
 
 const CSS = `
 body #hm-hilfe.hm-hilfe { position: absolute; z-index: 42; inset: 0; margin: auto; translate: none; height: fit-content;
@@ -108,7 +114,16 @@ export function init(game) {
   (document.getElementById('hud-top') || host).append(knopf);
 
   const klein = () => typeof matchMedia === 'function' && matchMedia('(max-width: 599px), (max-height: 499px)').matches;
+  // Letzte Karte: im Kreativmodus "Kreativmodus" statt "Tagesziele und Ausbau"
+  const letzte = liste.lastElementChild;
+  const letzteKarte = KARTEN[KARTEN.length - 1];
   function oeffnen() {
+    const k = game.kreativ?.an?.() ? KREATIV_KARTE : letzteKarte;
+    const summary = letzte.querySelector('summary');
+    if (summary.querySelector('strong').textContent !== k.titel) {
+      summary.replaceChildren(pixelBild(k.bild, 40), el('strong', {}, k.titel));
+      letzte.querySelector('details > span').textContent = k.text;
+    }
     const offen = !klein();
     for (const d of liste.querySelectorAll('details')) d.open = offen;
     tafel.hidden = false;

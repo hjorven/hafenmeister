@@ -5,7 +5,15 @@
 // Haefen (Entscheidung Jorven, 11.11.2026, docs/plan.md Abschnitt 9).
 // Neue Felder nur anhaengen. Aendert sich die Bedeutung eines Feldes, REVIER_FORMAT hochzaehlen.
 
-export const REVIER_FORMAT = 1;
+// 2 (P57): wasser.tide ist nur noch true/null, die Zahlen stehen in ECONOMY.nordsee
+// 3 (P57 Teil 6): kuesten neu; spiel und schiffe entfernt (die Zahlen stehen in ECONOMY.nordsee: Revierfaktoren,
+//   Bootsarten, Startgeld), freischalten.stufe steht in ECONOMY.nordsee.start.
+// 4 (P89): natur, wetter, platzarten, dienste, bauprojekte, ereignisse und musik entfernt (Ideen, die das Spiel
+//   nicht kannte). Neu "eigenes": was das Revier im Spiel wirklich anders macht, mit Verweis auf die Daten;
+//   tests/regionen.test.mjs prüft, dass jeder Eintrag dort existiert.
+// Das Spiel liest: id, name, hafenname, freischalten, kuesten, farben, licht, wasser. vorbilder, karte, kueste
+// und bauweise beschreiben das Revier für Modelle (docs/regionen.md), eigenes ist die Übersicht.
+export const REVIER_FORMAT = 4;
 
 export const REVIER_REIHENFOLGE = ['ostsee', 'nordsee'];
 
@@ -35,24 +43,17 @@ export const REVIERE = {
       typisch: ['Bäderarchitektur mit weißen Balkonen', 'Backstein mit roten Ziegeln', 'Fischerkate mit Reetdach',
         'gelbes Fachwerk mit schwarzen Balken', 'falunrote Holzhäuser mit weißen Ecken', 'Bootsschuppen in Reihe an einer Holzpromenade'],
     },
-    natur: {
-      baeume: ['kiefer', 'birke', 'buche'],
-      pflanzen: ['strandhafer', 'kartoffelrose', 'heckenrose', 'heidekraut'],
-      tiere: ['moewe', 'schwan', 'eiderente'],
-      deko: ['strandkorb-blau', 'strandkorb-gruen', 'duenenzaun', 'rettungsring', 'findling', 'fahrrad', 'fahnenmast', 'mittsommerbaum'],
-    },
     wasser: { wellen: 0.3, farbeSchaum: '#ffffff', tide: null },
-    wetter: { windMittel: 3, sturm: 0.03, nebel: 0.03, regen: 0.12 },
-    schiffe: {
-      haeufigkeit: { S1: 1.3, S2: 1.5, S4: 1.2, S5: 1.2, M2: 1.2, XL1: 1.2 },
-      abStufe: {},
+    // Küstentypen (render/landschaft/natur.js), aus denen ein neuer Hafen hier wählt: alle
+    kuesten: null,
+    // Was es nur hier gibt: Feste (data/events.js revier), Tiere (data/besucher.js revier),
+    // Musik (audio/audio.js MUSIK)
+    eigenes: {
+      feste: ['mittsommer', 'heringstage', 'hansewoche'],
+      tiere: ['schwaene'],
+      boote: [],
+      musik: 'MUSIK',
     },
-    spiel: { hafengeld: 1.0, ankuenfte: 1.0, naechte: [1, 3], abendAnteil: 0.25, startgeld: 500 },
-    platzarten: ['fels', 'boje'],
-    dienste: ['strandkorbvermietung', 'eisdiele', 'fischbroetchen', 'raeucherei', 'fahrradverleih', 'saunafloss'],
-    bauprojekte: ['durchstich', 'seebruecke', 'bojenfeld'],
-    ereignisse: ['segelwoche', 'hafenfest', 'holzbootfestival', 'mittsommerfest', 'sommergewitter', 'kreuzfahrttag'],
-    musik: { stimmung: 'sonnig, leicht, gemütlich', instrumente: ['akustikgitarre', 'akkordeon', 'glockenspiel', 'geige'], geraeusche: ['moewen', 'brandung-leise', 'fallen-klappern', 'fahnenleine'] },
   },
 
   nordsee: {
@@ -60,7 +61,8 @@ export const REVIERE = {
     name: 'Nordsee',
     hafenname: 'Sielhafen',
     vorbilder: ['Neuharlingersiel', 'Greetsiel', 'Büsum'],
-    freischalten: { nach: 'ostsee', stufe: 5 },
+    // Stufe und Startgeld: ECONOMY.nordsee.start (save/reviere.js)
+    freischalten: { nach: 'ostsee' },
     karte: 'nehrung',
     kueste: { typ: 'deich-watt', text: 'grüner Deich mit Schafen, Salzwiesen, Watt mit Prielen, der Hafen liegt hinter dem Siel' },
     farben: {
@@ -78,28 +80,26 @@ export const REVIERE = {
       holz: '#d7b98a', akzent: '#c8393b', fensterAbend: '#ffd27a', fahne: ['#000000', '#dd0000', '#ffce00'],
       typisch: ['dunkelroter Klinker', 'Giebelhäuser am Hafen', 'rot-weißer Leuchtturm', 'Siel mit Tor im Deich'],
     },
-    natur: {
-      baeume: ['weissdorn-windschief', 'pappel'],
-      pflanzen: ['strandflieder', 'queller', 'salzwiese'],
-      tiere: ['schaf', 'austernfischer', 'seehund-fern'],
-      deko: ['leuchtturm', 'pegel', 'krabbenkorb', 'kutternetz', 'deichtor'],
-    },
     wasser: {
       wellen: 0.45,
       farbeSchaum: '#f1f0e8',
-      // Tidenhub in Metern, Periode in Spieltagen (1 Spieltag = 2 Minuten), Spring-Nipp-Zyklus in Spieltagen
-      tide: { hub: 2.8, periodeTage: 1.035, springNippTage: 15, springFaktor: 0.2, phase: 0 },
+      // Ebbe und Flut: die Zahlen stehen in ECONOMY.nordsee.gezeiten (data/economy.js), die Rechnung in
+      // features/gezeiten-regeln.js (P57, docs/nordsee.md)
+      tide: true,
     },
-    wetter: { windMittel: 5, sturm: 0.07, nebel: 0.1, regen: 0.18 },
-    schiffe: {
-      haeufigkeit: { M4: 2.0, L4: 1.6, M3: 1.2, L2: 0.4, L1: 0.7, XL3: 1.5, 'Seenotrettungskreuzer': 1.5 },
-      abStufe: { M4: 1, L4: 3 },
+    // Küstentypen der Nordsee (P57 Teil 6): Watt mit Halligen, Flussmündung (Sielhafen an Ems, Weser, Elbe),
+    // Nehrung (Barriereinseln wie die Ostfriesischen Inseln), Inselhafen, Strandhaken (wie der Ellenbogen auf Sylt).
+    // Schären, Förde, Bodden, Steilküste und die echten Karten 11 bis 15 gibt es nur an der Ostsee.
+    kuesten: [7, 3, 1, 10, 9],
+    // Was es nur hier gibt (P57, P89, docs/nordsee.md): Ebbe und Flut mit Siel (wasser.tide), eigene Feste
+    // (data/events.js revier, statt der Ostsee-Feste), Seehunde als seltener Besuch (data/besucher.js),
+    // Austernfischer im Watt (render/austernfischer.js), Krabbenkutter (data/boats/m.js revier),
+    // Musik mit Akkordeon und Bordun (audio/audio.js MUSIK_NORDSEE)
+    eigenes: {
+      feste: ['krabbenfest', 'matjestage', 'kutterkorso'],
+      tiere: ['seehunde', 'austernfischer'],
+      boote: ['M4-6', 'M4-7'],
+      musik: 'MUSIK_NORDSEE',
     },
-    spiel: { hafengeld: 1.15, ankuenfte: 0.9, naechte: [1, 3], abendAnteil: 0.25, startgeld: 1200 },
-    platzarten: ['trockenfallen'],
-    dienste: ['fischbroetchen', 'krabbenverkauf', 'wattfuehrung', 'inselfaehre'],
-    bauprojekte: ['schleuse', 'deichtor'],
-    ereignisse: ['sturmflut', 'kutterkorso', 'krabbenfest', 'kreuzfahrttag'],
-    musik: { stimmung: 'rau, weit, warm', instrumente: ['akkordeon', 'tinwhistle', 'kontrabass'], geraeusche: ['austernfischer', 'wind', 'kutterdiesel', 'wattknistern'] },
   },
 };

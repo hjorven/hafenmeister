@@ -15,8 +15,9 @@ import {
   erklaerung, zufrieden, rufErklaerung,
 } from './gaestebuch-daten.js';
 import { VORRANG } from './meldungen.js';
-import { ANGEBOT_BILDER } from './wunsch-bilder.js';
+import { ANGEBOT_BILDER, NEUE_BILDER } from './wunsch-bilder.js';
 import { ANGEBOT_TEXTE } from '../data/wuensche-texte.js';
+import { einFenster } from './fenster.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12, wie ui/oberflaeche.js)
 const FARBE = { s: '#e0962a', y: '#ffd95a', o: '#7a5212' };
@@ -31,10 +32,12 @@ const PIXEL = {
   warten: ['............', '...######...', '..#......#..', '.#...#....#.', '.#...#....#.', '.#...#....#.', '.#...####.#.', '.#........#.', '.#........#.', '..#......#..', '...######...', '............'],
   buch: ['............', '.####..####.', '#....##....#', '#.##.##.##.#', '#....##....#', '#.##.##.##.#', '#....##....#', '#.##.##.##.#', '#....##....#', '#....##....#', '.####..####.', '............'],
   zu: ['............', '.##......##.', '.###....###.', '..###..###..', '...######...', '....####....', '....####....', '...######...', '..###..###..', '.###....###.', '.##......##.', '............'],
+  // Preisstufe (P35): Münze mit Pfeil nach oben, zu teuer für das Gebotene
+  teuer: ['......#.....', '.....###....', '....#####...', '......#.....', '..oooooooo..', '.oyyyyyyyyo.', '.oyyo##oyyo.', '.oyyyyyyyyo.', '.oyyo##oyyo.', '.oyyyyyyyyo.', '..oooooooo..', '............'],
 };
 
 // Wünsche an Angebote an Land (P19): dieselben Bilder wie über dem Boot (ui/wunsch-bilder.js)
-for (const [k, b] of Object.entries(ANGEBOT_BILDER)) PIXEL[k] = b.raster;
+for (const [k, b] of Object.entries({ ...ANGEBOT_BILDER, ...NEUE_BILDER })) PIXEL[k] = b.raster;
 
 function pixelSvg(raster) {
   const h = raster.length;
@@ -118,9 +121,12 @@ export function init(game) {
     if (pos?.sichtbar) warteschlange.push({ id, eintrag, grund, gut, anim, seit: performance.now() });
     else meldung(eintrag, grund, gut);       // Boot nicht im Bild: kurze Meldung am Rand
     const jetzt = performance.now();
-    if (jetzt - letzterTon > 700) {
+    // Ton: Boot im Bild höchstens alle 1,5 s, Boot außerhalb leiser und höchstens alle 6 s (bei 8x legt
+    // morgens der halbe Hafen ab, sonst klingelt es pausenlos)
+    const imBild = !!pos?.sichtbar;
+    if (jetzt - letzterTon > (imBild ? 1500 : 6000)) {
       letzterTon = jetzt;
-      game.audio?.sfx?.('bewertung', { anker: eintrag.note });
+      game.audio?.sfx?.('bewertung', { anker: eintrag.note, volume: imBild ? 1 : 0.5 });
     }
     game.emit('gaestebuch:bewertung', { id, note: eintrag.note, grund, zufrieden: gut, imBild: !!pos?.sichtbar });
     if (!rafLaeuft) { rafLaeuft = true; letztesBild = performance.now(); requestAnimationFrame(schritt); }
@@ -294,6 +300,7 @@ export function init(game) {
 
   function oeffnen() {
     if (!state()) return;
+    if (!offen) fensterAuf();
     fokusVorher = document.activeElement;
     offen = true;
     zeichne();
@@ -339,10 +346,21 @@ export function init(game) {
     return el('p', { class: 'hm-gb-klein hm-gb-auszeichnung' }, bild, el('span', {}, t));
   }
 
+  // Wasserhähne gibt es je Steg (P31): der Steg, an dem gerade die meisten Gäste liegen, sonst der erste
+  function wasserZiel() {
+    let liste = [];
+    try { liste = game.bauen?.eintraege?.().filter((x) => x.nachruesten === 'wasser' && !x.gesperrt) ?? []; } catch { liste = []; }
+    if (!liste.length) return null;
+    const sim = game.sim;
+    const n = (steg) => sim?.mooredBoats?.().filter((b) => !b.stationed && sim.ctx.berthById[b.berthId]?.jetty === steg).length ?? 0;
+    return [...liste].sort((a, b) => n(b.steg) - n(a.steg))[0].key;
+  }
+
   function bauKnopf(key) {
     // Versorgung baut das Bauwerk, ein Angebotswunsch den Service (P19)
     // weiter Weg (P19 B9): das Sanitärgebäude (WC Stufe 3) bringt WC und Dusche an eine zweite Stelle
     const ziel = { wc: 'versorgung:wc', dusche: 'versorgung:dusche', essen: 'versorgung:essen', diesel: 'versorgung:diesel', strom: 'versorgung:strom',
+      wlan: 'versorgung:wlan', waesche: 'versorgung:waesche', absaugen: 'versorgung:absaugen', wasser: wasserZiel(),
       'weit:wc': 'versorgung:wc', 'weit:dusche': 'versorgung:wc' }[key]
       ?? (ANGEBOT_TEXTE[key] ? `angebot:${ANGEBOT_TEXTE[key].service}` : null);
     if (!ziel || !game.bauen?.eintraege) return null;
@@ -417,7 +435,11 @@ export function init(game) {
     const fuss = el('p', { class: 'hm-gb-klein hm-gb-fuss' },
       rufErklaerung(state()));
 
-    const koerper = el('div', { class: 'hm-gb-koerper' }, rufTeil, gruendeTeil, listeTeil, fuss);
+    // Pinnwand mit Gästepost und Stammgästen (P25, ui/gaestepost.js), ganz oben
+    const pinnwand = game.gaestepost?.abschnitt?.() ?? null;
+    // Preistafel am Hafenbüro (P35, features/preisstufe.js): gleich unter der Pinnwand
+    const preise = game.preisstufe?.abschnitt?.() ?? null;
+    const koerper = el('div', { class: 'hm-gb-koerper' }, pinnwand, preise, rufTeil, gruendeTeil, listeTeil, fuss);
     const scroll = panel.querySelector('.hm-gb-koerper')?.scrollTop ?? 0;
     panel.replaceChildren(kopf, koerper);
     koerper.scrollTop = scroll;
@@ -446,6 +468,7 @@ export function init(game) {
   game.on('ready', () => { rufKnopf(); menueEinhaengen(); setTimeout(() => { rufKnopf(); menueEinhaengen(); }, 0); });
   game.on('tap', ({ pick } = {}) => { if (pick?.type === 'building' && BUERO.has(pick.id)) oeffnen(); });
   game.on('ui:cancel', schliessen);
+  const fensterAuf = einFenster(game, 'gaestebuch', schliessen);
   window.addEventListener('keydown', (e) => {
     if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return;
     if (offen && e.key === 'Escape') { schliessen(); e.preventDefault(); return; }

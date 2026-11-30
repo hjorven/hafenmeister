@@ -25,7 +25,10 @@ const MODULES = [
   './render/boats/verkehr.js',
   './render/boat-anim.js',
   './render/boat-view.js',
+  './render/boot-lod.js',              // P68: Detailstufen und Sammelzeichnen für Boote (docs/leistung-boote.md)
+  './render/sammler.js',               // P68 Teil 2: feste Teile an Land gesammelt zeichnen (docs/leistung-gebaeude.md)
   './render/paeckchen.js',             // P27: Päckchen, Boote längsseits an anderen Booten
+  './render/stammgast-zeichen.js',     // P25: Treuewimpel am Heck, Lieblingsplatz eines Stammgasts
   './render/people.js',
   './ui/input-pc.js',
   './ui/input-touch.js',
@@ -37,6 +40,7 @@ const MODULES = [
   './ui/vorschau.js',
   './ui/meldungen.js',                 // Meldungs-Ordnung: höchstens eine schwebende Meldung zugleich
   './ui/hafenzeichen.js',              // P55: Auslastung an Gebäuden, Zeiger am Rand zu wartenden Booten
+  './ui/stegschilder.js',              // P69: Stegschilder mit freien Plätzen, Tippen fährt zum Steg
   './ui/hafengesten.js',               // P26: Hafenhorn, Fernglas, Möwen, Wellenring, Glocke
   './audio/audio.js',
   './state.js',
@@ -45,6 +49,11 @@ const MODULES = [
   './features/winter.js',
   './features/nachruesten.js',         // P30: Fingerstege und Laternen an bestehenden Stegen
   './features/umbauen.js',            // P59: zwei Boxen zur Doppelbox umbauen und zurück
+  './features/baggern.js',            // P29: Stege ausbaggern für Boote mit mehr Tiefgang
+  './features/bojenfeld.js',          // P36: Bojenfeld im See für kleine Boote (docs/bojenfeld.md)
+  './features/belegungsplan.js',      // P70: Belegungsplan je Steg in der Leitstelle (docs/hafenstadt.md)
+  './features/naturecke.js',          // P52: Schilfgürtel am Ufer schützen oder bebauen (docs/naturecke.md)
+  './features/verschoenern.js',       // P60: Hafen verschönern, Reiter Deko im Baumenü (docs/verschoenern.md)
   './features/versorgung.js',
   './features/auszeichnung.js',
   './features/platzschilder.js',
@@ -52,6 +61,10 @@ const MODULES = [
   './geschichten/geschichten.js',      // Bootsgeschichten: Anlass je Boot (docs/bootsgeschichten.md)
   './features/tagesziele.js',
   './features/wetterflagge.js',
+  './features/wind.js',                // P34: Wind im Hafen, Windlage der Plätze, Anlegen gegen den Wind
+  './features/hafenfest.js',           // P38: eigenes Hafenfest einmal je Saison (docs/hafenfest.md)
+  './features/preisstufe.js',          // P35: Preisstufe am Hafenbüro, einmal je Saison (docs/preisstufe.md)
+  './features/jugendtraining.js',      // P39: Jugendtraining am Segelclub (docs/jugendtraining.md)
   './features/hafen-schauen.js',
   './features/einstieg.js',
   './features/aufstieg.js',
@@ -59,11 +72,27 @@ const MODULES = [
   './save/index.js',
   './ui/tagesabschluss.js',
   './ui/gaestebuch.js',
+  './ui/gaestepost.js',                // P25: Gästepost an der Pinnwand im Hafenbüro, Stammgäste-Liste
   './ui/logbuch.js',                   // Logbuch und Hafenchronik (P21)
   './features/erfolge.js',             // Erfolge, Reiter im Logbuch, Dinge im Hafen (P22)
   './ui/funk-anmeldung.js',            // Anmeldung per Funk, Box freihalten (P28)
+  './features/besucher.js',            // Seltene Besucher, Ehrenplatz, Fotomotive (P40)
+  './features/grosse-ankunft.js',      // P47: Horn und kurze Kamerafahrt, wenn ein großes Schiff einläuft
+  './features/fotoauftraege.js',       // P43: Fotoaufträge und Postkarten (docs/fotoauftraege.md)
+  './features/havarie.js',             // P37: Havarist einschleppen (Bild und Meldung lädt das Modul selbst)
+  './features/stimmung.js',            // P46: ruhiger Abend mit Lichterketten, Serien-Akkord (docs/stimmung.md)
+  './features/leinen.js',              // P48: Leinen annehmen beim Anlegen (docs/leinen.md)
+  './render/signalflaggen.js',         // P49: Signalflaggen als Wunschanzeige, Positionslichter (docs/signalflaggen.md)
+  './features/hafenwissen.js',         // P49: Hafenwissen sammeln, Lexikon im Logbuch (docs/signalflaggen.md)
+  './features/spaetankoemmling.js',    // P53: Spätankömmling läuft nachts mit Lichtern ein (docs/spaetankoemmling.md)
   './ui/statistik.js',                 // Statistik der letzten 30 Tage, Saisons (P41)
+  './features/hafenflagge.js',         // P44: Hafenname und eigene Flagge, Mast, Schilder, Fenster
   './ui/oberflaeche.js',
+  './features/gezeiten.js',            // P57: Nordsee mit Ebbe und Flut (Zufahrt, Pegel, docs/nordsee.md)
+  './features/nordsee-leben.js',       // P89: Kutter mit Fang, Möwen und Leuten; Kutterkorso (docs/nordsee.md)
+  './render/schleuse.js',             // P57 Teil 4: Schleuse im Durchstich an der Nordsee (docs/nordsee.md)
+  './features/kreativ.js',            // P45: Kreativmodus, frei bauen und gestalten (docs/kreativ.md)
+  './features/wochenhafen.js',        // P42: Wochenhafen, 30 Tage, Ergebniskarte (docs/wochenhafen.md)
 ];
 
 async function loadModules(game) {

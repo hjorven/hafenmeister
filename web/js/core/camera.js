@@ -189,9 +189,11 @@ export class CameraRig {
     this._schwung.yaw = this._schwung.pitch = 0;
   }
 
-  // flyTo: Blickpunkt weich zu (x, z) fahren
-  flyTo(x, z) {
-    this._fly = { x, z };
+  // flyTo: Blickpunkt weich zu (x, z) fahren. breite (Meter, optional) zieht den Zoom in derselben
+  // Fahrt mit (P69: Zeiger und Stegschilder). Schieben oder Zoomen zum Finger bricht beides ab.
+  flyTo(x, z, breite) {
+    const w = Number.isFinite(breite) ? THREE.MathUtils.clamp(breite, this.minWidth, Math.max(this.maxWidth, this._homeWidth || 0)) : null;
+    this._fly = { x, z, w };
   }
 
   // Jedes Bild aus der Spielschleife, dt in Sekunden (laeuft auch in der Pause)
@@ -213,8 +215,16 @@ export class CameraRig {
     if (this._fly) {
       const dx = this._fly.x - this.target.x;
       const dz = this._fly.z - this.target.z;
-      if (Math.hypot(dx, dz) < 0.05) { this.target.x = this._fly.x; this.target.z = this._fly.z; this._fly = null; }
-      else { this.target.x += dx * k; this.target.z += dz * k; }
+      const f = this._fly;
+      const dw = f.w != null ? f.w - this.viewWidth : 0;
+      // Steht der Blickpunkt am Rand fest (rig.rand klemmt ihn jedes Bild zurück), endet die Fahrt dort
+      const fest = k > 0 && f.px === this.target.x && f.pz === this.target.z;
+      if (k > 0) { f.px = this.target.x; f.pz = this.target.z; }
+      if ((Math.hypot(dx, dz) < 0.05 || fest) && Math.abs(dw) < 0.05) {
+        this.target.x = f.x; this.target.z = f.z;
+        if (f.w != null) this.viewWidth = f.w;
+        this._fly = null;
+      } else { this.target.x += dx * k; this.target.z += dz * k; if (f.w != null) this.viewWidth += dw * k; }
       changed = true;
     }
     const s = this._schwung;

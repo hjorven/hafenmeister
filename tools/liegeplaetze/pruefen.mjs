@@ -12,6 +12,7 @@
 import { HAFEN } from '../../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../../web/js/data/boat-catalog.js';
 import { RULES } from '../../web/js/data/rules.js';
+import { BILD_MAX_STUFE } from '../../web/js/data/stufen-grenzen.js';
 import { berthsFromHarbor, whyNotFit } from '../../web/js/sim.js';
 import { liegeGeometrie, liegeRumpf, liegeVersatz, stegTeile, schneiden, strecke, zugleich, ABSTAND_M, U } from '../../web/js/data/liegelage.js';
 
@@ -117,7 +118,7 @@ async function main() {
     for (const f of nr === 0 || arg("--form") != null ? formen : [1]) {
       formSetzen(f, seed ?? 1);
       const h = stegbildSetzen(kopie(), nr);
-      for (let stufe = 1; stufe <= 6; stufe++) {
+      for (let stufe = 1; stufe <= BILD_MAX_STUFE; stufe++) {
         const sb = seebrueckeStrecke(stufe);
         const bruecke = brueckenFlaeche(sb);
         const land = (x, y) => punkt(x, y, stufe, ostsee).h >= 0;

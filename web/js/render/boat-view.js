@@ -14,9 +14,10 @@
 import * as THREE from 'three';
 import { addBoat, berthFromPlatz } from './boat-anim.js';
 import { HAFEN } from '../data/harbor.js';
+import { ECONOMY } from '../data/economy.js';
 import { wimpelAn } from './wimpel-regel.js';
 import { seebrueckeStrecke } from './landschaft/strand.js';
-import { molen } from './landschaft/gelaende.js';
+import { molen, SCHWIMMWELLENBRECHER } from './landschaft/gelaende.js';
 import { baueKarte, route, hindernisseAusHafen, bootMass, erreichbar, befahrbar, sichtlinie, zellMitte, freiBei, einfahrtAlsEinbahn } from '../world/fahrwasser.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
@@ -85,7 +86,7 @@ export function init(game) {
     const t = game.time;
     for (const b of bojenGruppe.children) {
       const ph = b.userData.phase;
-      b.position.y = Math.sin(t * 1.6 + ph) * 0.06 - 0.05;
+      b.position.y = Math.sin(t * 1.6 + ph) * 0.06 - 0.05 + (game.landscape?.pegel ?? 0); // mit dem Pegel (Nordsee, P57)
       b.rotation.x = Math.sin(t * 1.3 + ph) * 0.08;
       b.rotation.z = Math.cos(t * 1.1 + ph) * 0.08;
     }
@@ -199,6 +200,13 @@ export function init(game) {
     const p = HAFEN.plaetze.find((q) => q.id === platzId);
     if (!p) return null;
     const st = stufe();
+    // Bojenfeld (P36): Muringboje im See, das Boot macht mit dem Bug an der Boje fest und schwojt im Wind
+    if (p.art === 'boje') {
+      const l = p.lage?.[String(st)];
+      if (!l) return null;
+      const abstand = (ECONOMY.bojenfeld?.abstand ?? 22) * 0.62;
+      return { id: p.id, x: l[0] * 0.62, z: -l[1] * 0.62, heading: windFrom(), kind: 'buoy', abstand, length: 2, width: 2 };
+    }
     let b;
     try { b = berthFromPlatz(p, st, HAFEN); } catch { return null; }
     // Was die Stege-Grafik tatsaechlich gezeichnet hat, gewinnt (gleiche Stufe, gleiche Lage)
@@ -456,6 +464,25 @@ export function init(game) {
   }
   // Einfahrt zwischen den Molen (Einbahn-Abschnitt): so viele Boote je Richtung zugleich
   const EINFAHRT_KONVOI = 6;
+  // Abfahrtsgrenze, nur auf Kuesten mit einem einzigen Weg nach draussen (alle Seezugaenge verlassen die
+  // Karte an derselben Stelle, etwa Kueste 14): dort bildete eine Massenabfahrt eine lange stehende Schlange.
+  // So viele Boote sind dann hoechstens zugleich im Revier am Auslaufen, bevor das naechste ablegt.
+  // Auf allen anderen Kuesten gilt keine Grenze: wer wartet, haelt seine Box besetzt, und das kostete dort
+  // 4 bis 8 Punkte abgewiesene Gaeste und bis zu 10 Tage bis zum Ziel, ohne dass es einen Stau zu loesen gab.
+  const AUSLAUFEND_MAX = 11;
+  const TRICHTER_M = 60;
+  let trichter = { karte: null, ja: false };
+  function einWegNachDraussen() {
+    const k = karteJetzt();
+    if (trichter.karte === k) return trichter.ja;
+    const pts = zugaenge({ length: 8, beam: 3, draft: 1.2 }).map((z) => seeTeil(z).uebergabe);
+    const xs = pts.map((q) => q.x), zs = pts.map((q) => q.z);
+    const ja = pts.length > 0 && Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) < TRICHTER_M;
+    trichter = { karte: k, ja };
+    return ja;
+  }
+  // In offenem Wasser liegen die Bahnen der Ein- und der Auslaufenden so weit auseinander (Meter)
+  const BAHN_ABSTAND_M = 24;
   let einfahrtNr = -1;
   let karte = null, karteSig = '', karteAlt = true, karteHindernisse = { linien: [], rechtecke: [] };
   const flaechen = new Map();         // Groessenklasse -> { r, t, sektoren }
@@ -465,13 +492,16 @@ export function init(game) {
     // Seebruecke: liegt je Form, Seed und Stufe anders und steht erst fest, wenn das Gelaende gebaut
     // ist (vorher null) - deshalb Teil der Signatur, sonst bliebe eine frueh gebaute Karte ohne Bruecke
     const sb = seebrueckeStrecke(st, (ls?.region?.id ?? ls?.region) === 'nordsee' ? 'nordsee' : 'ostsee');
-    const sig = `${sb ? sb.fuss.map(Math.round).join(',') : '-'}|${st}|${ls?.stufe ?? ''}|${ls?.region ?? ''}|${game.stegbild?.aktuell?.()?.nr ?? HAFEN.stegbild?.nr ?? 0}|${game.gelaende?.aktuell?.()?.nr ?? 1}|${game.gelaende?.aktuell?.()?.seed ?? 1}`;
+    const bfSig = (ls?.bojenfeld ?? []).slice(0, 1).map((b) => `${Math.round(b.x)},${Math.round(b.z)}`).join('') || '-';
+    const sig = `${bfSig}|${sb ? sb.fuss.map(Math.round).join(',') : '-'}|${st}|${ls?.stufe ?? ''}|${ls?.region ?? ''}|${game.stegbild?.aktuell?.()?.nr ?? HAFEN.stegbild?.nr ?? 0}|${game.gelaende?.aktuell?.()?.nr ?? 1}|${game.gelaende?.aktuell?.()?.seed ?? 1}`;
     if (karte && !karteAlt && sig === karteSig) return karte;
     const tiefe = ls?.tiefeBei ? (x, z) => ls.tiefeBei(x, z) : () => 3;
     const w = ls?.warteplaetze ?? {};
     const weich = [];
     for (const bj of w.bojen ?? []) weich.push({ x: bj.x, z: bj.z, r: 14, kosten: 8 });
     for (const a of w.ankerplaetze ?? []) weich.push({ x: a.x, z: a.z, r: (a.schwoikreisM ?? 8) + 4, kosten: 6 });
+    // Bojenfeld (P36): Durchfahrt zwischen den Muringbojen meiden (wer zu einer Boje will, kommt trotzdem hin)
+    for (const bj of ls?.bojenfeld ?? []) weich.push({ x: bj.x, z: bj.z, r: 12, kosten: 6 });
     // Molen samt Steinschuettung am Kopf (terrain.js: Steine bis 0,95 Breiten um den Kopf) sind hart,
     // auch wo das Gelaenderaster sie zwischen zwei Zellen verliert (Feature-Test: Bug im Molenkopf)
     const h = hindernisseAusHafen(HAFEN, st, { seebruecke: sb });
@@ -482,6 +512,12 @@ export function init(game) {
       linien.push({ punkte: pts, breite: w * 0.9 });
       const k = pts[pts.length - 1];
       linien.push({ punkte: [k, { x: k.x + 0.01, z: k.z }], breite: 2 * (w * 0.95 + 0.9) });
+    }
+    // Schwimmwellenbrecher ab Stufe 4 (Pontonkette, render/buildings.js): hart, sonst fuhren Boote hindurch.
+    // Dieselbe Kurve wie das Modell (Spline durch die Punkte), die Pontons sind 2,6 m breit.
+    if (st >= SCHWIMMWELLENBRECHER.ab) {
+      const kurve = new THREE.CatmullRomCurve3(SCHWIMMWELLENBRECHER.punkte.map(([px, py]) => new THREE.Vector3(px * 0.62, 0, -py * 0.62)));
+      linien.push({ punkte: kurve.getSpacedPoints(40).map((q) => ({ x: q.x, z: q.z })), breite: SCHWIMMWELLENBRECHER.breite * 0.62 });
     }
     karte = baueKarte({ tiefe, bereich: bereichMit(sb), ...h, linien, weich, engRadius: 5 });
     // Hafeneinfahrt zwischen den Koepfen von West- und Ostmole: Einbahn mit Konvois, Auslaufende zuerst
@@ -638,7 +674,7 @@ export function init(game) {
       const liegt = (o.moored && o.berth?.kind === 'buoy') || o.state === 'waiting';
       if (liegt) boote.push({ x: o.x, z: o.z, r: o.info.length / 2 + 1 });
     }
-    return route(k, { x: boot.x, z: boot.z }, ziel, { r, rMin, t, rechts, boote });
+    return route(k, { x: boot.x, z: boot.z }, ziel, { r, rMin, t, rechts, rechtsWeit: BAHN_ABSTAND_M / 2, boote });
   });
 
   // Fuer andere Module (Besuchsschiffe der Services, Tests): Wege und freie Punkte in Weltmetern
@@ -891,6 +927,7 @@ export function init(game) {
     const warte = [
       ...(wp.bojen ?? []).map((b) => ({ x: b.x, z: b.z, r: 10 + B / 2 })),
       ...(wp.ankerplaetze ?? []).map((a) => ({ x: a.x, z: a.z, r: (a.schwoikreisM ?? 8) + 4 + B / 2 })),
+      ...(game.landscape?.bojenfeld ?? []).map((b) => ({ x: b.x, z: b.z, r: 10 + B / 2 })),
     ].filter((q) => Math.hypot(q.x - von.x, q.z - von.z) > q.r + Math.max(24, B * 1.5));
     // Mit Wartebojen nur kurz suchen und nur einen Weg ohne Beruehrung nehmen (sonst kostet es im engen
     // Bodden viele Sekunden), danach wie bisher ohne sie
@@ -1282,6 +1319,14 @@ export function init(game) {
     if (takt.naechst - jetzt > 30) takt.naechst = jetzt;     // Spielzeit neu (Laden, neues Spiel)
     takt.fragt.set(anim, jetzt);
     if (jetzt < takt.naechst) return false;
+    // Kueste mit nur einem Weg nach draussen: nicht noch mehr losschicken, solange schon viele Auslaufende
+    // im Revier unterwegs sind. Die Boote warten in ihrer Box statt in einer Schlange im Fahrwasser.
+    // Wer draussen auf dem Seeweg ist, zaehlt nicht mehr. (Laenger als 180 s wartet niemand: boat-anim.js.)
+    if (einWegNachDraussen()) {
+      let unterwegs = 0;
+      for (const o of game.boatAnim.boats) if (o.state === 'leaving' && o.model.visible !== false && !o.task?.opts?.see) unterwegs++;
+      if (unterwegs >= AUSLAUFEND_MAX) return false;
+    }
     takt.fragt.delete(anim);
     let wartend = 0;
     for (const [a, t] of takt.fragt) { if (jetzt - t > 2) takt.fragt.delete(a); else wartend++; }
@@ -1292,6 +1337,9 @@ export function init(game) {
   // verschiedenen Richtungen, nie ueber Land (game.gelaende.seezugaenge, Gelaende-Thread). Ohne
   // Seezugaenge (aeltere Gelaende, Tests) bleibt der Start am Kartenrand.
   let letzterZugang = null;
+  // Flottillen (P32): die Boote einer Gruppe kommen im Konvoi über denselben Seezugang, kurz hintereinander
+  const KONVOI_ABSTAND = 2.4;
+  const flottenAnfahrt = new Map();   // Flottillen-id -> { zugang, t }
   function zugaenge(info) {
     const f = game.gelaende?.seezugaenge;
     if (typeof f !== 'function') return [];
@@ -1307,7 +1355,8 @@ export function init(game) {
     const w = game.landscape?.warteplaetze ?? {};
     // Wartebereiche und alle, die dort gerade liegen (auch auf Ausweichplaetzen um das Ankerfeld)
     const kreise = [...(w.bojen ?? []).map((o) => ({ x: o.x, z: o.z, r: 30 })),
-      ...(w.ankerbereiche ?? []).map((o) => ({ x: o.x, z: o.z, r: (o.radiusM ?? 30) + 20 }))];
+      ...(w.ankerbereiche ?? []).map((o) => ({ x: o.x, z: o.z, r: (o.radiusM ?? 30) + 20 })),
+      ...(game.landscape?.bojenfeld ?? []).map((o) => ({ x: o.x, z: o.z, r: 22 }))];
     for (const o of game.boatAnim.boats) if (o.moored && (o.berth?.kind === 'buoy' || o.berth?.kind === 'anchor')) kreise.push({ x: o.x, z: o.z, r: 30 });
     const innen = (p) => p.x > k.x0 + 20 && p.x < k.x1 - 20 && p.z > k.z0 + 20 && p.z < k.z1 - 20;
     const frei = (p) => kreise.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > o.r);
@@ -1336,6 +1385,29 @@ export function init(game) {
     }
     return { see: see.length ? see : [pts[0]], uebergabe: see[see.length - 1] ?? pts[0] };
   }
+  // Seeweg in Fahrtrichtung nach Steuerbord versetzen (halber Bahnabstand), so weit dort tiefes Wasser
+  // ist. An- und Abreisende desselben Seezugangs fahren so auf zwei Bahnen statt Bug auf Bug auf einer
+  // Linie und treffen sich nicht mehr alle im selben Uebergabepunkt (Kueste 15: Knoten 100 m vor der Einfahrt).
+  function seeBahn(pts) {
+    if (!pts || pts.length < 2) return pts;
+    const k = karteJetzt();
+    const tief = (x, z) => (game.landscape?.tiefeBei?.(x, z) ?? 99) >= 2.5;
+    const ok = (x, z) => {
+      const drin = x > k.x0 + 20 && x < k.x1 - 20 && z > k.z0 + 20 && z < k.z1 - 20;
+      return drin ? befahrbar(k, x, z, 4, 2) : tief(x, z);
+    };
+    return pts.map((q, i) => {
+      const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz);
+      if (l < 0.5) return q;
+      const sx = -dz / l, sz = dx / l;
+      for (let off = BAHN_ABSTAND_M / 2; off > 1.5; off *= 0.6) {
+        // auch ein Stueck weiter aussen muss Wasser sein (Abstand zum Ufer)
+        if (ok(q.x + sx * off, q.z + sz * off) && ok(q.x + sx * (off + 6), q.z + sz * (off + 6))) return { ...q, x: q.x + sx * off, z: q.z + sz * off };
+      }
+      return q;
+    });
+  }
   function waehleZugang(info, herkunft) {
     const l = zugaenge(info);
     if (!l.length) return null;
@@ -1363,18 +1435,25 @@ export function init(game) {
     const st = game.sim?.state;
     const erstes = !erstesGezeigt && st?.day === 1 && (st.clock ?? 0) < 30 && !(st.guests > 0);
     erstesGezeigt = true;
-    const zugang = erstes ? null : waehleZugang(e.anim.info, info.herkunft);
+    const fl = info.flotte ?? null;
+    e.anim.flotte = fl?.id ?? null;
+    const vorige = fl ? flottenAnfahrt.get(fl.id) ?? null : null;
+    const zugang = erstes ? null : vorige ? vorige.zugang : waehleZugang(e.anim.info, info.herkunft);
+    if (fl && flottenAnfahrt.size > 20) flottenAnfahrt.clear();
     if (zugang) {
-      const { see } = seeTeil(zugang);
+      const see = seeBahn(seeTeil(zugang).see);
       e.pick = e.anim.model.userData.pick;
       delete e.anim.model.userData.pick;
       e.anim.place(zugang.x, zugang.z, Math.atan2(-(see[0].z - zugang.z), see[0].x - zugang.x));
       if (e.anim.info.kind === 'sail') e.anim.setSails(true);
       const jetzt = game.time ?? 0;
-      ankunftT = Math.max(jetzt, ankunftT + 3 + Math.random() * 6);
+      // Flottille: dicht hinter dem Boot davor, sonst mit eigenem Abstand
+      ankunftT = vorige ? Math.max(jetzt, vorige.t + KONVOI_ABSTAND) : Math.max(jetzt, ankunftT + 3 + Math.random() * 6);
+      if (fl) flottenAnfahrt.set(fl.id, { zugang, t: ankunftT });
       // Ab der Einfahrt springt das Boot, solange es niemand sieht, bis kurz vor den Bildrand (wie
-      // ohne Seezugang): die Anfahrt im Revier dauert so bei jeder Kamera etwa gleich lang
-      const vorruecken = (a) => (game.boatAnim.imBild?.(a.x, a.z, a.info.length + 6) ? null : naeherStart(a.info, { x: a.x, z: a.z }, ziel));
+      // ohne Seezugang): die Anfahrt im Revier dauert so bei jeder Kamera etwa gleich lang.
+      // Eine Flottille springt nicht (sonst landeten alle an derselben Stelle und der Konvoi zerfiele).
+      const vorruecken = fl ? undefined : (a) => (game.boatAnim.imBild?.(a.x, a.z, a.info.length + 6) ? null : naeherStart(a.info, { x: a.x, z: a.z }, ziel));
       e.anim.dock(ziel, { route: true, einfahrt: true, verzoegerung: ankunftT - jetzt, see, vorruecken });
       return;
     }
@@ -1387,10 +1466,22 @@ export function init(game) {
     // Segelboote bergen die Segel vor der Boje (dock() erledigt das), dann Leine an die Boje.
     // Kommen mehrere im selben Augenblick, laufen sie nacheinander los (keine Wellen).
     const jetzt = game.time ?? 0;
-    ankunftT = erstes ? jetzt : Math.max(jetzt, ankunftT + 3 + Math.random() * 6);
+    ankunftT = erstes ? jetzt : vorige ? Math.max(jetzt, vorige.t + KONVOI_ABSTAND) : Math.max(jetzt, ankunftT + 3 + Math.random() * 6);
+    if (fl) flottenAnfahrt.set(fl.id, { zugang: null, t: ankunftT });
     e.anim.dock(ziel, { route: true, einfahrt: true, verzoegerung: ankunftT - jetzt });
   });
 
+  // Neue fest stationierte Boote, deren Platz noch vom Vorgaenger verlassen wird (siehe boot-zugewiesen)
+  const spaeterZeigen = [];
+  game.onTick(() => {
+    for (let i = spaeterZeigen.length - 1; i >= 0; i--) {
+      const w = spaeterZeigen[i];
+      if (!boats.has(w.e.anim.id) || (game.time ?? 0) > w.bis || !w.imWeg()) {
+        if (boats.has(w.e.anim.id) && w.e.anim.versteckt) w.e.anim.verstecken(false);
+        spaeterZeigen.splice(i, 1);
+      }
+    }
+  });
   game.on('boot-zugewiesen', ({ id, platz, sofort = false } = {}) => {
     const neu = !boats.has(id);
     const e = boats.get(id) ?? (sucheInfo(id) && erzeuge(sucheInfo(id)));
@@ -1400,6 +1491,15 @@ export function init(game) {
     if (neu) {
       // ohne vorheriges boot-kommt (z. B. Fischer nach dem Aufstieg, stationBoat): liegt gleich am Platz
       e.anim.moorAt(b);
+      // Liegt dort noch sichtbar ein anderes Boot, das gerade ablegt (Fischerwechsel zur neuen Saison),
+      // erscheint das neue erst, wenn der Platz wirklich frei ist. Vorher lag es kurz auf dem alten.
+      const imWeg = () => [...game.boatAnim.boats].some((o) => {
+        if (o === e.anim || o.model.visible === false) return false;
+        const d = Math.hypot(o.x - e.anim.x, o.z - e.anim.z);
+        // derselbe Platz (liegt noch oder zieht gerade heraus), nicht der Nachbar in der Nebenbox
+        return (String(o.berth?.id ?? '') === String(b.id) && d < (o.info.length + e.anim.info.length) / 2 + 1) || (!o.moored && d < 3);
+      });
+      if (imWeg()) { e.anim.verstecken(true); spaeterZeigen.push({ e, imWeg, bis: (game.time ?? 0) + 60 }); }
       return;
     }
     // Ein Boot ohne Auftrag (nach dem Laden) liegt an der Boje. Kam es gerade erst (boot-kommt im
@@ -1448,7 +1548,7 @@ export function init(game) {
     if (!game.boatAnim.imBild?.(e.anim.x, e.anim.z, e.anim.info.length)) { entferne(id); return; }
     // hinaus bis vor die Einfahrt und weiter auf See zu einem Seezugang (dort verschwindet es)
     const zugang = waehleZugang(e.anim.info);
-    const raus = zugang ? [...seeTeil(zugang).see.reverse(), { x: zugang.x, z: zugang.z }] : null;
+    const raus = zugang ? seeBahn([...seeTeil(zugang).see.reverse(), { x: zugang.x, z: zugang.z }]) : null;
     const ziel = raus ? raus[0] : (randPunkt(e.anim.info) ?? { x: e.anim.x, z: e.anim.z - 300 });
     const weg = [ziel];
     const see = raus ? raus.slice(1) : undefined;
@@ -1786,7 +1886,7 @@ export function init(game) {
       return;
     }
     // die Spielregeln kennen nur ihre eigene Bojennummer
-    game.emit('boot:an-boje', { id: d.id, boje: e.info.boje ?? 0 });
+    game.emit('boot:an-boje', { id: d.id, boje: e.info.boje ?? 0, platz: art });
   });
 
   // --- Dauerlieger: morgens eine Runde draussen, abends zurueck an denselben Platz ----------
@@ -1870,7 +1970,7 @@ export function init(game) {
     if (t - bahnPruef > 1.5 || t < bahnPruef) { bahnPruef = t; zeigeBahn(regattaHeute()); }
     for (const g of regattaGruppe.children) {
       const ph = g.userData.phase;
-      g.position.y = Math.sin(t * 1.4 + ph) * 0.08 - 0.1;
+      g.position.y = Math.sin(t * 1.4 + ph) * 0.08 - 0.1 + (game.landscape?.pegel ?? 0);
       g.rotation.x = Math.sin(t * 1.2 + ph) * 0.06;
       g.rotation.z = Math.cos(t * 1.0 + ph) * 0.06;
     }
@@ -1955,7 +2055,7 @@ export function init(game) {
     const regattaOk = regatta && !regatta.leer;
     // mehrtaegiger Toern: hinaus auf See bis zu einem Seezugang wie die abreisenden Gaeste
     const zugang = tage > 0 ? waehleZugang(e.anim.info) : null;
-    const raus = zugang ? [...seeTeil(zugang).see.reverse(), { x: zugang.x, z: zugang.z }] : null;
+    const raus = zugang ? seeBahn([...seeTeil(zugang).see.reverse(), { x: zugang.x, z: zugang.z }]) : null;
     const segel = e.anim.info.kind === 'sail';
     const nr = regattaOk ? regattaNr++ : 0;
     const vorStart = regattaOk ? vorStartPunkt(regatta, nr, e.anim.info) : null;
@@ -2041,7 +2141,7 @@ export function init(game) {
     const b = platzBerth(platzId ?? e.info.platz);
     if (!b) return;
     // Liegt noch ein Gast in der Box (er wird gerade umgelegt oder legt morgens ab), erst warten
-    e.anim.dock(b, { route: true, seconds: 30, waitFor: () => platzFrei(platzId ?? e.info.platz, b, e.anim), see: zurueck ? seeTeil(zurueck).see : undefined });
+    e.anim.dock(b, { route: true, seconds: 30, waitFor: () => platzFrei(platzId ?? e.info.platz, b, e.anim), see: zurueck ? seeBahn(seeTeil(zurueck).see) : undefined });
   });
 
   /** Ist die Box frei? Kein anderes Boot hat sie als Platz, und keins steht noch in ihr. */
@@ -2104,7 +2204,7 @@ export function init(game) {
         // moorAt bricht die Anfahrt ab, 'boat:moored' kommt dann nicht mehr: Antippen hier zurückgeben
         if (e.pick) { e.anim.model.userData.pick = e.pick; e.pick = null; }
         // sofort an die Boje gelegt (Laden, Stufenwechsel): auch das ist "an der Boje" fuer die Spielregeln
-        if (!info.platz) game.emit('boot:an-boje', { id: info.id, boje: info.boje ?? 0 });
+        if (!info.platz) game.emit('boot:an-boje', { id: info.id, boje: info.boje ?? 0, platz: String(b.id ?? '') });
       }
     }
     for (const id of [...muenzen.keys()]) if (!boats.has(id)) entferneMuenze(id);

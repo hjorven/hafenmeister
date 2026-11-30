@@ -4,11 +4,14 @@
 
 // Symbole im Pixel-Stil der Oberfläche (ui/pixel-symbole.js), keine Emojis
 import { pixelBild } from '../ui/pixel-symbole.js';
+import { richtungsName } from '../world/wind.js';
+import { ECONOMY } from '../data/economy.js';
 
 const EVENT_ICON = {
   nebel: 'nebel', sommertag: 'sonne', sturm: 'sturm', regatta: 'regatta',
   hafenfest: 'fest', kreuzfahrttag: 'schiff',
   mittsommer: 'feuer', heringstage: 'fisch', holzboote: 'holzboot', hansewoche: 'kogge',
+  krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter',
 };
 
 const PART_NAME = { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst', winter: 'Winter' };
@@ -18,6 +21,7 @@ function iconFor(entry) {
   const wx = entry.weather;
   if (wx.snow > 0.5) return 'schnee';
   if (wx.rain > 0.3) return 'regen';
+  if (wx.wind >= (ECONOMY.wind?.stark ?? 0.55)) return 'wind';
   return wx.sun > 0.6 ? 'sonne' : 'wolke';
 }
 
@@ -98,20 +102,30 @@ export function initBanner(game) {
   panel.hidden = true;
   host.appendChild(panel);
 
+  let tideText = '';
   function renderChip() {
     const fc = game.events?.forecast(2);
     if (!fc?.length) return;
     chip.replaceChildren(svgIcon(iconFor(fc[0])));
     const next = fc.slice(1).find((e) => e.event);
     const label = document.createElement('span');
-    // Großes Ereignis (Hanse-Woche), lange vorher angekündigt: Tage bis dahin
-    const gross = game.events?.gross;
+    // Großes Ereignis (Hanse-Woche), lange vorher angekündigt, oder das eigene Hafenfest (P38): Tage bis dahin
+    const gross = game.events?.gross ?? game.events?.eigen;
     const grossIn = gross ? gross.startDay - fc[0].day : null;
     if (fc[0].event) label.textContent = fc[0].event.title;
     else if (next) label.textContent = `${dayLabel(next.day - fc[0].day)}: ${next.event.title}`;
     else if (gross && grossIn > 0) label.textContent = `${gross.event.title} in ${grossIn} ${grossIn === 1 ? 'Tag' : 'Tagen'}`;
     else label.textContent = PART_NAME[fc[0].season.part] ?? '';
     chip.append(label);
+    // Nordsee (P57): Pegel im Knopf, "Flut 2,4 m" oder "Ebbe 0,8 m"
+    tideText = game.gezeiten?.chipText?.() ?? '';
+    if (tideText) {
+      const tide = document.createElement('span');
+      tide.className = 'hm-chip-zahl wp-tide-chip';
+      tide.textContent = tideText;
+      chip.append(tide);
+      chip.setAttribute('aria-label', `Wetterbericht, ${tideText}`);
+    } else chip.setAttribute('aria-label', 'Wetterbericht');
     chip.classList.toggle('has-news', !!next || !!fc[0].event || !!gross);
   }
 
@@ -123,6 +137,9 @@ export function initBanner(game) {
     const s = fc[0]?.season;
     head.textContent = s ? (s.winter ? `Winter, Jahr ${s.year}` : `${PART_NAME[s.part]}, Tag ${s.seasonDay} von ${game.sim?.ctx?.rules?.seasonDays ?? 16}, Jahr ${s.year}`) : '';
     panel.append(head);
+    // Nordsee (P57): Gezeiten heute, vor den Tagen
+    const tide = game.gezeiten?.berichtZeile?.();
+    if (tide) panel.append(tide);
     fc.forEach((e, i) => {
       const row = document.createElement('div');
       row.className = 'wp-row' + (e.event ? ' event' : '');
@@ -131,6 +148,13 @@ export function initBanner(game) {
       const t = document.createElement('strong');
       t.textContent = `${dayLabel(i)}: ${e.event ? e.event.title : (e.season.winter ? 'Winterruhe' : wxText(e.weather))}`;
       txt.append(t);
+      // Starkwind (P34): was er im Hafen bedeutet
+      const windSatz = !e.event && !e.season.winter ? game.wind?.berichtSatz?.(e.weather, e.day) : null;
+      if (windSatz) {
+        const p = document.createElement('span');
+        p.textContent = windSatz;
+        txt.append(p);
+      }
       if (e.event) {
         const p = document.createElement('span');
         p.textContent = e.event.text;
@@ -138,6 +162,9 @@ export function initBanner(game) {
         // Vorbereiten (events/vorbereiten-ui.js): Sturmklar machen, Plätze für die Regatta freihalten
         const extra = game.vorbereitung?.zeile?.(e);
         if (extra) txt.append(extra);
+        // Eigenes Hafenfest (features/hafenfest.js): was gebucht ist, Absagen
+        const fest = game.hafenfest?.zeile?.(e);
+        if (fest) txt.append(fest);
       }
       row.append(txt);
       panel.append(row);
@@ -160,11 +187,18 @@ export function initBanner(game) {
       row.append(txt);
       panel.append(row);
     }
+    // Eigenes Hafenfest (P38): angesetzt und weiter weg, oder Knopf zum Ansetzen
+    const fest = game.hafenfest?.berichtZeile?.(letzter);
+    if (fest) panel.append(fest);
   }
 
   function wxText(wx) {
-    if (wx.rain > 0.3) return 'Schauer';
-    if (wx.wind > 0.5) return 'frischer Wind';
+    // Windrichtung (P34): ab frischem Wind mit Himmelsrichtung, damit man die Windseite planen kann,
+    // auch an Regentagen (sonst stand dort nur „Schauer“ und die Richtung fehlte zum Starkwind-Satz)
+    const stark = wx.wind >= (ECONOMY.wind?.stark ?? 0.55);
+    if (wx.rain > 0.3) return stark ? `Schauer, Starkwind aus ${richtungsName(wx.richtung ?? 180)}` : 'Schauer';
+    if (stark) return `Starkwind aus ${richtungsName(wx.richtung ?? 180)}`;
+    if (wx.wind > 0.5) return `frischer Wind aus ${richtungsName(wx.richtung ?? 180)}`;
     if (wx.sun > 0.75) return 'sonnig';
     return 'heiter bis wolkig';
   }
@@ -185,6 +219,16 @@ export function initBanner(game) {
 
   const refresh = () => { renderChip(); if (!panel.hidden) renderPanel(); };
   game.on('weather', refresh);
+  // Pegel ändert sich laufend: Knopf nur neu, wenn sich der Text ändert, offener Bericht höchstens alle 5 s
+  let tideBericht = 0;
+  game.on('gezeiten', () => {
+    if ((game.gezeiten?.chipText?.() ?? '') !== tideText) renderChip();
+    const jetzt = performance.now();
+    if (!panel.hidden && jetzt - tideBericht > 5000) { tideBericht = jetzt; renderPanel(); }
+  });
+  game.on('region', () => setTimeout(refresh, 0));
+  // Für andere Module (Wind P34): Ankündigung im Meldeplatz, gleiche Form wie Ereignisse
+  game.banner = { zeige: (icon, titel, text, sek) => show(icon, titel, text, sek) };
   game.on('event:loaded', refresh);
 
   game.on('event:announce', ({ event, startDay, day }) => {
