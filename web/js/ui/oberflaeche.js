@@ -324,6 +324,9 @@ export function init(game) {
   const tonKnopf = el('button', { type: 'button', class: 'hud-btn hm-knopf', onclick: (e) => { e.stopPropagation(); einstAuf(false); $('btn-sound')?.click(); } }, 'Ton und Musik einstellen');
   // Gleich unter die Überschrift: am Handy hochkant passt die Tafel nicht ganz auf den Bildschirm, der Knopf läge sonst unter dem Rand
   einstTafel.firstElementChild.after(tonKnopf);
+  const datenschutzLink = el('a', { href: 'datenschutz.html', target: '_blank', rel: 'noopener', class: 'hud-btn hm-knopf' }, 'Datenschutz');
+  const impressumLink = el('a', { href: 'https://jorven.de/impressum/', target: '_blank', rel: 'noopener', class: 'hud-btn hm-knopf' }, 'Impressum');
+  einstTafel.append(datenschutzLink, impressumLink);
   root.append(einstTafel);
   game.on('einstellungen', () => {
     for (const [n, k] of Object.entries(schalterKnopf)) k.setAttribute('aria-checked', String(einst.wert(n)));
