@@ -4,6 +4,10 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 07.12.2026
+
+- Nordsee: Nach dem Laden eines Spielstands läuft wieder dasselbe Ereignis des Tages (Sommertag, Nebel, Sturm). Vorher ging es an der Nordsee manchmal verloren oder sprang auf ein anderes.
+
 ## 30.11.2026
 
 - Beim Vorspulen (3x, 8x) stehen Funk, Tipps und Ereigniskarten kürzer, damit wichtige Meldungen nicht lange warten. Jede bleibt mindestens 6 Sekunden lesbar, bei normalem Tempo ändert sich nichts.
