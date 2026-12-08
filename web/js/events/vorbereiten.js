@@ -346,8 +346,8 @@ export function ergebnisText(e, name = (id) => id) {
   }
   const titel = tr('Sturm überstanden');
   if (e.draussen > 0) {
-    const folge = e.anker > 0 ? 'bewerten schlechter' : tr('blieben gelassen: die Seenotretter hielten Wache');
-    const vorher = e.verholt > 0 ? `${plural(e.verholt, tr('Gast lag'), tr('Gäste lagen'))} sicher innen. ` : '';
+    const folge = e.anker > 0 ? tr('bewerten schlechter') : tr('blieben gelassen: die Seenotretter hielten Wache');
+    const vorher = e.verholt > 0 ? tr('{plural} sicher innen. ', { plural: plural(e.verholt, tr('Gast lag'), tr('Gäste lagen')) }) : '';
     return { symbol: 'sturm', titel, text: tr('{vorher}{plural} an offenen Plätzen und {folge}.', { vorher, plural: plural(e.draussen, tr('Gast lag'), tr('Gäste lagen')), folge }) };
   }
   if (e.verholt > 0) return { symbol: 'sturm', titel, text: tr('Alle Gäste lagen geschützt innen. {plural} hast du rechtzeitig verholt.', { plural: plural(e.verholt, tr('Boot'), tr('Boote')) }) };

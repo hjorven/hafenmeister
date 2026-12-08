@@ -45,7 +45,7 @@ function el(tag, attrs = {}, ...kids) {
 const bild = (name, g = 24) => { try { return pixelBild(name, g); } catch { return null; } };
 const liste = (namen) => (namen.length <= 1 ? namen.join('') : tr('{join} und {x}', { join: namen.slice(0, -1).join(', '), x: namen[namen.length - 1] }));
 const teilNamen = (teile) => F.ordne(teile).map((t) => F.TEIL_TEXTE[t].name);
-const wannText = (tage) => (tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : `In ${tage} Tagen`);
+const wannText = (tage) => (tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : tr('In {tage} Tagen', { tage }));
 
 export async function init(game) {
   if (typeof document === 'undefined') return;
@@ -175,7 +175,7 @@ export async function init(game) {
 
   game.on('sim:hafenfestErgebnis', (e) => {
     const voll = Math.round((e.voll ?? 0) * 100);
-    const sonst = e.sonst != null && e.sonst < e.boote ? ` (sonst rund ${e.sonst})` : '';
+    const sonst = e.sonst != null && e.sonst < e.boote ? tr(' (sonst rund {sonst})', { sonst: e.sonst }) : '';
     const teile = [tr('{boote} {x} im Hafen{sonst}, {voll} % der Plätze belegt.', { boote: e.boote, x: e.boote === 1 ? tr('Boot') : tr('Boote'), sonst, voll })];
     if (e.besucher > 0) teile.push(tr('{toLocaleString2} Besucher an Land.', { toLocaleString2: e.besucher.toLocaleString('de-DE') }));
     if (e.standgeld > 0) teile.push(tr('Standgeld {euro}.', { euro: euro(e.standgeld) }));
@@ -391,7 +391,7 @@ export async function init(game) {
     const txt = el('div');
     if (k.angesetzt) {
       if (k.angesetzt.tag <= letzter) return null;      // steht schon oben im Bericht
-      txt.append(el('strong', { text: `In ${k.angesetzt.tag - s.day} Tagen: dein Hafenfest` }),
+      txt.append(el('strong', { text: tr('In {x} Tagen: dein Hafenfest', { x: k.angesetzt.tag - s.day }) }),
         el('span', { text: k.angesetzt.teile.length ? tr('Dabei: {liste}.', { liste: liste(teilNamen(k.angesetzt.teile)) }) : tr('Ein schlichtes Fest.') }),
         el('div', { class: 'evv-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf', onclick: () => oeffnen(), text: tr('Fest ändern oder absagen') })));
     } else if (k.frei) {
@@ -408,7 +408,77 @@ export async function init(game) {
 
   // ------------------------------------------------------------ Aussehen
   const stil = document.createElement('style');
-  stil.textContent = tr('\n    #hm-fest-karte { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26; width: min(420px, calc(100% - 32px));\n      padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }\n    #hm-fest-karte[hidden], #hm-fest-karte.zurueck { display: none; }\n    #hm-fest-karte .hf-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }\n    #hm-fest-karte .hf-kopf svg, #hm-fest-karte .hf-kopf img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }\n    #hm-fest-karte strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }\n    #hm-fest-karte span { display: block; font-size: max(13px, 0.875rem); }\n    .hf-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }\n    .hf-knoepfe .hm-knopf { flex: 1 1 120px; min-height: 44px; }\n    #hm-fest-karte .hf-knoepfe { padding-left: 34px; }\n    #hm-fest { position: absolute; z-index: 33; left: 50%; transform: translateX(-50%); box-sizing: border-box;\n      top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 10px);\n      width: min(440px, calc(100% - 2 * var(--hm-rand, 12px)));\n      max-height: calc(100% - var(--hm-oben, 12px) - var(--hm-knopf, 48px) - var(--hm-unten, 12px) - 112px);\n      overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 12px; color: var(--hm-tinte, #24364a);\n      font-size: var(--hm-schrift, 15px); line-height: 1.35; pointer-events: auto; }\n    #hm-fest:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n    #hm-fest[hidden] { display: none !important; }\n    #hm-fest p { margin: 4px 0; }\n    .hf-p-kopf { display: flex; align-items: center; gap: 8px; }\n    .hf-p-kopf svg, .hf-p-kopf img { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }\n    .hf-p-kopf h2 { flex: 1 1 auto; margin: 0; font-family: var(--hm-pixel); font-size: calc(var(--hm-schrift, 15px) + 3px); font-weight: 700; }\n    .hf-zu { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: var(--hm-mulde, #e9dfca);\n      color: var(--hm-tinte, #24364a); font-family: var(--hm-pixel); font-size: 24px; line-height: 1; cursor: pointer; }\n    #hm-fest h3 { margin: 10px 0 4px; color: var(--hm-tinte-2, #5a6a7c); font-family: var(--hm-pixel); font-size: 13px;\n      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }\n    .hf-leise { color: var(--hm-tinte-2, #5a6a7c); font-size: 13.5px; }\n    .hf-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }\n    .hf-tag { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 44px; padding: 3px 0;\n      border: 0; background: var(--hm-mulde, #e9dfca); color: inherit; font-family: var(--hm-pixel); cursor: pointer;\n      box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }\n    .hf-tag b { font-size: 16px; font-weight: 600; }\n    .hf-tag svg, .hf-tag img, .hf-tag .hf-leer { width: 12px; height: 12px; image-rendering: pixelated; }\n    .hf-tag.sommer:not(.zu) { background: #f6e7b8; }\n    .hf-tag.zu { opacity: 0.45; cursor: default; box-shadow: none; text-decoration: line-through; }\n    .hf-tag.an { background: var(--hm-tinte, #24364a) !important; color: #fffcf6; box-shadow: none; }\n    .hf-tag.an svg { filter: invert(1); }\n    .hf-teile { display: grid; gap: 4px; }\n    .hf-teil { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 8px; text-align: left;\n      border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }\n    .hf-teil.an { background: #f6e7b8; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); }\n    .hf-haken { flex: none; width: 16px; height: 16px; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); background: #fffcf6; }\n    .hf-teil.an .hf-haken { background: var(--hm-tinte, #24364a); box-shadow: inset 0 0 0 4px #fffcf6, 0 0 0 2px var(--hm-tinte, #24364a); }\n    .hf-teil-text { flex: 1 1 auto; display: grid; }\n    .hf-teil-text b { font-family: var(--hm-pixel); font-weight: 600; }\n    .hf-teil-text small { font-size: 12.5px; color: var(--hm-tinte-2, #5a6a7c); }\n    .hf-teil em { flex: none; font-style: normal; font-family: var(--hm-pixel); font-variant-numeric: tabular-nums; }\n    .hf-summe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 6px; padding-top: 6px;\n      border-top: 2px dotted var(--hm-mulde, #e9dfca); font-size: 13.5px; }\n    .hf-summe b { font-family: var(--hm-pixel); font-size: 15px; }\n    .hf-hinweis { padding: 4px 6px; background: #fbe3d9; font-size: 13.5px; }\n    .hf-fuss { position: sticky; bottom: -12px; margin: 6px -14px -12px; padding: 0 14px 12px; background: var(--hm-papier, #fffcf6); }\n    .hf-fuss .hf-summe { margin-top: 0; }\n    @media (max-width: 599px) {\n      #hm-fest-karte { padding: 8px 10px; }\n      #hm-fest-karte .hf-knoepfe { padding-left: 0; margin-top: 6px; }\n      #hm-fest { padding: 8px 10px 10px; }\n      .hf-fuss { bottom: -10px; margin: 6px -10px -10px; padding: 0 10px 10px; }\n      .hf-teil { min-height: 44px; padding: 4px 8px; }\n      .hf-teil-text small { font-size: 12px; line-height: 1.25; }\n      .hf-tag { min-height: 40px; }\n      #hm-fest h3 { margin: 6px 0 3px; }\n    }\n    @media (max-height: 460px) {\n      #hm-fest { max-height: calc(100% - var(--hm-oben, 12px) - 16px); top: var(--hm-oben, 12px); }\n      .hf-fuss .hf-summe span { display: none; }\n      .hf-fuss .hf-knoepfe { margin-top: 4px; }\n    }\n    #weather-panel .hf-wp .hm-knopf { min-height: 44px; }\n  ');
+  stil.textContent = `
+    #hm-fest-karte { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26; width: min(420px, calc(100% - 32px));
+      padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }
+    #hm-fest-karte[hidden], #hm-fest-karte.zurueck { display: none; }
+    #hm-fest-karte .hf-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }
+    #hm-fest-karte .hf-kopf svg, #hm-fest-karte .hf-kopf img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+    #hm-fest-karte strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }
+    #hm-fest-karte span { display: block; font-size: max(13px, 0.875rem); }
+    .hf-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .hf-knoepfe .hm-knopf { flex: 1 1 120px; min-height: 44px; }
+    #hm-fest-karte .hf-knoepfe { padding-left: 34px; }
+    #hm-fest { position: absolute; z-index: 33; left: 50%; transform: translateX(-50%); box-sizing: border-box;
+      top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 10px);
+      width: min(440px, calc(100% - 2 * var(--hm-rand, 12px)));
+      max-height: calc(100% - var(--hm-oben, 12px) - var(--hm-knopf, 48px) - var(--hm-unten, 12px) - 112px);
+      overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 12px; color: var(--hm-tinte, #24364a);
+      font-size: var(--hm-schrift, 15px); line-height: 1.35; pointer-events: auto; }
+    #hm-fest:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+    #hm-fest[hidden] { display: none !important; }
+    #hm-fest p { margin: 4px 0; }
+    .hf-p-kopf { display: flex; align-items: center; gap: 8px; }
+    .hf-p-kopf svg, .hf-p-kopf img { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+    .hf-p-kopf h2 { flex: 1 1 auto; margin: 0; font-family: var(--hm-pixel); font-size: calc(var(--hm-schrift, 15px) + 3px); font-weight: 700; }
+    .hf-zu { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: var(--hm-mulde, #e9dfca);
+      color: var(--hm-tinte, #24364a); font-family: var(--hm-pixel); font-size: 24px; line-height: 1; cursor: pointer; }
+    #hm-fest h3 { margin: 10px 0 4px; color: var(--hm-tinte-2, #5a6a7c); font-family: var(--hm-pixel); font-size: 13px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .hf-leise { color: var(--hm-tinte-2, #5a6a7c); font-size: 13.5px; }
+    .hf-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .hf-tag { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 44px; padding: 3px 0;
+      border: 0; background: var(--hm-mulde, #e9dfca); color: inherit; font-family: var(--hm-pixel); cursor: pointer;
+      box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }
+    .hf-tag b { font-size: 16px; font-weight: 600; }
+    .hf-tag svg, .hf-tag img, .hf-tag .hf-leer { width: 12px; height: 12px; image-rendering: pixelated; }
+    .hf-tag.sommer:not(.zu) { background: #f6e7b8; }
+    .hf-tag.zu { opacity: 0.45; cursor: default; box-shadow: none; text-decoration: line-through; }
+    .hf-tag.an { background: var(--hm-tinte, #24364a) !important; color: #fffcf6; box-shadow: none; }
+    .hf-tag.an svg { filter: invert(1); }
+    .hf-teile { display: grid; gap: 4px; }
+    .hf-teil { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 8px; text-align: left;
+      border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }
+    .hf-teil.an { background: #f6e7b8; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); }
+    .hf-haken { flex: none; width: 16px; height: 16px; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); background: #fffcf6; }
+    .hf-teil.an .hf-haken { background: var(--hm-tinte, #24364a); box-shadow: inset 0 0 0 4px #fffcf6, 0 0 0 2px var(--hm-tinte, #24364a); }
+    .hf-teil-text { flex: 1 1 auto; display: grid; }
+    .hf-teil-text b { font-family: var(--hm-pixel); font-weight: 600; }
+    .hf-teil-text small { font-size: 12.5px; color: var(--hm-tinte-2, #5a6a7c); }
+    .hf-teil em { flex: none; font-style: normal; font-family: var(--hm-pixel); font-variant-numeric: tabular-nums; }
+    .hf-summe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 6px; padding-top: 6px;
+      border-top: 2px dotted var(--hm-mulde, #e9dfca); font-size: 13.5px; }
+    .hf-summe b { font-family: var(--hm-pixel); font-size: 15px; }
+    .hf-hinweis { padding: 4px 6px; background: #fbe3d9; font-size: 13.5px; }
+    .hf-fuss { position: sticky; bottom: -12px; margin: 6px -14px -12px; padding: 0 14px 12px; background: var(--hm-papier, #fffcf6); }
+    .hf-fuss .hf-summe { margin-top: 0; }
+    @media (max-width: 599px) {
+      #hm-fest-karte { padding: 8px 10px; }
+      #hm-fest-karte .hf-knoepfe { padding-left: 0; margin-top: 6px; }
+      #hm-fest { padding: 8px 10px 10px; }
+      .hf-fuss { bottom: -10px; margin: 6px -10px -10px; padding: 0 10px 10px; }
+      .hf-teil { min-height: 44px; padding: 4px 8px; }
+      .hf-teil-text small { font-size: 12px; line-height: 1.25; }
+      .hf-tag { min-height: 40px; }
+      #hm-fest h3 { margin: 6px 0 3px; }
+    }
+    @media (max-height: 460px) {
+      #hm-fest { max-height: calc(100% - var(--hm-oben, 12px) - 16px); top: var(--hm-oben, 12px); }
+      .hf-fuss .hf-summe span { display: none; }
+      .hf-fuss .hf-knoepfe { margin-top: 4px; }
+    }
+    #weather-panel .hf-wp .hm-knopf { min-height: 44px; }
+  `;
   document.head.append(stil);
 
   // ------------------------------------------------------------ Fest im Hafen (3D)

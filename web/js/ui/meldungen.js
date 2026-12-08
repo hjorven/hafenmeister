@@ -162,7 +162,7 @@ export function init(game) {
       }
     };
     setInterval(merke, 250);
-    for (const name of ['meldungen:wechsel', tr_('feier:auf'), tr_('feier:zu')]) game.on?.(name, merke);
+    for (const name of ['meldungen:wechsel', 'feier:auf', 'feier:zu']) game.on?.(name, merke);
   }
 
   // ---------------------------------------------------------------- Meldeplatz

@@ -124,7 +124,7 @@ export const MODELS = [
     length: 25, beam: 6.2, draft: 2.5, airDraft: 21, mooring: 'kai',
     propulsion: 'sail', role: 'guest',
     crew: [8, 20],
-    shape: 'gedrungener ehemaliger Fischkutter, zwei Masten, farbiges Schanzkleid',
+    shape: tr('gedrungener ehemaliger Fischkutter, zwei Masten, farbiges Schanzkleid'),
     parts: { hull: 'senkrecht-kanu-voll', deck: 'glattdeck-ruderhaus', rig: 'gaffelketsch', extras: ['bugspriet', 'schanzkleid-farbig', 'ruderhaus', 'fischkisten'] },
     palettes: [
       pal({ hull: P.white, stripe: P.green, boot: P.black, deck: P.wood, house: P.darkwood, trim: P.green, spar: P.darkwood, sail: P.tan }),
@@ -150,7 +150,7 @@ export const MODELS = [
     length: 23, beam: 7.4, draft: 1.2, airDraft: 21, mooring: 'kai',
     propulsion: 'sail', role: 'guest',
     crew: [8, 24],
-    shape: 'flacher breiter Rumpf, runder Bug, Seitenschwerter',
+    shape: tr('flacher breiter Rumpf, runder Bug, Seitenschwerter'),
     parts: { hull: 'rund-rund-flach', deck: 'roef-achtern', rig: 'gaffel-kurz', extras: ['seitenschwerter', 'helmholz', 'blattruder'] },
     palettes: [
       pal({ hull: P.black, stripe: P.wood, boot: P.black, deck: P.wood, house: P.darkgreen, trim: P.wood, spar: P.wood, sail: P.rust }),

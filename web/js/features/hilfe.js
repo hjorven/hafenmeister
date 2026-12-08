@@ -49,7 +49,35 @@ export const KREATIV_KARTE = {
   text: tr('Alles ist kostenlos, Ausbaustufen gehen jederzeit im Baumenü (Reiter Hafen). Links unter „Gestalten“ setzt du Bänke, Bäume, Laternen und Hafenkram frei aufs Land: Stück wählen, aufs Land {x}; ein gesetztes Stück {x2} zum Drehen, Verschieben oder Wegnehmen. Erfolge zählen hier nicht.', { x: TOUCH ? 'tippen' : 'klicken', x2: TOUCH ? 'antippen' : 'anklicken' }),
 };
 
-const CSS = tr('\nbody #hm-hilfe.hm-hilfe { position: absolute; z-index: 42; inset: 0; margin: auto; translate: none; height: fit-content;\n  width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box;\n  padding: 12px 14px 14px; display: grid; gap: 8px; }\n#hm-hilfe.hm-hilfe[hidden] { display: none; }\n#hm-hilfe.hm-hilfe .hm-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n#hm-hilfe.hm-hilfe .hm-klapp-kopf { margin: 0; font-size: calc(var(--hm-s, 14px) + 3px); }\n#hm-hilfe.hm-hilfe ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }\n#hm-hilfe.hm-hilfe li { padding: 8px; background: var(--hm-mulde, rgba(0,0,0,.05)); }\n#hm-hilfe.hm-hilfe summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; }\n#hm-hilfe.hm-hilfe summary::-webkit-details-marker { display: none; }\n#hm-hilfe.hm-hilfe li .hm-pixelbild { flex: none; width: 40px; height: 40px; color: var(--hm-tinte, #283648); }\n#hm-hilfe.hm-hilfe li strong { flex: 1; font-size: var(--hm-s, 14px); }\n#hm-hilfe.hm-hilfe li span { display: block; margin: 4px 0 0 50px; font-size: calc(var(--hm-s, 14px) - 1px); line-height: 1.35; }\n#hm-hilfe.hm-hilfe .hm-hilfe-knoepfe { display: flex; justify-content: flex-end; }\n/* Handy: Liste mit Titeln, Pfeil zeigt auf- und zugeklappt; quer zwei Spalten, damit alle Titel ins Bild passen */\n@media (max-width: 599px), (max-height: 499px) {\n  #hm-hilfe.hm-hilfe ol { grid-template-columns: 1fr; gap: 4px; }\n  #hm-hilfe.hm-hilfe li { padding: 4px 8px; }\n  #hm-hilfe.hm-hilfe li .hm-pixelbild { width: 28px; height: 28px; }\n  #hm-hilfe.hm-hilfe summary { min-height: 36px; gap: 8px; }\n  #hm-hilfe.hm-hilfe summary::after { content: \'\'; flex: none; width: 10px; height: 6px; background: currentColor;\n    clip-path: polygon(0 0, 100% 0, 50% 100%); }\n  #hm-hilfe.hm-hilfe details[open] > summary::after { transform: rotate(180deg); }\n  #hm-hilfe.hm-hilfe li span { margin: 2px 0 4px 36px; }\n}\n@media (max-height: 499px) and (orientation: landscape) { #hm-hilfe.hm-hilfe ol { grid-template-columns: 1fr 1fr; } }\nbody.foto #hm-hilfe { display: none !important; }\n');
+const CSS = `
+body #hm-hilfe.hm-hilfe { position: absolute; z-index: 42; inset: 0; margin: auto; translate: none; height: fit-content;
+  width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box;
+  padding: 12px 14px 14px; display: grid; gap: 8px; }
+#hm-hilfe.hm-hilfe[hidden] { display: none; }
+#hm-hilfe.hm-hilfe .hm-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#hm-hilfe.hm-hilfe .hm-klapp-kopf { margin: 0; font-size: calc(var(--hm-s, 14px) + 3px); }
+#hm-hilfe.hm-hilfe ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#hm-hilfe.hm-hilfe li { padding: 8px; background: var(--hm-mulde, rgba(0,0,0,.05)); }
+#hm-hilfe.hm-hilfe summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; }
+#hm-hilfe.hm-hilfe summary::-webkit-details-marker { display: none; }
+#hm-hilfe.hm-hilfe li .hm-pixelbild { flex: none; width: 40px; height: 40px; color: var(--hm-tinte, #283648); }
+#hm-hilfe.hm-hilfe li strong { flex: 1; font-size: var(--hm-s, 14px); }
+#hm-hilfe.hm-hilfe li span { display: block; margin: 4px 0 0 50px; font-size: calc(var(--hm-s, 14px) - 1px); line-height: 1.35; }
+#hm-hilfe.hm-hilfe .hm-hilfe-knoepfe { display: flex; justify-content: flex-end; }
+/* Handy: Liste mit Titeln, Pfeil zeigt auf- und zugeklappt; quer zwei Spalten, damit alle Titel ins Bild passen */
+@media (max-width: 599px), (max-height: 499px) {
+  #hm-hilfe.hm-hilfe ol { grid-template-columns: 1fr; gap: 4px; }
+  #hm-hilfe.hm-hilfe li { padding: 4px 8px; }
+  #hm-hilfe.hm-hilfe li .hm-pixelbild { width: 28px; height: 28px; }
+  #hm-hilfe.hm-hilfe summary { min-height: 36px; gap: 8px; }
+  #hm-hilfe.hm-hilfe summary::after { content: ''; flex: none; width: 10px; height: 6px; background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  #hm-hilfe.hm-hilfe details[open] > summary::after { transform: rotate(180deg); }
+  #hm-hilfe.hm-hilfe li span { margin: 2px 0 4px 36px; }
+}
+@media (max-height: 499px) and (orientation: landscape) { #hm-hilfe.hm-hilfe ol { grid-template-columns: 1fr 1fr; } }
+body.foto #hm-hilfe { display: none !important; }
+`;
 
 export function init(game) {
   if (typeof document === 'undefined') return;

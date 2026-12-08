@@ -201,7 +201,7 @@ export function init(game) {
             'data-boat': String(b.id),
             'data-size': b.size,
             'aria-pressed': sim.selected === b.id ? 'true' : 'false',
-            title: `${b.name}, ${meters(b.length)} lang`,
+            title: tr('{name}, {meters} lang', { name: b.name, meters: meters(b.length) }),
             onclick: () => {
               if (sim.selected === b.id) {
                 sim.select(null);
@@ -268,7 +268,7 @@ export function init(game) {
         el('li', { title: tr('Aufenthalt') }, nacht),
         // Versorgung heute schon voll (Kapazität sichtbar, P19): steht gleich am Wunsch
         ...b.wishes.map((w) => (wert?.full?.includes(w)
-          ? el('li', { class: 'wunsch voll', title: tr('Für heute ist diese Versorgung voll') }, game.hafenwissen?.flaggeBild?.(w), tr('Wunsch: {x} (heute voll)', { x: WISH_LABEL[w] ?? w }))
+          ? el('li', { class: tr('wunsch voll'), title: tr('Für heute ist diese Versorgung voll') }, game.hafenwissen?.flaggeBild?.(w), tr('Wunsch: {x} (heute voll)', { x: WISH_LABEL[w] ?? w }))
           // Signalflagge des Wunschs (P49): dieselbe weht am Boot
           : el('li', { class: 'wunsch', title: tr('Wunsch') }, game.hafenwissen?.flaggeBild?.(w), tr('Wunsch: {x}', { x: WISH_LABEL[w] ?? w }))))),
       flotte ? el('p', { class: 'card-hint hm-flotte' }, pixelBild('rauteGold', 14), flotteLage(flotte, flotteSteg, sim.sonderfall?.(b.id) === 'flottille' && sim.bueroAutomatik?.(b.size))) : null,
@@ -283,11 +283,11 @@ export function init(game) {
         : (sim.paeckchenZiele?.(b.id) ?? []).length
           ? tr('Keine Box frei. Ins Päckchen: auf ein Boot mit weißem Rahmen ziehen (halbes Liegegeld, eine Nacht).')
           : tr('Gerade ist kein passender Platz frei.'))
-        : [`${fitting.length} passende ${fitting.length === 1 ? tr('Platz leuchtet') : tr('Plätze leuchten')}${flotte
+        : [tr('{length} passende {x}{x2}.', { length: fitting.length, x: fitting.length === 1 ? tr('Platz leuchtet') : tr('Plätze leuchten'), x2: flotte
           ? (flotteSteg ? `, ${gold.length && gold.length >= fitting.length ? tr('alle') : gold.length} gold an ${flotteSteg}` : '')
-          : platzWunsch.length ? tr(', {x} gold mit {join}', { x: gold.length && gold.length >= fitting.length ? tr('alle') : gold.length, join: platzWunsch.join(' und ') }) : ''}.`,
+          : platzWunsch.length ? tr(', {x} gold mit {join}', { x: gold.length && gold.length >= fitting.length ? tr('alle') : gold.length, join: platzWunsch.join(' und ') }) : '' }),
           // Die Anleitung tritt am Handy zurück (der Einstieg erklärt das Ziehen), die Karte bleibt flach
-          el('span', { class: 'card-wie' }, tr(' Zieh das Boot hin oder {x}.', { x: vorschlag ? tr('nimm den Vorschlag an') : 'lass es einfahren' }))]),
+          el('span', { class: 'card-wie' }, tr(' Zieh das Boot hin oder {x}.', { x: vorschlag ? tr('nimm den Vorschlag an') : tr('lass es einfahren') }))]),
       note ? el('p', { class: 'card-note', role: 'status' }, note) : null,
       el(
         'div',

@@ -233,7 +233,7 @@ export const MODELS = [
   {
     id: 'S2-4', typeId: 'S2', name: 'Tretboot', fromStage: 1, priority: 1,
     length: 2.6, beam: 1.6, draft: 0.1, airDraft: 1.0, mooring: 'box',
-    shape: 'zwei Schwimmer, Sitzbank dazwischen, Schaufelrad hinten',
+    shape: tr('zwei Schwimmer, Sitzbank dazwischen, Schaufelrad hinten'),
     parts: {
       hull: { form: 'twin', floatBeam: 0.42, bow: 'round', stern: 'transom', build: 'smooth', bottom: 'round', freeboard: 0.28, sheerBow: 0.1, sheerStern: 0.02, depth: 0.12 },
       deck: { type: 'closed' },
@@ -470,7 +470,7 @@ export const MODELS = [
   {
     id: 'S4-5', typeId: 'S4', name: 'Holzjolle', fromStage: 2, priority: 3,
     length: 4.5, beam: 1.6, draft: 0.25, airDraft: 5.2, mooring: 'box',
-    shape: 'geklinkerter Rumpf, Gaffelsegel, lackiertes Deck, kurzer Bugspriet',
+    shape: tr('geklinkerter Rumpf, Gaffelsegel, lackiertes Deck, kurzer Bugspriet'),
     parts: {
       hull: { bow: 'pointed', stern: 'transom', build: 'clinker', bottom: 'round', freeboard: 0.4, sheerBow: 0.12, sheerStern: 0.04, depth: 0.15 },
       deck: { type: 'partial', from: -0.42, to: 0.1, width: 0.7, floor: 0.12 },
@@ -586,7 +586,7 @@ export const MODELS = [
   {
     id: 'S5-5', typeId: 'S5', name: 'Angelboot mit Steuerhaus', fromStage: 2, priority: 3,
     length: 5.5, beam: 2.2, draft: 0.45, airDraft: 2.2, mooring: 'box',
-    shape: 'kleines Steuerhaus vorn, offenes Arbeitsdeck achtern',
+    shape: tr('kleines Steuerhaus vorn, offenes Arbeitsdeck achtern'),
     parts: {
       hull: { bow: 'pointed', stern: 'transom', build: 'smooth', bottom: 'v', freeboard: 0.65, sheerBow: 0.16, sheerStern: 0, depth: 0.32 },
       deck: { type: 'partial', from: -0.46, to: 0.32, width: 0.8, floor: 0.22 },

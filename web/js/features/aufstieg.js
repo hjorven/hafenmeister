@@ -584,7 +584,7 @@ export async function init(game) {
       art: 'stufe',
       ober: tr('Stufe {stage} erreicht', { stage }),
       titel: stufenName(stage),
-      unter: e ? `So lief ${stufenName(from)}${e.abTag != null ? tr(' (Tag {ganz} bis {ganz2})', { ganz: ganz(e.abTag), ganz2: ganz(e.bisTag) }) : ''}:` : null,
+      unter: e ? tr('So lief {stufenName}{x}:', { stufenName: stufenName(from), x: e.abTag != null ? tr(' (Tag {ganz} bis {ganz2})', { ganz: ganz(e.abTag), ganz2: ganz(e.bisTag) }) : '' }) : null,
       inhalt: [
         e ? zahlen : null,
         neu.length ? el('div', { class: 'hm-feier-neu' }, el('p', { class: 'hm-feier-kopf' }, tr('Neu im Hafen')), el('ul', {}, neu.map((t) => el('li', {}, t)))) : null,
@@ -631,7 +631,7 @@ export async function init(game) {
       : null;
     zeige({
       art: 'region',
-      ober: `${stufenName(s.stage)} fertig ausgebaut`,
+      ober: tr('{stufenName} fertig ausgebaut', { stufenName: stufenName(s.stage) }),
       titel: tr('Hafenmeister der {region}', { region }),
       unter: tr('Vom Badesteg zum Seehafen in {ganz} {x}.', { ganz: ganz(s.day), x: s.day === 1 ? tr('Tag') : tr('Tagen') }),
       inhalt: [zahlen, chronik, ausbauText ? el('p', { class: 'hm-feier-ziel' }, ausbauText) : null, el('p', { class: 'hm-feier-ziel' }, weiter)],

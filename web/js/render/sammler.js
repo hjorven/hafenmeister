@@ -383,13 +383,13 @@ export function initSammler(game) {
     stimmig() {
       const fehler = [];
       for (const [o, rec] of recs) {
-        if (rec.drin && !(rec.netz?.mesh)) fehler.push(`${o.name || o.id}: versteckt ohne Netz`);
+        if (rec.drin && !(rec.netz?.mesh)) fehler.push(tr_('{x}: versteckt ohne Netz', { x: o.name || o.id }));
         if (!rec.drin) continue;
         if (o.layers.mask !== MASKE_VERSTECKT) fehler.push(tr_('{x}: Ebene {mask}', { x: o.name || o.id, mask: o.layers.mask }));
         if (!gezeigt(rec)) fehler.push(tr_('{x}: im Netz, aber nicht zu sehen', { x: o.name || o.id }));
         const el = o.matrixWorld.elements;
         for (let i = 0; i < 16; i++) if (Math.abs(el[i] - rec.el[i]) > 1e-5) { fehler.push(`${o.name || o.id}: bewegt`); break; }
-        if (o.material !== rec.mat) fehler.push(`${o.name || o.id}: anderes Material`);
+        if (o.material !== rec.mat) fehler.push(tr_('{x}: anderes Material', { x: o.name || o.id }));
       }
       return fehler;
     },

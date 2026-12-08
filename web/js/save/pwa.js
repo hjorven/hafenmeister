@@ -58,7 +58,7 @@ export function installState() {
   if (isStandalone()) return 'installiert';
   if (deferredPrompt) return 'bereit';
   if (isIOS()) return 'ios-anleitung';
-  return tr('nicht-moeglich');
+  return 'nicht-moeglich';
 }
 
 /** Ruft fn(state) auf, sobald sich installState() ändert. Gibt eine Abmeldefunktion zurück. */

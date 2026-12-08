@@ -288,7 +288,7 @@ export function init(game) {
     if (!s) return;
     const el = document.createElement('div');
     el.className = 'hm-fm-betrag';
-    el.textContent = `+${a.betrag} € Trinkgeld`;
+    el.textContent = tr('+{betrag} € Trinkgeld', { betrag: a.betrag });
     el.style.left = `${Math.round(s.x)}px`;
     el.style.top = `${Math.round(s.y)}px`;
     ebene.append(el);

@@ -91,7 +91,7 @@ export const MODELS = [
   {
     id: 'M1-3', typeId: 'M1', name: 'Kajütkreuzer der 70er', fromStage: 3,
     length: 7.6, beam: 2.6, draft: 1.3, airDraft: 10.5, mooring: 'box',
-    form: 'kantiger Aufbau, kleine Fenster, Bugkorb, fester Kiel',
+    form: tr('kantiger Aufbau, kleine Fenster, Bugkorb, fester Kiel'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.6, fullness: 1.0, freeboard: 0.8, sheerBow: 0.18, sheerStern: 0.08, depth: 0.45, bottom: 'rund', bowOver: 0.12, sternOver: 0.08, keelPow: 3, keel: 'flosse', rudder: 'spaten' },
       cabins: [{ x0: -0.14, x1: 0.24, hw: 0.33, h: 0.5, inset: 0.02, rakeAft: 0.0, rakeFore: 0.05, taper: 0.3, windows: { kind: 'luken', count: 3, from: 0.4, to: 0.7 } }],
@@ -108,7 +108,7 @@ export const MODELS = [
   {
     id: 'M1-4', typeId: 'M1', name: 'Sportkielboot', fromStage: 3,
     length: 8.0, beam: 2.5, draft: 1.4, airDraft: 11.0, mooring: 'box',
-    form: 'flaches Deck ohne Aufbau, offenes Heck, ausfahrbarer Gennakerbaum',
+    form: tr('flaches Deck ohne Aufbau, offenes Heck, ausfahrbarer Gennakerbaum'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.9, fullness: 0.7, freeboard: 0.55, sheerBow: 0.06, depth: 0.3, bottom: 'v', bowOver: 0.02, sternOver: 0.0, keelPow: 6, keel: 'flosse', rudder: 'spaten', openStern: true },
       cabins: [],

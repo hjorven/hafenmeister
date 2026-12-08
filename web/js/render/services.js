@@ -234,7 +234,7 @@ export function init(game) {
       const paar = (k, v) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; b.append(dt, dd); };
       paar(tr('Gebaut für'), euro(bil.bezahlt));
       paar(tr('Bisher verdient'), euro(bil.verdient));
-      if (bil.proTag) paar('Im Schnitt', tr('{euro} am Tag', { euro: euro(bil.proTag) }));
+      if (bil.proTag) paar(tr('Im Schnitt'), tr('{euro} am Tag', { euro: euro(bil.proTag) }));
       if (heute) paar(tr('Zuletzt'), heute.text.replace(/^[^:]*: /, ''));
       box.appendChild(b);
       zeile('p', bil.tage === 0 ? 'svc-bezahlt' : 'svc-text',
@@ -242,12 +242,12 @@ export function init(game) {
           : bil.tage != null ? tr('Bezahlt sich in etwa {tage} {x}.', { tage: bil.tage, x: bil.tage === 1 ? tr('Saisontag') : tr('Saisontagen') })
             : bil.tageBisher ? tr('Hat bisher nichts eingebracht.') : tr('Die erste Abrechnung kommt heute Abend.'));
     }
-    if (besuch) zeile('p', 'svc-text', `${besuch.text}: ${besuch.inTagen === 0 ? tr('heute') : besuch.inTagen === 1 ? tr('morgen') : `in ${besuch.inTagen} Tagen`}`);
+    if (besuch) zeile('p', 'svc-text', `${besuch.text}: ${besuch.inTagen === 0 ? tr('heute') : besuch.inTagen === 1 ? tr('morgen') : tr('in {inTagen} Tagen', { inTagen: besuch.inTagen })}`);
     if (!p.fertig) {
       const label = p.umbau ? `${p.def.name} statt ${p.umbau.name} ${euro(p.kosten)}` : n === 0 ? tr('Bauen {euro}', { euro: euro(p.kosten) }) : `${p.def.name} ${euro(p.kosten)}`;
       const sch = R.schaetzung(z, id, letzterTag);
       if (p.freigeschaltet) {
-        if (sch?.proTag > 0) zeile('p', 'svc-text', tr('Bringt an einem Tag wie gestern etwa {euro} mehr{x}.', { euro: euro(sch.proTag), x: sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : '' }));
+        if (sch?.proTag > 0) zeile('p', 'svc-text', tr('Bringt an einem Tag wie gestern etwa {euro} mehr{x}.', { euro: euro(sch.proTag), x: sch.tage ? tr(', bezahlt sich in etwa {tage} Tagen', { tage: sch.tage }) : '' }));
         if (p.umbau) zeile('p', 'svc-hinweis', p.umbau.auf > 0 ? tr('{platzName}: {name} wird dafür zu {aufName} zurückgebaut.', { platzName: p.umbau.platzName, name: p.umbau.name, aufName: p.umbau.aufName }) : tr('{platzName}: {name} macht dafür Platz.', { platzName: p.umbau.platzName, name: p.umbau.name }));
         const knopf = zeile('button', 'svc-bauen', label);
         knopf.type = 'button';
@@ -262,7 +262,7 @@ export function init(game) {
     // Entweder-oder (F3): die andere Option am selben Platz, als Umbau
     // Noch frei: Hinweis, dass hier nur eines von beiden passt
     const oder = !p.fertig ? R.wahlAlternative(z, id, n + 1) : null;
-    if (oder && !oder.gebaut && !p.umbau) zeile('p', tr('svc-oder'), oder.text);
+    if (oder && !oder.gebaut && !p.umbau) zeile('p', 'svc-oder', oder.text);
     // Schon belegt: die andere Option als Umbau anbieten
     for (const w of R.wahlen) {
       const mein = w.optionen.find((o) => o.id === id);
@@ -271,7 +271,7 @@ export function init(game) {
         if (o.id === id) continue;
         const q = R.pruefe(z, o.id, kontext());
         if (q.fertig || q.umbau?.id !== id) continue;
-        zeile('p', tr('svc-oder'), w.text);
+        zeile('p', 'svc-oder', w.text);
         if (q.freigeschaltet) {
           const k2 = zeile('button', 'svc-umbau', tr('Umbauen: {name} {euro}', { name: q.def.name, euro: euro(q.kosten) }));
           k2.type = 'button';
@@ -688,6 +688,22 @@ function injiziereStil() {
   if (document.getElementById('svc-stil')) return;
   const st = document.createElement('style');
   st.id = 'svc-stil';
-  st.textContent = tr('\n    .svc-karte { max-width: min(340px, calc(100vw - 32px)); }\n    .svc-titel { margin: 0 0 6px; font-size: 1.1rem; }\n    .svc-text, .svc-stufe, .svc-hinweis { margin: 4px 0; font-size: 0.95rem; line-height: 1.35; }\n    .svc-stufe { opacity: 0.7; }\n    .svc-hinweis { color: #9a4a3c; }\n    .svc-bauen { margin-top: 10px; min-height: var(--tap, 44px); width: 100%; border: 0; border-radius: 10px;\n      background: #509e80; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }\n    .svc-bauen:disabled, .svc-umbau:disabled { background: #a8b4bc; cursor: default; }\n    .svc-umbau { margin-top: 6px; min-height: var(--tap, 44px); width: 100%; border: 2px solid #509e80; border-radius: 10px;\n      background: transparent; color: inherit; font: inherit; cursor: pointer; }\n    .svc-bilanz { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 4px; font-size: 0.92rem; }\n    .svc-bilanz dt { opacity: 0.7; }\n    .svc-bilanz dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }\n    .svc-bezahlt { margin: 4px 0; font-size: 0.95rem; color: #3f7f62; }\n    .svc-oder { margin: 8px 0 2px; font-size: 0.9rem; line-height: 1.35; opacity: 0.85; }\n  ');
+  st.textContent = `
+    .svc-karte { max-width: min(340px, calc(100vw - 32px)); }
+    .svc-titel { margin: 0 0 6px; font-size: 1.1rem; }
+    .svc-text, .svc-stufe, .svc-hinweis { margin: 4px 0; font-size: 0.95rem; line-height: 1.35; }
+    .svc-stufe { opacity: 0.7; }
+    .svc-hinweis { color: #9a4a3c; }
+    .svc-bauen { margin-top: 10px; min-height: var(--tap, 44px); width: 100%; border: 0; border-radius: 10px;
+      background: #509e80; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    .svc-bauen:disabled, .svc-umbau:disabled { background: #a8b4bc; cursor: default; }
+    .svc-umbau { margin-top: 6px; min-height: var(--tap, 44px); width: 100%; border: 2px solid #509e80; border-radius: 10px;
+      background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    .svc-bilanz { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 4px; font-size: 0.92rem; }
+    .svc-bilanz dt { opacity: 0.7; }
+    .svc-bilanz dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .svc-bezahlt { margin: 4px 0; font-size: 0.95rem; color: #3f7f62; }
+    .svc-oder { margin: 8px 0 2px; font-size: 0.9rem; line-height: 1.35; opacity: 0.85; }
+  `;
   document.head.appendChild(st);
 }

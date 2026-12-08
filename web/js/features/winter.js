@@ -271,7 +271,7 @@ export async function init(game) {
         quellen.slice(0, 4).map((q) => el('span', { 'data-q': q.id }, el('i', { 'aria-hidden': 'true' }), `${q.name} ${euro(q.summe)}`))) : null,
       b.ausgaben > 0 ? zeile(tr('Ausgaben'), `− ${euro(b.ausgaben)}`) : null,
       zeile(tr('Gäste angelegt'), String(b.angelegt)),
-      b.belegung != null ? zeile(tr('Belegung im Schnitt'), `${Math.round(b.belegung * 100)} %${b.volleNaechte ? `, ${b.volleNaechte} ${b.volleNaechte === 1 ? tr('Nacht') : tr('Nächte')} voll` : ''}`) : null,
+      b.belegung != null ? zeile(tr('Belegung im Schnitt'), `${Math.round(b.belegung * 100)} %${b.volleNaechte ? tr(', {volleNaechte} {x} voll', { volleNaechte: b.volleNaechte, x: b.volleNaechte === 1 ? tr('Nacht') : tr('Nächte') }) : ''}`) : null,
       b.bewertung != null ? zeile(tr('Bewertung im Schnitt'), tr('{anker} Anker', { anker: anker(b.bewertung) })) : null,
       b.weggefahren > 0 ? zeile(tr('Weitergefahren'), tr('{weggefahren} Boote', { weggefahren: b.weggefahren }), 'leise') : null,
       b.ruf?.vorher != null && b.ruf?.nachher != null ? zeile(tr('Ruf'), tr('{anker} auf {anker2}', { anker: anker(b.ruf.vorher), anker2: anker(b.ruf.nachher) })) : null,
@@ -296,7 +296,7 @@ export async function init(game) {
       el('h3', { text: tr('Nächste Saison') }),
       ziel?.goal ? zeile(tr('Nächster Ausbau'), ziel.goal.name ?? tr('Hafen erweitern')) : null,
       vertraege ? zeile(tr('Dauerlieger mit Vertrag'), String(vertraege)) : null,
-      imLager ? zeile('Im Winterlager', tr('{imLager} {x}, zurück zum Saisonbeginn', { imLager, x: imLager === 1 ? tr('Boot') : tr('Boote') }), 'leise') : null,
+      imLager ? zeile(tr('Im Winterlager'), tr('{imLager} {x}, zurück zum Saisonbeginn', { imLager, x: imLager === 1 ? tr('Boot') : tr('Boote') }), 'leise') : null,
       zeile(tr('Winter'), tr('Tag {winterTag} von {winterDays}', { winterTag, winterDays: c.rules.winterDays }), 'leise'),
     );
     karte.replaceChildren(
@@ -317,7 +317,7 @@ export async function init(game) {
   function auftrag(id) {
     const r = beauftrage(st(), ctx(), id, (k) => api.spend(k, 'winter'));
     if (r.ok) {
-      meldung = `${r.auftrag.name}: beauftragt.`;
+      meldung = tr('{name}: beauftragt.', { name: r.auftrag.name });
       game.audio?.sfx?.('bauen');
       game.emit('winter:auftrag', { id, kosten: r.auftrag.kosten });
       game.emit('sim:change', { reason: 'winter' });

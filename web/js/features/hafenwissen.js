@@ -50,7 +50,27 @@ function bildUrl(e, schatten) {
   return u;
 }
 
-const CSS = tr('\n.hm-hw-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }\n.hm-hw-raster .hm-lb-karte { min-height: 100%; align-content: start; }\n.hm-hw-bild { width: 64px; height: 64px; image-rendering: pixelated; }\n.hm-hw-bild.flagge { width: 68px; height: 48px; margin: 8px 0; }\n.hm-hw-bild.schatten { opacity: 0.4; }\n.hm-hw-bild.gross { width: 128px; height: 128px; }\n.hm-hw-bild.flagge.gross { width: 170px; height: 120px; margin: 4px 0; }\n.hm-hw-sb p { max-width: 46ch; }\n.hm-hw-sb .hm-hw-echt { padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }\n.hm-hw-sb .hm-hw-hier { padding: 6px 8px; background: #f7e3a6; }\n.hm-hw-meldung-bild { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }\n.hm-hw-meldung-bild.flagge { width: 51px; height: 36px; }\n.hm-hw-karte-flagge { display: inline-block; width: 20px; height: 14px; margin-right: 5px; vertical-align: -2px; image-rendering: pixelated; }\n@media (max-width: 599px) and (orientation: portrait) {\n  .hm-hw-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }\n  .hm-hw-bild { width: 48px; height: 48px; }\n  .hm-hw-bild.flagge { width: 51px; height: 36px; margin: 6px 0; }\n  .hm-hw-raster .hm-lb-name { font-size: calc(var(--hm-schrift, 15px) - 2px); }\n}\n');
+const CSS = `
+.hm-hw-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.hm-hw-raster .hm-lb-karte { min-height: 100%; align-content: start; }
+.hm-hw-bild { width: 64px; height: 64px; image-rendering: pixelated; }
+.hm-hw-bild.flagge { width: 68px; height: 48px; margin: 8px 0; }
+.hm-hw-bild.schatten { opacity: 0.4; }
+.hm-hw-bild.gross { width: 128px; height: 128px; }
+.hm-hw-bild.flagge.gross { width: 170px; height: 120px; margin: 4px 0; }
+.hm-hw-sb p { max-width: 46ch; }
+.hm-hw-sb .hm-hw-echt { padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }
+.hm-hw-sb .hm-hw-hier { padding: 6px 8px; background: #f7e3a6; }
+.hm-hw-meldung-bild { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }
+.hm-hw-meldung-bild.flagge { width: 51px; height: 36px; }
+.hm-hw-karte-flagge { display: inline-block; width: 20px; height: 14px; margin-right: 5px; vertical-align: -2px; image-rendering: pixelated; }
+@media (max-width: 599px) and (orientation: portrait) {
+  .hm-hw-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .hm-hw-bild { width: 48px; height: 48px; }
+  .hm-hw-bild.flagge { width: 51px; height: 36px; margin: 6px 0; }
+  .hm-hw-raster .hm-lb-name { font-size: calc(var(--hm-schrift, 15px) - 2px); }
+}
+`;
 
 export function init(game) {
   if (typeof document === 'undefined') return;

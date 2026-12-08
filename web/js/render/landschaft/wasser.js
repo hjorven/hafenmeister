@@ -4,7 +4,6 @@
 // Kein Spiegeln, keine Brechung: läuft auch auf schwachen Handys.
 import * as THREE from 'three';
 import { punkt, BEREICH, KERN, PLAN_M, AUSSEN } from './gelaende.js';
-import { tr } from '../../i18n.js';
 
 const U = PLAN_M;
 const TIEFE_MAX = 8;   // Meter, die in der Textur abgebildet werden
@@ -66,7 +65,109 @@ const VERTEX = /* glsl */ `
   }
 `;
 
-const FRAGMENT = /* glsl */ tr('\n  uniform sampler2D uTiefe;\n  uniform vec4 uBereich;      // x0, zSued, 1/Breite, 1/Tiefe (Meter)\n  uniform sampler2D uTiefeFern;   // grobe Tiefen im Außenring, damit Flachwasser nicht am Rand des feinen Bereichs endet\n  uniform vec4 uFern;\n  uniform float uZeit;\n  uniform float uPegel;\n  uniform float uWind;\n  uniform vec2 uWindDir;      // Richtung, in die der Wind weht (Weltmeter x, z), Einheitsvektor (P34)\n  uniform vec3 uSee[5];\n  uniform vec3 uBinnen[5];\n  uniform vec3 uSchaum;\n  uniform vec3 uStrich;\n  uniform vec3 uTint;\n  uniform float uNacht;\n  varying vec3 vWelt;\n  #include <fog_pars_fragment>\n\n  // Hash ohne sin(): auf schwachen Grafikchips und in Software-Grafik deutlich billiger\n  float hash(vec2 p) {\n    vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n  }\n  vec3 hash3(vec2 p) {\n    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));\n    p3 += dot(p3, p3.yxz + 33.33);\n    return fract((p3.xxy + p3.yzz) * p3.zyx);\n  }\n\n  // Tiefenband: Binnensee- und Seefarbe erst mischen, dann nur einmal die Bänder rechnen\n  vec3 band(float see, float d, float aa) {\n    vec3 c = mix(uBinnen[0], uSee[0], see);\n    c = mix(c, mix(uBinnen[1], uSee[1], see), smoothstep(1.0 - aa, 1.0 + aa, d));\n    c = mix(c, mix(uBinnen[2], uSee[2], see), smoothstep(2.0 - aa, 2.0 + aa, d));\n    c = mix(c, mix(uBinnen[3], uSee[3], see), smoothstep(3.0 - aa, 3.0 + aa, d));\n    c = mix(c, mix(uBinnen[4], uSee[4], see), smoothstep(4.0 - aa, 4.0 + aa, d));\n    return c;\n  }\n\n  void main() {\n    vec2 uv = vec2((vWelt.x - uBereich.x) * uBereich.z, (uBereich.y - vWelt.z) * uBereich.w);\n    vec4 t = texture2D(uTiefe, clamp(uv, 0.0, 1.0));\n    // Außerhalb des fein berechneten Bereichs gilt die grobe Textur des Außenrings, mit weichem Übergang\n    float innen = smoothstep(0.0, 0.03, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));\n    vec2 uf = vec2((vWelt.x - uFern.x) * uFern.z, (uFern.y - vWelt.z) * uFern.w);\n    vec4 tf = texture2D(uTiefeFern, clamp(uf, 0.0, 1.0));\n    float d = mix(tf.r, t.r, innen) * {toFixed} + uPegel;\n    float see = mix(tf.g, t.g, innen);\n    // Jenseits des Außenrings: offenes, tiefes Meer\n    float draussen = 1.0 - smoothstep(0.0, 0.03, min(min(uf.x, 1.0 - uf.x), min(uf.y, 1.0 - uf.y)));\n    d = mix(d, max(d, 4.5), draussen);\n    see = mix(see, 1.0, draussen);\n\n    float px = length(vec2(dFdx(vWelt.x), dFdy(vWelt.x))) + length(vec2(dFdx(vWelt.z), dFdy(vWelt.z)));\n    float aa = max(fwidth(d) * 0.8, 0.002);\n    vec3 col = band(see, d, aa);\n\n    // Feine Tiefenlinie wie auf der Seekarte an der 2-m-Grenze\n    float linie = 1.0 - smoothstep(0.0, aa * 1.6, abs(d - 2.0));\n    col = mix(col, col * 0.9, linie * 0.5);\n\n    // Wellenstriche: kurze Striche in versetzten Zellen, liegen in Windrichtung und wandern mit dem Wind (P34)\n    float wind = uWind;\n    vec2 wq = vec2(-uWindDir.y, uWindDir.x);\n    vec2 p = vec2(dot(vWelt.xz, uWindDir) - uZeit * (0.5 + 1.6 * wind), dot(vWelt.xz, wq));\n    vec2 zelle = vec2(7.5, 2.8);\n    float reihe = floor(p.y / zelle.y);\n    p.x += hash(vec2(reihe, 3.1)) * zelle.x;\n    vec2 id = floor(p / zelle);\n    vec2 f = (fract(p / zelle) - 0.5) * zelle;\n    vec3 h = hash3(id);\n    float h1 = h.x, h2 = h.y, h3 = h.z;\n    float halb = 0.7 + 1.2 * h2 + wind * 0.6;\n    vec2 m = vec2(f.x - (h1 - 0.5) * 2.5, f.y - (h3 - 0.5) * 1.2);\n    float dicke = max(0.14, px * 0.7);\n    float abst = length(vec2(max(abs(m.x) - halb, 0.0), m.y)) - dicke;\n    float strich = 1.0 - smoothstep(-px * 0.5, px * 0.5, abst);\n    // Auf- und Abblenden als Dreieckswelle statt sin(), sieht nach smoothstep gleich aus\n    float phase = fract(uZeit * (0.6 + h2 * 0.5) * 0.15915 + h1);\n    float blink = smoothstep(0.35, 0.85, 1.0 - abs(phase * 2.0 - 1.0));\n    float dichte = step(h3, 0.3 + 0.55 * wind) * mix(0.5, 1.0, see) * mix(1.0, 0.45, smoothstep(0.2, 0.55, px));\n    float wellen = strich * blink * dichte * smoothstep(0.7, 1.6, d) * (1.0 - smoothstep(1.2, 3.0, px));\n    col = mix(col, uStrich, wellen * (0.55 + 0.3 * wind));\n\n    // Brandung: heller Saum am Ufer, der atmet, und eine zweite Linie, die anläuft\n    float welle = sin(uZeit * 1.1 + (vWelt.x * 0.31 + vWelt.z * 0.17)) * 0.5 + 0.5;\n    float saumBreite = 0.07 + 0.08 * welle + 0.2 * wind;\n    float saum = 1.0 - smoothstep(saumBreite - aa, saumBreite + aa, d);\n    float lauf = fract(uZeit * 0.22 + hash(floor(vWelt.xz / 24.0)) * 0.3);\n    float ziel = 0.25 + 0.55 * (1.0 - lauf);\n    float zweite = (1.0 - smoothstep(0.0, aa * 2.5 + 0.03, abs(d - ziel))) * sin(lauf * 3.1416) * 0.6;\n    float schaum = max(saum * (0.35 + 0.45 * see), zweite * (0.2 + 0.6 * see)) * innen;\n    col = mix(col, uSchaum, schaum);\n\n    col *= uTint;\n    // Nachts etwas Glanz auf dem Wasser, damit es nicht schwarz wirkt\n    col += vec3(0.02, 0.03, 0.06) * uNacht;\n    gl_FragColor = vec4(col, 1.0);\n    #include <colorspace_fragment>\n    #include <fog_fragment>\n  }\n', { toFixed: TIEFE_MAX.toFixed(1) });
+const FRAGMENT = /* glsl */ `
+  uniform sampler2D uTiefe;
+  uniform vec4 uBereich;      // x0, zSued, 1/Breite, 1/Tiefe (Meter)
+  uniform sampler2D uTiefeFern;   // grobe Tiefen im Außenring, damit Flachwasser nicht am Rand des feinen Bereichs endet
+  uniform vec4 uFern;
+  uniform float uZeit;
+  uniform float uPegel;
+  uniform float uWind;
+  uniform vec2 uWindDir;      // Richtung, in die der Wind weht (Weltmeter x, z), Einheitsvektor (P34)
+  uniform vec3 uSee[5];
+  uniform vec3 uBinnen[5];
+  uniform vec3 uSchaum;
+  uniform vec3 uStrich;
+  uniform vec3 uTint;
+  uniform float uNacht;
+  varying vec3 vWelt;
+  #include <fog_pars_fragment>
+
+  // Hash ohne sin(): auf schwachen Grafikchips und in Software-Grafik deutlich billiger
+  float hash(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+  vec3 hash3(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yxz + 33.33);
+    return fract((p3.xxy + p3.yzz) * p3.zyx);
+  }
+
+  // Tiefenband: Binnensee- und Seefarbe erst mischen, dann nur einmal die Bänder rechnen
+  vec3 band(float see, float d, float aa) {
+    vec3 c = mix(uBinnen[0], uSee[0], see);
+    c = mix(c, mix(uBinnen[1], uSee[1], see), smoothstep(1.0 - aa, 1.0 + aa, d));
+    c = mix(c, mix(uBinnen[2], uSee[2], see), smoothstep(2.0 - aa, 2.0 + aa, d));
+    c = mix(c, mix(uBinnen[3], uSee[3], see), smoothstep(3.0 - aa, 3.0 + aa, d));
+    c = mix(c, mix(uBinnen[4], uSee[4], see), smoothstep(4.0 - aa, 4.0 + aa, d));
+    return c;
+  }
+
+  void main() {
+    vec2 uv = vec2((vWelt.x - uBereich.x) * uBereich.z, (uBereich.y - vWelt.z) * uBereich.w);
+    vec4 t = texture2D(uTiefe, clamp(uv, 0.0, 1.0));
+    // Außerhalb des fein berechneten Bereichs gilt die grobe Textur des Außenrings, mit weichem Übergang
+    float innen = smoothstep(0.0, 0.03, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
+    vec2 uf = vec2((vWelt.x - uFern.x) * uFern.z, (uFern.y - vWelt.z) * uFern.w);
+    vec4 tf = texture2D(uTiefeFern, clamp(uf, 0.0, 1.0));
+    float d = mix(tf.r, t.r, innen) * ${TIEFE_MAX.toFixed(1)} + uPegel;
+    float see = mix(tf.g, t.g, innen);
+    // Jenseits des Außenrings: offenes, tiefes Meer
+    float draussen = 1.0 - smoothstep(0.0, 0.03, min(min(uf.x, 1.0 - uf.x), min(uf.y, 1.0 - uf.y)));
+    d = mix(d, max(d, 4.5), draussen);
+    see = mix(see, 1.0, draussen);
+
+    float px = length(vec2(dFdx(vWelt.x), dFdy(vWelt.x))) + length(vec2(dFdx(vWelt.z), dFdy(vWelt.z)));
+    float aa = max(fwidth(d) * 0.8, 0.002);
+    vec3 col = band(see, d, aa);
+
+    // Feine Tiefenlinie wie auf der Seekarte an der 2-m-Grenze
+    float linie = 1.0 - smoothstep(0.0, aa * 1.6, abs(d - 2.0));
+    col = mix(col, col * 0.9, linie * 0.5);
+
+    // Wellenstriche: kurze Striche in versetzten Zellen, liegen in Windrichtung und wandern mit dem Wind (P34)
+    float wind = uWind;
+    vec2 wq = vec2(-uWindDir.y, uWindDir.x);
+    vec2 p = vec2(dot(vWelt.xz, uWindDir) - uZeit * (0.5 + 1.6 * wind), dot(vWelt.xz, wq));
+    vec2 zelle = vec2(7.5, 2.8);
+    float reihe = floor(p.y / zelle.y);
+    p.x += hash(vec2(reihe, 3.1)) * zelle.x;
+    vec2 id = floor(p / zelle);
+    vec2 f = (fract(p / zelle) - 0.5) * zelle;
+    vec3 h = hash3(id);
+    float h1 = h.x, h2 = h.y, h3 = h.z;
+    float halb = 0.7 + 1.2 * h2 + wind * 0.6;
+    vec2 m = vec2(f.x - (h1 - 0.5) * 2.5, f.y - (h3 - 0.5) * 1.2);
+    float dicke = max(0.14, px * 0.7);
+    float abst = length(vec2(max(abs(m.x) - halb, 0.0), m.y)) - dicke;
+    float strich = 1.0 - smoothstep(-px * 0.5, px * 0.5, abst);
+    // Auf- und Abblenden als Dreieckswelle statt sin(), sieht nach smoothstep gleich aus
+    float phase = fract(uZeit * (0.6 + h2 * 0.5) * 0.15915 + h1);
+    float blink = smoothstep(0.35, 0.85, 1.0 - abs(phase * 2.0 - 1.0));
+    float dichte = step(h3, 0.3 + 0.55 * wind) * mix(0.5, 1.0, see) * mix(1.0, 0.45, smoothstep(0.2, 0.55, px));
+    float wellen = strich * blink * dichte * smoothstep(0.7, 1.6, d) * (1.0 - smoothstep(1.2, 3.0, px));
+    col = mix(col, uStrich, wellen * (0.55 + 0.3 * wind));
+
+    // Brandung: heller Saum am Ufer, der atmet, und eine zweite Linie, die anläuft
+    float welle = sin(uZeit * 1.1 + (vWelt.x * 0.31 + vWelt.z * 0.17)) * 0.5 + 0.5;
+    float saumBreite = 0.07 + 0.08 * welle + 0.2 * wind;
+    float saum = 1.0 - smoothstep(saumBreite - aa, saumBreite + aa, d);
+    float lauf = fract(uZeit * 0.22 + hash(floor(vWelt.xz / 24.0)) * 0.3);
+    float ziel = 0.25 + 0.55 * (1.0 - lauf);
+    float zweite = (1.0 - smoothstep(0.0, aa * 2.5 + 0.03, abs(d - ziel))) * sin(lauf * 3.1416) * 0.6;
+    float schaum = max(saum * (0.35 + 0.45 * see), zweite * (0.2 + 0.6 * see)) * innen;
+    col = mix(col, uSchaum, schaum);
+
+    col *= uTint;
+    // Nachts etwas Glanz auf dem Wasser, damit es nicht schwarz wirkt
+    col += vec3(0.02, 0.03, 0.06) * uNacht;
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+  }
+`;
 
 /**
  * Erzeugt die Wasserfläche.

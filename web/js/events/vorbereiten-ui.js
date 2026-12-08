@@ -101,7 +101,7 @@ export async function initVorbereiten(game) {
           text: tr('Ab dem Start nur für große Schiffe, jedes zahlt Festgeld.'),
           knopf: mehr ? tr('Mehr freihalten') : null, zurueck: tr('Plätze freigeben') };
       }
-      const wann = tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : `In ${tage} Tagen`;
+      const wann = tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : tr('In {tage} Tagen', { tage });
       if (tage > 2) {
         return { art, plan: g, erledigt: false, nurInfo: true, titel: `${wann}: ${name}`,
           text: art === 'kutterkorso'
@@ -258,7 +258,7 @@ export async function initVorbereiten(game) {
     if (!zeile) return false;
     const s = st();
     const tage = startDay - (s?.day ?? startDay);
-    const wann = tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : `In ${tage} Tagen`;
+    const wann = tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : tr('In {tage} Tagen', { tage });
     fuelle(SYMBOL[event.id] ?? 'fest', `${wann}: ${event.title}`, zeile, [knopf(tr('Gut'), false, schliesse)]);
     gezeigt = 'angebot';
     zeige(10);
@@ -421,6 +421,29 @@ export async function initVorbereiten(game) {
   };
 
   const stil = document.createElement('style');
-  stil.textContent = tr('\n    #ev-vorbereiten { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26;\n      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);\n      width: min(420px, calc(100% - 32px)); padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }\n    #ev-vorbereiten:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n    #ev-vorbereiten[hidden], #ev-vorbereiten.zurueck { display: none; }\n    #ev-vorbereiten .evv-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }\n    #ev-vorbereiten .evv-kopf img, #ev-vorbereiten .evv-kopf svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }\n    #ev-vorbereiten strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }\n    #ev-vorbereiten span { display: block; font-size: max(13px, 0.875rem); }\n    .evv-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; pointer-events: auto; }\n    .evv-knoepfe .hm-knopf { flex: 1 1 120px; }\n    #ev-vorbereiten .evv-knoepfe { padding-left: 34px; }\n    @media (max-width: 599px) {\n      #ev-vorbereiten { padding: 8px 10px; }\n      #ev-vorbereiten .evv-knoepfe { padding-left: 0; margin-top: 6px; }\n      #ev-vorbereiten .evv-knoepfe .hm-knopf { min-height: 44px; font-size: var(--hm-s, 16px); }\n    }\n    #weather-panel .evv-zeile { grid-column: 1 / -1; padding: 2px 4px 8px; text-align: left; }\n    #weather-panel .evv-zeile small { display: block; }\n    #weather-panel .evv-zeile .hm-knopf { min-height: 44px; }\n    /* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */\n    .hm-neu:has(#ev-vorbereiten:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }\n  ');
+  stil.textContent = `
+    #ev-vorbereiten { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26;
+      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);
+      width: min(420px, calc(100% - 32px)); padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }
+    #ev-vorbereiten:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+    #ev-vorbereiten[hidden], #ev-vorbereiten.zurueck { display: none; }
+    #ev-vorbereiten .evv-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }
+    #ev-vorbereiten .evv-kopf img, #ev-vorbereiten .evv-kopf svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+    #ev-vorbereiten strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }
+    #ev-vorbereiten span { display: block; font-size: max(13px, 0.875rem); }
+    .evv-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; pointer-events: auto; }
+    .evv-knoepfe .hm-knopf { flex: 1 1 120px; }
+    #ev-vorbereiten .evv-knoepfe { padding-left: 34px; }
+    @media (max-width: 599px) {
+      #ev-vorbereiten { padding: 8px 10px; }
+      #ev-vorbereiten .evv-knoepfe { padding-left: 0; margin-top: 6px; }
+      #ev-vorbereiten .evv-knoepfe .hm-knopf { min-height: 44px; font-size: var(--hm-s, 16px); }
+    }
+    #weather-panel .evv-zeile { grid-column: 1 / -1; padding: 2px 4px 8px; text-align: left; }
+    #weather-panel .evv-zeile small { display: block; }
+    #weather-panel .evv-zeile .hm-knopf { min-height: 44px; }
+    /* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */
+    .hm-neu:has(#ev-vorbereiten:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }
+  `;
   document.head.appendChild(stil);
 }

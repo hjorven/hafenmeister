@@ -35,7 +35,7 @@ const QUELLE_TEXT = {
 };
 const REIHENFOLGE = ['liegegeld', 'pacht', 'gastro', 'services', 'tagesziele', 'sonstiges'];
 // Beim Rundgang und über Nacht zahlen Gäste nur einen Anteil (rules.uncollectedShare); Trinkgeld kommt mit P12
-const LIEGEGELD_TEXT = { kassiert: 'selbst eingestrichen', rundgang: 'beim Rundgang', nacht: tr('über Nacht'), strichtrinkgeld: tr('Trinkgeld (Kassierstrich)'), trinkgeld: tr('Trinkgeld großer Boote'), leinen: tr('Trinkgeld (Leinen angenommen)'), nebenkosten: tr('Nebenkosten (Hafenbüro)'), boje: tr('Bojengeld über Nacht'), funk: tr('Bonus für frei gehaltene Boxen (Funk)') };
+const LIEGEGELD_TEXT = { kassiert: tr('selbst eingestrichen'), rundgang: tr('beim Rundgang'), nacht: tr('über Nacht'), strichtrinkgeld: tr('Trinkgeld (Kassierstrich)'), trinkgeld: tr('Trinkgeld großer Boote'), leinen: tr('Trinkgeld (Leinen angenommen)'), nebenkosten: tr('Nebenkosten (Hafenbüro)'), boje: tr('Bojengeld über Nacht'), funk: tr('Bonus für frei gehaltene Boxen (Funk)') };
 const AUSGABE_NAME = { bau: tr('Bauen'), ausbau: tr('Ausbau des Hafens'), services: tr('Services'), pacht: tr('Pacht zurückgezahlt'), winter: tr('Winterarbeiten'), fest: tr('Hafenfest vorbereiten') };
 // Pacht (features/dauerlieger.js): Saisonpacht im Voraus, sonst die abendliche Pacht der Fischer und Dienste
 const PACHT_TEXT = { saison: tr('Saisonpacht im Voraus') };
@@ -143,7 +143,7 @@ export function init(game) {
     // Antippen öffnet die Statistik der letzten 30 Tage (ui/statistik.js, P41) mit diesem Tag
     const statistik = game.statistik?.oeffnen ? () => { const tag = b.laufend ? null : b.tag; schliesse(); game.statistik.oeffnen(tag); } : null;
     return el(statistik ? 'button' : 'div', statistik
-      ? { type: 'button', class: tr('hm-ta-balken hm-ta-zur-statistik'), title: tr('Statistik der letzten 30 Tage'), 'aria-label': tr('Einnahmen der letzten {length} Tage, Statistik öffnen', { length: tage.length }), onclick: statistik }
+      ? { type: 'button', class: 'hm-ta-balken hm-ta-zur-statistik', title: tr('Statistik der letzten 30 Tage'), 'aria-label': tr('Einnahmen der letzten {length} Tage, Statistik öffnen', { length: tage.length }), onclick: statistik }
       : { class: 'hm-ta-balken', role: 'img', 'aria-label': tr('Einnahmen der letzten {length} Tage', { length: tage.length }) },
       ...tage.map((x) => el('div', { class: `hm-ta-saeule${x.tag === b.tag ? tr(' heute') : ''}${x.tag === bestTag ? ' best' : ''}`, title: tr('Tag {tag}: {euro}', { tag: x.tag, euro: euro(x.summe) }) },
         el('i', { style: { height: `${Math.max(4, Math.round((x.summe / max) * 100))}%` } }),
@@ -214,7 +214,7 @@ export function init(game) {
 
     // Ausgaben
     const ausgaben = b.ausgabenSumme > 0
-      ? el('div', { class: tr('hm-ta-block hm-ta-aus') },
+      ? el('div', { class: 'hm-ta-block hm-ta-aus' },
         ...Object.entries(b.ausgaben).filter(([, v]) => v > 0)
           .map(([k, v]) => zeile(AUSGABE_NAME[k] ?? k, `− ${euro(v)}`, { klasse: 'minus' })),
         zeile(tr('Kasse heute'), `${b.summe + (b.geschenkt || 0) - b.ausgabenSumme >= 0 ? '+' : '−'} ${euro(Math.abs(b.summe + (b.geschenkt || 0) - b.ausgabenSumme))}`, { klasse: 'saldo' }))

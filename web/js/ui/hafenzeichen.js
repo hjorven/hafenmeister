@@ -45,7 +45,7 @@ export function auslastungText(key, versorgt, kapazitaet) {
   const name = key === 'essen' ? tr_('Essen') : wunschName(key);
   const stufe = auslastungStufe(versorgt, kapazitaet);
   const satz = stufe === 'voll' ? tr_('für heute voll, weitere Gäste bekommen das nicht mehr')
-    : stufe === 'knapp' ? 'fast voll' : tr_('noch Platz');
+    : stufe === 'knapp' ? tr_('fast voll') : tr_('noch Platz');
   return { kurz: `${n}/${kapazitaet}`, titel: tr_('{name}: heute {n} von {kapazitaet} Booten versorgt, {satz}. Morgen zählt es neu.', { name, n, kapazitaet, satz }) };
 }
 

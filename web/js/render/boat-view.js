@@ -1715,8 +1715,8 @@ export function init(game) {
         : [{ text: eur(kern), farbe: '#ffd75e' }];
       const zeile = [];
       if (passt && w.nights > 1) zeile.push(tr('{nights} Nächte', { nights: w.nights }));
-      if (tip > 0) zeile.push(`+${eur(tip)} Trinkgeld`);
-      if (extras > 0) zeile.push(`+${eur(extras)} Nebenkosten`);
+      if (tip > 0) zeile.push(tr('+{eur} Trinkgeld', { eur: eur(tip) }));
+      if (extras > 0) zeile.push(tr('+{eur} Nebenkosten', { eur: eur(extras) }));
       if (zeile.length) unten = zeile.join(' · ');
     }
     const sp = textSprite(teile, unten);

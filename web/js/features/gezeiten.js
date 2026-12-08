@@ -135,7 +135,7 @@ export async function init(game) {
     const jetzt = document.createElementNS(ns, 'rect');
     jetzt.setAttribute('x', String(Math.round((Math.min(ende, s.clock ?? 0) / ende) * B) - 1));
     jetzt.setAttribute('y', '0'); jetzt.setAttribute('width', '2'); jetzt.setAttribute('height', String(H));
-    jetzt.setAttribute('class', tr('wp-tide-jetzt'));
+    jetzt.setAttribute('class', 'wp-tide-jetzt');
     svg.append(flaeche, linie, jetzt);
     return svg;
   }

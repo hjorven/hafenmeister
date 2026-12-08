@@ -71,10 +71,10 @@ export function init(game) {
     }
     const b = (hit.type === 'boat' || hit.type === 'coin') ? boatOf(hit.id) : null;
     if (!b) return null;
-    if (b.pendingFee > 0) return `${b.name}: ${Math.round(b.pendingFee)} € kassieren`;
+    if (b.pendingFee > 0) return tr('{name}: {round} € kassieren', { name: b.name, round: Math.round(b.pendingFee) });
     const head = [b.name, b.size && `(${b.size})`, meters(b.length)].filter(Boolean).join(' ');
     if (b.status === 'waiting') return tr('{head}. Ziehen oder doppelklicken', { head });
-    if (b.status === 'moored') return `${head}, ${b.nights === 0 ? tr('nur kurz da') : tr('noch {nights} {x}', { nights: b.nights, x: b.nights === 1 ? tr('Nacht') : tr('Nächte') })}${game.sim?.umlegbar?.(b.id) ? tr('. Halten und ziehen zum Umlegen') : ''}. Doppelklick: Fernglas`;
+    if (b.status === 'moored') return tr('{head}, {x}{x2}. Doppelklick: Fernglas', { head, x: b.nights === 0 ? tr('nur kurz da') : tr('noch {nights} {x}', { nights: b.nights, x: b.nights === 1 ? tr('Nacht') : tr('Nächte') }), x2: game.sim?.umlegbar?.(b.id) ? tr('. Halten und ziehen zum Umlegen') : '' });
     return head || null;
   };
   const visible = (el) => !!el && !el.hidden && !el.disabled && el.offsetParent !== null;
@@ -93,22 +93,22 @@ export function init(game) {
     ['<kbd>F</kbd>', tr('3x an und aus'), () => true],
     ['<kbd>G</kbd>', tr('8x an und aus'), () => !!game.oberflaeche?.tempo],
     ['<kbd>K</kbd>', tr('Kassieren (abends)'), () => true],
-    ['<kbd>1</kbd> bis <kbd>9</kbd>', tr('Wartendes Boot wählen, bei offener Karte deren Knopf'), () => true],
-    ['<kbd>Tab</kbd>, Umschalt + <kbd>Tab</kbd>', tr('Nächstes, voriges wartendes Boot'), () => true],
-    ['<kbd>Enter</kbd>', tr('Gewähltes Boot einfahren lassen, bei offener Karte deren ersten Knopf'), () => true],
+    [tr('<kbd>1</kbd> bis <kbd>9</kbd>'), tr('Wartendes Boot wählen, bei offener Karte deren Knopf'), () => true],
+    [tr('<kbd>Tab</kbd>, Umschalt + <kbd>Tab</kbd>'), tr('Nächstes, voriges wartendes Boot'), () => true],
+    [tr('<kbd>Enter</kbd>'), tr('Gewähltes Boot einfahren lassen, bei offener Karte deren ersten Knopf'), () => true],
     ['<kbd>B</kbd>', tr('Bauen'), () => visible(byId('btn-build'))],
     ['<kbd>N</kbd>', tr('Gästebuch'), () => !!game.gaestebuch],
     ['<kbd>J</kbd>', tr('Logbuch und Chronik'), () => !!game.logbuch],
     ['<kbd>T</kbd>', tr('Statistik der letzten 30 Tage'), () => !!game.statistik],
-    ['<kbd>Leertaste</kbd>', tr('Pause'), () => !!game.setPaused],
+    [tr('<kbd>Leertaste</kbd>'), tr('Pause'), () => !!game.setPaused],
     [tr('<kbd>Esc</kbd> oder Rechtsklick'), tr('Abbrechen'), () => true],
-    ['Mausrad, <kbd>+</kbd> <kbd>-</kbd>', tr('Zoomen zum Mauszeiger'), () => true],
+    [tr('Mausrad, <kbd>+</kbd> <kbd>-</kbd>'), tr('Zoomen zum Mauszeiger'), () => true],
     [tr('Doppelklick auf Wasser oder Land'), tr('Näher heran'), () => true],
     [tr('Doppelklick auf ein Boot im Hafen'), tr('Fernglas: Kamera folgt dem Boot, dazu sein Steckbrief'), () => !!game.fernglas],
     [tr('Hafenmeister oder Hafenbüro gedrückt halten'), tr('Hafenhorn: alle Münzen auf einmal kassieren'), () => !!game.hafengesten?.hornErlaubt?.()],
     [tr('Maustaste auf dem Wasser gedrückt halten'), tr('Wellenringe'), () => !!game.hafengesten],
     ['<kbd>H</kbd>', tr('Möwen aufscheuchen (einzelne auch anklicken)'), () => !!game.hafengesten],
-    ['Ziehen, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, Pfeiltasten', tr('Karte verschieben'), () => true],
+    [tr('Ziehen, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, Pfeiltasten'), tr('Karte verschieben'), () => true],
     [tr('Rechte Maustaste ziehen nach links oder rechts, Umschalt + Mausrad, <kbd>Q</kbd> <kbd>E</kbd>'), tr('Hafen drehen'), () => !!cam.rotateBy],
     [tr('Rechte Maustaste ziehen nach oben oder unten, Alt + Mausrad, <kbd>R</kbd> <kbd>V</kbd>, <kbd>Bild auf</kbd> <kbd>Bild ab</kbd>'), tr('Kamera neigen: flach über das Wasser oder steil von oben'), () => !!cam.tiltFree],
     [tr('<kbd>0</kbd> oder <kbd>Pos1</kbd>'), tr('Ganzen Hafen zeigen, Norden wieder oben'), () => true],

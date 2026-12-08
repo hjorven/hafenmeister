@@ -14,6 +14,7 @@
 
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
+import { tr } from '../i18n.js';
 
 export const REGELN = ECONOMY.naturecke ?? null;
 export const WAHLEN = ['schutz', 'bebaut'];
@@ -48,7 +49,7 @@ export function angebote(state, hatLage = true) {
   if (!REGELN || !state || !hatLage || wahl(state)) return [];
   const ab = REGELN.abStufe ?? 2;
   if ((state.stage ?? 1) < ab - 1) return [];
-  const gesperrt = (state.stage ?? 1) < ab ? `ab Ausbaustufe ${ab}` : null;
+  const gesperrt = (state.stage ?? 1) < ab ? tr('ab Ausbaustufe {ab}', { ab }) : null;
   return Object.entries(ANGEBOT).map(([id, w]) => ({ id, wahl: w, kosten: REGELN[id]?.kosten ?? 0, gesperrt }));
 }
 

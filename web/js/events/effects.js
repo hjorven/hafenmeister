@@ -9,7 +9,6 @@
 //
 // Alle Bewegungen laufen nach echter Uhr, nicht nach Spieltempo: Regen fällt bei 8x genauso
 // wie bei 1x und läuft in der Pause weiter (wie das Wasser).
-import { tr as tr_ } from '../i18n.js';
 
 const MAX_FUNKEN = 384;
 
@@ -23,7 +22,120 @@ const VERTEX = /* glsl */`
 
 // Alle Größen in CSS-Pixeln (uPx = Bildpunkte je CSS-Pixel), damit Regen und Schnee auf jedem
 // Gerät gleich groß aussehen.
-const FRAGMENT = /* glsl */tr_('\n  precision highp float;\n  varying vec2 vUv;\n  uniform vec2 uGroesse;     // Zeichenfläche in CSS-Pixeln\n  uniform float uZeit;\n  uniform float uWind;\n  uniform float uNebel;\n  uniform float uRegen;\n  uniform float uSchnee;\n  uniform float uTruebe;\n  uniform float uBlitz;\n\n  float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }\n  float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n  float rauschen(vec2 p) {\n    vec2 i = floor(p), f = fract(p);\n    f = f * f * (3.0 - 2.0 * f);\n    float a = hash2(i), b = hash2(i + vec2(1.0, 0.0)), c = hash2(i + vec2(0.0, 1.0)), d = hash2(i + vec2(1.0, 1.0));\n    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);\n  }\n\n  // Eine Lage Regen: schräge Striche in Spalten, jede Spalte mit eigenem Versatz und Tempo\n  float regenLage(vec2 px, float abstand, float laenge, float tempo, float dichte, float saat) {\n    float neigung = uWind * 0.6;\n    vec2 p = vec2(px.x - px.y * neigung, px.y);\n    float spalte = floor(p.x / abstand);\n    float h = hash(spalte + saat);\n    if (h > dichte) return 0.0;\n    float v = tempo * (0.8 + 0.4 * hash(spalte * 1.7 + saat));\n    float periode = laenge * 6.0 + 120.0 * hash(spalte * 3.1 + saat);\n    float y = mod(p.y - uZeit * v + h * 997.0, periode);\n    float dx = abs(fract(p.x / abstand) - 0.5) * abstand;\n    float strich = (1.0 - smoothstep(0.35, 0.9, dx)) * step(y, laenge);\n    return strich * smoothstep(0.0, laenge * 0.5, y);\n  }\n\n  // Eine Lage Schnee: je Zelle eine Flocke, die fällt und seitlich pendelt\n  float schneeLage(vec2 px, float zelle, float tempo, float r, float dichte, float saat) {\n    vec2 p = px;\n    p.y -= uZeit * tempo;\n    p.x -= uZeit * uWind * 30.0;\n    vec2 z = floor(p / zelle);\n    float h = hash2(z + saat);\n    if (h > dichte) return 0.0;\n    vec2 mitte = (z + vec2(0.2 + 0.6 * hash2(z + saat + 3.1), 0.2 + 0.6 * h)) * zelle;\n    mitte.x += sin(uZeit * (0.8 + h) + h * 6.28) * zelle * 0.18;\n    float d = length(p - mitte);\n    float rr = r * (0.6 + 0.8 * hash2(z + saat + 7.3));\n    return 1.0 - smoothstep(rr - 0.6, rr + 0.6, d);\n  }\n\n  void main() {\n    // Bildschirmpunkt in CSS-Pixeln, y nach unten wie im Browser\n    vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uGroesse;\n    vec3 farbe = vec3(0.0);\n    float alpha = 0.0;\n\n    // Sturmtönung und trübes Licht\n    if (uTruebe > 0.002) {\n      vec3 c = vec3(0.157, 0.212, 0.282);\n      farbe = c; alpha = uTruebe;\n    }\n\n    // Nebel: Stimmung statt Wand. Leichter Schleier über allem, dichter am Bildrand, die Mitte\n    // (wo man spielt) bleibt klar, dazu zarte Schwaden, die langsam ziehen. Höchstwerte bewusst\n    // klein, damit Stege, Boote und Bojen gut erkennbar bleiben (Werte aus PR 91).\n    if (uNebel > 0.01) {\n      float innen = min(uGroesse.x, uGroesse.y) * 0.32;\n      float aussen = length(uGroesse) * 0.6;\n      float rand = clamp((length(px - uGroesse * 0.5) - innen) / max(aussen - innen, 1.0), 0.0, 1.0);\n      vec2 q = px / max(uGroesse.x, uGroesse.y) * 2.6;\n      q.x -= uZeit * (0.02 + 0.04 * uWind);\n      float n = rauschen(q) * 0.6 + rauschen(q * 2.1 + 4.7) * 0.4;\n      float schwaden = smoothstep(0.4, 0.8, n);\n      float a = 1.0 - (1.0 - 0.08 * uNebel) * (1.0 - 0.38 * uNebel * rand) * (1.0 - 0.1 * uNebel * schwaden);\n      vec3 c = vec3(0.94, 0.96, 0.97);\n      float neu = a + alpha * (1.0 - a);\n      farbe = (c * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);\n      alpha = neu;\n    }\n\n    // Regen in zwei Lagen (nah: lang und kräftig, fern: kurz und blass)\n    if (uRegen > 0.01) {\n      float r = regenLage(px, 9.0, 18.0, 780.0, uRegen * 0.42, 1.0) * 0.55\n              + regenLage(px + vec2(4.0, 0.0), 7.0, 10.0, 540.0, uRegen * 0.3, 9.0) * 0.3;\n      vec3 c = vec3(0.86, 0.91, 0.94);\n      float a = clamp(r, 0.0, 1.0);\n      float neu = a + alpha * (1.0 - a);\n      farbe = (c * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);\n      alpha = neu;\n    }\n\n    // Schnee in zwei Lagen\n    if (uSchnee > 0.01) {\n      float s = schneeLage(px, 34.0, 38.0, 2.4, uSchnee * 0.45, 2.0)\n              + schneeLage(px, 24.0, 22.0, 1.4, uSchnee * 0.35, 5.0) * 0.7;\n      float a = clamp(s, 0.0, 1.0) * 0.85;\n      float neu = a + alpha * (1.0 - a);\n      farbe = (vec3(1.0) * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);\n      alpha = neu;\n    }\n\n    // Blitz: kurzes Aufhellen\n    if (uBlitz > 0.0) {\n      float a = uBlitz * 0.35;\n      float neu = a + alpha * (1.0 - a);\n      farbe = (vec3(1.0, 1.0, 0.98) * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);\n      alpha = neu;\n    }\n\n    if (alpha < 0.002) discard;\n    gl_FragColor = vec4(farbe, alpha);\n  }\n');
+const FRAGMENT = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform vec2 uGroesse;     // Zeichenfläche in CSS-Pixeln
+  uniform float uZeit;
+  uniform float uWind;
+  uniform float uNebel;
+  uniform float uRegen;
+  uniform float uSchnee;
+  uniform float uTruebe;
+  uniform float uBlitz;
+
+  float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+  float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float rauschen(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash2(i), b = hash2(i + vec2(1.0, 0.0)), c = hash2(i + vec2(0.0, 1.0)), d = hash2(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  // Eine Lage Regen: schräge Striche in Spalten, jede Spalte mit eigenem Versatz und Tempo
+  float regenLage(vec2 px, float abstand, float laenge, float tempo, float dichte, float saat) {
+    float neigung = uWind * 0.6;
+    vec2 p = vec2(px.x - px.y * neigung, px.y);
+    float spalte = floor(p.x / abstand);
+    float h = hash(spalte + saat);
+    if (h > dichte) return 0.0;
+    float v = tempo * (0.8 + 0.4 * hash(spalte * 1.7 + saat));
+    float periode = laenge * 6.0 + 120.0 * hash(spalte * 3.1 + saat);
+    float y = mod(p.y - uZeit * v + h * 997.0, periode);
+    float dx = abs(fract(p.x / abstand) - 0.5) * abstand;
+    float strich = (1.0 - smoothstep(0.35, 0.9, dx)) * step(y, laenge);
+    return strich * smoothstep(0.0, laenge * 0.5, y);
+  }
+
+  // Eine Lage Schnee: je Zelle eine Flocke, die fällt und seitlich pendelt
+  float schneeLage(vec2 px, float zelle, float tempo, float r, float dichte, float saat) {
+    vec2 p = px;
+    p.y -= uZeit * tempo;
+    p.x -= uZeit * uWind * 30.0;
+    vec2 z = floor(p / zelle);
+    float h = hash2(z + saat);
+    if (h > dichte) return 0.0;
+    vec2 mitte = (z + vec2(0.2 + 0.6 * hash2(z + saat + 3.1), 0.2 + 0.6 * h)) * zelle;
+    mitte.x += sin(uZeit * (0.8 + h) + h * 6.28) * zelle * 0.18;
+    float d = length(p - mitte);
+    float rr = r * (0.6 + 0.8 * hash2(z + saat + 7.3));
+    return 1.0 - smoothstep(rr - 0.6, rr + 0.6, d);
+  }
+
+  void main() {
+    // Bildschirmpunkt in CSS-Pixeln, y nach unten wie im Browser
+    vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uGroesse;
+    vec3 farbe = vec3(0.0);
+    float alpha = 0.0;
+
+    // Sturmtönung und trübes Licht
+    if (uTruebe > 0.002) {
+      vec3 c = vec3(0.157, 0.212, 0.282);
+      farbe = c; alpha = uTruebe;
+    }
+
+    // Nebel: Stimmung statt Wand. Leichter Schleier über allem, dichter am Bildrand, die Mitte
+    // (wo man spielt) bleibt klar, dazu zarte Schwaden, die langsam ziehen. Höchstwerte bewusst
+    // klein, damit Stege, Boote und Bojen gut erkennbar bleiben (Werte aus PR 91).
+    if (uNebel > 0.01) {
+      float innen = min(uGroesse.x, uGroesse.y) * 0.32;
+      float aussen = length(uGroesse) * 0.6;
+      float rand = clamp((length(px - uGroesse * 0.5) - innen) / max(aussen - innen, 1.0), 0.0, 1.0);
+      vec2 q = px / max(uGroesse.x, uGroesse.y) * 2.6;
+      q.x -= uZeit * (0.02 + 0.04 * uWind);
+      float n = rauschen(q) * 0.6 + rauschen(q * 2.1 + 4.7) * 0.4;
+      float schwaden = smoothstep(0.4, 0.8, n);
+      float a = 1.0 - (1.0 - 0.08 * uNebel) * (1.0 - 0.38 * uNebel * rand) * (1.0 - 0.1 * uNebel * schwaden);
+      vec3 c = vec3(0.94, 0.96, 0.97);
+      float neu = a + alpha * (1.0 - a);
+      farbe = (c * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);
+      alpha = neu;
+    }
+
+    // Regen in zwei Lagen (nah: lang und kräftig, fern: kurz und blass)
+    if (uRegen > 0.01) {
+      float r = regenLage(px, 9.0, 18.0, 780.0, uRegen * 0.42, 1.0) * 0.55
+              + regenLage(px + vec2(4.0, 0.0), 7.0, 10.0, 540.0, uRegen * 0.3, 9.0) * 0.3;
+      vec3 c = vec3(0.86, 0.91, 0.94);
+      float a = clamp(r, 0.0, 1.0);
+      float neu = a + alpha * (1.0 - a);
+      farbe = (c * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);
+      alpha = neu;
+    }
+
+    // Schnee in zwei Lagen
+    if (uSchnee > 0.01) {
+      float s = schneeLage(px, 34.0, 38.0, 2.4, uSchnee * 0.45, 2.0)
+              + schneeLage(px, 24.0, 22.0, 1.4, uSchnee * 0.35, 5.0) * 0.7;
+      float a = clamp(s, 0.0, 1.0) * 0.85;
+      float neu = a + alpha * (1.0 - a);
+      farbe = (vec3(1.0) * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);
+      alpha = neu;
+    }
+
+    // Blitz: kurzes Aufhellen
+    if (uBlitz > 0.0) {
+      float a = uBlitz * 0.35;
+      float neu = a + alpha * (1.0 - a);
+      farbe = (vec3(1.0, 1.0, 0.98) * a + farbe * alpha * (1.0 - a)) / max(neu, 1e-4);
+      alpha = neu;
+    }
+
+    if (alpha < 0.002) discard;
+    gl_FragColor = vec4(farbe, alpha);
+  }
+`;
 
 const FUNKEN_VERTEX = /* glsl */`
   attribute float alter;

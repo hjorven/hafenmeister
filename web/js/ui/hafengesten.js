@@ -917,7 +917,7 @@ export function init(game) {
         const platz = b.berthId ? tr('Liegt in Box {berthId}', { berthId: b.berthId }) : tr('Liegt fest');
         if (b.stationed) return tr('{platz}, fester Liegeplatz.', { platz });
         const geld = b.pendingFee > 0 ? tr(' Liegegeld ist offen.') : b.paid ? tr(' Hat bezahlt.') : '';
-        return `${platz}, ${b.nights > 0 ? tr('noch {nacht}', { nacht: nacht(b.nights) }) : 'legt bald ab'}.${geld}`;
+        return `${platz}, ${b.nights > 0 ? tr('noch {nacht}', { nacht: nacht(b.nights) }) : tr('legt bald ab')}.${geld}`;
       }
       default: return tr('Läuft aus und fährt weiter.');
     }

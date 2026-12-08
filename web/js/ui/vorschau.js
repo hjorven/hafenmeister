@@ -239,17 +239,91 @@ const meter = (m) => `${String(m).replace('.', ',')} m`;
 const listeText = (l) => (l.length <= 1 ? l.join('') : tr_('{join} und {x}', { join: l.slice(0, -1).join(', '), x: l[l.length - 1] }));
 export function funkSatz(d) {
   const w = d.wuensche.length ? tr_(', möchte {listeText}', { listeText: listeText(d.wuensche.map(wunschName)) }) : tr_(', ohne Wünsche');
-  const a = d.platz ? `, angemeldet, Box ${d.platz} frei gehalten` : d.angemeldet ? tr_(', hat sich angemeldet') : '';
+  const a = d.platz ? tr_(', angemeldet, Box {platz} frei gehalten', { platz: d.platz }) : d.angemeldet ? tr_(', hat sich angemeldet') : '';
   if (d.flotte) {
     const n = d.flotteRest ?? d.flotte.n;
     const boxen = d.flottePlaetze?.length ? tr_(', Boxen {listeText} frei gehalten', { listeText: listeText(d.flottePlaetze) }) : d.angemeldet ? tr_(', hat sich angemeldet') : '';
-    return tr_('Flottille „{name}“: {n} × {name2}, {x}, wollen zusammen an einen Steg{w}{boxen}', { name: d.flotte.name, n, name2: d.name, x: d.zeit === 'gleich' ? 'gleich da' : `gegen ${d.zeit}`, w, boxen });
+    return tr_('Flottille „{name}“: {n} × {name2}, {x}, wollen zusammen an einen Steg{w}{boxen}', { name: d.flotte.name, n, name2: d.name, x: d.zeit === 'gleich' ? tr_('gleich da') : `gegen ${d.zeit}`, w, boxen });
   }
-  return `${d.name}, ${meter(d.laenge)} lang, ${d.zeit === 'gleich' ? 'gleich da' : `gegen ${d.zeit}`}${w}${a}`;
+  return tr_('{name}, {meter} lang, {x}{w}{a}', { name: d.name, meter: meter(d.laenge), x: d.zeit === 'gleich' ? tr_('gleich da') : `gegen ${d.zeit}`, w, a });
 }
 
 // ------------------------------------------------------------------ Aussehen
-const CSS = tr_('\n#hm-wunsch-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }\n#hm-wunsch-ebene[hidden], body.foto #hm-wunsch-ebene, body.building #hm-wunsch-ebene { display: none !important; }\n.hm-wunsch-reihe { position: absolute; left: 0; top: 0; display: flex; gap: 6px; transform-origin: 50% 100%; will-change: transform; transition: opacity .35s; }\n.hm-wunsch-reihe.weg { opacity: 0; }\n.hm-wunsch-reihe.gewaehlt { z-index: 2; }\n.hm-wunsch-reihe.gewaehlt .hm-wunsch { box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); }\n.hm-wunsch { position: relative; width: var(--hm-wunsch); height: var(--hm-wunsch); background: var(--f); box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); image-rendering: pixelated; }\n.hm-wunsch::before { content: ""; position: absolute; inset: 0; background: var(--g) center / 100% 100% no-repeat; image-rendering: pixelated; }\n.hm-wunsch.nein { background: #aeb4bb; filter: saturate(0); opacity: .8; }\n.hm-wunsch.ja::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 12px; height: 12px; background: #3b9a4a var(--haken) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #24364a; image-rendering: pixelated; animation: hm-haken .3s steps(3) both; animation-delay: var(--v, 0s); }\n@keyframes hm-haken { from { transform: scale(0); } to { transform: scale(1); } }\n.hm-wunsch-reihe.klein { gap: 4px; --hm-wunsch: 12px; }\n.hm-wunsch-reihe.klein .hm-wunsch { box-shadow: 0 0 0 1px #24364a, 1px 2px 0 1px rgba(20,32,48,.3); }\n.hm-wunsch-reihe.klein .hm-wunsch.ja::after { width: 8px; height: 8px; right: -4px; bottom: -4px; box-shadow: 0 0 0 1px #24364a; }\n.hm-wunsch-reihe.klein.gewaehlt .hm-wunsch { box-shadow: 0 0 0 1px #24364a, 0 0 0 3px #f2c14e; }\n/* Geduldsring (P55, ui/geduldsring.js): Bild kommt als --ring */\n.hm-wunsch.hm-geduld { background: #f4efe2 var(--ring) center / 100% 100% no-repeat; }\n.hm-wunsch.hm-geduld::before { display: none; }\n.hm-wunsch.hm-geduld.eilig { animation: hm-geduld-blink 1s steps(2, jump-none) infinite; }\n@keyframes hm-geduld-blink { 0% { background-color: #f4efe2; } 100% { background-color: #f6c9bd; } }\n@media (prefers-reduced-motion: reduce) { .hm-wunsch.hm-geduld.eilig { animation: none; background-color: #f6c9bd; } }\nbody.hm-ruhig .hm-wunsch.hm-geduld.eilig { animation: none; background-color: #f6c9bd; }\n\n/* Vielfache von 12 bleiben scharf */\n:root { --hm-wunsch: 24px; }\n\n#hm-funk { position: absolute; z-index: 14; right: var(--hm-rechts, 12px); top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 8px);\n  display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 124px; font-family: var(--hm-pixel); pointer-events: auto; }\n#hm-funk[hidden], body.foto #hm-funk, body.building #hm-funk, body.card-open #hm-funk { display: none !important; }\n#hm-funk.verdeckt { visibility: hidden; pointer-events: none; }\n/* Liegt ein wartendes Boot unter der Liste (Tablet quer: Bojen am rechten Rand), wird sie durchlässig:\n   blass und ohne Zeiger, das Boot lässt sich durch sie hindurch antippen. Der Kopf "Funk" bleibt bedienbar. */\n#hm-funk.durchlaessig, #hm-funk.durchlaessig .hm-funk-liste * { pointer-events: none; }\n#hm-funk.durchlaessig .hm-funk-liste { opacity: 0.35; }\n#hm-funk.durchlaessig .hm-funk-kopf { pointer-events: auto; }\n#hm-funk.durchlaessig .hm-funk-satz { display: none; }\n#hm-funk .hm-funk-boot.platzlos { display: none; }\n#hm-funk .hm-funk-kopf { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 0 6px; font-weight: 600; font-size: 13px; cursor: pointer; }\n#hm-funk .hm-funk-kopf .hm-sym { width: 18px; height: 18px; }\n#hm-funk.zu .hm-funk-liste { display: none; }\n#hm-funk .hm-funk-liste { display: flex; flex-direction: column; gap: 4px; }\n#hm-funk .hm-funk-boot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px 4px; cursor: pointer; text-align: center; }\n#hm-funk .hm-funk-umriss { display: block; height: auto; image-rendering: pixelated; }\n#hm-funk .hm-funk-zeile { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-size: 12px; line-height: 1; white-space: nowrap; }\n#hm-funk .hm-funk-zeit { font-weight: 700; }\n#hm-funk .hm-funk-boot.gleich .hm-funk-zeit { color: var(--hm-meer, #23897d); }\n#hm-funk .hm-funk-laenge { color: var(--hm-tinte-2, #5a6a7c); font-family: var(--hm-text); font-size: 11px; }\n#hm-funk .hm-funk-wuensche { display: flex; gap: 3px; min-height: 12px; }\n#hm-funk .hm-funk-wuensche .hm-wunsch { --hm-wunsch: 12px; box-shadow: 0 0 0 1px #24364a; }\n#hm-funk .hm-funk-leer { padding: 6px 4px; font-size: 12px; text-align: center; color: var(--hm-tinte-2, #5a6a7c); }\n#hm-funk .hm-funk-satz { position: absolute; right: calc(100% + 6px); width: max-content; max-width: min(240px, 60vw); padding: 8px 10px; font: 500 13px/1.3 var(--hm-text); }\n#hm-funk .hm-funk-satz[hidden] { display: none; }\n/* Angemeldet per Funk (P28): blau gestrichelt, mit frei gehaltener Box gold und Platz-Nummer */\n#hm-funk .hm-funk-boot.angemeldet { outline: 2px dashed #3f7cc4; outline-offset: -4px; }\n#hm-funk .hm-funk-boot.angemeldet.gehalten { outline: 2px solid #d9a514; }\n#hm-funk .hm-funk-marke { font: 700 11px/1 var(--hm-text, inherit); padding: 2px 4px; background: #3f7cc4; color: #fff; }\n#hm-funk .hm-funk-boot.gehalten .hm-funk-marke { background: #d9a514; color: #24364a; }\n#hm-funk .hm-funk-marke.hm-funk-flotte { background: #23897d; color: #fff; }\n#hm-funk .hm-funk-boot.gehalten .hm-funk-marke.hm-funk-flotte { background: #d9a514; color: #24364a; }\n#hm-funk .hm-funk-boot.neu { animation: hm-funk-neu .5s steps(4) both; }\n@keyframes hm-funk-neu { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } }\n@media (max-width: 540px), (max-height: 420px) {\n  #hm-funk { width: 84px; }\n  #hm-funk.verdeckt { visibility: hidden; pointer-events: none; }\n#hm-funk .hm-funk-boot.platzlos { display: none; }\n#hm-funk .hm-funk-kopf { min-height: 26px; font-size: 12px; }\n  #hm-funk .hm-funk-boot { padding: 4px 3px 3px; gap: 2px; }\n  #hm-funk .hm-funk-zeile { flex-wrap: wrap; gap: 2px 5px; }\n}\n@media (max-height: 420px) {\n  #hm-funk .hm-funk-liste { gap: 2px; }\n  #hm-funk .hm-funk-wuensche { display: none; }\n}\n');
+const CSS = `
+#hm-wunsch-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+#hm-wunsch-ebene[hidden], body.foto #hm-wunsch-ebene, body.building #hm-wunsch-ebene { display: none !important; }
+.hm-wunsch-reihe { position: absolute; left: 0; top: 0; display: flex; gap: 6px; transform-origin: 50% 100%; will-change: transform; transition: opacity .35s; }
+.hm-wunsch-reihe.weg { opacity: 0; }
+.hm-wunsch-reihe.gewaehlt { z-index: 2; }
+.hm-wunsch-reihe.gewaehlt .hm-wunsch { box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); }
+.hm-wunsch { position: relative; width: var(--hm-wunsch); height: var(--hm-wunsch); background: var(--f); box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); image-rendering: pixelated; }
+.hm-wunsch::before { content: ""; position: absolute; inset: 0; background: var(--g) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.hm-wunsch.nein { background: #aeb4bb; filter: saturate(0); opacity: .8; }
+.hm-wunsch.ja::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 12px; height: 12px; background: #3b9a4a var(--haken) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #24364a; image-rendering: pixelated; animation: hm-haken .3s steps(3) both; animation-delay: var(--v, 0s); }
+@keyframes hm-haken { from { transform: scale(0); } to { transform: scale(1); } }
+.hm-wunsch-reihe.klein { gap: 4px; --hm-wunsch: 12px; }
+.hm-wunsch-reihe.klein .hm-wunsch { box-shadow: 0 0 0 1px #24364a, 1px 2px 0 1px rgba(20,32,48,.3); }
+.hm-wunsch-reihe.klein .hm-wunsch.ja::after { width: 8px; height: 8px; right: -4px; bottom: -4px; box-shadow: 0 0 0 1px #24364a; }
+.hm-wunsch-reihe.klein.gewaehlt .hm-wunsch { box-shadow: 0 0 0 1px #24364a, 0 0 0 3px #f2c14e; }
+/* Geduldsring (P55, ui/geduldsring.js): Bild kommt als --ring */
+.hm-wunsch.hm-geduld { background: #f4efe2 var(--ring) center / 100% 100% no-repeat; }
+.hm-wunsch.hm-geduld::before { display: none; }
+.hm-wunsch.hm-geduld.eilig { animation: hm-geduld-blink 1s steps(2, jump-none) infinite; }
+@keyframes hm-geduld-blink { 0% { background-color: #f4efe2; } 100% { background-color: #f6c9bd; } }
+@media (prefers-reduced-motion: reduce) { .hm-wunsch.hm-geduld.eilig { animation: none; background-color: #f6c9bd; } }
+body.hm-ruhig .hm-wunsch.hm-geduld.eilig { animation: none; background-color: #f6c9bd; }
+
+/* Vielfache von 12 bleiben scharf */
+:root { --hm-wunsch: 24px; }
+
+#hm-funk { position: absolute; z-index: 14; right: var(--hm-rechts, 12px); top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 8px);
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 124px; font-family: var(--hm-pixel); pointer-events: auto; }
+#hm-funk[hidden], body.foto #hm-funk, body.building #hm-funk, body.card-open #hm-funk { display: none !important; }
+#hm-funk.verdeckt { visibility: hidden; pointer-events: none; }
+/* Liegt ein wartendes Boot unter der Liste (Tablet quer: Bojen am rechten Rand), wird sie durchlässig:
+   blass und ohne Zeiger, das Boot lässt sich durch sie hindurch antippen. Der Kopf "Funk" bleibt bedienbar. */
+#hm-funk.durchlaessig, #hm-funk.durchlaessig .hm-funk-liste * { pointer-events: none; }
+#hm-funk.durchlaessig .hm-funk-liste { opacity: 0.35; }
+#hm-funk.durchlaessig .hm-funk-kopf { pointer-events: auto; }
+#hm-funk.durchlaessig .hm-funk-satz { display: none; }
+#hm-funk .hm-funk-boot.platzlos { display: none; }
+#hm-funk .hm-funk-kopf { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 0 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+#hm-funk .hm-funk-kopf .hm-sym { width: 18px; height: 18px; }
+#hm-funk.zu .hm-funk-liste { display: none; }
+#hm-funk .hm-funk-liste { display: flex; flex-direction: column; gap: 4px; }
+#hm-funk .hm-funk-boot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px 4px; cursor: pointer; text-align: center; }
+#hm-funk .hm-funk-umriss { display: block; height: auto; image-rendering: pixelated; }
+#hm-funk .hm-funk-zeile { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-size: 12px; line-height: 1; white-space: nowrap; }
+#hm-funk .hm-funk-zeit { font-weight: 700; }
+#hm-funk .hm-funk-boot.gleich .hm-funk-zeit { color: var(--hm-meer, #23897d); }
+#hm-funk .hm-funk-laenge { color: var(--hm-tinte-2, #5a6a7c); font-family: var(--hm-text); font-size: 11px; }
+#hm-funk .hm-funk-wuensche { display: flex; gap: 3px; min-height: 12px; }
+#hm-funk .hm-funk-wuensche .hm-wunsch { --hm-wunsch: 12px; box-shadow: 0 0 0 1px #24364a; }
+#hm-funk .hm-funk-leer { padding: 6px 4px; font-size: 12px; text-align: center; color: var(--hm-tinte-2, #5a6a7c); }
+#hm-funk .hm-funk-satz { position: absolute; right: calc(100% + 6px); width: max-content; max-width: min(240px, 60vw); padding: 8px 10px; font: 500 13px/1.3 var(--hm-text); }
+#hm-funk .hm-funk-satz[hidden] { display: none; }
+/* Angemeldet per Funk (P28): blau gestrichelt, mit frei gehaltener Box gold und Platz-Nummer */
+#hm-funk .hm-funk-boot.angemeldet { outline: 2px dashed #3f7cc4; outline-offset: -4px; }
+#hm-funk .hm-funk-boot.angemeldet.gehalten { outline: 2px solid #d9a514; }
+#hm-funk .hm-funk-marke { font: 700 11px/1 var(--hm-text, inherit); padding: 2px 4px; background: #3f7cc4; color: #fff; }
+#hm-funk .hm-funk-boot.gehalten .hm-funk-marke { background: #d9a514; color: #24364a; }
+#hm-funk .hm-funk-marke.hm-funk-flotte { background: #23897d; color: #fff; }
+#hm-funk .hm-funk-boot.gehalten .hm-funk-marke.hm-funk-flotte { background: #d9a514; color: #24364a; }
+#hm-funk .hm-funk-boot.neu { animation: hm-funk-neu .5s steps(4) both; }
+@keyframes hm-funk-neu { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 540px), (max-height: 420px) {
+  #hm-funk { width: 84px; }
+  #hm-funk.verdeckt { visibility: hidden; pointer-events: none; }
+#hm-funk .hm-funk-boot.platzlos { display: none; }
+#hm-funk .hm-funk-kopf { min-height: 26px; font-size: 12px; }
+  #hm-funk .hm-funk-boot { padding: 4px 3px 3px; gap: 2px; }
+  #hm-funk .hm-funk-zeile { flex-wrap: wrap; gap: 2px 5px; }
+}
+@media (max-height: 420px) {
+  #hm-funk .hm-funk-liste { gap: 2px; }
+  #hm-funk .hm-funk-wuensche { display: none; }
+}
+`;
 
 // Bildbreite in Metern, bis zu der die Wunsch-Schilder voll bzw. klein stehen
 export const SCHILD_VOLL_BIS = 160;
