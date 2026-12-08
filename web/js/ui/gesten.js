@@ -430,7 +430,7 @@ export function init(game) {
     if (s.combo >= 2) sound.play('strich-ende', { anzahl: s.combo });
     if (s.combo >= 3) {
       texte.push({ text: tr('{combo} Münzen in einem Strich', { combo: s.combo }), x: p.x, y: p.y - 60, t: 0, dauer: 1.6 });
-      if (trinkgeld > 0) texte.push({ text: `+${trinkgeld} € Trinkgeld`, x: p.x, y: p.y - 30, t: 0, dauer: 1.8 });
+      if (trinkgeld > 0) texte.push({ text: tr('+{trinkgeld} € Trinkgeld', { trinkgeld }), x: p.x, y: p.y - 30, t: 0, dauer: 1.8 });
       haptic(25);
     }
   }

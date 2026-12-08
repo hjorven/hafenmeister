@@ -152,7 +152,55 @@ function tierBild(art, schatten) {
   return svgUrl(pixelSvg(zeilen));
 }
 
-const CSS = tr('\n#hm-besucher { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);\n  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));\n  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }\n#hm-besucher:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-besucher[hidden], #hm-besucher.zurueck, body.building #hm-besucher, body.foto #hm-besucher,\nbody.card-open #hm-besucher { display: none !important; }\n#hm-besucher > .hm-pixelbild { flex: none; margin-top: 2px; color: var(--hm-tinte, #24364a); }\n#hm-besucher .bs-text { flex: 1; min-width: 0; }\n#hm-besucher strong { display: block; font-weight: 600; }\n#hm-besucher .bs-satz { display: block; font-size: max(13px, .8125rem); }\n#hm-besucher .bs-knoepfe { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }\n#hm-besucher .bs-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }\n#hm-besucher .bs-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-besucher .bs-knoepfe .hm-primaer { flex: 1 1 auto; }\n#hm-besucher.gold { box-shadow: inset 0 0 0 3px {GOLD}; }\n@media (max-width: 420px) { #hm-besucher .bs-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }\n@media (max-height: 500px) {\n  #hm-besucher { gap: 8px; padding: 6px 10px; line-height: 1.2; }\n  #hm-besucher .bs-satz { font-size: 12px; }\n  #hm-besucher .bs-knoepfe { margin-top: 4px; }\n  #hm-besucher .bs-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }\n}\n.hm-foto-leiste button.hm-bs-foto { background: #fde49a; }\n.hm-foto-leiste button.hm-bs-foto.bereit { background: {GOLD} !important; color: #24364a !important; }\n.hm-foto-leiste button.hm-bs-foto.fertig { background: #9fd8a8 !important; color: #24364a !important; }\n.hm-foto-leiste button.hm-bs-foto .bs-kurz { display: none; }\n/* Pixel-Oberfläche (css/oberflaeche.css): Rahmen statt Hintergrund */\n.hm-neu .hm-foto-leiste button.hm-bs-foto.bereit { border-image-source: var(--rahmen-gold); background: none !important; color: var(--hm-tinte, #24364a) !important; }\n.hm-neu .hm-foto-leiste button.hm-bs-foto.fertig { border-image-source: var(--rahmen-meer); background: none !important; color: #fff !important; }\n@media (max-width: 599px) {\n  /* Mit dem Logbuch-Knopf hat die Leiste einen Knopf mehr: enger setzen, notfalls umbrechen, nie über den Rand */\n  .hm-foto-leiste { left: 0; right: 0; transform: none; margin-inline: auto; width: fit-content; max-width: calc(100% - 16px);\n    box-sizing: border-box; gap: 4px; padding: 6px; flex-wrap: wrap; justify-content: center; }\n  .hm-foto-leiste button { padding: 0 8px; font-size: 13px; }\n  .hm-foto-leiste button.hm-bs-foto .bs-lang { display: none; }\n  .hm-foto-leiste button.hm-bs-foto .bs-kurz { display: inline; }\n}\n.hm-bs-blitz { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #fff; opacity: 0; transition: opacity .35s ease-out; }\n.hm-bs-blitz.an { opacity: .85; transition: none; }\n/* Reiter "Besucher" im Logbuch */\n.hm-bs-karte img.hm-lb-bild { object-fit: cover; background: #a8d4e0; }\n.hm-bs-karte.foto img.hm-lb-bild { box-shadow: 0 0 0 2px #24364a, 3px 3px 0 2px rgba(36,54,74,.25); }\n.hm-bs-karte .hm-bs-zeichen { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }\n.hm-bs-karte .hm-bs-zeichen .hm-pixelbild { width: 16px; height: 16px; }\n.hm-bs-steckbrief img.hm-lb-bild.gross { object-fit: cover; background: #a8d4e0; }\n.hm-bs-steckbrief p { margin: 4px 0; }\n.hm-bs-steckbrief .hm-bs-fakten { margin: 8px 0 0; padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }\n', { GOLD });
+const CSS = `
+#hm-besucher { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }
+#hm-besucher:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+#hm-besucher[hidden], #hm-besucher.zurueck, body.building #hm-besucher, body.foto #hm-besucher,
+body.card-open #hm-besucher { display: none !important; }
+#hm-besucher > .hm-pixelbild { flex: none; margin-top: 2px; color: var(--hm-tinte, #24364a); }
+#hm-besucher .bs-text { flex: 1; min-width: 0; }
+#hm-besucher strong { display: block; font-weight: 600; }
+#hm-besucher .bs-satz { display: block; font-size: max(13px, .8125rem); }
+#hm-besucher .bs-knoepfe { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+#hm-besucher .bs-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }
+#hm-besucher .bs-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+#hm-besucher .bs-knoepfe .hm-primaer { flex: 1 1 auto; }
+#hm-besucher.gold { box-shadow: inset 0 0 0 3px ${GOLD}; }
+@media (max-width: 420px) { #hm-besucher .bs-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }
+@media (max-height: 500px) {
+  #hm-besucher { gap: 8px; padding: 6px 10px; line-height: 1.2; }
+  #hm-besucher .bs-satz { font-size: 12px; }
+  #hm-besucher .bs-knoepfe { margin-top: 4px; }
+  #hm-besucher .bs-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }
+}
+.hm-foto-leiste button.hm-bs-foto { background: #fde49a; }
+.hm-foto-leiste button.hm-bs-foto.bereit { background: ${GOLD} !important; color: #24364a !important; }
+.hm-foto-leiste button.hm-bs-foto.fertig { background: #9fd8a8 !important; color: #24364a !important; }
+.hm-foto-leiste button.hm-bs-foto .bs-kurz { display: none; }
+/* Pixel-Oberfläche (css/oberflaeche.css): Rahmen statt Hintergrund */
+.hm-neu .hm-foto-leiste button.hm-bs-foto.bereit { border-image-source: var(--rahmen-gold); background: none !important; color: var(--hm-tinte, #24364a) !important; }
+.hm-neu .hm-foto-leiste button.hm-bs-foto.fertig { border-image-source: var(--rahmen-meer); background: none !important; color: #fff !important; }
+@media (max-width: 599px) {
+  /* Mit dem Logbuch-Knopf hat die Leiste einen Knopf mehr: enger setzen, notfalls umbrechen, nie über den Rand */
+  .hm-foto-leiste { left: 0; right: 0; transform: none; margin-inline: auto; width: fit-content; max-width: calc(100% - 16px);
+    box-sizing: border-box; gap: 4px; padding: 6px; flex-wrap: wrap; justify-content: center; }
+  .hm-foto-leiste button { padding: 0 8px; font-size: 13px; }
+  .hm-foto-leiste button.hm-bs-foto .bs-lang { display: none; }
+  .hm-foto-leiste button.hm-bs-foto .bs-kurz { display: inline; }
+}
+.hm-bs-blitz { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #fff; opacity: 0; transition: opacity .35s ease-out; }
+.hm-bs-blitz.an { opacity: .85; transition: none; }
+/* Reiter "Besucher" im Logbuch */
+.hm-bs-karte img.hm-lb-bild { object-fit: cover; background: #a8d4e0; }
+.hm-bs-karte.foto img.hm-lb-bild { box-shadow: 0 0 0 2px #24364a, 3px 3px 0 2px rgba(36,54,74,.25); }
+.hm-bs-karte .hm-bs-zeichen { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }
+.hm-bs-karte .hm-bs-zeichen .hm-pixelbild { width: 16px; height: 16px; }
+.hm-bs-steckbrief img.hm-lb-bild.gross { object-fit: cover; background: #a8d4e0; }
+.hm-bs-steckbrief p { margin: 4px 0; }
+.hm-bs-steckbrief .hm-bs-fakten { margin: 8px 0 0; padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }
+`;
 
 export function init(game) {
   // Modelle sofort einhängen, bevor das erste Boot gebaut wird (boat-view fragt game.boatTypes beim Bauen)
@@ -332,7 +380,7 @@ async function start(game) {
       fotoKnopf.setAttribute('aria-label', label);
     };
     if (best) setze(tr('{titel} ins Logbuch', { titel: t.titel }), tr('Logbuch'), tr('Foto: {titel} ins Logbuch', { titel: t.titel }));
-    else setze(`${t.artikel === 'die' ? tr('Zur') : tr('Zum')} ${t.titel}`, tr('Suchen'), `${t.titel} ins Bild holen`);
+    else setze(`${t.artikel === 'die' ? tr('Zur') : tr('Zum')} ${t.titel}`, tr('Suchen'), tr('{titel} ins Bild holen', { titel: t.titel }));
   }
 
   /** Foto des besten Motivs im Bild ins Logbuch. Ohne Motiv im Bild fliegt die Kamera hin. Gibt die Art zurück. */
@@ -696,7 +744,7 @@ async function start(game) {
     const g = b.gesehen[art];
     const f = b.fotos[art];
     const fakten = [];
-    if (g) fakten.push(tr('Zuerst gesehen: {tagText}{x}. {x2}', { tagText: tagText(g.tag), x: g.stufe ? tr(', Stufe {stufe}', { stufe: g.stufe }) : '', x2: g.mal > 1 ? (istHafentier(art) ? `An ${g.mal} Tagen gesehen.` : `${g.mal}-mal da gewesen.`) : '' }));
+    if (g) fakten.push(tr('Zuerst gesehen: {tagText}{x}. {x2}', { tagText: tagText(g.tag), x: g.stufe ? tr(', Stufe {stufe}', { stufe: g.stufe }) : '', x2: g.mal > 1 ? (istHafentier(art) ? tr('An {mal} Tagen gesehen.', { mal: g.mal }) : tr('{mal}-mal da gewesen.', { mal: g.mal })) : '' }));
     if (!istTier(art) && !istHafentier(art) && g) fakten.push(g.ehrenplatz ? tr('Lag am Ehrenplatz.') : tr('Lag noch nie am Ehrenplatz.'));
     fakten.push(f ? tr('Foto vom {tagText}.', { tagText: tagText(f.tag) }) : g ? tr('Noch kein Foto: im Fotomodus (P) ins Bild holen.') : t.hinweis);
     return [el('div', { class: 'hm-lb-steckbrief hm-bs-steckbrief' },
@@ -716,7 +764,7 @@ async function start(game) {
     // Seltene Besucher und Hafentiere (P51) zusammen
     const gesehen = f.gesehen + (f.hafentiere ?? 0), gesamt = f.gesamt + (f.hafentiereGesamt ?? 0), fotos = f.fotos + (f.hafentierFotos ?? 0);
     const oben = el('div', { class: 'hm-lb-stand' },
-      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, tr('{gesehen} von {gesamt}', { gesehen, gesamt })), el('span', {}, ` gesehen · ${fotos} ${fotos === 1 ? tr('Foto') : tr('Fotos')}`)),
+      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, tr('{gesehen} von {gesamt}', { gesehen, gesamt })), el('span', {}, tr(' gesehen · {fotos} {x}', { fotos, x: fotos === 1 ? tr('Foto') : tr('Fotos') }))),
       el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(fotos), 'aria-label': tr('Fotos im Logbuch') },
         el('i', { style: `width: ${Math.round((fotos / gesamt) * 1000) / 10}%` })));
     const teile = [oben];
@@ -744,7 +792,7 @@ async function start(game) {
         neu ? el('span', { class: 'hm-lb-neu' }, 'neu') : null)));
       }
       const n = arten.filter((a) => b.fotos[a]).length;
-      teile.push(el('section', { class: 'hm-lb-art' }, el('h3', {}, el('span', {}, name), el('span', { class: 'hm-lb-zahl' }, `${n}/${arten.length} Fotos`)), raster));
+      teile.push(el('section', { class: 'hm-lb-art' }, el('h3', {}, el('span', {}, name), el('span', { class: 'hm-lb-zahl' }, tr('{n}/{length} Fotos', { n, length: arten.length }))), raster));
     }
     teile.push(el('p', { class: 'hm-lb-klein' }, tr('Die Hafentiere wohnen im Hafen: heranzoomen, antippen, fotografieren. Seltene Besucher kommen nur ab und zu. Im Fotomodus (P) bringt der goldene Knopf das Motiv ins Logbuch, sobald es groß genug im Bild ist.')));
     if (gesehenJetzt.length) setTimeout(() => { b.neu = b.neu.filter((a) => !gesehenJetzt.includes(a)); game.logbuch?.neuZeichnen?.({ nurZahl: true }); }, 0);

@@ -71,7 +71,7 @@ export function angebote(state, ctx) {
       out.push({
         art, steg, name: `${def.name} an ${stegName(steg)}`, kosten: preis(def, plaetze),
         plaetze: plaetze.map((b) => b.id), anker: def.anker ?? 0,
-        gesperrt: state.stage < (def.abStufe ?? 1) ? `ab Ausbaustufe ${def.abStufe}` : null,
+        gesperrt: state.stage < (def.abStufe ?? 1) ? tr('ab Ausbaustufe {abStufe}', { abStufe: def.abStufe }) : null,
       });
     }
   }

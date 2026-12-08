@@ -763,7 +763,24 @@ export async function init(game) {
   hinweis.hidden = true;
   host.appendChild(hinweis);
   const stil = document.createElement('style');
-  stil.textContent = tr_('\n    #dauer-hinweis { position: absolute; left: 50%; transform: translateX(-50%); z-index: 25;\n      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);\n      width: min(420px, calc(100% - 32px)); display: flex; gap: 10px; align-items: flex-start;\n      padding: 10px 12px; color: var(--hm-tinte, #283648); cursor: pointer; line-height: 1.35; }\n    #dauer-hinweis:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n    #dauer-hinweis[hidden], body.card-open #dauer-hinweis, #dauer-hinweis.zurueck { display: none; }\n    /* Steht der Hinweis, ruht "Als Nächstes" (ui/bauen.js): hochkant nimmt er dessen Platz unten ein */\n    .hm-neu:has(#dauer-hinweis:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }\n    #dauer-hinweis img, #dauer-hinweis svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }\n    #dauer-hinweis strong { display: block; font-weight: 600; }\n    #dauer-hinweis span { display: block; font-size: max(13px, 0.875rem); }\n    #card .dauer-liste { flex-direction: column; align-items: stretch; }\n    .hm-neu #card .dauer-liste .hud-btn, #card .dauer-liste .hud-btn { flex: 0 0 auto; min-height: 44px; text-align: left; white-space: normal; }\n    /* Handy hochkant: lange Knöpfe („Sofort kündigen (−127 €)“) brechen um statt abgeschnitten zu werden */\n    .hm-neu #card .dauer-aktionen, #card .dauer-aktionen { flex-wrap: wrap; }\n    .hm-neu #card:not(.bau-karte) .card-actions.dauer-aktionen .hud-btn, #card .dauer-aktionen .hud-btn { flex: 1 1 140px; min-width: 0; min-height: 44px; white-space: normal; }\n  ');
+  stil.textContent = `
+    #dauer-hinweis { position: absolute; left: 50%; transform: translateX(-50%); z-index: 25;
+      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);
+      width: min(420px, calc(100% - 32px)); display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 12px; color: var(--hm-tinte, #283648); cursor: pointer; line-height: 1.35; }
+    #dauer-hinweis:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+    #dauer-hinweis[hidden], body.card-open #dauer-hinweis, #dauer-hinweis.zurueck { display: none; }
+    /* Steht der Hinweis, ruht "Als Nächstes" (ui/bauen.js): hochkant nimmt er dessen Platz unten ein */
+    .hm-neu:has(#dauer-hinweis:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }
+    #dauer-hinweis img, #dauer-hinweis svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+    #dauer-hinweis strong { display: block; font-weight: 600; }
+    #dauer-hinweis span { display: block; font-size: max(13px, 0.875rem); }
+    #card .dauer-liste { flex-direction: column; align-items: stretch; }
+    .hm-neu #card .dauer-liste .hud-btn, #card .dauer-liste .hud-btn { flex: 0 0 auto; min-height: 44px; text-align: left; white-space: normal; }
+    /* Handy hochkant: lange Knöpfe („Sofort kündigen (−127 €)“) brechen um statt abgeschnitten zu werden */
+    .hm-neu #card .dauer-aktionen, #card .dauer-aktionen { flex-wrap: wrap; }
+    .hm-neu #card:not(.bau-karte) .card-actions.dauer-aktionen .hud-btn, #card .dauer-aktionen .hud-btn { flex: 1 1 140px; min-width: 0; min-height: 44px; white-space: normal; }
+  `;
   document.head.appendChild(stil);
   let hinweisTimer = 0;
   let hinweisArt = null;          // 'wartet' oder null
@@ -1096,7 +1113,7 @@ export async function init(game) {
       teile.push(kopf(tr_('Dauerplatz {platzId}', { platzId }), tr_('{bootsname} · Dauerlieger', { bootsname: bootsname(boot) })));
       teile.push(fakten(
         boot ? tr_('Größe {size}', { size: boot.size }) : null,
-        vor ? tr_('Pacht {euro} bezahlt', { euro: euro(p.pacht) }) : `${euro(pachtJeTag(st, api.ctx, boot))} je Abend`,
+        vor ? tr_('Pacht {euro} bezahlt', { euro: euro(p.pacht) }) : tr_('{euro} je Abend', { euro: euro(pachtJeTag(st, api.ctx, boot)) }),
         saisonende(),
         zahl(),
       ));
@@ -1123,7 +1140,7 @@ export async function init(game) {
       const { tage } = pachtZeitraum(st, api.ctx);
       const summe = pachtJeTag(st, api.ctx, boot) * tage;
       teile.push(kopf(tr_('Platz {platzId}', { platzId }), tr_('{bootsname} ist zum {besuche}. Mal hier und fragt nach einem Dauerplatz', { bootsname: bootsname(boot), besuche: boot.besuche })));
-      teile.push(fakten(tr_('Größe {size}', { size: boot.size }), vor ? tr_('Saisonpacht {euro}', { euro: euro(summe) }) : `${euro(pachtJeTag(st, api.ctx, boot))} je Abend`, saisonende(), zahl()));
+      teile.push(fakten(tr_('Größe {size}', { size: boot.size }), vor ? tr_('Saisonpacht {euro}', { euro: euro(summe) }) : tr_('{euro} je Abend', { euro: euro(pachtJeTag(st, api.ctx, boot)) }), saisonende(), zahl()));
       teile.push(el('p', { class: 'card-hint' }, vor
         ? tr_('Als Dauerlieger bleibt das Boot hier und zahlt sofort {euro} für {tage} Saisontage, danach jede Saison neu. Der Platz bringt dann keine Gäste und keinen Ruf mehr.', { euro: euro(summe), tage })
         : tr_('Als Dauerlieger bleibt das Boot hier und zahlt jeden Abend. Der Platz bringt dann keine Gäste und keinen Ruf mehr.')));
@@ -1149,7 +1166,7 @@ export async function init(game) {
       const zeilen = liste.map((b) => {
         const pa = bewerberPacht(st, api.ctx, b);
         const titel = tr_('{x}{name}, Größe {size}', { x: b.bootsname ? `„${b.bootsname}“, ` : '', name: b.name, size: b.size });
-        return knopf(vor ? `${titel} · +${euro(pa.summe)}` : `${titel} · ${euro(pa.jeTag)} je Abend`,
+        return knopf(vor ? `${titel} · +${euro(pa.summe)}` : tr_('{titel} · {euro} je Abend', { titel, euro: euro(pa.jeTag) }),
           () => aktion(machDauerplatz(st, api.ctx, platzId, b.id)), 'hm-primaer dauer-bewerber',
           ((n) => n === 1 ? tr_('Wartet noch einen Tag auf eine Antwort') : n === 0 ? tr_('Wartet nur noch heute auf eine Antwort') : tr_('Wartet noch {n} Tage auf eine Antwort', { n }))(Math.max(0, b.bisTag - st.day)));
       });

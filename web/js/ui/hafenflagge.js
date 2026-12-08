@@ -237,7 +237,7 @@ export function init(game) {
     const box = el('div', { class: 'hm-sp hm-px', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'hm-fl-titel', id: 'hm-hafenflagge' });
     const titel = el('h2', { id: 'hm-fl-titel' }, tr('Name und Flagge'));
     const zu = el('button', { type: 'button', class: 'hm-sp-zu', 'aria-label': tr('Schließen'), onclick: () => zumachen() });
-    if (getComputedStyle(document.documentElement).getPropertyValue(tr('--px-zu'))) zu.dataset.sym = '1';
+    if (getComputedStyle(document.documentElement).getPropertyValue('--px-zu')) zu.dataset.sym = '1';
     const inhalt = el('div', { class: 'hm-sp-inhalt' });
     const msg = el('p', { class: 'hm-sp-msg', role: 'status' });
     box.append(el('div', { class: 'hm-sp-kopf' }, titel, zu), inhalt);

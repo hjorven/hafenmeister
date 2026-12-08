@@ -199,7 +199,7 @@ export function kartenText(k, heute, wunschName = (w) => w) {
     if (k.stand === 'da') return tr('{gruss} Wir haben unseren Freunden von {f} von euch erzählt. Sie waren schon da.', { gruss, f });
     return tr('{gruss} Wir haben unseren Freunden von {f} von euch erzählt. Sie kommen {WANN}.', { gruss, f, WANN: WANN(k, heute) });
   }
-  const platz = k.platz ? `, gern wieder in Box ${k.platz}` : '';
+  const platz = k.platz ? tr(', gern wieder in Box {platz}', { platz: k.platz }) : '';
   const w = k.wuensche?.length ? tr(' Wir brauchen wieder {join}.', { join: k.wuensche.map(wunschName).join(' und ') }) : '';
   if (k.stand === 'da') return tr('{gruss} Wir sind wieder da{x}.', { gruss, x: platz ? tr(' und hoffen auf Box {platz}', { platz: k.platz }) : '' });
   if (k.stand === 'verpasst') return tr('{gruss} Leider wird es diesmal nichts mit dem Besuch.', { gruss });

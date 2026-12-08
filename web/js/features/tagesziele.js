@@ -281,7 +281,7 @@ export const WOCHE = {
     machbar: (h) => h.zuweisen && h.segler && h.allesVersorgt && h.boote >= Z.seglerStrom.abBooten,
     soll: (h) => runde5(h.boote * W.tage * W.segler),
     zaehlt: ({ e, z, ctx }) => (e.type === 'departed' && z.hand[e.boatId] != null && e.rating >= 4 && istSegler(ctx, e.typeId) ? 1 : 0),
-    text: (w) => `${w.soll} zufriedene Segler verabschieden`,
+    text: (w) => tr('{soll} zufriedene Segler verabschieden', { soll: w.soll }),
   },
   geld: {
     machbar: (h) => h.kassieren && h.geld >= 5,
@@ -363,7 +363,7 @@ export function belohnungKurz(b) {
   switch (b.art) {
     case 'geld': return `${b.wert} €`;
     case 'anker': return tr('Halber Anker für alle');
-    case 'gutschein': return `${b.prozent} % Bau-Gutschein`;
+    case 'gutschein': return tr('{prozent} % Bau-Gutschein', { prozent: b.prozent });
     case 'gast': return tr('Seltener Gast: {name}', { name: b.name });
     case 'deko': return tr('Deko: {name}', { name: b.name });
     default: return '';
@@ -570,7 +570,103 @@ export function gibWochenBelohnung(state, w) {
 // Die Pixel-Oberfläche (ui/oberflaeche.js) stellt .hm-tafel in die linke Spalte und gibt
 // Knopf und Liste ihren Rahmen; hier nur der Inhalt.
 
-const CSS = tr('\n.hm-tafel { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); z-index: 5;\n  top: var(--hm-tafel-top, 64px); font: 600 14px system-ui, sans-serif; color: #283648; }\n.hm-tafel > button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; cursor: pointer;\n  background: rgba(255,252,246,.92); color: #283648; font: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.12); }\n.hm-tafel ul { list-style: none; margin: 6px 0 0; padding: 8px 12px; border-radius: 12px; max-width: 300px;\n  background: rgba(255,252,246,.95); box-shadow: 0 2px 8px rgba(0,0,0,.12); }\n.hm-tafel li { padding: 4px 0; }\n.hm-tafel .tz-kopf { font-weight: 600; }\n.hm-tafel .tz-klein { display: block; font-weight: 400; font-size: max(13px, .86em); opacity: .75; margin-top: 2px; }\n.hm-tafel .tz-schwere.schwer { color: #b3472f; opacity: 1; }\n.hm-tafel .tz-schwere.mittel { color: #8a6a12; opacity: 1; }\n.hm-tafel .tz-text { font-weight: 600; }\n.hm-tafel .tz-schwere { font-size: max(11px, .78em); letter-spacing: .04em; text-transform: uppercase; opacity: .7; }\n.hm-tafel .tz-lohn { font-weight: 400; font-size: .88em; color: #2d6f80; }\n/* Kartenwahl: drei Karten nebeneinander, jede Karte ist ein Knopf (Tipp nimmt das Ziel) */\n.hm-tafel > ul.tz-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;\n  box-sizing: border-box; width: min(470px, calc(100vw - 24px)); max-width: none; padding: 6px; }\n.hm-tafel > ul.tz-wahl > li { grid-column: 1 / -1; }\n.hm-tafel > ul.tz-wahl > li.tz-karte { grid-column: auto; display: flex; padding: 0; border-top: 0; }\n.hm-tafel .tz-nehmen { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; min-width: 0;\n  min-height: 0; margin: 0; padding: 6px 6px 6px; border: 0; border-radius: 6px; background: #fff; color: inherit;\n  text-align: left; cursor: pointer; font: inherit; font-weight: 400; line-height: 1.2; }\n.hm-tafel .tz-nehmen .tz-text { flex: 1 1 auto; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 8 4 4; }   /* kein "Es-sen" (Zusammenspiel 2) */\n.hm-tafel .tz-nehmen-wort { margin-top: 4px; padding: 3px 0; text-align: center; background: #23897d; color: #fff; font-weight: 600; }\n.hm-tafel .tz-woche-kurz { display: flex; gap: 8px; align-items: baseline; }\n.hm-tafel .tz-woche-kurz > .tz-woche-text { flex: 1 1 auto; min-width: 0; }\n.hm-tafel .tz-woche-kurz { margin: 0; }\n.hm-tafel .tz-woche-kurz .tz-stand { order: 2; flex: none; font-variant-numeric: tabular-nums; }\n.hm-tafel .tz-ziel .tz-stand { float: right; font-variant-numeric: tabular-nums; opacity: .8; margin-left: 8px; }\n.hm-tafel li.erledigt .tz-text { color: #3f8f55; }\n.hm-tafel .tz-balken { height: 6px; margin-top: 4px; background: rgba(36,54,74,.12); }\n.hm-tafel .tz-balken > i { display: block; height: 100%; background: #f2c14e; }\n.hm-tafel li.erledigt .tz-balken > i { background: #3f8f55; }\n.hm-tafel .tz-notiz { margin: 4px 0 0; padding: 6px 10px; max-width: 280px; background: #f2c14e; color: #283648;\n  font-weight: 600; font-size: .92em; pointer-events: none; }\n.hm-tafel.jubel > button { animation: hm-tafel-jubel .8s ease-out; }\n@keyframes hm-tafel-jubel { 0% { transform: scale(1); } 30% { transform: scale(1.15); background: #f2c14e; } 100% { transform: scale(1); } }\n.hm-neu #hm-seite .hm-tafel li.tz-klein { padding: 3px 0; margin: 0; }\n.hm-neu .hm-tafel .tz-notiz { border-image-source: var(--rahmen-gold); background: none; padding: 6px 10px; }\n.hm-neu .hm-tafel .tz-balken { height: calc(var(--hm-px, 2px) * 3); background: var(--hm-mulde); box-shadow: inset 0 0 0 var(--hm-px, 2px) rgba(36,54,74,.3); }\n.hm-neu .hm-tafel .tz-balken > i { background: var(--hm-gold); }\n.hm-neu .hm-tafel li.erledigt .tz-balken > i, .hm-neu .hm-tafel li.erledigt .tz-text { background: none; color: var(--hm-meer); }\n.hm-neu .hm-tafel li.erledigt .tz-balken > i { background: var(--hm-meer); }\n.hm-neu .hm-tafel .tz-notiz { font-family: var(--hm-pixel); }\n.hm-neu #hm-seite .hm-tafel > ul.tz-wahl { padding: 6px; font-size: calc(var(--hm-s) - 1px);\n  width: min(470px, calc(100vw - 2 * var(--hm-rand) - var(--hm-safe-left) - var(--hm-safe-right))); max-height: none; overflow: visible; }\n.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li { border-top: 0; }\n.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-klein { padding: 0 2px 2px; }\n.hm-neu .hm-tafel .tz-nehmen.hm-knopf { min-height: 0; padding: 6px 7px 7px; font-size: inherit; font-weight: 400; line-height: 1.2;\n  border-image-source: var(--rahmen-papier); color: var(--hm-tinte); }\n.hm-neu .hm-tafel .tz-nehmen.hm-knopf:hover { border-image-source: var(--rahmen-gold); }\n.hm-neu .hm-tafel .tz-nehmen .tz-text { font-weight: 600; }\n.hm-neu .hm-tafel .tz-nehmen .tz-lohn { color: var(--hm-meer); }\n.hm-neu .hm-tafel .tz-nehmen-wort { background: none; border-style: solid; border-color: transparent; border-width: var(--hm-rahmen-breite);\n  border-image: var(--rahmen-meer) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch; padding: 1px 0 2px; }\n.hm-neu .hm-tafel > button.tz-neu { border-image-source: var(--rahmen-gold); }\n.hm-tafel > button.tz-neu, .hm-neu #hm-seite .hm-tafel > button.tz-neu { position: relative; }\n/* Neue Karten liegen bereit: kleiner Pixelpunkt blinkt am Schild, bis die Wahl offen war */\n.hm-tafel > button.tz-neu::after { content: \'\'; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;\n  background: #ee6454; box-shadow: 0 0 0 2px #fffaf0; animation: hm-tz-punkt 1s steps(2) infinite; }\n.hm-tafel > button.tz-neu[aria-expanded="true"]::after { display: none; }\n@keyframes hm-tz-punkt { 50% { opacity: .25; } }\n@media (prefers-reduced-motion: reduce) { .hm-tafel > button.tz-neu::after { animation: none; } }\n@media (prefers-reduced-motion: reduce) { .hm-tafel.jubel > button { animation: none; } }\nbody.hm.foto .hm-tafel { display: none; }\n/* Solange die Wahl offen ist, wartet der Bau-Tipp "Als Nächstes" (sonst läge die Wahl darüber) */\n.hm-neu:has(.hm-tafel > ul.tz-wahl:not([hidden])) #bau-tipp { visibility: hidden; }\n/* Abends hat der Tagesabschluss Vorrang: die Tafel tritt zurück, bis er zu ist */\nbody.ta-offen .hm-tafel { visibility: hidden; }\n/* Handy: Kopfzeile weg (der Einstieg erklärt sie), Ausbau-Schild tritt zurück, solange die Wahl offen ist */\n@media (max-width: 599px), (max-height: 499px) {\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }\n  .hm-neu #hm-seite:has(.hm-tafel > ul.tz-wahl:not([hidden])) > #hm-ziel { display: none !important; }\n}\n/* Handy hochkant: Wochenziel in einer Zeile (voller Text im Titel und in der Tafel nach der Wahl) */\n@media (max-width: 599px) {\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-woche-kurz > .tz-woche-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl { gap: 4px; padding: 4px; }\n  .hm-neu .hm-tafel .tz-nehmen.hm-knopf { padding: 4px 6px 5px; }\n  .hm-neu .hm-tafel .tz-nehmen-wort { margin-top: 2px; padding: 0 0 1px; font-size: calc(var(--hm-s) - 2px); }\n}\n/* Handy quer: Kartenwahl als Blatt rechts neben der linken Spalte,\n   die Zeitsteuerung unten links bleibt frei und sichtbar */\n@media (max-height: 499px) and (orientation: landscape) {\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl {\n    position: fixed; z-index: 16; width: auto; max-width: 560px;\n    left: calc(var(--hm-links) + min(280px, 40vw) + 8px);\n    right: calc(var(--hm-rand) + var(--hm-safe-right) + var(--hm-bauen) + 16px);   /* Bauen unten rechts bleibt frei */\n    top: calc(var(--hm-oben) + var(--hm-knopf) + 8px);\n    max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - var(--hm-bauen) - var(--hm-safe-bottom) - 28px);\n    align-content: start;\n  }\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }\n  .hm-neu:has(#hm-seite .hm-tafel > ul.tz-wahl:not([hidden])) #hm-zeit { visibility: visible; }\n}\n');
+const CSS = `
+.hm-tafel { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); z-index: 5;
+  top: var(--hm-tafel-top, 64px); font: 600 14px system-ui, sans-serif; color: #283648; }
+.hm-tafel > button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; cursor: pointer;
+  background: rgba(255,252,246,.92); color: #283648; font: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.hm-tafel ul { list-style: none; margin: 6px 0 0; padding: 8px 12px; border-radius: 12px; max-width: 300px;
+  background: rgba(255,252,246,.95); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.hm-tafel li { padding: 4px 0; }
+.hm-tafel .tz-kopf { font-weight: 600; }
+.hm-tafel .tz-klein { display: block; font-weight: 400; font-size: max(13px, .86em); opacity: .75; margin-top: 2px; }
+.hm-tafel .tz-schwere.schwer { color: #b3472f; opacity: 1; }
+.hm-tafel .tz-schwere.mittel { color: #8a6a12; opacity: 1; }
+.hm-tafel .tz-text { font-weight: 600; }
+.hm-tafel .tz-schwere { font-size: max(11px, .78em); letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.hm-tafel .tz-lohn { font-weight: 400; font-size: .88em; color: #2d6f80; }
+/* Kartenwahl: drei Karten nebeneinander, jede Karte ist ein Knopf (Tipp nimmt das Ziel) */
+.hm-tafel > ul.tz-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+  box-sizing: border-box; width: min(470px, calc(100vw - 24px)); max-width: none; padding: 6px; }
+.hm-tafel > ul.tz-wahl > li { grid-column: 1 / -1; }
+.hm-tafel > ul.tz-wahl > li.tz-karte { grid-column: auto; display: flex; padding: 0; border-top: 0; }
+.hm-tafel .tz-nehmen { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; min-width: 0;
+  min-height: 0; margin: 0; padding: 6px 6px 6px; border: 0; border-radius: 6px; background: #fff; color: inherit;
+  text-align: left; cursor: pointer; font: inherit; font-weight: 400; line-height: 1.2; }
+.hm-tafel .tz-nehmen .tz-text { flex: 1 1 auto; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 8 4 4; }   /* kein "Es-sen" (Zusammenspiel 2) */
+.hm-tafel .tz-nehmen-wort { margin-top: 4px; padding: 3px 0; text-align: center; background: #23897d; color: #fff; font-weight: 600; }
+.hm-tafel .tz-woche-kurz { display: flex; gap: 8px; align-items: baseline; }
+.hm-tafel .tz-woche-kurz > .tz-woche-text { flex: 1 1 auto; min-width: 0; }
+.hm-tafel .tz-woche-kurz { margin: 0; }
+.hm-tafel .tz-woche-kurz .tz-stand { order: 2; flex: none; font-variant-numeric: tabular-nums; }
+.hm-tafel .tz-ziel .tz-stand { float: right; font-variant-numeric: tabular-nums; opacity: .8; margin-left: 8px; }
+.hm-tafel li.erledigt .tz-text { color: #3f8f55; }
+.hm-tafel .tz-balken { height: 6px; margin-top: 4px; background: rgba(36,54,74,.12); }
+.hm-tafel .tz-balken > i { display: block; height: 100%; background: #f2c14e; }
+.hm-tafel li.erledigt .tz-balken > i { background: #3f8f55; }
+.hm-tafel .tz-notiz { margin: 4px 0 0; padding: 6px 10px; max-width: 280px; background: #f2c14e; color: #283648;
+  font-weight: 600; font-size: .92em; pointer-events: none; }
+.hm-tafel.jubel > button { animation: hm-tafel-jubel .8s ease-out; }
+@keyframes hm-tafel-jubel { 0% { transform: scale(1); } 30% { transform: scale(1.15); background: #f2c14e; } 100% { transform: scale(1); } }
+.hm-neu #hm-seite .hm-tafel li.tz-klein { padding: 3px 0; margin: 0; }
+.hm-neu .hm-tafel .tz-notiz { border-image-source: var(--rahmen-gold); background: none; padding: 6px 10px; }
+.hm-neu .hm-tafel .tz-balken { height: calc(var(--hm-px, 2px) * 3); background: var(--hm-mulde); box-shadow: inset 0 0 0 var(--hm-px, 2px) rgba(36,54,74,.3); }
+.hm-neu .hm-tafel .tz-balken > i { background: var(--hm-gold); }
+.hm-neu .hm-tafel li.erledigt .tz-balken > i, .hm-neu .hm-tafel li.erledigt .tz-text { background: none; color: var(--hm-meer); }
+.hm-neu .hm-tafel li.erledigt .tz-balken > i { background: var(--hm-meer); }
+.hm-neu .hm-tafel .tz-notiz { font-family: var(--hm-pixel); }
+.hm-neu #hm-seite .hm-tafel > ul.tz-wahl { padding: 6px; font-size: calc(var(--hm-s) - 1px);
+  width: min(470px, calc(100vw - 2 * var(--hm-rand) - var(--hm-safe-left) - var(--hm-safe-right))); max-height: none; overflow: visible; }
+.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li { border-top: 0; }
+.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-klein { padding: 0 2px 2px; }
+.hm-neu .hm-tafel .tz-nehmen.hm-knopf { min-height: 0; padding: 6px 7px 7px; font-size: inherit; font-weight: 400; line-height: 1.2;
+  border-image-source: var(--rahmen-papier); color: var(--hm-tinte); }
+.hm-neu .hm-tafel .tz-nehmen.hm-knopf:hover { border-image-source: var(--rahmen-gold); }
+.hm-neu .hm-tafel .tz-nehmen .tz-text { font-weight: 600; }
+.hm-neu .hm-tafel .tz-nehmen .tz-lohn { color: var(--hm-meer); }
+.hm-neu .hm-tafel .tz-nehmen-wort { background: none; border-style: solid; border-color: transparent; border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-meer) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch; padding: 1px 0 2px; }
+.hm-neu .hm-tafel > button.tz-neu { border-image-source: var(--rahmen-gold); }
+.hm-tafel > button.tz-neu, .hm-neu #hm-seite .hm-tafel > button.tz-neu { position: relative; }
+/* Neue Karten liegen bereit: kleiner Pixelpunkt blinkt am Schild, bis die Wahl offen war */
+.hm-tafel > button.tz-neu::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;
+  background: #ee6454; box-shadow: 0 0 0 2px #fffaf0; animation: hm-tz-punkt 1s steps(2) infinite; }
+.hm-tafel > button.tz-neu[aria-expanded="true"]::after { display: none; }
+@keyframes hm-tz-punkt { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .hm-tafel > button.tz-neu::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-tafel.jubel > button { animation: none; } }
+body.hm.foto .hm-tafel { display: none; }
+/* Solange die Wahl offen ist, wartet der Bau-Tipp "Als Nächstes" (sonst läge die Wahl darüber) */
+.hm-neu:has(.hm-tafel > ul.tz-wahl:not([hidden])) #bau-tipp { visibility: hidden; }
+/* Abends hat der Tagesabschluss Vorrang: die Tafel tritt zurück, bis er zu ist */
+body.ta-offen .hm-tafel { visibility: hidden; }
+/* Handy: Kopfzeile weg (der Einstieg erklärt sie), Ausbau-Schild tritt zurück, solange die Wahl offen ist */
+@media (max-width: 599px), (max-height: 499px) {
+  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }
+  .hm-neu #hm-seite:has(.hm-tafel > ul.tz-wahl:not([hidden])) > #hm-ziel { display: none !important; }
+}
+/* Handy hochkant: Wochenziel in einer Zeile (voller Text im Titel und in der Tafel nach der Wahl) */
+@media (max-width: 599px) {
+  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-woche-kurz > .tz-woche-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl { gap: 4px; padding: 4px; }
+  .hm-neu .hm-tafel .tz-nehmen.hm-knopf { padding: 4px 6px 5px; }
+  .hm-neu .hm-tafel .tz-nehmen-wort { margin-top: 2px; padding: 0 0 1px; font-size: calc(var(--hm-s) - 2px); }
+}
+/* Handy quer: Kartenwahl als Blatt rechts neben der linken Spalte,
+   die Zeitsteuerung unten links bleibt frei und sichtbar */
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl {
+    position: fixed; z-index: 16; width: auto; max-width: 560px;
+    left: calc(var(--hm-links) + min(280px, 40vw) + 8px);
+    right: calc(var(--hm-rand) + var(--hm-safe-right) + var(--hm-bauen) + 16px);   /* Bauen unten rechts bleibt frei */
+    top: calc(var(--hm-oben) + var(--hm-knopf) + 8px);
+    max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - var(--hm-bauen) - var(--hm-safe-bottom) - 28px);
+    align-content: start;
+  }
+  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }
+  .hm-neu:has(#hm-seite .hm-tafel > ul.tz-wahl:not([hidden])) #hm-zeit { visibility: visible; }
+}
+`;
 
 function el(tag, attrs = {}, ...kinder) {
   const n = document.createElement(tag);
@@ -736,7 +832,7 @@ export async function init(game) {
       zeilen.push(el('li', { class: `tz-ziel${ziel.erledigt ? ' erledigt' : ''}` },
         el('span', { class: 'tz-stand', text: ziel.erledigt ? 'geschafft' : stand(ziel) }),
         el('span', { class: 'tz-text', text: text(ziel) }),
-        el('span', { class: 'tz-klein', text: `${SCHWERE_NAME[ziel.schwere]}. Belohnung: ${belohnungText(ziel.belohnung)}` }),
+        el('span', { class: 'tz-klein', text: tr('{x}. Belohnung: {belohnungText}', { x: SCHWERE_NAME[ziel.schwere], belohnungText: belohnungText(ziel.belohnung) }) }),
         h ? el('span', { class: 'tz-klein', text: h }) : null,
         balken(ziel.ist, ziel.soll)));
     }
@@ -747,7 +843,7 @@ export async function init(game) {
       zeilen.push(el('li', { class: `tz-ziel tz-woche${w.erledigt ? ' erledigt' : ''}` },
         el('span', { class: 'tz-stand', text: stand(w) }),
         el('span', { class: 'tz-text', text: tr('Wochenziel: {wocheText}', { wocheText: wocheText(w) }) }),
-        el('span', { class: 'tz-klein', text: `${rest}. Belohnung: ${w.geld} €${deko ? tr(' und {name}', { name: deko.name }) : ''}` }),
+        el('span', { class: 'tz-klein', text: tr('{rest}. Belohnung: {geld} €{x}', { rest, geld: w.geld, x: deko ? tr(' und {name}', { name: deko.name }) : '' }) }),
         balken(w.ist, w.soll)));
     }
     const extras = [];

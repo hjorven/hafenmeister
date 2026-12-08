@@ -127,7 +127,7 @@ export function init(game) {
       // Stand aus einer neueren Version (anderer Tab mit neuem Spiel): hier nichts überschreiben,
       // nach dem Neuladen lädt die neue Version ihn wieder
       if (zuNeu) plaetze.sperren();
-      ladeMeldung = { art: zuNeu ? tr('zu-neu') : r ? 'sicherung' : 'verloren', name, savedAt: r?.savedAt ?? null };
+      ladeMeldung = { art: zuNeu ? 'zu-neu' : r ? 'sicherung' : 'verloren', name, savedAt: r?.savedAt ?? null };
     }
     return r;
   }

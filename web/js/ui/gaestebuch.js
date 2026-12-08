@@ -334,7 +334,7 @@ export function init(game) {
     const l4 = y(4);
     for (let x = 0; x < W; x += 3) r += `<rect x="${x}" y="${l4}" width="1" height="1" fill="#24364a" opacity="0.5"/>`;
     r += `<rect x="0" y="${H - 2}" width="${W}" height="1" fill="#24364a" opacity="0.6"/>`;
-    return tr('<svg class="hm-gb-kurve" viewBox="0 0 {W} {H}" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="Ruf der letzten {length} Tage">{r}</svg>', { W, H, length: v.length, r });
+    return `<svg class="hm-gb-kurve" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="Ruf der letzten ${v.length} Tage">${r}</svg>`;
   }
 
   // Auszeichnung des Hafens (P19 C5, features/auszeichnung.js): Wimpel, Name, was zur nächsten Stufe fehlt

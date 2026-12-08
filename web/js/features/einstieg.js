@@ -25,12 +25,47 @@ import { tr } from '../i18n.js';
 // Welchen Anteil der Rundgang am Abend von liegen gelassenen Münzen holt (Balancing, nicht fest im Text)
 const REGELN = rulesFromEconomy(ECONOMY);
 export function anteilText(a) {
-  const namen = { 0.5: tr('die Hälfte'), 0.25: tr('ein Viertel'), 0.75: 'drei Viertel', 0.8: tr('vier Fünftel'), 0.6: tr('drei Fünftel'), 0.4: tr('zwei Fünftel') };
+  const namen = { 0.5: tr('die Hälfte'), 0.25: tr('ein Viertel'), 0.75: tr('drei Viertel'), 0.8: tr('vier Fünftel'), 0.6: tr('drei Fünftel'), 0.4: tr('zwei Fünftel') };
   return namen[a] ?? tr('{round} Prozent', { round: Math.round(a * 100) });
 }
 const ANTEIL = anteilText(REGELN.roundShare ?? REGELN.uncollectedShare ?? 0.5);
 
-const CSS = tr('\n.hm-ring { position: absolute; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: 50%;\n  border: 3px solid #fff6d8; box-shadow: 0 0 0 3px rgba(242,193,78,.85), 0 0 22px 6px rgba(242,193,78,.55);\n  transform-origin: center; animation: hm-ring-puls 1.6s ease-in-out infinite; }\n.hm-ring[hidden] { display: none; }\n@keyframes hm-ring-puls { 0%,100% { scale: 1; opacity: .95; } 50% { scale: 1.1; opacity: .7; } }\n.hm-tipp { position: absolute; z-index: 31; left: calc(12px + env(safe-area-inset-left, 0px));\n  width: min(360px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));\n  box-sizing: border-box; padding: 12px 14px 10px; border-radius: 0;\n  background: var(--hm-papier, #fffaf0); color: var(--hm-tinte, #24364a);\n  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); line-height: 1.4;\n  pointer-events: none; animation: hm-tipp-rein .35s ease-out; }\n.hm-tipp button { pointer-events: auto; }\n.hm-tipp[hidden] { display: none; }\n@keyframes hm-tipp-rein { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }\n.hm-tipp .zaehler { font-size: calc(var(--hm-s, 15px) - 3px); color: var(--hm-tinte-2, #5a6a7c); margin-bottom: 4px; }\n.hm-tipp .titel { font-weight: 600; font-size: calc(var(--hm-s, 15px) + 2px); margin: 0 0 4px; }\n.hm-tipp p { margin: 0; }\n.hm-tipp .kurz { display: none; }\n.hm-tipp.eng .lang, .hm-tipp.eng .zaehler { display: none; }\n.hm-tipp.eng .kurz { display: block; }\n.hm-tipp.eng { padding: 8px 12px 6px; font-size: calc(var(--hm-s, 15px) - 1px); }\n.hm-tipp.eng .titel { font-size: var(--hm-s, 15px); margin-bottom: 2px; }\n.hm-tipp.eng .knoepfe { margin-top: 4px; }\n.hm-tipp.eng button { min-height: 36px; }\n.hm-tipp .knoepfe { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 10px; }\n.hm-tipp button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 0; cursor: pointer;\n  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); }\n.hm-tipp .weiter { background: var(--hm-meer, #23897d); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); }\n.hm-tipp .beenden { background: transparent; color: var(--hm-tinte-2, #5a6a7c); padding: 0 8px; }\n.hm-tipp .weiter:focus-visible, .hm-tipp .beenden:focus-visible { outline: 3px solid var(--hm-gold, #f2c14e); outline-offset: 2px; }\nbody.hm.foto .hm-tipp, body.hm.foto .hm-ring { display: none; }\n/* Ein Tipp beim ersten Mal steht neben der linken Spalte, die bleibt sichtbar (ui-phone.css blendet sie sonst aus) */\n@media (max-height: 499px) and (orientation: landscape) { .hm-neu:has(.hm-tipp.hinweis:not([hidden])) #hm-seite { visibility: visible; } }\n@media (max-height: 499px) { .hm-tipp { font-size: calc(var(--hm-s, 15px) - 1px); padding: 10px 14px 8px; width: min(340px, 46%); } }\n');
+const CSS = `
+.hm-ring { position: absolute; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: 50%;
+  border: 3px solid #fff6d8; box-shadow: 0 0 0 3px rgba(242,193,78,.85), 0 0 22px 6px rgba(242,193,78,.55);
+  transform-origin: center; animation: hm-ring-puls 1.6s ease-in-out infinite; }
+.hm-ring[hidden] { display: none; }
+@keyframes hm-ring-puls { 0%,100% { scale: 1; opacity: .95; } 50% { scale: 1.1; opacity: .7; } }
+.hm-tipp { position: absolute; z-index: 31; left: calc(12px + env(safe-area-inset-left, 0px));
+  width: min(360px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  box-sizing: border-box; padding: 12px 14px 10px; border-radius: 0;
+  background: var(--hm-papier, #fffaf0); color: var(--hm-tinte, #24364a);
+  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); line-height: 1.4;
+  pointer-events: none; animation: hm-tipp-rein .35s ease-out; }
+.hm-tipp button { pointer-events: auto; }
+.hm-tipp[hidden] { display: none; }
+@keyframes hm-tipp-rein { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.hm-tipp .zaehler { font-size: calc(var(--hm-s, 15px) - 3px); color: var(--hm-tinte-2, #5a6a7c); margin-bottom: 4px; }
+.hm-tipp .titel { font-weight: 600; font-size: calc(var(--hm-s, 15px) + 2px); margin: 0 0 4px; }
+.hm-tipp p { margin: 0; }
+.hm-tipp .kurz { display: none; }
+.hm-tipp.eng .lang, .hm-tipp.eng .zaehler { display: none; }
+.hm-tipp.eng .kurz { display: block; }
+.hm-tipp.eng { padding: 8px 12px 6px; font-size: calc(var(--hm-s, 15px) - 1px); }
+.hm-tipp.eng .titel { font-size: var(--hm-s, 15px); margin-bottom: 2px; }
+.hm-tipp.eng .knoepfe { margin-top: 4px; }
+.hm-tipp.eng button { min-height: 36px; }
+.hm-tipp .knoepfe { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 10px; }
+.hm-tipp button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 0; cursor: pointer;
+  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); }
+.hm-tipp .weiter { background: var(--hm-meer, #23897d); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); }
+.hm-tipp .beenden { background: transparent; color: var(--hm-tinte-2, #5a6a7c); padding: 0 8px; }
+.hm-tipp .weiter:focus-visible, .hm-tipp .beenden:focus-visible { outline: 3px solid var(--hm-gold, #f2c14e); outline-offset: 2px; }
+body.hm.foto .hm-tipp, body.hm.foto .hm-ring { display: none; }
+/* Ein Tipp beim ersten Mal steht neben der linken Spalte, die bleibt sichtbar (ui-phone.css blendet sie sonst aus) */
+@media (max-height: 499px) and (orientation: landscape) { .hm-neu:has(.hm-tipp.hinweis:not([hidden])) #hm-seite { visibility: visible; } }
+@media (max-height: 499px) { .hm-tipp { font-size: calc(var(--hm-s, 15px) - 1px); padding: 10px 14px 8px; width: min(340px, 46%); } }
+`;
 
 // Wie ui-phone.css: flaches Querformat, dort blendet die Oberfläche die Seitenleiste unter der Blase aus
 const QUER = typeof matchMedia === 'function' ? matchMedia('(max-height: 499px) and (orientation: landscape)') : { matches: false };

@@ -188,7 +188,7 @@ export async function init(game) {
         el('h2', { id: 'hm-st-titel' }, tr('Statistik')),
         el('p', {}, !tage.length ? tr('Erster Tag') : tage.length === 1 ? (tage[0].laufend ? tr('Heute') : tr('Tag {tag}', { tag: tage[0].tag }))
           : tr('Tag {tag} bis {x}', { tag: tage[0].tag, x: tage.at(-1).laufend ? tr('heute (Tag {tag})', { tag: tage.at(-1).tag }) : tage.at(-1).tag }))),
-      el('button', { type: 'button', class: tr('hm-zu hm-st-zu'), 'aria-label': tr('Statistik schließen'), title: tr('Schließen (Esc)'), onclick: schliessen }));
+      el('button', { type: 'button', class: 'hm-zu hm-st-zu', 'aria-label': tr('Statistik schließen'), title: tr('Schließen (Esc)'), onclick: schliessen }));
 
     // Nur der laufende erste Tag ohne Einnahmen: statt zwei leerer Kästen ein Satz (Zusammenspiel 2)
     if (!tage.length || (tage.length === 1 && tage[0].laufend && !z.summe)) {
@@ -198,8 +198,8 @@ export async function init(game) {
 
     const kacheln = el('div', { class: 'hm-st-kacheln' },
       kachel(euro(z.summe), `in ${tage.length} ${tage.length === 1 ? tr('Tag') : tr('Tagen')}`),
-      kachel(euro(z.schnitt), 'je Saisontag'),
-      kachel(z.belegung != null ? prozent(z.belegung) : '–', z.geschaetzt ? tr('belegt, geschätzt') : 'nachts belegt'));
+      kachel(euro(z.schnitt), tr('je Saisontag')),
+      kachel(z.belegung != null ? prozent(z.belegung) : '–', z.geschaetzt ? tr('belegt, geschätzt') : tr('nachts belegt')));
 
     const legende = el('p', { class: 'hm-st-legende' },
       ...quellen.map((q) => el('span', { 'data-q': q.id }, el('i', { 'aria-hidden': 'true' }), `${q.name} ${euro(q.summe)}`, el('small', {}, ` ${Math.round(q.anteil * 100)} %`))));
@@ -216,7 +216,7 @@ export async function init(game) {
       info.bel ? el('p', {}, info.bel) : null,
       info.weg ? el('p', { class: 'warn' }, info.weg) : null,
       !t.laufend && game.tagesabschluss?.zeige ? el('button', {
-        type: 'button', class: tr('hm-knopf hm-px hm-st-zum-tag'),
+        type: 'button', class: 'hm-knopf hm-px hm-st-zum-tag',
         onclick: () => { schliessen(); game.tagesabschluss.zeige(t.tag); },
       }, tr('Tagesabschluss dieses Tages')) : null) : null;
 

@@ -31,7 +31,116 @@ import { flaggeAusSeed } from '../data/hafenflagge.js';
 import { wort } from '../core/geraet.js';
 import { tr } from '../i18n.js';
 
-const CSS = tr('\n.hm-save-backdrop{position:fixed;inset:0;background:rgba(20,34,50,.5);display:flex;\n  align-items:center;justify-content:center;z-index:1000;\n  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))\n    max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}\n.hm-sp-start .hm-sp{max-width:400px}\n.hm-sp{--sp-tinte:var(--hm-tinte,#24364a);--sp-papier:var(--hm-papier,#fffaf0);--sp-mulde:var(--hm-mulde,#e9dfca);\n  --sp-meer:var(--hm-meer,#23897d);--sp-koralle:var(--hm-koralle,#ee6454);--sp-px:var(--hm-px,2px);\n  position:relative;display:flex;flex-direction:column;width:100%;max-width:480px;max-height:100%;\n  background:var(--sp-papier);color:var(--sp-tinte);font:500 15px/1.4 var(--hm-text,system-ui,sans-serif);\n  box-shadow:0 0 0 2px var(--sp-tinte),0 6px 0 rgba(0,0,0,.25)}\n.hm-neu .hm-sp.hm-px{box-shadow:0 6px 0 rgba(0,0,0,.25)}\n.hm-sp *{box-sizing:border-box}\n.hm-sp-kopf{display:flex;align-items:center;gap:10px;padding:12px 12px 8px 16px}\n.hm-sp h2{flex:1;margin:0;font:600 22px/1.2 var(--hm-pixel,system-ui,sans-serif)}\n.hm-sp h3{margin:16px 0 6px;font:600 16px/1.2 var(--hm-pixel,system-ui,sans-serif)}\n.hm-sp-inhalt{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px 16px}\n.hm-sp p{margin:0 0 10px}\n.hm-sp .hm-sp-info{font-size:13px;color:var(--hm-tinte-2,#5a6a7c)}\n.hm-sp .hm-sp-msg{min-height:0;margin:0 0 10px;padding:8px 10px;background:#e2f2ee;font-size:14px}\n.hm-sp .hm-sp-msg.fehler{background:#fdecea;color:#b3261e}\n.hm-sp .hm-sp-msg:empty{display:none}\n.hm-sp button{font:600 15px/1.2 var(--hm-pixel,system-ui,sans-serif);color:inherit;cursor:pointer}\n.hm-sp .hm-sp-k{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;\n  padding:0 12px;background:var(--sp-mulde);text-align:center}\nbody:not(.hm-neu) .hm-sp .hm-sp-k{border:0}\n.hm-neu .hm-sp .hm-sp-k.hm-px{background:none;padding:0 10px}\n.hm-sp .hm-sp-k.hm-primaer{background:var(--sp-meer);color:#fff}\n.hm-neu .hm-sp .hm-sp-k.hm-px.hm-primaer{background:none;border-image-source:var(--rahmen-meer);color:#fff}\n.hm-sp .hm-sp-k.hm-gefahr{color:#b8473a}\n.hm-neu .hm-sp .hm-sp-k.hm-px.hm-gefahr{border-image-source:var(--rahmen-hell)}\n.hm-sp .hm-sp-k:disabled{opacity:.45;cursor:default}\n.hm-sp .hm-sp-k.breit{display:flex;width:100%;margin-top:8px}\n.hm-sp .hm-sp-reihe{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}\n.hm-sp .hm-sp-reihe>.hm-sp-k{flex:1 1 auto}\n.hm-sp .hm-sp-zu{flex:none;width:44px;height:44px;border:0;background:var(--sp-mulde);font-size:0;display:grid;place-items:center}\n.hm-sp .hm-sp-zu::before{content:"";width:18px;height:18px;background:currentColor;\n  -webkit-mask:var(--px-zu,none) center/contain no-repeat;mask:var(--px-zu,none) center/contain no-repeat}\n.hm-sp .hm-sp-zu:not([data-sym])::after{content:"\\00d7";font-size:26px;line-height:1}\n.hm-sp .hm-sp-zurueck{border:0;background:none;padding:0 8px 0 0;min-height:44px;color:var(--sp-meer)}\n.hm-sp-platz{margin:0 0 8px;padding:10px 12px;background:#fff;box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.22)}\n.hm-sp-platz.aktiv{background:#e2f2ee;box-shadow:inset 0 0 0 var(--sp-px) var(--sp-meer)}\n.hm-sp-platz-kopf{display:flex;align-items:center;gap:8px}\n.hm-sp-platz-text{flex:1;min-width:0}\n.hm-sp-bild{flex:none;width:72px;height:48px;object-fit:cover;image-rendering:pixelated;background:#5eb0bd;\n  box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}\nimg.hm-sp-bild{box-shadow:0 0 0 var(--sp-px) rgba(36,54,74,.35)}\n.hm-sp-platz.korb{background:#f6f1e6}\n@media (max-width:380px){.hm-sp-bild{width:56px;height:40px}}\n.hm-sp-name{display:block;font:600 17px/1.25 var(--hm-pixel,system-ui,sans-serif);overflow-wrap:anywhere}\n.hm-sp-zeile{display:block;font-size:13px;color:var(--hm-tinte-2,#5a6a7c)}\n.hm-sp-marke{display:inline-block;margin:0 0 4px;padding:1px 6px;background:var(--sp-meer);color:#fff;\n  font:600 12px/1.4 var(--hm-pixel,system-ui,sans-serif)}\n.hm-sp-marke.probe{background:#f2c14e;color:var(--sp-tinte)}\n.hm-sp .hm-sp-reihe>.hm-sp-mehr{flex:0 0 auto;min-width:88px}\n.hm-sp-probe{margin:8px 0 0;padding:8px 10px;background:#fff6dc;box-shadow:inset 0 0 0 var(--sp-px) #cf9a2c}\n.hm-sp-frage{margin-top:8px;padding:8px 10px;background:#fdecea}\n.hm-sp-frage p{margin:0 0 4px}\n.hm-sp input[type=text]{width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:0;\n  background:#fff;color:inherit;font:600 17px/1.2 var(--hm-pixel,system-ui,sans-serif);\n  box-shadow:inset 0 0 0 var(--sp-px) var(--sp-tinte)}\n.hm-sp input[type=text]:focus{outline:3px dashed var(--hm-gold,#f2c14e);outline-offset:2px}\n.hm-sp-namezeile{display:flex;gap:6px}\n.hm-sp-namezeile input{flex:1;min-width:0}\n.hm-sp-stegbilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}\n.hm-sp-steg{position:relative;padding:0;border:0;background:#5eb0bd;aspect-ratio:4/3;\n  box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}\n.hm-sp-steg canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}\n.hm-sp-steg span{position:absolute;left:4px;top:3px;padding:0 4px;background:rgba(255,250,240,.9);font-size:12px}\n.hm-sp-steg.zufall{display:grid;place-items:center;background:var(--sp-mulde);font-size:15px}\n.hm-sp-steg.zufall span{position:static;background:none;font-size:15px}\n.hm-sp-steg[aria-checked=true]{outline:calc(var(--sp-px) * 2) solid var(--sp-tinte);outline-offset:2px}\n.hm-sp-steg[aria-checked=true]::after{content:"";position:absolute;right:4px;bottom:4px;width:12px;height:12px;\n  background:var(--hm-gold,#f2c14e);box-shadow:0 0 0 2px var(--sp-tinte)}\n.hm-sp-seekarte{display:block;width:100%;max-width:360px;margin:4px auto 0;background:#e9dfca;\n  box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}\n.hm-sp-seekarte .land{fill:#b8cf94;stroke:#8f7a55;stroke-width:.8}\n.hm-sp-seekarte .wasser{fill:#7fbcc4;stroke:none}\n.hm-sp-revier{cursor:pointer;outline:none}\n.hm-sp-revier .name{font:9px var(--hm-pixel,\'Pixelify Sans\',sans-serif);fill:#24364a;pointer-events:none}\n.hm-sp-revier .schloss{font:7px var(--hm-pixel,\'Pixelify Sans\',sans-serif);fill:#24364a;opacity:.7;pointer-events:none}\n.hm-sp-revier.zu .wasser{fill:#a9b9bb}\n.hm-sp-revier[aria-checked=true] .wasser{fill:#4fa3b0;stroke:#24364a;stroke-width:1.6}\n.hm-sp-revier[aria-checked=true] .name{fill:#fffaf0}\n.hm-sp-revier:focus-visible .wasser{stroke:#f2c14e;stroke-width:2}\n.hm-sp-kueste{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}\n.hm-sp-kueste .hm-sp-k{min-height:40px;font-size:14px}\n.hm-neu .hm-sp .hm-sp-kueste .hm-sp-k[aria-checked=true]{border-image-source:var(--rahmen-tinte);color:var(--sp-papier)}\nbody:not(.hm-neu) .hm-sp-kueste .hm-sp-k[aria-checked=true]{background:var(--sp-tinte);color:#fff}\n.hm-sp-codebox{margin-top:8px;padding:8px 10px;background:#fff;box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}\n.hm-sp-codebox p{margin:4px 0 0}\n.hm-sp .hm-sp-code{display:block;width:100%;margin:2px 0 0;padding:6px 8px;background:var(--sp-mulde);color:var(--sp-tinte);\n  font:600 17px/1.35 var(--hm-pixel,system-ui,sans-serif);letter-spacing:.06em;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}\n.hm-sp .hm-sp-code.lang{font-size:13px;max-height:7.5em;overflow:auto}\n.hm-sp input[type=text].hm-sp-code-ein{letter-spacing:.04em;text-transform:uppercase}\n.hm-sp label.hm-sp-haken{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;cursor:pointer}\n.hm-sp label.hm-sp-haken input{width:22px;height:22px;accent-color:var(--sp-meer)}\n.hm-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));\n  width:calc(100% - 32px);max-width:520px;background:#16324a;color:#fff;border-radius:12px;padding:12px 14px;\n  display:flex;gap:10px;align-items:center;z-index:999;font:15px/1.4 system-ui,sans-serif}\n.hm-banner{flex-wrap:wrap;justify-content:flex-end}\n.hm-banner span{flex:1 1 260px}\n.hm-banner button{min-height:44px;border:0;border-radius:8px;padding:0 14px;font:600 15px system-ui,sans-serif;\n  background:#f2b705;color:#16324a;cursor:pointer}\n.hm-banner button.zu{background:transparent;color:#fff}\n.hm-neu .hm-banner{border-radius:0;background:var(--hm-tinte);box-shadow:0 4px 0 rgba(0,0,0,.25);font-family:var(--hm-text)}\n.hm-neu .hm-banner button{border-radius:0;font-family:var(--hm-pixel);background:var(--hm-gold);color:var(--hm-tinte)}\n.hm-neu .hm-banner button.zu{background:transparent;color:#fff}\n.hm-neu #hm-seite .hm-probe-chip{border-image-source:var(--rahmen-gold)}\n');
+const CSS = `
+.hm-save-backdrop{position:fixed;inset:0;background:rgba(20,34,50,.5);display:flex;
+  align-items:center;justify-content:center;z-index:1000;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+    max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.hm-sp-start .hm-sp{max-width:400px}
+.hm-sp{--sp-tinte:var(--hm-tinte,#24364a);--sp-papier:var(--hm-papier,#fffaf0);--sp-mulde:var(--hm-mulde,#e9dfca);
+  --sp-meer:var(--hm-meer,#23897d);--sp-koralle:var(--hm-koralle,#ee6454);--sp-px:var(--hm-px,2px);
+  position:relative;display:flex;flex-direction:column;width:100%;max-width:480px;max-height:100%;
+  background:var(--sp-papier);color:var(--sp-tinte);font:500 15px/1.4 var(--hm-text,system-ui,sans-serif);
+  box-shadow:0 0 0 2px var(--sp-tinte),0 6px 0 rgba(0,0,0,.25)}
+.hm-neu .hm-sp.hm-px{box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.hm-sp *{box-sizing:border-box}
+.hm-sp-kopf{display:flex;align-items:center;gap:10px;padding:12px 12px 8px 16px}
+.hm-sp h2{flex:1;margin:0;font:600 22px/1.2 var(--hm-pixel,system-ui,sans-serif)}
+.hm-sp h3{margin:16px 0 6px;font:600 16px/1.2 var(--hm-pixel,system-ui,sans-serif)}
+.hm-sp-inhalt{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px 16px}
+.hm-sp p{margin:0 0 10px}
+.hm-sp .hm-sp-info{font-size:13px;color:var(--hm-tinte-2,#5a6a7c)}
+.hm-sp .hm-sp-msg{min-height:0;margin:0 0 10px;padding:8px 10px;background:#e2f2ee;font-size:14px}
+.hm-sp .hm-sp-msg.fehler{background:#fdecea;color:#b3261e}
+.hm-sp .hm-sp-msg:empty{display:none}
+.hm-sp button{font:600 15px/1.2 var(--hm-pixel,system-ui,sans-serif);color:inherit;cursor:pointer}
+.hm-sp .hm-sp-k{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+  padding:0 12px;background:var(--sp-mulde);text-align:center}
+body:not(.hm-neu) .hm-sp .hm-sp-k{border:0}
+.hm-neu .hm-sp .hm-sp-k.hm-px{background:none;padding:0 10px}
+.hm-sp .hm-sp-k.hm-primaer{background:var(--sp-meer);color:#fff}
+.hm-neu .hm-sp .hm-sp-k.hm-px.hm-primaer{background:none;border-image-source:var(--rahmen-meer);color:#fff}
+.hm-sp .hm-sp-k.hm-gefahr{color:#b8473a}
+.hm-neu .hm-sp .hm-sp-k.hm-px.hm-gefahr{border-image-source:var(--rahmen-hell)}
+.hm-sp .hm-sp-k:disabled{opacity:.45;cursor:default}
+.hm-sp .hm-sp-k.breit{display:flex;width:100%;margin-top:8px}
+.hm-sp .hm-sp-reihe{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hm-sp .hm-sp-reihe>.hm-sp-k{flex:1 1 auto}
+.hm-sp .hm-sp-zu{flex:none;width:44px;height:44px;border:0;background:var(--sp-mulde);font-size:0;display:grid;place-items:center}
+.hm-sp .hm-sp-zu::before{content:"";width:18px;height:18px;background:currentColor;
+  -webkit-mask:var(--px-zu,none) center/contain no-repeat;mask:var(--px-zu,none) center/contain no-repeat}
+.hm-sp .hm-sp-zu:not([data-sym])::after{content:"\\00d7";font-size:26px;line-height:1}
+.hm-sp .hm-sp-zurueck{border:0;background:none;padding:0 8px 0 0;min-height:44px;color:var(--sp-meer)}
+.hm-sp-platz{margin:0 0 8px;padding:10px 12px;background:#fff;box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.22)}
+.hm-sp-platz.aktiv{background:#e2f2ee;box-shadow:inset 0 0 0 var(--sp-px) var(--sp-meer)}
+.hm-sp-platz-kopf{display:flex;align-items:center;gap:8px}
+.hm-sp-platz-text{flex:1;min-width:0}
+.hm-sp-bild{flex:none;width:72px;height:48px;object-fit:cover;image-rendering:pixelated;background:#5eb0bd;
+  box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}
+img.hm-sp-bild{box-shadow:0 0 0 var(--sp-px) rgba(36,54,74,.35)}
+.hm-sp-platz.korb{background:#f6f1e6}
+@media (max-width:380px){.hm-sp-bild{width:56px;height:40px}}
+.hm-sp-name{display:block;font:600 17px/1.25 var(--hm-pixel,system-ui,sans-serif);overflow-wrap:anywhere}
+.hm-sp-zeile{display:block;font-size:13px;color:var(--hm-tinte-2,#5a6a7c)}
+.hm-sp-marke{display:inline-block;margin:0 0 4px;padding:1px 6px;background:var(--sp-meer);color:#fff;
+  font:600 12px/1.4 var(--hm-pixel,system-ui,sans-serif)}
+.hm-sp-marke.probe{background:#f2c14e;color:var(--sp-tinte)}
+.hm-sp .hm-sp-reihe>.hm-sp-mehr{flex:0 0 auto;min-width:88px}
+.hm-sp-probe{margin:8px 0 0;padding:8px 10px;background:#fff6dc;box-shadow:inset 0 0 0 var(--sp-px) #cf9a2c}
+.hm-sp-frage{margin-top:8px;padding:8px 10px;background:#fdecea}
+.hm-sp-frage p{margin:0 0 4px}
+.hm-sp input[type=text]{width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:0;
+  background:#fff;color:inherit;font:600 17px/1.2 var(--hm-pixel,system-ui,sans-serif);
+  box-shadow:inset 0 0 0 var(--sp-px) var(--sp-tinte)}
+.hm-sp input[type=text]:focus{outline:3px dashed var(--hm-gold,#f2c14e);outline-offset:2px}
+.hm-sp-namezeile{display:flex;gap:6px}
+.hm-sp-namezeile input{flex:1;min-width:0}
+.hm-sp-stegbilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.hm-sp-steg{position:relative;padding:0;border:0;background:#5eb0bd;aspect-ratio:4/3;
+  box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}
+.hm-sp-steg canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.hm-sp-steg span{position:absolute;left:4px;top:3px;padding:0 4px;background:rgba(255,250,240,.9);font-size:12px}
+.hm-sp-steg.zufall{display:grid;place-items:center;background:var(--sp-mulde);font-size:15px}
+.hm-sp-steg.zufall span{position:static;background:none;font-size:15px}
+.hm-sp-steg[aria-checked=true]{outline:calc(var(--sp-px) * 2) solid var(--sp-tinte);outline-offset:2px}
+.hm-sp-steg[aria-checked=true]::after{content:"";position:absolute;right:4px;bottom:4px;width:12px;height:12px;
+  background:var(--hm-gold,#f2c14e);box-shadow:0 0 0 2px var(--sp-tinte)}
+.hm-sp-seekarte{display:block;width:100%;max-width:360px;margin:4px auto 0;background:#e9dfca;
+  box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}
+.hm-sp-seekarte .land{fill:#b8cf94;stroke:#8f7a55;stroke-width:.8}
+.hm-sp-seekarte .wasser{fill:#7fbcc4;stroke:none}
+.hm-sp-revier{cursor:pointer;outline:none}
+.hm-sp-revier .name{font:9px var(--hm-pixel,'Pixelify Sans',sans-serif);fill:#24364a;pointer-events:none}
+.hm-sp-revier .schloss{font:7px var(--hm-pixel,'Pixelify Sans',sans-serif);fill:#24364a;opacity:.7;pointer-events:none}
+.hm-sp-revier.zu .wasser{fill:#a9b9bb}
+.hm-sp-revier[aria-checked=true] .wasser{fill:#4fa3b0;stroke:#24364a;stroke-width:1.6}
+.hm-sp-revier[aria-checked=true] .name{fill:#fffaf0}
+.hm-sp-revier:focus-visible .wasser{stroke:#f2c14e;stroke-width:2}
+.hm-sp-kueste{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.hm-sp-kueste .hm-sp-k{min-height:40px;font-size:14px}
+.hm-neu .hm-sp .hm-sp-kueste .hm-sp-k[aria-checked=true]{border-image-source:var(--rahmen-tinte);color:var(--sp-papier)}
+body:not(.hm-neu) .hm-sp-kueste .hm-sp-k[aria-checked=true]{background:var(--sp-tinte);color:#fff}
+.hm-sp-codebox{margin-top:8px;padding:8px 10px;background:#fff;box-shadow:inset 0 0 0 var(--sp-px) rgba(36,54,74,.35)}
+.hm-sp-codebox p{margin:4px 0 0}
+.hm-sp .hm-sp-code{display:block;width:100%;margin:2px 0 0;padding:6px 8px;background:var(--sp-mulde);color:var(--sp-tinte);
+  font:600 17px/1.35 var(--hm-pixel,system-ui,sans-serif);letter-spacing:.06em;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.hm-sp .hm-sp-code.lang{font-size:13px;max-height:7.5em;overflow:auto}
+.hm-sp input[type=text].hm-sp-code-ein{letter-spacing:.04em;text-transform:uppercase}
+.hm-sp label.hm-sp-haken{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;cursor:pointer}
+.hm-sp label.hm-sp-haken input{width:22px;height:22px;accent-color:var(--sp-meer)}
+.hm-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));
+  width:calc(100% - 32px);max-width:520px;background:#16324a;color:#fff;border-radius:12px;padding:12px 14px;
+  display:flex;gap:10px;align-items:center;z-index:999;font:15px/1.4 system-ui,sans-serif}
+.hm-banner{flex-wrap:wrap;justify-content:flex-end}
+.hm-banner span{flex:1 1 260px}
+.hm-banner button{min-height:44px;border:0;border-radius:8px;padding:0 14px;font:600 15px system-ui,sans-serif;
+  background:#f2b705;color:#16324a;cursor:pointer}
+.hm-banner button.zu{background:transparent;color:#fff}
+.hm-neu .hm-banner{border-radius:0;background:var(--hm-tinte);box-shadow:0 4px 0 rgba(0,0,0,.25);font-family:var(--hm-text)}
+.hm-neu .hm-banner button{border-radius:0;font-family:var(--hm-pixel);background:var(--hm-gold);color:var(--hm-tinte)}
+.hm-neu .hm-banner button.zu{background:transparent;color:#fff}
+.hm-neu #hm-seite .hm-probe-chip{border-image-source:var(--rahmen-gold)}
+`;
 
 export function ensureStyle() {
   if (document.getElementById('hm-save-style')) return;
@@ -169,12 +278,12 @@ export function zuletzt(iso, now = Date.now()) {
   const t = Date.parse(iso || '');
   if (Number.isNaN(t)) return '';
   const min = Math.floor((now - t) / 60000);
-  if (min < 2) return 'gerade eben gespielt';
-  if (min < 60) return `vor ${min} Minuten gespielt`;
+  if (min < 2) return tr('gerade eben gespielt');
+  if (min < 60) return tr('vor {min} Minuten gespielt', { min });
   const tage = Math.floor((new Date(now).setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 86400000);
   if (tage <= 0) return tr('heute gespielt');
-  if (tage === 1) return 'gestern gespielt';
-  return `vor ${tage} Tagen gespielt`;
+  if (tage === 1) return tr('gestern gespielt');
+  return tr('vor {tage} Tagen gespielt', { tage });
 }
 
 // ---------------------------------------------------------------------------
@@ -247,7 +356,7 @@ export function openSavePanel(opts) {
   const box = el('div', { class: 'hm-sp hm-px', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'hm-save-title' });
   const titel = el('h2', { id: 'hm-save-title' }, tr('Spielstände'));
   const zuKnopf = el('button', { type: 'button', class: 'hm-sp-zu', 'aria-label': tr('Schließen'), onclick: () => close() });
-  if (getComputedStyle(document.documentElement).getPropertyValue(tr('--px-zu'))) zuKnopf.dataset.sym = '1';
+  if (getComputedStyle(document.documentElement).getPropertyValue('--px-zu')) zuKnopf.dataset.sym = '1';
   const kopf = el('div', { class: 'hm-sp-kopf' }, titel, zuKnopf);
   const inhalt = el('div', { class: 'hm-sp-inhalt' });
   const msg = el('p', { class: 'hm-sp-msg', role: 'status' });
@@ -337,8 +446,8 @@ export function openSavePanel(opts) {
     const alle = knopf(tr('Alle als Datei sichern'), sicher(async () => {
       opts.speichern();
       const liste = P.alleStaende();
-      const r = await exportDatei(sammlungText(liste), exportFileName(new Date(), tr('alle-haefen')));
-      if (r !== 'abgebrochen') { zeichne(); say(`${liste.length} ${liste.length === 1 ? tr('Hafen') : tr('Häfen')} in einer Datei gesichert.`); }
+      const r = await exportDatei(sammlungText(liste), exportFileName(new Date(), 'alle-haefen'));
+      if (r !== 'abgebrochen') { zeichne(); say(tr('{length} {x} in einer Datei gesichert.', { length: liste.length, x: liste.length === 1 ? tr('Hafen') : tr('Häfen') })); }
     }, tr('Sichern hat nicht geklappt.')));
     alle.disabled = v.plaetze.length < 2;
     inhalt.append(el('div', { class: 'hm-sp-reihe' }, laden, alle));
@@ -422,7 +531,7 @@ export function openSavePanel(opts) {
       kopfText);
     karte.append(kopfZeile);
     if (!laeuft) {
-      const mehr = knopf(offenId === p.id ? tr('Weniger') : tr('Mehr'), () => { offenId = offenId === p.id ? null : p.id; frage = null; zeichne(); }, tr('hm-sp-mehr'));
+      const mehr = knopf(offenId === p.id ? tr('Weniger') : tr('Mehr'), () => { offenId = offenId === p.id ? null : p.id; frage = null; zeichne(); }, 'hm-sp-mehr');
       mehr.setAttribute('aria-expanded', String(offenId === p.id));
       karte.append(el('div', { class: 'hm-sp-reihe' }, knopf(tr('Spielen'), sicher(() => opts.wechseln(p.id)), 'hm-primaer'), mehr));
     }
@@ -492,7 +601,7 @@ export function openSavePanel(opts) {
           knopf(tr('Als Datei sichern'), sicher(async () => {
             const r = P.platzLesen(p.id);
             if (!r) throw new SaveError('ungueltig', tr('Dieser Platz ist leer oder beschädigt.'));
-            if (await exportGame(r.game, { hafenName: p.name }) !== 'abgebrochen') { zeichne(); say(`"${p.name}" als Datei gesichert.`); }
+            if (await exportGame(r.game, { hafenName: p.name }) !== 'abgebrochen') { zeichne(); say(tr('"{name}" als Datei gesichert.', { name: p.name })); }
           })),
           ueber,
           knopf(tr('Löschen'), () => { frage = { id: p.id, art: 'loeschen' }; zeichne(); }, 'hm-gefahr'),
@@ -548,7 +657,7 @@ export function openSavePanel(opts) {
     karte.append(el('div', { class: 'hm-sp-platz-text' },
       el('strong', {}, k.name ? tr('"{name}" ließ sich nicht laden', { name: k.name }) : tr('Ein Hafen ließ sich nicht laden')),
       el('p', { class: 'hm-sp-info', style: 'margin:4px 0 8px' },
-        tr('Der Spielstand war beschädigt{x}. Sichere ihn als Datei, bevor du ihn wegwirfst. Vielleicht lässt er sich später noch retten.', { x: wann ? ` (bemerkt ${wann})` : '' }))));
+        tr('Der Spielstand war beschädigt{x}. Sichere ihn als Datei, bevor du ihn wegwirfst. Vielleicht lässt er sich später noch retten.', { x: wann ? tr(' (bemerkt {wann})', { wann }) : '' }))));
     if (frage?.art === 'kaputt') {
       karte.append(frageBox(tr('Beschädigten Spielstand endgültig wegwerfen?'), tr('Ja, wegwerfen'),
         () => { P.kaputtVerwerfen(); frage = null; zeichne(); say(tr('Weggeworfen.')); }));
@@ -795,7 +904,7 @@ export function openSavePanel(opts) {
     const kueste = formenFuer('ostsee').find((f) => f.nr === w.form)?.name ?? tr('Küste {form}', { form: w.form });
     return el('div', { class: 'hm-sp-codebox', id: 'hm-neu-woche' },
       el('strong', {}, tr('Wochenhafen KW {woche} · {jahr}', { woche: w.woche, jahr: w.jahr })),
-      el('p', { class: 'hm-sp-info', id: 'hm-neu-woche-info' }, tr('Ostsee · {kueste} · Stegbild {stegbild} · {x}', { kueste, stegbild: w.stegbild, x: w.regeln.length ? tr('Regel der Woche: {regelnText}', { regelnText: regelnText(w.regeln, true) }) : 'ohne Sonderregel' })),
+      el('p', { class: 'hm-sp-info', id: 'hm-neu-woche-info' }, tr('Ostsee · {kueste} · Stegbild {stegbild} · {x}', { kueste, stegbild: w.stegbild, x: w.regeln.length ? tr('Regel der Woche: {regelnText}', { regelnText: regelnText(w.regeln, true) }) : tr('ohne Sonderregel') })),
       el('p', { class: 'hm-sp-info' }, tr('{x}Nach 30 Spieltagen hältst du deine Ergebniskarte in der Hand. Nächste Woche gibt es einen neuen Hafen.', { x: w.regeln.length ? `${w.regeln.map((id) => REGEL_BY_ID.get(id).text).join(' ')} ` : '' })));
   }
 
@@ -850,7 +959,7 @@ export function openSavePanel(opts) {
     }
     if (!codeFeldOffen) {
       const auf = knopf(tr('Hafen aus Code'), () => { codeFeldOffen = true; neuZeichnen(); setTimeout(() => document.getElementById('hm-neu-code-ein')?.focus(), 0); }, 'breit');
-      auf.id = tr('hm-neu-code-auf');
+      auf.id = 'hm-neu-code-auf';
       teil.append(auf);
       return teil;
     }
@@ -861,7 +970,7 @@ export function openSavePanel(opts) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') pruefen(); });
     const ok = knopf(tr('Öffnen'), pruefen, 'hm-primaer');
     ok.id = 'hm-neu-code-ok';
-    teil.append(el('h3', {}, el('label', { for: tr('hm-neu-code-ein') }, tr('Hafen aus Code'))),
+    teil.append(el('h3', {}, el('label', { for: 'hm-neu-code-ein' }, tr('Hafen aus Code'))),
       el('div', { class: 'hm-sp-namezeile' }, input, ok),
       codeFehler ? el('p', { class: 'hm-sp-msg fehler', id: 'hm-neu-code-fehler', role: 'alert', style: 'margin-top:6px' }, codeFehler)
         : el('p', { class: 'hm-sp-info', style: 'margin-top:6px' }, tr('Einen Code bekommst du von jemandem, der seinen Hafen teilt (Spielstände, Als Code teilen). Er beginnt mit HM.')),

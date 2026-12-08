@@ -98,7 +98,7 @@ export function angebote(state, ctx) {
     const a = REGELN.arten[art].abschnitte[n];
     if (!a || stufe + 1 < a.abStufe) continue;
     out.push({ art, nr: n + 1, stueck: a.stueck, kosten: a.kosten, erster: n === 0, anker: REGELN.anker ?? 0,
-      gesperrt: stufe < a.abStufe ? `ab Ausbaustufe ${a.abStufe}` : null });
+      gesperrt: stufe < a.abStufe ? tr('ab Ausbaustufe {abStufe}', { abStufe: a.abStufe }) : null });
   }
   const an = REGELN.anstrich;
   if (an && stufe + 1 >= an.abStufe) {
@@ -107,7 +107,7 @@ export function angebote(state, ctx) {
     const diesesJahr = farbe && m.anstrichJahr === saison(state, ctx);
     out.push({ art: 'anstrich', nr: 1, kosten: an.kosten[Math.min(an.kosten.length, stufe) - 1] ?? an.kosten[an.kosten.length - 1],
       erster: !farbe, farbe, anker: farbe ? 0 : an.anker ?? 0,
-      gesperrt: stufe < an.abStufe ? `ab Ausbaustufe ${an.abStufe}` : diesesJahr ? tr('nächste Saison wieder') : null });
+      gesperrt: stufe < an.abStufe ? tr('ab Ausbaustufe {abStufe}', { abStufe: an.abStufe }) : diesesJahr ? tr('nächste Saison wieder') : null });
   }
   return out;
 }

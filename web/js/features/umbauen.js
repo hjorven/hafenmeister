@@ -72,7 +72,7 @@ export function angebote(state, ctx) {
   for (const [steg, liste] of Object.entries(je)) {
     const gebaut = liste.filter((p) => p.gebaut);
     const offen = liste.filter((p) => !p.gebaut);
-    const stufe = state.stage < REGELN.abStufe ? `ab Ausbaustufe ${REGELN.abStufe}` : null;
+    const stufe = state.stage < REGELN.abStufe ? tr('ab Ausbaustufe {abStufe}', { abStufe: REGELN.abStufe }) : null;
     if (state.stage + 1 < REGELN.abStufe) continue;
     const freieDoppel = gebaut.filter((p) => frei(state, ctx, p.platz.id));
     const rueckbaubar = freieDoppel.filter((p) => umbaubar(state, ctx, p.platz.id));

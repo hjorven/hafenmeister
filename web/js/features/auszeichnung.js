@@ -52,7 +52,21 @@ export function karte(e, days = 3) {
   };
 }
 
-const CSS = tr('\n#hm-auszeichnung { position: absolute; z-index: 30; left: 50%; top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 16px); transform: translateX(-50%);\n  display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; width: min(360px, calc(100vw - 32px)); padding: 12px 14px;\n  font-family: var(--hm-pixel); pointer-events: auto; animation: hm-az-rein .4s steps(4) both; }\n#hm-auszeichnung[hidden], body.foto #hm-auszeichnung { display: none !important; }\n#hm-auszeichnung .hm-az-wimpel { grid-row: 1 / 3; width: 40px; height: 40px; image-rendering: pixelated; }\n#hm-auszeichnung h3 { margin: 0; font-size: 17px; }\n#hm-auszeichnung p { margin: 0; font: 500 13px/1.35 var(--hm-text); }\n#hm-auszeichnung button { grid-column: 1 / -1; justify-self: end; min-height: 40px; }\n@keyframes hm-az-rein { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }\n/* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */\n.hm-neu:has(#hm-auszeichnung:not([hidden])) .bau-tipp { display: none; }\n.hm-gb-auszeichnung { display: flex; gap: 8px; align-items: flex-start; }\n.hm-gb-auszeichnung .hm-az-wimpel { flex: none; width: 20px; height: 20px; image-rendering: pixelated; }\n');
+const CSS = `
+#hm-auszeichnung { position: absolute; z-index: 30; left: 50%; top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 16px); transform: translateX(-50%);
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; width: min(360px, calc(100vw - 32px)); padding: 12px 14px;
+  font-family: var(--hm-pixel); pointer-events: auto; animation: hm-az-rein .4s steps(4) both; }
+#hm-auszeichnung[hidden], body.foto #hm-auszeichnung { display: none !important; }
+#hm-auszeichnung .hm-az-wimpel { grid-row: 1 / 3; width: 40px; height: 40px; image-rendering: pixelated; }
+#hm-auszeichnung h3 { margin: 0; font-size: 17px; }
+#hm-auszeichnung p { margin: 0; font: 500 13px/1.35 var(--hm-text); }
+#hm-auszeichnung button { grid-column: 1 / -1; justify-self: end; min-height: 40px; }
+@keyframes hm-az-rein { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+/* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */
+.hm-neu:has(#hm-auszeichnung:not([hidden])) .bau-tipp { display: none; }
+.hm-gb-auszeichnung { display: flex; gap: 8px; align-items: flex-start; }
+.hm-gb-auszeichnung .hm-az-wimpel { flex: none; width: 20px; height: 20px; image-rendering: pixelated; }
+`;
 
 export function wimpelSvg(level) {
   const farbe = FARBEN[Math.max(0, Math.min(3, level))];

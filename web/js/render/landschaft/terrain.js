@@ -8,7 +8,6 @@ import { erzeugeLeuchtfeuer } from './tageslicht.js';
 import { engpassArt } from './formen.js';
 import { setzeBewuchs } from './bewuchs.js';
 import { JAHRESZEIT_FARBEN, JAHRESZEIT_TYPEN } from './vielfalt.js';
-import { tr } from '../../i18n.js';
 
 const U = PLAN_M;
 
@@ -396,7 +395,18 @@ function baueBuhnen(region, stufe, gruppe) {
 
 // Ein festes Netz für alle Baumschatten. Richtung und Länge kommen als Uniform in den
 // Vertex-Shader, so kostet ein Sonnenstand-Wechsel nichts.
-const SCHATTEN_VERTEX = /* glsl */ tr('\n  attribute vec3 mitte;\n  attribute vec2 groesse;   // Baumhöhe, Kronenbreite\n  uniform vec2 uRichtung;   // cos, sin des Winkels um die Hochachse\n  uniform float uLaenge;\n  void main() {\n    float sx = max(groesse.y * 0.8, groesse.x * uLaenge * 0.55);\n    vec2 l = vec2(position.x * sx, position.z * groesse.y * 0.75);\n    vec3 w = mitte + vec3(uRichtung.x * l.x + uRichtung.y * l.y, 0.0, -uRichtung.y * l.x + uRichtung.x * l.y);\n    gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);\n  }\n');
+const SCHATTEN_VERTEX = /* glsl */ `
+  attribute vec3 mitte;
+  attribute vec2 groesse;   // Baumhöhe, Kronenbreite
+  uniform vec2 uRichtung;   // cos, sin des Winkels um die Hochachse
+  uniform float uLaenge;
+  void main() {
+    float sx = max(groesse.y * 0.8, groesse.x * uLaenge * 0.55);
+    vec2 l = vec2(position.x * sx, position.z * groesse.y * 0.75);
+    vec3 w = mitte + vec3(uRichtung.x * l.x + uRichtung.y * l.y, 0.0, -uRichtung.y * l.x + uRichtung.x * l.y);
+    gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+  }
+`;
 const SCHATTEN_FRAGMENT = /* glsl */ `
   uniform vec3 uFarbe;
   uniform float uDeckung;

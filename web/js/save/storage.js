@@ -121,7 +121,7 @@ export function unwrap(data) {
     throw new SaveError('ungueltig', tr_('Der Spielstand hat keine gültige Version.'));
   }
   if (version > SAVE_VERSION) {
-    throw new SaveError(tr_('zu-neu'),
+    throw new SaveError('zu-neu',
       tr_('Dieser Spielstand stammt aus einer neueren Version des Spiels. Bitte die Seite neu laden.'));
   }
   let game = data.spiel;

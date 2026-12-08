@@ -30,10 +30,35 @@ export function bootTitel(b) {
 export function anmeldeSatz(b, rules) {
   const art = b.bootsname ? `${b.name}, ` : '';
   const w = b.wishes?.length ? tr(', möchte {liste}', { liste: liste(b.wishes.map(wunschName)) }) : '';
-  return `${art}${meter(b.length)}, gegen ${uhrzeitText(b.arriveAt, rules)}${w}.`;
+  return tr('{art}{meter}, gegen {uhrzeitText}{w}.', { art, meter: meter(b.length), uhrzeitText: uhrzeitText(b.arriveAt, rules), w });
 }
 
-const CSS = tr('\n#hm-funk-anmeldung { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);\n  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));\n  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }\n#hm-funk-anmeldung:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-funk-anmeldung[hidden], #hm-funk-anmeldung.zurueck, body.building #hm-funk-anmeldung, body.foto #hm-funk-anmeldung,\nbody.card-open #hm-funk-anmeldung { display: none !important; }\n#hm-funk-anmeldung > .hm-sym { flex: none; width: 24px; height: 24px; margin-top: 2px; }\n#hm-funk-anmeldung .fa-text { flex: 1; min-width: 0; }\n#hm-funk-anmeldung strong { display: block; font-weight: 600; }\n#hm-funk-anmeldung .fa-satz { display: block; font-size: max(13px, .8125rem); }\n#hm-funk-anmeldung .fa-knoepfe { display: flex; gap: 6px; margin-top: 8px; }\n#hm-funk-anmeldung .fa-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }\n#hm-funk-anmeldung .fa-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-funk-anmeldung .fa-knoepfe .hm-primaer { flex: 1 1 auto; }\n@media (max-width: 420px) { #hm-funk-anmeldung .fa-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }\n/* Niedrige Bildschirme (Handy quer): flacher, damit die Karte nicht ein Drittel des Hafens samt Münzen verdeckt (Schichttest F8) */\n@media (max-height: 500px) {\n  #hm-funk-anmeldung { gap: 8px; padding: 6px 10px; line-height: 1.2; }\n  #hm-funk-anmeldung > .hm-sym { width: 20px; height: 20px; margin-top: 0; }\n  #hm-funk-anmeldung .fa-satz { font-size: 12px; }\n  #hm-funk-anmeldung .fa-knoepfe { margin-top: 4px; }\n  #hm-funk-anmeldung .fa-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }\n}\n#hm-funk-anmeldung .fa-zaehler { position: absolute; right: 8px; top: 6px; font-size: 12px; color: var(--hm-tinte-2, #5a6a7c); }\n');
+const CSS = `
+#hm-funk-anmeldung { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }
+#hm-funk-anmeldung:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+#hm-funk-anmeldung[hidden], #hm-funk-anmeldung.zurueck, body.building #hm-funk-anmeldung, body.foto #hm-funk-anmeldung,
+body.card-open #hm-funk-anmeldung { display: none !important; }
+#hm-funk-anmeldung > .hm-sym { flex: none; width: 24px; height: 24px; margin-top: 2px; }
+#hm-funk-anmeldung .fa-text { flex: 1; min-width: 0; }
+#hm-funk-anmeldung strong { display: block; font-weight: 600; }
+#hm-funk-anmeldung .fa-satz { display: block; font-size: max(13px, .8125rem); }
+#hm-funk-anmeldung .fa-knoepfe { display: flex; gap: 6px; margin-top: 8px; }
+#hm-funk-anmeldung .fa-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }
+#hm-funk-anmeldung .fa-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+#hm-funk-anmeldung .fa-knoepfe .hm-primaer { flex: 1 1 auto; }
+@media (max-width: 420px) { #hm-funk-anmeldung .fa-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }
+/* Niedrige Bildschirme (Handy quer): flacher, damit die Karte nicht ein Drittel des Hafens samt Münzen verdeckt (Schichttest F8) */
+@media (max-height: 500px) {
+  #hm-funk-anmeldung { gap: 8px; padding: 6px 10px; line-height: 1.2; }
+  #hm-funk-anmeldung > .hm-sym { width: 20px; height: 20px; margin-top: 0; }
+  #hm-funk-anmeldung .fa-satz { font-size: 12px; }
+  #hm-funk-anmeldung .fa-knoepfe { margin-top: 4px; }
+  #hm-funk-anmeldung .fa-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }
+}
+#hm-funk-anmeldung .fa-zaehler { position: absolute; right: 8px; top: 6px; font-size: 12px; color: var(--hm-tinte-2, #5a6a7c); }
+`;
 
 export async function init(game) {
   if (typeof document === 'undefined') return;

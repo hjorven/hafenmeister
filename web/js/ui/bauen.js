@@ -196,7 +196,7 @@ export function init(game) {
           tr('Häuser, die später dazukommen, bekommen die Farbe gleich mit.'),
         ],
         fertigTitel: tr('Frisch gestrichen'),
-        fertigText: tr('Die Hafenhäuser leuchten jetzt in {x}.', { x: farbe?.name ?? 'neuer Farbe' }),
+        fertigText: tr('Die Hafenhäuser leuchten jetzt in {x}.', { x: farbe?.name ?? tr('neuer Farbe') }),
         bedarf: () => null,
         ort: () => V.ort('anstrich'),
         geist: () => V.geist('anstrich'),
@@ -214,7 +214,7 @@ export function init(game) {
         tr('Gäste bewerten den Hafen um {ankerText} Anker besser{x}.', { ankerText: ankerText(a.anker), x: gesamt !== '0' ? tr(', mit allen Verschönerungen zusammen dann um {ankerText}', { ankerText: ankerText((V.bonus?.() ?? 0) + a.anker) }) : '' }),
       ],
       fertigTitel: a.art === 'baeume' ? tr('Bäume gepflanzt') : a.art === 'kuebel' ? tr('Blumenkübel stehen') : a.art === 'baenke' ? tr('Bänke stehen') : tr('Laternen stehen'),
-      fertigText: a.art === 'baeume' ? tr('Die jungen Bäume wachsen in den nächsten Tagen.') : a.art === 'laternen' ? 'Am Abend gehen sie an.' : a.art === 'baenke' ? tr('Bald setzt sich jemand.') : tr('Die Gäste freut es.'),
+      fertigText: a.art === 'baeume' ? tr('Die jungen Bäume wachsen in den nächsten Tagen.') : a.art === 'laternen' ? tr('Am Abend gehen sie an.') : a.art === 'baenke' ? tr('Bald setzt sich jemand.') : tr('Die Gäste freut es.'),
       bedarf: () => null,
       ort: () => V.ort(a.art),
       geist: () => V.geist(a.art),
@@ -239,16 +239,16 @@ export function init(game) {
       const fuer = jetzt ? stufe : p.stage;
       const plaetze = sim.ctx.berths.filter((b) => b.requires === p.id && (b.stages ? b.stages.includes(fuer) : b.stage <= fuer));
       if (!plaetze.length) continue;
-      const groessen = [...new Set(plaetze.map((b) => b.size))].sort((a, b) => 'S M L XL XXL'.indexOf(a) - 'S M L XL XXL'.indexOf(b));
+      const groessen = [...new Set(plaetze.map((b) => b.size))].sort((a, b) => tr('S M L XL XXL').indexOf(a) - tr('S M L XL XXL').indexOf(b));
       const lang = Math.max(...plaetze.map((b) => b.maxLength ?? 0));
       const strom = plaetze.some((b) => b.power);
       out.push({
         key: `steg:${p.id}`, art: 'steg', id: p.id, name: p.name, kosten: p.cost,
-        gesperrt: jetzt ? null : `ab Ausbaustufe ${p.stage}`,
+        gesperrt: jetzt ? null : tr('ab Ausbaustufe {stage}', { stage: p.stage }),
         plaetzeNeu: plaetze.length,
         kurz: plaetze.length === 1 ? tr('+1 Platz') : tr('+{length} Plätze', { length: plaetze.length }),
         nutzen: [
-          tr('{x} für Boote der Größe {join}{x2}.', { x: plaetze.length === 1 ? tr('Ein neuer Liegeplatz') : tr('{length} neue Liegeplätze', { length: plaetze.length }), join: groessen.join(', '), x2: lang ? `, bis ${num1(lang)} m lang` : '' }),
+          tr('{x} für Boote der Größe {join}{x2}.', { x: plaetze.length === 1 ? tr('Ein neuer Liegeplatz') : tr('{length} neue Liegeplätze', { length: plaetze.length }), join: groessen.join(', '), x2: lang ? tr(', bis {num1} m lang', { num1: num1(lang) }) : '' }),
           strom ? tr('Mit Strom am Platz, das erfüllt den Wunsch nach Strom.') : null,
         ].filter(Boolean),
         ort: jetzt ? () => stegOrt(p.id) : null,
@@ -304,9 +304,9 @@ export function init(game) {
         name: a.name, kosten: a.kosten, gesperrt: null, ohneSchild: true, vermisst: a.flach,
         fertigTitel: tr('{sname} ist ausgebaggert', { sname }),
         fertigText: tr('{x} jetzt mindestens {num1} m tief. Der Bagger arbeitet noch kurz, die tiefe Rinne bleibt.', { x: n === 1 ? tr('Ein Platz ist') : tr('{n} Plätze sind', { n }), num1: num1(a.tiefe) }),
-        kurz: `${num1(a.tiefe)} m tief`,
+        kurz: tr('{num1} m tief', { num1: num1(a.tiefe) }),
         nutzen: [
-          tr('An {x} ist das Wasser zu flach für {liste}. Danach {x2} an jedem Platz genug Wasser unter dem Kiel.', { x: a.zuFlach === a.alle ? (a.alle === 1 ? tr('diesem Platz') : tr('allen {alle} Plätzen', { alle: a.alle })) : tr('{zuFlach} von {alle} Plätzen', { zuFlach: a.zuFlach, alle: a.alle }), liste: liste(namen), x2: namen.length === 1 ? tr('hat es') : 'haben sie' }),
+          tr('An {x} ist das Wasser zu flach für {liste}. Danach {x2} an jedem Platz genug Wasser unter dem Kiel.', { x: a.zuFlach === a.alle ? (a.alle === 1 ? tr('diesem Platz') : tr('allen {alle} Plätzen', { alle: a.alle })) : tr('{zuFlach} von {alle} Plätzen', { zuFlach: a.zuFlach, alle: a.alle }), liste: liste(namen), x2: namen.length === 1 ? tr('hat es') : tr('haben sie') }),
           tr('{x} mindestens {num1} m tief, genug für Boote bis {num12} m Tiefgang.', { x: n === 1 ? tr('Ein Platz wird') : tr('{n} Plätze werden', { n }), num1: num1(a.tiefe), num12: num1(a.bisTiefgang) }),
           a.spaeter ? tr('Mit Ausbaustufe {spaeter} wird es hier ohnehin so tief.', { spaeter: a.spaeter }) : tr('Neue Plätze an diesem Steg sind gleich mit tief.'),
         ],
@@ -328,13 +328,13 @@ export function init(game) {
       const namen = [...new Set(neu.map((t) => t.name))];
       const breit = Math.max(0, ...neu.map((t) => t.beam?.[1] ?? 0));
       out.push({
-        key: `umbauen:${a.art}:${a.steg}`, art: 'steg', nachruesten: 'umbau', steg: a.steg, id: `${a.art}-${a.steg}`,
+        key: tr('umbauen:{art}:{steg}', { art: a.art, steg: a.steg }), art: 'steg', nachruesten: 'umbau', steg: a.steg, id: `${a.art}-${a.steg}`,
         name: umbau ? tr('Doppelbox an {sname}', { sname }) : tr('Doppelbox an {sname} zurückbauen', { sname }), kosten: a.kosten,
         gesperrt: a.gesperrt, ohneSchild: true, keinRat: !umbau,
-        kurz: umbau ? 'breite Box' : '+1 Box',
+        kurz: umbau ? tr('breite Box') : '+1 Box',
         bedarf: () => null,
         nutzen: umbau
-          ? [tr('Zwei Boxen werden eine breite Box{x}.', { x: namen.length ? tr(': Hier passt dann auch ein {join}{x}', { join: namen.join(' oder ein '), x: breit ? ` (bis ${num1(breit)} m breit)` : '' }) : '' }),
+          ? [tr('Zwei Boxen werden eine breite Box{x}.', { x: namen.length ? tr(': Hier passt dann auch ein {join}{x}', { join: namen.join(' oder ein '), x: breit ? tr(' (bis {num1} m breit)', { num1: num1(breit) }) : '' }) : '' }),
             tr('Dafür fällt eine Box weg. {x}', { x: a.gebaut ? tr('Schon {gebaut} von {moeglich} Doppelboxen an diesem Steg.', { gebaut: a.gebaut, moeglich: a.moeglich }) : tr('Möglich sind {moeglich} an diesem Steg.', { moeglich: a.moeglich }) }),
             tr('Umgebaut wird nur, wenn beide Boxen frei sind.')]
           : [tr('Die breite Box wird wieder zu zwei Boxen: eine Box mehr für Boote ihrer Größe.'),
@@ -355,7 +355,7 @@ export function init(game) {
         key: `bojenfeld:${a.id}`, art: 'steg', id: a.id, ueberlauf: true,
         name: watt ? (a.erweitern ? tr('Trockenfallplätze erweitern') : tr('Trockenfallplätze im Watt')) : a.erweitern ? tr('Bojenfeld erweitern') : tr('Bojenfeld {gewaesserIm}', { gewaesserIm: gewaesserIm() }), kosten: a.kosten,
         gesperrt: a.gesperrt, plaetzeNeu: a.bojen.length, ohneSchild: true,
-        kurz: `+${a.bojen.length} Bojen`,
+        kurz: tr('+{length} Bojen', { length: a.bojen.length }),
         nutzen: watt ? [
           // Nordsee (P57, Trockenfallplätze): das Bojenfeld liegt auf einer Plate, die bei Ebbe trockenfällt
           tr('{length} Muringbojen auf einer Plate im Watt{x}: Bei Ebbe liegen die Boote dort auf dem Schlick. Nur für Boote ohne tiefen Kiel bis {replace} m: Kutter, Motorboote, Jollen, Ruder- und Paddelboote.', { length: a.bojen.length, x: gebaut ? tr(', dazu die {gebaut}, die schon liegen', { gebaut }) : '', replace: String(bf.maxLaenge ?? 9).replace('.', ',') }),
@@ -405,7 +405,7 @@ export function init(game) {
       }
       out.push({
         key: `versorgung:${key}`, art: 'versorgung', id: key, name, kosten: u.cost, wunsch, stufeNeu: u.level,
-        gesperrt: u.reason === 'stage' ? `ab Ausbaustufe ${f.fromStage[u.level]}` : null,
+        gesperrt: u.reason === 'stage' ? tr('ab Ausbaustufe {x}', { x: f.fromStage[u.level] }) : null,
         kurz: WUNSCH_KURZ[key] ?? '',
         nutzen, ort, geist,
         kaufen: () => sim.upgradeFacility(key),
@@ -413,7 +413,7 @@ export function init(game) {
     }
 
     // Angebote (Services)
-    const schaetzText = (sch) => (sch?.proTag > 0 ? tr('Bringt an einem Tag wie gestern etwa {proTag} € mehr{x}.', { proTag: sch.proTag, x: sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : '' }) : null);
+    const schaetzText = (sch) => (sch?.proTag > 0 ? tr('Bringt an einem Tag wie gestern etwa {proTag} € mehr{x}.', { proTag: sch.proTag, x: sch.tage ? tr(', bezahlt sich in etwa {tage} Tagen', { tage: sch.tage }) : '' }) : null);
     for (const x of game.services?.liste?.() ?? []) {
       const p = x.naechste;
       if (!p || p.fertig || !p.def) continue;
@@ -446,7 +446,7 @@ export function init(game) {
       const g = versorgungGebaeude('office', next);
       out.push({
         key: 'hafen:buero', art: 'hafen', id: 'buero', name: o.names?.[next] ?? tr('Hafenbüro Stufe {next}', { next }), kosten: o.cost[next],
-        gesperrt: regelAn(st, 'ohneBuero') ? tr('Herausforderung: ohne Hafenbüro') : stufe < o.fromStage[next] ? `ab Ausbaustufe ${o.fromStage[next]}` : null,
+        gesperrt: regelAn(st, 'ohneBuero') ? tr('Herausforderung: ohne Hafenbüro') : stufe < o.fromStage[next] ? tr('ab Ausbaustufe {x}', { x: o.fromStage[next] }) : null,
         kurz: '',
         nutzen: (def?.schaltetFrei ?? []).map((k) => FREI[k]).filter(Boolean),
         ort: g.id ? () => ({ ...gebaeudeOrt(g.id), neu: g.neu }) : null,
@@ -1464,7 +1464,7 @@ export function init(game) {
         el('h2', {}, tr('Bauen')),
         el('span', { class: 'bau-kasse' }, kasseText(geld)),
         // Am Handy ersetzt das Kreuz die Zeile "Schließen" unten (oberflaeche.css), die Liste bekommt den Platz
-        el('button', { type: 'button', class: tr('hm-zu bau-zu'), 'aria-label': tr('Baumenü schließen'), title: tr('Schließen'), onclick: schliessen }, tr('Schließen'))),
+        el('button', { type: 'button', class: 'hm-zu bau-zu', 'aria-label': tr('Baumenü schließen'), title: tr('Schließen'), onclick: schliessen }, tr('Schließen'))),
       n ? el('button', { type: 'button', class: 'bau-rat', onclick: () => n.ziel && vorschau(n.ziel) },
         el('span', { class: 'bau-tipp-titel' }, tr('Als Nächstes')), el('span', {}, n.text)) : null,
       meldung ? el('p', { class: 'card-note', role: 'status' }, meldung) : null,
@@ -1671,6 +1671,135 @@ function stil() {
   if (document.getElementById('bauen-stil')) return;
   const s = document.createElement('style');
   s.id = 'bauen-stil';
-  s.textContent = tr('\n    #card.bau-karte { display: flex; flex-direction: column; gap: 8px; }\n    #card.bau-karte > * { flex-shrink: 0; }\n    #card.bau-karte > .bau-liste { flex: 0 1 auto; min-height: 0; }\n    .bau-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }\n    .bau-kopf .bau-zu { display: none; }\n    .bau-kopf h2 { margin: 0; min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }\n    .bau-kasse { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.8; }\n    .bau-rat { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 12px; padding: 10px 12px;\n      background: #e8f4ee; color: #1d3245; font: inherit; font-size: 0.92rem; line-height: 1.3; cursor: pointer; }\n    .bau-tipp-titel { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #2a7d63; }\n    .bau-automatik { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }\n    .bau-automatik-titel { flex: 1 0 100%; font-weight: 600; }\n    .bau-automatik .bau-schalter { flex: 1 1 0; min-width: 0; max-width: 120px; white-space: nowrap; min-height: 40px; padding: 6px 10px; border: 2px solid #1d3245;\n      border-radius: 6px; background: #2a9d8f; color: #fff; font-weight: 600; }\n    .bau-automatik .bau-schalter[aria-pressed="false"] { background: #eee6d2; color: #5b6670; }\n    .bau-belegung .bau-schalter { flex: 1 1 30%; max-width: none; overflow: hidden; text-overflow: ellipsis; }\n    .bau-belegung-text { flex: 1 0 100%; font-size: 0.8rem; opacity: 0.8; }\n    .bau-auswahl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }\n    .bau-farbe { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 6px; border: 2px solid rgba(29, 50, 69, 0.18); border-radius: 10px; background: #fff; font: inherit; font-size: 0.8rem; color: #1d3245; cursor: pointer; }\n    .bau-farbe[aria-checked="true"] { border-color: #1d3245; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.2); font-weight: 700; }\n    .bau-farbe-punkt { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); flex: 0 0 auto; }\n    .bau-reiter { display: flex; flex-wrap: wrap; gap: 2px; background: rgba(29, 50, 69, 0.07); border-radius: 12px; padding: 4px; }\n    .bau-tab { flex: 1 1 auto; min-width: max-content; white-space: nowrap; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: #1d3245;\n      min-height: 40px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }\n    .bau-tab[aria-selected="true"] { background: #fff; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.15); }\n    .bau-zahl { min-width: 16px; height: 16px; border-radius: 8px; background: #2a9d8f; color: #fff; font-size: 0.7rem; display: inline-grid; place-items: center; padding: 0 4px; }\n    .bau-liste { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: min(46vh, 420px); padding: 8px 2px 0 0; }\n    .bau-fertig { margin: 0; font-size: 0.95rem; line-height: 1.35; }\n    .bau-zeile { position: relative; display: grid; gap: 2px; text-align: left; border: 1px solid rgba(29, 50, 69, 0.12); border-radius: 12px;\n      background: #fff; padding: 10px 12px; font: inherit; color: #1d3245; cursor: pointer; }\n    .bau-zeile:hover { border-color: #2a9d8f; }\n    .bau-zeile-kopf { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }\n    .bau-zeile-preis { font-variant-numeric: tabular-nums; white-space: nowrap; }\n    .bau-zeile.teuer .bau-zeile-preis { color: #9a4a3c; }\n    .bau-zeile-text { font-size: 0.86rem; line-height: 1.3; opacity: 0.8; }\n    .bau-zeile.gesperrt { background: transparent; border-style: dashed; cursor: default; }\n    .bau-zeile.gesperrt .bau-zeile-kopf, .bau-zeile.gesperrt .bau-zeile-text { opacity: 0.55; }\n    .bau-zeile[data-bau="hafen:stufe"].gesperrt { cursor: pointer; }\n    .bau-marke { position: absolute; top: -8px; right: 10px; background: #f2c14e; color: #1d3245; font-size: 0.68rem; font-weight: 800;\n      border-radius: 6px; padding: 1px 6px; }\n    .bau-leer { margin: 6px 0; opacity: 0.7; font-size: 0.9rem; }\n    .bau-nutzen { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.92rem; line-height: 1.35; }\n    .bau-geschenk { margin: 0; padding: 8px 10px; background: #e3f3df; color: #24442a; border: 2px solid #5c9a52; font-size: 0.9rem; line-height: 1.35; }\n    #card .bau-ja.bau-leuchtet { animation: bau-leuchten 1.4s ease-in-out infinite; }\n    @keyframes bau-leuchten { 0%, 100% { box-shadow: 0 0 0 2px rgba(242,193,78,.9), 0 0 10px 2px rgba(242,193,78,.5); } 50% { box-shadow: 0 0 0 4px rgba(242,193,78,.6), 0 0 18px 6px rgba(242,193,78,.35); } }\n    @media (prefers-reduced-motion: reduce) { #card .bau-ja.bau-leuchtet { animation: none; box-shadow: 0 0 0 3px rgba(242,193,78,.9); } }\n    .bau-bedarf { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff4dc; font-size: 0.9rem; line-height: 1.35; }\n    .bau-endgueltig { background: #fde3dc; color: #7a2414; font-weight: 600; }\n    .bau-preis { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }\n    .bau-fortschritt { display: grid; gap: 6px; font-size: 0.86rem; }\n    .bau-balken-zeile { display: grid; gap: 3px; }\n    .bau-balken { height: 8px; border-radius: 4px; background: rgba(29, 50, 69, 0.12); overflow: hidden; }\n    .bau-balken > span { display: block; height: 100%; background: #2a9d8f; border-radius: 4px; }\n    #card.bau-karte .card-actions { display: flex; gap: 8px; flex-wrap: nowrap; }\n    #card.bau-karte .card-actions .hud-btn { flex: 1 1 auto; }\n    .bau-ja:not(:disabled) { background: #2a9d8f !important; color: #fff !important; flex: 2 1 auto !important; }\n    .bau-schilder { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }\n    .bau-schilder[hidden] { display: none; }\n    .bau-schild { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; gap: 0; text-align: center; border: 0;\n      border-radius: 10px; padding: 4px 9px; background: rgba(255, 252, 246, 0.95); color: #1d3245; font: inherit; font-size: 12px;\n      line-height: 1.2; box-shadow: 0 2px 8px rgba(20, 40, 60, 0.25); cursor: pointer; white-space: nowrap; }\n    .bau-schild::after { content: \'\'; position: absolute; left: var(--zeiger-x, 50%); bottom: -5px; margin-left: -5px; border: 5px solid transparent;\n      border-bottom: 0; border-top-color: rgba(255, 252, 246, 0.95); }\n    .bau-schild-name { font-weight: 700; }\n    .bau-schild-preis { font-variant-numeric: tabular-nums; color: #2a7d63; font-weight: 700; }\n    .bau-schild.teuer .bau-schild-preis { color: #9a4a3c; }\n    .bau-schild.empfohlen { outline: 3px solid #f2c14e; }\n    .bau-schild.rand::after { display: none; }\n    .bau-rueck { justify-self: center; margin-top: 6px; border: 0; background: none; color: #1d3245; font: inherit; font-size: 0.85rem;\n      text-decoration: underline; cursor: pointer; min-height: 40px; padding: 0 12px; }   /* 10 s zum Treffen: Fingergröße (Zusammenspiel 2) */\n    .bau-spar { border: 2px dashed #b8862a; background: #fff8e6; color: #6b4e12; border-radius: 10px; font: inherit; font-size: 0.85rem;\n      font-weight: 700; min-height: 38px; padding: 6px 10px; cursor: pointer; }\n    .bau-spar.an { border-style: solid; background: #f2c14e; color: #1d3245; }\n    .bau-sparbalken { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 4px; background: rgba(29, 50, 69, 0.15); pointer-events: none; }\n    .bau-sparbalken[hidden] { display: none; }\n    .bau-sparbalken > span { display: block; height: 100%; width: 0; background: #e8b02c; transition: width 0.4s; }\n    .bau-sparbalken.voll > span { background: #2a9d8f; }\n    .bau-sparschild { z-index: 3; }\n    .hm-status { position: relative; }\n    .bau-sparschild[hidden] { display: none; }\n    /* Zu wenig Platz: schmal mit gekuerztem Namen (ein Preis allein sagt nicht, was es ist; Feature-Test 14.11.),\n       zuletzt ein Punkt mit Plus (Antippen oeffnet die Vorschau) */\n    .bau-schild.klein { padding: 3px 6px; }\n    .bau-schild.klein .bau-schild-name { max-width: 84px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }\n    .bau-schild.punkt { width: 22px; height: 22px; padding: 0 !important; border-radius: 50%; place-items: center; }\n    .bau-schild.punkt > span { display: none; }\n    .bau-schild.punkt::before { content: \'+\'; font-weight: 800; font-size: 15px; line-height: 1; color: #2a7d63; }\n    /* Punkt sieht 22 px groß aus, nimmt den Finger aber auf 40 px an (Zusammenspiel 2) */\n    .bau-schild.punkt::after { display: block; content: \'\'; left: -9px; top: -9px; right: -9px; bottom: -9px; margin: 0; border: 0; }\n    .bau-schild.unten::after { bottom: auto; top: -5px; border-top: 0; border-bottom: 5px solid rgba(255, 252, 246, 0.95); }\n    .bau-schild.rand::before { content: attr(data-pfeil); position: absolute; left: -6px; top: -8px; width: 20px; height: 20px;\n      border-radius: 50%; background: #1d3245; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }\n    .bau-flieger { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; font-weight: 800; font-size: 18px; color: #fff;\n      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 10px rgba(42, 157, 143, 0.9); white-space: nowrap; }\n    .bau-tipp { position: absolute; z-index: 5; max-width: min(320px, calc(100vw - 32px)); display: grid; gap: 1px; text-align: left;\n      border: 0; border-radius: 14px; padding: 8px 12px; background: rgba(255, 252, 246, 0.96); color: #1d3245; font: inherit;\n      font-size: 13px; line-height: 1.3; box-shadow: 0 3px 12px rgba(20, 40, 60, 0.22); cursor: pointer; }\n    .bau-tipp[hidden] { display: none; }\n    .bau-tipp::after { content: \'\'; position: absolute; right: 26px; bottom: -6px; border: 6px solid transparent; border-bottom: 0;\n      border-top-color: rgba(255, 252, 246, 0.96); }\n    .bau-tipp.links::after { right: auto; left: 26px; }\n    #btn-build { position: relative; }\n    #btn-build.bau-punkt::after { content: \'\'; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%;\n      background: #f2c14e; border: 2px solid #fff; }\n    body.building.paused #stage { filter: none !important; }\n    /* Baumodus: Seitenleiste (Wetter, Tagesziele, Stufenziel) weg, die Karte zeigt den Rat selbst */\n    body.building #hm-seite { display: none !important; }\n    body.foto .bau-tipp, body.foto .bau-schilder { display: none; }\n    @media (max-width: 599px), (max-height: 499px) {\n      .bau-liste { max-height: 34dvh; gap: 4px; }\n      .bau-zeile { padding: 8px 10px; }\n      .bau-zeile:not(.gesperrt) .bau-zeile-text { display: none; }\n      .bau-zeile-text { font-size: 0.78rem; }\n      /* Zwei Zeilen statt einer: der Rat soll am Handy lesbar bleiben (Abnahme 30.11.: endete mitten im Satz) */\n      .bau-rat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }\n      .bau-rat .bau-tipp-titel { display: none; }\n      #card.bau-karte { gap: 6px; }\n      .bau-nutzen, .bau-bedarf { font-size: 0.86rem; }\n      .bau-rat { padding: 8px 10px; font-size: 0.86rem; }\n    }\n    /* Handy quer: wenig Hoehe, der Hinweis steht schon ueber dem Knopf, die Liste bekommt den Platz */\n    @media (max-height: 499px) {\n      #card.bau-karte .bau-rat, .bau-zahl { display: none; }\n      .bau-liste { max-height: calc(100dvh - 150px); }\n      .bau-tab { min-height: 36px; }\n      .bau-zeile { padding: 8px 10px; }\n      #card.bau-karte .card-actions .hud-btn { min-height: 38px; }\n    }\n  ');
+  s.textContent = `
+    #card.bau-karte { display: flex; flex-direction: column; gap: 8px; }
+    #card.bau-karte > * { flex-shrink: 0; }
+    #card.bau-karte > .bau-liste { flex: 0 1 auto; min-height: 0; }
+    .bau-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .bau-kopf .bau-zu { display: none; }
+    .bau-kopf h2 { margin: 0; min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+    .bau-kasse { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.8; }
+    .bau-rat { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 12px; padding: 10px 12px;
+      background: #e8f4ee; color: #1d3245; font: inherit; font-size: 0.92rem; line-height: 1.3; cursor: pointer; }
+    .bau-tipp-titel { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #2a7d63; }
+    .bau-automatik { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .bau-automatik-titel { flex: 1 0 100%; font-weight: 600; }
+    .bau-automatik .bau-schalter { flex: 1 1 0; min-width: 0; max-width: 120px; white-space: nowrap; min-height: 40px; padding: 6px 10px; border: 2px solid #1d3245;
+      border-radius: 6px; background: #2a9d8f; color: #fff; font-weight: 600; }
+    .bau-automatik .bau-schalter[aria-pressed="false"] { background: #eee6d2; color: #5b6670; }
+    .bau-belegung .bau-schalter { flex: 1 1 30%; max-width: none; overflow: hidden; text-overflow: ellipsis; }
+    .bau-belegung-text { flex: 1 0 100%; font-size: 0.8rem; opacity: 0.8; }
+    .bau-auswahl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+    .bau-farbe { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 6px; border: 2px solid rgba(29, 50, 69, 0.18); border-radius: 10px; background: #fff; font: inherit; font-size: 0.8rem; color: #1d3245; cursor: pointer; }
+    .bau-farbe[aria-checked="true"] { border-color: #1d3245; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.2); font-weight: 700; }
+    .bau-farbe-punkt { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); flex: 0 0 auto; }
+    .bau-reiter { display: flex; flex-wrap: wrap; gap: 2px; background: rgba(29, 50, 69, 0.07); border-radius: 12px; padding: 4px; }
+    .bau-tab { flex: 1 1 auto; min-width: max-content; white-space: nowrap; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: #1d3245;
+      min-height: 40px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+    .bau-tab[aria-selected="true"] { background: #fff; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.15); }
+    .bau-zahl { min-width: 16px; height: 16px; border-radius: 8px; background: #2a9d8f; color: #fff; font-size: 0.7rem; display: inline-grid; place-items: center; padding: 0 4px; }
+    .bau-liste { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: min(46vh, 420px); padding: 8px 2px 0 0; }
+    .bau-fertig { margin: 0; font-size: 0.95rem; line-height: 1.35; }
+    .bau-zeile { position: relative; display: grid; gap: 2px; text-align: left; border: 1px solid rgba(29, 50, 69, 0.12); border-radius: 12px;
+      background: #fff; padding: 10px 12px; font: inherit; color: #1d3245; cursor: pointer; }
+    .bau-zeile:hover { border-color: #2a9d8f; }
+    .bau-zeile-kopf { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+    .bau-zeile-preis { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bau-zeile.teuer .bau-zeile-preis { color: #9a4a3c; }
+    .bau-zeile-text { font-size: 0.86rem; line-height: 1.3; opacity: 0.8; }
+    .bau-zeile.gesperrt { background: transparent; border-style: dashed; cursor: default; }
+    .bau-zeile.gesperrt .bau-zeile-kopf, .bau-zeile.gesperrt .bau-zeile-text { opacity: 0.55; }
+    .bau-zeile[data-bau="hafen:stufe"].gesperrt { cursor: pointer; }
+    .bau-marke { position: absolute; top: -8px; right: 10px; background: #f2c14e; color: #1d3245; font-size: 0.68rem; font-weight: 800;
+      border-radius: 6px; padding: 1px 6px; }
+    .bau-leer { margin: 6px 0; opacity: 0.7; font-size: 0.9rem; }
+    .bau-nutzen { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.92rem; line-height: 1.35; }
+    .bau-geschenk { margin: 0; padding: 8px 10px; background: #e3f3df; color: #24442a; border: 2px solid #5c9a52; font-size: 0.9rem; line-height: 1.35; }
+    #card .bau-ja.bau-leuchtet { animation: bau-leuchten 1.4s ease-in-out infinite; }
+    @keyframes bau-leuchten { 0%, 100% { box-shadow: 0 0 0 2px rgba(242,193,78,.9), 0 0 10px 2px rgba(242,193,78,.5); } 50% { box-shadow: 0 0 0 4px rgba(242,193,78,.6), 0 0 18px 6px rgba(242,193,78,.35); } }
+    @media (prefers-reduced-motion: reduce) { #card .bau-ja.bau-leuchtet { animation: none; box-shadow: 0 0 0 3px rgba(242,193,78,.9); } }
+    .bau-bedarf { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff4dc; font-size: 0.9rem; line-height: 1.35; }
+    .bau-endgueltig { background: #fde3dc; color: #7a2414; font-weight: 600; }
+    .bau-preis { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .bau-fortschritt { display: grid; gap: 6px; font-size: 0.86rem; }
+    .bau-balken-zeile { display: grid; gap: 3px; }
+    .bau-balken { height: 8px; border-radius: 4px; background: rgba(29, 50, 69, 0.12); overflow: hidden; }
+    .bau-balken > span { display: block; height: 100%; background: #2a9d8f; border-radius: 4px; }
+    #card.bau-karte .card-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
+    #card.bau-karte .card-actions .hud-btn { flex: 1 1 auto; }
+    .bau-ja:not(:disabled) { background: #2a9d8f !important; color: #fff !important; flex: 2 1 auto !important; }
+    .bau-schilder { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+    .bau-schilder[hidden] { display: none; }
+    .bau-schild { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; gap: 0; text-align: center; border: 0;
+      border-radius: 10px; padding: 4px 9px; background: rgba(255, 252, 246, 0.95); color: #1d3245; font: inherit; font-size: 12px;
+      line-height: 1.2; box-shadow: 0 2px 8px rgba(20, 40, 60, 0.25); cursor: pointer; white-space: nowrap; }
+    .bau-schild::after { content: ''; position: absolute; left: var(--zeiger-x, 50%); bottom: -5px; margin-left: -5px; border: 5px solid transparent;
+      border-bottom: 0; border-top-color: rgba(255, 252, 246, 0.95); }
+    .bau-schild-name { font-weight: 700; }
+    .bau-schild-preis { font-variant-numeric: tabular-nums; color: #2a7d63; font-weight: 700; }
+    .bau-schild.teuer .bau-schild-preis { color: #9a4a3c; }
+    .bau-schild.empfohlen { outline: 3px solid #f2c14e; }
+    .bau-schild.rand::after { display: none; }
+    .bau-rueck { justify-self: center; margin-top: 6px; border: 0; background: none; color: #1d3245; font: inherit; font-size: 0.85rem;
+      text-decoration: underline; cursor: pointer; min-height: 40px; padding: 0 12px; }   /* 10 s zum Treffen: Fingergröße (Zusammenspiel 2) */
+    .bau-spar { border: 2px dashed #b8862a; background: #fff8e6; color: #6b4e12; border-radius: 10px; font: inherit; font-size: 0.85rem;
+      font-weight: 700; min-height: 38px; padding: 6px 10px; cursor: pointer; }
+    .bau-spar.an { border-style: solid; background: #f2c14e; color: #1d3245; }
+    .bau-sparbalken { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 4px; background: rgba(29, 50, 69, 0.15); pointer-events: none; }
+    .bau-sparbalken[hidden] { display: none; }
+    .bau-sparbalken > span { display: block; height: 100%; width: 0; background: #e8b02c; transition: width 0.4s; }
+    .bau-sparbalken.voll > span { background: #2a9d8f; }
+    .bau-sparschild { z-index: 3; }
+    .hm-status { position: relative; }
+    .bau-sparschild[hidden] { display: none; }
+    /* Zu wenig Platz: schmal mit gekuerztem Namen (ein Preis allein sagt nicht, was es ist; Feature-Test 14.11.),
+       zuletzt ein Punkt mit Plus (Antippen oeffnet die Vorschau) */
+    .bau-schild.klein { padding: 3px 6px; }
+    .bau-schild.klein .bau-schild-name { max-width: 84px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+    .bau-schild.punkt { width: 22px; height: 22px; padding: 0 !important; border-radius: 50%; place-items: center; }
+    .bau-schild.punkt > span { display: none; }
+    .bau-schild.punkt::before { content: '+'; font-weight: 800; font-size: 15px; line-height: 1; color: #2a7d63; }
+    /* Punkt sieht 22 px groß aus, nimmt den Finger aber auf 40 px an (Zusammenspiel 2) */
+    .bau-schild.punkt::after { display: block; content: ''; left: -9px; top: -9px; right: -9px; bottom: -9px; margin: 0; border: 0; }
+    .bau-schild.unten::after { bottom: auto; top: -5px; border-top: 0; border-bottom: 5px solid rgba(255, 252, 246, 0.95); }
+    .bau-schild.rand::before { content: attr(data-pfeil); position: absolute; left: -6px; top: -8px; width: 20px; height: 20px;
+      border-radius: 50%; background: #1d3245; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+    .bau-flieger { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; font-weight: 800; font-size: 18px; color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 10px rgba(42, 157, 143, 0.9); white-space: nowrap; }
+    .bau-tipp { position: absolute; z-index: 5; max-width: min(320px, calc(100vw - 32px)); display: grid; gap: 1px; text-align: left;
+      border: 0; border-radius: 14px; padding: 8px 12px; background: rgba(255, 252, 246, 0.96); color: #1d3245; font: inherit;
+      font-size: 13px; line-height: 1.3; box-shadow: 0 3px 12px rgba(20, 40, 60, 0.22); cursor: pointer; }
+    .bau-tipp[hidden] { display: none; }
+    .bau-tipp::after { content: ''; position: absolute; right: 26px; bottom: -6px; border: 6px solid transparent; border-bottom: 0;
+      border-top-color: rgba(255, 252, 246, 0.96); }
+    .bau-tipp.links::after { right: auto; left: 26px; }
+    #btn-build { position: relative; }
+    #btn-build.bau-punkt::after { content: ''; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%;
+      background: #f2c14e; border: 2px solid #fff; }
+    body.building.paused #stage { filter: none !important; }
+    /* Baumodus: Seitenleiste (Wetter, Tagesziele, Stufenziel) weg, die Karte zeigt den Rat selbst */
+    body.building #hm-seite { display: none !important; }
+    body.foto .bau-tipp, body.foto .bau-schilder { display: none; }
+    @media (max-width: 599px), (max-height: 499px) {
+      .bau-liste { max-height: 34dvh; gap: 4px; }
+      .bau-zeile { padding: 8px 10px; }
+      .bau-zeile:not(.gesperrt) .bau-zeile-text { display: none; }
+      .bau-zeile-text { font-size: 0.78rem; }
+      /* Zwei Zeilen statt einer: der Rat soll am Handy lesbar bleiben (Abnahme 30.11.: endete mitten im Satz) */
+      .bau-rat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }
+      .bau-rat .bau-tipp-titel { display: none; }
+      #card.bau-karte { gap: 6px; }
+      .bau-nutzen, .bau-bedarf { font-size: 0.86rem; }
+      .bau-rat { padding: 8px 10px; font-size: 0.86rem; }
+    }
+    /* Handy quer: wenig Hoehe, der Hinweis steht schon ueber dem Knopf, die Liste bekommt den Platz */
+    @media (max-height: 499px) {
+      #card.bau-karte .bau-rat, .bau-zahl { display: none; }
+      .bau-liste { max-height: calc(100dvh - 150px); }
+      .bau-tab { min-height: 36px; }
+      .bau-zeile { padding: 8px 10px; }
+      #card.bau-karte .card-actions .hud-btn { min-height: 38px; }
+    }
+  `;
   document.head.append(s);
 }

@@ -31,13 +31,13 @@
 import { tr } from '../i18n.js';
 export const HAEFEN = {
   see: {
-    nach: [tr('zum Nordufer'), 'ins Nachbardorf', tr('zur Badestelle'), tr('zurück zum Verleih'), tr('in den Kanal'), tr('zur Insel im See'),
+    nach: [tr('zum Nordufer'), tr('ins Nachbardorf'), tr('zur Badestelle'), tr('zurück zum Verleih'), tr('in den Kanal'), tr('zur Insel im See'),
       tr('zum Gasthof an der Brücke'), tr('zur Schilfbucht'), tr('ans andere Ende des Sees'), tr('zum Campingplatz')],
   },
   // Stufe 1 und 2 an offenen Küsten und an der Nordsee (kein See, Kartenprüfung 29.11.2026). Gleich viele Ziele
   // wie see, damit dieselben Zufallszüge dieselbe Stelle treffen (Balancing bleibt gleich).
   kueste: {
-    nach: [tr('zum Nachbarstrand'), 'ins Nachbardorf', tr('zur Badestelle'), tr('zurück zum Verleih'), tr('zur Landspitze'), tr('zur Sandbank'),
+    nach: [tr('zum Nachbarstrand'), tr('ins Nachbardorf'), tr('zur Badestelle'), tr('zurück zum Verleih'), tr('zur Landspitze'), tr('zur Sandbank'),
       tr('zum Gasthof am Ufer'), tr('zur Schilfbucht'), tr('die Küste entlang'), tr('zum Campingplatz')],
   },
   ostsee: {
@@ -55,7 +55,7 @@ export const HAEFEN = {
 /** Crew: wer an Bord ist. groessen: zu welchen Booten das passt. */
 export const CREW = [
   { id: 'allein', text: tr('Allein unterwegs.'), groessen: ['S', 'M', 'L'] },
-  { id: 'paar', text: 'Zu zweit an Bord.', groessen: ['S', 'M', 'L', 'XL'] },
+  { id: 'paar', text: tr('Zu zweit an Bord.'), groessen: ['S', 'M', 'L', 'XL'] },
   { id: 'familie', text: tr('Eine Familie an Bord.'), groessen: ['S', 'M', 'L', 'XL'] },
   { id: 'freunde', text: tr('Vier Freunde an Bord.'), groessen: ['M', 'L', 'XL'] },
   { id: 'generationen', text: tr('Drei Generationen an Bord.'), groessen: ['M', 'L', 'XL'] },
@@ -144,7 +144,7 @@ export const GESCHICHTEN = [
   { id: 'ersatzteil', art: 'kurz', titel: tr('Ersatzteil kaufen'), groessen: ['M', 'L'], abStufe: 3, braucht: { service: 'ausruester' }, wunsch: 'ausruester',
     landgang: { ort: 14, hafenmeister: 4 },
     texte: [tr('Braucht {detail} vom Bootsausrüster.'), tr('Etwas ist kaputt gegangen: kurz zum Ausrüster für {detail}.')],
-    details: [tr('einen neuen Schäkel'), tr('eine Pumpe'), tr('Ersatzleinen'), tr('eine Gasflasche'), tr('Impeller für den Motor'), 'neue Fender'],
+    details: [tr('einen neuen Schäkel'), tr('eine Pumpe'), tr('Ersatzleinen'), tr('eine Gasflasche'), tr('Impeller für den Motor'), tr('neue Fender')],
     logbuch: tr('Ein Boot kam nur für ein Ersatzteil.') },
   { id: 'absaugen', art: 'kurz', titel: tr('Fäkalientank absaugen'), groessen: ['M', 'L'], abStufe: 4,
     landgang: { toilette: 6, kiosk: 4 },
@@ -180,8 +180,8 @@ export const GESCHICHTEN = [
   { id: 'grillabend', art: 'nacht', titel: tr('Grillabend'), groessen: ['S', 'M', 'L'], abStufe: 2, braucht: { service: 'grillplatz' }, wunsch: 'grill',
     landgang: { grillplatz: 30, kiosk: 6 },
     texte: [tr('Bringt Würstchen mit und will an den Grillplatz.'), tr('Feiert {detail} am Grillplatz.')],
-    details: [tr('einen Geburtstag'), tr('den ersten Urlaubstag'), tr('die bestandene Prüfung'), 'einfach so'],
-    logbuch: 'Am Grillplatz wurde gefeiert.' },
+    details: [tr('einen Geburtstag'), tr('den ersten Urlaubstag'), tr('die bestandene Prüfung'), tr('einfach so')],
+    logbuch: tr('Am Grillplatz wurde gefeiert.') },
   { id: 'feierabend', art: 'nacht', titel: tr('Feierabendsegler'), groessen: ['S', 'M'], abStufe: 2,
     landgang: { kiosk: 6, aussicht: 6 },
     texte: [tr('Nach der Arbeit losgesegelt, bleibt über Nacht und fährt früh zurück.'), tr('Eine Nacht raus aus der Stadt.')],
@@ -219,7 +219,7 @@ export const GESCHICHTEN = [
   { id: 'ortbesuch', art: 'mehr', titel: tr('Den Ort besuchen'), groessen: ALLE, abStufe: 2,
     landgang: { ort: 18, aussicht: 4, hafencafe: 4 },
     texte: [tr('Will den Ort in Ruhe ansehen, jeden Tag ein Stück.'), tr('Hat {detail} im Ort und bleibt ein paar Tage.')],
-    details: [tr('Verwandte'), 'alte Freunde', tr('ein Ferienhaus'), tr('einen Termin')],
+    details: [tr('Verwandte'), tr('alte Freunde'), tr('ein Ferienhaus'), tr('einen Termin')],
     logbuch: tr('Eine Crew blieb, um den Ort zu sehen.') },
   { id: 'crewwechsel', art: 'mehr', titel: tr('Crewwechsel'), groessen: ['M', 'L', 'XL'], abStufe: 3, gepaeck: 'wechsel',
     landgang: { ort: 10, restaurant: 4 },
@@ -246,7 +246,7 @@ export const GESCHICHTEN = [
   { id: 'werft', art: 'mehr', titel: tr('Werftaufenthalt'), groessen: ['L', 'XL'], abStufe: 4, braucht: { service: 'travellift' }, wunsch: 'werft',
     landgang: { ort: 6, restaurant: 4 },
     texte: [tr('Kommt für {detail} an Land und danach wieder ins Wasser.'), tr('Die Werft schaut sich das Unterwasserschiff an.')],
-    details: ['neues Antifouling', tr('einen Kielcheck'), tr('eine neue Schraube'), tr('eine Ruderreparatur')],
+    details: [tr('neues Antifouling'), tr('einen Kielcheck'), tr('eine neue Schraube'), tr('eine Ruderreparatur')],
     logbuch: tr('Der Travellift hat das erste Gästeboot gehoben.') },
   { id: 'wetterfenster', art: 'mehr', titel: tr('Wetterfenster abwarten'), groessen: ['L', 'XL'], abStufe: 3,
     landgang: { hafenbuero: 8, restaurant: 4, aussicht: 6 },
@@ -307,7 +307,7 @@ export const GESCHICHTEN = [
     landgang: { restaurant: 20, hafencafe: 12 },
     texte: [tr('Bei dem Regen bleibt die Crew lieber im Warmen.'), tr('Regentag: Karten spielen im Restaurant.')],
     logbuch: tr('An einem Regentag saß eine Crew lange im Restaurant.') },
-  { id: 'nebelrein', art: 'besonders', ereignis: 'nebel', titel: 'Im Nebel herein', groessen: ['S', 'M', 'L'], abStufe: 1,
+  { id: 'nebelrein', art: 'besonders', ereignis: 'nebel', titel: tr('Im Nebel herein'), groessen: ['S', 'M', 'L'], abStufe: 1,
     landgang: { kiosk: 6, hafenbuero: 4 },
     texte: [tr('Hat sich im Nebel vorsichtig herangetastet.'), tr('Sieht kaum den Steg: wartet, bis der Nebel lichter wird.')],
     logbuch: tr('Aus dem Nebel tauchte ein Boot auf.') },

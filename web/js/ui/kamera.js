@@ -6,7 +6,22 @@
 // Rad, Tasten). Schnittstelle der Kamera: core/camera.js (rotateFree, tiltFree, ausrichten, pitchGrad).
 import { tr } from '../i18n.js';
 
-const CSS = tr('\n#btn-kompass { padding: 0; display: grid; place-items: center; cursor: pointer; touch-action: manipulation;\n  transition: opacity 0.25s, transform 0.25s; }\n#btn-kompass[hidden] { display: grid; opacity: 0; transform: scale(0.6); pointer-events: none; }\n#btn-kompass svg { width: 34px; height: 34px; overflow: visible; }\n#btn-kompass:focus-visible { outline: 3px solid #23897d; outline-offset: 2px; }\n#btn-kompass:active { transform: scale(0.94); }\n/* Platz und Aussehen, solange die neue Oberflaeche (.hm-neu, ui/oberflaeche.js) ihn nicht einordnet */\n#btn-kompass:not(.hm-neu *) {\n  position: absolute; right: 12px; top: 50%; z-index: 6;\n  width: 48px; height: 48px; margin-top: -24px; border: 0; border-radius: 50%;\n  background: rgba(255, 252, 246, 0.94); box-shadow: 0 2px 10px rgba(20, 40, 60, 0.22);\n}\nbody.card-open #btn-kompass:not(.hm-neu *), body.foto #btn-kompass, body.help-open #btn-kompass { opacity: 0; pointer-events: none; }\n@media (prefers-reduced-motion: reduce) { #btn-kompass { transition: none; } }\n');
+const CSS = `
+#btn-kompass { padding: 0; display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
+  transition: opacity 0.25s, transform 0.25s; }
+#btn-kompass[hidden] { display: grid; opacity: 0; transform: scale(0.6); pointer-events: none; }
+#btn-kompass svg { width: 34px; height: 34px; overflow: visible; }
+#btn-kompass:focus-visible { outline: 3px solid #23897d; outline-offset: 2px; }
+#btn-kompass:active { transform: scale(0.94); }
+/* Platz und Aussehen, solange die neue Oberflaeche (.hm-neu, ui/oberflaeche.js) ihn nicht einordnet */
+#btn-kompass:not(.hm-neu *) {
+  position: absolute; right: 12px; top: 50%; z-index: 6;
+  width: 48px; height: 48px; margin-top: -24px; border: 0; border-radius: 50%;
+  background: rgba(255, 252, 246, 0.94); box-shadow: 0 2px 10px rgba(20, 40, 60, 0.22);
+}
+body.card-open #btn-kompass:not(.hm-neu *), body.foto #btn-kompass, body.help-open #btn-kompass { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #btn-kompass { transition: none; } }
+`;
 
 const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
   <g class="kompass-scheibe">

@@ -56,7 +56,7 @@ function lesenText(key) {
 
 function schreiben(key, text) {
   const s = speicher();
-  if (!s) throw new SaveError(tr_('kein-speicher'), tr_('Der Browser erlaubt hier kein Speichern.'));
+  if (!s) throw new SaveError('kein-speicher', tr_('Der Browser erlaubt hier kein Speichern.'));
   for (;;) {
     try {
       s.setItem(key, text);

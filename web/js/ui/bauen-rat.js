@@ -23,7 +23,7 @@ export const FREI = {
 // Wirkung eines Services in einem Satz, aus den Feldern in data/economy.js
 export function wirkungText(w = {}) {
   const t = [];
-  if (w.proTag) t.push(`bringt ${euro(w.proTag)} pro Saisontag`);
+  if (w.proTag) t.push(tr('bringt {euro} pro Saisontag', { euro: euro(w.proTag) }));
   // Auslastung (P23 F5): je mehr Crews im Hafen, desto mehr Kunden
   if (w.kunden) t.push(w.kunden.anteil >= 1 ? tr('jede Crew im Hafen kauft für etwa {euro}', { euro: euro(Math.round(w.kunden.anteil * w.kunden.preis)) }) : tr('{round} von 100 Crews im Hafen kaufen für {euro}', { round: Math.round(w.kunden.anteil * 100), euro: euro(w.kunden.preis) }));
   if (w.dienst) t.push(tr('{round} % der passenden Gäste bleiben {x} länger und zahlen {euro}', { round: Math.round(w.dienst.anteil * 100), x: w.dienst.naechte === 1 ? tr('eine Nacht') : tr('{naechte} Nächte', { naechte: w.dienst.naechte }), euro: euro(w.dienst.preis) }));
@@ -86,7 +86,7 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   if (stege.length && (bedarf.weg >= 2 || voll)) {
     const e = meistePlaetze(stege);
     const grund = bedarf.weg >= 2 ? tr('Zuletzt {weg} Boote weitergefahren.', { weg: bedarf.weg }) : tr('Abends {belegt} von {plaetze} Plätzen belegt.', { belegt: bedarf.belegt, plaetze: bedarf.plaetze });
-    return mit(e, `${grund} ${e.name} bringt ${e.plaetzeNeu === 1 ? tr('einen Platz') : tr('{plaetzeNeu} Plätze', { plaetzeNeu: e.plaetzeNeu })}.`);
+    return mit(e, tr('{grund} {name} bringt {x}.', { grund, name: e.name, x: e.plaetzeNeu === 1 ? tr('einen Platz') : tr('{plaetzeNeu} Plätze', { plaetzeNeu: e.plaetzeNeu }) }));
   }
   // 3. Wuensche der Gaeste offen
   const wuensche = Object.entries(bedarf.offen).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]);

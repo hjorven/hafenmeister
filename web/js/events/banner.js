@@ -31,7 +31,7 @@ function svgIcon(name) {
 }
 
 function dayLabel(offset) {
-  return [tr('Heute'), tr('Morgen'), tr('Übermorgen')][offset] ?? `In ${offset} Tagen`;
+  return [tr('Heute'), tr('Morgen'), tr('Übermorgen')][offset] ?? tr('In {offset} Tagen', { offset });
 }
 
 export function initBanner(game) {
@@ -181,7 +181,7 @@ export function initBanner(game) {
       row.append(svgIcon(EVENT_ICON[gross.event.id] ?? 'fest'));
       const txt = document.createElement('div');
       const t = document.createElement('strong');
-      t.textContent = `In ${gross.startDay - (fc[0]?.day ?? 0)} Tagen: ${gross.event.title}`;
+      t.textContent = tr('In {x} Tagen: {title}', { x: gross.startDay - (fc[0]?.day ?? 0), title: gross.event.title });
       const p = document.createElement('span');
       p.textContent = gross.event.text;
       txt.append(t, p);
@@ -203,7 +203,7 @@ export function initBanner(game) {
     if (stark) return tr('Starkwind aus {richtungsName}', { richtungsName: richtungsName(wx.richtung ?? 180) });
     if (wx.wind > 0.5) return tr('frischer Wind aus {richtungsName}', { richtungsName: richtungsName(wx.richtung ?? 180) });
     if (wx.sun > 0.75) return 'sonnig';
-    return 'heiter bis wolkig';
+    return tr('heiter bis wolkig');
   }
 
   function toggle(open = panel.hidden) {
@@ -249,7 +249,7 @@ export function initBanner(game) {
     if (!k?.boote) return;
     const eins = k.boote === 1;
     const wer = eins ? tr('Ein Dauerlieger') : tr('{boote} Dauerlieger', { boote: k.boote });
-    const was = k.art === 'fruehling' ? (eins ? tr('ist wieder im Wasser') : tr('sind wieder im Wasser')) : (eins ? 'geht an Land' : 'gehen an Land');
+    const was = k.art === 'fruehling' ? (eins ? tr('ist wieder im Wasser') : tr('sind wieder im Wasser')) : (eins ? tr('geht an Land') : tr('gehen an Land'));
     show('muenze', tr('Krantag'), tr('{wer} {was}: {toLocaleString2} € für Kran und Werft.', { wer, was, toLocaleString2: Math.round(k.betrag).toLocaleString('de-DE') }), 6);
   });
   game.on('event:start', ({ event }) => {

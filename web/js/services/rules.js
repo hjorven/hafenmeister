@@ -45,7 +45,7 @@ export function mitZahlen(katalog, ueberschreiben) {
 // Besuchsarten, deren Tagesgaeste in den Ort gehen und dort Geld lassen (wirkung.tagesgaeste, P23 F7).
 // Die taegliche Ausflugsfahrt gehoert nicht dazu: ihre Gaeste kommen schon ueber den Kiosk.
 // Die Fahrgäste der Inselfähre (P71) gehen auch in den Ort.
-export const TAGESGAESTE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', tr('tag-der-seenotretter'), 'faehre'];
+export const TAGESGAESTE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', 'tag-der-seenotretter', 'faehre'];
 // So viele Saisontage merkt sich die Bilanz je Service
 const VERLAUF_TAGE = 6;
 
@@ -69,7 +69,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     const def = s.stufen[n];
     const fehlt = [];
     const abStufe = def.abStufe ?? s.abStufe;
-    if ((kontext.stufe ?? 1) < abStufe) fehlt.push(`ab Ausbaustufe ${abStufe}`);
+    if ((kontext.stufe ?? 1) < abStufe) fehlt.push(tr('ab Ausbaustufe {abStufe}', { abStufe }));
     if (def.ruf != null && (kontext.ruf ?? 0) < def.ruf) fehlt.push(tr('Ruf {zahl}', { zahl: zahl(def.ruf) }));
     for (const b of def.braucht ?? []) {
       if (stufeVon(z, b.id) < (b.stufe ?? 1)) fehlt.push(byId[b.id]?.stufen[(b.stufe ?? 1) - 1]?.name ?? b.id);
@@ -221,7 +221,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
       if (dauerlieger) { betrag += dauerlieger * dl.preis; teile.push(tr('Krantag: {dauerlieger} Dauerlieger', { dauerlieger })); }
     } else if (dl?.anteil) {
       dauerlieger = zufallsRunden(dauer.filter((d) => d.imHafen).length * dl.anteil, rng);
-      if (dauerlieger) { betrag += dauerlieger * dl.preis; teile.push(dauerlieger === 1 ? '1 Dauerlieger' : tr('{dauerlieger} Dauerlieger', { dauerlieger })); }
+      if (dauerlieger) { betrag += dauerlieger * dl.preis; teile.push(dauerlieger === 1 ? tr('1 Dauerlieger') : tr('{dauerlieger} Dauerlieger', { dauerlieger })); }
     }
     if (w.proTag) {
       const f = wf(w.wetter);

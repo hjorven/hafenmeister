@@ -20,6 +20,7 @@ import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { BOJENFELD, bojenLagen } from '../data/bojenfeld.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export const REGELN = ECONOMY.bojenfeld ?? null;
 
@@ -46,7 +47,7 @@ export function angebote(state, lagen = bojenLagen().length) {
     const ende = BOJENFELD.ids.indexOf(a.bojen[a.bojen.length - 1]) + 1;
     if (ende > lagen) break;                               // an dieser Küste kein Platz für diesen Abschnitt
     if (state.stage + 1 < a.abStufe) break;                // erst ab der übernächsten Stufe: noch nicht zeigen
-    out.push({ ...a, gesperrt: state.stage < a.abStufe ? `ab Ausbaustufe ${a.abStufe}` : null, erweitern: a.nr > 1 });
+    out.push({ ...a, gesperrt: state.stage < a.abStufe ? tr('ab Ausbaustufe {abStufe}', { abStufe: a.abStufe }) : null, erweitern: a.nr > 1 });
     break;
   }
   return out;

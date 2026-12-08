@@ -50,12 +50,74 @@ const _col = new THREE.Color();
 // ------------------------------------------------------------------------------------------
 // Shader: Schaukeln wie boat-anim.js
 
-const SCHAUKEL_GLSL = /* glsl */tr('\nattribute vec4 iLage;   // x, z, Kurs, Größe (0 S .. 4 XXL)\nattribute vec4 iPh;     // Phasen wie BoatAnim.ph\nattribute vec4 iAmp;    // heave, roll, pitch aus SIZES, Schutz (shelter)\nuniform vec4 uWinkel[5];\nuniform float uSway;\nuniform float uSee;\nuniform float uPegel;\nvec3 hmSchaukeln(vec3 p) {\n  vec4 w = uWinkel[int(iLage.w + 0.5)];\n  float a = uSee * iAmp.w;\n  float heave = iAmp.x * a * (sin(w.x + iPh.x) * 0.7 + sin(w.y + iPh.w) * 0.3);\n  float roll = iAmp.y * a * sin(w.z + iPh.y);\n  float pitch = iAmp.z * a * sin(w.w + iPh.z);\n  float sx = sin(uSway + iPh.x) * 0.06 * iAmp.w;\n  float cr = cos(roll), sr = sin(roll);\n  p = vec3(p.x, cr * p.y - sr * p.z, sr * p.y + cr * p.z);\n  float cp = cos(pitch), sp = sin(pitch);\n  p = vec3(cp * p.x - sp * p.y, sp * p.x + cp * p.y, p.z);\n  float ch = cos(iLage.z), sh = sin(iLage.z);\n  p = vec3(ch * p.x + sh * p.z, p.y, -sh * p.x + ch * p.z);\n  return p + vec3(iLage.x + ch * sx, heave + uPegel, iLage.y - sh * sx);\n}\n');
+const SCHAUKEL_GLSL = /* glsl */`
+attribute vec4 iLage;   // x, z, Kurs, Größe (0 S .. 4 XXL)
+attribute vec4 iPh;     // Phasen wie BoatAnim.ph
+attribute vec4 iAmp;    // heave, roll, pitch aus SIZES, Schutz (shelter)
+uniform vec4 uWinkel[5];
+uniform float uSway;
+uniform float uSee;
+uniform float uPegel;
+vec3 hmSchaukeln(vec3 p) {
+  vec4 w = uWinkel[int(iLage.w + 0.5)];
+  float a = uSee * iAmp.w;
+  float heave = iAmp.x * a * (sin(w.x + iPh.x) * 0.7 + sin(w.y + iPh.w) * 0.3);
+  float roll = iAmp.y * a * sin(w.z + iPh.y);
+  float pitch = iAmp.z * a * sin(w.w + iPh.z);
+  float sx = sin(uSway + iPh.x) * 0.06 * iAmp.w;
+  float cr = cos(roll), sr = sin(roll);
+  p = vec3(p.x, cr * p.y - sr * p.z, sr * p.y + cr * p.z);
+  float cp = cos(pitch), sp = sin(pitch);
+  p = vec3(cp * p.x - sp * p.y, sp * p.x + cp * p.y, p.z);
+  float ch = cos(iLage.z), sh = sin(iLage.z);
+  p = vec3(ch * p.x + sh * p.z, p.y, -sh * p.x + ch * p.z);
+  return p + vec3(iLage.x + ch * sx, heave + uPegel, iLage.y - sh * sx);
+}
+`;
 
 // Block für ferne Boote: Teile 0 Bordwand, 1 Deck, 2 Aufbau, 3 Mast und Stagen (als Linien, immer
 // ein Bildpunkt breit wie die Takelage der echten Modelle), 4 Licht (leuchtende Teile, z. B. Bändchen)
 // Farben sind je 8 Bit in eine Zahl gepackt (r * 65536 + g * 256 + b), damit wenige Attribute reichen.
-const BLOCK_GLSL = /* glsl */tr('\nattribute float teil;\nattribute vec4 iMass;     // Länge, Breite, Freibord, Masthöhe über Deck (Meter)\nattribute vec4 iAuf;      // Aufbau: Mitte x, halbe Länge, halbe Breite, Höhe über Deck (Meter)\nattribute vec4 iFarben;   // Bordwand, Deck, Aufbau, Mast (gepackt)\nattribute vec4 iFarben2;  // Takelage, Licht (gepackt), Leuchtkraft des Lichts, Lage des Masts x (Meter)\nattribute vec3 iLicht;    // Lage des Lichts im Boot (Meter)\nvarying vec3 vHmLeucht;\nvec3 hmFarbe(float f) {\n  float r = floor(f / 65536.0);\n  float g = floor((f - r * 65536.0) / 256.0);\n  float b = f - r * 65536.0 - g * 256.0;\n  return vec3(r, g, b) / 255.0;\n}\nvec3 hmBlock(vec3 p) {\n  if (teil < 1.5) { p.x *= iMass.x; p.z *= iMass.y; p.y *= iMass.z; }\n  else if (teil < 2.5) { p.x = iAuf.x + p.x * iAuf.y * 2.0; p.z *= iAuf.z * 2.0; p.y = iMass.z + p.y * iAuf.w; }\n  else if (teil < 3.5) {\n    // Linienenden: 0 Mastfuß, 1 und 6 Topp, 2 Bug, 3 Heck\n    float k = p.x;\n    vec3 q = vec3(iFarben2.w, iMass.z, 0.0);\n    if ((k > 0.5 && k < 1.5) || k > 5.5) q.y = iMass.z + iMass.w;\n    else if (k > 1.5 && k < 2.5) q = vec3(iMass.x * 0.47, iMass.z, 0.0);\n    else if (k > 2.5 && k < 3.5) q = vec3(-iMass.x * 0.47, iMass.z, 0.0);\n    p = q;\n  }\n  else { p = iLicht + p * (iFarben2.z > 0.0 ? 0.45 : 0.0); }\n  return p;\n}\nvec3 hmBlockFarbe() {\n  vHmLeucht = vec3(0.0);\n  if (teil < 0.5) return hmFarbe(iFarben.x);\n  if (teil < 1.5) return hmFarbe(iFarben.y);\n  if (teil < 2.5) return hmFarbe(iFarben.z);\n  if (teil < 3.5) return position.x < 1.5 ? hmFarbe(iFarben.w) : hmFarbe(iFarben2.x);\n  vec3 c = hmFarbe(iFarben2.y);\n  vHmLeucht = c * iFarben2.z;\n  return c;\n}\n');
+const BLOCK_GLSL = /* glsl */`
+attribute float teil;
+attribute vec4 iMass;     // Länge, Breite, Freibord, Masthöhe über Deck (Meter)
+attribute vec4 iAuf;      // Aufbau: Mitte x, halbe Länge, halbe Breite, Höhe über Deck (Meter)
+attribute vec4 iFarben;   // Bordwand, Deck, Aufbau, Mast (gepackt)
+attribute vec4 iFarben2;  // Takelage, Licht (gepackt), Leuchtkraft des Lichts, Lage des Masts x (Meter)
+attribute vec3 iLicht;    // Lage des Lichts im Boot (Meter)
+varying vec3 vHmLeucht;
+vec3 hmFarbe(float f) {
+  float r = floor(f / 65536.0);
+  float g = floor((f - r * 65536.0) / 256.0);
+  float b = f - r * 65536.0 - g * 256.0;
+  return vec3(r, g, b) / 255.0;
+}
+vec3 hmBlock(vec3 p) {
+  if (teil < 1.5) { p.x *= iMass.x; p.z *= iMass.y; p.y *= iMass.z; }
+  else if (teil < 2.5) { p.x = iAuf.x + p.x * iAuf.y * 2.0; p.z *= iAuf.z * 2.0; p.y = iMass.z + p.y * iAuf.w; }
+  else if (teil < 3.5) {
+    // Linienenden: 0 Mastfuß, 1 und 6 Topp, 2 Bug, 3 Heck
+    float k = p.x;
+    vec3 q = vec3(iFarben2.w, iMass.z, 0.0);
+    if ((k > 0.5 && k < 1.5) || k > 5.5) q.y = iMass.z + iMass.w;
+    else if (k > 1.5 && k < 2.5) q = vec3(iMass.x * 0.47, iMass.z, 0.0);
+    else if (k > 2.5 && k < 3.5) q = vec3(-iMass.x * 0.47, iMass.z, 0.0);
+    p = q;
+  }
+  else { p = iLicht + p * (iFarben2.z > 0.0 ? 0.45 : 0.0); }
+  return p;
+}
+vec3 hmBlockFarbe() {
+  vHmLeucht = vec3(0.0);
+  if (teil < 0.5) return hmFarbe(iFarben.x);
+  if (teil < 1.5) return hmFarbe(iFarben.y);
+  if (teil < 2.5) return hmFarbe(iFarben.z);
+  if (teil < 3.5) return position.x < 1.5 ? hmFarbe(iFarben.w) : hmFarbe(iFarben2.x);
+  vec3 c = hmFarbe(iFarben2.y);
+  vHmLeucht = c * iFarben2.z;
+  return c;
+}
+`;
 
 function uniformsNeu() {
   return {
@@ -70,7 +132,7 @@ function patchen(material, U, block = false) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, U);
     shader.vertexShader = shader.vertexShader
-      .replace('void main() {', `${SCHAUKEL_GLSL}${block ? BLOCK_GLSL : ''}\nvoid main() {`)
+      .replace('void main() {', tr('{SCHAUKEL_GLSL}{x}\nvoid main() {', { SCHAUKEL_GLSL, x: block ? BLOCK_GLSL : '' }))
       .replace('#include <begin_vertex>', block
         ? 'vec3 transformed = hmSchaukeln(hmBlock(vec3(position)));'
         : 'vec3 transformed = hmSchaukeln(vec3(position));');
