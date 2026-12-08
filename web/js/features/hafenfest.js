@@ -17,12 +17,13 @@ import { regelnBereit } from './regeln-bereit.js';
 import { pixelBild } from '../ui/pixel-symbole.js';
 import * as F from './hafenfest-regeln.js';
 import { seasonOf } from '../events/scheduler.js';
+import { tr } from '../i18n.js';
 
 const MELDUNG_ID = 'hafenfest';
 const MELDUNG_VORRANG = 58;           // zwischen Funk (57) und Ereignis (60), siehe ui/meldungen.js
 const STEHT_SEKUNDEN = { angebot: 16, vorabend: 9, ergebnis: 12, info: 6 };
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
-const PART_NAME = { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst' };
+const PART_NAME = { fruehling: tr('Frühling'), sommer: tr('Sommer'), herbst: tr('Herbst') };
 // Feste der Nordsee (P89), die der Ort selbst schmückt: Teile wie beim eigenen Hafenfest (render/fest-deko.js)
 const REVIERFEST = { krabbenfest: ['schmuck', 'markt', 'laternen'], kutterkorso: ['schmuck', 'markt', 'musik'] };
 const EVENT_ICON = { mittsommer: 'feuer', heringstage: 'fisch', hansewoche: 'kogge', sturm: 'sturm', regatta: 'regatta',
@@ -42,9 +43,9 @@ function el(tag, attrs = {}, ...kids) {
   return e;
 }
 const bild = (name, g = 24) => { try { return pixelBild(name, g); } catch { return null; } };
-const liste = (namen) => (namen.length <= 1 ? namen.join('') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`);
+const liste = (namen) => (namen.length <= 1 ? namen.join('') : tr('{join} und {x}', { join: namen.slice(0, -1).join(', '), x: namen[namen.length - 1] }));
 const teilNamen = (teile) => F.ordne(teile).map((t) => F.TEIL_TEXTE[t].name);
-const wannText = (tage) => (tage <= 0 ? 'Heute' : tage === 1 ? 'Morgen' : tage === 2 ? 'Übermorgen' : `In ${tage} Tagen`);
+const wannText = (tage) => (tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : `In ${tage} Tagen`);
 
 export async function init(game) {
   if (typeof document === 'undefined') return;
@@ -111,7 +112,7 @@ export async function init(game) {
   function karteZeige(art, titel, text, knoepfe = []) {
     karte.replaceChildren(
       el('div', { class: 'hf-kopf' }, bild('fest', 24), el('div', {}, el('strong', { text: titel }), el('span', { text }))),
-      el('div', { class: 'hf-knoepfe' }, ...knoepfe, el('button', { type: 'button', class: 'hm-knopf', onclick: karteZu, text: knoepfe.length ? 'Später' : 'Gut' })));
+      el('div', { class: 'hf-knoepfe' }, ...knoepfe, el('button', { type: 'button', class: 'hm-knopf', onclick: karteZu, text: knoepfe.length ? tr('Später') : tr('Gut') })));
     gezeigt = art;
     gezeigtTag = st()?.day ?? null;
     clearTimeout(timer);
@@ -142,7 +143,7 @@ export async function init(game) {
   game.on('sim:dayStart', () => { if (gezeigt && gezeigtTag !== st()?.day && gezeigt !== 'ergebnis') karteZu(); });
   game.on('foto', karteZu);
 
-  const planenKnopf = () => el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => { karteZu(); oeffnen(); }, text: 'Fest planen' });
+  const planenKnopf = () => el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => { karteZu(); oeffnen(); }, text: tr('Fest planen') });
 
   // Zu Beginn der Saison (ab Saisontag 2, damit der Frühlingsgruß Ruhe hat) und beim ersten Mal ab Stufe 3:
   // einmal je Saison fragen
@@ -156,10 +157,10 @@ export async function init(game) {
     if (sz.winter || sz.seasonDay < 2) return;
     f.gesehen = k.jahr;
     const erstes = !f.gefeiert;
-    karteZeige('angebot', erstes ? 'Neu: Eigenes Hafenfest' : `Hafenfest in Saison ${k.jahr}`,
+    karteZeige('angebot', erstes ? tr('Neu: Eigenes Hafenfest') : tr('Hafenfest in Saison {jahr}', { jahr: k.jahr }),
       erstes
-        ? 'Einmal je Saison kannst du ein Fest ansetzen. Dann kommen Boote von überall und der Hafen wird voll.'
-        : 'Such dir einen Tag aus: Schmuck, Musik, Stände und Feuerwerk. Der Hafen wird voll.',
+        ? tr('Einmal je Saison kannst du ein Fest ansetzen. Dann kommen Boote von überall und der Hafen wird voll.')
+        : tr('Such dir einen Tag aus: Schmuck, Musik, Stände und Feuerwerk. Der Hafen wird voll.'),
       [planenKnopf()]);
   }
   game.on('sim:dayStart', () => setTimeout(vielleichtFragen, 2500));
@@ -168,19 +169,19 @@ export async function init(game) {
   game.on('sim:hafenfestVorabend', ({ teile = [] } = {}) => {
     const n = teilNamen(teile.filter((t) => t !== 'feuerwerk'));
     const auf = teile.includes('schmuck') || teile.includes('musik') || teile.includes('markt');
-    const was = auf ? `${liste(n)}: der Hafen wird heute Abend geschmückt.` : 'Morgen kommen Boote von überall.';
-    setTimeout(() => karteZeige('vorabend', 'Morgen ist dein Hafenfest', `${was} Halte Plätze frei, es wird voll.`), 0);
+    const was = auf ? tr('{liste}: der Hafen wird heute Abend geschmückt.', { liste: liste(n) }) : tr('Morgen kommen Boote von überall.');
+    setTimeout(() => karteZeige('vorabend', tr('Morgen ist dein Hafenfest'), tr('{was} Halte Plätze frei, es wird voll.', { was })), 0);
   });
 
   game.on('sim:hafenfestErgebnis', (e) => {
     const voll = Math.round((e.voll ?? 0) * 100);
     const sonst = e.sonst != null && e.sonst < e.boote ? ` (sonst rund ${e.sonst})` : '';
-    const teile = [`${e.boote} ${e.boote === 1 ? 'Boot' : 'Boote'} im Hafen${sonst}, ${voll} % der Plätze belegt.`];
-    if (e.besucher > 0) teile.push(`${e.besucher.toLocaleString('de-DE')} Besucher an Land.`);
-    if (e.standgeld > 0) teile.push(`Standgeld ${euro(e.standgeld)}.`);
-    if (e.kosten > 0) teile.push(`Die Vorbereitung kostete ${euro(e.kosten)}, was der Tag brachte, steht im Tagesabschluss.`);
-    if (e.paeckchen > 0) teile.push(`${e.paeckchen === 1 ? 'Ein Boot lag' : `${e.paeckchen} Boote lagen`} im Päckchen, ohne Abzug: Am Festtag stört das niemanden.`);
-    setTimeout(() => karteZeige('ergebnis', 'Hafenfest vorbei', teile.join(' ')), 0);
+    const teile = [tr('{boote} {x} im Hafen{sonst}, {voll} % der Plätze belegt.', { boote: e.boote, x: e.boote === 1 ? tr('Boot') : tr('Boote'), sonst, voll })];
+    if (e.besucher > 0) teile.push(tr('{toLocaleString2} Besucher an Land.', { toLocaleString2: e.besucher.toLocaleString('de-DE') }));
+    if (e.standgeld > 0) teile.push(tr('Standgeld {euro}.', { euro: euro(e.standgeld) }));
+    if (e.kosten > 0) teile.push(tr('Die Vorbereitung kostete {euro}, was der Tag brachte, steht im Tagesabschluss.', { euro: euro(e.kosten) }));
+    if (e.paeckchen > 0) teile.push(tr('{x} im Päckchen, ohne Abzug: Am Festtag stört das niemanden.', { x: e.paeckchen === 1 ? tr('Ein Boot lag') : tr('{paeckchen} Boote lagen', { paeckchen: e.paeckchen }) }));
+    setTimeout(() => karteZeige('ergebnis', tr('Hafenfest vorbei'), teile.join(' ')), 0);
   });
 
   // ------------------------------------------------------------ Planer (#hm-fest)
@@ -223,12 +224,12 @@ export async function init(game) {
     const icon = ev ? EVENT_ICON[ev.id] ?? 'wolke' : t.grund === 'gross' ? 'kogge' : t.grund === 'fest' ? 'feuer' : null;
     const knopf = el('button', {
       type: 'button',
-      class: `hf-tag${t.frei ? '' : ' zu'}${t.tag === wahlTag ? ' an' : ''}${s.part === 'sommer' ? ' sommer' : ''}`,
+      class: `hf-tag${t.frei ? '' : tr(' zu')}${t.tag === wahlTag ? ' an' : ''}${s.part === 'sommer' ? ' sommer' : ''}`,
       'aria-pressed': String(t.tag === wahlTag),
-      'aria-label': `Saisontag ${t.saisonTag}${t.frei ? '' : `, ${F.GRUND_TEXTE[t.grund] ?? 'geht nicht'}`}`,
+      'aria-label': tr('Saisontag {saisonTag}{x}', { saisonTag: t.saisonTag, x: t.frei ? '' : `, ${F.GRUND_TEXTE[t.grund] ?? tr('geht nicht')}` }),
       'data-tag': String(t.tag),
       onclick: () => {
-        if (!t.frei) { hinweis = `Tag ${t.saisonTag}: ${F.GRUND_TEXTE[t.grund] ?? 'geht nicht'}.`; zeichne(); return; }
+        if (!t.frei) { hinweis = tr('Tag {saisonTag}: {x}.', { saisonTag: t.saisonTag, x: F.GRUND_TEXTE[t.grund] ?? tr('geht nicht') }); zeichne(); return; }
         wahlTag = t.tag;
         hinweis = '';
         zeichne();
@@ -241,8 +242,8 @@ export async function init(game) {
     const w = F.FEST.wirkung;
     const x = F.wirkung([...teile]) ?? {};
     const besucher = (x.visitorFactor ?? w.visitorFactor);
-    const t = [`Am Festtag ${String(w.arrivalFactor).replace('.', ',')}-mal so viele Boote, ${besucher.toFixed(1).replace('.', ',')}-mal so viele Besucher.`];
-    if (teile.has('markt')) t.push(`Standgeld abends ${euro(F.standgeld(st().stage))}.`);
+    const t = [tr('Am Festtag {replace}-mal so viele Boote, {replace2}-mal so viele Besucher.', { replace: String(w.arrivalFactor).replace('.', ','), replace2: besucher.toFixed(1).replace('.', ',') })];
+    if (teile.has('markt')) t.push(tr('Standgeld abends {euro}.', { euro: euro(F.standgeld(st().stage)) }));
     return t.join(' ');
   }
 
@@ -252,8 +253,8 @@ export async function init(game) {
     if (!s || !p || panel.hidden) return;
     const k = F.stand(s, p);
     const kopf = el('div', { class: 'hf-p-kopf' }, bild('fest', 24),
-      el('h2', { id: 'hm-fest-titel', text: 'Eigenes Hafenfest' }),
-      el('button', { type: 'button', class: 'hf-zu', 'aria-label': 'Schließen', onclick: schliessen, text: '×' }));
+      el('h2', { id: 'hm-fest-titel', text: tr('Eigenes Hafenfest') }),
+      el('button', { type: 'button', class: 'hf-zu', 'aria-label': tr('Schließen'), onclick: schliessen, text: '×' }));
     const inhalt = [kopf];
     if (k.angesetzt || k.laeuft) {
       // Schon angesetzt: was kommt, und absagen
@@ -261,37 +262,37 @@ export async function init(game) {
       const tag = a?.tag ?? p.current?.startDay;
       const teile = a?.teile ?? F.ordne(p.current?.teile);
       const tage = tag - s.day;
-      inhalt.push(el('p', { class: 'hf-leise', text: `${wannText(tage)}, Saisontag ${seasonOf(tag).seasonDay}: dein Hafenfest.` }));
-      inhalt.push(el('p', { text: teile.length ? `Dabei: ${liste(teilNamen(teile))}.` : 'Ein schlichtes Fest ohne Schmuck und Musik.' }));
+      inhalt.push(el('p', { class: 'hf-leise', text: tr('{wannText}, Saisontag {seasonDay}: dein Hafenfest.', { wannText: wannText(tage), seasonDay: seasonOf(tag).seasonDay }) }));
+      inhalt.push(el('p', { text: teile.length ? tr('Dabei: {liste}.', { liste: liste(teilNamen(teile)) }) : tr('Ein schlichtes Fest ohne Schmuck und Musik.') }));
       if (a && tage >= 1) {
         const zurueck = F.erstattung(s);
         inhalt.push(el('div', { class: 'hf-knoepfe' },
           absagenFrage
-            ? el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => absagen(), text: `Ja, absagen (${euro(zurueck)} zurück)` })
-            : el('button', { type: 'button', class: 'hm-knopf', onclick: () => { absagenFrage = true; zeichne(); }, text: 'Fest absagen' }),
-          el('button', { type: 'button', class: 'hm-knopf', onclick: schliessen, text: 'Gut' })));
+            ? el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => absagen(), text: tr('Ja, absagen ({euro} zurück)', { euro: euro(zurueck) }) })
+            : el('button', { type: 'button', class: 'hm-knopf', onclick: () => { absagenFrage = true; zeichne(); }, text: tr('Fest absagen') }),
+          el('button', { type: 'button', class: 'hm-knopf', onclick: schliessen, text: tr('Gut') })));
       } else {
-        inhalt.push(el('div', { class: 'hf-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: schliessen, text: 'Gut' })));
+        inhalt.push(el('div', { class: 'hf-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: schliessen, text: tr('Gut') })));
       }
     } else if (!k.frei) {
       const text = {
-        stufe: `Ein eigenes Hafenfest gibt es ab Stufe ${F.AB_STUFE}.`,
-        winter: 'Im Winter gibt es keine Feste. Im Frühling geht es wieder.',
-        gefeiert: 'Das Hafenfest dieser Saison ist gefeiert. In der nächsten Saison wieder.',
-        spaet: 'In dieser Saison ist kein Tag mehr frei. In der nächsten Saison wieder.',
-      }[k.grund] ?? 'Gerade kein Fest möglich.';
+        stufe: tr('Ein eigenes Hafenfest gibt es ab Stufe {AB_STUFE}.', { AB_STUFE: F.AB_STUFE }),
+        winter: tr('Im Winter gibt es keine Feste. Im Frühling geht es wieder.'),
+        gefeiert: tr('Das Hafenfest dieser Saison ist gefeiert. In der nächsten Saison wieder.'),
+        spaet: tr('In dieser Saison ist kein Tag mehr frei. In der nächsten Saison wieder.'),
+      }[k.grund] ?? tr('Gerade kein Fest möglich.');
       inhalt.push(el('p', { text }));
-      if (k.letztes) inhalt.push(el('p', { class: 'hf-leise', text: `Letztes Fest: ${k.letztes.boote} Boote, ${euro(k.letztes.einnahmen)} am Festtag.` }));
-      inhalt.push(el('div', { class: 'hf-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: schliessen, text: 'Gut' })));
+      if (k.letztes) inhalt.push(el('p', { class: 'hf-leise', text: tr('Letztes Fest: {boote} Boote, {euro} am Festtag.', { boote: k.letztes.boote, euro: euro(k.letztes.einnahmen) }) }));
+      inhalt.push(el('div', { class: 'hf-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: schliessen, text: tr('Gut') })));
     } else {
       const sz = seasonOf(s.day);
-      inhalt.push(el('p', { class: 'hf-leise', text: `Einmal je Saison. ${PART_NAME[sz.part] ?? ''}, heute Saisontag ${sz.seasonDay}. Im Sommer kommen die meisten Boote.` }));
+      inhalt.push(el('p', { class: 'hf-leise', text: tr('Einmal je Saison. {x}, heute Saisontag {seasonDay}. Im Sommer kommen die meisten Boote.', { x: PART_NAME[sz.part] ?? '', seasonDay: sz.seasonDay }) }));
       // Tage
       const tage = F.festTage(s, p).filter((t) => t.grund !== 'vorbei');
-      inhalt.push(el('h3', { text: 'Tag wählen' }));
-      inhalt.push(el('div', { class: 'hf-tage', role: 'group', 'aria-label': 'Festtag' }, tage.map((t) => tagKachel(t, s.day))));
+      inhalt.push(el('h3', { text: tr('Tag wählen') }));
+      inhalt.push(el('div', { class: 'hf-tage', role: 'group', 'aria-label': tr('Festtag') }, tage.map((t) => tagKachel(t, s.day))));
       // Teile
-      inhalt.push(el('h3', { text: 'Was gehört dazu?' }));
+      inhalt.push(el('h3', { text: tr('Was gehört dazu?') }));
       const teileBox = el('div', { class: 'hf-teile' });
       for (const t of F.TEILE) {
         const an = wahlTeile.has(t);
@@ -310,14 +311,14 @@ export async function init(game) {
       // Fuß mit Summe und Knöpfen bleibt beim Blättern unten stehen (Handy hochkant)
       inhalt.push(el('div', { class: 'hf-fuss' },
         el('div', { class: 'hf-summe' },
-          el('span', { text: `Anmeldung und Werbung ${euro(k2.grund)}` }),
-          el('b', { text: `Zusammen ${euro(k2.summe)}` })),
+          el('span', { text: tr('Anmeldung und Werbung {euro}', { euro: euro(k2.grund) }) }),
+          el('b', { text: tr('Zusammen {euro}', { euro: euro(k2.summe) }) })),
         hinweis ? el('p', { class: 'hf-hinweis', role: 'status', text: hinweis })
-          : teuer ? el('p', { class: 'hf-hinweis', role: 'status', text: `In der Kasse sind ${euro(s.money)}. Lass etwas weg oder spar noch.` }) : null,
+          : teuer ? el('p', { class: 'hf-hinweis', role: 'status', text: tr('In der Kasse sind {euro}. Lass etwas weg oder spar noch.', { euro: euro(s.money) }) }) : null,
         el('div', { class: 'hf-knoepfe' },
           el('button', { type: 'button', class: 'hm-knopf hm-primaer', disabled: !wahlTag || teuer, onclick: () => ansetzen(),
-            text: wahlTag ? `Fest an Tag ${wt} ansetzen` : 'Tag wählen' }),
-          el('button', { type: 'button', class: 'hm-knopf', onclick: schliessen, text: 'Abbrechen' }))));
+            text: wahlTag ? tr('Fest an Tag {wt} ansetzen', { wt }) : tr('Tag wählen') }),
+          el('button', { type: 'button', class: 'hm-knopf', onclick: schliessen, text: tr('Abbrechen') }))));
     }
     panel.replaceChildren(...inhalt);
   }
@@ -337,7 +338,7 @@ export async function init(game) {
     const s = st();
     const r = F.ansetzen(s, plan(), wahlTag, [...wahlTeile]);
     if (!r.ok) {
-      hinweis = r.grund === 'geld' ? 'Dafür reicht das Geld nicht.' : `Das geht nicht: ${F.GRUND_TEXTE[r.grund] ?? r.grund}.`;
+      hinweis = r.grund === 'geld' ? tr('Dafür reicht das Geld nicht.') : tr('Das geht nicht: {x}.', { x: F.GRUND_TEXTE[r.grund] ?? r.grund });
       game.audio?.sfx?.('fehler');
       zeichne();
       return;
@@ -346,8 +347,8 @@ export async function init(game) {
     nachAenderung(r.events);
     schliessen();
     const tage = wahlTag - s.day;
-    karteZeige('info', `Hafenfest ${wannText(tage).toLowerCase()} angesetzt`,
-      `Saisontag ${seasonOf(wahlTag).seasonDay}. Am Vorabend wird aufgebaut. Absagen geht im Wetterbericht bis zum Vorabend.`);
+    karteZeige('info', tr('Hafenfest {toLowerCase} angesetzt', { toLowerCase: wannText(tage).toLowerCase() }),
+      tr('Saisontag {seasonDay}. Am Vorabend wird aufgebaut. Absagen geht im Wetterbericht bis zum Vorabend.', { seasonDay: seasonOf(wahlTag).seasonDay }));
   }
 
   function absagen() {
@@ -376,8 +377,8 @@ export async function init(game) {
     if (!e) return null;
     const box = el('div', { class: 'evv-zeile' });
     const teile = F.ordne(e.teile);
-    box.append(el('small', { text: teile.length ? `Dabei: ${liste(teilNamen(teile))}.` : 'Ein schlichtes Fest.' }));
-    if (p.eigen) box.append(el('div', { class: 'evv-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf', onclick: () => oeffnen(), text: 'Fest ändern oder absagen' })));
+    box.append(el('small', { text: teile.length ? tr('Dabei: {liste}.', { liste: liste(teilNamen(teile)) }) : tr('Ein schlichtes Fest.') }));
+    if (p.eigen) box.append(el('div', { class: 'evv-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf', onclick: () => oeffnen(), text: tr('Fest ändern oder absagen') })));
     return box;
   }
   // Unterste Zeile des Wetterberichts: angesetztes Fest weiter weg, oder Knopf zum Planen
@@ -391,11 +392,11 @@ export async function init(game) {
     if (k.angesetzt) {
       if (k.angesetzt.tag <= letzter) return null;      // steht schon oben im Bericht
       txt.append(el('strong', { text: `In ${k.angesetzt.tag - s.day} Tagen: dein Hafenfest` }),
-        el('span', { text: k.angesetzt.teile.length ? `Dabei: ${liste(teilNamen(k.angesetzt.teile))}.` : 'Ein schlichtes Fest.' }),
-        el('div', { class: 'evv-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf', onclick: () => oeffnen(), text: 'Fest ändern oder absagen' })));
+        el('span', { text: k.angesetzt.teile.length ? tr('Dabei: {liste}.', { liste: liste(teilNamen(k.angesetzt.teile)) }) : tr('Ein schlichtes Fest.') }),
+        el('div', { class: 'evv-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf', onclick: () => oeffnen(), text: tr('Fest ändern oder absagen') })));
     } else if (k.frei) {
-      txt.append(el('strong', { text: 'Eigenes Hafenfest' }), el('span', { text: 'Einmal je Saison: Tag wählen, der Hafen wird voll.' }),
-        el('div', { class: 'evv-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => oeffnen(), text: 'Fest planen' })));
+      txt.append(el('strong', { text: tr('Eigenes Hafenfest') }), el('span', { text: tr('Einmal je Saison: Tag wählen, der Hafen wird voll.') }),
+        el('div', { class: 'evv-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => oeffnen(), text: tr('Fest planen') })));
     } else {
       return null;
     }
@@ -407,77 +408,7 @@ export async function init(game) {
 
   // ------------------------------------------------------------ Aussehen
   const stil = document.createElement('style');
-  stil.textContent = `
-    #hm-fest-karte { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26; width: min(420px, calc(100% - 32px));
-      padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }
-    #hm-fest-karte[hidden], #hm-fest-karte.zurueck { display: none; }
-    #hm-fest-karte .hf-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }
-    #hm-fest-karte .hf-kopf svg, #hm-fest-karte .hf-kopf img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
-    #hm-fest-karte strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }
-    #hm-fest-karte span { display: block; font-size: max(13px, 0.875rem); }
-    .hf-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .hf-knoepfe .hm-knopf { flex: 1 1 120px; min-height: 44px; }
-    #hm-fest-karte .hf-knoepfe { padding-left: 34px; }
-    #hm-fest { position: absolute; z-index: 33; left: 50%; transform: translateX(-50%); box-sizing: border-box;
-      top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 10px);
-      width: min(440px, calc(100% - 2 * var(--hm-rand, 12px)));
-      max-height: calc(100% - var(--hm-oben, 12px) - var(--hm-knopf, 48px) - var(--hm-unten, 12px) - 112px);
-      overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 12px; color: var(--hm-tinte, #24364a);
-      font-size: var(--hm-schrift, 15px); line-height: 1.35; pointer-events: auto; }
-    #hm-fest:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-    #hm-fest[hidden] { display: none !important; }
-    #hm-fest p { margin: 4px 0; }
-    .hf-p-kopf { display: flex; align-items: center; gap: 8px; }
-    .hf-p-kopf svg, .hf-p-kopf img { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
-    .hf-p-kopf h2 { flex: 1 1 auto; margin: 0; font-family: var(--hm-pixel); font-size: calc(var(--hm-schrift, 15px) + 3px); font-weight: 700; }
-    .hf-zu { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: var(--hm-mulde, #e9dfca);
-      color: var(--hm-tinte, #24364a); font-family: var(--hm-pixel); font-size: 24px; line-height: 1; cursor: pointer; }
-    #hm-fest h3 { margin: 10px 0 4px; color: var(--hm-tinte-2, #5a6a7c); font-family: var(--hm-pixel); font-size: 13px;
-      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-    .hf-leise { color: var(--hm-tinte-2, #5a6a7c); font-size: 13.5px; }
-    .hf-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .hf-tag { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 44px; padding: 3px 0;
-      border: 0; background: var(--hm-mulde, #e9dfca); color: inherit; font-family: var(--hm-pixel); cursor: pointer;
-      box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }
-    .hf-tag b { font-size: 16px; font-weight: 600; }
-    .hf-tag svg, .hf-tag img, .hf-tag .hf-leer { width: 12px; height: 12px; image-rendering: pixelated; }
-    .hf-tag.sommer:not(.zu) { background: #f6e7b8; }
-    .hf-tag.zu { opacity: 0.45; cursor: default; box-shadow: none; text-decoration: line-through; }
-    .hf-tag.an { background: var(--hm-tinte, #24364a) !important; color: #fffcf6; box-shadow: none; }
-    .hf-tag.an svg { filter: invert(1); }
-    .hf-teile { display: grid; gap: 4px; }
-    .hf-teil { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 8px; text-align: left;
-      border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }
-    .hf-teil.an { background: #f6e7b8; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); }
-    .hf-haken { flex: none; width: 16px; height: 16px; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); background: #fffcf6; }
-    .hf-teil.an .hf-haken { background: var(--hm-tinte, #24364a); box-shadow: inset 0 0 0 4px #fffcf6, 0 0 0 2px var(--hm-tinte, #24364a); }
-    .hf-teil-text { flex: 1 1 auto; display: grid; }
-    .hf-teil-text b { font-family: var(--hm-pixel); font-weight: 600; }
-    .hf-teil-text small { font-size: 12.5px; color: var(--hm-tinte-2, #5a6a7c); }
-    .hf-teil em { flex: none; font-style: normal; font-family: var(--hm-pixel); font-variant-numeric: tabular-nums; }
-    .hf-summe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 6px; padding-top: 6px;
-      border-top: 2px dotted var(--hm-mulde, #e9dfca); font-size: 13.5px; }
-    .hf-summe b { font-family: var(--hm-pixel); font-size: 15px; }
-    .hf-hinweis { padding: 4px 6px; background: #fbe3d9; font-size: 13.5px; }
-    .hf-fuss { position: sticky; bottom: -12px; margin: 6px -14px -12px; padding: 0 14px 12px; background: var(--hm-papier, #fffcf6); }
-    .hf-fuss .hf-summe { margin-top: 0; }
-    @media (max-width: 599px) {
-      #hm-fest-karte { padding: 8px 10px; }
-      #hm-fest-karte .hf-knoepfe { padding-left: 0; margin-top: 6px; }
-      #hm-fest { padding: 8px 10px 10px; }
-      .hf-fuss { bottom: -10px; margin: 6px -10px -10px; padding: 0 10px 10px; }
-      .hf-teil { min-height: 44px; padding: 4px 8px; }
-      .hf-teil-text small { font-size: 12px; line-height: 1.25; }
-      .hf-tag { min-height: 40px; }
-      #hm-fest h3 { margin: 6px 0 3px; }
-    }
-    @media (max-height: 460px) {
-      #hm-fest { max-height: calc(100% - var(--hm-oben, 12px) - 16px); top: var(--hm-oben, 12px); }
-      .hf-fuss .hf-summe span { display: none; }
-      .hf-fuss .hf-knoepfe { margin-top: 4px; }
-    }
-    #weather-panel .hf-wp .hm-knopf { min-height: 44px; }
-  `;
+  stil.textContent = tr('\n    #hm-fest-karte { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26; width: min(420px, calc(100% - 32px));\n      padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }\n    #hm-fest-karte[hidden], #hm-fest-karte.zurueck { display: none; }\n    #hm-fest-karte .hf-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }\n    #hm-fest-karte .hf-kopf svg, #hm-fest-karte .hf-kopf img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }\n    #hm-fest-karte strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }\n    #hm-fest-karte span { display: block; font-size: max(13px, 0.875rem); }\n    .hf-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }\n    .hf-knoepfe .hm-knopf { flex: 1 1 120px; min-height: 44px; }\n    #hm-fest-karte .hf-knoepfe { padding-left: 34px; }\n    #hm-fest { position: absolute; z-index: 33; left: 50%; transform: translateX(-50%); box-sizing: border-box;\n      top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 10px);\n      width: min(440px, calc(100% - 2 * var(--hm-rand, 12px)));\n      max-height: calc(100% - var(--hm-oben, 12px) - var(--hm-knopf, 48px) - var(--hm-unten, 12px) - 112px);\n      overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 12px; color: var(--hm-tinte, #24364a);\n      font-size: var(--hm-schrift, 15px); line-height: 1.35; pointer-events: auto; }\n    #hm-fest:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n    #hm-fest[hidden] { display: none !important; }\n    #hm-fest p { margin: 4px 0; }\n    .hf-p-kopf { display: flex; align-items: center; gap: 8px; }\n    .hf-p-kopf svg, .hf-p-kopf img { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }\n    .hf-p-kopf h2 { flex: 1 1 auto; margin: 0; font-family: var(--hm-pixel); font-size: calc(var(--hm-schrift, 15px) + 3px); font-weight: 700; }\n    .hf-zu { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: var(--hm-mulde, #e9dfca);\n      color: var(--hm-tinte, #24364a); font-family: var(--hm-pixel); font-size: 24px; line-height: 1; cursor: pointer; }\n    #hm-fest h3 { margin: 10px 0 4px; color: var(--hm-tinte-2, #5a6a7c); font-family: var(--hm-pixel); font-size: 13px;\n      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }\n    .hf-leise { color: var(--hm-tinte-2, #5a6a7c); font-size: 13.5px; }\n    .hf-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }\n    .hf-tag { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 44px; padding: 3px 0;\n      border: 0; background: var(--hm-mulde, #e9dfca); color: inherit; font-family: var(--hm-pixel); cursor: pointer;\n      box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }\n    .hf-tag b { font-size: 16px; font-weight: 600; }\n    .hf-tag svg, .hf-tag img, .hf-tag .hf-leer { width: 12px; height: 12px; image-rendering: pixelated; }\n    .hf-tag.sommer:not(.zu) { background: #f6e7b8; }\n    .hf-tag.zu { opacity: 0.45; cursor: default; box-shadow: none; text-decoration: line-through; }\n    .hf-tag.an { background: var(--hm-tinte, #24364a) !important; color: #fffcf6; box-shadow: none; }\n    .hf-tag.an svg { filter: invert(1); }\n    .hf-teile { display: grid; gap: 4px; }\n    .hf-teil { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 8px; text-align: left;\n      border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(36, 54, 74, 0.18); }\n    .hf-teil.an { background: #f6e7b8; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); }\n    .hf-haken { flex: none; width: 16px; height: 16px; box-shadow: inset 0 0 0 2px var(--hm-tinte, #24364a); background: #fffcf6; }\n    .hf-teil.an .hf-haken { background: var(--hm-tinte, #24364a); box-shadow: inset 0 0 0 4px #fffcf6, 0 0 0 2px var(--hm-tinte, #24364a); }\n    .hf-teil-text { flex: 1 1 auto; display: grid; }\n    .hf-teil-text b { font-family: var(--hm-pixel); font-weight: 600; }\n    .hf-teil-text small { font-size: 12.5px; color: var(--hm-tinte-2, #5a6a7c); }\n    .hf-teil em { flex: none; font-style: normal; font-family: var(--hm-pixel); font-variant-numeric: tabular-nums; }\n    .hf-summe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 6px; padding-top: 6px;\n      border-top: 2px dotted var(--hm-mulde, #e9dfca); font-size: 13.5px; }\n    .hf-summe b { font-family: var(--hm-pixel); font-size: 15px; }\n    .hf-hinweis { padding: 4px 6px; background: #fbe3d9; font-size: 13.5px; }\n    .hf-fuss { position: sticky; bottom: -12px; margin: 6px -14px -12px; padding: 0 14px 12px; background: var(--hm-papier, #fffcf6); }\n    .hf-fuss .hf-summe { margin-top: 0; }\n    @media (max-width: 599px) {\n      #hm-fest-karte { padding: 8px 10px; }\n      #hm-fest-karte .hf-knoepfe { padding-left: 0; margin-top: 6px; }\n      #hm-fest { padding: 8px 10px 10px; }\n      .hf-fuss { bottom: -10px; margin: 6px -10px -10px; padding: 0 10px 10px; }\n      .hf-teil { min-height: 44px; padding: 4px 8px; }\n      .hf-teil-text small { font-size: 12px; line-height: 1.25; }\n      .hf-tag { min-height: 40px; }\n      #hm-fest h3 { margin: 6px 0 3px; }\n    }\n    @media (max-height: 460px) {\n      #hm-fest { max-height: calc(100% - var(--hm-oben, 12px) - 16px); top: var(--hm-oben, 12px); }\n      .hf-fuss .hf-summe span { display: none; }\n      .hf-fuss .hf-knoepfe { margin-top: 4px; }\n    }\n    #weather-panel .hf-wp .hm-knopf { min-height: 44px; }\n  ');
   document.head.append(stil);
 
   // ------------------------------------------------------------ Fest im Hafen (3D)

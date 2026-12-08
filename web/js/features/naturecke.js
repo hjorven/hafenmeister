@@ -34,6 +34,7 @@ import { naturLage, naturLageSpaeter, imSchilf as imSchilfLage, inWelt } from '.
 import { gelaendeform } from '../render/landschaft/formen.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { REGELN, wahl as wahlVon, angebote as angeboteVon, entscheiden as entscheidenVon, haengeEin, nState } from './naturecke-regeln.js';
+import { tr } from '../i18n.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 const FARBE = {
@@ -676,8 +677,8 @@ export async function init(game) {
     const n = nState(s);
     if (n.gefragt) return;
     n.gefragt = true;
-    game.banner?.zeige?.('wolke', 'Was wird aus dem Schilf am Ufer?',
-      'Schützen oder bebauen? Entscheide im Baumenü unter Hafen.', 9);
+    game.banner?.zeige?.('wolke', tr('Was wird aus dem Schilf am Ufer?'),
+      tr('Schützen oder bebauen? Entscheide im Baumenü unter Hafen.'), 9);
   }
 
   // ---------------------------------------------------------------- Schnittstelle

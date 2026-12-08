@@ -22,100 +22,101 @@ import { katalog as logbuchKatalog, fortschritt as logbuchFortschritt } from '..
 import { fortschritt as besucherFortschritt } from './besucher-regeln.js';
 import { fortschritt as postkartenFortschritt } from './fotoauftraege-regeln.js';
 import { regelnVon } from '../data/herausforderungen.js';
+import { tr } from '../i18n.js';
 
 const istObjekt = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 // Wimpelfarben je Gruppe (Rot und Grün gehören den Platzschildern, darum kräftige andere Töne)
 export const GRUPPEN = {
-  hafen: { name: 'Hafenbetrieb', farbe: '#2f6db3' },
-  gaeste: { name: 'Gäste und Ruf', farbe: '#f2c14e' },
-  geld: { name: 'Kasse', farbe: '#e0962a' },
-  ausbau: { name: 'Ausbau', farbe: '#7a5aa6' },
-  sammeln: { name: 'Logbuch', farbe: '#23897d' },
-  jahr: { name: 'Jahreslauf', farbe: '#d65a8a' },
+  hafen: { name: tr('Hafenbetrieb'), farbe: '#2f6db3' },
+  gaeste: { name: tr('Gäste und Ruf'), farbe: '#f2c14e' },
+  geld: { name: tr('Kasse'), farbe: '#e0962a' },
+  ausbau: { name: tr('Ausbau'), farbe: '#7a5aa6' },
+  sammeln: { name: tr('Logbuch'), farbe: '#23897d' },
+  jahr: { name: tr('Jahreslauf'), farbe: '#d65a8a' },
 };
 
 const zahl = (ist, soll) => ({ ist: Math.min(ist, soll), soll });
 const Z = ECONOMY.erfolge;
 const tsd = (n) => n.toLocaleString('de-DE');
 // Stufe 3 und der Pokal heißen nach dem Revier des laufenden Spiels (P57 Teil 5)
-const STUFEN_NAME = { 2: 'Dorfhafen', get 3() { return aktuellesRevier() === 'nordsee' ? 'Zur Nordsee' : 'Zur Ostsee'; }, 4: 'Marina', 5: 'Küstenmarina', 6: 'Seehafen', 7: 'Hafenstadt', 8: 'Fährhafen' };
+const STUFEN_NAME = { 2: tr('Dorfhafen'), get 3() { return aktuellesRevier() === 'nordsee' ? tr('Zur Nordsee') : tr('Zur Ostsee'); }, 4: tr('Marina'), 5: tr('Küstenmarina'), 6: tr('Seehafen'), 7: tr('Hafenstadt'), 8: tr('Fährhafen') };
 
 export const ERFOLGE = [
   // ---------------------------------------------------------------- Hafenbetrieb
-  { id: 'erste-leine', gruppe: 'hafen', ding: 'wimpel', titel: 'Erste Leine fest', text: 'Das erste Gastboot hat festgemacht.',
+  { id: 'erste-leine', gruppe: 'hafen', ding: 'wimpel', titel: tr('Erste Leine fest'), text: tr('Das erste Gastboot hat festgemacht.'),
     stand: (s) => (s.stats?.verlauf || []).some((v) => v.angelegt > 0) || (s.guests || 0) > 0 || Object.values(s.boats || {}).some((b) => b?.status === 'moored' && !b.stationed) },
-  { id: 'massarbeit', gruppe: 'hafen', ding: 'wimpel', titel: 'Maßarbeit', text: `${Z.passgenau} Boote passgenau in ihre Box gebracht.`,
+  { id: 'massarbeit', gruppe: 'hafen', ding: 'wimpel', titel: tr('Maßarbeit'), text: tr('{passgenau} Boote passgenau in ihre Box gebracht.', { passgenau: Z.passgenau }),
     stand: (s) => zahl(z(s).passgenau, Z.passgenau) },
-  { id: 'ausgebucht', gruppe: 'hafen', ding: 'wimpel', titel: 'Ausgebucht', text: `An einem Abend war jede Gastbox belegt (mindestens ${Z.ausgebuchtAb}).`,
+  { id: 'ausgebucht', gruppe: 'hafen', ding: 'wimpel', titel: tr('Ausgebucht'), text: tr('An einem Abend war jede Gastbox belegt (mindestens {ausgebuchtAb}).', { ausgebuchtAb: Z.ausgebuchtAb }),
     stand: (s) => !!z(s).ausgebucht },
-  { id: 'tagesziele', gruppe: 'hafen', ding: 'wimpel', titel: 'Zuverlässig', text: `${Z.tagesziele} Tagesziele geschafft.`,
+  { id: 'tagesziele', gruppe: 'hafen', ding: 'wimpel', titel: tr('Zuverlässig'), text: tr('{tagesziele} Tagesziele geschafft.', { tagesziele: Z.tagesziele }),
     stand: (s) => zahl(z(s).ziele, Z.tagesziele) },
-  { id: 'wochenziel', gruppe: 'hafen', ding: 'wimpel', titel: 'Gute Woche', text: Z.wochenziele > 1 ? `${Z.wochenziele} Wochenziele geschafft.` : 'Ein Wochenziel geschafft.',
+  { id: 'wochenziel', gruppe: 'hafen', ding: 'wimpel', titel: tr('Gute Woche'), text: Z.wochenziele > 1 ? tr('{wochenziele} Wochenziele geschafft.', { wochenziele: Z.wochenziele }) : tr('Ein Wochenziel geschafft.'),
     stand: (s) => zahl(z(s).wochen, Z.wochenziele) },
   // ---------------------------------------------------------------- Gäste und Ruf
-  { id: 'gaeste-1', gruppe: 'gaeste', ding: 'wimpel', titel: 'Volles Gästebuch', text: `${tsd(Z.gaeste[0])} Gäste sind abgereist.`,
+  { id: 'gaeste-1', gruppe: 'gaeste', ding: 'wimpel', titel: tr('Volles Gästebuch'), text: tr('{tsd} Gäste sind abgereist.', { tsd: tsd(Z.gaeste[0]) }),
     stand: (s) => zahl(s.guests || 0, Z.gaeste[0]) },
-  { id: 'gaeste-2', gruppe: 'gaeste', ding: 'pokal', titel: 'Beliebter Hafen', text: `${tsd(Z.gaeste[1])} Gäste sind abgereist.`,
+  { id: 'gaeste-2', gruppe: 'gaeste', ding: 'pokal', titel: tr('Beliebter Hafen'), text: tr('{tsd} Gäste sind abgereist.', { tsd: tsd(Z.gaeste[1]) }),
     stand: (s) => zahl(s.guests || 0, Z.gaeste[1]) },
-  { id: 'stammgast', gruppe: 'gaeste', ding: 'wimpel', titel: 'Kommt gern wieder', text: 'Der erste Stammgast.',
+  { id: 'stammgast', gruppe: 'gaeste', ding: 'wimpel', titel: tr('Kommt gern wieder'), text: tr('Der erste Stammgast.'),
     stand: (s) => zahl(stammZahl(s), Z.stammgaeste[0]) },
-  { id: 'stammgaeste', gruppe: 'gaeste', ding: 'wimpel', titel: 'Bekannte Gesichter', text: `${Z.stammgaeste[1]} Stammgäste.`,
+  { id: 'stammgaeste', gruppe: 'gaeste', ding: 'wimpel', titel: tr('Bekannte Gesichter'), text: tr('{x} Stammgäste.', { x: Z.stammgaeste[1] }),
     stand: (s) => zahl(stammZahl(s), Z.stammgaeste[1]) },
-  { id: 'fuenf-anker', gruppe: 'gaeste', ding: 'pokal', titel: 'Ein Abend mit 5 Sternen', text: `Mindestens ${Z.fuenfAnkerAb} Gäste reisen an einem Abend ab, alle geben 5 Sterne.`,
+  { id: 'fuenf-anker', gruppe: 'gaeste', ding: 'pokal', titel: tr('Ein Abend mit 5 Sternen'), text: tr('Mindestens {fuenfAnkerAb} Gäste reisen an einem Abend ab, alle geben 5 Sterne.', { fuenfAnkerAb: Z.fuenfAnkerAb }),
     stand: (s) => !!z(s).fuenfAnker },
-  { id: 'ruf', gruppe: 'gaeste', ding: 'wimpel', titel: 'Bester Ruf an der Küste', text: `Der Ruf steht bei ${String(Z.ruf).replace('.', ',')} Sternen oder mehr.`,
+  { id: 'ruf', gruppe: 'gaeste', ding: 'wimpel', titel: tr('Bester Ruf an der Küste'), text: tr('Der Ruf steht bei {replace} Sternen oder mehr.', { replace: String(Z.ruf).replace('.', ',') }),
     stand: (s, h) => (h.ruf ?? 0) >= Z.ruf },
-  { id: 'nur-lob', gruppe: 'gaeste', ding: 'wimpel', titel: 'Eine Woche nur Lob', text: `${Z.lob} Tage in Folge gibt jeder abreisende Gast ${Z.lobAb} Sterne oder mehr.`,
+  { id: 'nur-lob', gruppe: 'gaeste', ding: 'wimpel', titel: tr('Eine Woche nur Lob'), text: tr('{lob} Tage in Folge gibt jeder abreisende Gast {lobAb} Sterne oder mehr.', { lob: Z.lob, lobAb: Z.lobAb }),
     stand: (s) => zahl(z(s).serie, Z.lob) },
   // ---------------------------------------------------------------- Kasse
-  { id: 'tag-1', gruppe: 'geld', ding: 'wimpel', titel: 'Guter Tag', text: `An einem Tag ${tsd(Z.tag[0])} € eingenommen.`,
+  { id: 'tag-1', gruppe: 'geld', ding: 'wimpel', titel: tr('Guter Tag'), text: tr('An einem Tag {tsd} € eingenommen.', { tsd: tsd(Z.tag[0]) }),
     stand: (s) => zahl(besterTag(s), Z.tag[0]) },
-  { id: 'tag-2', gruppe: 'geld', ding: 'pokal', titel: 'Großer Zahltag', text: `An einem Tag ${tsd(Z.tag[1])} € eingenommen.`,
+  { id: 'tag-2', gruppe: 'geld', ding: 'pokal', titel: tr('Großer Zahltag'), text: tr('An einem Tag {tsd} € eingenommen.', { tsd: tsd(Z.tag[1]) }),
     stand: (s) => zahl(besterTag(s), Z.tag[1]) },
-  { id: 'gesamt-1', gruppe: 'geld', ding: 'wimpel', titel: 'Gut gewirtschaftet', text: `Insgesamt ${tsd(Z.gesamt[0])} € eingenommen.`,
+  { id: 'gesamt-1', gruppe: 'geld', ding: 'wimpel', titel: tr('Gut gewirtschaftet'), text: tr('Insgesamt {tsd} € eingenommen.', { tsd: tsd(Z.gesamt[0]) }),
     stand: (s) => zahl(Math.round(s.stats?.totalIncome || 0), Z.gesamt[0]) },
-  { id: 'gesamt-2', gruppe: 'geld', ding: 'pokal', titel: 'Hafenmillionär', text: `Insgesamt ${tsd(Z.gesamt[1])} € eingenommen.`,
+  { id: 'gesamt-2', gruppe: 'geld', ding: 'pokal', titel: tr('Hafenmillionär'), text: tr('Insgesamt {tsd} € eingenommen.', { tsd: tsd(Z.gesamt[1]) }),
     stand: (s) => zahl(Math.round(s.stats?.totalIncome || 0), Z.gesamt[1]) },
   // ---------------------------------------------------------------- Ausbau
-  { id: 'grundstein', gruppe: 'ausbau', ding: 'wimpel', titel: 'Grundstein', text: 'Das erste Bauwerk steht.',
+  { id: 'grundstein', gruppe: 'ausbau', ding: 'wimpel', titel: tr('Grundstein'), text: tr('Das erste Bauwerk steht.'),
     stand: (s) => Object.values(s.facilities || {}).some((n) => n > 0) || Object.keys(s.buildings || {}).length > 0 || (s.office || 0) > 0 || (s.stage || 1) > 1 },
   ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({
-    id: `stufe-${n}`, gruppe: 'ausbau', ding: 'schild', stufeSchild: n, get titel() { return STUFEN_NAME[n]; }, text: `Ausbaustufe ${n} erreicht.`,
+    id: `stufe-${n}`, gruppe: 'ausbau', ding: 'schild', stufeSchild: n, get titel() { return STUFEN_NAME[n]; }, text: tr('Ausbaustufe {n} erreicht.', { n }),
     stand: (s) => zahl(s.stage || 1, n),
   })),
-  { id: 'region', gruppe: 'ausbau', ding: 'pokal', get titel() { return aktuellesRevier() === 'nordsee' ? 'Hafenmeister der Nordsee' : 'Hafenmeister der Ostsee'; }, text: 'Das Ziel der letzten Stufe geschafft.',
+  { id: 'region', gruppe: 'ausbau', ding: 'pokal', get titel() { return aktuellesRevier() === 'nordsee' ? tr('Hafenmeister der Nordsee') : tr('Hafenmeister der Ostsee'); }, text: tr('Das Ziel der letzten Stufe geschafft.'),
     stand: (s) => !!s.regionDone || !!z(s).region },
   // ---------------------------------------------------------------- Logbuch
   ...Z.logbuch.map((n, i) => ({
     id: `logbuch-${i + 1}`, gruppe: 'sammeln', ding: i === Z.logbuch.length - 1 ? 'pokal' : 'wimpel',
-    titel: ['Bootskenner', 'Hafenkieker', 'Wandelndes Bootslexikon'][i] ?? `Logbuch ${n}`, text: `${n} Bootsmodelle im Logbuch.`,
+    titel: [tr('Bootskenner'), tr('Hafenkieker'), tr('Wandelndes Bootslexikon')][i] ?? tr('Logbuch {n}', { n }), text: tr('{n} Bootsmodelle im Logbuch.', { n }),
     stand: (s, h) => zahl(h.fortschritt?.gesehen ?? 0, n),
   })),
-  { id: 'alle-groessen', gruppe: 'sammeln', ding: 'wimpel', titel: 'Von klein bis groß', text: 'Je ein Boot der Größen S, M, L und XL im Logbuch.',
+  { id: 'alle-groessen', gruppe: 'sammeln', ding: 'wimpel', titel: tr('Von klein bis groß'), text: tr('Je ein Boot der Größen S, M, L und XL im Logbuch.'),
     stand: (s, h) => zahl(['S', 'M', 'L', 'XL'].filter((g) => (h.fortschritt?.je?.[g]?.gesehen ?? 0) > 0).length, 4) },
   // Seltene Besucher (P40, docs/besucher.md): state.modules.besucher, geschrieben von features/besucher.js
-  { id: 'hoher-besuch', gruppe: 'sammeln', ding: 'wimpel', titel: 'Hoher Besuch', text: 'Ein seltener Besucher lag am Ehrenplatz.',
+  { id: 'hoher-besuch', gruppe: 'sammeln', ding: 'wimpel', titel: tr('Hoher Besuch'), text: tr('Ein seltener Besucher lag am Ehrenplatz.'),
     stand: (s) => besucherFort(s).ehrenplatz > 0 },
-  { id: 'seltene-schiffe', gruppe: 'sammeln', ding: 'wimpel', titel: 'Seltene Gäste', text: 'Alle vier besonderen Schiffe waren im Hafen.',
+  { id: 'seltene-schiffe', gruppe: 'sammeln', ding: 'wimpel', titel: tr('Seltene Gäste'), text: tr('Alle vier besonderen Schiffe waren im Hafen.'),
     stand: (s) => zahl(besucherFort(s).schiffe, besucherFort(s).schiffeGesamt) },
-  { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: 'Tierfreund',
-    get text() { return `${aktuellesRevier() === 'nordsee' ? 'Seehunde' : 'Schwäne'} und Schweinswal fürs Logbuch fotografiert.`; },
+  { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: tr('Tierfreund'),
+    get text() { return tr('{x} und Schweinswal fürs Logbuch fotografiert.', { x: aktuellesRevier() === 'nordsee' ? tr('Seehunde') : tr('Schwäne') }); },
     stand: (s) => zahl(besucherFort(s).tierFotos, 2) },
-  { id: 'fotoalbum', gruppe: 'sammeln', ding: 'pokal', titel: 'Fotoalbum', text: 'Alle sechs seltenen Besucher fürs Logbuch fotografiert.',
+  { id: 'fotoalbum', gruppe: 'sammeln', ding: 'pokal', titel: tr('Fotoalbum'), text: tr('Alle sechs seltenen Besucher fürs Logbuch fotografiert.'),
     stand: (s) => zahl(besucherFort(s).fotos, besucherFort(s).gesamt) },
   // Fotoaufträge (P43, docs/fotoauftraege.md): state.modules.fotoauftraege, geschrieben von features/fotoauftraege.js
-  { id: 'postkarten', gruppe: 'sammeln', ding: 'wimpel', titel: 'Postkartenständer', text: 'Alle zwölf Postkarten für den Verlag fotografiert.',
+  { id: 'postkarten', gruppe: 'sammeln', ding: 'wimpel', titel: tr('Postkartenständer'), text: tr('Alle zwölf Postkarten für den Verlag fotografiert.'),
     stand: (s) => { const f = postkartenFortschritt(s); return zahl(f.karten, f.gesamt); } },
   // Hafentiere (P51, docs/hafentiere.md)
-  { id: 'hafenfreunde', gruppe: 'sammeln', ding: 'wimpel', titel: 'Hafenfreunde', text: 'Hafenkatze, Hafenhund und Graureiher fürs Logbuch fotografiert.',
+  { id: 'hafenfreunde', gruppe: 'sammeln', ding: 'wimpel', titel: tr('Hafenfreunde'), text: tr('Hafenkatze, Hafenhund und Graureiher fürs Logbuch fotografiert.'),
     stand: (s) => zahl(besucherFort(s).hafentierFotos, besucherFort(s).hafentiereGesamt) },
-  { id: 'traditionssegler', gruppe: 'sammeln', ding: 'wimpel', titel: 'Großer Bahnhof', text: `${Z.traditionssegler} Traditionssegler zugleich im Hafen.`,
+  { id: 'traditionssegler', gruppe: 'sammeln', ding: 'wimpel', titel: tr('Großer Bahnhof'), text: tr('{traditionssegler} Traditionssegler zugleich im Hafen.', { traditionssegler: Z.traditionssegler }),
     stand: (s) => zahl(Object.values(s.boats || {}).filter((b) => b?.typeId === 'XL1' && b.status === 'moored').length, Z.traditionssegler) },
   // ---------------------------------------------------------------- Jahreslauf
-  { id: 'saison', gruppe: 'jahr', ding: 'wimpel', titel: 'Erste Saison', text: 'Die erste Saison ist geschafft, der Winter kommt.',
+  { id: 'saison', gruppe: 'jahr', ding: 'wimpel', titel: tr('Erste Saison'), text: tr('Die erste Saison ist geschafft, der Winter kommt.'),
     stand: (s) => !!z(s).saison },
-  { id: 'sturm', gruppe: 'jahr', ding: 'wimpel', titel: 'Sturmerprobt', text: 'Einen Sturm im Hafen überstanden.',
+  { id: 'sturm', gruppe: 'jahr', ding: 'wimpel', titel: tr('Sturmerprobt'), text: tr('Einen Sturm im Hafen überstanden.'),
     stand: (s) => zahl(z(s).sturm, Z.sturm) },
 ];
 

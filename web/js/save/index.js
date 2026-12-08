@@ -33,6 +33,7 @@ import { codeLesen, codeVonStand, codeAus, weltSetzen, ausbauSetzen } from '../d
 import { isoWoche, wochenWelt, wochenhafenSetzen } from '../data/wochenhafen.js';
 import { regelnSetzen } from '../data/herausforderungen.js';
 import { wort } from '../core/geraet.js';
+import { tr } from '../i18n.js';
 
 // Für den Fall, dass index.html die Zeilen noch nicht hat. Doppelt schadet nicht.
 function ensureHeadLinks() {
@@ -45,11 +46,11 @@ function ensureHeadLinks() {
   add('link[rel="manifest"]', 'link', { rel: 'manifest', href: 'manifest.webmanifest' });
   add('link[rel="apple-touch-icon"]', 'link', { rel: 'apple-touch-icon', href: 'icons/apple-touch-icon.png' });
   add('link[rel="icon"]', 'link', { rel: 'icon', href: 'icons/icon.svg', type: 'image/svg+xml' });
-  add('meta[name="apple-mobile-web-app-title"]', 'meta', { name: 'apple-mobile-web-app-title', content: 'Hafenmeister' });
+  add('meta[name="apple-mobile-web-app-title"]', 'meta', { name: 'apple-mobile-web-app-title', content: tr('Hafenmeister') });
 }
 
 // Namen für neue Häfen (erfunden, klingen nach Ostsee und Nordsee)
-const VORNE = ['Möwen', 'Dünen', 'Schilf', 'Bernstein', 'Sturm', 'Leucht', 'Haff', 'Kranich', 'Seeschwalben', 'Strandhafer', 'Kliff', 'Reet', 'Hering', 'Muschel', 'Nehrungs', 'Brise'];
+const VORNE = [tr('Möwen'), tr('Dünen'), tr('Schilf'), tr('Bernstein'), tr('Sturm'), tr('Leucht'), tr('Haff'), tr('Kranich'), tr('Seeschwalben'), tr('Strandhafer'), tr('Kliff'), tr('Reet'), tr('Hering'), tr('Muschel'), tr('Nehrungs'), tr('Brise')];
 const HINTEN = ['hafen', 'hafen', 'hafen', 'ort', 'wiek', 'bucht', 'sund', 'deich', 'grund'];
 export function namensVorschlag(zufall = Math.random) {
   const v = VORNE[Math.floor(zufall() * VORNE.length)];
@@ -126,7 +127,7 @@ export function init(game) {
       // Stand aus einer neueren Version (anderer Tab mit neuem Spiel): hier nichts überschreiben,
       // nach dem Neuladen lädt die neue Version ihn wieder
       if (zuNeu) plaetze.sperren();
-      ladeMeldung = { art: zuNeu ? 'zu-neu' : r ? 'sicherung' : 'verloren', name, savedAt: r?.savedAt ?? null };
+      ladeMeldung = { art: zuNeu ? tr('zu-neu') : r ? 'sicherung' : 'verloren', name, savedAt: r?.savedAt ?? null };
     }
     return r;
   }
@@ -151,7 +152,7 @@ export function init(game) {
   /** Prüft einen Stand so streng wie beim Laden (state.js), bevor er übernommen wird. */
   function pruefeStand(spiel) {
     try { deserialize(JSON.stringify(spiel)); } catch (err) {
-      throw new Error(`Dieser Hafen lässt sich nicht laden (${String(err?.message ?? err).replace(/^Spielstand /, '')}).`);
+      throw new Error(tr('Dieser Hafen lässt sich nicht laden ({replace}).', { replace: String(err?.message ?? err).replace(/^Spielstand /, '') }));
     }
   }
 
@@ -173,7 +174,7 @@ export function init(game) {
       if (!r.ok) throw new Error(r.text);
       code = r.hafen;
       if (code.revier === 'nordsee' && !kreativ && !reviere.nordseeFrei(speicher(), plaetze.verzeichnis())) {
-        throw new Error('Die Nordsee ist im normalen Spiel noch nicht frei. Als Kreativ-Ansicht geht es sofort.');
+        throw new Error(tr('Die Nordsee ist im normalen Spiel noch nicht frei. Als Kreativ-Ansicht geht es sofort.'));
       }
       revier = code.revier;
       startStufe = code.stufe;
@@ -248,7 +249,7 @@ export function init(game) {
     },
     wechseln: (id) => {
       const r = plaetze.platzLesen(id);
-      if (!r) throw new Error('Dieser Hafen ist leer oder beschädigt.');
+      if (!r) throw new Error(tr('Dieser Hafen ist leer oder beschädigt.'));
       pruefeStand(r.game);
       bildMachen();
       plaetze.wechseln(id, testmodus() ? null : aktuell());
@@ -270,7 +271,7 @@ export function init(game) {
   });
 
   function probeKopie() {
-    if (testmodus()) throw new Error('Im Testmodus gibt es keine Probe-Kopie.');
+    if (testmodus()) throw new Error(tr('Im Testmodus gibt es keine Probe-Kopie.'));
     speichern();
     bildMachen();
     const v = plaetze.verzeichnis();
@@ -281,8 +282,8 @@ export function init(game) {
 
   // P57 Teil 5: Nordsee frei (erster Ostsee-Hafen auf Stufe reviere.abStufe)
   game.on('revier:frei', () => {
-    setTimeout(() => game.banner?.zeige?.('welle', 'Die Nordsee ist frei',
-      'Unter Spielstände, Neues Spiel: ein Hafen an der Nordsee mit Ebbe, Flut und Watt. Dein Ruf bringt Startgeld mit.', 12), 1500);
+    setTimeout(() => game.banner?.zeige?.('welle', tr('Die Nordsee ist frei'),
+      tr('Unter Spielstände, Neues Spiel: ein Hafen an der Nordsee mit Ebbe, Flut und Watt. Dein Ruf bringt Startgeld mit.'), 12), 1500);
   });
 
   game.spielstand = {
@@ -310,7 +311,7 @@ export function init(game) {
         st.harborName = n;
         speichern(st);
       } else {
-        n = plaetze.nameSauber(name, st?.harborName || 'Mein Hafen');
+        n = plaetze.nameSauber(name, st?.harborName || tr('Mein Hafen'));
         if (st) st.harborName = n;
       }
       game.emit('spielstand-name', n);
@@ -364,7 +365,7 @@ export function init(game) {
       probeSchild.id = 'hm-probe';
       probeSchild.className = 'hm-px hm-chip hm-probe-chip';
       probeSchild.innerHTML = '<i class="hm-sym" aria-hidden="true" style="--sym: var(--px-spielstand)"></i><span>Probe-Kopie</span>';
-      probeSchild.title = `Du spielst eine Probe-Kopie. ${wort('Tippen', 'Klicken')} zum Übernehmen oder Verwerfen.`;
+      probeSchild.title = tr('Du spielst eine Probe-Kopie. {wort} zum Übernehmen oder Verwerfen.', { wort: wort(tr('Tippen'), tr('Klicken')) });
       probeSchild.addEventListener('click', () => panel('liste'));
     }
     if (seite && probeSchild.parentNode !== seite) seite.append(probeSchild);
@@ -380,7 +381,7 @@ export function init(game) {
     if (!st.testmodus) {
       const e = plaetze.aktiverPlatz();
       if (e && st.harborName !== e.name) st.harborName = e.name;
-      if (e?.name) document.title = `${e.name} · Hafenmeister`;
+      if (e?.name) document.title = tr('{name} · Hafenmeister', { name: e.name });
     }
     zeigeProbe();
     if (erinnert) return;
@@ -442,5 +443,5 @@ export function init(game) {
 
   game.on('ready', nachLaden);
   game.on('sim:change', (d) => { if (d?.reason === 'load') nachLaden(); });
-  game.on('spielstand-name', (name) => { document.title = `${name} · Hafenmeister`; });
+  game.on('spielstand-name', (name) => { document.title = tr('{name} · Hafenmeister', { name }); });
 }

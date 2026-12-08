@@ -12,6 +12,7 @@
 // stationiert und laufen bei Sturm aus (kein Gast).
 
 import { COLORS as P, pal } from './xl.js';
+import { tr } from '../../i18n.js';
 
 export const KEEL_CLEARANCE = 0.3;
 
@@ -39,7 +40,7 @@ export const TYPES = [
     // Felder für die Spielregeln (web/js/sim.js)
     size: 'XXL', kind: 'kreuzfahrt', unlock: 'kreuzfahrt', fromSea: true, motor: true,
     noWishes: true, dayVisitors: 400, nights: [1, 1], weight: 1, crew: [80, 200],
-    note: 'Kommt angekündigt für einen Tag, bringt viele Tagesgäste in Kiosk, Restaurant und Läden.',
+    note: tr('Kommt angekündigt für einen Tag, bringt viele Tagesgäste in Kiosk, Restaurant und Läden.'),
   },
   {
     id: 'XXL2',
@@ -53,7 +54,7 @@ export const TYPES = [
     mooring: 'marine',
     size: 'XXL', kind: 'marine', unlock: 'marine', fromSea: true, motor: true, special: true,
     noWishes: true, dayVisitors: 120, nights: [1, 2], weight: 1, crew: [20, 60],
-    note: 'Hafenbesuch zu Festtagen, hebt den Ruf stark, zieht Zuschauer an.',
+    note: tr('Hafenbesuch zu Festtagen, hebt den Ruf stark, zieht Zuschauer an.'),
   },
   {
     id: 'XXL3',
@@ -68,7 +69,7 @@ export const TYPES = [
     // Liegt an SK01, kommt aber über die Services-Besuche (render/services.js), nicht über die Simulation
     size: 'XXL', kind: 'seenotretter', unlock: 'seenotkreuzer', motor: true, special: true,
     noWishes: true, weight: 1, crew: [4, 10],
-    note: 'Wird stationiert, läuft bei Sturm aus und kommt zurück. Kein Gast, zahlt nichts.',
+    note: tr('Wird stationiert, läuft bei Sturm aus und kommt zurück. Kein Gast, zahlt nichts.'),
   },
 ];
 
@@ -79,7 +80,7 @@ export const MODELS = [
     length: 110, beam: 18, draft: 5.2, airDraft: 30, mooring: 'pier',
     propulsion: 'motor', role: 'passenger',
     crew: [80, 140],
-    shape: 'hoher Bug, gestaffelte Decks, Zodiacs auf dem Achterdeck',
+    shape: tr('hoher Bug, gestaffelte Decks, Zodiacs auf dem Achterdeck'),
     parts: { hull: 'spitz-spiegel-gross', deck: 'decks-gestaffelt', rig: 'radarmast', extras: ['schornstein-breit', 'zodiacs', 'radar'] },
     palettes: [
       pal({ hull: P.dark, stripe: P.white, boot: P.darkred, deck: P.teak, house: P.white, trim: P.dark, accent: P.orange }),
@@ -92,7 +93,7 @@ export const MODELS = [
     length: 110, beam: 11.4, draft: 1.6, airDraft: 12.5, mooring: 'pier',
     propulsion: 'motor', role: 'passenger',
     crew: [80, 160],
-    shape: 'sehr lang, schmal und niedrig, zwei Fensterbänder, Sonnendeck mit Sonnensegeln, Panoramarestaurant vorn',
+    shape: tr('sehr lang, schmal und niedrig, zwei Fensterbänder, Sonnendeck mit Sonnensegeln, Panoramarestaurant vorn'),
     parts: { hull: 'spitz-rund-flach', deck: 'zwei-decks-sonnendeck', rig: 'keins', extras: ['sonnensegel', 'pool', 'liegen', 'steuerhaus-oben', 'radar'] },
     palettes: [
       pal({ hull: P.navy, stripe: P.white, boot: P.darkred, deck: P.teak, house: P.white, trim: P.navy, accent: P.white }),
@@ -105,7 +106,7 @@ export const MODELS = [
     length: 180, beam: 29, draft: 7.2, airDraft: 47, mooring: 'pier',
     propulsion: 'motor', role: 'passenger',
     crew: [120, 200],
-    shape: 'viele Decks mit Fensterbändern, Pooldeck, Rettungsboote, großer Schornstein, Brückennocken',
+    shape: tr('viele Decks mit Fensterbändern, Pooldeck, Rettungsboote, großer Schornstein, Brückennocken'),
     parts: { hull: 'spitz-spiegel-kreuzfahrt', deck: 'decks-hoch', rig: 'radarmast', extras: ['schornstein-gross', 'pooldeck', 'rettungsboote', 'radar'] },
     palettes: [
       pal({ hull: P.navy, stripe: P.white, boot: P.darkred, deck: P.lightblue, house: P.white, trim: P.navy, accent: P.yellow }),
@@ -120,8 +121,8 @@ export const MODELS = [
     length: 55, beam: 9.2, draft: 2.8, airDraft: 18.5, mooring: 'marine',
     propulsion: 'motor', role: 'special',
     crew: [20, 40],
-    shape: 'langes freies Achterdeck mit Kabeltrommel, Aufbau mittig, Gittermast',
-    parts: { hull: 'spitz-spiegel-marine-klein', deck: 'aufbau-mittig', rig: 'gittermast', extras: ['geschütz-klein', 'kabeltrommel', 'radar', 'schornstein'] },
+    shape: tr('langes freies Achterdeck mit Kabeltrommel, Aufbau mittig, Gittermast'),
+    parts: { hull: 'spitz-spiegel-marine-klein', deck: 'aufbau-mittig', rig: 'gittermast', extras: [tr('geschütz-klein'), 'kabeltrommel', 'radar', 'schornstein'] },
     palettes: [
       pal({ hull: P.grey, stripe: P.grey, boot: P.dark, deck: P.darkgrey, house: P.grey, trim: P.darkgrey, accent: P.white }),
       pal({ hull: P.navygrey, stripe: P.navygrey, boot: P.dark, deck: P.darkgrey, house: P.navygrey, trim: P.dark, accent: P.white }),
@@ -133,8 +134,8 @@ export const MODELS = [
     length: 90, beam: 13, draft: 4.0, airDraft: 29.5, mooring: 'marine',
     propulsion: 'motor', role: 'special',
     crew: [30, 60],
-    shape: 'schräge glatte Flächen, Geschütz vorn, Hubschrauberdeck achtern, Mast in Pyramidenform',
-    parts: { hull: 'spitz-spiegel-marine', deck: 'aufbau-facettiert', rig: 'pyramidenmast', extras: ['geschütz', 'hubschrauberdeck', 'radar', 'beiboote-seitlich'] },
+    shape: tr('schräge glatte Flächen, Geschütz vorn, Hubschrauberdeck achtern, Mast in Pyramidenform'),
+    parts: { hull: 'spitz-spiegel-marine', deck: 'aufbau-facettiert', rig: 'pyramidenmast', extras: [tr('geschütz'), 'hubschrauberdeck', 'radar', 'beiboote-seitlich'] },
     palettes: [
       pal({ hull: P.grey, stripe: P.grey, boot: P.dark, deck: P.darkgrey, house: P.grey, trim: P.darkgrey, accent: P.white }),
       pal({ hull: P.navygrey, stripe: P.navygrey, boot: P.dark, deck: P.darkgrey, house: P.navygrey, trim: P.dark, accent: P.white }),
@@ -146,8 +147,8 @@ export const MODELS = [
     length: 90, beam: 12, draft: 5.0, airDraft: 50.5, mooring: 'marine',
     propulsion: 'sail', role: 'special',
     crew: [40, 60],
-    shape: 'Bark: zwei Rahmasten und ein Besan mit Gaffel, langer Klüverbaum, weißer Rumpf, Beiboote in Davits',
-    parts: { hull: 'spitz-spiegel-bark', deck: 'back-poop-kartenhaus', rig: 'bark', extras: ['klüverbaum', 'galionsfigur', 'marse', 'beiboote-davits'] },
+    shape: tr('Bark: zwei Rahmasten und ein Besan mit Gaffel, langer Klüverbaum, weißer Rumpf, Beiboote in Davits'),
+    parts: { hull: 'spitz-spiegel-bark', deck: 'back-poop-kartenhaus', rig: 'bark', extras: [tr('klüverbaum'), 'galionsfigur', 'marse', 'beiboote-davits'] },
     palettes: [
       pal({ hull: P.white, stripe: P.yellow, boot: P.darkred, deck: P.teak, house: P.white, trim: P.darkwood, spar: P.darkwood, sail: P.white, accent: P.yellow }),
       pal({ hull: P.black, stripe: P.white, boot: P.darkred, deck: P.teak, house: P.white, trim: P.darkwood, spar: P.darkwood, sail: P.cream, accent: P.white }),
@@ -161,8 +162,8 @@ export const MODELS = [
     length: 20, beam: 5.2, draft: 1.5, airDraft: 11, mooring: 'station',
     propulsion: 'motor', role: 'station',
     crew: [4, 6],
-    shape: 'erhöhtes Steuerhaus, Gittermast, Tochterboot in der Heckwanne',
-    parts: { hull: 'spitz-spiegel-rettung', deck: 'steuerhaus-erhöht', rig: 'gittermast', extras: ['tochterboot', 'heckwanne', 'radar'] },
+    shape: tr('erhöhtes Steuerhaus, Gittermast, Tochterboot in der Heckwanne'),
+    parts: { hull: 'spitz-spiegel-rettung', deck: tr('steuerhaus-erhöht'), rig: 'gittermast', extras: ['tochterboot', 'heckwanne', 'radar'] },
     palettes: [
       pal({ hull: P.red, stripe: P.white, boot: P.dark, deck: P.grey, house: P.white, trim: P.red, accent: P.orange }),
       pal({ hull: P.white, stripe: P.red, boot: P.dark, deck: P.grey, house: P.white, trim: P.red, accent: P.orange }),
@@ -174,8 +175,8 @@ export const MODELS = [
     length: 28, beam: 6.6, draft: 1.9, airDraft: 14, mooring: 'station',
     propulsion: 'motor', role: 'station',
     crew: [4, 8],
-    shape: 'hoher Mast, Tochterboot in einer Wanne am Heck, Suchscheinwerfer',
-    parts: { hull: 'spitz-spiegel-rettung', deck: 'steuerhaus-erhöht', rig: 'gittermast', extras: ['tochterboot', 'heckwanne', 'radar', 'suchscheinwerfer'] },
+    shape: tr('hoher Mast, Tochterboot in einer Wanne am Heck, Suchscheinwerfer'),
+    parts: { hull: 'spitz-spiegel-rettung', deck: tr('steuerhaus-erhöht'), rig: 'gittermast', extras: ['tochterboot', 'heckwanne', 'radar', 'suchscheinwerfer'] },
     palettes: [
       pal({ hull: P.red, stripe: P.white, boot: P.dark, deck: P.grey, house: P.white, trim: P.red, accent: P.orange }),
       pal({ hull: P.white, stripe: P.red, boot: P.dark, deck: P.grey, house: P.white, trim: P.red, accent: P.orange }),
@@ -187,8 +188,8 @@ export const MODELS = [
     length: 46, beam: 10.8, draft: 2.8, airDraft: 19, mooring: 'station',
     propulsion: 'motor', role: 'station',
     crew: [6, 10],
-    shape: 'großes Steuerhaus mit Rundumsicht, hoher Mast, Tochterboot in der Heckwanne, Löschmonitor',
-    parts: { hull: 'spitz-spiegel-rettung-gross', deck: 'steuerhaus-zweistöckig', rig: 'gittermast', extras: ['tochterboot', 'heckwanne', 'radar', 'suchscheinwerfer', 'löschmonitor'] },
+    shape: tr('großes Steuerhaus mit Rundumsicht, hoher Mast, Tochterboot in der Heckwanne, Löschmonitor'),
+    parts: { hull: 'spitz-spiegel-rettung-gross', deck: tr('steuerhaus-zweistöckig'), rig: 'gittermast', extras: ['tochterboot', 'heckwanne', 'radar', 'suchscheinwerfer', tr('löschmonitor')] },
     palettes: [
       pal({ hull: P.red, stripe: P.white, boot: P.dark, deck: P.grey, house: P.white, trim: P.red, accent: P.orange }),
       pal({ hull: P.white, stripe: P.red, boot: P.dark, deck: P.grey, house: P.white, trim: P.red, accent: P.orange }),

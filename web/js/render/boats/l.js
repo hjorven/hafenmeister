@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MODEL_BY_ID, COLORS, TYPES, MODELS } from '../../data/boats/l.js';
+import { tr } from '../../i18n.js';
 
 const FIX = {
   white: COLORS.white, glass: '#3e5e7a', mast: '#9aa6b4', carbon: '#2e3440', steel: '#b8c2cc',
@@ -929,7 +930,7 @@ const KIND = { L1: 'sail', L2: 'sail', L3: 'motor', L4: 'motor' };
 // opts.palette: Farbvariante, opts.sails: true = Segel gesetzt, opts.id: id aus sim.js (für game.pick).
 export function buildBoat(model, { palette = 0, sails = false, id = null } = {}) {
   const m = typeof model === 'string' ? MODEL_BY_ID[model] : model;
-  if (!m || !B[m.id]) throw new Error('Unbekanntes L-Modell: ' + (m && m.id));
+  if (!m || !B[m.id]) throw new Error(tr('Unbekanntes L-Modell: ') + (m && m.id));
   const p = m.palettes[((palette % m.palettes.length) + m.palettes.length) % m.palettes.length];
   const k = new Kit();
   k.hulls = [];

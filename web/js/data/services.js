@@ -63,56 +63,57 @@
 // baut die erste dafuer zurueck (Umbau, keine Erstattung).
 
 import { ECONOMY } from './economy.js';
+import { tr } from '../i18n.js';
 
 export const RUF_BONUS_MAX = 0.75;
 export const STURMSCHUTZ_MAX = 0.8;
 
 export const GRUPPEN = {
-  'freizeit': 'Freizeit',
-  'an-land': 'Angebote an Land',
-  'handwerk': 'Handwerk und Technik',
-  'sicherheit': 'Sicherheit',
-  'grosse-schiffe': 'Große Schiffe',
+  'freizeit': tr('Freizeit'),
+  'an-land': tr('Angebote an Land'),
+  'handwerk': tr('Handwerk und Technik'),
+  'sicherheit': tr('Sicherheit'),
+  'grosse-schiffe': tr('Große Schiffe'),
 };
 
 const TEXTE = [
   // ------------------------------------------------------------------ Stufe 1 und 2: am See
   {
-    id: 'bootsverleih', name: 'Bootsverleih', gruppe: 'freizeit',
-    kurz: 'Badegäste mieten Boote. Bringt bei Sonne jeden Tag etwas Geld.',
+    id: 'bootsverleih', name: tr('Bootsverleih'), gruppe: 'freizeit',
+    kurz: tr('Badegäste mieten Boote. Bringt bei Sonne jeden Tag etwas Geld.'),
     lage: { x: -126, y: -22, dreh: 0 }, radius: 9,
     stufen: [
-      { name: 'Ruderboote am Strand' },
-      { name: 'Tretboote und Kanus' },
-      { name: 'SUP- und Jollenverleih' },
+      { name: tr('Ruderboote am Strand') },
+      { name: tr('Tretboote und Kanus') },
+      { name: tr('SUP- und Jollenverleih') },
     ],
   },
   {
-    id: 'slip', name: 'Slipanlage', gruppe: 'handwerk',
-    kurz: 'Rampe ins Wasser. Trailerboote kommen über Land, fahren eine Runde und brauchen keinen Liegeplatz.',
+    id: 'slip', name: tr('Slipanlage'), gruppe: 'handwerk',
+    kurz: tr('Rampe ins Wasser. Trailerboote kommen über Land, fahren eine Runde und brauchen keinen Liegeplatz.'),
     lage: { x: -127, y: -6, dreh: 0 }, radius: 7,
     stufen: [
-      { name: 'Slipanlage' },
-      { name: 'Slip mit Trailerparkplatz' },
+      { name: tr('Slipanlage') },
+      { name: tr('Slip mit Trailerparkplatz') },
     ],
   },
   {
-    id: 'raeucherei', name: 'Räucherei', gruppe: 'freizeit',
-    kurz: 'Fischbrötchen am Steg. Abends kommen Leute aus dem Ort dazu.',
+    id: 'raeucherei', name: tr('Räucherei'), gruppe: 'freizeit',
+    kurz: tr('Fischbrötchen am Steg. Abends kommen Leute aus dem Ort dazu.'),
     lage: { x: -228, y: -21, dreh: 0 }, radius: 7,
     stufen: [
-      { name: 'Räucherkate' },
-      { name: 'Räucherei mit Fischladen' },
+      { name: tr('Räucherkate') },
+      { name: tr('Räucherei mit Fischladen') },
     ],
   },
 
   {
-    id: 'fischhalle', name: 'Fischhalle', gruppe: 'freizeit',
-    kurz: 'Frischer Fang am Fischereikai. Fischerboote bringen Besucher an Kiosk und Restaurant.',
+    id: 'fischhalle', name: tr('Fischhalle'), gruppe: 'freizeit',
+    kurz: tr('Frischer Fang am Fischereikai. Fischerboote bringen Besucher an Kiosk und Restaurant.'),
     lage: { x: -30, y: 210, dreh: 180 }, radius: 10,
     stufen: [
-      { name: 'Fischhalle' },
-      { name: 'Fischhalle mit Fischmarkt' },
+      { name: tr('Fischhalle') },
+      { name: tr('Fischhalle mit Fischmarkt') },
     ],
   },
 
@@ -120,195 +121,195 @@ const TEXTE = [
   // Jedes Angebot hat seine Tageszeit: Die Menschen im Hafen gehen dann hin (js/data/people.js, ZIELE),
   // das Modell zeigt, ob offen ist (Klappe, Schirme, Fahrräder im Ständer, Feuer).
   {
-    id: 'baecker', name: 'Bäcker', gruppe: 'an-land',
-    kurz: 'Frische Brötchen am Morgen. Die Crews holen sie, die Gäste bewerten besser.',
+    id: 'baecker', name: tr('Bäcker'), gruppe: 'an-land',
+    kurz: tr('Frische Brötchen am Morgen. Die Crews holen sie, die Gäste bewerten besser.'),
     lage: { x: -56, y: -22, dreh: 0 }, radius: 6,
     stufen: [
-      { name: 'Brötchenservice' },
-      { name: 'Hafenbäcker' },
+      { name: tr('Brötchenservice') },
+      { name: tr('Hafenbäcker') },
     ],
   },
   {
-    id: 'hafencafe', name: 'Hafencafé', gruppe: 'an-land',
-    kurz: 'Kaffee und Kuchen am Nachmittag. Verdient an jeder Crew im Hafen, auch bei Regen.',
+    id: 'hafencafe', name: tr('Hafencafé'), gruppe: 'an-land',
+    kurz: tr('Kaffee und Kuchen am Nachmittag. Verdient an jeder Crew im Hafen, auch bei Regen.'),
     lage: { x: -24, y: -14, dreh: 0 }, radius: 8,
     stufen: [
-      { name: 'Hafencafé' },
-      { name: 'Café mit Terrasse' },
+      { name: tr('Hafencafé') },
+      { name: tr('Café mit Terrasse') },
     ],
   },
   {
-    id: 'grillplatz', name: 'Grillplatz', gruppe: 'an-land',
-    kurz: 'Grill und Bänke am Strand. Abends sitzen die Crews zusammen. Bringt kein Geld, aber Gäste wünschen ihn sich.',
+    id: 'grillplatz', name: tr('Grillplatz'), gruppe: 'an-land',
+    kurz: tr('Grill und Bänke am Strand. Abends sitzen die Crews zusammen. Bringt kein Geld, aber Gäste wünschen ihn sich.'),
     lage: { x: -163, y: -7, dreh: 0 }, radius: 7,
     stufen: [
-      { name: 'Grillplatz' },
+      { name: tr('Grillplatz') },
     ],
   },
   {
-    id: 'fahrradverleih', name: 'Fahrradverleih', gruppe: 'an-land',
-    kurz: 'Räder für Landausflüge. Manche Crews hängen für eine Radtour eine Nacht an.',
+    id: 'fahrradverleih', name: tr('Fahrradverleih'), gruppe: 'an-land',
+    kurz: tr('Räder für Landausflüge. Manche Crews hängen für eine Radtour eine Nacht an.'),
     lage: { x: -18, y: -32, dreh: 0 }, radius: 6,
     stufen: [
-      { name: 'Fahrradverleih' },
+      { name: tr('Fahrradverleih') },
     ],
   },
   {
-    id: 'eisdiele', name: 'Eisdiele', gruppe: 'an-land',
-    kurz: 'Eis am Nachmittag. Bei Sonne ist richtig was los, kleine Boote mit Familien kommen gern.',
+    id: 'eisdiele', name: tr('Eisdiele'), gruppe: 'an-land',
+    kurz: tr('Eis am Nachmittag. Bei Sonne ist richtig was los, kleine Boote mit Familien kommen gern.'),
     // Steht auf dem Platz des Hafencafés: dort passt nur eines von beiden (WAHLPLAETZE)
     lage: { x: -24, y: -14, dreh: 0 }, radius: 8,
     stufen: [
-      { name: 'Eisdiele' },
+      { name: tr('Eisdiele') },
     ],
   },
 
   // ------------------------------------------------------------------ Stufe 3: Durchstich
   {
-    id: 'segelclub', name: 'Segelclub', gruppe: 'freizeit',
-    kurz: 'Vereinsheim mit Jollen. Mehr Jollen kommen, Regatten werden möglich.',
+    id: 'segelclub', name: tr('Segelclub'), gruppe: 'freizeit',
+    kurz: tr('Vereinsheim mit Jollen. Mehr Jollen kommen, Regatten werden möglich.'),
     lage: { x: -196, y: -44, dreh: 0 }, radius: 11,
     stufen: [
-      { name: 'Segelclub' },
-      { name: 'Segelschule' },
-      { name: 'Regattaverein' },
+      { name: tr('Segelclub') },
+      { name: tr('Segelschule') },
+      { name: tr('Regattaverein') },
     ],
   },
   {
-    id: 'mastenkran', name: 'Mastenkran', gruppe: 'handwerk',
-    kurz: 'Masten stellen und legen. Segler, die den Mast legen lassen, bleiben eine Nacht länger.',
+    id: 'mastenkran', name: tr('Mastenkran'), gruppe: 'handwerk',
+    kurz: tr('Masten stellen und legen. Segler, die den Mast legen lassen, bleiben eine Nacht länger.'),
     lage: { x: 70, y: -2, dreh: 0 }, radius: 6,
     stufen: [
-      { name: 'Mastenkran' },
+      { name: tr('Mastenkran') },
     ],
   },
   {
-    id: 'ausruester', name: 'Bootsausrüster', gruppe: 'handwerk',
-    kurz: 'Laden für Fender, Seekarten und Ersatzteile.',
+    id: 'ausruester', name: tr('Bootsausrüster'), gruppe: 'handwerk',
+    kurz: tr('Laden für Fender, Seekarten und Ersatzteile.'),
     lage: { x: 84, y: -34, dreh: 0 }, radius: 7,
     stufen: [
-      { name: 'Bootsausrüster' },
-      { name: 'Yachtausrüster mit Motorenwerkstatt' },
+      { name: tr('Bootsausrüster') },
+      { name: tr('Yachtausrüster mit Motorenwerkstatt') },
     ],
   },
 
   // ------------------------------------------------------------------ Stufe 4: Marina
   {
-    id: 'travellift', name: 'Travellift und Werft', gruppe: 'handwerk',
-    kurz: 'Boote mit Schaden laufen gezielt ein und bleiben, bis sie repariert sind. Im Winter Arbeit in der Halle.',
+    id: 'travellift', name: tr('Travellift und Werft'), gruppe: 'handwerk',
+    kurz: tr('Boote mit Schaden laufen gezielt ein und bleiben, bis sie repariert sind. Im Winter Arbeit in der Halle.'),
     lage: { x: 156, y: -6, dreh: 0 }, radius: 16,
     stufen: [
-      { name: 'Bootsschuppen mit Werkstatt' },
-      { name: 'Travellift' },
-      { name: 'Werfthalle mit Slipwagen' },
+      { name: tr('Bootsschuppen mit Werkstatt') },
+      { name: tr('Travellift') },
+      { name: tr('Werfthalle mit Slipwagen') },
     ],
   },
   {
-    id: 'winterlager', name: 'Winterlager', gruppe: 'handwerk',
-    kurz: 'Boote überwintern an Land. Bringt im Winter gutes Geld.',
+    id: 'winterlager', name: tr('Winterlager'), gruppe: 'handwerk',
+    kurz: tr('Boote überwintern an Land. Bringt im Winter gutes Geld.'),
     lage: { x: 182, y: -56, dreh: 0 }, radius: 16,
     stufen: [
-      { name: 'Freilager mit Böcken' },
-      { name: 'Winterlagerhalle' },
+      { name: tr('Freilager mit Böcken') },
+      { name: tr('Winterlagerhalle') },
     ],
   },
   {
-    id: 'segelmacher', name: 'Segelmacher', gruppe: 'handwerk',
-    kurz: 'Näht und flickt Segel. Segelyachten zahlen mehr Hafengeld.',
+    id: 'segelmacher', name: tr('Segelmacher'), gruppe: 'handwerk',
+    kurz: tr('Näht und flickt Segel. Segelyachten zahlen mehr Hafengeld.'),
     lage: { x: 122, y: -52, dreh: 0 }, radius: 8,
     stufen: [
-      { name: 'Segelmacherei' },
-      { name: 'Segelloft' },
+      { name: tr('Segelmacherei') },
+      { name: tr('Segelloft') },
     ],
   },
   {
-    id: 'seenotretter', name: 'Seenotretter-Station', gruppe: 'sicherheit',
-    kurz: 'Ein Rettungsboot an der Ostmole. Weniger Sturmschäden, mehr Vertrauen.',
+    id: 'seenotretter', name: tr('Seenotretter-Station'), gruppe: 'sicherheit',
+    kurz: tr('Ein Rettungsboot an der Ostmole. Weniger Sturmschäden, mehr Vertrauen.'),
     // Station am eigenen Boot: Stufe 1 am Dienststeg an der Ostmole (harbor.js dienste), der Kreuzer
     // liegt an SK01 an der Westmole, dafuer zieht die Station an die Wurzel der Westmole.
     lage: { x: 224, y: 211, dreh: 0 }, radius: 10,
     stufen: [
-      { name: 'Seenotrettungsboot' },
-      { name: 'Seenotrettungskreuzer', lage: { x: 6, y: 206, dreh: 0 }, besuchText: 'Tag der Seenotretter: Besichtigung und Vorführung' },
+      { name: tr('Seenotrettungsboot') },
+      { name: tr('Seenotrettungskreuzer'), lage: { x: 6, y: 206, dreh: 0 }, besuchText: tr('Tag der Seenotretter: Besichtigung und Vorführung') },
     ],
   },
 
   // ------------------------------------------------------------------ Stufe 5 und 6: Kuestenmarina und Seehafen
   {
-    id: 'fahrgastanleger', name: 'Fahrgastanleger', gruppe: 'grosse-schiffe',
-    kurz: 'Ausflugsschiffe fahren täglich raus. Bringt Gäste und Kleingeld.',
+    id: 'fahrgastanleger', name: tr('Fahrgastanleger'), gruppe: 'grosse-schiffe',
+    kurz: tr('Ausflugsschiffe fahren täglich raus. Bringt Gäste und Kleingeld.'),
     lage: { x: 32, y: 216, dreh: 0 }, radius: 10,
     stufen: [
-      { name: 'Fahrgastanleger', besuchText: 'Ausflugsfahrt zu den Seehunden' },
-      { name: 'Ausflugsflotte', besuchText: 'Ausflugsfahrten zu Seehunden und Leuchtturm' },
+      { name: tr('Fahrgastanleger'), besuchText: tr('Ausflugsfahrt zu den Seehunden') },
+      { name: tr('Ausflugsflotte'), besuchText: tr('Ausflugsfahrten zu Seehunden und Leuchtturm') },
     ],
   },
   {
-    id: 'museumshafen', name: 'Museumshafen', gruppe: 'grosse-schiffe',
-    kurz: 'Kaimauer für Traditionssegler vor alten Speichern. Hafenfeste werden größer.',
+    id: 'museumshafen', name: tr('Museumshafen'), gruppe: 'grosse-schiffe',
+    kurz: tr('Kaimauer für Traditionssegler vor alten Speichern. Hafenfeste werden größer.'),
     lage: { x: 132, y: 212, dreh: 0 }, radius: 12,
     stufen: [
-      { name: 'Museumshafen' },
-      { name: 'Museumshafen mit Speicher' },
+      { name: tr('Museumshafen') },
+      { name: tr('Museumshafen mit Speicher') },
       // Stufe 6 (Jorven 2026-11-12): alle paar Wochen laufen mehrere Grosssegler gemeinsam ein und ankern
       // zwei Tage vor der Grossschiffpier (Schiffe: js/render/services-besuch.js)
-      { name: 'Windjammertreffen', besuchText: 'Windjammertreffen: Traditionssegler laufen ein' },
+      { name: tr('Windjammertreffen'), besuchText: tr('Windjammertreffen: Traditionssegler laufen ein') },
     ],
   },
   {
-    id: 'barkasse', name: 'Barkasse', gruppe: 'grosse-schiffe',
-    kurz: 'Hafenrundfahrten: zweimal am Tag fährt die Barkasse mit Gästen durch den Binnenhafen und den Außenhafen.',
+    id: 'barkasse', name: tr('Barkasse'), gruppe: 'grosse-schiffe',
+    kurz: tr('Hafenrundfahrten: zweimal am Tag fährt die Barkasse mit Gästen durch den Binnenhafen und den Außenhafen.'),
     // Bude am Ostufer des Sees, oestlich von Travellift und Werfthalle
     lage: { x: 216, y: -6, dreh: 0 }, radius: 8,
     stufen: [
-      { name: 'Barkasse' },
+      { name: tr('Barkasse') },
     ],
   },
   {
-    id: 'kreuzfahrtterminal', name: 'Kreuzfahrtterminal', gruppe: 'grosse-schiffe',
-    kurz: 'Terminal an der Großschiffpier. Alle paar Tage legt ein Kreuzfahrtschiff an, Tagesgäste strömen in den Ort.',
+    id: 'kreuzfahrtterminal', name: tr('Kreuzfahrtterminal'), gruppe: 'grosse-schiffe',
+    kurz: tr('Terminal an der Großschiffpier. Alle paar Tage legt ein Kreuzfahrtschiff an, Tagesgäste strömen in den Ort.'),
     // Terminal an der Wurzel der Kreuzfahrtpier (harbor.js Stufe 6, Steg P bei x -150, Nord-Sued), Busse an der Nehrungsstrasse
     lage: { x: -150, y: 212, dreh: 0 }, radius: 18,
     stufen: [
-      { name: 'Kreuzfahrtpier', besuchText: 'Kreuzfahrtschiff legt an' },
-      { name: 'Kreuzfahrtterminal', besuchText: 'Kreuzfahrtschiff legt an' },
+      { name: tr('Kreuzfahrtpier'), besuchText: tr('Kreuzfahrtschiff legt an') },
+      { name: tr('Kreuzfahrtterminal'), besuchText: tr('Kreuzfahrtschiff legt an') },
     ],
   },
   {
-    id: 'marineanleger', name: 'Marineanleger', gruppe: 'sicherheit',
-    kurz: 'Liegeplatz für Marineschiffe. Flottenbesuche bringen Zuschauer.',
+    id: 'marineanleger', name: tr('Marineanleger'), gruppe: 'sicherheit',
+    kurz: tr('Liegeplatz für Marineschiffe. Flottenbesuche bringen Zuschauer.'),
     // Eingezaeunter Stuetzpunkt an der Wurzel der eigenen Marinepier (Steg MA bei x -310), Tor zur Nehrungsstrasse
     lage: { x: -316, y: 210, dreh: 0 }, radius: 18,
     stufen: [
-      { name: 'Marineanleger', besuchText: 'Flottenbesuch: Marineschiffe machen fest' },
-      { name: 'Marinestützpunkt', besuchText: 'Flottenbesuch mit Tag der offenen Tür' },
+      { name: tr('Marineanleger'), besuchText: tr('Flottenbesuch: Marineschiffe machen fest') },
+      { name: tr('Marinestützpunkt'), besuchText: tr('Flottenbesuch mit Tag der offenen Tür') },
     ],
   },
 
   // ------------------------------------------------------------------ Stufe 7: Hafenstadt (P70)
   {
-    id: 'laeden', name: 'Läden an der Promenade', gruppe: 'an-land',
-    kurz: 'Kleine Läden an der Hafenpromenade Ost: Crews und Tagesgäste bummeln und kaufen ein.',
+    id: 'laeden', name: tr('Läden an der Promenade'), gruppe: 'an-land',
+    kurz: tr('Kleine Läden an der Hafenpromenade Ost: Crews und Tagesgäste bummeln und kaufen ein.'),
     // An der Promenade Ost (Stufe 7) südlich des Yachthafens, Schaufenster zum Wasser
     lage: { x: 296, y: -27, dreh: 0 }, radius: 16,
     stufen: [
-      { name: 'Ladenzeile' },
-      { name: 'Ladenzeile mit Markthalle' },
+      { name: tr('Ladenzeile') },
+      { name: tr('Ladenzeile mit Markthalle') },
     ],
   },
 
   // ------------------------------------------------------------------ Stufe 8: Fährhafen (P71)
   {
-    id: 'faehre', name: 'Fährlinie', gruppe: 'grosse-schiffe',
-    kurz: 'Die Inselfähre fährt nach Fahrplan zur Insel und zurück. Ihre Fahrgäste gehen in den Ort, bei Sturm fällt sie aus.',
+    id: 'faehre', name: tr('Fährlinie'), gruppe: 'grosse-schiffe',
+    kurz: tr('Die Inselfähre fährt nach Fahrplan zur Insel und zurück. Ihre Fahrgäste gehen in den Ort, bei Sturm fällt sie aus.'),
     // Fährterminal mit Vorstau westlich vom Kreuzfahrtterminal (data/anlagen-flaechen.js 'faehre'); die Fähre liegt
     // an FA01 an der Westseite der Kreuzfahrtpier, die Rampe an der Pierwurzel (render/services-models.js faehre)
     lage: { x: -210, y: 211, dreh: 0 }, radius: 16,
     stufen: [
-      { name: 'Inselfähre', besuchText: 'Inselfähre' },
-      { name: 'Fährterminal mit Wartehalle', besuchText: 'Inselfähre' },
-      { name: 'Sommerfahrplan', besuchText: 'Inselfähre' },
-      { name: 'Autodeck mit Vorstau', besuchText: 'Inselfähre mit Autos' },
+      { name: tr('Inselfähre'), besuchText: tr('Inselfähre') },
+      { name: tr('Fährterminal mit Wartehalle'), besuchText: tr('Inselfähre') },
+      { name: tr('Sommerfahrplan'), besuchText: tr('Inselfähre') },
+      { name: tr('Autodeck mit Vorstau'), besuchText: tr('Inselfähre mit Autos') },
     ],
   },
 ];
@@ -338,9 +339,9 @@ export function mitZahlen(texte, zahlen) {
 
 // Satz fuer die Bootskarte, wenn ein Gast einen Dienst will (wirkung.dienst)
 export const DIENST_TEXTE = {
-  mastenkran: 'Lässt vorher am Mastenkran den Mast legen',
-  fahrradverleih: 'Hängt vorher eine Radtour ins Hinterland an',
-  travellift: 'Muss vorher mit einem Schaden in die Werft',
+  mastenkran: tr('Lässt vorher am Mastenkran den Mast legen'),
+  fahrradverleih: tr('Hängt vorher eine Radtour ins Hinterland an'),
+  travellift: tr('Muss vorher mit einem Schaden in die Werft'),
 };
 
 // Entweder-oder-Bauplaetze (Roadmap F3): An jedem Platz passt nur eine Option. optionen[].stufe ist die
@@ -348,14 +349,14 @@ export const DIENST_TEXTE = {
 // stufe - 1 zurueck (0 = abgerissen). wunschTeilen: Gaeste, die sich das eine wuenschen, sind mit dem
 // anderen auch zufrieden (sonst waere der Wunsch mit einer Wahl nie erfuellbar).
 export const WAHLPLAETZE = [
-  { id: 'strandplatz', name: 'Platz am Wasser', wunschTeilen: true,
-    text: 'Hier passt nur eines: Café für jedes Wetter oder Eisdiele für Sonnentage und Familien.',
+  { id: 'strandplatz', name: tr('Platz am Wasser'), wunschTeilen: true,
+    text: tr('Hier passt nur eines: Café für jedes Wetter oder Eisdiele für Sonnentage und Familien.'),
     optionen: [{ id: 'hafencafe', stufe: 1 }, { id: 'eisdiele', stufe: 1 }] },
-  { id: 'hallenplatz', name: 'Bauplatz für eine große Halle',
-    text: 'Die Gemeinde genehmigt nur eine große Halle: Werfthalle für Reparaturen in der Saison oder Winterlagerhalle für den Winter.',
+  { id: 'hallenplatz', name: tr('Bauplatz für eine große Halle'),
+    text: tr('Die Gemeinde genehmigt nur eine große Halle: Werfthalle für Reparaturen in der Saison oder Winterlagerhalle für den Winter.'),
     optionen: [{ id: 'travellift', stufe: 3 }, { id: 'winterlager', stufe: 2 }] },
-  { id: 'grosshafen', name: 'Ausbau der Großschiffpiers',
-    text: 'Nur ein großer Ausbau hat Platz an den Großschiffpiers: Kreuzfahrtterminal oder Marinestützpunkt.',
+  { id: 'grosshafen', name: tr('Ausbau der Großschiffpiers'),
+    text: tr('Nur ein großer Ausbau hat Platz an den Großschiffpiers: Kreuzfahrtterminal oder Marinestützpunkt.'),
     optionen: [{ id: 'kreuzfahrtterminal', stufe: 2 }, { id: 'marineanleger', stufe: 2 }] },
 ];
 

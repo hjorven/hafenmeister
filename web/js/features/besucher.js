@@ -24,6 +24,7 @@ import { VORRANG } from '../ui/meldungen.js';
 import { uhrzeitText } from '../ui/vorschau.js';
 import { bildMaler, BILD } from '../ui/logbuch-bild.js';
 import { pixelSvg, pixelBild } from '../ui/pixel-symbole.js';
+import { tr } from '../i18n.js';
 
 const MELDUNG_ID = 'besucher';
 const SICHTBAR_S = 22;        // so lange steht eine Meldung ohne Entscheidung (nur sichtbare Zeit zählt)
@@ -151,55 +152,7 @@ function tierBild(art, schatten) {
   return svgUrl(pixelSvg(zeilen));
 }
 
-const CSS = `
-#hm-besucher { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);
-  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));
-  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }
-#hm-besucher:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-#hm-besucher[hidden], #hm-besucher.zurueck, body.building #hm-besucher, body.foto #hm-besucher,
-body.card-open #hm-besucher { display: none !important; }
-#hm-besucher > .hm-pixelbild { flex: none; margin-top: 2px; color: var(--hm-tinte, #24364a); }
-#hm-besucher .bs-text { flex: 1; min-width: 0; }
-#hm-besucher strong { display: block; font-weight: 600; }
-#hm-besucher .bs-satz { display: block; font-size: max(13px, .8125rem); }
-#hm-besucher .bs-knoepfe { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-#hm-besucher .bs-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }
-#hm-besucher .bs-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-#hm-besucher .bs-knoepfe .hm-primaer { flex: 1 1 auto; }
-#hm-besucher.gold { box-shadow: inset 0 0 0 3px ${GOLD}; }
-@media (max-width: 420px) { #hm-besucher .bs-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }
-@media (max-height: 500px) {
-  #hm-besucher { gap: 8px; padding: 6px 10px; line-height: 1.2; }
-  #hm-besucher .bs-satz { font-size: 12px; }
-  #hm-besucher .bs-knoepfe { margin-top: 4px; }
-  #hm-besucher .bs-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }
-}
-.hm-foto-leiste button.hm-bs-foto { background: #fde49a; }
-.hm-foto-leiste button.hm-bs-foto.bereit { background: ${GOLD} !important; color: #24364a !important; }
-.hm-foto-leiste button.hm-bs-foto.fertig { background: #9fd8a8 !important; color: #24364a !important; }
-.hm-foto-leiste button.hm-bs-foto .bs-kurz { display: none; }
-/* Pixel-Oberfläche (css/oberflaeche.css): Rahmen statt Hintergrund */
-.hm-neu .hm-foto-leiste button.hm-bs-foto.bereit { border-image-source: var(--rahmen-gold); background: none !important; color: var(--hm-tinte, #24364a) !important; }
-.hm-neu .hm-foto-leiste button.hm-bs-foto.fertig { border-image-source: var(--rahmen-meer); background: none !important; color: #fff !important; }
-@media (max-width: 599px) {
-  /* Mit dem Logbuch-Knopf hat die Leiste einen Knopf mehr: enger setzen, notfalls umbrechen, nie über den Rand */
-  .hm-foto-leiste { left: 0; right: 0; transform: none; margin-inline: auto; width: fit-content; max-width: calc(100% - 16px);
-    box-sizing: border-box; gap: 4px; padding: 6px; flex-wrap: wrap; justify-content: center; }
-  .hm-foto-leiste button { padding: 0 8px; font-size: 13px; }
-  .hm-foto-leiste button.hm-bs-foto .bs-lang { display: none; }
-  .hm-foto-leiste button.hm-bs-foto .bs-kurz { display: inline; }
-}
-.hm-bs-blitz { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #fff; opacity: 0; transition: opacity .35s ease-out; }
-.hm-bs-blitz.an { opacity: .85; transition: none; }
-/* Reiter "Besucher" im Logbuch */
-.hm-bs-karte img.hm-lb-bild { object-fit: cover; background: #a8d4e0; }
-.hm-bs-karte.foto img.hm-lb-bild { box-shadow: 0 0 0 2px #24364a, 3px 3px 0 2px rgba(36,54,74,.25); }
-.hm-bs-karte .hm-bs-zeichen { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }
-.hm-bs-karte .hm-bs-zeichen .hm-pixelbild { width: 16px; height: 16px; }
-.hm-bs-steckbrief img.hm-lb-bild.gross { object-fit: cover; background: #a8d4e0; }
-.hm-bs-steckbrief p { margin: 4px 0; }
-.hm-bs-steckbrief .hm-bs-fakten { margin: 8px 0 0; padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }
-`;
+const CSS = tr('\n#hm-besucher { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);\n  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));\n  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }\n#hm-besucher:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-besucher[hidden], #hm-besucher.zurueck, body.building #hm-besucher, body.foto #hm-besucher,\nbody.card-open #hm-besucher { display: none !important; }\n#hm-besucher > .hm-pixelbild { flex: none; margin-top: 2px; color: var(--hm-tinte, #24364a); }\n#hm-besucher .bs-text { flex: 1; min-width: 0; }\n#hm-besucher strong { display: block; font-weight: 600; }\n#hm-besucher .bs-satz { display: block; font-size: max(13px, .8125rem); }\n#hm-besucher .bs-knoepfe { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }\n#hm-besucher .bs-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }\n#hm-besucher .bs-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-besucher .bs-knoepfe .hm-primaer { flex: 1 1 auto; }\n#hm-besucher.gold { box-shadow: inset 0 0 0 3px {GOLD}; }\n@media (max-width: 420px) { #hm-besucher .bs-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }\n@media (max-height: 500px) {\n  #hm-besucher { gap: 8px; padding: 6px 10px; line-height: 1.2; }\n  #hm-besucher .bs-satz { font-size: 12px; }\n  #hm-besucher .bs-knoepfe { margin-top: 4px; }\n  #hm-besucher .bs-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }\n}\n.hm-foto-leiste button.hm-bs-foto { background: #fde49a; }\n.hm-foto-leiste button.hm-bs-foto.bereit { background: {GOLD} !important; color: #24364a !important; }\n.hm-foto-leiste button.hm-bs-foto.fertig { background: #9fd8a8 !important; color: #24364a !important; }\n.hm-foto-leiste button.hm-bs-foto .bs-kurz { display: none; }\n/* Pixel-Oberfläche (css/oberflaeche.css): Rahmen statt Hintergrund */\n.hm-neu .hm-foto-leiste button.hm-bs-foto.bereit { border-image-source: var(--rahmen-gold); background: none !important; color: var(--hm-tinte, #24364a) !important; }\n.hm-neu .hm-foto-leiste button.hm-bs-foto.fertig { border-image-source: var(--rahmen-meer); background: none !important; color: #fff !important; }\n@media (max-width: 599px) {\n  /* Mit dem Logbuch-Knopf hat die Leiste einen Knopf mehr: enger setzen, notfalls umbrechen, nie über den Rand */\n  .hm-foto-leiste { left: 0; right: 0; transform: none; margin-inline: auto; width: fit-content; max-width: calc(100% - 16px);\n    box-sizing: border-box; gap: 4px; padding: 6px; flex-wrap: wrap; justify-content: center; }\n  .hm-foto-leiste button { padding: 0 8px; font-size: 13px; }\n  .hm-foto-leiste button.hm-bs-foto .bs-lang { display: none; }\n  .hm-foto-leiste button.hm-bs-foto .bs-kurz { display: inline; }\n}\n.hm-bs-blitz { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #fff; opacity: 0; transition: opacity .35s ease-out; }\n.hm-bs-blitz.an { opacity: .85; transition: none; }\n/* Reiter "Besucher" im Logbuch */\n.hm-bs-karte img.hm-lb-bild { object-fit: cover; background: #a8d4e0; }\n.hm-bs-karte.foto img.hm-lb-bild { box-shadow: 0 0 0 2px #24364a, 3px 3px 0 2px rgba(36,54,74,.25); }\n.hm-bs-karte .hm-bs-zeichen { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }\n.hm-bs-karte .hm-bs-zeichen .hm-pixelbild { width: 16px; height: 16px; }\n.hm-bs-steckbrief img.hm-lb-bild.gross { object-fit: cover; background: #a8d4e0; }\n.hm-bs-steckbrief p { margin: 4px 0; }\n.hm-bs-steckbrief .hm-bs-fakten { margin: 8px 0 0; padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }\n', { GOLD });
 
 export function init(game) {
   // Modelle sofort einhängen, bevor das erste Boot gebaut wird (boat-view fragt game.boatTypes beim Bauen)
@@ -378,8 +331,8 @@ async function start(game) {
       fotoKnopf.replaceChildren(a, b);
       fotoKnopf.setAttribute('aria-label', label);
     };
-    if (best) setze(`${t.titel} ins Logbuch`, 'Logbuch', `Foto: ${t.titel} ins Logbuch`);
-    else setze(`${t.artikel === 'die' ? 'Zur' : 'Zum'} ${t.titel}`, 'Suchen', `${t.titel} ins Bild holen`);
+    if (best) setze(tr('{titel} ins Logbuch', { titel: t.titel }), tr('Logbuch'), tr('Foto: {titel} ins Logbuch', { titel: t.titel }));
+    else setze(`${t.artikel === 'die' ? tr('Zur') : tr('Zum')} ${t.titel}`, tr('Suchen'), `${t.titel} ins Bild holen`);
   }
 
   /** Foto des besten Motivs im Bild ins Logbuch. Ohne Motiv im Bild fliegt die Kamera hin. Gibt die Art zurück. */
@@ -400,11 +353,11 @@ async function start(game) {
     if (navigator.vibrate) navigator.vibrate(15);
     game.audio?.sfx?.(erstes ? 'erfolg' : 'klick');
     const t = texteVon(m.art);
-    if (erstes) game.logbuch?.merken?.({ a: 'text', art: 'besucher', text: `Foto fürs Logbuch: ${gross(nennung(m.art, m.name))}` });
+    if (erstes) game.logbuch?.merken?.({ a: 'text', art: 'besucher', text: tr('Foto fürs Logbuch: {gross}', { gross: gross(nennung(m.art, m.name)) }) });
     if (fotoKnopf) {
       fotoKnopf.classList.remove('bereit');
       fotoKnopf.classList.add('fertig');
-      fotoKnopf.textContent = erstes ? 'Im Logbuch' : 'Neues Foto';
+      fotoKnopf.textContent = erstes ? tr('Im Logbuch') : tr('Neues Foto');
       fotoKnopf.dataset.text = '';
       fotoFertigBis = performance.now() + 1800;
     }
@@ -482,51 +435,51 @@ async function start(game) {
       const gegen = `gegen ${uhrzeitText(b.arriveAt, rules())}`;
       if (b.funk.platz) {
         const ehren = R.istEhrenplatz(ctx().berthById[b.funk.platz]);
-        titel.textContent = ehren ? `Ehrenplatz ${b.funk.platz} ist frei gehalten` : `Box ${b.funk.platz} ist frei gehalten`;
-        satz.textContent = `${gross(nennung(m.art, b.bootsname))} kommt ${gegen} und fährt direkt hinein.${bonus ? ` Bonus beim Einlaufen: ${euro(bonus)}.` : ''}`;
+        titel.textContent = ehren ? tr('Ehrenplatz {platz} ist frei gehalten', { platz: b.funk.platz }) : tr('Box {platz} ist frei gehalten', { platz: b.funk.platz });
+        satz.textContent = tr('{gross} kommt {gegen} und fährt direkt hinein.{x}', { gross: gross(nennung(m.art, b.bootsname)), gegen, x: bonus ? tr(' Bonus beim Einlaufen: {euro}.', { euro: euro(bonus) }) : '' });
         ziel = [b.funk.platz];
-        knoepfe.append(knopf('Gut', true, fertig));
+        knoepfe.append(knopf(tr('Gut'), true, fertig));
         const andere = (ehren ? ehrenplaetze(b.id) : sim.freihaltbar(b.id)).filter((p) => p !== b.funk.platz);
-        if (andere.length) knoepfe.append(knopf('Andere', false, () => halten(andere[m.auswahl++ % andere.length])));
-        knoepfe.append(knopf('Freigeben', false, () => { sim.freigeben(b.id); fertig(); }));
+        if (andere.length) knoepfe.append(knopf(tr('Andere'), false, () => halten(andere[m.auswahl++ % andere.length])));
+        knoepfe.append(knopf(tr('Freigeben'), false, () => { sim.freigeben(b.id); fertig(); }));
       } else {
-        titel.textContent = `Funk: ${gross(nennung(m.art, b.bootsname))} meldet sich an`;
+        titel.textContent = tr('Funk: {gross} meldet sich an', { gross: gross(nennung(m.art, b.bootsname)) });
         const ep = ehrenplaetze(b.id);
-        const heimat = b.heimathafen ? ` aus ${b.heimathafen}` : '';
-        satz.textContent = `${t.kommt} Kommt ${gegen}${heimat}. ${t.platz}`;
+        const heimat = b.heimathafen ? tr(' aus {heimathafen}', { heimathafen: b.heimathafen }) : '';
+        satz.textContent = tr('{kommt} Kommt {gegen}{heimat}. {platz}', { kommt: t.kommt, gegen, heimat, platz: t.platz });
         if (ep.length) {
           const p = ep[m.auswahl % ep.length];
           ziel = [p];
-          knoepfe.append(knopf(`Ehrenplatz ${p} freihalten`, true, () => halten(p)));
-          if (ep.length > 1) knoepfe.append(knopf('Anderer', false, () => { m.auswahl++; zeigePlatz(ep[m.auswahl % ep.length]); zeichne(true); }));
-          knoepfe.append(knopf('Später', false, fertig));
+          knoepfe.append(knopf(tr('Ehrenplatz {p} freihalten', { p }), true, () => halten(p)));
+          if (ep.length > 1) knoepfe.append(knopf(tr('Anderer'), false, () => { m.auswahl++; zeigePlatz(ep[m.auswahl % ep.length]); zeichne(true); }));
+          knoepfe.append(knopf(tr('Später'), false, fertig));
         } else {
           const frei = sim.freihaltbar(b.id);
-          satz.textContent += ' Gerade ist kein Ehrenplatz frei.';
+          satz.textContent += tr(' Gerade ist kein Ehrenplatz frei.');
           if (frei.length) {
             ziel = [frei[0]];
-            knoepfe.append(knopf(`Box ${frei[0]} freihalten`, true, () => halten(frei[0])));
+            knoepfe.append(knopf(tr('Box {x} freihalten', { x: frei[0] }), true, () => halten(frei[0])));
           }
-          knoepfe.append(knopf(frei.length ? 'Später' : 'Gut', !frei.length, fertig));
+          knoepfe.append(knopf(frei.length ? tr('Später') : tr('Gut'), !frei.length, fertig));
         }
       }
     } else if (m.typ === 'fest') {
       const t = SCHIFF_TEXTE[m.art];
       const b = boot(m.boatId);
-      titel.textContent = m.ehrenplatz ? `${gross(nennung(m.art, b?.bootsname))} liegt am Ehrenplatz` : `${gross(nennung(m.art, b?.bootsname))} hat festgemacht`;
-      satz.textContent = `${m.ehrenplatz ? t.fest : t.anderswo} Ein Foto für das Logbuch?`;
-      knoepfe.append(knopf('Foto', true, () => fotoModus(m)), knopf('Ansehen', false, () => { ansehen(m); fertig(); }), knopf('Später', false, fertig));
+      titel.textContent = m.ehrenplatz ? tr('{gross} liegt am Ehrenplatz', { gross: gross(nennung(m.art, b?.bootsname)) }) : tr('{gross} hat festgemacht', { gross: gross(nennung(m.art, b?.bootsname)) });
+      satz.textContent = tr('{x} Ein Foto für das Logbuch?', { x: m.ehrenplatz ? t.fest : t.anderswo });
+      knoepfe.append(knopf(tr('Foto'), true, () => fotoModus(m)), knopf(tr('Ansehen'), false, () => { ansehen(m); fertig(); }), knopf(tr('Später'), false, fertig));
     } else if (m.typ === 'tier') {
       const t = TIER_TEXTE[m.art];
       symbol = m.art === 'schweinswal' ? 'welle' : 'stern';
       titel.textContent = t.kommt;
-      satz.textContent = s && R.besState(s).fotos[m.art] ? 'Noch ein Foto?' : 'Ein Foto für das Logbuch?';
-      knoepfe.append(knopf('Foto', true, () => fotoModus(m)), knopf('Ansehen', false, () => { ansehen(m); fertig(); }), knopf('Später', false, fertig));
+      satz.textContent = s && R.besState(s).fotos[m.art] ? tr('Noch ein Foto?') : tr('Ein Foto für das Logbuch?');
+      knoepfe.append(knopf(tr('Foto'), true, () => fotoModus(m)), knopf(tr('Ansehen'), false, () => { ansehen(m); fertig(); }), knopf(tr('Später'), false, fertig));
     } else if (m.typ === 'verpasst') {
       const b = boot(m.boatId);
-      titel.textContent = `${gross(nennung(m.art, b?.bootsname ?? m.name))} ist weitergefahren`;
-      satz.textContent = 'Es war kein passender Platz frei. Vielleicht kommt das Schiff ein anderes Mal wieder.';
-      knoepfe.append(knopf('Schade', true, fertig));
+      titel.textContent = tr('{gross} ist weitergefahren', { gross: gross(nennung(m.art, b?.bootsname ?? m.name)) });
+      satz.textContent = tr('Es war kein passender Platz frei. Vielleicht kommt das Schiff ein anderes Mal wieder.');
+      knoepfe.append(knopf(tr('Schade'), true, fertig));
     }
     const sym = pixelBild(symbol, 24);
     const text = document.createElement('div');
@@ -621,7 +574,7 @@ async function start(game) {
           const p = game.stege?.platz?.(e.berthId);
           const z = R.BES.zuschauer;
           if (p) game.people?.versammeln?.({ x: p.x, z: p.z, anzahl: Math.round(z.leute * (z.faktor?.[e.art] ?? 1)), dauer: 90, boote: [e.boatId] });
-          setTimeout(() => game.flugtext?.(e.boatId, 'Ehrenplatz!', true), 600);
+          setTimeout(() => game.flugtext?.(e.boatId, tr('Ehrenplatz!'), true), 600);
         }
         game.emit('besucher:neu', { art: e.art });
       } else if (e.phase === 'verpasst') {
@@ -631,7 +584,7 @@ async function start(game) {
     for (const e of d.events) {
       // Nur der aufsteigende Betrag über dem Schiff, keine eigene Karte mehr: Er kommt jeden Abend, an dem das
       // Schiff am Ehrenplatz liegt, und die Karte sagte dasselbe noch einmal (Prüfwelle Überladung)
-      if (e?.type === 'besucherZuschauer' && e.geld > 0) game.flugtext?.(e.boatId, `Schaulustige: +${euro(e.geld)}`, true);
+      if (e?.type === 'besucherZuschauer' && e.geld > 0) game.flugtext?.(e.boatId, tr('Schaulustige: +{euro}', { euro: euro(e.geld) }), true);
     }
   });
 
@@ -724,7 +677,7 @@ async function start(game) {
     }
     return img;
   }
-  const tagText = (tag) => (tag != null ? `Tag ${tag}` : '');
+  const tagText = (tag) => (tag != null ? tr('Tag {tag}', { tag }) : '');
 
   function el(tag, attrs = {}, ...kids) {
     const e = document.createElement(tag);
@@ -743,12 +696,12 @@ async function start(game) {
     const g = b.gesehen[art];
     const f = b.fotos[art];
     const fakten = [];
-    if (g) fakten.push(`Zuerst gesehen: ${tagText(g.tag)}${g.stufe ? `, Stufe ${g.stufe}` : ''}. ${g.mal > 1 ? (istHafentier(art) ? `An ${g.mal} Tagen gesehen.` : `${g.mal}-mal da gewesen.`) : ''}`);
-    if (!istTier(art) && !istHafentier(art) && g) fakten.push(g.ehrenplatz ? 'Lag am Ehrenplatz.' : 'Lag noch nie am Ehrenplatz.');
-    fakten.push(f ? `Foto vom ${tagText(f.tag)}.` : g ? 'Noch kein Foto: im Fotomodus (P) ins Bild holen.' : t.hinweis);
+    if (g) fakten.push(tr('Zuerst gesehen: {tagText}{x}. {x2}', { tagText: tagText(g.tag), x: g.stufe ? tr(', Stufe {stufe}', { stufe: g.stufe }) : '', x2: g.mal > 1 ? (istHafentier(art) ? `An ${g.mal} Tagen gesehen.` : `${g.mal}-mal da gewesen.`) : '' }));
+    if (!istTier(art) && !istHafentier(art) && g) fakten.push(g.ehrenplatz ? tr('Lag am Ehrenplatz.') : tr('Lag noch nie am Ehrenplatz.'));
+    fakten.push(f ? tr('Foto vom {tagText}.', { tagText: tagText(f.tag) }) : g ? tr('Noch kein Foto: im Fotomodus (P) ins Bild holen.') : t.hinweis);
     return [el('div', { class: 'hm-lb-steckbrief hm-bs-steckbrief' },
       el('div', { class: 'hm-lb-sb-leiste' },
-        el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichneNeu(); } }, 'Alle Besucher')),
+        el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichneNeu(); } }, tr('Alle Besucher'))),
       el('div', { class: 'hm-lb-sb-bild' }, bildVon(art, s, true)),
       el('h3', {}, g ? t.titel : '???'),
       g ? el('p', {}, istTier(art) || istHafentier(art) ? t.kommt : `${t.kommt} ${t.platz}`) : null,
@@ -763,12 +716,12 @@ async function start(game) {
     // Seltene Besucher und Hafentiere (P51) zusammen
     const gesehen = f.gesehen + (f.hafentiere ?? 0), gesamt = f.gesamt + (f.hafentiereGesamt ?? 0), fotos = f.fotos + (f.hafentierFotos ?? 0);
     const oben = el('div', { class: 'hm-lb-stand' },
-      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, `${gesehen} von ${gesamt}`), el('span', {}, ` gesehen · ${fotos} ${fotos === 1 ? 'Foto' : 'Fotos'}`)),
-      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(fotos), 'aria-label': 'Fotos im Logbuch' },
+      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, tr('{gesehen} von {gesamt}', { gesehen, gesamt })), el('span', {}, ` gesehen · ${fotos} ${fotos === 1 ? tr('Foto') : tr('Fotos')}`)),
+      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(fotos), 'aria-label': tr('Fotos im Logbuch') },
         el('i', { style: `width: ${Math.round((fotos / gesamt) * 1000) / 10}%` })));
     const teile = [oben];
     const motive = motiveIm(s.region);   // P89: Schwäne an der Ostsee, Seehunde an der Nordsee
-    const gruppen = [['Hafentiere', HAFENTIERE], ['Seltene Schiffe', motive.filter((a) => !istTier(a))], ['Seltene Tiere', motive.filter(istTier)]];
+    const gruppen = [[tr('Hafentiere'), HAFENTIERE], [tr('Seltene Schiffe'), motive.filter((a) => !istTier(a))], [tr('Seltene Tiere'), motive.filter(istTier)]];
     const gesehenJetzt = [];
     for (const [name, arten] of gruppen) {
       const raster = el('ul', { class: 'hm-lb-raster' });
@@ -778,7 +731,7 @@ async function start(game) {
         const foto = b.fotos[art];
         const neu = b.neu.includes(art);
         if (neu) gesehenJetzt.push(art);
-        const klein = foto ? `Foto vom ${tagText(foto.tag)}` : da ? 'Gesehen, noch kein Foto' : t.hinweis;
+        const klein = foto ? tr('Foto vom {tagText}', { tagText: tagText(foto.tag) }) : da ? tr('Gesehen, noch kein Foto') : t.hinweis;
         raster.append(el('li', {}, el('button', {
           type: 'button', class: `hm-lb-karte hm-bs-karte${da ? '' : ' fehlt'}${neu ? ' neu' : ''}${foto ? ' foto' : ''}`, 'data-besucher': art,
           title: da ? t.titel : t.hinweis,
@@ -787,19 +740,19 @@ async function start(game) {
         bildVon(art, s),
         el('span', { class: 'hm-lb-name' }, da ? t.titel : '???'),
         el('span', { class: 'hm-lb-klein' }, klein),
-        !istTier(art) && b.gesehen[art]?.ehrenplatz ? el('span', { class: 'hm-bs-zeichen', title: 'Lag am Ehrenplatz' }, pixelBild('stern', 16)) : null,
+        !istTier(art) && b.gesehen[art]?.ehrenplatz ? el('span', { class: 'hm-bs-zeichen', title: tr('Lag am Ehrenplatz') }, pixelBild('stern', 16)) : null,
         neu ? el('span', { class: 'hm-lb-neu' }, 'neu') : null)));
       }
       const n = arten.filter((a) => b.fotos[a]).length;
       teile.push(el('section', { class: 'hm-lb-art' }, el('h3', {}, el('span', {}, name), el('span', { class: 'hm-lb-zahl' }, `${n}/${arten.length} Fotos`)), raster));
     }
-    teile.push(el('p', { class: 'hm-lb-klein' }, 'Die Hafentiere wohnen im Hafen: heranzoomen, antippen, fotografieren. Seltene Besucher kommen nur ab und zu. Im Fotomodus (P) bringt der goldene Knopf das Motiv ins Logbuch, sobald es groß genug im Bild ist.'));
+    teile.push(el('p', { class: 'hm-lb-klein' }, tr('Die Hafentiere wohnen im Hafen: heranzoomen, antippen, fotografieren. Seltene Besucher kommen nur ab und zu. Im Fotomodus (P) bringt der goldene Knopf das Motiv ins Logbuch, sobald es groß genug im Bild ist.')));
     if (gesehenJetzt.length) setTimeout(() => { b.neu = b.neu.filter((a) => !gesehenJetzt.includes(a)); game.logbuch?.neuZeichnen?.({ nurZahl: true }); }, 0);
     return teile;
   }
   function reiterAnmelden() {
     if (!game.logbuch?.reiter) return false;
-    game.logbuch.reiter({ id: 'besucher', name: 'Besucher', teil, zahl: () => (st() ? R.besState(st()).neu.length : 0) });
+    game.logbuch.reiter({ id: 'besucher', name: tr('Besucher'), teil, zahl: () => (st() ? R.besState(st()).neu.length : 0) });
     return true;
   }
   if (!reiterAnmelden()) game.on('ready', reiterAnmelden);

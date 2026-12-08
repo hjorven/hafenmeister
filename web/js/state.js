@@ -3,6 +3,7 @@
 
 import { RULES } from './data/rules.js';
 import { flaggeAusSeed, flaggeSauber, hafenNameSauber } from './data/hafenflagge.js';
+import { tr } from './i18n.js';
 
 export const SAVE_VERSION = 1;
 
@@ -69,15 +70,15 @@ export function deserialize(text) {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('Spielstand ist kein gültiges JSON');
+    throw new Error(tr('Spielstand ist kein gültiges JSON'));
   }
   return validate(migrate(data));
 }
 
 function migrate(data) {
-  if (!data || typeof data !== 'object') throw new Error('Spielstand ist leer');
-  if (typeof data.version !== 'number') throw new Error('Spielstand hat keine Version');
-  if (data.version > SAVE_VERSION) throw new Error('Spielstand stammt aus einer neueren Spielversion');
+  if (!data || typeof data !== 'object') throw new Error(tr('Spielstand ist leer'));
+  if (typeof data.version !== 'number') throw new Error(tr('Spielstand hat keine Version'));
+  if (data.version > SAVE_VERSION) throw new Error(tr('Spielstand stammt aus einer neueren Spielversion'));
   // Hier kommen später Schritte von Version n zu n+1 hinzu.
   return data;
 }
@@ -88,19 +89,19 @@ function validate(data) {
   data.flagge = flaggeSauber(data.flagge, Number.isFinite(data.seed) ? data.seed : 0);
   // Felder, ohne die nichts geht. Alle anderen fehlenden Felder werden mit Startwerten ergänzt.
   for (const key of ['day', 'stage', 'money', 'boats', 'berths', 'ratings']) {
-    if (!(key in data)) throw new Error(`Spielstand unvollständig: ${key} fehlt`);
+    if (!(key in data)) throw new Error(tr('Spielstand unvollständig: {key} fehlt', { key }));
   }
   for (const key of Object.keys(fresh)) {
     if (!(key in data)) data[key] = fresh[key];
     if (typeof data[key] !== typeof fresh[key] && fresh[key] !== null) {
-      throw new Error(`Spielstand fehlerhaft: ${key} hat den falschen Typ`);
+      throw new Error(tr('Spielstand fehlerhaft: {key} hat den falschen Typ', { key }));
     }
   }
   if (!Array.isArray(data.ratings) || !Array.isArray(data.queue) || !Array.isArray(data.upcoming)) {
-    throw new Error('Spielstand fehlerhaft: Listen beschädigt');
+    throw new Error(tr('Spielstand fehlerhaft: Listen beschädigt'));
   }
   if (!Number.isFinite(data.money) || !Number.isFinite(data.day)) {
-    throw new Error('Spielstand fehlerhaft: Zahlen beschädigt');
+    throw new Error(tr('Spielstand fehlerhaft: Zahlen beschädigt'));
   }
   tiefPruefen(data);
   return data;
@@ -115,31 +116,31 @@ const zahlIn = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
  * werden entfernt, damit ein leicht beschädigter Stand trotzdem lädt.
  */
 function tiefPruefen(data) {
-  const fehler = (was) => { throw new Error(`Spielstand fehlerhaft: ${was}`); };
+  const fehler = (was) => { throw new Error(tr('Spielstand fehlerhaft: {was}', { was })); };
   for (const key of ['boats', 'berths', 'buildings', 'facilities', 'modules', 'leaving', 'logbook', 'stats']) {
-    if (!istObjekt(data[key])) fehler(`${key} ist kein Objekt`);
+    if (!istObjekt(data[key])) fehler(tr('{key} ist kein Objekt', { key }));
   }
-  if (!Number.isInteger(data.day) || !zahlIn(data.day, 1, 1e6)) fehler('Tag');
-  if (!Number.isInteger(data.stage) || !zahlIn(data.stage, 1, 20)) fehler('Stufe');
-  if (!zahlIn(data.money, -1e12, 1e12)) fehler('Geld');
-  if (!zahlIn(data.clock, 0, 1e7)) fehler('Uhrzeit');
-  if (!Number.isFinite(data.seed) || !Number.isFinite(data.rng)) fehler('Zufall');
-  if (data.ratings.length > 10000 || !data.ratings.every((r) => zahlIn(r, 0, 5))) fehler('Bewertungen');
+  if (!Number.isInteger(data.day) || !zahlIn(data.day, 1, 1e6)) fehler(tr('Tag'));
+  if (!Number.isInteger(data.stage) || !zahlIn(data.stage, 1, 20)) fehler(tr('Stufe'));
+  if (!zahlIn(data.money, -1e12, 1e12)) fehler(tr('Geld'));
+  if (!zahlIn(data.clock, 0, 1e7)) fehler(tr('Uhrzeit'));
+  if (!Number.isFinite(data.seed) || !Number.isFinite(data.rng)) fehler(tr('Zufall'));
+  if (data.ratings.length > 10000 || !data.ratings.every((r) => zahlIn(r, 0, 5))) fehler(tr('Bewertungen'));
   // Tag jeder Bewertung (Ruf über die letzten Tage, P19); fehlt in älteren Spielständen
   if (data.ratingDays != null && (!Array.isArray(data.ratingDays) || data.ratingDays.length > data.ratings.length
-    || !data.ratingDays.every((t) => Number.isInteger(t) && t >= 0))) fehler('Tage der Bewertungen');
+    || !data.ratingDays.every((t) => Number.isInteger(t) && t >= 0))) fehler(tr('Tage der Bewertungen'));
   // Auszeichnung des Hafens (P19 C5); fehlt in älteren Spielständen
   if (data.award != null && (!istObjekt(data.award)
     || !['level', 'up', 'down', 'best'].every((k) => data.award[k] == null || (Number.isInteger(data.award[k]) && zahlIn(data.award[k], 0, 1000)))))
-    fehler('Auszeichnung');
+    fehler(tr('Auszeichnung'));
   const boote = Object.entries(data.boats);
-  if (boote.length > 5000) fehler('zu viele Boote');
+  if (boote.length > 5000) fehler(tr('zu viele Boote'));
   let hoechste = 0;
   for (const [key, b] of boote) {
-    if (!istObjekt(b) || !Number.isFinite(b.id) || String(b.id) !== key) fehler(`Boot ${key}`);
-    if (typeof b.status !== 'string') fehler(`Boot ${key} ohne Zustand`);
-    for (const f of ['length', 'beam', 'draft']) if (f in b && !zahlIn(b[f], 0, 1000)) fehler(`Boot ${key}: ${f}`);
-    if (b.berthId != null && typeof b.berthId !== 'string') fehler(`Boot ${key}: Platz`);
+    if (!istObjekt(b) || !Number.isFinite(b.id) || String(b.id) !== key) fehler(tr('Boot {key}', { key }));
+    if (typeof b.status !== 'string') fehler(tr('Boot {key} ohne Zustand', { key }));
+    for (const f of ['length', 'beam', 'draft']) if (f in b && !zahlIn(b[f], 0, 1000)) fehler(tr('Boot {key}: {f}', { key, f }));
+    if (b.berthId != null && typeof b.berthId !== 'string') fehler(tr('Boot {key}: Platz', { key }));
     hoechste = Math.max(hoechste, b.id);
   }
   if (!Number.isInteger(data.nextId) || data.nextId <= hoechste) data.nextId = Math.floor(hoechste) + 1;

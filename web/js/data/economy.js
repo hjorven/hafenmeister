@@ -8,6 +8,7 @@
 //
 // Einheiten: Geld in Euro, Zeit in Spieltagen (1 Spieltag = 120 s bei 1x), Ruf in Ankern 1..5.
 // Platz-ids stammen aus web/js/data/harbor.js (erzeugt, nicht von Hand ändern).
+import { tr } from '../i18n.js';
 
 export const ECONOMY = {
   format: 1,
@@ -348,9 +349,9 @@ export const ECONOMY = {
       tage: 2,
       halten: 0.2,
       stufen: [
-        { ab: 3.8, name: 'Gastlicher Hafen' },
-        { ab: 4.2, name: 'Empfohlener Hafen' },
-        { ab: 4.6, name: 'Ausgezeichneter Hafen' },
+        { ab: 3.8, name: tr('Gastlicher Hafen') },
+        { ab: 4.2, name: tr('Empfohlener Hafen') },
+        { ab: 4.6, name: tr('Ausgezeichneter Hafen') },
       ],
     },
   },
@@ -450,54 +451,54 @@ export const ECONOMY = {
   // bringt. bautage: Nächte Bauzeit, zugleich Zahl der Bauabschnitte (höchstens drei, ui/bauen.js):
   // jeder Abschnitt wird einzeln bezahlt und ist am nächsten Morgen fertig; 0 = sofort fertig. Ersatz für umgebaute Plätze steckt im jeweiligen Stegprojekt (siehe unten).
   stufen: [
-    { stufe: 1, name: 'Bootssteg am See', ankuenfte: 8, mix: { S: 1 },
+    { stufe: 1, name: tr('Bootssteg am See'), ankuenfte: 8, mix: { S: 1 },
       ziel: { gaeste: 20, ruf: 2.5 },
-      ausbau: { id: 'dorfhafen', name: 'Dorfhafen am See', kosten: 140, bautage: 0,
+      ausbau: { id: 'dorfhafen', name: tr('Dorfhafen am See'), kosten: 140, bautage: 0,
         plaetze: ['F01'] } },
-    { stufe: 2, name: 'Dorfhafen am See', ankuenfte: 18, mix: { S: 0.45, M: 0.55 },
+    { stufe: 2, name: tr('Dorfhafen am See'), ankuenfte: 18, mix: { S: 0.45, M: 0.55 },
       ziel: { gaeste: 90, ruf: 3.0 },
       // nameOffen: Name auf Küsten, an denen der Hafen schon am offenen Wasser liegt (keine Nehrung am
       // Engpass, data/kuestennamen.js). Dort baut das Projekt Molen und Wellenbrecher statt eines Durchstichs.
       // kosten 1.500 (bis 29.11.: 2.200): beim Gästeziel ist die Kasse leer, vorher 5 bis 7 Tage nur Warten (docs/balancing.md, Prüfwelle 29.11.)
-      ausbau: { id: 'durchstich', name: 'Durchstich zur Ostsee', nameOffen: 'Molen und Wellenbrecher', kosten: 1500, bautage: 2,
+      ausbau: { id: 'durchstich', name: tr('Durchstich zur Ostsee'), nameOffen: tr('Molen und Wellenbrecher'), kosten: 1500, bautage: 2,
         plaetze: ['B23', 'B24', 'B25', 'B26', 'F02'] } },
-    { stufe: 3, name: 'Durchstich zur Ostsee', nameOffen: 'Hafen hinter der Mole', ankuenfte: 25, mix: { S: 0.32, M: 0.40, L: 0.28 },
+    { stufe: 3, name: tr('Durchstich zur Ostsee'), nameOffen: tr('Hafen hinter der Mole'), ankuenfte: 25, mix: { S: 0.32, M: 0.40, L: 0.28 },
       ziel: { gaeste: 340, ruf: 3.5 },
-      ausbau: { id: 'marina', name: 'Schwimmsteg D', kosten: 9000, bautage: 2,
+      ausbau: { id: 'marina', name: tr('Schwimmsteg D'), kosten: 9000, bautage: 2,
         plaetze: ['D01', 'D02', 'D03', 'D04', 'D05', 'D06'] } },
-    { stufe: 4, name: 'Marina', ankuenfte: 29, mix: { S: 0.24, M: 0.34, L: 0.42 },
+    { stufe: 4, name: tr('Marina'), ankuenfte: 29, mix: { S: 0.24, M: 0.34, L: 0.42 },
       ziel: { gaeste: 530, ruf: 3.8 },
-      ausbau: { id: 'aussenhafen', name: 'Außenhafen mit Kai', kosten: 19000, bautage: 3,
+      ausbau: { id: 'aussenhafen', name: tr('Außenhafen mit Kai'), kosten: 19000, bautage: 3,
         plaetze: ['K01', 'FK01', 'FK02'] } },
-    { stufe: 5, name: 'Küstenmarina', ankuenfte: 31, mix: { S: 0.20, M: 0.33, L: 0.41, XL: 0.06 },
+    { stufe: 5, name: tr('Küstenmarina'), ankuenfte: 31, mix: { S: 0.20, M: 0.33, L: 0.41, XL: 0.06 },
       ziel: { gaeste: 740, ruf: 4.2 },
       // Die Pier bringt die Plätze der Großschiffe: Kreuzfahrtpier, Marineanleger, Liegeplatz des
       // Seenotrettungskreuzers. Sie sind fest vergeben, Gastboote legen dort nicht an.
-      ausbau: { id: 'grossschiffpier', name: 'Pier für Großschiffe', kosten: 31500, bautage: 4,
+      ausbau: { id: 'grossschiffpier', name: tr('Pier für Großschiffe'), kosten: 31500, bautage: 4,
         plaetze: ['P01', 'MA01', 'MA02', 'SK01'] } },
     // Stufe 6: Großschiffe (XXL) zahlen kein Liegegeld, sie kommen als Besuche über die Services
     // kreuzfahrtterminal, marineanleger und seenotretter und bringen Geld je Besuch.
     // Keine eigene Zahl für Tagesgäste (Entscheidung Jorven, 11.11.2026).
-    { stufe: 6, name: 'Seehafen', ankuenfte: 31, mix: { S: 0.18, M: 0.32, L: 0.42, XL: 0.08 },
+    { stufe: 6, name: tr('Seehafen'), ankuenfte: 31, mix: { S: 0.18, M: 0.32, L: 0.42, XL: 0.08 },
       // Abschluss der Region: so viele Besuche großer Schiffe (Kreuzfahrtschiff, Flottenbesuch)
       // in Stufe 6, dieser Ruf und alle Plätze gebaut. Alles davon sieht der Spieler im Hafen.
       ziel: { grossschiffBesuche: 6, ruf: 4.5, allePlaetze: true },
       // P70: Das Projekt der Stufe 7 erscheint erst nach der Regionsfeier (sim.canAdvanceStage). Ziel dafür ist
       // genau der Regionsabschluss oben, darum kein eigenes Gäste- oder Rufziel (gaeste 0).
-      ausbau: { id: 'yachthafen-ost', name: 'Yachthafen Ost', kosten: 120000, bautage: 3,
+      ausbau: { id: 'yachthafen-ost', name: tr('Yachthafen Ost'), kosten: 120000, bautage: 3,
         plaetze: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E14', 'E15', 'E16', 'E17', 'E18', 'E19'] } },
     // Stufe 7 Hafenstadt (P70, docs/hafenstadt.md): Yachthafen Ost mit Steg E, Hafenpromenade mit Läden,
     // Belegungsplan in der Leitstelle. Mehr große Gäste, weil es jetzt Platz für sie gibt.
     // P71: Ziel 600 Gäste in Stufe 7 und Ruf 4,5, dann der Fähranleger (230.000 €, rund 10 Tage Einnahmen der
     // Stufe 7, docs/ausbau-stufe-7-20.md Geldrahmen). Er bringt den Platz FA01 an der Westseite der Kreuzfahrtpier;
     // die Inselfähre (services.faehre Stufe 1) fährt ab dem Morgen nach dem Bau.
-    { stufe: 7, name: 'Hafenstadt', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
+    { stufe: 7, name: tr('Hafenstadt'), ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
       ziel: { gaeste: 600, ruf: 4.5 },
-      ausbau: { id: 'faehranleger', name: 'Fähranleger', kosten: 230000, bautage: 3, plaetze: ['FA01'] } },
+      ausbau: { id: 'faehranleger', name: tr('Fähranleger'), kosten: 230000, bautage: 3, plaetze: ['FA01'] } },
     // Stufe 8 Fährhafen (P71, docs/faehrhafen.md): Inselfähre nach Fahrplan, Fahrgäste gehen in den Ort.
     // Gleich viele Boote wie Stufe 7: das Wachstum kommt über die Fähre und ihre Ausbauten (services.faehre).
     // Letzte Stufe, bis Stufe 9 (P72) gebaut ist: danach geht es mit den Saisonzielen weiter.
-    { stufe: 8, name: 'Fährhafen', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
+    { stufe: 8, name: tr('Fährhafen'), ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
       ausbau: null },
   ],
   // Hafenverbund (Welle 6, docs/ausbau-stufe-7-20.md): abschlussStufe = Stufe, in der das Abschlussziel
@@ -521,92 +522,92 @@ export const ECONOMY = {
   // (Toilettenhäuschen) schenkt der Einstieg beim ersten Öffnen von Bauen (Ü15, docs/bauen.md).
   start: { plaetze: ['A03', 'A04', 'A05', 'A06'], geld: 0 },
   stegprojekte: [
-    { id: 'a-haken',      stufe: 1, name: 'Haken an Steg A',          kosten: 80,
+    { id: 'a-haken',      stufe: 1, name: tr('Haken an Steg A'),          kosten: 80,
       plaetze: ['A01', 'A02', 'A12', 'A13'] },
-    { id: 'a-knick',      stufe: 2, name: 'Steg A verlängern',        kosten: 220,
+    { id: 'a-knick',      stufe: 2, name: tr('Steg A verlängern'),        kosten: 220,
       plaetze: ['A07', 'A08', 'A09', 'A10', 'A11'] },
-    { id: 'b-steg',       stufe: 2, name: 'Steg B',                   kosten: 200,
+    { id: 'b-steg',       stufe: 2, name: tr('Steg B'),                   kosten: 200,
       plaetze: ['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B19', 'B20'] },
-    { id: 'b-lang',       stufe: 2, name: 'Steg B verlängern',        kosten: 630,
+    { id: 'b-lang',       stufe: 2, name: tr('Steg B verlängern'),        kosten: 630,
       plaetze: ['B09', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B21', 'B22'] },
-    { id: 'b-tkopf',      stufe: 2, name: 'T-Kopf an Steg B',         kosten: 270,
+    { id: 'b-tkopf',      stufe: 2, name: tr('T-Kopf an Steg B'),         kosten: 270,
       plaetze: ['B17', 'B18', 'B27', 'B28', 'B35', 'B36'] },
-    { id: 'a-ausbau',     stufe: 3, name: 'Steg A ausbauen',          kosten: 990,
+    { id: 'a-ausbau',     stufe: 3, name: tr('Steg A ausbauen'),          kosten: 990,
       plaetze: ['A14', 'A15', 'A16', 'A17', 'A18', 'A19'] },
-    { id: 'c-steg',       stufe: 3, name: 'Hauptsteg C',              kosten: 2200,
+    { id: 'c-steg',       stufe: 3, name: tr('Hauptsteg C'),              kosten: 2200,
       plaetze: ['C01', 'C02', 'C03', 'C04', 'C05', 'C06'] },
-    { id: 'c-lang',       stufe: 3, name: 'Hauptsteg C verlängern',   kosten: 3200,
+    { id: 'c-lang',       stufe: 3, name: tr('Hauptsteg C verlängern'),   kosten: 3200,
       plaetze: ['C07', 'C08', 'C09', 'C10', 'C11', 'C12', 'C15'] },
-    { id: 'c-tkopf',      stufe: 3, name: 'T-Kopf an Steg C',         kosten: 1500,
+    { id: 'c-tkopf',      stufe: 3, name: tr('T-Kopf an Steg C'),         kosten: 1500,
       plaetze: ['C13', 'C14', 'C23', 'C24'] },
-    { id: 'c-knick',      stufe: 4, name: 'Hauptsteg C mit Knick',    kosten: 5400,
+    { id: 'c-knick',      stufe: 4, name: tr('Hauptsteg C mit Knick'),    kosten: 5400,
       plaetze: ['C16', 'C17', 'C18', 'C19', 'C20', 'C21', 'C22'] },
-    { id: 'c-stich',      stufe: 4, name: 'Stichsteg an C',           kosten: 2700,
+    { id: 'c-stich',      stufe: 4, name: tr('Stichsteg an C'),           kosten: 2700,
       plaetze: ['CS01', 'CS02', 'CS03', 'CS04'] },
-    { id: 'd-lang',       stufe: 4, name: 'Schwimmsteg D verlängern', kosten: 4700,
+    { id: 'd-lang',       stufe: 4, name: tr('Schwimmsteg D verlängern'), kosten: 4700,
       plaetze: ['D07', 'D08', 'D09', 'D10'] },
-    { id: 'd-stirn',      stufe: 4, name: 'Stirnplatz an D',          kosten: 1800,
+    { id: 'd-stirn',      stufe: 4, name: tr('Stirnplatz an D'),          kosten: 1800,
       plaetze: ['D11', 'D19'] },
-    { id: 'kai-lang',     stufe: 5, name: 'Kai verlängern',           kosten: 15000,
+    { id: 'kai-lang',     stufe: 5, name: tr('Kai verlängern'),           kosten: 15000,
       plaetze: ['K02', 'K03'] },
-    { id: 'd-gabel',      stufe: 5, name: 'Gabelung an Steg D',       kosten: 11000,
+    { id: 'd-gabel',      stufe: 5, name: tr('Gabelung an Steg D'),       kosten: 11000,
       plaetze: ['D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18'] },
-    { id: 'b-neu',        stufe: 5, name: 'Steg B verlängern',        kosten: 4000,
+    { id: 'b-neu',        stufe: 5, name: tr('Steg B verlängern'),        kosten: 4000,
       plaetze: ['B29', 'B30', 'B31', 'B32', 'B33', 'B34'] },
     // P59, D9: Yachtsteg im tiefen Wasser vor der Westmole, zwei Plätze längsseits für große Yachten
     // und Traditionssegler (XL). Mehr XL-Plätze bringen mehr XL-Gäste (A10).
-    { id: 'yachtsteg',    stufe: 6, name: 'Yachtsteg',                kosten: 13500,
+    { id: 'yachtsteg',    stufe: 6, name: tr('Yachtsteg'),                kosten: 13500,
       plaetze: ['Y01', 'Y02'] },
     // P70, Stufe 7: Steg E im Yachthafen Ost wächst nach Norden, am Kopf zwei Plätze längsseits für XL
-    { id: 'e-lang',       stufe: 7, name: 'Steg E verlängern',        kosten: 38000,
+    { id: 'e-lang',       stufe: 7, name: tr('Steg E verlängern'),        kosten: 38000,
       plaetze: ['E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26'] },
-    { id: 'e-kopf',       stufe: 7, name: 'Kopf an Steg E',           kosten: 32000,
+    { id: 'e-kopf',       stufe: 7, name: tr('Kopf an Steg E'),           kosten: 32000,
       plaetze: ['E27', 'E28'] },
   ],
 
   // ---------------------------------------------------------------- Versorgung
   // Jedes Bauwerk hat Stufen. versorgt = so viele Boote bekommen pro Abend den Wunsch erfüllt.
   bauwerke: {
-    wc: { name: 'Toilette', stufen: [
-      { name: 'Toilettenhäuschen',     abStufe: 1, kosten: 35,    versorgt: 12 },
+    wc: { name: tr('Toilette'), stufen: [
+      { name: tr('Toilettenhäuschen'),     abStufe: 1, kosten: 35,    versorgt: 12 },
       { name: 'WC-Haus',               abStufe: 2, kosten: 200,   versorgt: 40 },
-      { name: 'Sanitärgebäude',        abStufe: 3, kosten: 1500,  versorgt: 90 },
-      { name: 'Großes Sanitärgebäude', abStufe: 4, kosten: 4700,  versorgt: 200 },
+      { name: tr('Sanitärgebäude'),        abStufe: 3, kosten: 1500,  versorgt: 90 },
+      { name: tr('Großes Sanitärgebäude'), abStufe: 4, kosten: 4700,  versorgt: 200 },
     ] },
-    dusche: { name: 'Dusche', stufen: [
-      { name: 'Kaltwasserdusche',          abStufe: 2, kosten: 110,  versorgt: 20 },
-      { name: 'Duschhaus mit Warmwasser',  abStufe: 2, kosten: 400,  versorgt: 44 },
-      { name: 'Großes Duschhaus',          abStufe: 3, kosten: 2200, versorgt: 90 },
-      { name: 'Duschhaus mit Sauna',       abStufe: 4, kosten: 6300, versorgt: 200 },
+    dusche: { name: tr('Dusche'), stufen: [
+      { name: tr('Kaltwasserdusche'),          abStufe: 2, kosten: 110,  versorgt: 20 },
+      { name: tr('Duschhaus mit Warmwasser'),  abStufe: 2, kosten: 400,  versorgt: 44 },
+      { name: tr('Großes Duschhaus'),          abStufe: 3, kosten: 2200, versorgt: 90 },
+      { name: tr('Duschhaus mit Sauna'),       abStufe: 4, kosten: 6300, versorgt: 200 },
     ] },
-    essen: { name: 'Gastronomie', stufen: [
-      { name: 'Kiosk',                 abStufe: 2, kosten: 220,   versorgt: 24 },
-      { name: 'Imbiss',                abStufe: 3, kosten: 1600,  versorgt: 70 },
-      { name: 'Hafenrestaurant',       abStufe: 4, kosten: 5400,  versorgt: 140 },
-      { name: 'Restaurant mit Terrasse', abStufe: 5, kosten: 11000, versorgt: 200 },
+    essen: { name: tr('Gastronomie'), stufen: [
+      { name: tr('Kiosk'),                 abStufe: 2, kosten: 220,   versorgt: 24 },
+      { name: tr('Imbiss'),                abStufe: 3, kosten: 1600,  versorgt: 70 },
+      { name: tr('Hafenrestaurant'),       abStufe: 4, kosten: 5400,  versorgt: 140 },
+      { name: tr('Restaurant mit Terrasse'), abStufe: 5, kosten: 11000, versorgt: 200 },
     ] },
-    diesel: { name: 'Tankstelle', stufen: [
-      { name: 'Zapfsäule',      abStufe: 4, kosten: 2700, versorgt: 30 },
-      { name: 'Bootstankstelle', abStufe: 5, kosten: 6100, versorgt: 80 },
+    diesel: { name: tr('Tankstelle'), stufen: [
+      { name: tr('Zapfsäule'),      abStufe: 4, kosten: 2700, versorgt: 30 },
+      { name: tr('Bootstankstelle'), abStufe: 5, kosten: 6100, versorgt: 80 },
     ] },
     // Neue Wünsche (P31): WLAN, Waschmaschine, Absaugstation für Bordtoiletten
     // versorgt nach dem Bedarf in der Rechnung (tools/balance.mjs, höchstens rund 18 WLAN-, 17 Absaug- und
     // 10 Wäsche-Gäste am Tag): die erste Stufe reicht für den Anfang, die zweite für den vollen Hafen.
     wlan: { name: 'WLAN', stufen: [
-      { name: 'WLAN am Hafenbüro',           abStufe: 3, kosten: 400,  versorgt: 12 },
-      { name: 'WLAN-Antennen an den Stegen', abStufe: 4, kosten: 1200, versorgt: 40 },
+      { name: tr('WLAN am Hafenbüro'),           abStufe: 3, kosten: 400,  versorgt: 12 },
+      { name: tr('WLAN-Antennen an den Stegen'), abStufe: 4, kosten: 1200, versorgt: 40 },
     ] },
-    waesche: { name: 'Wäscherei', stufen: [
-      { name: 'Waschmaschine und Trockner',  abStufe: 4, kosten: 600,  versorgt: 6 },
-      { name: 'Waschsalon',                  abStufe: 5, kosten: 1400, versorgt: 20 },
+    waesche: { name: tr('Wäscherei'), stufen: [
+      { name: tr('Waschmaschine und Trockner'),  abStufe: 4, kosten: 600,  versorgt: 6 },
+      { name: tr('Waschsalon'),                  abStufe: 5, kosten: 1400, versorgt: 20 },
     ] },
-    absaugen: { name: 'Absaugstation', stufen: [
-      { name: 'Absaugstation',               abStufe: 5, kosten: 900,  versorgt: 12 },
-      { name: 'Zweite Absaugstation',        abStufe: 6, kosten: 1800, versorgt: 30 },
+    absaugen: { name: tr('Absaugstation'), stufen: [
+      { name: tr('Absaugstation'),               abStufe: 5, kosten: 900,  versorgt: 12 },
+      { name: tr('Zweite Absaugstation'),        abStufe: 6, kosten: 1800, versorgt: 30 },
     ] },
     // Strom an den Holzstegen A und B (C, D, Kai haben ihn von Anfang an)
-    strom: { name: 'Stromsäulen', stufen: [
-      { name: 'Stromsäulen an Steg B', abStufe: 3, kosten: 1100, stege: ['B'] },
+    strom: { name: tr('Stromsäulen'), stufen: [
+      { name: tr('Stromsäulen an Steg B'), abStufe: 3, kosten: 1100, stege: ['B'] },
     ] },
   },
 
@@ -662,10 +663,10 @@ export const ECONOMY = {
   // an diesem Steg. nurArt: nur Plätze dieser Platzart (Fingerstege nur an Heckpfahl-Boxen).
   nachruesten: {
     // Wie ein Schwimmsteg mit Fingern (platzarten.finger.rufBonus)
-    finger: { name: 'Fingerstege', abStufe: 3, grund: 400, jePlatz: { S: 90, M: 140, L: 200 }, anker: 0.5, nurArt: 'box' },
-    licht:  { name: 'Steglaternen', abStufe: 2, grund: 150, jePlatz: { S: 20, M: 25, L: 30, XL: 40 }, anker: 0.2 },
+    finger: { name: tr('Fingerstege'), abStufe: 3, grund: 400, jePlatz: { S: 90, M: 140, L: 200 }, anker: 0.5, nurArt: 'box' },
+    licht:  { name: tr('Steglaternen'), abStufe: 2, grund: 150, jePlatz: { S: 20, M: 25, L: 30, XL: 40 }, anker: 0.2 },
     // P31: Wasserhähne erfüllen den Wunsch Frischwasser (wuensche.wasser) für alle Plätze des Stegs
-    wasser: { name: 'Wasserhähne', abStufe: 2, grund: 90, jePlatz: { S: 10, M: 15, L: 20, XL: 30 }, anker: 0, wunsch: 'wasser' },
+    wasser: { name: tr('Wasserhähne'), abStufe: 2, grund: 90, jePlatz: { S: 10, M: 15, L: 20, XL: 30 }, anker: 0, wunsch: 'wasser' },
   },
 
   // ---------------------------------------------------------------- Hafen verschönern (P60, D8)
@@ -678,10 +679,10 @@ export const ECONOMY = {
   verschoenern: {
     anker: 0.03,
     arten: {
-      baenke:   { name: 'Bänke am Wasser', abschnitte: [{ stueck: 2, abStufe: 1, kosten: 40 }, { stueck: 3, abStufe: 3, kosten: 650 }, { stueck: 3, abStufe: 5, kosten: 3400 }, { stueck: 4, abStufe: 7, kosten: 12000 }] },
-      kuebel:   { name: 'Blumenkübel', abschnitte: [{ stueck: 3, abStufe: 1, kosten: 30 }, { stueck: 4, abStufe: 3, kosten: 480 }, { stueck: 4, abStufe: 5, kosten: 2700 }] },
-      baeume:   { name: 'Bäume', abschnitte: [{ stueck: 3, abStufe: 2, kosten: 180 }, { stueck: 4, abStufe: 4, kosten: 1600 }, { stueck: 4, abStufe: 6, kosten: 4800 }] },
-      laternen: { name: 'Laternen am Weg', abschnitte: [{ stueck: 3, abStufe: 2, kosten: 240 }, { stueck: 4, abStufe: 4, kosten: 1900 }, { stueck: 4, abStufe: 6, kosten: 5200 }] },
+      baenke:   { name: tr('Bänke am Wasser'), abschnitte: [{ stueck: 2, abStufe: 1, kosten: 40 }, { stueck: 3, abStufe: 3, kosten: 650 }, { stueck: 3, abStufe: 5, kosten: 3400 }, { stueck: 4, abStufe: 7, kosten: 12000 }] },
+      kuebel:   { name: tr('Blumenkübel'), abschnitte: [{ stueck: 3, abStufe: 1, kosten: 30 }, { stueck: 4, abStufe: 3, kosten: 480 }, { stueck: 4, abStufe: 5, kosten: 2700 }] },
+      baeume:   { name: tr('Bäume'), abschnitte: [{ stueck: 3, abStufe: 2, kosten: 180 }, { stueck: 4, abStufe: 4, kosten: 1600 }, { stueck: 4, abStufe: 6, kosten: 4800 }] },
+      laternen: { name: tr('Laternen am Weg'), abschnitte: [{ stueck: 3, abStufe: 2, kosten: 240 }, { stueck: 4, abStufe: 4, kosten: 1900 }, { stueck: 4, abStufe: 6, kosten: 5200 }] },
     },
     // Bäume wachsen nach dem Pflanzen so viele Spieltage, bis sie ausgewachsen sind
     baumWachsTage: 3,
@@ -717,10 +718,10 @@ export const ECONOMY = {
   // erfüllten Wünschen (ohne Hafenbüro fahren sie nach warten.selbstEinfahrenNach Sekunden in
   // irgendeine passende freie Box).
   hafenbuero: { stufen: [
-    { name: 'Hafenmeister mit Funk', abStufe: 2, kosten: 270,  schaltetFrei: ['allesKassieren', 'vorschau', 'anmeldung'] },
-    { name: 'Kassenautomat',         abStufe: 2, kosten: 810, schaltetFrei: ['sofortKassieren'], klassen: ['S', 'M'] },
-    { name: 'Hafenbüro',             abStufe: 3, kosten: 1700, schaltetFrei: ['vorschlag', 'nebenkosten'] },
-    { name: 'Hafenleitstelle',       abStufe: 4, kosten: 4300, schaltetFrei: ['automatik'] },
+    { name: tr('Hafenmeister mit Funk'), abStufe: 2, kosten: 270,  schaltetFrei: ['allesKassieren', 'vorschau', 'anmeldung'] },
+    { name: tr('Kassenautomat'),         abStufe: 2, kosten: 810, schaltetFrei: ['sofortKassieren'], klassen: ['S', 'M'] },
+    { name: tr('Hafenbüro'),             abStufe: 3, kosten: 1700, schaltetFrei: ['vorschlag', 'nebenkosten'] },
+    { name: tr('Hafenleitstelle'),       abStufe: 4, kosten: 4300, schaltetFrei: ['automatik'] },
   ],
   // Große Boote (L, XL, XXL) zahlen persönlich: Holt der Spieler ihre Münze selbst ab (Tippen oder
   // Strich), gibt es anteil des Liegegelds als Trinkgeld. Der Kassenautomat nimmt nur S und M.
@@ -1086,22 +1087,22 @@ export const ECONOMY = {
     mittsommer: { abStufe: 2, amTag: 7, alleTage: 18, dauer: 1, vorrang: 6, saison: [7, 7],
                   wirkung: { arrivalFactor: 1.15, visitorFactor: 1.6, serviceIncomeFactor: 1.3, extraNights: 1 },
                   menschen: { ort: 1.5, strand: 2, abends: { ort: 1.6, strand: 3 } },
-                  bauten: { grillplatz: { proTag: [60], text: 'Mittsommerfeuer am Grillplatz' },
-                            eisdiele: { proTag: [40, 70], text: 'Eis bis in die Nacht' } } },
+                  bauten: { grillplatz: { proTag: [60], text: tr('Mittsommerfeuer am Grillplatz') },
+                            eisdiele: { proTag: [40, 70], text: tr('Eis bis in die Nacht') } } },
     // Heringstage: Frühjahrsfang, nur mit Räucherei (sie ist der Grund für das Fest)
     heringstage: { abStufe: 2, braucht: 'raeucherei', amTag: 3, alleTage: 18, dauer: 1, vorrang: 5, saison: [3, 3],
                    wirkung: { visitorFactor: 1.5, serviceIncomeFactor: 1.2, kindFactor: { M4: 2 } },
                    menschen: { ort: 1.6 },
-                   bauten: { raeucherei: { proTag: [70, 140], text: 'Räucherei: Heringsbrötchen' },
-                             fischhalle: { proTag: [120, 200], text: 'Fischhalle: Heringsmarkt' } } },
+                   bauten: { raeucherei: { proTag: [70, 140], text: tr('Räucherei: Heringsbrötchen') },
+                             fischhalle: { proTag: [120, 200], text: tr('Fischhalle: Heringsmarkt') } } },
     // Holzboot-Treffen: Klassiker aus Holz und Ruderboote, mit Museumshafen auch Traditionssegler
     holzboote: { abStufe: 3, alleTage: 11, dauer: 1, vorrang: 5, saison: [3, 15],
                  wirkung: { arrivalFactor: 1.2, kindFactor: { M2: 5, S1: 2 }, visitorFactor: 1.3, ratingBonus: 0.15 },
                  menschen: { ort: 1.3 },
-                 bauten: { museumshafen: { proTag: [150, 250], text: 'Museumshafen: Holzboote ansehen',
+                 bauten: { museumshafen: { proTag: [150, 250], text: tr('Museumshafen: Holzboote ansehen'),
                                            wirkung: { kindFactor: { traditionssegler: 3 }, visitorFactor: 1.3 } },
-                           slip: { proTag: [30, 50], text: 'Slipanlage: Holzboote zu Wasser' },
-                           segelmacher: { proTag: [60, 90], text: 'Segelmacher: alte Segel flicken' } } },
+                           slip: { proTag: [30, 50], text: tr('Slipanlage: Holzboote zu Wasser') },
+                           segelmacher: { proTag: [60, 90], text: tr('Segelmacher: alte Segel flicken') } } },
     // Hanse-Woche (G9): selten und groß, zehn Tage vorher angekündigt, einmal im Jahr ab Stufe 5.
     // Plant sich neben den anderen Ereignissen (ab fünf Tagen Ankündigung: eigener Platz im Planer), die halten Abstand.
     // vorbereiten: so viele große Plätze (für L und XL) bis zum Start freihalten; jedes große Schiff
@@ -1110,8 +1111,8 @@ export const ECONOMY = {
                   wirkung: { arrivalFactor: 1.5, kindFactor: { traditionssegler: 6, M2: 2 }, sizeFactor: { XL: 2, L: 1.3 },
                     visitorFactor: 2.2, serviceIncomeFactor: 1.6, ratingBonus: 0.3 },
                   menschen: { ort: 2, strand: 1.4, abends: { ort: 1.6 } },
-                  bauten: { museumshafen: { proTag: [300, 500], text: 'Museumshafen: Hanse-Markt am Kai' },
-                            hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
+                  bauten: { museumshafen: { proTag: [300, 500], text: tr('Museumshafen: Hanse-Markt am Kai') },
+                            hafencafe: { proTag: [80, 120], text: tr('Hafencafé: Festgäste') } },
                   vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
     // ---- Nordsee (P89): eigene Feste statt Mittsommer, Heringstage und Hanse-Woche ------------------------
     // Gleiche Zahlen wie das Gegenstück an der Ostsee (Balancing gleich), nur die Bauten passen zur Nordsee.
@@ -1120,22 +1121,22 @@ export const ECONOMY = {
     krabbenfest: { abStufe: 2, amTag: 7, alleTage: 18, dauer: 1, vorrang: 6, saison: [7, 7],
                    wirkung: { arrivalFactor: 1.15, visitorFactor: 1.6, serviceIncomeFactor: 1.3, extraNights: 1 },
                    menschen: { ort: 1.6, strand: 1.5, abends: { ort: 1.8, strand: 1.5 } },
-                   bauten: { fischhalle: { proTag: [60, 100], text: 'Fischhalle: Krabbenpulen um die Wette' },
-                             hafencafe: { proTag: [40, 70], text: 'Hafencafé: Krabbenbrötchen' } } },
+                   bauten: { fischhalle: { proTag: [60, 100], text: tr('Fischhalle: Krabbenpulen um die Wette') },
+                             hafencafe: { proTag: [40, 70], text: tr('Hafencafé: Krabbenbrötchen') } } },
     // Matjestage: der erste Matjes der Saison, nur mit Räucherei (wie die Heringstage)
     matjestage: { abStufe: 2, braucht: 'raeucherei', amTag: 3, alleTage: 18, dauer: 1, vorrang: 5, saison: [3, 3],
                   wirkung: { visitorFactor: 1.5, serviceIncomeFactor: 1.2, kindFactor: { M4: 2 } },
                   menschen: { ort: 1.6 },
-                  bauten: { raeucherei: { proTag: [70, 140], text: 'Räucherei: Matjesbrötchen' },
-                            fischhalle: { proTag: [120, 200], text: 'Fischhalle: Matjesmarkt' } } },
+                  bauten: { raeucherei: { proTag: [70, 140], text: tr('Räucherei: Matjesbrötchen') },
+                            fischhalle: { proTag: [120, 200], text: tr('Fischhalle: Matjesmarkt') } } },
     // Kutterkorso: groß, einmal im Jahr ab Stufe 5 wie die Hanse-Woche. Die Kutter laufen geschmückt aus
     // (render/kutterkorso.js), große Gastschiffe kommen; Plätze freihalten wie zur Hanse-Woche.
     kutterkorso: { abStufe: 5, alleTage: 18, dauer: 2, vorrang: 9, ankuendigen: 5, saison: [11, 15],
                    wirkung: { arrivalFactor: 1.5, kindFactor: { traditionssegler: 6, M2: 2 }, sizeFactor: { XL: 2, L: 1.3 },
                      visitorFactor: 2.2, serviceIncomeFactor: 1.6, ratingBonus: 0.3 },
                    menschen: { ort: 2, strand: 1.4, abends: { ort: 1.6 } },
-                   bauten: { fischhalle: { proTag: [300, 500], text: 'Fischhalle: Krabbenmarkt am Kai' },
-                             hafencafe: { proTag: [80, 120], text: 'Hafencafé: Festgäste' } },
+                   bauten: { fischhalle: { proTag: [300, 500], text: tr('Fischhalle: Krabbenmarkt am Kai') },
+                             hafencafe: { proTag: [80, 120], text: tr('Hafencafé: Festgäste') } },
                    vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
     // Nachspiel (G3): nach dem letzten Ereignistag wirkt etwas nach (tage, wirkung). Wer vorbereitet war
     // (Sturmklar, Plätze freigehalten), bekommt zusätzlich wirkungVorbereitet. Steht im Wetterbericht.
@@ -1300,9 +1301,9 @@ export const ECONOMY = {
     // namen: Namen der Stufe 3 und ihres Ausbaus an der Nordsee (Küste mit Durchstich / offene Küste).
     // stufenNamen: Namen der ersten Stufen an der Nordsee. "am See" stimmte dort nicht: Der Hafen liegt von
     // Anfang an an einem Priel im Watt (Prüfwelle 29.11.); der Ausbau aus Stufe 1 heißt wie Stufe 2.
-    stufenNamen: { 1: 'Bootssteg am Priel', 2: 'Dorfhafen am Priel' },
+    stufenNamen: { 1: tr('Bootssteg am Priel'), 2: tr('Dorfhafen am Priel') },
     schleuse: { abStufe: 3, takt: 16, offen: 7,
-      namen: { ausbau: 'Durchstich mit Schleuse', ausbauOffen: 'Seeschleuse zwischen den Molen', stufe: 'Hafen mit Schleuse', stufeOffen: 'Hafen mit Seeschleuse' } },
+      namen: { ausbau: tr('Durchstich mit Schleuse'), ausbauOffen: tr('Seeschleuse zwischen den Molen'), stufe: tr('Hafen mit Schleuse'), stufeOffen: tr('Hafen mit Seeschleuse') } },
     // Freischalten und Start (Teil 5): Die Nordsee wird frei, sobald ein Ostsee-Hafen Stufe abStufe erreicht.
     // Startgeld eines neuen Nordsee-Hafens aus dem Ruf des besten Ostsee-Hafens: je Anker geldJeAnker Euro,
     // auf volle Hundert gerundet, mindestens geldMin, höchstens geldMax (save/reviere.js).
@@ -1329,11 +1330,11 @@ export const ECONOMY = {
     belohnung: { jeZiel: 7000, alleZiele: 14000 },
     // Rang nach gesammelten Sternen (ein Stern je erreichtem Saisonziel)
     raenge: [
-      { sterne: 0,  titel: 'Hafenmeister' },
-      { sterne: 4,  titel: 'Leitender Hafenmeister' },
-      { sterne: 10, titel: 'Hafenkapitän' },
-      { sterne: 18, titel: 'Hafendirektor' },
-      { sterne: 28, titel: 'Ehrenhafenmeister' },
+      { sterne: 0,  titel: tr('Hafenmeister') },
+      { sterne: 4,  titel: tr('Leitender Hafenmeister') },
+      { sterne: 10, titel: tr('Hafenkapitän') },
+      { sterne: 18, titel: tr('Hafendirektor') },
+      { sterne: 28, titel: tr('Ehrenhafenmeister') },
     ],
   },
 };

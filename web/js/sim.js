@@ -9,6 +9,7 @@ import { liegeGeometrie, platzGrenzen, nachbarFrei } from './data/liegelage.js';
 import { FLOTTILLEN_ARTEN, FLOTTILLEN_NAMEN } from './data/flottillen.js';
 import { stufenWert } from './data/stufen-werte.js';
 import { regelModifikator, regelAn } from './data/herausforderungen.js';
+import { tr as tr_ } from './i18n.js';
 
 // ---------------------------------------------------------------------------
 // Kontext: Daten einlesen und nachschlagbar machen
@@ -76,7 +77,7 @@ export function createContext({ boatTypes = [], berths, harbor, rules = RULES } 
  * Gibt eine Funktion zum Aushängen zurück.
  */
 export function addHook(ctx, name, fn) {
-  if (!ctx.hooks[name]) throw new Error(`Unbekannter Hook: ${name}`);
+  if (!ctx.hooks[name]) throw new Error(tr_('Unbekannter Hook: {name}', { name }));
   ctx.hooks[name].push(fn);
   return () => {
     const i = ctx.hooks[name].indexOf(fn);
@@ -122,7 +123,7 @@ function range(v) {
 
 function normalizeType(raw) {
   const t = dealias(raw);
-  if (!t.id || !t.size) throw new Error(`Bootsart ohne id oder size: ${JSON.stringify(raw)}`);
+  if (!t.id || !t.size) throw new Error(tr_('Bootsart ohne id oder size: {stringify}', { stringify: JSON.stringify(raw) }));
   const minStage = t.minStage ?? 1;
   return {
     weight: 1,
@@ -2327,7 +2328,7 @@ function endTrip(boat, events) {
  */
 export function berthState(state, ctx, berthId) {
   const berth = ctx.berthById[berthId];
-  if (!berth || !berthAvailable(state, berth)) return 'aus';
+  if (!berth || !berthAvailable(state, berth)) return tr_('aus');
   const boat = state.boats[state.berths[berthId]];
   if (boat) return boat.trip?.away ? 'ausflug' : 'belegt';
   if (state.leaving?.[berthId]) return 'belegt';

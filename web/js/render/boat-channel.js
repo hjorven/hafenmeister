@@ -3,6 +3,7 @@
 // bis der aktuelle Konvoi die Engstelle verlassen hat. Reihenfolge nach Ankunft (FIFO).
 // Anders als im Patch gilt die Freigabe nur, solange das Boot in der Engstelle ist, nicht fuer die
 // ganze Fahrt; welche Stellen eng sind, ergibt sich aus der Karte (world/fahrwasser.js).
+import { tr } from '../i18n.js';
 export class ChannelLock {
   constructor(maxKonvoi = 3) {
     this.maxKonvoi = Math.max(1, maxKonvoi | 0);
@@ -16,7 +17,7 @@ export class ChannelLock {
   // faellt aus der Schlange und haelt den Gegenverkehr nicht mehr auf.
   // vorrang: Auslaufende (Hafenregel). Ist die Engstelle frei, faehrt zuerst die Richtung des
   // aeltesten wartenden Auslaufenden; Einlaufende warten, bis kein Auslaufender mehr ansteht.
-  request(boat, richtung = 'ein', bild = null, vorrang = false) {
+  request(boat, richtung = tr('ein'), bild = null, vorrang = false) {
     if (this.aktiv.has(boat)) return true;
     if (bild != null) this.queue = this.queue.filter((e) => e.boat === boat || e.bild == null || bild - e.bild <= 20);
     const q = this.queue.find((e) => e.boat === boat);

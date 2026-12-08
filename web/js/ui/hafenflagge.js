@@ -11,6 +11,7 @@ import {
   flaggeZeichnen, flaggeSauber, flaggeAusSeed, flaggeBeschreibung, passendeZeichenFarbe, hafenNameSauber,
   gleicheFlagge, musterVon,
 } from '../data/hafenflagge.js';
+import { tr } from '../i18n.js';
 
 const CSS = `
 .hm-fl{display:flex;flex-direction:column;gap:8px}
@@ -106,13 +107,13 @@ export function flaggenBaukasten({ flagge, beiAenderung = () => {}, zufall = Mat
 
   const vorschau = flaggenCanvas(f, 6);
   vorschau.setAttribute('role', 'img');
-  const wuerfel = knopf('Würfeln', () => {
+  const wuerfel = knopf(tr('Würfeln'), () => {
     f = flaggeAusSeed(Math.floor(zufall() * 2 ** 32));
     zeichenFarbeFest = false;
     geaendert();
   });
   wuerfel.dataset.flagge = 'wuerfeln';
-  const leiste = el('div', { class: 'hm-fl-reiter', role: 'tablist', 'aria-label': 'Teil der Flagge' });
+  const leiste = el('div', { class: 'hm-fl-reiter', role: 'tablist', 'aria-label': tr('Teil der Flagge') });
   const feld = el('div', { class: 'hm-fl-feld' });
   const hinweis = el('p', { class: 'hm-fl-hinweis' });
   const element = el('div', { class: 'hm-fl' },
@@ -127,10 +128,10 @@ export function flaggenBaukasten({ flagge, beiAenderung = () => {}, zufall = Mat
 
   function reiterListe() {
     const m = musterVon(f.muster);
-    const out = [['muster', 'Muster']];
-    for (let i = 0; i < (m?.felder ?? 1); i++) out.push([`farbe${i}`, m.felder === 1 ? 'Farbe' : `Farbe ${i + 1}`]);
-    out.push(['zeichen', 'Zeichen']);
-    if (f.zeichen !== 'keins') out.push(['zeichenfarbe', 'Zeichenfarbe']);
+    const out = [['muster', tr('Muster')]];
+    for (let i = 0; i < (m?.felder ?? 1); i++) out.push([`farbe${i}`, m.felder === 1 ? tr('Farbe') : tr('Farbe {x}', { x: i + 1 })]);
+    out.push(['zeichen', tr('Zeichen')]);
+    if (f.zeichen !== 'keins') out.push(['zeichenfarbe', tr('Zeichenfarbe')]);
     return out;
   }
 
@@ -157,7 +158,7 @@ export function flaggenBaukasten({ flagge, beiAenderung = () => {}, zufall = Mat
 
   function zeichne() {
     neuMalen(vorschau, f, 6);
-    vorschau.setAttribute('aria-label', `Flagge: ${flaggeBeschreibung(f)}`);
+    vorschau.setAttribute('aria-label', tr('Flagge: {flaggeBeschreibung}', { flaggeBeschreibung: flaggeBeschreibung(f) }));
     const liste = reiterListe();
     if (!liste.some(([id]) => id === reiter)) reiter = 'muster';
     leiste.replaceChildren(...liste.map(([id, text]) => {
@@ -170,7 +171,7 @@ export function flaggenBaukasten({ flagge, beiAenderung = () => {}, zufall = Mat
     feld.replaceChildren();
     hinweis.textContent = '';
     if (reiter === 'muster') {
-      const r = el('div', { class: 'hm-fl-raster', role: 'radiogroup', 'aria-label': 'Muster' });
+      const r = el('div', { class: 'hm-fl-raster', role: 'radiogroup', 'aria-label': tr('Muster') });
       for (const m of FLAGGEN_MUSTER) {
         const probe = { ...f, muster: m.id, zeichen: 'keins' };
         r.append(wahlKnopf(f.muster === m.id, m.name, flaggenCanvas(probe, 2), () => { f.muster = m.id; geaendert(); }, { muster: m.id }));
@@ -179,17 +180,17 @@ export function flaggenBaukasten({ flagge, beiAenderung = () => {}, zufall = Mat
       hinweis.textContent = musterVon(f.muster)?.name ?? '';
     } else if (reiter.startsWith('farbe')) {
       const i = Number(reiter.slice(5));
-      feld.append(farbKnoepfe(f.farben[i], (id) => { f.farben[i] = id; geaendert(); }, `Farbe ${i + 1}`));
+      feld.append(farbKnoepfe(f.farben[i], (id) => { f.farben[i] = id; geaendert(); }, tr('Farbe {x}', { x: i + 1 })));
       hinweis.textContent = FLAGGEN_FARBEN.find((x) => x.id === f.farben[i])?.name ?? '';
     } else if (reiter === 'zeichen') {
-      const r = el('div', { class: 'hm-fl-raster', role: 'radiogroup', 'aria-label': 'Zeichen' });
+      const r = el('div', { class: 'hm-fl-raster', role: 'radiogroup', 'aria-label': tr('Zeichen') });
       for (const z of FLAGGEN_ZEICHEN) {
         r.append(wahlKnopf(f.zeichen === z.id, z.name, zeichenCanvas(z), () => { f.zeichen = z.id; geaendert(); }, { zeichen: z.id }));
       }
       feld.append(r);
       hinweis.textContent = FLAGGEN_ZEICHEN.find((x) => x.id === f.zeichen)?.name ?? '';
     } else if (reiter === 'zeichenfarbe') {
-      feld.append(farbKnoepfe(f.zeichenFarbe, (id) => { f.zeichenFarbe = id; zeichenFarbeFest = true; geaendert(); }, 'Zeichenfarbe'));
+      feld.append(farbKnoepfe(f.zeichenFarbe, (id) => { f.zeichenFarbe = id; zeichenFarbeFest = true; geaendert(); }, tr('Zeichenfarbe')));
       hinweis.textContent = FLAGGEN_FARBEN.find((x) => x.id === f.zeichenFarbe)?.name ?? '';
     }
   }
@@ -212,8 +213,8 @@ export function namensFeld({ wert, id = 'hm-hafen-name', beiAenderung = () => {}
     const sauber = hafenNameSauber(input.value, '');
     const n = Array.from(sauber).length;
     rest.textContent = sauber !== input.value.replace(/\s+/g, ' ').trim() && input.value.trim()
-      ? `Wird gespeichert als: ${sauber || '(leer)'}`
-      : `${n} von ${NAME_MAX} Zeichen`;
+      ? tr('Wird gespeichert als: {x}', { x: sauber || '(leer)' })
+      : tr('{n} von {NAME_MAX} Zeichen', { n, NAME_MAX });
   };
   input.addEventListener('input', () => { zaehle(); beiAenderung(input.value); });
   zaehle();
@@ -230,13 +231,13 @@ export function init(game) {
     // Stil des Spielstand-Fensters (hm-sp) mitnutzen
     game.spielstand?.stil?.();
     stil();
-    const startName = st.harborName || game.spielstand?.platz?.()?.name || 'Mein Hafen';
+    const startName = st.harborName || game.spielstand?.platz?.()?.name || tr('Mein Hafen');
     const startFlagge = flaggeSauber(st.flagge, st.seed);
     const backdrop = el('div', { class: 'hm-save-backdrop', 'data-art': 'hafenflagge' });
     const box = el('div', { class: 'hm-sp hm-px', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'hm-fl-titel', id: 'hm-hafenflagge' });
-    const titel = el('h2', { id: 'hm-fl-titel' }, 'Name und Flagge');
-    const zu = el('button', { type: 'button', class: 'hm-sp-zu', 'aria-label': 'Schließen', onclick: () => zumachen() });
-    if (getComputedStyle(document.documentElement).getPropertyValue('--px-zu')) zu.dataset.sym = '1';
+    const titel = el('h2', { id: 'hm-fl-titel' }, tr('Name und Flagge'));
+    const zu = el('button', { type: 'button', class: 'hm-sp-zu', 'aria-label': tr('Schließen'), onclick: () => zumachen() });
+    if (getComputedStyle(document.documentElement).getPropertyValue(tr('--px-zu'))) zu.dataset.sym = '1';
     const inhalt = el('div', { class: 'hm-sp-inhalt' });
     const msg = el('p', { class: 'hm-sp-msg', role: 'status' });
     box.append(el('div', { class: 'hm-sp-kopf' }, titel, zu), inhalt);
@@ -244,12 +245,12 @@ export function init(game) {
 
     const name = namensFeld({ wert: startName, beiAenderung: () => pruefe() });
     const bk = flaggenBaukasten({ flagge: startFlagge, beiAenderung: () => pruefe() });
-    const ok = knopf('Übernehmen', () => uebernehmen(), 'hm-primaer breit');
+    const ok = knopf(tr('Übernehmen'), () => uebernehmen(), 'hm-primaer breit');
     ok.id = 'hm-fl-ok';
     inhalt.append(msg,
-      el('h3', {}, el('label', { for: 'hm-hafen-name' }, 'Name des Hafens')), name.input, name.rest,
-      el('h3', {}, 'Flagge'), bk.element,
-      el('p', { class: 'hm-sp-info', style: 'margin-top:8px' }, 'Die Flagge weht am Mast beim Hafenmeister und am Schild an der Einfahrt.'),
+      el('h3', {}, el('label', { for: 'hm-hafen-name' }, tr('Name des Hafens'))), name.input, name.rest,
+      el('h3', {}, tr('Flagge')), bk.element,
+      el('p', { class: 'hm-sp-info', style: 'margin-top:8px' }, tr('Die Flagge weht am Mast beim Hafenmeister und am Schild an der Einfahrt.')),
       ok);
     function pruefe() {
       const n = hafenNameSauber(name.wert(), startName);
@@ -269,7 +270,7 @@ export function init(game) {
         game.audio?.play?.('klick');
         zumachen();
       } catch (err) {
-        msg.textContent = String(err?.message ?? 'Das hat nicht geklappt.');
+        msg.textContent = String(err?.message ?? tr('Das hat nicht geklappt.'));
         msg.classList.add('fehler');
       }
     }
@@ -293,7 +294,7 @@ export function init(game) {
 
   // Eintrag im Menü (ui/oberflaeche.js sortiert ihn ein)
   if (!document.getElementById('btn-hafenflagge')) {
-    const b = el('button', { type: 'button', id: 'btn-hafenflagge', class: 'hud-btn', 'aria-label': 'Name und Flagge des Hafens' }, 'Name und Flagge');
+    const b = el('button', { type: 'button', id: 'btn-hafenflagge', class: 'hud-btn', 'aria-label': tr('Name und Flagge des Hafens') }, tr('Name und Flagge'));
     b.addEventListener('click', () => oeffnen());
     const save = document.getElementById('btn-save');
     if (save) save.after(b); else (document.getElementById('hud') ?? document.body).append(b);

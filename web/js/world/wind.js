@@ -17,6 +17,7 @@
 //   wellenweg(raster, x, z, grad, cfg)         Meter (gedämpft)
 //   windLage(weg, cfg)                         'offen' | 'normal' | 'geschuetzt'
 //   bugGegenWind(bugGradPlan, windGrad)        Kosinus: 1 = Bug genau in den Wind, -1 = Wind von achtern
+import { tr } from '../i18n.js';
 
 const RAD = Math.PI / 180;
 
@@ -29,7 +30,7 @@ function hash(seed, a, b = 0) {
 
 /** Himmelsrichtungen als Grad (aus der der Wind kommt), wie in ECONOMY.wind.richtungen. */
 export const RICHTUNG_GRAD = { ost: 0, nordost: 45, nord: 90, nordwest: 135, west: 180, suedwest: 225, sued: 270, suedost: 315 };
-const NAMEN = ['Ost', 'Nordost', 'Nord', 'Nordwest', 'West', 'Südwest', 'Süd', 'Südost'];
+const NAMEN = [tr('Ost'), tr('Nordost'), tr('Nord'), tr('Nordwest'), tr('West'), tr('Südwest'), tr('Süd'), tr('Südost')];
 
 /** Name der Himmelsrichtung, aus der der Wind kommt. */
 export function richtungsName(grad) {

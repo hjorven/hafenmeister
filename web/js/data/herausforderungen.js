@@ -15,14 +15,15 @@
 // Erfolge, die in einem solchen Hafen erreicht werden, tragen die Regeln mit (features/erfolge-daten.js).
 //
 // Neue Regeln nur hinten anhängen: Ihre Stelle in REGELN ist ihr Bit im Hafen-Code.
+import { tr } from '../i18n.js';
 
 export const REGELN = [
-  { id: 'segler', name: 'Nur Segler', kurz: 'Nur Segler', sym: 'wind',
-    text: 'Motorboote bleiben weg. Es kommen nur Segler, Ruderer und Paddler: weniger Gäste, jeder zählt.' },
-  { id: 'ohneBuero', name: 'Ohne Hafenbüro', kurz: 'Ohne Büro', sym: 'muenze',
-    text: 'Kein Funk, kein Kassenautomat, keine Leitstelle, keine Preistafel. Einweisen und Kassieren bleibt Handarbeit.' },
-  { id: 'doppelt', name: 'Doppelte Ankünfte', kurz: 'Doppelt', sym: 'holzboot',
-    text: 'Doppelt so viele Boote wollen herein. Wer keinen Platz findet, fährt weiter und schimpft.' },
+  { id: 'segler', name: tr('Nur Segler'), kurz: tr('Nur Segler'), sym: 'wind',
+    text: tr('Motorboote bleiben weg. Es kommen nur Segler, Ruderer und Paddler: weniger Gäste, jeder zählt.') },
+  { id: 'ohneBuero', name: tr('Ohne Hafenbüro'), kurz: tr('Ohne Büro'), sym: 'muenze',
+    text: tr('Kein Funk, kein Kassenautomat, keine Leitstelle, keine Preistafel. Einweisen und Kassieren bleibt Handarbeit.') },
+  { id: 'doppelt', name: tr('Doppelte Ankünfte'), kurz: tr('Doppelt'), sym: 'holzboot',
+    text: tr('Doppelt so viele Boote wollen herein. Wer keinen Platz findet, fährt weiter und schimpft.') },
 ];
 export const REGEL_BY_ID = new Map(REGELN.map((r) => [r.id, r]));
 

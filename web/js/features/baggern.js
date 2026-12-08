@@ -19,10 +19,11 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export const REGELN = ECONOMY.baggern ?? null;
 export const KEY = (steg) => `${sim.DREDGE_PREFIX}${steg}`;
-export const stegName = (id) => HAFEN.stege?.[id] ?? `Steg ${id}`;
+export const stegName = (id) => HAFEN.stege?.[id] ?? tr('Steg {id}', { id });
 
 export function hat(state, steg) {
   return !!state?.buildings?.[KEY(steg)];
@@ -249,8 +250,8 @@ export function ankerMalus(boat) {
 export function kartenSatz(state, b) {
   if (!b || !state || b.aufGrund == null) return null;
   const anker = (NW?.anker ?? 0).toLocaleString('de-DE');
-  if (b.aufGrund === state.day) return `Niedrigwasser: Der Kiel sitzt im Schlick. Die Crew ist unruhig (−${anker} Anker).`;
-  return `Lag bei Niedrigwasser mit dem Kiel im Schlick (−${anker} Anker).`;
+  if (b.aufGrund === state.day) return tr('Niedrigwasser: Der Kiel sitzt im Schlick. Die Crew ist unruhig (−{anker} Anker).', { anker });
+  return tr('Lag bei Niedrigwasser mit dem Kiel im Schlick (−{anker} Anker).', { anker });
 }
 
 /** Hooks in einen Regel-Kontext hängen (Browser über api.addHook, Werkzeuge über sim.addHook). */
@@ -294,8 +295,8 @@ export async function init(game) {
     if (m < 0 && gesagt !== st().day && st().phase !== 'night') {
       gesagt = st().day;
       const cm = Math.round(-m * 100);
-      game.banner?.zeige?.('welle', `Niedrigwasser: ${cm} cm unter Mittel`,
-        'Westwind drückt das Wasser hinaus. Boote mit viel Tiefgang passen nur an tiefe Plätze.', 8);
+      game.banner?.zeige?.('welle', tr('Niedrigwasser: {cm} cm unter Mittel', { cm }),
+        tr('Westwind drückt das Wasser hinaus. Boote mit viel Tiefgang passen nur an tiefe Plätze.'), 8);
     }
   };
   game.on('weather', melde);

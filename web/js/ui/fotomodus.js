@@ -5,6 +5,7 @@
 // Ereignisse: sendet 'foto:an', 'foto:aus', 'foto:bild' (fuer Ton, z. B. Ausloeser), hoert auf 'ui:cancel'.
 // Taste P schaltet den Fotomodus, Escape beendet ihn (F ist Vorspulen, ui/input-pc.js).
 import { einFenster } from './fenster.js';
+import { tr } from '../i18n.js';
 
 const CSS = `
 body.hm.foto .hud { display: none !important; }
@@ -48,8 +49,8 @@ export function init(game) {
   btn.type = 'button';
   btn.className = 'hud-btn';
   btn.id = 'btn-foto';
-  btn.textContent = 'Foto';
-  btn.setAttribute('aria-label', 'Fotomodus: Leisten ausblenden und Bild sichern');
+  btn.textContent = tr('Foto');
+  btn.setAttribute('aria-label', tr('Fotomodus: Leisten ausblenden und Bild sichern'));
   const top = document.getElementById('hud-top');
   const anchor = document.getElementById('btn-overview');
   if (top) top.insertBefore(btn, anchor && anchor.parentNode === top ? anchor : null);
@@ -66,10 +67,10 @@ export function init(game) {
     leiste.appendChild(b);
     return b;
   };
-  const btnBild = mk('Bild sichern', 'Bild des Hafens als Datei sichern');
-  const btnFlug = mk('Rundflug', 'Kamera langsam über den Hafen gleiten lassen');
+  const btnBild = mk(tr('Bild sichern'), tr('Bild des Hafens als Datei sichern'));
+  const btnFlug = mk(tr('Rundflug'), tr('Kamera langsam über den Hafen gleiten lassen'));
   btnFlug.setAttribute('aria-pressed', 'false');
-  const btnZurueck = mk('Zurück', 'Fotomodus beenden');
+  const btnZurueck = mk(tr('Zurück'), tr('Fotomodus beenden'));
   root.appendChild(leiste);
 
   const blitz = document.createElement('div');

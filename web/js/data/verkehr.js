@@ -3,6 +3,7 @@
 // (x nach Osten, y nach Norden) wie web/js/data/harbor.js.
 
 import { HAFEN } from './harbor.js';
+import { tr } from '../i18n.js';
 
 export const U = 0.62;                                    // Meter je Planeinheit (wie harbor.js)
 export const welt = (px, py) => ({ x: px * U, z: -py * U });
@@ -58,9 +59,9 @@ SEE[6] = SEE[5].map((b, i) => (i === 0 ? { ...b, pts: b.pts.map(([x, y]) => (x =
  */
 export const GROSSE_GAESTE = [
   // Lagen aus data/besuchswege.js (AUFTRITTE) und harbor.js Stufe 6, Rumpf mit Länge und Breite
-  { name: 'Kreuzfahrtschiff an P01', rechteck: { x0: -146, x1: -98, y0: 234, y1: 527 } },
-  { name: 'Korvette und Minenjagdboot an MA01/MA02', rechteck: { x0: -336, x1: -284, y0: 224, y1: 372 } },
-  { name: 'Traditionssegler vor Anker', rechteck: { x0: -202, x1: -188, y0: 270, y1: 474 } },
+  { name: tr('Kreuzfahrtschiff an P01'), rechteck: { x0: -146, x1: -98, y0: 234, y1: 527 } },
+  { name: tr('Korvette und Minenjagdboot an MA01/MA02'), rechteck: { x0: -336, x1: -284, y0: 224, y1: 372 } },
+  { name: tr('Traditionssegler vor Anker'), rechteck: { x0: -202, x1: -188, y0: 270, y1: 474 } },
 ];
 
 // Bahn seitlich versetzt (d in Planeinheiten, positiv = links in Fahrtrichtung), damit nicht jedes Boot

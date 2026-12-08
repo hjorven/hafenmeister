@@ -18,6 +18,7 @@
 // dienste kommen aus den Spielregeln (boat.dienste, gesetzt beim Ankommen ueber dienstBeiAnkunft).
 import { SERVICES, RUF_BONUS_MAX, STURMSCHUTZ_MAX, WAHLPLAETZE } from '../data/services.js';
 import { zufallAus } from '../random.js';
+import { tr } from '../i18n.js';
 
 export function neuerZustand() {
   return { gebaut: {}, besuche: {}, summe: {} };
@@ -44,7 +45,7 @@ export function mitZahlen(katalog, ueberschreiben) {
 // Besuchsarten, deren Tagesgaeste in den Ort gehen und dort Geld lassen (wirkung.tagesgaeste, P23 F7).
 // Die taegliche Ausflugsfahrt gehoert nicht dazu: ihre Gaeste kommen schon ueber den Kiosk.
 // Die Fahrgäste der Inselfähre (P71) gehen auch in den Ort.
-export const TAGESGAESTE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', 'tag-der-seenotretter', 'faehre'];
+export const TAGESGAESTE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', tr('tag-der-seenotretter'), 'faehre'];
 // So viele Saisontage merkt sich die Bilanz je Service
 const VERLAUF_TAGE = 6;
 
@@ -62,14 +63,14 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
   // Liefert { ok, stufe, def, kosten, fehlt: [Text] } oder { ok: false, fertig: true }.
   function pruefe(z, id, kontext = {}) {
     const s = byId[id];
-    if (!s) return { ok: false, fehlt: ['Unbekannter Service'] };
+    if (!s) return { ok: false, fehlt: [tr('Unbekannter Service')] };
     const n = stufeVon(z, id);
-    if (n >= s.stufen.length) return { ok: false, fertig: true, stufe: n, fehlt: ['Voll ausgebaut'] };
+    if (n >= s.stufen.length) return { ok: false, fertig: true, stufe: n, fehlt: [tr('Voll ausgebaut')] };
     const def = s.stufen[n];
     const fehlt = [];
     const abStufe = def.abStufe ?? s.abStufe;
     if ((kontext.stufe ?? 1) < abStufe) fehlt.push(`ab Ausbaustufe ${abStufe}`);
-    if (def.ruf != null && (kontext.ruf ?? 0) < def.ruf) fehlt.push(`Ruf ${zahl(def.ruf)}`);
+    if (def.ruf != null && (kontext.ruf ?? 0) < def.ruf) fehlt.push(tr('Ruf {zahl}', { zahl: zahl(def.ruf) }));
     for (const b of def.braucht ?? []) {
       if (stufeVon(z, b.id) < (b.stufe ?? 1)) fehlt.push(byId[b.id]?.stufen[(b.stufe ?? 1) - 1]?.name ?? b.id);
     }
@@ -207,24 +208,24 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     let dauerlieger = 0;
     if (tag.winter) {
       // Im Winter laufen nur Winterlager und Werft, alles andere ruht.
-      if (w.winter?.proTag) { betrag += w.winter.proTag; teile.push('Winter'); }
+      if (w.winter?.proTag) { betrag += w.winter.proTag; teile.push(tr('Winter')); }
       if (dl?.winter) {
         dauerlieger = dauer.filter((d) => d.winterlager).length;
-        if (dauerlieger) { betrag += dauerlieger * dl.winter; teile.push(`${dauerlieger} Dauerlieger an Land`); }
+        if (dauerlieger) { betrag += dauerlieger * dl.winter; teile.push(tr('{dauerlieger} Dauerlieger an Land', { dauerlieger })); }
       }
       return { betrag, teile, kunden, trailer, abendgaeste, dauerlieger };
     }
     if (dl?.krantage && krantag(tag)) {
       // Erster Saisontag: Boote und Masten kommen wieder hinein; letzter: heraus (nicht wer gekündigt hat)
       dauerlieger = dauer.filter((d) => !(d.kuendigung && krantag(tag) === 'herbst')).length;
-      if (dauerlieger) { betrag += dauerlieger * dl.preis; teile.push(`Krantag: ${dauerlieger} Dauerlieger`); }
+      if (dauerlieger) { betrag += dauerlieger * dl.preis; teile.push(tr('Krantag: {dauerlieger} Dauerlieger', { dauerlieger })); }
     } else if (dl?.anteil) {
       dauerlieger = zufallsRunden(dauer.filter((d) => d.imHafen).length * dl.anteil, rng);
-      if (dauerlieger) { betrag += dauerlieger * dl.preis; teile.push(dauerlieger === 1 ? '1 Dauerlieger' : `${dauerlieger} Dauerlieger`); }
+      if (dauerlieger) { betrag += dauerlieger * dl.preis; teile.push(dauerlieger === 1 ? '1 Dauerlieger' : tr('{dauerlieger} Dauerlieger', { dauerlieger })); }
     }
     if (w.proTag) {
       const f = wf(w.wetter);
-      if (f > 0) { betrag += w.proTag * f; teile.push('Tagesgeschäft'); }
+      if (f > 0) { betrag += w.proTag * f; teile.push(tr('Tagesgeschäft')); }
     }
     // Auslastung (F5): Kunden sind ein Anteil der Crews im Hafen, bei schlechtem Wetter weniger
     if (w.kunden) {
@@ -234,20 +235,20 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
         let f = 1;
         for (const syn of w.synergie ?? []) if (stufeVon(z, syn.id) > 0) f *= syn.faktor;
         betrag += kunden * w.kunden.preis * f;
-        teile.push(kunden === 1 ? '1 Crew' : `${kunden} Crews`);
+        teile.push(kunden === 1 ? '1 Crew' : tr('{kunden} Crews', { kunden }));
       }
     }
     if (w.trailer) {
       trailer = menge(w.trailer, wetter, tag.tag, id, 1, tag.erwartet);
-      if (trailer > 0) { betrag += trailer * w.trailer.preis; teile.push(trailer === 1 ? '1 Trailerboot' : `${trailer} Trailerboote`); }
+      if (trailer > 0) { betrag += trailer * w.trailer.preis; teile.push(trailer === 1 ? '1 Trailerboot' : tr('{trailer} Trailerboote', { trailer })); }
     }
     if (w.abendgaeste) {
       abendgaeste = menge(w.abendgaeste, wetter, tag.tag, id, 2, tag.erwartet);
-      if (abendgaeste > 0) { betrag += abendgaeste * w.abendgaeste.preis; teile.push(`${abendgaeste} Gäste am Abend`); }
+      if (abendgaeste > 0) { betrag += abendgaeste * w.abendgaeste.preis; teile.push(tr('{abendgaeste} Gäste am Abend', { abendgaeste })); }
     }
     if (w.tagesgaeste && tg > 0) {
       const ein = (tg / 100) * w.tagesgaeste * wf(w.wetter);
-      if (ein > 0) { betrag += ein; teile.push('Tagesgäste'); }
+      if (ein > 0) { betrag += ein; teile.push(tr('Tagesgäste')); }
     }
     return { betrag, teile, kunden, trailer, abendgaeste, dauerlieger };
   }
@@ -312,7 +313,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
           const n = b.fahrten ?? 1;
           const ein = Math.round(b.einnahme * f * n);
           const gaeste = Math.round((b.gaeste ?? 0) * f * n);
-          plus(id, ein, b.fahrten ? `${b.text}: ${n} Abfahrten` : b.text);
+          plus(id, ein, b.fahrten ? tr('{text}: {n} Abfahrten', { text: b.text, n }) : b.text);
           out.besuche.push({ id, art: b.art, tag: tag.tag, dauer: b.dauer ?? 1, einnahme: ein,
             gaeste, ruf: b.ruf ?? 0, text: b.text, ...(b.fahrten ? { fahrten: n } : {}) });
           if (TAGESGAESTE_BESUCHE.includes(b.art)) tagesgaeste += gaeste;
@@ -387,8 +388,8 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
   }
 
   function diensteText(id, n) {
-    const wort = { mastenkran: ['Mast gelegt', 'Masten gelegt'], fahrradverleih: ['Radtour', 'Radtouren'],
-      travellift: ['Reparatur', 'Reparaturen'] }[id] ?? ['Auftrag', 'Aufträge'];
+    const wort = { mastenkran: [tr('Mast gelegt'), tr('Masten gelegt')], fahrradverleih: [tr('Radtour'), tr('Radtouren')],
+      travellift: [tr('Reparatur'), tr('Reparaturen')] }[id] ?? [tr('Auftrag'), tr('Aufträge')];
     return `${n} ${n === 1 ? wort[0] : wort[1]}`;
   }
 

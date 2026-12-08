@@ -2,6 +2,7 @@
 // Wirkung eines Services als Satz und die Wahl des naechsten sinnvollen Schritts.
 import { ECONOMY } from '../data/economy.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
+import { tr } from '../i18n.js';
 
 export const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 export const num1 = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -9,14 +10,14 @@ export const num1 = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1,
 export const WUNSCH = Object.fromEntries(Object.entries(WUNSCH_TEXTE).map(([k, t]) => [k, t.mit]));
 export const WUNSCH_KURZ = Object.fromEntries(Object.entries(WUNSCH_TEXTE).map(([k, t]) => [k, t.kurz]));
 export const FREI = {
-  allesKassieren: 'Der Knopf „Kassieren“ streicht alle Münzen auf einmal ein. Bis dahin streichst du jede Münze selbst.',
-  vorschau: 'Funk: Du siehst die nächsten drei Boote mit Größe, Ankunftszeit und Wünschen.',
-  anmeldung: 'Morgens melden sich ein bis zwei Boote per Funk an. Hältst du ihnen eine Box frei, fahren sie direkt hinein und zahlen einen Bonus.',
-  sofortKassieren: 'Der Automat kassiert das Liegegeld kleiner und mittlerer Boote (S, M) selbst, sobald sie festgemacht haben. Große Boote zahlen persönlich: Holst du ihre Münze ab, gibt es Trinkgeld.',
-  vorschlag: 'Das Büro schlägt für jedes Boot die beste Box vor (goldene Raute). Ein Tipp auf „Vorschlag annehmen“ genügt.',
-  nebenkosten: `Das Büro rechnet Strom, Wasser und Duschen ab: Auf jedes Liegegeld kommen ${Math.round((ECONOMY.hafenbuero?.nebenkosten?.anteil ?? 0) * 100)} % dazu.`,
-  automatik: 'Das Büro weist Standardboote selbst zu, je Größe abschaltbar. Mehrrumpfboote, große Schiffe, Sondergäste und Boote, für die nur eine Box passt, bleiben bei dir: Über ihnen schwebt eine orange Raute.',
-  vorspulen3: 'Dreifach vorspulen.',
+  allesKassieren: tr('Der Knopf „Kassieren“ streicht alle Münzen auf einmal ein. Bis dahin streichst du jede Münze selbst.'),
+  vorschau: tr('Funk: Du siehst die nächsten drei Boote mit Größe, Ankunftszeit und Wünschen.'),
+  anmeldung: tr('Morgens melden sich ein bis zwei Boote per Funk an. Hältst du ihnen eine Box frei, fahren sie direkt hinein und zahlen einen Bonus.'),
+  sofortKassieren: tr('Der Automat kassiert das Liegegeld kleiner und mittlerer Boote (S, M) selbst, sobald sie festgemacht haben. Große Boote zahlen persönlich: Holst du ihre Münze ab, gibt es Trinkgeld.'),
+  vorschlag: tr('Das Büro schlägt für jedes Boot die beste Box vor (goldene Raute). Ein Tipp auf „Vorschlag annehmen“ genügt.'),
+  nebenkosten: tr('Das Büro rechnet Strom, Wasser und Duschen ab: Auf jedes Liegegeld kommen {round} % dazu.', { round: Math.round((ECONOMY.hafenbuero?.nebenkosten?.anteil ?? 0) * 100) }),
+  automatik: tr('Das Büro weist Standardboote selbst zu, je Größe abschaltbar. Mehrrumpfboote, große Schiffe, Sondergäste und Boote, für die nur eine Box passt, bleiben bei dir: Über ihnen schwebt eine orange Raute.'),
+  vorspulen3: tr('Dreifach vorspulen.'),
 };
 
 // Wirkung eines Services in einem Satz, aus den Feldern in data/economy.js
@@ -24,19 +25,19 @@ export function wirkungText(w = {}) {
   const t = [];
   if (w.proTag) t.push(`bringt ${euro(w.proTag)} pro Saisontag`);
   // Auslastung (P23 F5): je mehr Crews im Hafen, desto mehr Kunden
-  if (w.kunden) t.push(w.kunden.anteil >= 1 ? `jede Crew im Hafen kauft für etwa ${euro(Math.round(w.kunden.anteil * w.kunden.preis))}` : `${Math.round(w.kunden.anteil * 100)} von 100 Crews im Hafen kaufen für ${euro(w.kunden.preis)}`);
-  if (w.dienst) t.push(`${Math.round(w.dienst.anteil * 100)} % der passenden Gäste bleiben ${w.dienst.naechte === 1 ? 'eine Nacht' : `${w.dienst.naechte} Nächte`} länger und zahlen ${euro(w.dienst.preis)}`);
-  if (w.trailer) t.push(`etwa ${w.trailer.anzahl} Trailerboote am Tag zahlen je ${euro(w.trailer.preis)} Slipgebühr`);
-  if (w.abendgaeste) t.push(`abends kommen etwa ${w.abendgaeste.anzahl} Gäste aus dem Ort`);
-  for (const [k, f] of Object.entries(w.gaeste ?? {})) if (f > 1) t.push(`${Math.round((f - 1) * 100)} % mehr Boote der Größe ${k}`);
-  if (w.hafengeld?.segel > 1) t.push(`Segelboote zahlen ${Math.round((w.hafengeld.segel - 1) * 100)} % mehr Hafengeld`);
-  if (w.winter?.proTag) t.push(`im Winter ${euro(w.winter.proTag)} pro Tag`);
+  if (w.kunden) t.push(w.kunden.anteil >= 1 ? tr('jede Crew im Hafen kauft für etwa {euro}', { euro: euro(Math.round(w.kunden.anteil * w.kunden.preis)) }) : tr('{round} von 100 Crews im Hafen kaufen für {euro}', { round: Math.round(w.kunden.anteil * 100), euro: euro(w.kunden.preis) }));
+  if (w.dienst) t.push(tr('{round} % der passenden Gäste bleiben {x} länger und zahlen {euro}', { round: Math.round(w.dienst.anteil * 100), x: w.dienst.naechte === 1 ? tr('eine Nacht') : tr('{naechte} Nächte', { naechte: w.dienst.naechte }), euro: euro(w.dienst.preis) }));
+  if (w.trailer) t.push(tr('etwa {anzahl} Trailerboote am Tag zahlen je {euro} Slipgebühr', { anzahl: w.trailer.anzahl, euro: euro(w.trailer.preis) }));
+  if (w.abendgaeste) t.push(tr('abends kommen etwa {anzahl} Gäste aus dem Ort', { anzahl: w.abendgaeste.anzahl }));
+  for (const [k, f] of Object.entries(w.gaeste ?? {})) if (f > 1) t.push(tr('{round} % mehr Boote der Größe {k}', { round: Math.round((f - 1) * 100), k }));
+  if (w.hafengeld?.segel > 1) t.push(tr('Segelboote zahlen {round} % mehr Hafengeld', { round: Math.round((w.hafengeld.segel - 1) * 100) }));
+  if (w.winter?.proTag) t.push(tr('im Winter {euro} pro Tag', { euro: euro(w.winter.proTag) }));
   // Tagesgaeste bekommen bewusst keine eigene Zahl (Entscheidung Jorven 2026-11-11)
-  if (w.tagesgaeste) t.push('verdient mit, wenn große Schiffe Tagesgäste bringen');
-  if (w.sturmschutz) t.push('hilft bei Sturm, der Ruf leidet nicht');
-  if (w.regatta) t.push('macht Regatten möglich');
+  if (w.tagesgaeste) t.push(tr('verdient mit, wenn große Schiffe Tagesgäste bringen'));
+  if (w.sturmschutz) t.push(tr('hilft bei Sturm, der Ruf leidet nicht'));
+  if (w.regatta) t.push(tr('macht Regatten möglich'));
   // Jugendtraining (P39): Optis und Jollen segeln an festen Tagen aus, wenn auch die Slipanlage steht
-  if (w.jugend && ECONOMY.jugendtraining) t.push(`mit Slipanlage segelt jeden ${ECONOMY.jugendtraining.alle}. Tag die Jugend mit ${w.jugend} Booten aus dem Hafen`);
+  if (w.jugend && ECONOMY.jugendtraining) t.push(tr('mit Slipanlage segelt jeden {alle}. Tag die Jugend mit {jugend} Booten aus dem Hafen', { alle: ECONOMY.jugendtraining.alle, jugend: w.jugend }));
   if (!t.length) return '';
   const s = t.join(', ');
   return s[0].toUpperCase() + s.slice(1) + '.';
@@ -59,7 +60,7 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   // Bei Platzmangel: von dem, was sich leisten laesst, das mit den meisten Plaetzen
   const meistePlaetze = (liste) => [...liste].sort((a, b) => (leistbar(b) - leistbar(a)) || (leistbar(a) ? b.plaetzeNeu - a.plaetzeNeu : 0) || a.kosten - b.kosten)[0];
   const mit = (e, text) => ({
-    text: e.key === geschenk ? `${text} Das erste Bauwerk ist geschenkt.` : leistbar(e) ? text : `${text} Noch ${euro(e.kosten - geld)} sparen.`,
+    text: e.key === geschenk ? tr('{text} Das erste Bauwerk ist geschenkt.', { text }) : leistbar(e) ? text : tr('{text} Noch {euro} sparen.', { text, euro: euro(e.kosten - geld) }),
     ziel: e.key, leistbar: leistbar(e),
   });
 
@@ -67,15 +68,15 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   const ausbau = eintraege.find((x) => x.key === 'hafen:stufe');
   const zielErreicht = stufe?.ok || ausbau?.begonnen || (ausbau?.gesamt && (stufe?.missing ?? []).every((m) => m === 'money'));
   if (ausbau && !ausbau.gesperrt && zielErreicht && leistbar(ausbau)) {
-    return { text: `Alles bereit: ${ausbau.gesamt ? ausbau.name : stufe?.goal?.name ?? 'nächste Ausbaustufe'} bauen.`, ziel: ausbau.key, leistbar: true };
+    return { text: tr('Alles bereit: {x} bauen.', { x: ausbau.gesamt ? ausbau.name : stufe?.goal?.name ?? tr('nächste Ausbaustufe') }), ziel: ausbau.key, leistbar: true };
   }
   // Geschenktes erstes Bauwerk geht allem anderen vor (kostet nichts, Gäste wünschen es sich; Einzeltest 14.11.)
   const g = geschenk && offen.find((e) => e.key === geschenk);
-  if (g) return { text: `${g.name} bauen. Das erste Bauwerk ist geschenkt.`, ziel: g.key, leistbar: true };
+  if (g) return { text: tr('{name} bauen. Das erste Bauwerk ist geschenkt.', { name: g.name }), ziel: g.key, leistbar: true };
   // 2a. Zu flach (P29): Boote fuhren weiter, obwohl an einem ausgebaggerten Steg ein Platz frei gewesen waere
   const tief = offen.filter((e) => e.baggern && (e.vermisst ?? 0) >= 2).sort((a, b) => b.vermisst - a.vermisst || a.kosten - b.kosten)[0];
   if (tief && (tief.vermisst >= 3 || leistbar(tief))) {
-    return mit(tief, `Zuletzt ${tief.vermisst} Boote mit zu viel Tiefgang weitergefahren. ${tief.name} hilft.`);
+    return mit(tief, tr('Zuletzt {vermisst} Boote mit zu viel Tiefgang weitergefahren. {name} hilft.', { vermisst: tief.vermisst, name: tief.name }));
   }
   // 2. Kein Platz: Boote weggeschickt oder Hafen fast voll
   // Bojenfeld (P36, ueberlauf) nur, wenn es keinen Steg mehr zu bauen gibt
@@ -84,35 +85,35 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   const voll = bedarf.plaetze > 0 && bedarf.belegt / bedarf.plaetze >= 0.85;
   if (stege.length && (bedarf.weg >= 2 || voll)) {
     const e = meistePlaetze(stege);
-    const grund = bedarf.weg >= 2 ? `Zuletzt ${bedarf.weg} Boote weitergefahren.` : `Abends ${bedarf.belegt} von ${bedarf.plaetze} Plätzen belegt.`;
-    return mit(e, `${grund} ${e.name} bringt ${e.plaetzeNeu === 1 ? 'einen Platz' : `${e.plaetzeNeu} Plätze`}.`);
+    const grund = bedarf.weg >= 2 ? tr('Zuletzt {weg} Boote weitergefahren.', { weg: bedarf.weg }) : tr('Abends {belegt} von {plaetze} Plätzen belegt.', { belegt: bedarf.belegt, plaetze: bedarf.plaetze });
+    return mit(e, `${grund} ${e.name} bringt ${e.plaetzeNeu === 1 ? tr('einen Platz') : tr('{plaetzeNeu} Plätze', { plaetzeNeu: e.plaetzeNeu })}.`);
   }
   // 3. Wuensche der Gaeste offen
   const wuensche = Object.entries(bedarf.offen).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]);
   for (const [w, n] of wuensche) {
     const e = offen.find((x) => x.wunsch === w);
-    if (e) return mit(e, `${n} Gäste wollten ${WUNSCH[w] ?? w}. ${e.name} hilft.`);
+    if (e) return mit(e, tr('{n} Gäste wollten {x}. {name} hilft.', { n, x: WUNSCH[w] ?? w, name: e.name }));
   }
   // 4. Grundversorgung fehlt ganz
   const basis = offen.find((e) => e.art === 'versorgung' && e.stufeNeu === 1 && e.wunsch !== 'strom');
-  if (basis) return mit(basis, `Gäste wünschen sich ${WUNSCH[basis.wunsch] ?? basis.name}. ${basis.name} bauen.`);
+  if (basis) return mit(basis, tr('Gäste wünschen sich {x}. {name} bauen.', { x: WUNSCH[basis.wunsch] ?? basis.name, name: basis.name }));
   // 5. Ziel der Ausbaustufe
   if (stufe?.goal) {
     const e = eintraege.find((x) => x.key === 'hafen:stufe');
-    const name = stufe.goal.name ?? 'nächsten Ausbaustufe';
-    if (e?.gesperrt?.startsWith('Baustelle')) return { text: `Baustelle: ${e.name} wird über Nacht gebaut.`, ziel: e.key, leistbar: false };
-    if (e?.begonnen) return { text: `Noch ${euro(e.kosten - geld)} sparen für ${e.name}.`, ziel: e.key, leistbar: false };
-    if (stufe.missing.includes('guests')) return { text: `Noch ${stufe.goal.guests - stufe.guests} zufriedene Gäste bis zum ${name}.`, ziel: e?.key ?? null, leistbar: false };
+    const name = stufe.goal.name ?? tr('nächsten Ausbaustufe');
+    if (e?.gesperrt?.startsWith('Baustelle')) return { text: tr('Baustelle: {name} wird über Nacht gebaut.', { name: e.name }), ziel: e.key, leistbar: false };
+    if (e?.begonnen) return { text: tr('Noch {euro} sparen für {name}.', { euro: euro(e.kosten - geld), name: e.name }), ziel: e.key, leistbar: false };
+    if (stufe.missing.includes('guests')) return { text: tr('Noch {x} zufriedene Gäste bis zum {name}.', { x: stufe.goal.guests - stufe.guests, name }), ziel: e?.key ?? null, leistbar: false };
     if (stufe.missing.includes('reputation')) {
       const w = wuensche[0];
       // Ohne offenen Wunsch hilft ein nachgeruesteter Steg (P30), wenn er sich leisten laesst
       const nr = w ? null : offen.filter((x) => x.hebtNote && leistbar(x)).sort((a, b) => a.kosten - b.kosten)[0];
-      if (nr) return { text: `Ruf ${num1(stufe.goal.reputation)} nötig für ${name}. ${nr.name} heben die Bewertungen.`, ziel: nr.key, leistbar: true };
-      const tipp = w ? ` Gäste vermissen ${WUNSCH[w[0]]}.` : ' Wünsche der Gäste erfüllen hilft.';
-      return { text: `Ruf ${num1(stufe.goal.reputation)} nötig für ${name}.${tipp}`, ziel: e?.key ?? null, leistbar: false };
+      if (nr) return { text: tr('Ruf {num1} nötig für {name}. {name2} heben die Bewertungen.', { num1: num1(stufe.goal.reputation), name, name2: nr.name }), ziel: nr.key, leistbar: true };
+      const tipp = w ? tr(' Gäste vermissen {x}.', { x: WUNSCH[w[0]] }) : tr(' Wünsche der Gäste erfüllen hilft.');
+      return { text: tr('Ruf {num1} nötig für {name}.{tipp}', { num1: num1(stufe.goal.reputation), name, tipp }), ziel: e?.key ?? null, leistbar: false };
     }
-    if (e?.gesamt && zielErreicht) return { text: `Noch ${euro(e.kosten - geld)} sparen für ${e.name}.`, ziel: e.key, leistbar: false };
-    if (stufe.missing.includes('money')) return { text: `Noch ${euro(stufe.goal.cost - geld)} sparen für ${name}.`, ziel: e?.key ?? null, leistbar: false };
+    if (e?.gesamt && zielErreicht) return { text: tr('Noch {euro} sparen für {name}.', { euro: euro(e.kosten - geld), name: e.name }), ziel: e.key, leistbar: false };
+    if (stufe.missing.includes('money')) return { text: tr('Noch {euro} sparen für {name}.', { euro: euro(stufe.goal.cost - geld), name }), ziel: e?.key ?? null, leistbar: false };
   }
   // Letzte Stufe: das Abschlussziel der Region geht Kleinkram vor
   // (geschafft: kein Hinweis hier, damit Neues wie die Läden der Hafenstadt noch vorgeschlagen wird;
@@ -121,23 +122,23 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   if (rs) return rs;
   // 6. Etwas Neues, das sich leisten laesst
   const neu = offen.filter((e) => leistbar(e)).sort((a, b) => a.kosten - b.kosten)[0];
-  if (neu) return { text: neu.key === geschenk ? `${neu.name} bauen. Das erste Bauwerk ist geschenkt.` : `Neu im Bauplan: ${neu.name} für ${euro(neu.kosten)}.`, ziel: neu.key, leistbar: true };
+  if (neu) return { text: neu.key === geschenk ? tr('{name} bauen. Das erste Bauwerk ist geschenkt.', { name: neu.name }) : tr('Neu im Bauplan: {name} für {euro}.', { name: neu.name, euro: euro(neu.kosten) }), ziel: neu.key, leistbar: true };
   const spar = guenstigste(offen);
-  if (spar) return mit(spar, `Als Nächstes: ${spar.name}.`);
+  if (spar) return mit(spar, tr('Als Nächstes: {name}.', { name: spar.name }));
   return null;
 }
 
 // Letzte Stufe, nichts mehr zu bauen: das Abschlussziel der Region (sim.regionGoal) als Hinweis
 export function regionsSchritt(rg) {
   if (!rg?.active) return null;
-  if (rg.done || rg.ok) return { text: 'Dein Hafen ist fertig ausgebaut. Genieß den Trubel.', ziel: null, leistbar: false };
+  if (rg.done || rg.ok) return { text: tr('Dein Hafen ist fertig ausgebaut. Genieß den Trubel.'), ziel: null, leistbar: false };
   const g = rg.goal ?? {};
-  if (rg.missing.includes('berths')) return { text: `Noch ${rg.openBerths} ${rg.openBerths === 1 ? 'Platz' : 'Plätze'} bauen, dann ist der Hafen komplett.`, ziel: null, leistbar: false };
+  if (rg.missing.includes('berths')) return { text: tr('Noch {openBerths} {x} bauen, dann ist der Hafen komplett.', { openBerths: rg.openBerths, x: rg.openBerths === 1 ? tr('Platz') : tr('Plätze') }), ziel: null, leistbar: false };
   if (rg.missing.includes('bigVisits')) {
     const n = (g.bigVisits || 0) - (rg.visits || 0);
-    return { text: `Noch ${n} ${n === 1 ? 'Besuch' : 'Besuche'} großer Schiffe bis zum Abschluss. Kreuzfahrtschiffe und Flottenbesuche zählen.`, ziel: null, leistbar: false };
+    return { text: tr('Noch {n} {x} großer Schiffe bis zum Abschluss. Kreuzfahrtschiffe und Flottenbesuche zählen.', { n, x: n === 1 ? tr('Besuch') : tr('Besuche') }), ziel: null, leistbar: false };
   }
-  if (rg.missing.includes('reputation')) return { text: `Ruf ${num1(g.reputation)} erreichen: Wünsche der Gäste erfüllen.`, ziel: null, leistbar: false };
+  if (rg.missing.includes('reputation')) return { text: tr('Ruf {num1} erreichen: Wünsche der Gäste erfüllen.', { num1: num1(g.reputation) }), ziel: null, leistbar: false };
   return null;
 }
 
@@ -150,10 +151,10 @@ export function umbauText(p) {
   const umlegen = p.moving?.length || 0;
   if (!gone && !umlegen) return null;
   const t = [];
-  if (gone) t.push(`Beim Umbau fallen ${gone === 1 ? 'ein Platz' : `${gone} Plätze`} weg.`);
-  if (gaeste) t.push(`${gaeste === 1 ? 'Ein Gast reist' : `${gaeste} Gäste reisen`} vorher ab und ${gaeste === 1 ? 'zahlt' : 'zahlen'} noch.`);
-  if (fest) t.push(`${fest === 1 ? 'Ein Dauerlieger zieht' : `${fest} feste Boote ziehen`} auf einen freien Platz um.`);
-  if (umlegen) t.push(`${umlegen === 1 ? 'Ein Boot legt' : `${umlegen} Boote legen`} in eine passende Box um.`);
-  if (gone && !gaeste && !fest && !umlegen) t.push('Gerade liegt dort niemand.');
+  if (gone) t.push(tr('Beim Umbau fallen {x} weg.', { x: gone === 1 ? tr('ein Platz') : tr('{gone} Plätze', { gone }) }));
+  if (gaeste) t.push(tr('{x} vorher ab und {x2} noch.', { x: gaeste === 1 ? tr('Ein Gast reist') : tr('{gaeste} Gäste reisen', { gaeste }), x2: gaeste === 1 ? 'zahlt' : 'zahlen' }));
+  if (fest) t.push(tr('{x} auf einen freien Platz um.', { x: fest === 1 ? tr('Ein Dauerlieger zieht') : tr('{fest} feste Boote ziehen', { fest }) }));
+  if (umlegen) t.push(tr('{x} in eine passende Box um.', { x: umlegen === 1 ? tr('Ein Boot legt') : tr('{umlegen} Boote legen', { umlegen }) }));
+  if (gone && !gaeste && !fest && !umlegen) t.push(tr('Gerade liegt dort niemand.'));
   return t.join(' ');
 }

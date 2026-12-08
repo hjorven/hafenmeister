@@ -30,6 +30,7 @@
 import * as THREE from 'three';
 import { HAFEN } from '../data/harbor.js';
 import { HAFENTIER_TEXTE } from '../data/besucher.js';
+import { tr } from '../i18n.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 const R_FOTO = 1.5;            // Radius des Motivs im Fotomodus (Meter): das Tier mit etwas Umgebung
@@ -484,10 +485,10 @@ export function init(game) {
       if (!geheZu(t, n, b.node, TEMPO.katze, 'sitzt')) t.timer = 6;
     } else if (u >= 0.3 && u < 0.62 && r < 0.6) {
       // Mittags: in der Sonne schlafen
-      if (!geheZu(t, n, zufallsKnoten(o.land, n, o.heim, 45), TEMPO.katze, 'liegt')) t.timer = 6;
+      if (!geheZu(t, n, zufallsKnoten(o.land, n, o.heim, 45), TEMPO.katze, tr('liegt'))) t.timer = 6;
     } else if (r < 0.75) {
       if (!geheZu(t, n, zufallsKnoten(r < 0.35 && o.steg.length ? o.steg : o.land, n, o.heim, 80), TEMPO.katze, r < 0.5 ? 'putzt' : 'sitzt')) t.timer = 6;
-    } else if (!geheZu(t, n, o.heim, TEMPO.katze, u > 0.75 ? 'liegt' : 'sitzt')) t.timer = 6;
+    } else if (!geheZu(t, n, o.heim, TEMPO.katze, u > 0.75 ? tr('liegt') : 'sitzt')) t.timer = 6;
   }
 
   // ---------------------------------------------------------------- Hund
@@ -526,7 +527,7 @@ export function init(game) {
     if (t.zustand === 'folgt') {
       if (!hm) {
         // Feierabend: vor dem Büro schlafen
-        if (!geheZu(t, n, o.heimHund, TEMPO.hund, 'liegt')) { t.zustand = 'liegt'; t.timer = 60; }
+        if (!geheZu(t, n, o.heimHund, TEMPO.hund, tr('liegt'))) { t.zustand = tr('liegt'); t.timer = 60; }
         return;
       }
       const letzte = spur[spur.length - 1];
@@ -582,9 +583,9 @@ export function init(game) {
     if (t.timer > 0) return;
     const r = Math.random();
     if (nacht() || u > 0.85) {
-      if (!geheZu(t, n, o.heimHund, TEMPO.hund, 'liegt')) { t.zustand = 'liegt'; t.timer = 30; }
+      if (!geheZu(t, n, o.heimHund, TEMPO.hund, tr('liegt'))) { t.zustand = tr('liegt'); t.timer = 30; }
     } else if (u > 0.35 && u < 0.55 && r < 0.4) {
-      if (!geheZu(t, n, o.heimHund, TEMPO.hund, 'liegt')) t.timer = 5;
+      if (!geheZu(t, n, o.heimHund, TEMPO.hund, tr('liegt'))) t.timer = 5;
     } else if (r < 0.12 && tiere.katze.sichtbar && tiere.katze.zustand !== 'drinnen') {
       // Neugierig: zur Katze (die läuft dann weg)
       const k = knotenBei(n, tiere.katze.x, tiere.katze.z, o.komp);

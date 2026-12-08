@@ -23,22 +23,23 @@ import { heimathaefen } from '../data/bootsnamen.js';
 import { freierName, stammState } from './stammgaeste.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { stufenWert } from '../data/stufen-werte.js';
+import { tr } from '../i18n.js';
 
 export const HAV = ECONOMY.havarie;
 
 /** Schäden, die ein Boot haben kann. Motorboote: Motor, Schraube; Segelboote dazu Ruder und Mast. */
 export const GRUENDE = {
-  motor: { text: 'Motorschaden', satz: 'hat Motorschaden' },
-  schraube: { text: 'Leine in der Schraube', satz: 'hat eine Leine in der Schraube' },
-  ruder: { text: 'Ruderbruch', satz: 'hat das Ruder gebrochen' },
-  mast: { text: 'Mastbruch', satz: 'hat den Mast verloren' },
+  motor: { text: tr('Motorschaden'), satz: tr('hat Motorschaden') },
+  schraube: { text: tr('Leine in der Schraube'), satz: tr('hat eine Leine in der Schraube') },
+  ruder: { text: tr('Ruderbruch'), satz: tr('hat das Ruder gebrochen') },
+  mast: { text: tr('Mastbruch'), satz: tr('hat den Mast verloren') },
 };
 
 /** Helfer, die schleppen. modell: Bootsmodell aus data/boats (Seenotretter: das Boot der Station). */
 export const HELFER = {
-  fischer: { name: 'Fischer', modell: 'M4-2', klasse: 'm', satz: 'Ein Fischer nimmt ihn auf den Haken' },
-  arbeitsboot: { name: 'Arbeitsboot', modell: 'L4-3', klasse: 'l', satz: 'Das Arbeitsboot schleppt ihn herein' },
-  seenotretter: { name: 'Seenotretter', modell: null, klasse: null, satz: 'Das Rettungsboot der Station schleppt ihn herein' },
+  fischer: { name: tr('Fischer'), modell: 'M4-2', klasse: 'm', satz: tr('Ein Fischer nimmt ihn auf den Haken') },
+  arbeitsboot: { name: tr('Arbeitsboot'), modell: 'L4-3', klasse: 'l', satz: tr('Das Arbeitsboot schleppt ihn herein') },
+  seenotretter: { name: tr('Seenotretter'), modell: null, klasse: null, satz: tr('Das Rettungsboot der Station schleppt ihn herein') },
 };
 
 const ARTEN_OHNE = new Set(['beiboot', 'jolle', 'paddelboot', 'ruderboot']);
@@ -296,7 +297,7 @@ export function haengeEin(addHook, opts = {}) {
 }
 
 export function grundText(grund) {
-  return GRUENDE[grund]?.text ?? 'Schaden';
+  return GRUENDE[grund]?.text ?? tr('Schaden');
 }
 
 // ------------------------------------------------------------------ Browser
@@ -352,9 +353,9 @@ export async function init(game) {
   // Logbuch: eine Zeile in der Chronik des Tages
   game.on('sim:havarie', (e) => {
     const h = game.havarie.heute() ?? st()?.modules?.havarie?.heute;
-    const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : 'Ein Havarist';
-    if (e.phase === 'fest') game.logbuch?.merken?.({ a: 'text', art: 'havarie', text: `Havarist ${name} eingeschleppt (${grundText(e.grund)})` });
-    if (e.phase === 'weg' && e.sichtbar) game.logbuch?.merken?.({ a: 'text', art: 'havarie', text: `Havarist ${name} in einen anderen Hafen geschleppt` });
+    const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : tr('Ein Havarist');
+    if (e.phase === 'fest') game.logbuch?.merken?.({ a: 'text', art: 'havarie', text: tr('Havarist {name} eingeschleppt ({grundText})', { name, grundText: grundText(e.grund) }) });
+    if (e.phase === 'weg' && e.sichtbar) game.logbuch?.merken?.({ a: 'text', art: 'havarie', text: tr('Havarist {name} in einen anderen Hafen geschleppt', { name }) });
   });
 
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;

@@ -5,6 +5,7 @@
 // verdecken Stege und Pfaehle das Boot richtig und das Boot verdeckt, was dahinter liegt.
 // Solange ein Sprite noch nicht fertig ist, bleibt das gefilterte 3D-Boot sichtbar.
 import { createSpriteZeichner } from './sprite-zeichner.js';
+import { tr } from '../../js/i18n.js';
 
 const RICHTUNGEN = 32;
 const NEIGUNG_STUFE = 5;          // Grad
@@ -18,26 +19,7 @@ const VERT = /* glsl */`
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
-const FRAG = /* glsl */`
-  precision highp float;
-  uniform sampler2D tBild;
-  uniform sampler2D tTiefe;
-  uniform float uMitte;        // Tiefe der Bildmitte in der Zeichenkamera (0..1)
-  uniform float uBakeWeite;    // far - near der Zeichenkamera
-  uniform float uSpielWeite;   // far - near der Spielkamera
-  uniform float uMassstab;     // Spiel-Pixelgroesse / Zeichen-Pixelgroesse
-  uniform vec3 uTint;
-  varying vec2 vUv;
-  vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
-  void main() {
-    vec4 c = texture2D(tBild, vUv);
-    if (c.a < 0.02) discard;
-    float d = texture2D(tTiefe, vUv).r;
-    float dz = (d - uMitte) * uBakeWeite * uMassstab;
-    gl_FragDepth = clamp(gl_FragCoord.z + dz / uSpielWeite, 0.0, 1.0);
-    gl_FragColor = vec4(lin(c.rgb) * uTint, c.a);
-  }
-`;
+const FRAG = /* glsl */tr('\n  precision highp float;\n  uniform sampler2D tBild;\n  uniform sampler2D tTiefe;\n  uniform float uMitte;        // Tiefe der Bildmitte in der Zeichenkamera (0..1)\n  uniform float uBakeWeite;    // far - near der Zeichenkamera\n  uniform float uSpielWeite;   // far - near der Spielkamera\n  uniform float uMassstab;     // Spiel-Pixelgroesse / Zeichen-Pixelgroesse\n  uniform vec3 uTint;\n  varying vec2 vUv;\n  vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }\n  void main() {\n    vec4 c = texture2D(tBild, vUv);\n    if (c.a < 0.02) discard;\n    float d = texture2D(tTiefe, vUv).r;\n    float dz = (d - uMitte) * uBakeWeite * uMassstab;\n    gl_FragDepth = clamp(gl_FragCoord.z + dz / uSpielWeite, 0.0, 1.0);\n    gl_FragColor = vec4(lin(c.rgb) * uTint, c.a);\n  }\n');
 
 export function installiereSchiffSprites(game, pass) {
   const THREE = game.THREE;

@@ -49,6 +49,7 @@ import { pixelBild } from '../ui/pixel-symbole.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { ECONOMY } from '../data/economy.js';
 import { wort } from '../core/geraet.js';
+import { tr as tr_ } from '../i18n.js';
 
 // Zahlen aus data/economy.js (ECONOMY.dauerlieger); die Werte hier gelten nur, wo dort etwas fehlt.
 // Im Spiel kommen sie über rulesFromEconomy in ctx.rules.dauer (regeln(ctx)).
@@ -250,7 +251,7 @@ export function kannDauerplatz(state, ctx, platzId) {
   // Bojenfeld (P36): Muringbojen sind Gastplätze für eine Nacht oder zwei, kein Dauerplatz
   if (berth.kind === 'boje') return { ok: false, reason: 'boje' };
   if (state.stage < regeln(ctx).abStufe) return { ok: false, reason: 'stage' };
-  if (istDauerplatz(state, platzId)) return { ok: false, reason: 'schon' };
+  if (istDauerplatz(state, platzId)) return { ok: false, reason: tr_('schon') };
   if (berth.reserved) return { ok: false, reason: 'reserved' };
   if (!sim.isFree(state, platzId)) return { ok: false, reason: 'occupied' };
   if (sim.reservedFor(state, platzId)) return { ok: false, reason: 'funk' };   // für ein angemeldetes Boot frei gehalten (P28)
@@ -719,18 +720,18 @@ export function haengeEin(addHook) {
 
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const GRUND = {
-  length: 'Das Boot ist zu lang für diesen Platz.',
-  beam: 'Das Boot ist zu breit für diesen Platz.',
-  draft: 'Hier ist das Wasser zu flach für dieses Boot.',
-  niedrigwasser: 'Heute ist Niedrigwasser: Hier bleibt gerade zu wenig Wasser unter dem Kiel.',
-  size: 'Dieser Platz ist für andere Schiffsgrößen.',
-  reserved: 'Dieser Platz ist fest vergeben.',
-  occupied: 'Der Platz ist schon belegt.',
-  funk: 'Diese Box ist für ein angemeldetes Boot frei gehalten.',
-  dauer: 'Das ist ein Dauerplatz.',
-  dauerZurueck: 'Der Dauerlieger dieses Platzes kommt vorher zurück.',
-  dauerTag: 'Der Dauerlieger ist nur auf Tagestörn. Bis zu seiner Rückkehr darf hier nur ein Boot für einen kurzen Halt liegen.',
-  dauerBald: 'Der Dauerlieger kommt bald von seinem Tagestörn zurück.',
+  length: tr_('Das Boot ist zu lang für diesen Platz.'),
+  beam: tr_('Das Boot ist zu breit für diesen Platz.'),
+  draft: tr_('Hier ist das Wasser zu flach für dieses Boot.'),
+  niedrigwasser: tr_('Heute ist Niedrigwasser: Hier bleibt gerade zu wenig Wasser unter dem Kiel.'),
+  size: tr_('Dieser Platz ist für andere Schiffsgrößen.'),
+  reserved: tr_('Dieser Platz ist fest vergeben.'),
+  occupied: tr_('Der Platz ist schon belegt.'),
+  funk: tr_('Diese Box ist für ein angemeldetes Boot frei gehalten.'),
+  dauer: tr_('Das ist ein Dauerplatz.'),
+  dauerZurueck: tr_('Der Dauerlieger dieses Platzes kommt vorher zurück.'),
+  dauerTag: tr_('Der Dauerlieger ist nur auf Tagestörn. Bis zu seiner Rückkehr darf hier nur ein Boot für einen kurzen Halt liegen.'),
+  dauerBald: tr_('Der Dauerlieger kommt bald von seinem Tagestörn zurück.'),
 };
 
 export async function init(game) {
@@ -747,8 +748,8 @@ export async function init(game) {
   };
   alteErgaenzen();
 
-  const bootsname = (b) => (b?.bootsname ? `„${b.bootsname}“` : b?.name ?? 'Boot');
-  const info = (b, platz) => ({ id: b.id, groesse: b.size, art: b.typeId, modell: b.modelId, palette: b.id % 4, name: b.name, platz, zustand: 'kommt', bezahlt: true, offen: 0 });
+  const bootsname = (b) => (b?.bootsname ? `„${b.bootsname}“` : b?.name ?? tr_('Boot'));
+  const info = (b, platz) => ({ id: b.id, groesse: b.size, art: b.typeId, modell: b.modelId, palette: b.id % 4, name: b.name, platz, zustand: tr_('kommt'), bezahlt: true, offen: 0 });
 
   // Hinweis oben im Pixel-Rahmen wie das Ereignisschild (events/banner.js), aber eigenes Element.
   // Wartet ein Dauerlieger, bleibt der Hinweis stehen, bis alle umgelegt sind (oder der Abend kommt).
@@ -762,24 +763,7 @@ export async function init(game) {
   hinweis.hidden = true;
   host.appendChild(hinweis);
   const stil = document.createElement('style');
-  stil.textContent = `
-    #dauer-hinweis { position: absolute; left: 50%; transform: translateX(-50%); z-index: 25;
-      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);
-      width: min(420px, calc(100% - 32px)); display: flex; gap: 10px; align-items: flex-start;
-      padding: 10px 12px; color: var(--hm-tinte, #283648); cursor: pointer; line-height: 1.35; }
-    #dauer-hinweis:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-    #dauer-hinweis[hidden], body.card-open #dauer-hinweis, #dauer-hinweis.zurueck { display: none; }
-    /* Steht der Hinweis, ruht "Als Nächstes" (ui/bauen.js): hochkant nimmt er dessen Platz unten ein */
-    .hm-neu:has(#dauer-hinweis:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }
-    #dauer-hinweis img, #dauer-hinweis svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
-    #dauer-hinweis strong { display: block; font-weight: 600; }
-    #dauer-hinweis span { display: block; font-size: max(13px, 0.875rem); }
-    #card .dauer-liste { flex-direction: column; align-items: stretch; }
-    .hm-neu #card .dauer-liste .hud-btn, #card .dauer-liste .hud-btn { flex: 0 0 auto; min-height: 44px; text-align: left; white-space: normal; }
-    /* Handy hochkant: lange Knöpfe („Sofort kündigen (−127 €)“) brechen um statt abgeschnitten zu werden */
-    .hm-neu #card .dauer-aktionen, #card .dauer-aktionen { flex-wrap: wrap; }
-    .hm-neu #card:not(.bau-karte) .card-actions.dauer-aktionen .hud-btn, #card .dauer-aktionen .hud-btn { flex: 1 1 140px; min-width: 0; min-height: 44px; white-space: normal; }
-  `;
+  stil.textContent = tr_('\n    #dauer-hinweis { position: absolute; left: 50%; transform: translateX(-50%); z-index: 25;\n      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);\n      width: min(420px, calc(100% - 32px)); display: flex; gap: 10px; align-items: flex-start;\n      padding: 10px 12px; color: var(--hm-tinte, #283648); cursor: pointer; line-height: 1.35; }\n    #dauer-hinweis:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n    #dauer-hinweis[hidden], body.card-open #dauer-hinweis, #dauer-hinweis.zurueck { display: none; }\n    /* Steht der Hinweis, ruht "Als Nächstes" (ui/bauen.js): hochkant nimmt er dessen Platz unten ein */\n    .hm-neu:has(#dauer-hinweis:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }\n    #dauer-hinweis img, #dauer-hinweis svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }\n    #dauer-hinweis strong { display: block; font-weight: 600; }\n    #dauer-hinweis span { display: block; font-size: max(13px, 0.875rem); }\n    #card .dauer-liste { flex-direction: column; align-items: stretch; }\n    .hm-neu #card .dauer-liste .hud-btn, #card .dauer-liste .hud-btn { flex: 0 0 auto; min-height: 44px; text-align: left; white-space: normal; }\n    /* Handy hochkant: lange Knöpfe („Sofort kündigen (−127 €)“) brechen um statt abgeschnitten zu werden */\n    .hm-neu #card .dauer-aktionen, #card .dauer-aktionen { flex-wrap: wrap; }\n    .hm-neu #card:not(.bau-karte) .card-actions.dauer-aktionen .hud-btn, #card .dauer-aktionen .hud-btn { flex: 1 1 140px; min-width: 0; min-height: 44px; white-space: normal; }\n  ');
   document.head.appendChild(stil);
   let hinweisTimer = 0;
   let hinweisArt = null;          // 'wartet' oder null
@@ -938,11 +922,11 @@ export async function init(game) {
     hinweisArt = 'wartet';
     const erster = w[0];
     if (w.length === 1) {
-      fuelle('warnung', `${bootsname(erster.p.boot)} ist früher zurück`,
-        `Auf Platz ${erster.platzId} liegt noch ${bootsname(api.state.boats[erster.p.gastId])}. ${wort('Hier tippen', 'Hier klicken')} und den Gast bis heute Abend umlegen, sonst kündigt der Dauerlieger zum Saisonende.`);
+      fuelle('warnung', tr_('{bootsname} ist früher zurück', { bootsname: bootsname(erster.p.boot) }),
+        tr_('Auf Platz {platzId} liegt noch {bootsname}. {wort} und den Gast bis heute Abend umlegen, sonst kündigt der Dauerlieger zum Saisonende.', { platzId: erster.platzId, bootsname: bootsname(api.state.boats[erster.p.gastId]), wort: wort(tr_('Hier tippen'), tr_('Hier klicken')) }));
     } else {
-      fuelle('warnung', `${w.length} Dauerlieger sind früher zurück`,
-        `Gäste liegen noch auf ${w.map((x) => x.platzId).join(', ')}. ${wort('Hier tippen', 'Hier klicken')} und einen nach dem anderen bis heute Abend umlegen.`);
+      fuelle('warnung', tr_('{length} Dauerlieger sind früher zurück', { length: w.length }),
+        tr_('Gäste liegen noch auf {join}. {wort} und einen nach dem anderen bis heute Abend umlegen.', { join: w.map((x) => x.platzId).join(', '), wort: wort(tr_('Hier tippen'), tr_('Hier klicken')) }));
     }
   }
   /** Kamera zum Platz fliegen lassen (wenn die Kamera das kann). */
@@ -1009,24 +993,24 @@ export async function init(game) {
     game.emit('sim:berthState', { plaetze: sim.berthStates(api.state, api.ctx) });
   });
   game.on('sim:dauerPacht', (e) => {
-    if (e.saison) zeigeHinweis('Neue Saison: Pacht bezahlt', `${e.anzahl} ${e.anzahl === 1 ? 'Dauerlieger zahlt' : 'Dauerlieger zahlen'} ${euro(e.amount)} im Voraus.`, 7, 'muenze');
+    if (e.saison) zeigeHinweis(tr_('Neue Saison: Pacht bezahlt'), tr_('{anzahl} {x} {euro} im Voraus.', { anzahl: e.anzahl, x: e.anzahl === 1 ? tr_('Dauerlieger zahlt') : tr_('Dauerlieger zahlen'), euro: euro(e.amount) }), 7, 'muenze');
   });
   game.on('sim:dauerBewerber', (e) => {
     if (sim.season(api.state, api.ctx).winter) return;
     const name = e.bootsname ? `„${e.bootsname}“ (${e.name})` : e.name;
-    zeigeHinweis(e.start ? 'Anfragen für Dauerplätze' : 'Neue Anfrage für einen Dauerplatz',
-      e.start ? `Einheimische fragen nach festen Plätzen. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie als Dauerplatz zu vermieten.`
-        : `${name} sucht einen festen Platz. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie zu vermieten.`, e.start ? 10 : 6);
+    zeigeHinweis(e.start ? tr_('Anfragen für Dauerplätze') : tr_('Neue Anfrage für einen Dauerplatz'),
+      e.start ? tr_('Einheimische fragen nach festen Plätzen. {wort} auf eine freie Box, um sie als Dauerplatz zu vermieten.', { wort: wort(tr_('Tippe'), tr_('Klicke')) })
+        : tr_('{name} sucht einen festen Platz. {wort} auf eine freie Box, um sie zu vermieten.', { name, wort: wort(tr_('Tippe'), tr_('Klicke')) }), e.start ? 10 : 6);
   });
   game.on('sim:dauerKuendigung', (e) => {
     if (e.von !== 'lieger') return;
     hinweisArt = null;
-    zeigeHinweis('Dauerlieger verärgert', `Der Gast auf Platz ${e.berthId} wurde nicht umgelegt. Der Dauerlieger kündigt zum Saisonende.`, 9, 'warnung');
+    zeigeHinweis(tr_('Dauerlieger verärgert'), tr_('Der Gast auf Platz {berthId} wurde nicht umgelegt. Der Dauerlieger kündigt zum Saisonende.', { berthId: e.berthId }), 9, 'warnung');
     setTimeout(zeigeWartende, 0);
   });
   game.on('sim:dauerAufgehoben', (e) => {
-    if (e.grund === 'umbau') zeigeHinweis('Umbau', `Für den Dauerlieger von Platz ${e.berthId} war beim Ausbau kein passender Platz frei. Er verlässt den Hafen.`);
-    else if (e.grund) zeigeHinweis('Saisonende', `Der Dauerlieger von Platz ${e.berthId} verlässt den Hafen. Der Platz ist wieder ein Gastplatz.`);
+    if (e.grund === 'umbau') zeigeHinweis(tr_('Umbau'), tr_('Für den Dauerlieger von Platz {berthId} war beim Ausbau kein passender Platz frei. Er verlässt den Hafen.', { berthId: e.berthId }));
+    else if (e.grund) zeigeHinweis(tr_('Saisonende'), tr_('Der Dauerlieger von Platz {berthId} verlässt den Hafen. Der Platz ist wieder ein Gastplatz.', { berthId: e.berthId }));
   });
 
   const card = document.getElementById('card');
@@ -1047,8 +1031,8 @@ export async function init(game) {
   const knopf = (text, fn, klasse = '', titel = null) => el('button', { type: 'button', class: `hud-btn ${klasse}`.trim(), title: titel, onclick: fn }, text);
   const kopf = (titel, unter) => el('div', { class: 'hm-karte-kopf' },
     el('div', {}, el('h2', {}, titel), unter ? el('p', { class: 'card-boatname' }, unter) : null),
-    el('button', { type: 'button', class: 'hm-zu', 'aria-label': 'Schließen', title: 'Schließen', onclick: schliessen }, 'Schließen'));
-  const fakten = (...li) => el('ul', { class: 'hm-fakten', 'aria-label': 'Eckdaten' }, ...li.filter(Boolean).map((t) => el('li', {}, t)));
+    el('button', { type: 'button', class: 'hm-zu', 'aria-label': tr_('Schließen'), title: tr_('Schließen'), onclick: schliessen }, tr_('Schließen')));
+  const fakten = (...li) => el('ul', { class: 'hm-fakten', 'aria-label': tr_('Eckdaten') }, ...li.filter(Boolean).map((t) => el('li', {}, t)));
 
   let leuchtet = false;
   function leuchten(ids, farbe = '#2a9d8f') { leuchtet = ids.length > 0; game.stege?.highlight?.(ids, farbe); }
@@ -1069,27 +1053,27 @@ export async function init(game) {
   }
   // Warum etwas nicht ging, in Worten (statt still nichts zu tun)
   const GRUND_VERMIETEN = {
-    occupied: () => 'Der Platz ist gerade belegt.',
-    reserved: () => 'Dieser Platz ist für Fischer oder Dienste reserviert.',
-    funk: () => 'Diese Box ist heute für ein angemeldetes Boot frei gehalten.',
-    noBerth: () => 'Diesen Platz gibt es in dieser Ausbaustufe nicht.',
-    stage: () => `Dauerplätze gibt es ab Ausbaustufe ${R().abStufe}.`,
-    keinBewerber: () => 'Dieser Bewerber passt nicht mehr an den Platz.',
-    money: () => 'Dafür reicht das Geld gerade nicht.',
+    occupied: () => tr_('Der Platz ist gerade belegt.'),
+    reserved: () => tr_('Dieser Platz ist für Fischer oder Dienste reserviert.'),
+    funk: () => tr_('Diese Box ist heute für ein angemeldetes Boot frei gehalten.'),
+    noBerth: () => tr_('Diesen Platz gibt es in dieser Ausbaustufe nicht.'),
+    stage: () => tr_('Dauerplätze gibt es ab Ausbaustufe {abStufe}.', { abStufe: R().abStufe }),
+    keinBewerber: () => tr_('Dieser Bewerber passt nicht mehr an den Platz.'),
+    money: () => tr_('Dafür reicht das Geld gerade nicht.'),
   };
-  const grundText = (reason) => (GRUND_VERMIETEN[reason] ?? (() => 'Das geht gerade nicht.'))();
+  const grundText = (reason) => (GRUND_VERMIETEN[reason] ?? (() => tr_('Das geht gerade nicht.')))();
   function aktion(r) {
     api.dispatch(r.events ?? []);
     // Bei voller Obergrenze erklärt die Karte das selbst, sonst steht der Grund oben
     const text = r.ok === false && r.reason !== 'voll' ? grundText(r.reason) : '';
     // Zeigt die Platzkarte nichts mehr (zum Beispiel jetzt belegt), kommt der Grund als Hinweis oben
-    if (offen?.art === 'platz' && !platzKarte(offen.id, text) && text) zeigeHinweis('Das ging nicht', text, 6, 'warnung');
+    if (offen?.art === 'platz' && !platzKarte(offen.id, text) && text) zeigeHinweis(tr_('Das ging nicht'), text, 6, 'warnung');
   }
-  const zahl = () => `Dauerplätze: ${anzahl(api.state)} von ${hoechstZahl(api.state, api.ctx)}`;
+  const zahl = () => tr_('Dauerplätze: {anzahl} von {hoechstZahl}', { anzahl: anzahl(api.state), hoechstZahl: hoechstZahl(api.state, api.ctx) });
   const saisonende = () => {
     const t = tageBisSaisonende(api.state, api.ctx);
-    if (sim.season(api.state, api.ctx).winter) return 'Winter';
-    return t > 0 ? `Saisonende in ${t} ${t === 1 ? 'Tag' : 'Tagen'}` : 'Saisonende heute';
+    if (sim.season(api.state, api.ctx).winter) return tr_('Winter');
+    return t > 0 ? tr_('Saisonende in {t} {x}', { t, x: t === 1 ? tr_('Tag') : tr_('Tagen') }) : tr_('Saisonende heute');
   };
 
   // Karte für einen Platz: Dauerplatz ansehen und kündigen, freien Platz vermieten, Stammgast behalten
@@ -1109,27 +1093,27 @@ export async function init(game) {
     const teile = [];
     if (p) {
       const boot = p.boot || st.boats[p.bootId];
-      teile.push(kopf(`Dauerplatz ${platzId}`, `${bootsname(boot)} · Dauerlieger`));
+      teile.push(kopf(tr_('Dauerplatz {platzId}', { platzId }), tr_('{bootsname} · Dauerlieger', { bootsname: bootsname(boot) })));
       teile.push(fakten(
-        boot ? `Größe ${boot.size}` : null,
-        vor ? `Pacht ${euro(p.pacht)} bezahlt` : `${euro(pachtJeTag(st, api.ctx, boot))} je Abend`,
+        boot ? tr_('Größe {size}', { size: boot.size }) : null,
+        vor ? tr_('Pacht {euro} bezahlt', { euro: euro(p.pacht) }) : `${euro(pachtJeTag(st, api.ctx, boot))} je Abend`,
         saisonende(),
         zahl(),
       ));
-      if (p.wartet) teile.push(el('p', { class: 'card-note' }, `Früher zurück und wartet vor dem Hafen. Lege den Gast ${bootsname(st.boats[p.gastId])} auf einen anderen Platz um.`));
-      else if (p.boot && p.tagestoern) teile.push(el('p', { class: 'card-hint' }, 'Auf Tagestörn, am Nachmittag zurück. Bis dahin darf ein Boot für einen kurzen Halt hier festmachen.'))
-      else if (p.boot) teile.push(el('p', { class: 'card-hint' }, `Grün: auf Törn, zurück an Tag ${p.rueckNacht + 1}. Gäste, die vorher abreisen, dürfen hier liegen. Manche Dauerlieger kommen früher.`));
-      else teile.push(el('p', { class: 'card-hint' }, 'Rot: Das Boot liegt hier. Die Pacht ist sicher, auch bei Sturm. Gäste und Ruf bringt der Platz nicht.'));
-      if (p.kuendigung === 'lieger') teile.push(el('p', { class: 'card-note' }, 'Der Dauerlieger hat gekündigt und verlässt den Hafen zum Saisonende.'));
-      else if (p.kuendigung === 'spieler') teile.push(el('p', { class: 'card-note' }, 'Gekündigt: Zum Saisonende wird der Platz wieder ein Gastplatz.'));
+      if (p.wartet) teile.push(el('p', { class: 'card-note' }, tr_('Früher zurück und wartet vor dem Hafen. Lege den Gast {bootsname} auf einen anderen Platz um.', { bootsname: bootsname(st.boats[p.gastId]) })));
+      else if (p.boot && p.tagestoern) teile.push(el('p', { class: 'card-hint' }, tr_('Auf Tagestörn, am Nachmittag zurück. Bis dahin darf ein Boot für einen kurzen Halt hier festmachen.')))
+      else if (p.boot) teile.push(el('p', { class: 'card-hint' }, tr_('Grün: auf Törn, zurück an Tag {x}. Gäste, die vorher abreisen, dürfen hier liegen. Manche Dauerlieger kommen früher.', { x: p.rueckNacht + 1 })));
+      else teile.push(el('p', { class: 'card-hint' }, tr_('Rot: Das Boot liegt hier. Die Pacht ist sicher, auch bei Sturm. Gäste und Ruf bringt der Platz nicht.')));
+      if (p.kuendigung === 'lieger') teile.push(el('p', { class: 'card-note' }, tr_('Der Dauerlieger hat gekündigt und verlässt den Hafen zum Saisonende.')));
+      else if (p.kuendigung === 'spieler') teile.push(el('p', { class: 'card-note' }, tr_('Gekündigt: Zum Saisonende wird der Platz wieder ein Gastplatz.')));
       const aktionen = [];
-      if (p.wartet && st.boats[p.gastId]) aktionen.push(knopf('Gast umlegen', () => { gastKarte(p.gastId); }, 'hm-primaer'));
-      if (p.kuendigung === 'spieler') aktionen.push(knopf('Kündigung zurücknehmen', () => aktion(kuendige(st, platzId, false))));
-      else if (!p.kuendigung) aktionen.push(knopf('Zum Saisonende kündigen', () => aktion(kuendige(st, platzId, true))));
+      if (p.wartet && st.boats[p.gastId]) aktionen.push(knopf(tr_('Gast umlegen'), () => { gastKarte(p.gastId); }, 'hm-primaer'));
+      if (p.kuendigung === 'spieler') aktionen.push(knopf(tr_('Kündigung zurücknehmen'), () => aktion(kuendige(st, platzId, false))));
+      else if (!p.kuendigung) aktionen.push(knopf(tr_('Zum Saisonende kündigen'), () => aktion(kuendige(st, platzId, true))));
       if (!p.wartet) {
         const kosten = sofortKosten(st, api.ctx, platzId);
-        const b = knopf(`Sofort kündigen (−${euro(kosten.summe)})`, () => aktion(kuendigeSofort(st, api.ctx, platzId)), 'hm-gefahr',
-          kosten.rest ? `Pacht der restlichen Tage zurück (${euro(kosten.rest)}) und ${euro(kosten.zuschlag)} Entschädigung` : `${euro(kosten.zuschlag)} Entschädigung`);
+        const b = knopf(tr_('Sofort kündigen (−{euro})', { euro: euro(kosten.summe) }), () => aktion(kuendigeSofort(st, api.ctx, platzId)), 'hm-gefahr',
+          kosten.rest ? tr_('Pacht der restlichen Tage zurück ({euro}) und {euro2} Entschädigung', { euro: euro(kosten.rest), euro2: euro(kosten.zuschlag) }) : tr_('{euro} Entschädigung', { euro: euro(kosten.zuschlag) }));
         b.disabled = st.money < kosten.summe;
         aktionen.push(b);
       }
@@ -1138,36 +1122,36 @@ export async function init(game) {
       const boot = st.boats[st.berths[platzId]];
       const { tage } = pachtZeitraum(st, api.ctx);
       const summe = pachtJeTag(st, api.ctx, boot) * tage;
-      teile.push(kopf(`Platz ${platzId}`, `${bootsname(boot)} ist zum ${boot.besuche}. Mal hier und fragt nach einem Dauerplatz`));
-      teile.push(fakten(`Größe ${boot.size}`, vor ? `Saisonpacht ${euro(summe)}` : `${euro(pachtJeTag(st, api.ctx, boot))} je Abend`, saisonende(), zahl()));
+      teile.push(kopf(tr_('Platz {platzId}', { platzId }), tr_('{bootsname} ist zum {besuche}. Mal hier und fragt nach einem Dauerplatz', { bootsname: bootsname(boot), besuche: boot.besuche })));
+      teile.push(fakten(tr_('Größe {size}', { size: boot.size }), vor ? tr_('Saisonpacht {euro}', { euro: euro(summe) }) : `${euro(pachtJeTag(st, api.ctx, boot))} je Abend`, saisonende(), zahl()));
       teile.push(el('p', { class: 'card-hint' }, vor
-        ? `Als Dauerlieger bleibt das Boot hier und zahlt sofort ${euro(summe)} für ${tage} Saisontage, danach jede Saison neu. Der Platz bringt dann keine Gäste und keinen Ruf mehr.`
-        : `Als Dauerlieger bleibt das Boot hier und zahlt jeden Abend. Der Platz bringt dann keine Gäste und keinen Ruf mehr.`));
-      teile.push(el('div', { class: 'card-actions' }, knopf(vor ? `Als Dauerlieger behalten (+${euro(summe)})` : 'Als Dauerlieger behalten', () => aktion(behalte(st, api.ctx, platzId)), 'hm-primaer')));
+        ? tr_('Als Dauerlieger bleibt das Boot hier und zahlt sofort {euro} für {tage} Saisontage, danach jede Saison neu. Der Platz bringt dann keine Gäste und keinen Ruf mehr.', { euro: euro(summe), tage })
+        : tr_('Als Dauerlieger bleibt das Boot hier und zahlt jeden Abend. Der Platz bringt dann keine Gäste und keinen Ruf mehr.')));
+      teile.push(el('div', { class: 'card-actions' }, knopf(vor ? tr_('Als Dauerlieger behalten (+{euro})', { euro: euro(summe) }) : tr_('Als Dauerlieger behalten'), () => aktion(behalte(st, api.ctx, platzId)), 'hm-primaer')));
     } else if (voll) {
-      teile.push(kopf(`Platz ${platzId}`, 'Gastplatz'));
+      teile.push(kopf(tr_('Platz {platzId}', { platzId }), tr_('Gastplatz')));
       teile.push(fakten(zahl()));
-      teile.push(el('p', { class: 'card-hint' }, `Höchstens ${Math.round(R().hoechstAnteil * 100)} Prozent der Plätze dürfen Dauerplätze sein. Mit jedem neuen Steg kommen weitere dazu, oder du kündigst einen Dauerplatz zum Saisonende.`));
+      teile.push(el('p', { class: 'card-hint' }, tr_('Höchstens {round} Prozent der Plätze dürfen Dauerplätze sein. Mit jedem neuen Steg kommen weitere dazu, oder du kündigst einen Dauerplatz zum Saisonende.', { round: Math.round(R().hoechstAnteil * 100) })));
     } else if (niemand) {
       const alle = dauerState(st).bewerber;
-      teile.push(kopf(`Platz ${platzId}`, 'Gastplatz, frei'));
-      teile.push(fakten(zahl(), `${alle.length} ${alle.length === 1 ? 'Bewerber' : 'Bewerber'}`));
+      teile.push(kopf(tr_('Platz {platzId}', { platzId }), tr_('Gastplatz, frei')));
+      teile.push(fakten(zahl(), `${alle.length} ${alle.length === 1 ? tr_('Bewerber') : tr_('Bewerber')}`));
       teile.push(el('p', { class: 'card-hint' }, alle.length
-        ? `Kein Bewerber hat ein Boot, das in diese Box passt (${alle.map((b) => `${b.name}, Größe ${b.size}`).join('; ')}). Neue Anfragen kommen in den nächsten Tagen.`
-        : 'Gerade fragt niemand nach einem Dauerplatz. Neue Anfragen kommen in den nächsten Tagen.'));
+        ? tr_('Kein Bewerber hat ein Boot, das in diese Box passt ({join}). Neue Anfragen kommen in den nächsten Tagen.', { join: alle.map((b) => tr_('{name}, Größe {size}', { name: b.name, size: b.size })).join('; ') })
+        : tr_('Gerade fragt niemand nach einem Dauerplatz. Neue Anfragen kommen in den nächsten Tagen.')));
     } else {
       const liste = bewerberFuer(st, api.ctx, platzId);
-      teile.push(kopf(`Platz ${platzId}`, 'Gastplatz, frei'));
+      teile.push(kopf(tr_('Platz {platzId}', { platzId }), tr_('Gastplatz, frei')));
       teile.push(fakten(zahl(), saisonende()));
       teile.push(el('p', { class: 'card-hint' }, vor
-        ? 'Als Dauerplatz vermieten: Die Pacht für den Rest der Saison kommt sofort, danach jede Saison neu. Sicher, auch bei Sturm. Dafür keine Gäste und kein Ruf von diesem Platz.'
-        : 'Als Dauerplatz vermieten: Pacht jeden Abend, sicher auch bei Sturm. Dafür keine Gäste und kein Ruf von diesem Platz.'));
+        ? tr_('Als Dauerplatz vermieten: Die Pacht für den Rest der Saison kommt sofort, danach jede Saison neu. Sicher, auch bei Sturm. Dafür keine Gäste und kein Ruf von diesem Platz.')
+        : tr_('Als Dauerplatz vermieten: Pacht jeden Abend, sicher auch bei Sturm. Dafür keine Gäste und kein Ruf von diesem Platz.')));
       const zeilen = liste.map((b) => {
         const pa = bewerberPacht(st, api.ctx, b);
-        const titel = `${b.bootsname ? `„${b.bootsname}“, ` : ''}${b.name}, Größe ${b.size}`;
+        const titel = tr_('{x}{name}, Größe {size}', { x: b.bootsname ? `„${b.bootsname}“, ` : '', name: b.name, size: b.size });
         return knopf(vor ? `${titel} · +${euro(pa.summe)}` : `${titel} · ${euro(pa.jeTag)} je Abend`,
           () => aktion(machDauerplatz(st, api.ctx, platzId, b.id)), 'hm-primaer dauer-bewerber',
-          ((n) => n === 1 ? 'Wartet noch einen Tag auf eine Antwort' : n === 0 ? 'Wartet nur noch heute auf eine Antwort' : `Wartet noch ${n} Tage auf eine Antwort`)(Math.max(0, b.bisTag - st.day)));
+          ((n) => n === 1 ? tr_('Wartet noch einen Tag auf eine Antwort') : n === 0 ? tr_('Wartet nur noch heute auf eine Antwort') : tr_('Wartet noch {n} Tage auf eine Antwort', { n }))(Math.max(0, b.bisTag - st.day)));
       });
       teile.push(el('div', { class: 'card-actions dauer-liste' }, ...zeilen));
     }
@@ -1188,13 +1172,13 @@ export async function init(game) {
     leuchten(ziele);
     const dauerBoot = dauerState(st).plaetze[platzId].boot;
     zeige([
-      kopf(gast.name, `${bootsname(gast)} liegt auf Dauerplatz ${platzId}`),
-      fakten(`Größe ${gast.size}`, `${gast.nights} ${gast.nights === 1 ? 'Nacht' : 'Nächte'}`),
+      kopf(gast.name, tr_('{bootsname} liegt auf Dauerplatz {platzId}', { bootsname: bootsname(gast), platzId })),
+      fakten(tr_('Größe {size}', { size: gast.size }), `${gast.nights} ${gast.nights === 1 ? tr_('Nacht') : tr_('Nächte')}`),
       el('p', { class: 'card-hint' }, ziele.length
-        ? `${bootsname(dauerBoot)} ist früher zurück. ${wort('Tippe', 'Klicke')} auf einen leuchtenden Platz oder halte den Gast gedrückt und zieh ihn hin.`
-        : `${bootsname(dauerBoot)} ist früher zurück, aber gerade passt kein freier Platz. Mach einen Platz frei, sonst kündigt der Dauerlieger heute Abend.`),
+        ? tr_('{bootsname} ist früher zurück. {wort} auf einen leuchtenden Platz oder halte den Gast gedrückt und zieh ihn hin.', { bootsname: bootsname(dauerBoot), wort: wort(tr_('Tippe'), tr_('Klicke')) })
+        : tr_('{bootsname} ist früher zurück, aber gerade passt kein freier Platz. Mach einen Platz frei, sonst kündigt der Dauerlieger heute Abend.', { bootsname: bootsname(dauerBoot) })),
       note ? el('p', { class: 'card-note', role: 'status' }, note) : null,
-      el('div', { class: 'card-actions' }, knopf('Abbrechen', schliessen)),
+      el('div', { class: 'card-actions' }, knopf(tr_('Abbrechen'), schliessen)),
     ]);
     return true;
   }
@@ -1205,7 +1189,7 @@ export async function init(game) {
     if (umlegen != null && pick.type === 'berth') {
       const r = umlege(api.state, api.ctx, umlegen, String(pick.id));
       if (r.ok) { api.dispatch(r.events); schliessen(); }
-      else gastKarte(umlegen, GRUND[r.reason] ?? 'Dort geht es nicht.');
+      else gastKarte(umlegen, GRUND[r.reason] ?? tr_('Dort geht es nicht.'));
       return;
     }
     if (pick.type === 'boat') {

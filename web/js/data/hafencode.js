@@ -24,6 +24,7 @@ import { SERVICES, WAHLPLAETZE } from './services.js';
 import { FLAGGEN_MUSTER, FLAGGEN_FARBEN, FLAGGEN_ZEICHEN, flaggeSauber } from './hafenflagge.js';
 import { FORMEN } from '../render/landschaft/formen.js';
 import { regelnVon, regelnMaske, regelnAusMaske, regelnText } from './herausforderungen.js';
+import { tr } from '../i18n.js';
 
 export const CODE_VERSION = 1;
 /** Längster Code, den lesen() annimmt (mit Deko); längere Eingaben werden gar nicht erst angesehen. */
@@ -63,7 +64,7 @@ const DREH_SCHRITTE = 16;
 class Schreiber {
   constructor() { this.bits = []; }
   zahl(v, n) {
-    if (!Number.isInteger(v) || v < 0 || v >= 2 ** n) throw new Error(`Wert ${v} passt nicht in ${n} Bit`);
+    if (!Number.isInteger(v) || v < 0 || v >= 2 ** n) throw new Error(tr('Wert {v} passt nicht in {n} Bit', { v, n }));
     for (let i = n - 1; i >= 0; i--) this.bits.push(Math.floor(v / 2 ** i) % 2);
   }
 }
@@ -257,15 +258,15 @@ export const codeVonStand = (state, opts) => codeAus(hafenAusStand(state, opts))
 
 /** Texte zu den Gründen, warum ein Code nicht geht (für die Oberfläche). */
 export const GRUND_TEXT = {
-  leer: 'Gib einen Hafen-Code ein. Er beginnt mit HM.',
-  lang: 'Das ist zu lang für einen Hafen-Code.',
-  form: 'Das ist kein Hafen-Code. Er beginnt mit HM, danach kommen Ziffern und Buchstaben.',
-  zeichen: 'Im Code steht ein Zeichen, das es in Hafen-Codes nicht gibt. Tippfehler?',
-  kurz: 'Der Code ist unvollständig. Fehlt am Ende etwas?',
-  pruefsumme: 'Der Code stimmt nicht. Vermutlich ein Tippfehler, bitte noch einmal vergleichen.',
-  neuer: 'Dieser Code stammt aus einer neueren Version des Spiels (dann hilft Neuladen der Seite) oder hat einen Tippfehler.',
-  wert: 'Der Code enthält Werte, die es im Spiel nicht gibt.',
-  ausbau: 'Der Ausbau im Code passt nicht zu seiner Ausbaustufe.',
+  leer: tr('Gib einen Hafen-Code ein. Er beginnt mit HM.'),
+  lang: tr('Das ist zu lang für einen Hafen-Code.'),
+  form: tr('Das ist kein Hafen-Code. Er beginnt mit HM, danach kommen Ziffern und Buchstaben.'),
+  zeichen: tr('Im Code steht ein Zeichen, das es in Hafen-Codes nicht gibt. Tippfehler?'),
+  kurz: tr('Der Code ist unvollständig. Fehlt am Ende etwas?'),
+  pruefsumme: tr('Der Code stimmt nicht. Vermutlich ein Tippfehler, bitte noch einmal vergleichen.'),
+  neuer: tr('Dieser Code stammt aus einer neueren Version des Spiels (dann hilft Neuladen der Seite) oder hat einen Tippfehler.'),
+  wert: tr('Der Code enthält Werte, die es im Spiel nicht gibt.'),
+  ausbau: tr('Der Ausbau im Code passt nicht zu seiner Ausbaustufe.'),
 };
 
 /** Säubert die Eingabe: Leerraum, Bindestriche und Punkte weg, Großbuchstaben, O -> 0, I/L -> 1. */
@@ -419,17 +420,17 @@ export function ausbauSetzen(state, h) {
 /** Kurze Beschreibung eines gelesenen Codes für die Oberfläche (reiner Text). */
 export function codeBeschreibung(h, { kuesteName, stufenName } = {}) {
   const teile = [];
-  teile.push(h.revier === 'nordsee' ? 'Nordsee' : 'Ostsee');
+  teile.push(h.revier === 'nordsee' ? tr('Nordsee') : tr('Ostsee'));
   const fn = FORMEN.find((f) => f.nr === h.form)?.name;
-  teile.push(kuesteName?.(h.form) ?? fn ?? `Küste ${h.form}`);
-  teile.push(h.stegbild ? `Stegbild ${h.stegbild}` : 'Grundbild');
-  const stufe = `Stufe ${h.stufe}${stufenName ? ` ${stufenName(h.stufe, h.revier)}` : ''}`;
+  teile.push(kuesteName?.(h.form) ?? fn ?? tr('Küste {form}', { form: h.form }));
+  teile.push(h.stegbild ? tr('Stegbild {stegbild}', { stegbild: h.stegbild }) : tr('Grundbild'));
+  const stufe = tr('Stufe {stufe}{x}', { stufe: h.stufe, x: stufenName ? ` ${stufenName(h.stufe, h.revier)}` : '' });
   const extra = [];
   if (h.ausbau) {
     const n = Object.keys(h.ausbau.bauten).length + Object.keys(h.ausbau.services).length;
-    if (n) extra.push(`${n} ${n === 1 ? 'Bauwerk' : 'Bauwerke'}`);
+    if (n) extra.push(`${n} ${n === 1 ? tr('Bauwerk') : tr('Bauwerke')}`);
   }
-  if (h.deko.length) extra.push(`${h.deko.length} Deko-${h.deko.length === 1 ? 'Stück' : 'Stücke'}`);
-  const hf = h.regeln?.length ? ` · Herausforderung: ${regelnText(h.regeln)}` : '';
+  if (h.deko.length) extra.push(tr('{length} Deko-{x}', { length: h.deko.length, x: h.deko.length === 1 ? tr('Stück') : tr('Stücke') }));
+  const hf = h.regeln?.length ? tr(' · Herausforderung: {regelnText}', { regelnText: regelnText(h.regeln) }) : '';
   return `${teile.join(' · ')} · ${stufe}${extra.length ? ` · ${extra.join(', ')}` : ''}${hf}`;
 }

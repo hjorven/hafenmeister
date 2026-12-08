@@ -25,18 +25,19 @@ import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { SERVICES } from '../data/services.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { pixelBild } from '../ui/pixel-symbole.js';
+import { tr } from '../i18n.js';
 
 const E = () => ECONOMY.endlos || {};
 
 export const ZIEL_NAMEN = {
-  gaeste: 'Gäste in dieser Saison',
-  ruf: 'Ruf am Saisonende',
-  grossschiffe: 'Besuche großer Schiffe',
-  einnahmen: 'Einnahmen in dieser Saison',
-  xl: 'Gäste der Größe XL',
+  gaeste: tr('Gäste in dieser Saison'),
+  ruf: tr('Ruf am Saisonende'),
+  grossschiffe: tr('Besuche großer Schiffe'),
+  einnahmen: tr('Einnahmen in dieser Saison'),
+  xl: tr('Gäste der Größe XL'),
 };
 
-export const REGION_NAMEN = { ostsee: 'Ostsee', nordsee: 'Nordsee' };
+export const REGION_NAMEN = { ostsee: tr('Ostsee'), nordsee: tr('Nordsee') };
 
 export function aufstiegState(state) {
   state.modules ||= {};
@@ -143,7 +144,7 @@ export function zieleFuer(n, anteil = 1) {
 
 /** Rang zu einer Zahl Sterne. */
 export function rang(sterne) {
-  const liste = E().raenge || [{ sterne: 0, titel: 'Hafenmeister' }];
+  const liste = E().raenge || [{ sterne: 0, titel: tr('Hafenmeister') }];
   let r = liste[0];
   for (const x of liste) if (sterne >= x.sterne) r = x;
   const i = liste.indexOf(r);
@@ -251,7 +252,7 @@ export function nacht({ state, ctx, events }) {
 
 // ---------------------------------------------------------------------------- Was ist neu
 
-const GROESSE_TEXT = { S: 'kleine Boote (S)', M: 'mittlere Boote (M)', L: 'große Yachten (L)', XL: 'Traditionssegler und Großyachten (XL)', XXL: 'Großschiffe (XXL)' };
+const GROESSE_TEXT = { S: tr('kleine Boote (S)'), M: tr('mittlere Boote (M)'), L: tr('große Yachten (L)'), XL: tr('Traditionssegler und Großyachten (XL)'), XXL: tr('Großschiffe (XXL)') };
 
 /** Was die neue Stufe bringt, aus den Spielzahlen abgeleitet (keine Versprechen, nur was es gibt). */
 export function neuInStufe(ctx, from, to) {
@@ -259,12 +260,12 @@ export function neuInStufe(ctx, from, to) {
   const neu = [];
   const ausbau = r.stageGoals?.[from];
   const plaetze = ausbau?.project ? (r.berthProjects?.[ausbau.project] || []).length : 0;
-  if (plaetze) neu.push(plaetze === 1 ? 'Ein neuer Liegeplatz mit dem Ausbau' : `${plaetze} neue Liegeplätze mit dem Ausbau`);
+  if (plaetze) neu.push(plaetze === 1 ? tr('Ein neuer Liegeplatz mit dem Ausbau') : tr('{plaetze} neue Liegeplätze mit dem Ausbau', { plaetze }));
   const stege = (r.jettyProjects || []).filter((p) => p.stage === to);
-  if (stege.length) neu.push(stege.length === 1 ? 'Ein neues Stegprojekt im Baumenü' : `${stege.length} neue Stegprojekte im Baumenü`);
+  if (stege.length) neu.push(stege.length === 1 ? tr('Ein neues Stegprojekt im Baumenü') : tr('{length} neue Stegprojekte im Baumenü', { length: stege.length }));
   const vorher = Object.keys(r.sizeMix?.[from] || {});
   for (const g of Object.keys(r.sizeMix?.[to] || {})) {
-    if (!vorher.includes(g)) neu.push(`Ab jetzt kommen ${GROESSE_TEXT[g] || g}`);
+    if (!vorher.includes(g)) neu.push(tr('Ab jetzt kommen {x}', { x: GROESSE_TEXT[g] || g }));
   }
   const bauten = [];
   for (const [key, f] of Object.entries(r.facilities || {})) {
@@ -283,15 +284,15 @@ export function neuInStufe(ctx, from, to) {
     for (const [lvl, ab] of Object.entries(buero.fromStage)) if (ab === to && buero.names?.[lvl]) bauten.push(buero.names[lvl]);
   }
   const einzig = [...new Set(bauten)];
-  if (einzig.length) neu.push(`Neu zu bauen: ${kurzListe(einzig, 4)}`);
+  if (einzig.length) neu.push(tr('Neu zu bauen: {kurzListe}', { kurzListe: kurzListe(einzig, 4) }));
   // Belegungsplan je Steg (P70, features/belegungsplan-regeln.js)
-  if (ECONOMY.belegungsplan?.abStufe === to) neu.push('Belegungsplan je Steg in der Leitstelle (Baumenü, Reiter Hafen)');
+  if (ECONOMY.belegungsplan?.abStufe === to) neu.push(tr('Belegungsplan je Steg in der Leitstelle (Baumenü, Reiter Hafen)'));
   return neu;
 }
 
 function kurzListe(liste, n) {
   if (liste.length <= n) return liste.join(', ');
-  return `${liste.slice(0, n).join(', ')} und ${liste.length - n} mehr`;
+  return tr('{join} und {x} mehr', { join: liste.slice(0, n).join(', '), x: liste.length - n });
 }
 
 // ============================================================================ Oberfläche
@@ -315,19 +316,19 @@ function el(tag, attrs = {}, ...kinder) {
 
 function zielText(z) {
   switch (z.art) {
-    case 'ruf': return `${num1(Math.min(z.ist, 5))} von ${num2(z.soll)}`;
-    case 'einnahmen': return `${euro(Math.min(z.ist, z.soll))} von ${euro(z.soll)}`;
-    default: return `${ganz(Math.min(z.ist, z.soll))} von ${ganz(z.soll)}`;
+    case 'ruf': return tr('{num1} von {num2}', { num1: num1(Math.min(z.ist, 5)), num2: num2(z.soll) });
+    case 'einnahmen': return tr('{euro} von {euro2}', { euro: euro(Math.min(z.ist, z.soll)), euro2: euro(z.soll) });
+    default: return tr('{ganz} von {ganz2}', { ganz: ganz(Math.min(z.ist, z.soll)), ganz2: ganz(z.soll) });
   }
 }
 
 function sollText(z) {
   switch (z.art) {
-    case 'gaeste': return `${ganz(z.soll)} Gäste`;
-    case 'ruf': return `Ruf ${num2(z.soll)} am Saisonende`;
-    case 'grossschiffe': return `${ganz(z.soll)} Besuche großer Schiffe`;
+    case 'gaeste': return tr('{ganz} Gäste', { ganz: ganz(z.soll) });
+    case 'ruf': return tr('Ruf {num2} am Saisonende', { num2: num2(z.soll) });
+    case 'grossschiffe': return tr('{ganz} Besuche großer Schiffe', { ganz: ganz(z.soll) });
     case 'einnahmen': return `${euro(z.soll)} einnehmen`;
-    case 'xl': return `${ganz(z.soll)} Gäste der Größe XL`;
+    case 'xl': return tr('{ganz} Gäste der Größe XL', { ganz: ganz(z.soll) });
     default: return String(z.soll);
   }
 }
@@ -485,7 +486,7 @@ export async function init(game) {
     if (!warPause) game.setPaused?.(true);
     const fahrt = feier.fahrt ? kamerafahrt(game, feier.fahrt) : null;
     document.body.classList.add('hm-feier-an');
-    const knopf = el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer hm-feier-weiter' }, feier.knopf || 'Weiter');
+    const knopf = el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer hm-feier-weiter' }, feier.knopf || tr('Weiter'));
     // Kopf und Knopf bleiben immer sichtbar, nur der Inhalt dazwischen scrollt (Handy quer)
     const inhalt = el('div', { class: 'hm-feier-inhalt' }, feier.inhalt);
     const karte = el('div', { class: `hm-px hm-feier-karte ${feier.art}` },
@@ -495,12 +496,12 @@ export async function init(game) {
         feier.unter ? el('p', { class: 'hm-feier-unter' }, feier.unter) : null),
       inhalt);
     // "Hafen ansehen": Karte klein machen, damit man die Kamerafahrt in Ruhe sieht
-    const ansehen = feier.fahrt ? el('button', { type: 'button', class: 'hm-px hm-knopf hm-feier-ansehen', 'aria-pressed': 'false' }, 'Hafen ansehen') : null;
+    const ansehen = feier.fahrt ? el('button', { type: 'button', class: 'hm-px hm-knopf hm-feier-ansehen', 'aria-pressed': 'false' }, tr('Hafen ansehen')) : null;
     ansehen?.addEventListener('click', () => {
       const klein = !karte.classList.contains('klein');
       karte.classList.toggle('klein', klein);
       ansehen.setAttribute('aria-pressed', String(klein));
-      ansehen.textContent = klein ? 'Zahlen zeigen' : 'Hafen ansehen';
+      ansehen.textContent = klein ? tr('Zahlen zeigen') : tr('Hafen ansehen');
     });
     karte.append(el('div', { class: 'hm-feier-fuss' }, ansehen, knopf));
     schicht.replaceChildren(...[
@@ -550,14 +551,14 @@ export async function init(game) {
     const r = ctx().rules;
     const g = r.stageGoals?.[to];
     // In der Abschlussstufe der Region zählt zuerst deren Ziel (P67), auch wenn die Daten danach weitere Stufen kennen
-    if (g && !(r.regionGoal && to === sim.regionStage(ctx()))) return `Nächstes Ziel: ${ganz(g.guests)} Gäste in dieser Stufe, Ruf ${num1(g.reputation)}, dann ${g.name} für ${euro(g.cost)}.`;
+    if (g && !(r.regionGoal && to === sim.regionStage(ctx()))) return tr('Nächstes Ziel: {ganz} Gäste in dieser Stufe, Ruf {num1}, dann {name} für {euro}.', { ganz: ganz(g.guests), num1: num1(g.reputation), name: g.name, euro: euro(g.cost) });
     const rg = r.regionGoal;
     if (rg && to === sim.regionStage(ctx())) {
       const teile = [];
-      if (rg.bigVisits) teile.push(`${rg.bigVisits} Besuche großer Schiffe`);
-      if (rg.reputation) teile.push(`Ruf ${num1(rg.reputation)}`);
-      if (rg.allBerths) teile.push('alle Plätze gebaut');
-      return `Letztes Ziel der Region: ${teile.join(', ')}.`;
+      if (rg.bigVisits) teile.push(tr('{bigVisits} Besuche großer Schiffe', { bigVisits: rg.bigVisits }));
+      if (rg.reputation) teile.push(tr('Ruf {num1}', { num1: num1(rg.reputation) }));
+      if (rg.allBerths) teile.push(tr('alle Plätze gebaut'));
+      return tr('Letztes Ziel der Region: {join}.', { join: teile.join(', ') });
     }
     return null;
   }
@@ -571,25 +572,25 @@ export async function init(game) {
     const zahlen = el('div', { class: 'hm-feier-zahlen' });
     if (e) {
       const tage = e.abTag != null ? e.bisTag - e.abTag + 1 : null;
-      if (tage != null) zahlen.append(zahl(tage === 1 ? 'Tag' : 'Tage', ganz(tage)));
-      if (e.gaeste != null) zahlen.append(zahl('Gäste', ganz(e.gaeste)));
-      if (e.einnahmen != null) zahlen.append(zahl('Einnahmen', euro(e.einnahmen)));
-      if (e.besterTag) zahlen.append(zahl('Bester Tag', euro(e.besterTag)));
-      zahlen.append(zahl('Ruf', num1(e.ruf)));
+      if (tage != null) zahlen.append(zahl(tage === 1 ? tr('Tag') : tr('Tage'), ganz(tage)));
+      if (e.gaeste != null) zahlen.append(zahl(tr('Gäste'), ganz(e.gaeste)));
+      if (e.einnahmen != null) zahlen.append(zahl(tr('Einnahmen'), euro(e.einnahmen)));
+      if (e.besterTag) zahlen.append(zahl(tr('Bester Tag'), euro(e.besterTag)));
+      zahlen.append(zahl(tr('Ruf'), num1(e.ruf)));
     }
     const neu = neuInStufe(ctx(), from, stage);
     const ziel = naechstesZiel(stage);
     zeige({
       art: 'stufe',
-      ober: `Stufe ${stage} erreicht`,
+      ober: tr('Stufe {stage} erreicht', { stage }),
       titel: stufenName(stage),
-      unter: e ? `So lief ${stufenName(from)}${e.abTag != null ? ` (Tag ${ganz(e.abTag)} bis ${ganz(e.bisTag)})` : ''}:` : null,
+      unter: e ? `So lief ${stufenName(from)}${e.abTag != null ? tr(' (Tag {ganz} bis {ganz2})', { ganz: ganz(e.abTag), ganz2: ganz(e.bisTag) }) : ''}:` : null,
       inhalt: [
         e ? zahlen : null,
-        neu.length ? el('div', { class: 'hm-feier-neu' }, el('p', { class: 'hm-feier-kopf' }, 'Neu im Hafen'), el('ul', {}, neu.map((t) => el('li', {}, t)))) : null,
+        neu.length ? el('div', { class: 'hm-feier-neu' }, el('p', { class: 'hm-feier-kopf' }, tr('Neu im Hafen')), el('ul', {}, neu.map((t) => el('li', {}, t)))) : null,
         ziel ? el('p', { class: 'hm-feier-ziel' }, ziel) : null,
       ],
-      knopf: 'Weiter',
+      knopf: tr('Weiter'),
       fahrt: { dauer: 7, drehung: 0.6, zoom: 0.9 },
     });
   });
@@ -600,41 +601,41 @@ export async function init(game) {
     if (!ev?.vorschau) starteEndlos(s, ctx());
     merkeTag(s);
     const m = aufstiegState(s);
-    const region = REGION_NAMEN[s.region] || 'Ostsee';
+    const region = REGION_NAMEN[s.region] || tr('Ostsee');
     const logbuch = Object.values(s.logbook || {}).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0);
     const plaetze = sim.availableBerths(s, ctx()).length;
     const zahlen = el('div', { class: 'hm-feier-zahlen' },
-      zahl('Spieltage', ganz(s.day)),
-      zahl('Gäste', ganz(s.guests || 0)),
-      zahl('Einnahmen', euro(s.stats?.totalIncome || 0)),
-      zahl('Große Schiffe', ganz(s.bigVisits || 0)),
-      zahl('Liegeplätze', ganz(plaetze)),
-      zahl('Ruf', num1(sim.reputation(s))),
-      logbuch ? zahl('Bootsmodelle', ganz(logbuch)) : null,
+      zahl(tr('Spieltage'), ganz(s.day)),
+      zahl(tr('Gäste'), ganz(s.guests || 0)),
+      zahl(tr('Einnahmen'), euro(s.stats?.totalIncome || 0)),
+      zahl(tr('Große Schiffe'), ganz(s.bigVisits || 0)),
+      zahl(tr('Liegeplätze'), ganz(plaetze)),
+      zahl(tr('Ruf'), num1(sim.reputation(s))),
+      logbuch ? zahl(tr('Bootsmodelle'), ganz(logbuch)) : null,
     );
     const chronik = m.stufen.length ? el('div', { class: 'hm-feier-chronik' },
-      el('p', { class: 'hm-feier-kopf' }, 'Chronik'),
+      el('p', { class: 'hm-feier-kopf' }, tr('Chronik')),
       el('ol', {}, [...m.stufen, { stufe: s.stage, abTag: m.chronik[s.stage]?.abTag, bisTag: s.day, gaeste: (s.guests || 0) - (m.chronik[s.stage]?.gaeste ?? 0) }].map((x) =>
         el('li', {},
           el('span', { class: 'hm-feier-stufe' }, `${x.stufe}. ${stufenName(x.stufe)}`),
-          el('span', { class: 'hm-feier-wert' }, x.abTag != null ? `Tag ${ganz(x.abTag)}` : ''),
-          el('span', { class: 'hm-feier-wert' }, x.gaeste != null ? `${ganz(x.gaeste)} Gäste` : ''))))) : null;
+          el('span', { class: 'hm-feier-wert' }, x.abTag != null ? tr('Tag {ganz}', { ganz: ganz(x.abTag) }) : ''),
+          el('span', { class: 'hm-feier-wert' }, x.gaeste != null ? tr('{ganz} Gäste', { ganz: ganz(x.gaeste) }) : ''))))) : null;
     const endlos = saisonStand(s, ctx());
     const weiter = endlos.wartet
-      ? 'Der Hafen läuft weiter. Mit der nächsten Saison beginnen die Saisonziele: Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.'
-      : `Der Hafen läuft weiter. Ab jetzt gibt es jede Saison neue Saisonziele (oben links unter "Saison ${endlos.saison}"). Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.`;
+      ? tr('Der Hafen läuft weiter. Mit der nächsten Saison beginnen die Saisonziele: Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.')
+      : tr('Der Hafen läuft weiter. Ab jetzt gibt es jede Saison neue Saisonziele (oben links unter "Saison {saison}"). Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.', { saison: endlos.saison });
     // Nach der Regionsfeier wartet noch ein Ausbau (Stufe 7 Hafenstadt, P70): er steht vor den Saisonzielen
     const nach = ctx().rules.stageGoals?.[s.stage];
     const ausbauText = nach?.project
-      ? `Neu im Baumenü: ${nach.name} für ${euro(nach.cost)}${nach.reputation ? ` (ab Ruf ${num1(nach.reputation)})` : ''}. Er macht deinen Hafen zur ${stufenName(s.stage + 1)}.`
+      ? tr('Neu im Baumenü: {name} für {euro}{x}. Er macht deinen Hafen zur {stufenName}.', { name: nach.name, euro: euro(nach.cost), x: nach.reputation ? tr(' (ab Ruf {num1})', { num1: num1(nach.reputation) }) : '', stufenName: stufenName(s.stage + 1) })
       : null;
     zeige({
       art: 'region',
       ober: `${stufenName(s.stage)} fertig ausgebaut`,
-      titel: `Hafenmeister der ${region}`,
-      unter: `Vom Badesteg zum Seehafen in ${ganz(s.day)} ${s.day === 1 ? 'Tag' : 'Tagen'}.`,
+      titel: tr('Hafenmeister der {region}', { region }),
+      unter: tr('Vom Badesteg zum Seehafen in {ganz} {x}.', { ganz: ganz(s.day), x: s.day === 1 ? tr('Tag') : tr('Tagen') }),
       inhalt: [zahlen, chronik, ausbauText ? el('p', { class: 'hm-feier-ziel' }, ausbauText) : null, el('p', { class: 'hm-feier-ziel' }, weiter)],
-      knopf: 'Weiterspielen',
+      knopf: tr('Weiterspielen'),
       fahrt: { dauer: 12, drehung: 1.6, zoom: 0.8 },
     });
   });
@@ -643,21 +644,21 @@ export async function init(game) {
   game.on('sim:seasonEnd', (ev) => {
     const liste = el('ul', { class: 'hm-feier-ziele' }, ev.ziele.map((z) =>
       el('li', { class: z.ok ? 'ok' : 'nein' },
-        el('i', { class: 'hm-feier-haken', 'aria-hidden': 'true' }, pixelBild(z.ok ? 'haken' : 'zu', 12)),
+        el('i', { class: 'hm-feier-haken', 'aria-hidden': 'true' }, pixelBild(z.ok ? 'haken' : tr('zu'), 12)),
         el('span', {}, ZIEL_NAMEN[z.art] || z.art),
         el('span', { class: 'hm-feier-wert' }, zielText(z)),
-        el('span', { class: 'hm-leise' }, z.ok ? 'erreicht' : 'nicht erreicht'))));
+        el('span', { class: 'hm-leise' }, z.ok ? 'erreicht' : tr('nicht erreicht')))));
     const neu = saisonStand(st(), ctx());
     zeige({
       art: 'saison',
-      ober: `Saison ${ev.saison} vorbei`,
-      titel: ev.neuerRang ? `Neuer Rang: ${ev.neuerRang}` : `${ev.erreicht} von ${ev.ziele.length} Zielen`,
-      unter: ev.belohnung ? `Belohnung: ${euro(ev.belohnung)} · ${ev.erreicht === 1 ? 'ein Stern' : `${ev.erreicht} Sterne`} dazu, ${ev.sterne} insgesamt` : `Keine Sterne dazu, ${ev.sterne} insgesamt`,
+      ober: tr('Saison {saison} vorbei', { saison: ev.saison }),
+      titel: ev.neuerRang ? tr('Neuer Rang: {neuerRang}', { neuerRang: ev.neuerRang }) : tr('{erreicht} von {length} Zielen', { erreicht: ev.erreicht, length: ev.ziele.length }),
+      unter: ev.belohnung ? tr('Belohnung: {euro} · {x} dazu, {sterne} insgesamt', { euro: euro(ev.belohnung), x: ev.erreicht === 1 ? tr('ein Stern') : tr('{erreicht} Sterne', { erreicht: ev.erreicht }), sterne: ev.sterne }) : tr('Keine Sterne dazu, {sterne} insgesamt', { sterne: ev.sterne }),
       inhalt: [
         liste,
-        el('p', { class: 'hm-feier-ziel' }, `Rang: ${ev.rang}.${neu.naechsterRang ? ` Nächster Rang "${neu.naechsterRang.titel}" ab ${neu.naechsterRang.sterne} Sternen.` : ''} Nach dem Winter beginnt die nächste Saison mit neuen Zielen.`),
+        el('p', { class: 'hm-feier-ziel' }, tr('Rang: {rang}.{x} Nach dem Winter beginnt die nächste Saison mit neuen Zielen.', { rang: ev.rang, x: neu.naechsterRang ? tr(' Nächster Rang "{titel}" ab {sterne} Sternen.', { titel: neu.naechsterRang.titel, sterne: neu.naechsterRang.sterne }) : '' })),
       ],
-      knopf: 'Weiter',
+      knopf: tr('Weiter'),
       fahrt: null,
     });
   });
@@ -667,20 +668,20 @@ export async function init(game) {
   function zielDaten() {
     const s = saisonStand(st(), ctx());
     if (!s.aktiv) return null;
-    const kopfRang = `Rang: ${s.rang} · ${s.sterne} Sterne`;
+    const kopfRang = tr('Rang: {rang} · {sterne} Sterne', { rang: s.rang, sterne: s.sterne });
     if (s.wartet) {
       return {
-        titel: 'Saisonziele', kopf: `${kopfRang}. Neue Saisonziele ab der nächsten Saison.`,
-        zeilen: [{ name: s.winter ? 'Winter, nächste Saison' : 'Nächste Saison', ist: 0, soll: 1, text: `in ${s.tageBisStart} ${s.tageBisStart === 1 ? 'Tag' : 'Tagen'}` }],
+        titel: tr('Saisonziele'), kopf: tr('{kopfRang}. Neue Saisonziele ab der nächsten Saison.', { kopfRang }),
+        zeilen: [{ name: s.winter ? tr('Winter, nächste Saison') : tr('Nächste Saison'), ist: 0, soll: 1, text: `in ${s.tageBisStart} ${s.tageBisStart === 1 ? tr('Tag') : tr('Tagen')}` }],
         fertig: false, aktion: null, zahl: s.letzte ? `${s.letzte.erreicht}/${s.letzte.von}` : '–',
       };
     }
     return {
-      titel: `Saison ${s.saison}`,
-      kopf: `${kopfRang}. Noch ${s.tageRest} ${s.tageRest === 1 ? 'Tag' : 'Tage'} in dieser Saison.`,
+      titel: tr('Saison {saison}', { saison: s.saison }),
+      kopf: tr('{kopfRang}. Noch {tageRest} {x} in dieser Saison.', { kopfRang, tageRest: s.tageRest, x: s.tageRest === 1 ? tr('Tag') : tr('Tage') }),
       zeilen: s.ziele.map((z) => ({ name: ZIEL_NAMEN[z.art] || z.art, ist: z.art === 'ruf' ? z.ist : Math.min(z.ist, z.soll), soll: z.soll, text: zielText(z) })),
       fertig: s.ziele.every((z) => z.ok), aktion: null,
-      zahl: s.ziele.every((z) => z.ok) ? 'alle' : undefined,
+      zahl: s.ziele.every((z) => z.ok) ? tr('alle') : undefined,
     };
   }
 

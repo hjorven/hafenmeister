@@ -32,6 +32,7 @@
 import { EVENTS, DEFAULT_MODS, SCHEDULE, YEAR, revierVon, imRevier, fuerRevier } from '../data/events.js';
 import { random } from '../random.js';
 import { windRichtung } from '../world/wind.js';
+import { tr as tr_ } from '../i18n.js';
 
 // Jahreslauf: aus der Tagesnummer (ab 1) Jahr, Saisontag und Jahreszeit berechnen.
 export function seasonOf(day, year = YEAR) {
@@ -136,7 +137,7 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
   function protection(def) {
     if (!def.protect) return 1;
     // Stufenloser Schutz aus dem Services-Modul (0 = kein Schutz, 1 = voll), sonst Bauwerksstufe
-    const direct = st.buildings?.[def.protect.building + 'Schutz'];
+    const direct = st.buildings?.[def.protect.building + tr_('Schutz')];
     if (typeof direct === 'number') return Math.max(0, Math.min(1, 1 - direct));
     const lvl = Math.max(0, Math.floor(st.buildings?.[def.protect.building] ?? 0));
     const f = def.protect.factor;

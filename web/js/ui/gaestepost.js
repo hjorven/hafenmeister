@@ -14,6 +14,7 @@ import { haengeEin, postState, ungelesen, allesGelesen, kartenText, kartenStand,
 import { stammState, istStamm, treuewimpel } from '../features/stammgaeste.js';
 import { VORRANG } from './meldungen.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
+import { tr } from '../i18n.js';
 
 const MELDUNG_ID = 'post';
 const MELDUNG_DAUER = 4200;
@@ -58,19 +59,19 @@ export async function init(game) {
     if (!s || !POST) return null;
     const p = postState(s);
     const karten = p.karten;
-    const teil = el('div', { class: 'hm-gb-post', id: 'hm-pinnwand' }, el('h3', {}, sym('brief'), 'Pinnwand im Hafenbüro'));
+    const teil = el('div', { class: 'hm-gb-post', id: 'hm-pinnwand' }, el('h3', {}, sym('brief'), tr('Pinnwand im Hafenbüro')));
     if (karten.length) {
       const ul = el('ul', { class: 'hm-post-karten' });
       for (const k of karten) {
         ul.append(el('li', { class: `hm-post-karte ${k.gelesen ? '' : 'neu'} ${k.stand}`.trim() },
           el('div', { class: 'hm-post-kopf' },
-            el('b', {}, `„${k.bootsname}“`), el('span', {}, ` aus ${k.heimathafen ?? 'der Ferne'} · Tag ${k.ankunft}`),
+            el('b', {}, `„${k.bootsname}“`), el('span', {}, tr(' aus {x} · Tag {ankunft}', { x: k.heimathafen ?? tr('der Ferne'), ankunft: k.ankunft })),
             el('span', { class: `hm-post-stand ${k.stand}` }, kartenStand(k, s.day))),
           el('q', {}, kartenText(k, s.day, wunschName))));
       }
       teil.append(ul);
     } else {
-      teil.append(el('p', { class: 'hm-gb-klein' }, 'Stammgäste schreiben hierher, wenn es ihnen gefallen hat: wann sie wiederkommen oder welche Freunde sie schicken.'));
+      teil.append(el('p', { class: 'hm-gb-klein' }, tr('Stammgäste schreiben hierher, wenn es ihnen gefallen hat: wann sie wiederkommen oder welche Freunde sie schicken.')));
     }
     // Die Stammgäste: wer am öftesten da war zuerst
     const stamm = stammState(s).liste.filter(istStamm).sort((a, b) => b.besuche - a.besuche || b.zuletzt - a.zuletzt);
@@ -79,12 +80,12 @@ export async function init(game) {
       for (const g of stamm.slice(0, 8)) {
         const w = treuewimpel({ stammId: g.stammId, besuche: g.besuche });
         ol.append(el('li', {},
-          el('span', { class: 'hm-post-wimpel', title: w ? `${w} Treuewimpel` : 'Stammgast' }, ...Array.from({ length: Math.max(1, w) }, () => sym('stander', w ? '' : 'leer'))),
+          el('span', { class: 'hm-post-wimpel', title: w ? tr('{w} Treuewimpel', { w }) : tr('Stammgast') }, ...Array.from({ length: Math.max(1, w) }, () => sym('stander', w ? '' : 'leer'))),
           el('span', { class: 'hm-post-name' }, el('b', {}, `„${g.bootsname}“`), ` ${g.name ?? ''}`),
-          el('span', { class: 'hm-post-zahl' }, `${g.besuche} Besuche${g.lieblingsplatz ? ` · Box ${g.lieblingsplatz}` : ''}`)));
+          el('span', { class: 'hm-post-zahl' }, tr('{besuche} Besuche{x}', { besuche: g.besuche, x: g.lieblingsplatz ? tr(' · Box {lieblingsplatz}', { lieblingsplatz: g.lieblingsplatz }) : '' }))));
       }
-      teil.append(el('h3', { class: 'hm-post-unter' }, `Stammgäste (${stamm.length})`), ol);
-      if (stamm.length > 8) teil.append(el('p', { class: 'hm-gb-klein' }, `und ${stamm.length - 8} weitere`));
+      teil.append(el('h3', { class: 'hm-post-unter' }, tr('Stammgäste ({length})', { length: stamm.length })), ol);
+      if (stamm.length > 8) teil.append(el('p', { class: 'hm-gb-klein' }, tr('und {x} weitere', { x: stamm.length - 8 })));
     }
     // Angesehen: gelesen
     if (ungelesen(s)) { allesGelesen(s); setTimeout(briefZeichen, 0); }
@@ -99,7 +100,7 @@ export async function init(game) {
     if (rep?.parentElement) {
       let b = rep.parentElement.querySelector(':scope > .hm-post-brief');
       if (n && !b) {
-        b = el('button', { type: 'button', class: 'hm-post-brief', title: 'Neue Post im Hafenbüro', 'aria-label': 'Neue Post im Hafenbüro, Pinnwand öffnen',
+        b = el('button', { type: 'button', class: 'hm-post-brief', title: tr('Neue Post im Hafenbüro'), 'aria-label': tr('Neue Post im Hafenbüro, Pinnwand öffnen'),
           onclick: (e) => { e.stopPropagation(); oeffnePinnwand(); } }, sym('brief'));
         rep.insertAdjacentElement('afterend', b);
       }
@@ -109,7 +110,7 @@ export async function init(game) {
     if (zeile) {
       let z = zeile.querySelector('.hm-post-zahl-menue');
       if (n && !z) { z = el('span', { class: 'hm-post-zahl-menue' }); zeile.append(z); }
-      if (z) { z.textContent = n ? `${n} ${n === 1 ? 'Brief' : 'Briefe'}` : ''; z.hidden = !n; }
+      if (z) { z.textContent = n ? `${n} ${n === 1 ? tr('Brief') : tr('Briefe')}` : ''; z.hidden = !n; }
     }
   }
 
@@ -137,11 +138,11 @@ export async function init(game) {
     const e = liste[0];
     const s = st();
     const k = s ? postState(s).karten.find((x) => x.id === e.karteId) : null;
-    const kopf = liste.length > 1 ? `${liste.length} Briefe im Hafenbüro` : `Post von „${e.bootsname}“`;
-    const unter = liste.length > 1 ? `von „${e.bootsname}“ und ${liste.length - 1} weiteren` : k ? kartenStand(k, s.day) : `aus ${e.heimathafen}`;
+    const kopf = liste.length > 1 ? tr('{length} Briefe im Hafenbüro', { length: liste.length }) : tr('Post von „{bootsname}“', { bootsname: e.bootsname });
+    const unter = liste.length > 1 ? tr('von „{bootsname}“ und {x} weiteren', { bootsname: e.bootsname, x: liste.length - 1 }) : k ? kartenStand(k, s.day) : tr('aus {heimathafen}', { heimathafen: e.heimathafen });
     const knopf = el('button', {
-      type: 'button', class: 'hm-post-meldung', title: 'Pinnwand im Gästebuch öffnen',
-      'aria-label': `${kopf}, ${unter}. Pinnwand öffnen`,
+      type: 'button', class: 'hm-post-meldung', title: tr('Pinnwand im Gästebuch öffnen'),
+      'aria-label': tr('{kopf}, {unter}. Pinnwand öffnen', { kopf, unter }),
       onclick: () => { schliesse(); oeffnePinnwand(); },
     }, sym('brief', 'gross'), el('span', { class: 'hm-post-meldung-text' }, el('b', {}, kopf), el('span', {}, unter)));
     leiste.replaceChildren(knopf);

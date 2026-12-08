@@ -26,6 +26,7 @@ import { buendeln } from './buendeln.js';
 import { STRAND_PLAN, strandLagen } from './landschaft/strand.js';
 import { SCHWIMMWELLENBRECHER } from './landschaft/gelaende.js';
 import { bildStufe } from '../data/stufen-grenzen.js';
+import { tr } from '../i18n.js';
 
 const U = 0.62;
 const W = (xp, yp) => [xp * U, -yp * U];
@@ -539,46 +540,46 @@ function rnd(seed) {
 // p: Lage in Planeinheiten, entweder fest [x, y] oder je Stufe { 1: [x, y], 3: [x, y] } (gilt ab dieser Stufe).
 // dreh: Drehung um die Hochachse in Grad, 0 = Wasserseite nach Norden.
 const PLAN = [
-  { id: 'toilette',      name: 'Toilette',          art: 'toilette',      ab: 1, p: { 1: [-95, -24], 3: [-95, -32] }, stil: 'falurot' },
-  { id: 'hafenmeister',  name: 'Hafenmeister',      art: 'hafenmeister',  ab: 2, p: { 2: [-72, -22], 3: [-72, -30] }, stil: 'weiss',
+  { id: 'toilette',      name: tr('Toilette'),          art: 'toilette',      ab: 1, p: { 1: [-95, -24], 3: [-95, -32] }, stil: 'falurot' },
+  { id: 'hafenmeister',  name: tr('Hafenmeister'),      art: 'hafenmeister',  ab: 2, p: { 2: [-72, -22], 3: [-72, -30] }, stil: 'weiss',
     v: { 2: { art: 'hafenmeisterBude' }, 3: {}, 5: { art: 'hafenmeisterHaus' } } },
-  { id: 'dusche',        name: 'Dusche',            art: 'dusche',        ab: 2, p: [-118, -36], stil: 'falurot' },
-  { id: 'kiosk',         name: 'Kiosk',             art: 'kiosk',         ab: 2, p: { 2: [-36, -24], 3: [-36, -30] }, stil: 'gelb', v: { 2: {}, 4: { art: 'kioskTerrasse' } } },
-  { id: 'schuppen-w',    name: 'Bootsschuppen',     art: 'bootsschuppen', ab: 2, p: [-157, -22], opt: { anzahl: 3 }, stil: 'falurot',
+  { id: 'dusche',        name: tr('Dusche'),            art: 'dusche',        ab: 2, p: [-118, -36], stil: 'falurot' },
+  { id: 'kiosk',         name: tr('Kiosk'),             art: 'kiosk',         ab: 2, p: { 2: [-36, -24], 3: [-36, -30] }, stil: 'gelb', v: { 2: {}, 4: { art: 'kioskTerrasse' } } },
+  { id: 'schuppen-w',    name: tr('Bootsschuppen'),     art: 'bootsschuppen', ab: 2, p: [-157, -22], opt: { anzahl: 3 }, stil: 'falurot',
     v: { 2: {}, 4: { opt: { anzahl: 4, versatz: 2.6 } } } },
-  { id: 'hafenbuero',    name: 'Hafenbüro',         art: 'hafenbuero',    ab: 3, p: [6, -32], stil: 'backstein',
+  { id: 'hafenbuero',    name: tr('Hafenbüro'),         art: 'hafenbuero',    ab: 3, p: [6, -32], stil: 'backstein',
     v: { 3: {}, 5: { art: 'hafenbueroFluegel' }, 6: { art: 'hafenamt' } } },
-  { id: 'sanitaer',      name: 'Sanitärgebäude',    art: 'sanitaer',      ab: 3, p: [-60, -54], stil: 'falurot' },
+  { id: 'sanitaer',      name: tr('Sanitärgebäude'),    art: 'sanitaer',      ab: 3, p: [-60, -54], stil: 'falurot' },
   // Neue Wünsche (P31): WLAN-Mast am Hafenbüro, Waschhaus und Waschsalon beim Sanitärgebäude
   { id: 'wlan-mast',     name: 'WLAN-Mast',         art: 'funkmast',      ab: 3, p: [24, -26], stil: 'weiss' },
-  { id: 'waschhaus',     name: 'Waschhaus',         art: 'waschhaus',     ab: 4, p: [-40, -58], stil: 'weiss' },
-  { id: 'waschsalon',    name: 'Waschsalon',        art: 'waschhaus',     ab: 5, p: [-24, -58], opt: { l: 6.4, b: 4.2 }, stil: 'gelb' },
-  { id: 'restaurant',    name: 'Restaurant',        art: 'restaurant',    ab: 4, p: [48, -34], stil: 'reet', v: { 4: {}, 6: { art: 'restaurantGross' } } },
-  { id: 'speicher',      name: 'Hafenspeicher',     art: 'speicher',      ab: 4, p: [112, -30], stil: 'backstein' },
-  { id: 'speicher-kai',  name: 'Speicher am Kai',   art: 'speicher',      ab: 5, p: [56, 204], opt: { l: 8.6, b: 5.0 }, stil: 'backstein' },
-  { id: 'fischbuden',    name: 'Fischbuden',        art: 'kiosk',         ab: 5, p: [108, 204], opt: { breit: 3.4, tief: 2.8 } },
-  { id: 'fischbuden2',   name: 'Fischbuden',        art: 'kiosk',         ab: 5, p: [99, 204], opt: { breit: 3.4, tief: 2.8 } },
+  { id: 'waschhaus',     name: tr('Waschhaus'),         art: 'waschhaus',     ab: 4, p: [-40, -58], stil: 'weiss' },
+  { id: 'waschsalon',    name: tr('Waschsalon'),        art: 'waschhaus',     ab: 5, p: [-24, -58], opt: { l: 6.4, b: 4.2 }, stil: 'gelb' },
+  { id: 'restaurant',    name: tr('Restaurant'),        art: 'restaurant',    ab: 4, p: [48, -34], stil: 'reet', v: { 4: {}, 6: { art: 'restaurantGross' } } },
+  { id: 'speicher',      name: tr('Hafenspeicher'),     art: 'speicher',      ab: 4, p: [112, -30], stil: 'backstein' },
+  { id: 'speicher-kai',  name: tr('Speicher am Kai'),   art: 'speicher',      ab: 5, p: [56, 204], opt: { l: 8.6, b: 5.0 }, stil: 'backstein' },
+  { id: 'fischbuden',    name: tr('Fischbuden'),        art: 'kiosk',         ab: 5, p: [108, 204], opt: { breit: 3.4, tief: 2.8 } },
+  { id: 'fischbuden2',   name: tr('Fischbuden'),        art: 'kiosk',         ab: 5, p: [99, 204], opt: { breit: 3.4, tief: 2.8 } },
   // Ort hinter dem Hafen: waechst mit den Stufen. Neue Haeuser kommen dazu, alte werden aufgestockt
   // (v: Modell ab dieser Stufe) und in Stufe 6 stehen an der Hafenstrasse Stadthaeuser mit Laeden.
-  { id: 'haus-1', name: 'Wohnhaus', art: 'wohnhaus', ab: 1, p: [-150, -46], opt: { wand: 'wand' }, v: { 1: {}, 4: { art: 'wohnhausHoch', opt: { wand: 'wand' } } } },
-  { id: 'haus-2', name: 'Wohnhaus', art: 'wohnhaus', ab: 1, p: [-168, -40], opt: { wand: 'wand2', l: 7, dachH: 2.6 }, v: { 1: {}, 5: { art: 'wohnhausHoch', opt: { wand: 'wand2', l: 7 } } } },
-  { id: 'haus-3', name: 'Wohnhaus', art: 'wohnhaus', ab: 2, p: [-140, -62], opt: { wand: 'wand2' }, v: { 2: {}, 5: { art: 'wohnhausHoch', opt: { wand: 'wand2' } } } },
-  { id: 'haus-4', name: 'Wohnhaus', art: 'wohnhaus', ab: 2, p: [-96, -62], opt: { wand: 'wand', l: 9 }, v: { 2: {}, 4: { art: 'wohnhausHoch', opt: { wand: 'wand', l: 9 } }, 6: { art: 'stadthaus', opt: { l: 9, b: 6 } } } },
-  { id: 'haus-5', name: 'Wohnhaus', art: 'wohnhaus', ab: 3, p: [-232, -40], opt: { wand: 'wand' } },
-  { id: 'haus-6', name: 'Wohnhaus', art: 'wohnhaus', ab: 3, p: [-250, -56], opt: { wand: 'wand2', l: 7 }, v: { 3: {}, 6: { art: 'wohnhausHoch', opt: { wand: 'wand2', l: 7 } } } },
-  { id: 'haus-7', name: 'Wohnhaus', art: 'wohnhaus', ab: 4, p: [86, -62], opt: { wand: 'wand2', l: 10, b: 7, h: 6, dachH: 3.2 }, v: { 4: {}, 6: { art: 'stadthaus', opt: { wand: 'wand2' } } } },
-  { id: 'haus-8', name: 'Wohnhaus', art: 'wohnhaus', ab: 4, p: [64, -66], opt: { wand: 'wand', l: 10, b: 7, h: 6, dachH: 3.2 }, v: { 4: {}, 6: { art: 'stadthaus', opt: { wand: 'wand' } } } },
-  { id: 'haus-9', name: 'Wohnhaus', art: 'wohnhaus', ab: 5, p: [-270, -36], opt: { wand: 'wand' } },
+  { id: 'haus-1', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 1, p: [-150, -46], opt: { wand: 'wand' }, v: { 1: {}, 4: { art: 'wohnhausHoch', opt: { wand: 'wand' } } } },
+  { id: 'haus-2', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 1, p: [-168, -40], opt: { wand: 'wand2', l: 7, dachH: 2.6 }, v: { 1: {}, 5: { art: 'wohnhausHoch', opt: { wand: 'wand2', l: 7 } } } },
+  { id: 'haus-3', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 2, p: [-140, -62], opt: { wand: 'wand2' }, v: { 2: {}, 5: { art: 'wohnhausHoch', opt: { wand: 'wand2' } } } },
+  { id: 'haus-4', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 2, p: [-96, -62], opt: { wand: 'wand', l: 9 }, v: { 2: {}, 4: { art: 'wohnhausHoch', opt: { wand: 'wand', l: 9 } }, 6: { art: 'stadthaus', opt: { l: 9, b: 6 } } } },
+  { id: 'haus-5', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 3, p: [-232, -40], opt: { wand: 'wand' } },
+  { id: 'haus-6', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 3, p: [-250, -56], opt: { wand: 'wand2', l: 7 }, v: { 3: {}, 6: { art: 'wohnhausHoch', opt: { wand: 'wand2', l: 7 } } } },
+  { id: 'haus-7', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 4, p: [86, -62], opt: { wand: 'wand2', l: 10, b: 7, h: 6, dachH: 3.2 }, v: { 4: {}, 6: { art: 'stadthaus', opt: { wand: 'wand2' } } } },
+  { id: 'haus-8', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 4, p: [64, -66], opt: { wand: 'wand', l: 10, b: 7, h: 6, dachH: 3.2 }, v: { 4: {}, 6: { art: 'stadthaus', opt: { wand: 'wand' } } } },
+  { id: 'haus-9', name: tr('Wohnhaus'), art: 'wohnhaus', ab: 5, p: [-270, -36], opt: { wand: 'wand' } },
   // Molenfeuer auf den Molenkoepfen: einlaufend Gruen rechts (Westmole), Rot links (Ostmole)
-  { id: 'feuer-gruen', name: 'Molenfeuer Grün', art: 'molenfeuer', ab: 3, p: { 3: [142, 274], 5: [96, 320] }, opt: { farbe: 'gruen' }, mole: true },
-  { id: 'feuer-rot',   name: 'Molenfeuer Rot',  art: 'molenfeuer', ab: 3, p: { 3: [216, 268], 5: [196, 306] }, opt: { farbe: 'rot' }, mole: true },
+  { id: 'feuer-gruen', name: tr('Molenfeuer Grün'), art: 'molenfeuer', ab: 3, p: { 3: [142, 274], 5: [96, 320] }, opt: { farbe: 'gruen' }, mole: true },
+  { id: 'feuer-rot',   name: tr('Molenfeuer Rot'),  art: 'molenfeuer', ab: 3, p: { 3: [216, 268], 5: [196, 306] }, opt: { farbe: 'rot' }, mole: true },
   // Strand: Strandkoerbe am Ostseestrand der Nehrung, Seebruecke ab Stufe 3. In Stufe 6 ruecken Koerbe und Seebruecke
   // zur Seite: Kreuzfahrtterminal (x -185..-115) und Marinebasis (x -352..-280) brauchen die Nehrung (data/anlagen-flaechen.js).
-  { id: 'koerbe-1', name: 'Strandkörbe', art: 'strandkoerbe', ab: 2, p: { 2: [-210, 214], 6: [-224, 210] }, opt: { anzahl: 8, seed: 3 } },
-  { id: 'koerbe-2', name: 'Strandkörbe', art: 'strandkoerbe', ab: 3, p: { 3: [-120, 218], 6: [-84, 212] }, opt: { anzahl: 6, seed: 7 } },
-  { id: 'koerbe-3', name: 'Strandkörbe', art: 'strandkoerbe', ab: 3, p: [228, 218], opt: { anzahl: 7, seed: 11 } },
-  { id: 'koerbe-4', name: 'Strandkörbe', art: 'strandkoerbe', ab: 1, p: [-14, -8], opt: { anzahl: 3, seed: 5 } },
-  { id: 'seebruecke', name: 'Seebrücke', art: 'seebruecke', ab: 3, p: { 3: [-170, 216], 6: [-262, 214] }, opt: { laenge: 44 } },
+  { id: 'koerbe-1', name: tr('Strandkörbe'), art: 'strandkoerbe', ab: 2, p: { 2: [-210, 214], 6: [-224, 210] }, opt: { anzahl: 8, seed: 3 } },
+  { id: 'koerbe-2', name: tr('Strandkörbe'), art: 'strandkoerbe', ab: 3, p: { 3: [-120, 218], 6: [-84, 212] }, opt: { anzahl: 6, seed: 7 } },
+  { id: 'koerbe-3', name: tr('Strandkörbe'), art: 'strandkoerbe', ab: 3, p: [228, 218], opt: { anzahl: 7, seed: 11 } },
+  { id: 'koerbe-4', name: tr('Strandkörbe'), art: 'strandkoerbe', ab: 1, p: [-14, -8], opt: { anzahl: 3, seed: 5 } },
+  { id: 'seebruecke', name: tr('Seebrücke'), art: 'seebruecke', ab: 3, p: { 3: [-170, 216], 6: [-262, 214] }, opt: { laenge: 44 } },
 ];
 
 // Schwimmwellenbrecher im See ab Stufe 4, Oeffnung nach Osten zum Fahrwasser
@@ -661,7 +662,7 @@ export function init(game) {
   const wb = wellenbrecher(M, WELLENBRECHER.map(([x, y]) => W(x, y)));
   wb.name = 'wellenbrecher';
   wb.userData.pick = { type: 'building', id: 'wellenbrecher' };
-  items.push({ id: 'wellenbrecher', name: 'Schwimmwellenbrecher', art: 'wellenbrecher', ab: 4, mesh: wb });
+  items.push({ id: 'wellenbrecher', name: tr('Schwimmwellenbrecher'), art: 'wellenbrecher', ab: 4, mesh: wb });
 
   const lichter = [];
   const flaggen = [];

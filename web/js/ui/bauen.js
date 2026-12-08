@@ -31,15 +31,16 @@ import { WUNSCH_TEXTE, wunschFuerService } from '../data/wuensche-texte.js';
 import { SERVICES } from '../data/services.js';
 import { wort } from '../core/geraet.js';
 import { einFenster } from './fenster.js';
+import { tr } from '../i18n.js';
 const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
 
 const U = 0.62;
 const REITER = [
-  { id: 'steg', name: 'Stege' },
-  { id: 'versorgung', name: 'Versorgung' },
-  { id: 'angebot', name: 'Angebote' },
-  { id: 'hafen', name: 'Hafen' },
-  { id: 'deko', name: 'Deko' },   // P60: Hafen verschönern (features/verschoenern.js)
+  { id: 'steg', name: tr('Stege') },
+  { id: 'versorgung', name: tr('Versorgung') },
+  { id: 'angebot', name: tr('Angebote') },
+  { id: 'hafen', name: tr('Hafen') },
+  { id: 'deko', name: tr('Deko') },   // P60: Hafen verschönern (features/verschoenern.js)
 ];
 function el(tag, attrs = {}, ...kinder) {
   const e = document.createElement(tag);
@@ -62,7 +63,7 @@ export function init(game) {
   stil();
   // Kreativmodus (P45, features/kreativ.js): alles kostenlos, Ausbau ohne Ziele und ohne Bauabschnitte
   const kreativ = () => game.sim?.state?.modules?.kreativ?.an === true;
-  const kasseText = (geld) => (kreativ() ? 'Kreativ: alles frei' : `Kasse ${euro(geld)}`);
+  const kasseText = (geld) => (kreativ() ? tr('Kreativ: alles frei') : tr('Kasse {euro}', { euro: euro(geld) }));
   const preisText = (k) => (kreativ() ? 'frei' : euro(k));
 
   // ------------------------------------------------------------------ Bedarf der letzten Tage
@@ -171,10 +172,10 @@ export function init(game) {
 
   // Eintrag im Reiter "Deko" (P60, features/verschoenern.js, docs/verschoenern.md)
   const DEKO_TEXT = {
-    baenke: ['Bänke am Wasser', 'Mehr Bänke am Wasser', 'Leute aus dem Ort und Crews setzen sich darauf und schauen aufs Wasser.'],
-    kuebel: ['Blumenkübel', 'Mehr Blumenkübel', 'Bunte Blumen an den Wegen und Häusern, im Winter mit Tannengrün.'],
-    baeume: ['Bäume', 'Mehr Bäume', 'Linden an den Wegen. Sie wachsen in ein paar Tagen zu voller Größe, das Laub wechselt mit der Jahreszeit.'],
-    laternen: ['Laternen am Weg', 'Mehr Laternen am Weg', 'Abends und nachts warmes Licht an Land, wo die Leute gehen.'],
+    baenke: [tr('Bänke am Wasser'), tr('Mehr Bänke am Wasser'), tr('Leute aus dem Ort und Crews setzen sich darauf und schauen aufs Wasser.')],
+    kuebel: [tr('Blumenkübel'), tr('Mehr Blumenkübel'), tr('Bunte Blumen an den Wegen und Häusern, im Winter mit Tannengrün.')],
+    baeume: [tr('Bäume'), tr('Mehr Bäume'), tr('Linden an den Wegen. Sie wachsen in ein paar Tagen zu voller Größe, das Laub wechselt mit der Jahreszeit.')],
+    laternen: [tr('Laternen am Weg'), tr('Mehr Laternen am Weg'), tr('Abends und nachts warmes Licht an Land, wo die Leute gehen.')],
   };
   function dekoEintrag(a) {
     const V = game.verschoenern;
@@ -184,18 +185,18 @@ export function init(game) {
       const farbe = V.farben.find((f) => f.id === V.wahl());
       const jetzt = V.farben.find((f) => f.id === a.farbe);
       return {
-        key: 'deko:anstrich', art: 'deko', id: 'anstrich', name: a.erster ? 'Hafenhäuser streichen' : 'Hafenhäuser neu streichen', kosten: a.kosten,
+        key: 'deko:anstrich', art: 'deko', id: 'anstrich', name: a.erster ? tr('Hafenhäuser streichen') : tr('Hafenhäuser neu streichen'), kosten: a.kosten,
         gesperrt: a.gesperrt, ohneSchild: true, keinRat: !a.erster,
         kurz: farbe?.name ?? '',
-        auswahl: { titel: 'Farbe', optionen: V.farben, wert: () => V.wahl(), setze: (id) => V.wahl(id) },
+        auswahl: { titel: tr('Farbe'), optionen: V.farben, wert: () => V.wahl(), setze: (id) => V.wahl(id) },
         nutzen: [
           a.erster
-            ? `Alle Hafenhäuser bekommen einen frischen Anstrich in ${farbe?.name ?? 'der gewählten Farbe'}. Gäste bewerten den Hafen um ${ankerText(a.anker)} Anker besser.`
-            : `Die Hafenhäuser sind ${jetzt?.name ?? 'gestrichen'}. Ein neuer Anstrich ändert nur die Farbe, einmal je Saison.`,
-          'Häuser, die später dazukommen, bekommen die Farbe gleich mit.',
+            ? tr('Alle Hafenhäuser bekommen einen frischen Anstrich in {x}. Gäste bewerten den Hafen um {ankerText} Anker besser.', { x: farbe?.name ?? tr('der gewählten Farbe'), ankerText: ankerText(a.anker) })
+            : tr('Die Hafenhäuser sind {x}. Ein neuer Anstrich ändert nur die Farbe, einmal je Saison.', { x: jetzt?.name ?? 'gestrichen' }),
+          tr('Häuser, die später dazukommen, bekommen die Farbe gleich mit.'),
         ],
-        fertigTitel: 'Frisch gestrichen',
-        fertigText: `Die Hafenhäuser leuchten jetzt in ${farbe?.name ?? 'neuer Farbe'}.`,
+        fertigTitel: tr('Frisch gestrichen'),
+        fertigText: tr('Die Hafenhäuser leuchten jetzt in {x}.', { x: farbe?.name ?? 'neuer Farbe' }),
         bedarf: () => null,
         ort: () => V.ort('anstrich'),
         geist: () => V.geist('anstrich'),
@@ -210,10 +211,10 @@ export function init(game) {
       kurz: `+${a.stueck} ${a.stueck === 1 ? ein : mehr}`,
       nutzen: [
         `${a.stueck} ${a.stueck === 1 ? ein : mehr}. ${t[2]}`,
-        `Gäste bewerten den Hafen um ${ankerText(a.anker)} Anker besser${gesamt !== '0' ? `, mit allen Verschönerungen zusammen dann um ${ankerText((V.bonus?.() ?? 0) + a.anker)}` : ''}.`,
+        tr('Gäste bewerten den Hafen um {ankerText} Anker besser{x}.', { ankerText: ankerText(a.anker), x: gesamt !== '0' ? tr(', mit allen Verschönerungen zusammen dann um {ankerText}', { ankerText: ankerText((V.bonus?.() ?? 0) + a.anker) }) : '' }),
       ],
-      fertigTitel: a.art === 'baeume' ? 'Bäume gepflanzt' : a.art === 'kuebel' ? 'Blumenkübel stehen' : a.art === 'baenke' ? 'Bänke stehen' : 'Laternen stehen',
-      fertigText: a.art === 'baeume' ? 'Die jungen Bäume wachsen in den nächsten Tagen.' : a.art === 'laternen' ? 'Am Abend gehen sie an.' : a.art === 'baenke' ? 'Bald setzt sich jemand.' : 'Die Gäste freut es.',
+      fertigTitel: a.art === 'baeume' ? tr('Bäume gepflanzt') : a.art === 'kuebel' ? tr('Blumenkübel stehen') : a.art === 'baenke' ? tr('Bänke stehen') : tr('Laternen stehen'),
+      fertigText: a.art === 'baeume' ? tr('Die jungen Bäume wachsen in den nächsten Tagen.') : a.art === 'laternen' ? 'Am Abend gehen sie an.' : a.art === 'baenke' ? tr('Bald setzt sich jemand.') : tr('Die Gäste freut es.'),
       bedarf: () => null,
       ort: () => V.ort(a.art),
       geist: () => V.geist(a.art),
@@ -245,10 +246,10 @@ export function init(game) {
         key: `steg:${p.id}`, art: 'steg', id: p.id, name: p.name, kosten: p.cost,
         gesperrt: jetzt ? null : `ab Ausbaustufe ${p.stage}`,
         plaetzeNeu: plaetze.length,
-        kurz: plaetze.length === 1 ? '+1 Platz' : `+${plaetze.length} Plätze`,
+        kurz: plaetze.length === 1 ? tr('+1 Platz') : tr('+{length} Plätze', { length: plaetze.length }),
         nutzen: [
-          `${plaetze.length === 1 ? 'Ein neuer Liegeplatz' : `${plaetze.length} neue Liegeplätze`} für Boote der Größe ${groessen.join(', ')}${lang ? `, bis ${num1(lang)} m lang` : ''}.`,
-          strom ? 'Mit Strom am Platz, das erfüllt den Wunsch nach Strom.' : null,
+          tr('{x} für Boote der Größe {join}{x2}.', { x: plaetze.length === 1 ? tr('Ein neuer Liegeplatz') : tr('{length} neue Liegeplätze', { length: plaetze.length }), join: groessen.join(', '), x2: lang ? `, bis ${num1(lang)} m lang` : '' }),
+          strom ? tr('Mit Strom am Platz, das erfüllt den Wunsch nach Strom.') : null,
         ].filter(Boolean),
         ort: jetzt ? () => stegOrt(p.id) : null,
         kaufen: () => sim.buildJettyProject(p.id),
@@ -265,15 +266,15 @@ export function init(game) {
       out.push({
         key: `nachruesten:${a.art}:${a.steg}`, art: 'steg', nachruesten: a.art, steg: a.steg, id: `${a.art}-${a.steg}`, name: a.name, kosten: a.kosten,
         gesperrt: a.gesperrt, ohneSchild: true, hebtNote: !wunsch, wunsch,
-        kurz: wunsch ? `+${WUNSCH_KURZ[wunsch] ?? wunsch}` : `+${anker} Anker`,
+        kurz: wunsch ? `+${WUNSCH_KURZ[wunsch] ?? wunsch}` : tr('+{anker} Anker', { anker }),
         nutzen: wunsch
-          ? [`Gäste an ${stegKurz} mit dem Wunsch ${WUNSCH_KURZ[wunsch] ?? wunsch} zapfen es direkt am Platz: ${Math.round((ECONOMY.wunschBonus ?? 0.25) * 100)} % mehr Hafengeld und bessere Bewertungen.`,
-            `${Math.ceil(a.plaetze.length / 2) === 1 ? 'Eine Zapfstelle' : `${Math.ceil(a.plaetze.length / 2)} Zapfstellen`} für ${a.plaetze.length === 1 ? 'einen Platz' : `${a.plaetze.length} Plätze`}, neue Plätze an diesem Steg gleich mit.`]
+          ? [tr('Gäste an {stegKurz} mit dem Wunsch {x} zapfen es direkt am Platz: {round} % mehr Hafengeld und bessere Bewertungen.', { stegKurz, x: WUNSCH_KURZ[wunsch] ?? wunsch, round: Math.round((ECONOMY.wunschBonus ?? 0.25) * 100) }),
+            tr('{x} für {x2}, neue Plätze an diesem Steg gleich mit.', { x: Math.ceil(a.plaetze.length / 2) === 1 ? tr('Eine Zapfstelle') : tr('{ceil} Zapfstellen', { ceil: Math.ceil(a.plaetze.length / 2) }), x2: a.plaetze.length === 1 ? tr('einen Platz') : tr('{length} Plätze', { length: a.plaetze.length }) })]
           : a.art === 'finger'
-          ? [`Gäste an ${stegKurz} bewerten um ${anker} Anker besser: Sie steigen am Fingersteg bequem aus.`,
-            `${a.plaetze.length === 1 ? 'Eine Box bekommt' : `${a.plaetze.length} Boxen bekommen`} einen Fingersteg, neue Boxen an diesem Steg gleich mit.`]
-          : [`Gäste an ${stegKurz} bewerten um ${anker} Anker besser: Abends ist der Steg hell.`,
-            `${Math.ceil(a.plaetze.length / 2)} Laternen für ${a.plaetze.length === 1 ? 'einen Platz' : `${a.plaetze.length} Plätze`}, nachts leuchten sie.`],
+          ? [tr('Gäste an {stegKurz} bewerten um {anker} Anker besser: Sie steigen am Fingersteg bequem aus.', { stegKurz, anker }),
+            tr('{x} einen Fingersteg, neue Boxen an diesem Steg gleich mit.', { x: a.plaetze.length === 1 ? tr('Eine Box bekommt') : tr('{length} Boxen bekommen', { length: a.plaetze.length }) })]
+          : [tr('Gäste an {stegKurz} bewerten um {anker} Anker besser: Abends ist der Steg hell.', { stegKurz, anker }),
+            tr('{ceil} Laternen für {x}, nachts leuchten sie.', { ceil: Math.ceil(a.plaetze.length / 2), x: a.plaetze.length === 1 ? tr('einen Platz') : tr('{length} Plätze', { length: a.plaetze.length }) })],
         ort: () => plaetzeOrt(a.plaetze),
         geist: () => game.nachruesten?.geist?.(a.art, a.steg),
         bedarf: () => {
@@ -281,11 +282,11 @@ export function init(game) {
           if (wunsch) {
             const w = hier.filter((b) => b.wishes?.includes(wunsch)).length;
             const offen = bedarf().offen?.[wunsch] ?? 0;
-            if (w) return `Gerade ${w === 1 ? 'liegt ein Gast' : `liegen ${w} Gäste`} an ${stegKurz}, ${w === 1 ? 'der sich' : 'die sich'} ${WUNSCH[wunsch]} ${w === 1 ? 'wünscht' : 'wünschen'}.`;
-            return offen ? `Zuletzt ${offen === 1 ? 'wollte 1 Gast' : `wollten ${offen} Gäste`} ${WUNSCH[wunsch]} und ${offen === 1 ? 'bekam' : 'bekamen'} es nicht.` : null;
+            if (w) return tr('Gerade {x} an {stegKurz}, {x2} {x3} {x4}.', { x: w === 1 ? tr('liegt ein Gast') : tr('liegen {w} Gäste', { w }), stegKurz, x2: w === 1 ? tr('der sich') : tr('die sich'), x3: WUNSCH[wunsch], x4: w === 1 ? tr('wünscht') : tr('wünschen') });
+            return offen ? tr('Zuletzt {x} {x2} und {x3} es nicht.', { x: offen === 1 ? tr('wollte 1 Gast') : tr('wollten {offen} Gäste', { offen }), x2: WUNSCH[wunsch], x3: offen === 1 ? 'bekam' : 'bekamen' }) : null;
           }
           const n = hier.length;
-          return n ? `Gerade ${n === 1 ? 'liegt ein Gast' : `liegen ${n} Gäste`} an ${stegKurz}.` : null;
+          return n ? tr('Gerade {x} an {stegKurz}.', { x: n === 1 ? tr('liegt ein Gast') : tr('liegen {n} Gäste', { n }), stegKurz }) : null;
         },
         kaufen: () => game.nachruesten.kaufen(a.art, a.steg),
         stufeNeu: def.abStufe,
@@ -293,27 +294,27 @@ export function init(game) {
     }
 
     // Stege ausbaggern (P29): tieferes Wasser fuer Boote mit mehr Tiefgang
-    const liste = (w) => (w.length <= 1 ? w.join('') : `${w.slice(0, Math.min(w.length, 3) - 1).join(', ')} und ${w[Math.min(w.length, 3) - 1]}`);
+    const liste = (w) => (w.length <= 1 ? w.join('') : tr('{join} und {x}', { join: w.slice(0, Math.min(w.length, 3) - 1).join(', '), x: w[Math.min(w.length, 3) - 1] }));
     for (const a of game.baggern?.angebote?.() ?? []) {
-      const sname = HAFEN.stege?.[a.steg] ?? `Steg ${a.steg}`;
+      const sname = HAFEN.stege?.[a.steg] ?? tr('Steg {steg}', { steg: a.steg });
       const namen = [...new Set(a.neu.map((t) => t.typ))];
       const n = a.plaetze.length;
       out.push({
         key: `baggern:${a.steg}`, art: 'steg', nachruesten: 'baggern', baggern: true, steg: a.steg, id: `baggern-${a.steg}`,
         name: a.name, kosten: a.kosten, gesperrt: null, ohneSchild: true, vermisst: a.flach,
-        fertigTitel: `${sname} ist ausgebaggert`,
-        fertigText: `${n === 1 ? 'Ein Platz ist' : `${n} Plätze sind`} jetzt mindestens ${num1(a.tiefe)} m tief. Der Bagger arbeitet noch kurz, die tiefe Rinne bleibt.`,
+        fertigTitel: tr('{sname} ist ausgebaggert', { sname }),
+        fertigText: tr('{x} jetzt mindestens {num1} m tief. Der Bagger arbeitet noch kurz, die tiefe Rinne bleibt.', { x: n === 1 ? tr('Ein Platz ist') : tr('{n} Plätze sind', { n }), num1: num1(a.tiefe) }),
         kurz: `${num1(a.tiefe)} m tief`,
         nutzen: [
-          `An ${a.zuFlach === a.alle ? (a.alle === 1 ? 'diesem Platz' : `allen ${a.alle} Plätzen`) : `${a.zuFlach} von ${a.alle} Plätzen`} ist das Wasser zu flach für ${liste(namen)}. Danach ${namen.length === 1 ? 'hat es' : 'haben sie'} an jedem Platz genug Wasser unter dem Kiel.`,
-          `${n === 1 ? 'Ein Platz wird' : `${n} Plätze werden`} mindestens ${num1(a.tiefe)} m tief, genug für Boote bis ${num1(a.bisTiefgang)} m Tiefgang.`,
-          a.spaeter ? `Mit Ausbaustufe ${a.spaeter} wird es hier ohnehin so tief.` : 'Neue Plätze an diesem Steg sind gleich mit tief.',
+          tr('An {x} ist das Wasser zu flach für {liste}. Danach {x2} an jedem Platz genug Wasser unter dem Kiel.', { x: a.zuFlach === a.alle ? (a.alle === 1 ? tr('diesem Platz') : tr('allen {alle} Plätzen', { alle: a.alle })) : tr('{zuFlach} von {alle} Plätzen', { zuFlach: a.zuFlach, alle: a.alle }), liste: liste(namen), x2: namen.length === 1 ? tr('hat es') : 'haben sie' }),
+          tr('{x} mindestens {num1} m tief, genug für Boote bis {num12} m Tiefgang.', { x: n === 1 ? tr('Ein Platz wird') : tr('{n} Plätze werden', { n }), num1: num1(a.tiefe), num12: num1(a.bisTiefgang) }),
+          a.spaeter ? tr('Mit Ausbaustufe {spaeter} wird es hier ohnehin so tief.', { spaeter: a.spaeter }) : tr('Neue Plätze an diesem Steg sind gleich mit tief.'),
         ],
         ort: () => plaetzeOrt(a.plaetze),
         geist: () => game.baggern?.geist?.(a.steg),
         bedarf: () => {
           const f = game.baggern?.flach?.(a.steg) ?? 0;
-          return f ? `Zuletzt ${f === 1 ? 'fuhr ein Boot' : `fuhren ${f} Boote`} weiter, ${f === 1 ? 'das' : 'die'} an ${sname} nur zu wenig Wasser unter dem Kiel ${f === 1 ? 'hatte' : 'hatten'}.` : null;
+          return f ? tr('Zuletzt {x} weiter, {x2} an {sname} nur zu wenig Wasser unter dem Kiel {x3}.', { x: f === 1 ? tr('fuhr ein Boot') : tr('fuhren {f} Boote', { f }), x2: f === 1 ? tr('das') : tr('die'), sname, x3: f === 1 ? 'hatte' : 'hatten' }) : null;
         },
         kaufen: () => game.baggern.kaufen(a.steg),
       });
@@ -321,23 +322,23 @@ export function init(game) {
 
     // Stege umbauen (P59): zwei Boxen zur Doppelbox und zurueck
     for (const a of game.umbauen?.angebote?.() ?? []) {
-      const sname = HAFEN.stege?.[a.steg] ?? `Steg ${a.steg}`;
+      const sname = HAFEN.stege?.[a.steg] ?? tr('Steg {steg}', { steg: a.steg });
       const umbau = a.art === 'umbau';
       const neu = umbau ? game.umbauen.neuePassende(a.platz) : [];
       const namen = [...new Set(neu.map((t) => t.name))];
       const breit = Math.max(0, ...neu.map((t) => t.beam?.[1] ?? 0));
       out.push({
         key: `umbauen:${a.art}:${a.steg}`, art: 'steg', nachruesten: 'umbau', steg: a.steg, id: `${a.art}-${a.steg}`,
-        name: umbau ? `Doppelbox an ${sname}` : `Doppelbox an ${sname} zurückbauen`, kosten: a.kosten,
+        name: umbau ? tr('Doppelbox an {sname}', { sname }) : tr('Doppelbox an {sname} zurückbauen', { sname }), kosten: a.kosten,
         gesperrt: a.gesperrt, ohneSchild: true, keinRat: !umbau,
         kurz: umbau ? 'breite Box' : '+1 Box',
         bedarf: () => null,
         nutzen: umbau
-          ? [`Zwei Boxen werden eine breite Box${namen.length ? `: Hier passt dann auch ein ${namen.join(' oder ein ')}${breit ? ` (bis ${num1(breit)} m breit)` : ''}` : ''}.`,
-            `Dafür fällt eine Box weg. ${a.gebaut ? `Schon ${a.gebaut} von ${a.moeglich} Doppelboxen an diesem Steg.` : `Möglich sind ${a.moeglich} an diesem Steg.`}`,
-            'Umgebaut wird nur, wenn beide Boxen frei sind.']
-          : ['Die breite Box wird wieder zu zwei Boxen: eine Box mehr für Boote ihrer Größe.',
-            'Geht nur, wenn die Doppelbox frei ist.'],
+          ? [tr('Zwei Boxen werden eine breite Box{x}.', { x: namen.length ? tr(': Hier passt dann auch ein {join}{x}', { join: namen.join(' oder ein '), x: breit ? ` (bis ${num1(breit)} m breit)` : '' }) : '' }),
+            tr('Dafür fällt eine Box weg. {x}', { x: a.gebaut ? tr('Schon {gebaut} von {moeglich} Doppelboxen an diesem Steg.', { gebaut: a.gebaut, moeglich: a.moeglich }) : tr('Möglich sind {moeglich} an diesem Steg.', { moeglich: a.moeglich }) }),
+            tr('Umgebaut wird nur, wenn beide Boxen frei sind.')]
+          : [tr('Die breite Box wird wieder zu zwei Boxen: eine Box mehr für Boote ihrer Größe.'),
+            tr('Geht nur, wenn die Doppelbox frei ist.')],
         ort: () => plaetzeOrt(a.teile),
         geist: () => game.umbauen.geist(umbau ? [a.platz] : a.teile),
         kaufen: () => (umbau ? game.umbauen.umbauen(a.steg) : game.umbauen.rueckbauen(a.steg)),
@@ -352,18 +353,18 @@ export function init(game) {
       const watt = !!game.gezeiten?.aktiv?.() && !!ECONOMY.nordsee?.trockenfallen;
       out.push({
         key: `bojenfeld:${a.id}`, art: 'steg', id: a.id, ueberlauf: true,
-        name: watt ? (a.erweitern ? 'Trockenfallplätze erweitern' : 'Trockenfallplätze im Watt') : a.erweitern ? 'Bojenfeld erweitern' : `Bojenfeld ${gewaesserIm()}`, kosten: a.kosten,
+        name: watt ? (a.erweitern ? tr('Trockenfallplätze erweitern') : tr('Trockenfallplätze im Watt')) : a.erweitern ? tr('Bojenfeld erweitern') : tr('Bojenfeld {gewaesserIm}', { gewaesserIm: gewaesserIm() }), kosten: a.kosten,
         gesperrt: a.gesperrt, plaetzeNeu: a.bojen.length, ohneSchild: true,
         kurz: `+${a.bojen.length} Bojen`,
         nutzen: watt ? [
           // Nordsee (P57, Trockenfallplätze): das Bojenfeld liegt auf einer Plate, die bei Ebbe trockenfällt
-          `${a.bojen.length} Muringbojen auf einer Plate im Watt${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Bei Ebbe liegen die Boote dort auf dem Schlick. Nur für Boote ohne tiefen Kiel bis ${String(bf.maxLaenge ?? 9).replace('.', ',')} m: Kutter, Motorboote, Jollen, Ruder- und Paddelboote.`,
-          `Gäste dort zahlen ${anteil} % vom Hafengeld. Kutter liegen gern trocken und bewerten besser. Hin und weg geht es nur, wenn über der Plate genug Wasser steht.`,
-          'Büro und Gäste nehmen eine Boje erst, wenn keine Box passt. Strom und Wasser gibt es dort nicht.',
+          tr('{length} Muringbojen auf einer Plate im Watt{x}: Bei Ebbe liegen die Boote dort auf dem Schlick. Nur für Boote ohne tiefen Kiel bis {replace} m: Kutter, Motorboote, Jollen, Ruder- und Paddelboote.', { length: a.bojen.length, x: gebaut ? tr(', dazu die {gebaut}, die schon liegen', { gebaut }) : '', replace: String(bf.maxLaenge ?? 9).replace('.', ',') }),
+          tr('Gäste dort zahlen {anteil} % vom Hafengeld. Kutter liegen gern trocken und bewerten besser. Hin und weg geht es nur, wenn über der Plate genug Wasser steht.', { anteil }),
+          tr('Büro und Gäste nehmen eine Boje erst, wenn keine Box passt. Strom und Wasser gibt es dort nicht.'),
         ] : [
-          `${a.bojen.length} Muringbojen ${gewaesserIm()}${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Plätze für Boote bis ${String(bf.maxLaenge ?? 9).replace(".", ",")} m lang. Strom und Wasser gibt es dort nicht.`,
-          `Gäste an der Boje zahlen ${anteil} % vom Hafengeld. Büro und Gäste nehmen eine Boje erst, wenn keine Box passt.`,
-          `Die Bojen liegen offen ${gewaesserIm()}: Bei Sturm und Starkwind schaukelt es dort.`,
+          tr('{length} Muringbojen {gewaesserIm}{x}: Plätze für Boote bis {replace} m lang. Strom und Wasser gibt es dort nicht.', { length: a.bojen.length, gewaesserIm: gewaesserIm(), x: gebaut ? tr(', dazu die {gebaut}, die schon liegen', { gebaut }) : '', replace: String(bf.maxLaenge ?? 9).replace(".", ",") }),
+          tr('Gäste an der Boje zahlen {anteil} % vom Hafengeld. Büro und Gäste nehmen eine Boje erst, wenn keine Box passt.', { anteil }),
+          tr('Die Bojen liegen offen {gewaesserIm}: Bei Sturm und Starkwind schaukelt es dort.', { gewaesserIm: gewaesserIm() }),
         ],
         bedarf: () => null,
         ort: () => game.bojenfeld.ort(a.id),
@@ -381,7 +382,7 @@ export function init(game) {
       if (!u || u.reason === 'max') continue;
       const f = rules.facilities[key];
       if (u.reason === 'stage' && f.fromStage[u.level] !== stufe + 1) continue;
-      const name = f.names?.[u.level] ?? `${rules.facilityNames?.[key] ?? key} Stufe ${u.level}`;
+      const name = f.names?.[u.level] ?? tr('{x} Stufe {level}', { x: rules.facilityNames?.[key] ?? key, level: u.level });
       const jetzt = f.levels[u.level - 1] ?? 0;
       const neu = f.levels[u.level] ?? 0;
       const nutzen = [];
@@ -391,12 +392,12 @@ export function init(game) {
       if (key === 'strom') {
         const stege = ECONOMY.bauwerke?.strom?.stufen?.[u.level - 1]?.stege ?? [];
         wunsch = 'strom';
-        nutzen.push(`Strom an Steg ${stege.join(', ')}: Gäste dort bekommen ihren Wunsch nach Strom erfüllt.`);
+        nutzen.push(tr('Strom an Steg {join}: Gäste dort bekommen ihren Wunsch nach Strom erfüllt.', { join: stege.join(', ') }));
         ort = () => plaetzeOrt(gastPlaetze().filter((b) => stege.includes(b.jetty)).map((b) => b.id));
         geist = () => game.nachruesten?.geist?.('strom', stege);
       } else {
-        nutzen.push(jetzt ? `Versorgt ${neu} Boote am Tag statt ${jetzt}.` : `Versorgt ${neu} Boote am Tag.`);
-        nutzen.push(`Jeder erfüllte Wunsch bringt ${Math.round((ECONOMY.wunschBonus ?? 0.25) * 100)} % mehr Hafengeld und bessere Bewertungen.`);
+        nutzen.push(jetzt ? tr('Versorgt {neu} Boote am Tag statt {jetzt}.', { neu, jetzt }) : tr('Versorgt {neu} Boote am Tag.', { neu }));
+        nutzen.push(tr('Jeder erfüllte Wunsch bringt {round} % mehr Hafengeld und bessere Bewertungen.', { round: Math.round((ECONOMY.wunschBonus ?? 0.25) * 100) }));
         const g = versorgungGebaeude(key, u.level);
         if (g.id) ort = () => ({ ...gebaeudeOrt(g.id), neu: g.neu });
         // Absaugstation (P31) steht auf dem Dienststeg der Tankstelle (render/services.js)
@@ -412,7 +413,7 @@ export function init(game) {
     }
 
     // Angebote (Services)
-    const schaetzText = (sch) => (sch?.proTag > 0 ? `Bringt an einem Tag wie gestern etwa ${sch.proTag} € mehr${sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.` : null);
+    const schaetzText = (sch) => (sch?.proTag > 0 ? tr('Bringt an einem Tag wie gestern etwa {proTag} € mehr{x}.', { proTag: sch.proTag, x: sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : '' }) : null);
     for (const x of game.services?.liste?.() ?? []) {
       const p = x.naechste;
       if (!p || p.fertig || !p.def) continue;
@@ -427,8 +428,8 @@ export function init(game) {
         kurz: '',
         wunsch,
         // P23: Entweder-oder (F3) und Schätzung, was der Bau an einem Tag wie gestern bringt (F9)
-        nutzen: [x.kurz, w, wunsch ? `Gäste wünschen sich ${WUNSCH_TEXTE[wunsch].mit}, das hebt ihre Note.` : null,
-          p.umbau ? (p.umbau.auf > 0 ? `${p.umbau.platzName}: ${p.umbau.name} wird dafür zu ${p.umbau.aufName} zurückgebaut.` : `${p.umbau.platzName}: ${p.umbau.name} macht dafür Platz.`)
+        nutzen: [x.kurz, w, wunsch ? tr('Gäste wünschen sich {mit}, das hebt ihre Note.', { mit: WUNSCH_TEXTE[wunsch].mit }) : null,
+          p.umbau ? (p.umbau.auf > 0 ? tr('{platzName}: {name} wird dafür zu {aufName} zurückgebaut.', { platzName: p.umbau.platzName, name: p.umbau.name, aufName: p.umbau.aufName }) : tr('{platzName}: {name} macht dafür Platz.', { platzName: p.umbau.platzName, name: p.umbau.name }))
             : x.oder && !x.oder.gebaut ? x.oder.text : null,
           schaetzText(game.services.schaetzung?.(x.id))].filter(Boolean),
         ort: s ? () => serviceOrt(s, p.stufe) : null,
@@ -444,8 +445,8 @@ export function init(game) {
       const def = ECONOMY.hafenbuero?.stufen?.[next - 1];
       const g = versorgungGebaeude('office', next);
       out.push({
-        key: 'hafen:buero', art: 'hafen', id: 'buero', name: o.names?.[next] ?? `Hafenbüro Stufe ${next}`, kosten: o.cost[next],
-        gesperrt: regelAn(st, 'ohneBuero') ? 'Herausforderung: ohne Hafenbüro' : stufe < o.fromStage[next] ? `ab Ausbaustufe ${o.fromStage[next]}` : null,
+        key: 'hafen:buero', art: 'hafen', id: 'buero', name: o.names?.[next] ?? tr('Hafenbüro Stufe {next}', { next }), kosten: o.cost[next],
+        gesperrt: regelAn(st, 'ohneBuero') ? tr('Herausforderung: ohne Hafenbüro') : stufe < o.fromStage[next] ? `ab Ausbaustufe ${o.fromStage[next]}` : null,
         kurz: '',
         nutzen: (def?.schaltetFrei ?? []).map((k) => FREI[k]).filter(Boolean),
         ort: g.id ? () => ({ ...gebaeudeOrt(g.id), neu: g.neu }) : null,
@@ -462,20 +463,20 @@ export function init(game) {
       const proTag = (g.grund?.[Math.min(stufe, (g.grund?.length ?? 1) - 1)] ?? 0);
       out.push({
         key: `naturecke:${a.id}`, art: 'hafen', id: `naturecke-${a.id}`, kosten: a.kosten,
-        name: schutz ? 'Schilfgürtel schützen' : 'Ufer am Schilf bebauen',
+        name: schutz ? tr('Schilfgürtel schützen') : tr('Ufer am Schilf bebauen'),
         gesperrt: a.gesperrt, ohneSchild: true, keinRat: true, endgueltig: true,
-        knopf: schutz ? 'Schützen' : 'Bebauen',
-        kurz: schutz ? `+${anker} Anker` : 'Parkplatz',
+        knopf: schutz ? tr('Schützen') : tr('Bebauen'),
+        kurz: schutz ? tr('+{anker} Anker', { anker }) : tr('Parkplatz'),
         nutzen: schutz
-          ? ['Bohlenweg zur Beobachtungshütte, Haubentaucher ziehen ein, abends quaken Frösche.',
-            `Gäste nach einem Abend im Hafen: +${anker} Anker.`]
-          : ['Ufer aufschütten: Park- und Trailerplatz für die Crews.',
-            `Je Abend in der Saison ${euro(proTag)} plus ${euro(g.jeGast ?? 0)} je Gastboot, später mehr.`],
+          ? [tr('Bohlenweg zur Beobachtungshütte, Haubentaucher ziehen ein, abends quaken Frösche.'),
+            tr('Gäste nach einem Abend im Hafen: +{anker} Anker.', { anker })]
+          : [tr('Ufer aufschütten: Park- und Trailerplatz für die Crews.'),
+            tr('Je Abend in der Saison {euro} plus {euro2} je Gastboot, später mehr.', { euro: euro(proTag), euro2: euro(g.jeGast ?? 0) })],
         warnung: schutz
-          ? 'Nicht umkehrbar: bleibt für immer Natur.'
-          : 'Nicht umkehrbar: Schilf, Vögel und Frösche sind weg.',
-        fertigTitel: schutz ? 'Das Schilf steht unter Schutz' : 'Der Parkplatz am Ufer ist gebaut',
-        fertigText: schutz ? 'Der Bohlenweg steht. Ab heute Abend bewerten Gäste den Abend am Schilf.' : 'Ab heute Abend parken hier die Crews, das Geld kommt im Tagesabschluss unter Sonstiges.',
+          ? tr('Nicht umkehrbar: bleibt für immer Natur.')
+          : tr('Nicht umkehrbar: Schilf, Vögel und Frösche sind weg.'),
+        fertigTitel: schutz ? tr('Das Schilf steht unter Schutz') : tr('Der Parkplatz am Ufer ist gebaut'),
+        fertigText: schutz ? tr('Der Bohlenweg steht. Ab heute Abend bewerten Gäste den Abend am Schilf.') : tr('Ab heute Abend parken hier die Crews, das Geld kommt im Tagesabschluss unter Sonstiges.'),
         bedarf: () => null,
         ort: () => game.naturecke.ort(),
         geist: () => game.naturecke.geist(a.id),
@@ -490,48 +491,48 @@ export function init(game) {
       const dann = ECONOMY.stufen?.find((s) => s.stufe === stufe + 1);
       const nutzen = [];
       const plaetze = jetzt?.ausbau?.plaetze?.length ?? 0;
-      if (plaetze) nutzen.push(`${plaetze === 1 ? 'Ein neuer Platz' : `${plaetze} neue Plätze`} und neue Bauplätze für Stege.`);
+      if (plaetze) nutzen.push(tr('{x} und neue Bauplätze für Stege.', { x: plaetze === 1 ? tr('Ein neuer Platz') : tr('{plaetze} neue Plätze', { plaetze }) }));
       if (dann) {
-        nutzen.push(`Etwa ${dann.ankuenfte} Boote am Tag statt ${jetzt?.ankuenfte ?? '?'}.`);
+        nutzen.push(tr('Etwa {ankuenfte} Boote am Tag statt {x}.', { ankuenfte: dann.ankuenfte, x: jetzt?.ankuenfte ?? '?' }));
         const neuGr = Object.keys(dann.mix).filter((k) => !(k in (jetzt?.mix ?? {})));
-        if (neuGr.length) nutzen.push(`Jetzt kommen auch Boote der Größe ${neuGr.join(', ')}.`);
+        if (neuGr.length) nutzen.push(tr('Jetzt kommen auch Boote der Größe {join}.', { join: neuGr.join(', ') }));
         // Was die neue Stufe sonst bringt (Stufe 7 Hafenstadt, P70: Läden an der Promenade, Belegungsplan)
         const neuAlle = (ECONOMY.services ? Object.entries(ECONOMY.services) : []).filter(([, d]) => d.abStufe === dann.stufe);
         const neuSvc = neuAlle.filter(([, d]) => !d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
-        if (neuSvc.length) nutzen.push(`Neu zu bauen: ${neuSvc.join(', ')}.`);
+        if (neuSvc.length) nutzen.push(tr('Neu zu bauen: {join}.', { join: neuSvc.join(', ') }));
         // geschenkt (P71 Fährhafen): kommt mit dem Ausbau und läuft ab dem ersten Tag, danach ausbaubar
         const mitDabei = neuAlle.filter(([, d]) => d.geschenkt).map(([k]) => SERVICE_NAME[k] ?? k);
-        if (mitDabei.length) nutzen.push(`Mit dabei: ${mitDabei.join(', ')}, ab dem ersten Tag in Betrieb.`);
-        if (ECONOMY.belegungsplan?.abStufe === dann.stufe) nutzen.push('Belegungsplan je Steg für die Leitstelle.');
+        if (mitDabei.length) nutzen.push(tr('Mit dabei: {join}, ab dem ersten Tag in Betrieb.', { join: mitDabei.join(', ') }));
+        if (ECONOMY.belegungsplan?.abStufe === dann.stufe) nutzen.push(tr('Belegungsplan je Steg für die Leitstelle.'));
       }
       // Ausbau in Bauabschnitten (Roadmap P18): einzeln bezahlt, jeder Abschnitt wird ueber Nacht gebaut
       const ab = ausbauStand();
       const mehr = !!ab && ab.n > 1;
       const begonnen = mehr && (ab.fertig > 0 || ab.imBau);
       const fehlt = [];
-      if (!begonnen && adv.missing.includes('guests')) fehlt.push(`${adv.goal.guests - adv.guests} Gäste`);
-      if (!begonnen && adv.missing.includes('reputation')) fehlt.push(`Ruf ${num1(adv.goal.reputation)}`);
+      if (!begonnen && adv.missing.includes('guests')) fehlt.push(tr('{x} Gäste', { x: adv.goal.guests - adv.guests }));
+      if (!begonnen && adv.missing.includes('reputation')) fehlt.push(tr('Ruf {num1}', { num1: num1(adv.goal.reputation) }));
       if (mehr) {
         nutzen.push(ab.imBau
-          ? `Baustelle läuft: Abschnitt ${ab.fertig + 1} von ${ab.n} ist morgen früh fertig.`
-          : `Gebaut wird in ${ab.n} Abschnitten, jeder einzeln bezahlt und über Nacht fertig.`);
+          ? tr('Baustelle läuft: Abschnitt {x} von {n} ist morgen früh fertig.', { x: ab.fertig + 1, n: ab.n })
+          : tr('Gebaut wird in {n} Abschnitten, jeder einzeln bezahlt und über Nacht fertig.', { n: ab.n }));
       }
-      if (kreativ()) nutzen.push('Im Kreativmodus sofort fertig, ohne Gäste- und Rufziel.');
+      if (kreativ()) nutzen.push(tr('Im Kreativmodus sofort fertig, ohne Gäste- und Rufziel.'));
       const fortschritt = kreativ() ? null : begonnen
-        ? [{ name: 'Bauabschnitte fertig', ist: ab.fertig, soll: ab.n, text: `${ab.fertig} von ${ab.n}` }]
+        ? [{ name: tr('Bauabschnitte fertig'), ist: ab.fertig, soll: ab.n, text: tr('{fertig} von {n}', { fertig: ab.fertig, n: ab.n }) }]
         : [
-          adv.goal.guests > 0 ? { name: 'Zufriedene Gäste in dieser Stufe', ist: adv.guests, soll: adv.goal.guests, text: `${adv.guests} von ${adv.goal.guests}` } : null,
-          { name: 'Ruf', ist: adv.reputation, soll: adv.goal.reputation, text: `${num1(adv.reputation)} von ${num1(adv.goal.reputation)}` },
+          adv.goal.guests > 0 ? { name: tr('Zufriedene Gäste in dieser Stufe'), ist: adv.guests, soll: adv.goal.guests, text: tr('{guests} von {guests2}', { guests: adv.guests, guests2: adv.goal.guests }) } : null,
+          { name: tr('Ruf'), ist: adv.reputation, soll: adv.goal.reputation, text: tr('{num1} von {num12}', { num1: num1(adv.reputation), num12: num1(adv.goal.reputation) }) },
         ].filter(Boolean);
       const nr = mehr ? Math.min(ab.n, ab.fertig + 1) : 1;
       out.push({
         key: 'hafen:stufe', art: 'hafen', id: 'stufe',
-        name: mehr ? `${adv.goal.name ?? 'Hafen erweitern'}, Abschnitt ${nr} von ${ab.n}` : adv.goal.name ?? 'Hafen erweitern',
+        name: mehr ? tr('{x}, Abschnitt {nr} von {n}', { x: adv.goal.name ?? tr('Hafen erweitern'), nr, n: ab.n }) : adv.goal.name ?? tr('Hafen erweitern'),
         kosten: mehr ? ab.teile[nr - 1] : adv.goal.cost,
         gesamt: mehr ? adv.goal.cost : null,
         begonnen,
-        gesperrt: mehr && ab.imBau ? 'Baustelle läuft, morgen früh weiter' : fehlt.length ? `fehlt: ${fehlt.join(', ')}` : null,
-        kurz: 'Ausbaustufe',
+        gesperrt: mehr && ab.imBau ? tr('Baustelle läuft, morgen früh weiter') : fehlt.length ? `fehlt: ${fehlt.join(', ')}` : null,
+        kurz: tr('Ausbaustufe'),
         fortschritt,
         nutzen,
         ort: () => { const o = ab && baustellenOrt(ab); return o ? { x: o.x, z: o.z, y: o.y, breite: 30 } : null; },
@@ -577,7 +578,7 @@ export function init(game) {
     } catch { return null; }
   }
   const rueckRest = () => (rueck ? Math.ceil((rueck.bis - performance.now()) / 1000) : 0);
-  const rueckText = () => `Rückgängig (${Math.max(0, rueckRest())} s)`;
+  const rueckText = () => tr('Rückgängig ({max} s)', { max: Math.max(0, rueckRest()) });
   function zuruecknehmen() {
     const u = rueck;
     rueck = null;
@@ -603,7 +604,7 @@ export function init(game) {
     game.emit('bauen:zurueck', { key: u.key, kosten: u.kosten });
     game.audio?.sfx?.('abbrechen');
     fertig = null;
-    meldung = kreativ() ? `${u.name} zurückgenommen.` : `${u.name} zurückgenommen, ${euro(u.kosten)} sind wieder in der Kasse.`;
+    meldung = kreativ() ? tr('{name} zurückgenommen.', { name: u.name }) : tr('{name} zurückgenommen, {euro} sind wieder in der Kasse.', { name: u.name, euro: euro(u.kosten) });
     zeichne();
     requestAnimationFrame(uebersicht);
   }
@@ -637,9 +638,9 @@ export function init(game) {
   }
   function sparSchritt(e, geld) {
     if (!e || e.gesperrt) return null;
-    if (e.kosten <= geld) return { text: `Sparziel erreicht: ${e.name} bauen.`, ziel: e.key, leistbar: true };
+    if (e.kosten <= geld) return { text: tr('Sparziel erreicht: {name} bauen.', { name: e.name }), ziel: e.key, leistbar: true };
     const pct = Math.floor((geld / e.kosten) * 100);
-    return { text: `Sparziel ${e.name}: noch ${euro(e.kosten - geld)} (${pct} %).`, ziel: e.key, leistbar: false };
+    return { text: tr('Sparziel {name}: noch {euro} ({pct} %).', { name: e.name, euro: euro(e.kosten - geld), pct }), ziel: e.key, leistbar: false };
   }
   const sparBalken = el('span', { class: 'bau-sparbalken', hidden: true, 'aria-hidden': 'true' }, el('span'));
   const sparSchild = el('button', { type: 'button', class: 'bau-schild bau-sparschild', hidden: true, tabindex: '-1',
@@ -657,8 +658,8 @@ export function init(game) {
     const anteil = Math.min(1, geld / e.kosten);
     sparBalken.firstChild.style.width = `${Math.round(anteil * 100)}%`;
     sparBalken.classList.toggle('voll', anteil >= 1);
-    sparBalken.title = `Sparziel ${e.name}: ${euro(Math.min(geld, e.kosten))} von ${euro(e.kosten)}`;
-    sparSchild.replaceChildren(el('span', { class: 'bau-schild-name' }, `Sparziel: ${e.name}`), el('span', { class: 'bau-schild-preis' }, `${euro(Math.min(geld, e.kosten))} von ${euro(e.kosten)}`));
+    sparBalken.title = tr('Sparziel {name}: {euro} von {euro2}', { name: e.name, euro: euro(Math.min(geld, e.kosten)), euro2: euro(e.kosten) });
+    sparSchild.replaceChildren(el('span', { class: 'bau-schild-name' }, tr('Sparziel: {name}', { name: e.name })), el('span', { class: 'bau-schild-preis' }, tr('{euro} von {euro2}', { euro: euro(Math.min(geld, e.kosten)), euro2: euro(e.kosten) })));
     sparSchild.classList.toggle('empfohlen', anteil >= 1);
     if (anteil >= 1 && !sparErreicht && !e.gesperrt) game.audio?.sfx?.('fertig');
     sparErreicht = anteil >= 1;
@@ -730,7 +731,7 @@ export function init(game) {
       if (!r?.ok) speicher().ausbau = { stufe: ab.stufe, fertig: ab.n - 1, imBau: true, bezahlt: ab.bezahlt };
     } else {
       speicher().ausbau = { stufe: ab.stufe, fertig, imBau: false, bezahlt: ab.bezahlt };
-      if (ort) { welle(ort.x, ort.z, ort.y); fliege(`Abschnitt ${fertig} von ${ab.n} fertig`, ort.x, ort.y, ort.z); }
+      if (ort) { welle(ort.x, ort.z, ort.y); fliege(tr('Abschnitt {fertig} von {n} fertig', { fertig, n: ab.n }), ort.x, ort.y, ort.z); }
       game.audio?.sfx?.('bauen');
       game.emit('bauen:abschnittFertig', { stufe: ab.stufe, abschnitt: fertig, von: ab.n });
     }
@@ -1203,8 +1204,8 @@ export function init(game) {
         tipp.hidden = true;
       }, 250);
     }
-    tipp.replaceChildren(el('span', { class: 'bau-tipp-titel' }, 'Als Nächstes'), el('span', { class: 'bau-tipp-text' }, n.text));
-    tipp.title = `Als Nächstes: ${n.text}`;
+    tipp.replaceChildren(el('span', { class: 'bau-tipp-titel' }, tr('Als Nächstes')), el('span', { class: 'bau-tipp-text' }, n.text));
+    tipp.title = tr('Als Nächstes: {text}', { text: n.text });
     platziereTipp();
   }
   const TIPP_DAUER = 8000;
@@ -1354,13 +1355,13 @@ export function init(game) {
     const e = eintraege().find((x) => x.key === key);
     if (!e || e.gesperrt) return;
     const geld = game.sim.state.money;
-    if (e.kosten > geld) { meldung = 'Dafür reicht das Geld noch nicht.'; zeichne(); game.audio?.sfx?.('fehler'); return; }
+    if (e.kosten > geld) { meldung = tr('Dafür reicht das Geld noch nicht.'); zeichne(); game.audio?.sfx?.('fehler'); return; }
     const ort = e.ort?.();
     const vorher = game.sim.state.money;
     const snap = schnappschuss(e);
     const r = e.kaufen();
     if (!r?.ok) {
-      meldung = r?.geldFehlt ? 'Dafür reicht das Geld noch nicht.' : 'Das geht gerade nicht.';
+      meldung = r?.geldFehlt ? tr('Dafür reicht das Geld noch nicht.') : tr('Das geht gerade nicht.');
       zeichne();
       game.audio?.sfx?.('fehler');
       return;
@@ -1374,12 +1375,12 @@ export function init(game) {
       // Bauabschnitt beauftragt: Baustelle zeigen, fertig wird er ueber Nacht
       game.audio?.sfx?.('bauen');
       const o = baustellenOrt(ausbauStand());
-      if (o) { welle(o.x, o.z, o.y); fliege('Baustelle eingerichtet', o.x, o.y, o.z); zeigeOrt({ x: o.x, z: o.z, breite: 30 }); }
+      if (o) { welle(o.x, o.z, o.y); fliege(tr('Baustelle eingerichtet'), o.x, o.y, o.z); zeigeOrt({ x: o.x, z: o.z, breite: 30 }); }
       game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten });
       aktiv = null;
       fertig = { titel: `${e.name} beauftragt`, text: r.abschnitt < r.von
-        ? 'Die Baustelle steht. Über Nacht wird gebaut, morgen früh kannst du den nächsten Abschnitt bezahlen.'
-        : 'Der letzte Abschnitt läuft. Morgen früh ist der Ausbau fertig.' };
+        ? tr('Die Baustelle steht. Über Nacht wird gebaut, morgen früh kannst du den nächsten Abschnitt bezahlen.')
+        : tr('Der letzte Abschnitt läuft. Morgen früh ist der Ausbau fertig.') };
       meldung = '';
       zeichne();
       return;
@@ -1388,7 +1389,7 @@ export function init(game) {
     if (ort) {
       const y = Number.isFinite(game.landschaft?.hoeheBei?.(ort.x, ort.z)) ? Math.max(0, game.landschaft.hoeheBei(ort.x, ort.z)) : 0;
       welle(ort.x, ort.z, y);
-      const text = e.nachruesten || e.ueberlauf || e.art === 'deko' ? e.kurz : e.art === 'steg' ? (e.plaetzeNeu === 1 ? '+1 Liegeplatz' : `+${e.plaetzeNeu} Liegeplätze`) : e.art === 'versorgung' && e.wunsch !== 'strom' ? `${WUNSCH_KURZ[e.id]} für ${e.nutzen[0].match(/\d+/)?.[0] ?? ''} Boote` : e.name;
+      const text = e.nachruesten || e.ueberlauf || e.art === 'deko' ? e.kurz : e.art === 'steg' ? (e.plaetzeNeu === 1 ? tr('+1 Liegeplatz') : tr('+{plaetzeNeu} Liegeplätze', { plaetzeNeu: e.plaetzeNeu })) : e.art === 'versorgung' && e.wunsch !== 'strom' ? tr('{x} für {x2} Boote', { x: WUNSCH_KURZ[e.id], x2: e.nutzen[0].match(/\d+/)?.[0] ?? '' }) : e.name;
       fliege(text, ort.x, y, ort.z);
       if (ort.gebaeude && ort.neu) {
         const it = game.buildings.items.find((i) => i.id === ort.gebaeude);
@@ -1398,7 +1399,7 @@ export function init(game) {
     game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten });
     // Kleine Karte bleibt stehen, damit das neue Bauwerk sichtbar bleibt
     aktiv = null;
-    fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? `${e.plaetzeNeu} Muringbojen liegen ${gewaesserIm()}. Kleine Boote können dort festmachen, ohne Strom und Wasser.` : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? 'Ein neuer Liegeplatz ist' : `${e.plaetzeNeu} neue Liegeplätze sind`} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };
+    fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? tr('{plaetzeNeu} Muringbojen liegen {gewaesserIm}. Kleine Boote können dort festmachen, ohne Strom und Wasser.', { plaetzeNeu: e.plaetzeNeu, gewaesserIm: gewaesserIm() }) : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? tr('Ein neuer Liegeplatz ist') : tr('{plaetzeNeu} neue Liegeplätze sind', { plaetzeNeu: e.plaetzeNeu })} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };
     meldung = '';
     zeichne();
   }
@@ -1417,11 +1418,11 @@ export function init(game) {
       schilder.hidden = true;
       entferneUmrisse();
       fuelle(
-        el('div', { class: 'bau-kopf' }, el('h2', {}, fertig.titel ?? `${fertig.name} ist gebaut`), el('span', { class: 'bau-kasse' }, kasseText(geld))),
+        el('div', { class: 'bau-kopf' }, el('h2', {}, fertig.titel ?? tr('{name} ist gebaut', { name: fertig.name })), el('span', { class: 'bau-kasse' }, kasseText(geld))),
         fertig.text ? el('p', { class: 'bau-fertig' }, fertig.text) : null,
         el('div', { class: 'card-actions' },
-          el('button', { type: 'button', class: 'hud-btn bau-ja', onclick: () => { fertig = null; rueck = null; zeichne(); requestAnimationFrame(uebersicht); } }, 'Weiter bauen'),
-          el('button', { type: 'button', class: 'hud-btn', onclick: schliessen }, 'Fertig')),
+          el('button', { type: 'button', class: 'hud-btn bau-ja', onclick: () => { fertig = null; rueck = null; zeichne(); requestAnimationFrame(uebersicht); } }, tr('Weiter bauen')),
+          el('button', { type: 'button', class: 'hud-btn', onclick: schliessen }, tr('Fertig'))),
         rueck ? el('button', { type: 'button', class: 'bau-rueck', onclick: zuruecknehmen }, rueckText()) : null,
       );
       return;
@@ -1456,22 +1457,22 @@ export function init(game) {
           el('span', { class: 'bau-zeile-name' }, e.name),
           el('span', { class: 'bau-zeile-preis' }, preisText(e.kosten))),
         el('span', { class: 'bau-zeile-text' }, e.gesperrt ? e.gesperrt[0].toUpperCase() + e.gesperrt.slice(1) : e.nutzen[0] ?? ''),
-        e.key === tippZiel ? el('span', { class: 'bau-marke' }, 'Empfohlen') : null);
+        e.key === tippZiel ? el('span', { class: 'bau-marke' }, tr('Empfohlen')) : null);
     });
     fuelle(
       el('div', { class: 'bau-kopf' },
-        el('h2', {}, 'Bauen'),
+        el('h2', {}, tr('Bauen')),
         el('span', { class: 'bau-kasse' }, kasseText(geld)),
         // Am Handy ersetzt das Kreuz die Zeile "Schließen" unten (oberflaeche.css), die Liste bekommt den Platz
-        el('button', { type: 'button', class: 'hm-zu bau-zu', 'aria-label': 'Baumenü schließen', title: 'Schließen', onclick: schliessen }, 'Schließen')),
+        el('button', { type: 'button', class: tr('hm-zu bau-zu'), 'aria-label': tr('Baumenü schließen'), title: tr('Schließen'), onclick: schliessen }, tr('Schließen'))),
       n ? el('button', { type: 'button', class: 'bau-rat', onclick: () => n.ziel && vorschau(n.ziel) },
-        el('span', { class: 'bau-tipp-titel' }, 'Als Nächstes'), el('span', {}, n.text)) : null,
+        el('span', { class: 'bau-tipp-titel' }, tr('Als Nächstes')), el('span', {}, n.text)) : null,
       meldung ? el('p', { class: 'card-note', role: 'status' }, meldung) : null,
       tabs,
-      el('div', { class: 'bau-liste' }, zeilen.length ? zeilen : el('p', { class: 'bau-leer' }, reiter === 'steg' ? 'Gerade gibt es keinen freien Bauplatz für Stege. Die nächste Ausbaustufe bringt neue.' : 'Hier ist gerade nichts zu bauen.')),
+      el('div', { class: 'bau-liste' }, zeilen.length ? zeilen : el('p', { class: 'bau-leer' }, reiter === 'steg' ? tr('Gerade gibt es keinen freien Bauplatz für Stege. Die nächste Ausbaustufe bringt neue.') : tr('Hier ist gerade nichts zu bauen.'))),
       reiter === 'hafen' ? automatikSchalter() : null,
       reiter === 'hafen' ? belegungsplanSchalter() : null,
-      el('div', { class: 'card-actions bau-unten' }, el('button', { type: 'button', class: 'hud-btn', onclick: schliessen }, 'Schließen')),
+      el('div', { class: 'card-actions bau-unten' }, el('button', { type: 'button', class: 'hud-btn', onclick: schliessen }, tr('Schließen'))),
     );
   }
 
@@ -1482,13 +1483,13 @@ export function init(game) {
     const st = sim?.state;
     if (!st) return null;
     if (!sim.setBueroAutomatik || st.office < sim.ctx.rules.office.autoAssign) return null;
-    return el('div', { class: 'bau-automatik', role: 'group', 'aria-label': 'Automatik der Hafenleitstelle je Größe' },
-      el('span', { class: 'bau-automatik-titel' }, 'Leitstelle weist zu'),
+    return el('div', { class: 'bau-automatik', role: 'group', 'aria-label': tr('Automatik der Hafenleitstelle je Größe') },
+      el('span', { class: 'bau-automatik-titel' }, tr('Leitstelle weist zu')),
       ...['S', 'M', 'L'].map((k) => {
         const an = sim.bueroAutomatik(k);
         return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': an ? 'true' : 'false',
-          title: an ? `Größe ${k}: Das Büro weist zu. ${wort('Tippen', 'Klicken')}: selbst zuweisen` : `Größe ${k}: Du weist selbst zu. ${wort('Tippen', 'Klicken')}: Büro übernimmt`,
-          onclick: () => { sim.setBueroAutomatik(k, !an); zeichne(); } }, `${k} ${an ? 'an' : 'aus'}`);
+          title: an ? tr('Größe {k}: Das Büro weist zu. {wort}: selbst zuweisen', { k, wort: wort(tr('Tippen'), tr('Klicken')) }) : tr('Größe {k}: Du weist selbst zu. {wort}: Büro übernimmt', { k, wort: wort(tr('Tippen'), tr('Klicken')) }),
+          onclick: () => { sim.setBueroAutomatik(k, !an); zeichne(); } }, `${k} ${an ? 'an' : tr('aus')}`);
       }));
   }
 
@@ -1500,19 +1501,19 @@ export function init(game) {
     const stege = bp.stege();
     if (!stege.length) return null;
     const fremd = bp.fremd();
-    return el('div', { class: 'bau-automatik bau-belegung', role: 'group', 'aria-label': 'Belegungsplan je Steg' },
-      el('span', { class: 'bau-automatik-titel' }, 'Belegungsplan'),
-      el('span', { class: 'bau-belegung-text' }, 'Wer liegt wo? Die Leitstelle hält sich daran, du darfst jedes Boot überall hinlegen.'),
+    return el('div', { class: 'bau-automatik bau-belegung', role: 'group', 'aria-label': tr('Belegungsplan je Steg') },
+      el('span', { class: 'bau-automatik-titel' }, tr('Belegungsplan')),
+      el('span', { class: 'bau-belegung-text' }, tr('Wer liegt wo? Die Leitstelle hält sich daran, du darfst jedes Boot überall hinlegen.')),
       ...stege.map((s) => {
         const plan = bp.plan(s.steg);
         const p = bp.PLAENE.find((x) => x.id === plan);
         // kurz wie auf den Stegschildern im Hafen (A, CS, Y, E, Kai), der volle Name steht im Titel
-        const kurz = s.steg === 'K' ? 'Kai' : s.steg;
+        const kurz = s.steg === 'K' ? tr('Kai') : s.steg;
         return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': plan === 'alle' ? 'false' : 'true',
-          title: `${s.name}: ${p.lang}. ${wort('Tippen', 'Klicken')}: nächster Plan`,
+          title: tr('{name}: {lang}. {wort}: nächster Plan', { name: s.name, lang: p.lang, wort: wort(tr('Tippen'), tr('Klicken')) }),
           onclick: () => { bp.weiter(s.steg); zeichne(); } }, `${kurz}: ${p.name}`);
       }),
-      fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? '1 Boot liegt gerade gegen den Plan.' : `${fremd} Boote liegen gerade gegen den Plan.`) : null);
+      fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? tr('1 Boot liegt gerade gegen den Plan.') : tr('{fremd} Boote liegen gerade gegen den Plan.', { fremd })) : null);
   }
 
   function zeichneVorschau(e, geld) {
@@ -1521,11 +1522,11 @@ export function init(game) {
     if (e.bedarf) {
       bedarfText = e.bedarf();
     } else if (e.art === 'steg' && (b.weg || b.plaetze)) {
-      bedarfText = b.weg ? (b.weg === 1 ? 'Zuletzt ist 1 Boot weitergefahren, ohne anzulegen.' : `Zuletzt sind ${b.weg} Boote weitergefahren, ohne anzulegen.`) : `Abends waren ${b.belegt} von ${b.plaetze} Gastplätzen belegt.`;
+      bedarfText = b.weg ? (b.weg === 1 ? tr('Zuletzt ist 1 Boot weitergefahren, ohne anzulegen.') : tr('Zuletzt sind {weg} Boote weitergefahren, ohne anzulegen.', { weg: b.weg })) : tr('Abends waren {belegt} von {plaetze} Gastplätzen belegt.', { belegt: b.belegt, plaetze: b.plaetze });
     } else if (e.wunsch && b.offen[e.wunsch]) {
-      bedarfText = b.offen[e.wunsch] === 1 ? `Zuletzt wollte 1 Gast ${WUNSCH[e.wunsch]} und bekam es nicht.` : `Zuletzt wollten ${b.offen[e.wunsch]} Gäste ${WUNSCH[e.wunsch]} und bekamen es nicht.`;
+      bedarfText = b.offen[e.wunsch] === 1 ? tr('Zuletzt wollte 1 Gast {x} und bekam es nicht.', { x: WUNSCH[e.wunsch] }) : tr('Zuletzt wollten {x} Gäste {x2} und bekamen es nicht.', { x: b.offen[e.wunsch], x2: WUNSCH[e.wunsch] });
     } else if (e.wunsch && e.art === 'versorgung' && b.abend) {
-      bedarfText = 'Zuletzt hat das hier niemandem gefehlt.';
+      bedarfText = tr('Zuletzt hat das hier niemandem gefehlt.');
     }
     // Stufenausbau baut Stege um: wer auf wegfallenden Plaetzen liegt, reist ab oder zieht um (sim.stageUpPreview)
     const umbau = e.key === 'hafen:stufe' ? umbauText(game.sim.stageUpPreview?.()) : null;
@@ -1533,10 +1534,10 @@ export function init(game) {
     const knopf = e.gesperrt
       ? el('button', { type: 'button', class: 'hud-btn bau-ja', disabled: true }, e.gesperrt[0].toUpperCase() + e.gesperrt.slice(1))
       : teuer
-        ? el('button', { type: 'button', class: 'hud-btn bau-ja', disabled: true }, `Noch ${euro(e.kosten - geld)} sparen`)
-        : el('button', { type: 'button', class: `hud-btn bau-ja${gefuehrt === e.key ? ' bau-leuchtet' : ''}`, onclick: () => kaufen(e.key) }, kreativ() ? (e.knopf ?? 'Bauen') : `${e.knopf ?? 'Bauen'} für ${euro(e.kosten)}`);
+        ? el('button', { type: 'button', class: 'hud-btn bau-ja', disabled: true }, tr('Noch {euro} sparen', { euro: euro(e.kosten - geld) }))
+        : el('button', { type: 'button', class: `hud-btn bau-ja${gefuehrt === e.key ? ' bau-leuchtet' : ''}`, onclick: () => kaufen(e.key) }, kreativ() ? (e.knopf ?? tr('Bauen')) : tr('{x} für {euro}', { x: e.knopf ?? tr('Bauen'), euro: euro(e.kosten) }));
     const geschenkText = gefuehrt === e.key
-      ? `Dein erstes Bauwerk: Das Geld dafür (${euro(speicher()?.geschenk || e.kosten)}) ist geschenkt und liegt schon in der Kasse. Bestätige mit „Bauen für ${euro(e.kosten)}“.`
+      ? tr('Dein erstes Bauwerk: Das Geld dafür ({euro}) ist geschenkt und liegt schon in der Kasse. Bestätige mit „Bauen für {euro2}“.', { euro: euro(speicher()?.geschenk || e.kosten), euro2: euro(e.kosten) })
       : null;
     fuelle(
       el('div', { class: 'bau-kopf' },
@@ -1552,13 +1553,13 @@ export function init(game) {
       bedarfText ? el('p', { class: 'bau-bedarf' }, bedarfText) : null,
       umbau ? el('p', { class: 'bau-bedarf bau-umbau' }, umbau) : null,
       e.warnung ? el('p', { class: 'bau-bedarf bau-endgueltig', role: 'note' }, e.warnung) : null,
-      el('p', { class: 'bau-preis' }, kreativ() ? 'Kostenlos im Kreativmodus.' : teuer || e.gesperrt ? `Preis ${euro(e.kosten)}` : `Preis ${euro(e.kosten)}, danach in der Kasse ${euro(geld - e.kosten)}`),
+      el('p', { class: 'bau-preis' }, kreativ() ? tr('Kostenlos im Kreativmodus.') : teuer || e.gesperrt ? tr('Preis {euro}', { euro: euro(e.kosten) }) : tr('Preis {euro}, danach in der Kasse {euro2}', { euro: euro(e.kosten), euro2: euro(geld - e.kosten) })),
       meldung ? el('p', { class: 'card-note', role: 'status' }, meldung) : null,
       teuer && !e.gesperrt ? el('button', { type: 'button', class: `bau-spar${speicher()?.sparziel === e.key ? ' an' : ''}`, 'aria-pressed': speicher()?.sparziel === e.key ? 'true' : 'false', onclick: () => setzeSparziel(e.key) },
-        speicher()?.sparziel === e.key ? `Sparziel gemerkt (${wort('tippen', 'klicken')} zum Lösen)` : 'Als Sparziel merken') : null,
+        speicher()?.sparziel === e.key ? tr('Sparziel gemerkt ({wort} zum Lösen)', { wort: wort('tippen', 'klicken') }) : tr('Als Sparziel merken')) : null,
       el('div', { class: 'card-actions' },
         knopf,
-        el('button', { type: 'button', class: 'hud-btn', onclick: () => { aktiv = null; meldung = ''; entferneGeist(); zeichne(); requestAnimationFrame(uebersicht); game.audio?.sfx?.('abbrechen'); } }, 'Zurück')),
+        el('button', { type: 'button', class: 'hud-btn', onclick: () => { aktiv = null; meldung = ''; entferneGeist(); zeichne(); requestAnimationFrame(uebersicht); game.audio?.sfx?.('abbrechen'); } }, tr('Zurück'))),
     );
   }
 
@@ -1670,135 +1671,6 @@ function stil() {
   if (document.getElementById('bauen-stil')) return;
   const s = document.createElement('style');
   s.id = 'bauen-stil';
-  s.textContent = `
-    #card.bau-karte { display: flex; flex-direction: column; gap: 8px; }
-    #card.bau-karte > * { flex-shrink: 0; }
-    #card.bau-karte > .bau-liste { flex: 0 1 auto; min-height: 0; }
-    .bau-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .bau-kopf .bau-zu { display: none; }
-    .bau-kopf h2 { margin: 0; min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
-    .bau-kasse { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.8; }
-    .bau-rat { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 12px; padding: 10px 12px;
-      background: #e8f4ee; color: #1d3245; font: inherit; font-size: 0.92rem; line-height: 1.3; cursor: pointer; }
-    .bau-tipp-titel { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #2a7d63; }
-    .bau-automatik { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-    .bau-automatik-titel { flex: 1 0 100%; font-weight: 600; }
-    .bau-automatik .bau-schalter { flex: 1 1 0; min-width: 0; max-width: 120px; white-space: nowrap; min-height: 40px; padding: 6px 10px; border: 2px solid #1d3245;
-      border-radius: 6px; background: #2a9d8f; color: #fff; font-weight: 600; }
-    .bau-automatik .bau-schalter[aria-pressed="false"] { background: #eee6d2; color: #5b6670; }
-    .bau-belegung .bau-schalter { flex: 1 1 30%; max-width: none; overflow: hidden; text-overflow: ellipsis; }
-    .bau-belegung-text { flex: 1 0 100%; font-size: 0.8rem; opacity: 0.8; }
-    .bau-auswahl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
-    .bau-farbe { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 6px; border: 2px solid rgba(29, 50, 69, 0.18); border-radius: 10px; background: #fff; font: inherit; font-size: 0.8rem; color: #1d3245; cursor: pointer; }
-    .bau-farbe[aria-checked="true"] { border-color: #1d3245; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.2); font-weight: 700; }
-    .bau-farbe-punkt { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); flex: 0 0 auto; }
-    .bau-reiter { display: flex; flex-wrap: wrap; gap: 2px; background: rgba(29, 50, 69, 0.07); border-radius: 12px; padding: 4px; }
-    .bau-tab { flex: 1 1 auto; min-width: max-content; white-space: nowrap; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: #1d3245;
-      min-height: 40px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
-    .bau-tab[aria-selected="true"] { background: #fff; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.15); }
-    .bau-zahl { min-width: 16px; height: 16px; border-radius: 8px; background: #2a9d8f; color: #fff; font-size: 0.7rem; display: inline-grid; place-items: center; padding: 0 4px; }
-    .bau-liste { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: min(46vh, 420px); padding: 8px 2px 0 0; }
-    .bau-fertig { margin: 0; font-size: 0.95rem; line-height: 1.35; }
-    .bau-zeile { position: relative; display: grid; gap: 2px; text-align: left; border: 1px solid rgba(29, 50, 69, 0.12); border-radius: 12px;
-      background: #fff; padding: 10px 12px; font: inherit; color: #1d3245; cursor: pointer; }
-    .bau-zeile:hover { border-color: #2a9d8f; }
-    .bau-zeile-kopf { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
-    .bau-zeile-preis { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .bau-zeile.teuer .bau-zeile-preis { color: #9a4a3c; }
-    .bau-zeile-text { font-size: 0.86rem; line-height: 1.3; opacity: 0.8; }
-    .bau-zeile.gesperrt { background: transparent; border-style: dashed; cursor: default; }
-    .bau-zeile.gesperrt .bau-zeile-kopf, .bau-zeile.gesperrt .bau-zeile-text { opacity: 0.55; }
-    .bau-zeile[data-bau="hafen:stufe"].gesperrt { cursor: pointer; }
-    .bau-marke { position: absolute; top: -8px; right: 10px; background: #f2c14e; color: #1d3245; font-size: 0.68rem; font-weight: 800;
-      border-radius: 6px; padding: 1px 6px; }
-    .bau-leer { margin: 6px 0; opacity: 0.7; font-size: 0.9rem; }
-    .bau-nutzen { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.92rem; line-height: 1.35; }
-    .bau-geschenk { margin: 0; padding: 8px 10px; background: #e3f3df; color: #24442a; border: 2px solid #5c9a52; font-size: 0.9rem; line-height: 1.35; }
-    #card .bau-ja.bau-leuchtet { animation: bau-leuchten 1.4s ease-in-out infinite; }
-    @keyframes bau-leuchten { 0%, 100% { box-shadow: 0 0 0 2px rgba(242,193,78,.9), 0 0 10px 2px rgba(242,193,78,.5); } 50% { box-shadow: 0 0 0 4px rgba(242,193,78,.6), 0 0 18px 6px rgba(242,193,78,.35); } }
-    @media (prefers-reduced-motion: reduce) { #card .bau-ja.bau-leuchtet { animation: none; box-shadow: 0 0 0 3px rgba(242,193,78,.9); } }
-    .bau-bedarf { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff4dc; font-size: 0.9rem; line-height: 1.35; }
-    .bau-endgueltig { background: #fde3dc; color: #7a2414; font-weight: 600; }
-    .bau-preis { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .bau-fortschritt { display: grid; gap: 6px; font-size: 0.86rem; }
-    .bau-balken-zeile { display: grid; gap: 3px; }
-    .bau-balken { height: 8px; border-radius: 4px; background: rgba(29, 50, 69, 0.12); overflow: hidden; }
-    .bau-balken > span { display: block; height: 100%; background: #2a9d8f; border-radius: 4px; }
-    #card.bau-karte .card-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
-    #card.bau-karte .card-actions .hud-btn { flex: 1 1 auto; }
-    .bau-ja:not(:disabled) { background: #2a9d8f !important; color: #fff !important; flex: 2 1 auto !important; }
-    .bau-schilder { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
-    .bau-schilder[hidden] { display: none; }
-    .bau-schild { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; gap: 0; text-align: center; border: 0;
-      border-radius: 10px; padding: 4px 9px; background: rgba(255, 252, 246, 0.95); color: #1d3245; font: inherit; font-size: 12px;
-      line-height: 1.2; box-shadow: 0 2px 8px rgba(20, 40, 60, 0.25); cursor: pointer; white-space: nowrap; }
-    .bau-schild::after { content: ''; position: absolute; left: var(--zeiger-x, 50%); bottom: -5px; margin-left: -5px; border: 5px solid transparent;
-      border-bottom: 0; border-top-color: rgba(255, 252, 246, 0.95); }
-    .bau-schild-name { font-weight: 700; }
-    .bau-schild-preis { font-variant-numeric: tabular-nums; color: #2a7d63; font-weight: 700; }
-    .bau-schild.teuer .bau-schild-preis { color: #9a4a3c; }
-    .bau-schild.empfohlen { outline: 3px solid #f2c14e; }
-    .bau-schild.rand::after { display: none; }
-    .bau-rueck { justify-self: center; margin-top: 6px; border: 0; background: none; color: #1d3245; font: inherit; font-size: 0.85rem;
-      text-decoration: underline; cursor: pointer; min-height: 40px; padding: 0 12px; }   /* 10 s zum Treffen: Fingergröße (Zusammenspiel 2) */
-    .bau-spar { border: 2px dashed #b8862a; background: #fff8e6; color: #6b4e12; border-radius: 10px; font: inherit; font-size: 0.85rem;
-      font-weight: 700; min-height: 38px; padding: 6px 10px; cursor: pointer; }
-    .bau-spar.an { border-style: solid; background: #f2c14e; color: #1d3245; }
-    .bau-sparbalken { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 4px; background: rgba(29, 50, 69, 0.15); pointer-events: none; }
-    .bau-sparbalken[hidden] { display: none; }
-    .bau-sparbalken > span { display: block; height: 100%; width: 0; background: #e8b02c; transition: width 0.4s; }
-    .bau-sparbalken.voll > span { background: #2a9d8f; }
-    .bau-sparschild { z-index: 3; }
-    .hm-status { position: relative; }
-    .bau-sparschild[hidden] { display: none; }
-    /* Zu wenig Platz: schmal mit gekuerztem Namen (ein Preis allein sagt nicht, was es ist; Feature-Test 14.11.),
-       zuletzt ein Punkt mit Plus (Antippen oeffnet die Vorschau) */
-    .bau-schild.klein { padding: 3px 6px; }
-    .bau-schild.klein .bau-schild-name { max-width: 84px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
-    .bau-schild.punkt { width: 22px; height: 22px; padding: 0 !important; border-radius: 50%; place-items: center; }
-    .bau-schild.punkt > span { display: none; }
-    .bau-schild.punkt::before { content: '+'; font-weight: 800; font-size: 15px; line-height: 1; color: #2a7d63; }
-    /* Punkt sieht 22 px groß aus, nimmt den Finger aber auf 40 px an (Zusammenspiel 2) */
-    .bau-schild.punkt::after { display: block; content: ''; left: -9px; top: -9px; right: -9px; bottom: -9px; margin: 0; border: 0; }
-    .bau-schild.unten::after { bottom: auto; top: -5px; border-top: 0; border-bottom: 5px solid rgba(255, 252, 246, 0.95); }
-    .bau-schild.rand::before { content: attr(data-pfeil); position: absolute; left: -6px; top: -8px; width: 20px; height: 20px;
-      border-radius: 50%; background: #1d3245; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
-    .bau-flieger { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; font-weight: 800; font-size: 18px; color: #fff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 10px rgba(42, 157, 143, 0.9); white-space: nowrap; }
-    .bau-tipp { position: absolute; z-index: 5; max-width: min(320px, calc(100vw - 32px)); display: grid; gap: 1px; text-align: left;
-      border: 0; border-radius: 14px; padding: 8px 12px; background: rgba(255, 252, 246, 0.96); color: #1d3245; font: inherit;
-      font-size: 13px; line-height: 1.3; box-shadow: 0 3px 12px rgba(20, 40, 60, 0.22); cursor: pointer; }
-    .bau-tipp[hidden] { display: none; }
-    .bau-tipp::after { content: ''; position: absolute; right: 26px; bottom: -6px; border: 6px solid transparent; border-bottom: 0;
-      border-top-color: rgba(255, 252, 246, 0.96); }
-    .bau-tipp.links::after { right: auto; left: 26px; }
-    #btn-build { position: relative; }
-    #btn-build.bau-punkt::after { content: ''; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%;
-      background: #f2c14e; border: 2px solid #fff; }
-    body.building.paused #stage { filter: none !important; }
-    /* Baumodus: Seitenleiste (Wetter, Tagesziele, Stufenziel) weg, die Karte zeigt den Rat selbst */
-    body.building #hm-seite { display: none !important; }
-    body.foto .bau-tipp, body.foto .bau-schilder { display: none; }
-    @media (max-width: 599px), (max-height: 499px) {
-      .bau-liste { max-height: 34dvh; gap: 4px; }
-      .bau-zeile { padding: 8px 10px; }
-      .bau-zeile:not(.gesperrt) .bau-zeile-text { display: none; }
-      .bau-zeile-text { font-size: 0.78rem; }
-      /* Zwei Zeilen statt einer: der Rat soll am Handy lesbar bleiben (Abnahme 30.11.: endete mitten im Satz) */
-      .bau-rat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }
-      .bau-rat .bau-tipp-titel { display: none; }
-      #card.bau-karte { gap: 6px; }
-      .bau-nutzen, .bau-bedarf { font-size: 0.86rem; }
-      .bau-rat { padding: 8px 10px; font-size: 0.86rem; }
-    }
-    /* Handy quer: wenig Hoehe, der Hinweis steht schon ueber dem Knopf, die Liste bekommt den Platz */
-    @media (max-height: 499px) {
-      #card.bau-karte .bau-rat, .bau-zahl { display: none; }
-      .bau-liste { max-height: calc(100dvh - 150px); }
-      .bau-tab { min-height: 36px; }
-      .bau-zeile { padding: 8px 10px; }
-      #card.bau-karte .card-actions .hud-btn { min-height: 38px; }
-    }
-  `;
+  s.textContent = tr('\n    #card.bau-karte { display: flex; flex-direction: column; gap: 8px; }\n    #card.bau-karte > * { flex-shrink: 0; }\n    #card.bau-karte > .bau-liste { flex: 0 1 auto; min-height: 0; }\n    .bau-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }\n    .bau-kopf .bau-zu { display: none; }\n    .bau-kopf h2 { margin: 0; min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }\n    .bau-kasse { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.8; }\n    .bau-rat { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 12px; padding: 10px 12px;\n      background: #e8f4ee; color: #1d3245; font: inherit; font-size: 0.92rem; line-height: 1.3; cursor: pointer; }\n    .bau-tipp-titel { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #2a7d63; }\n    .bau-automatik { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }\n    .bau-automatik-titel { flex: 1 0 100%; font-weight: 600; }\n    .bau-automatik .bau-schalter { flex: 1 1 0; min-width: 0; max-width: 120px; white-space: nowrap; min-height: 40px; padding: 6px 10px; border: 2px solid #1d3245;\n      border-radius: 6px; background: #2a9d8f; color: #fff; font-weight: 600; }\n    .bau-automatik .bau-schalter[aria-pressed="false"] { background: #eee6d2; color: #5b6670; }\n    .bau-belegung .bau-schalter { flex: 1 1 30%; max-width: none; overflow: hidden; text-overflow: ellipsis; }\n    .bau-belegung-text { flex: 1 0 100%; font-size: 0.8rem; opacity: 0.8; }\n    .bau-auswahl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }\n    .bau-farbe { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 6px; border: 2px solid rgba(29, 50, 69, 0.18); border-radius: 10px; background: #fff; font: inherit; font-size: 0.8rem; color: #1d3245; cursor: pointer; }\n    .bau-farbe[aria-checked="true"] { border-color: #1d3245; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.2); font-weight: 700; }\n    .bau-farbe-punkt { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); flex: 0 0 auto; }\n    .bau-reiter { display: flex; flex-wrap: wrap; gap: 2px; background: rgba(29, 50, 69, 0.07); border-radius: 12px; padding: 4px; }\n    .bau-tab { flex: 1 1 auto; min-width: max-content; white-space: nowrap; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: #1d3245;\n      min-height: 40px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }\n    .bau-tab[aria-selected="true"] { background: #fff; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.15); }\n    .bau-zahl { min-width: 16px; height: 16px; border-radius: 8px; background: #2a9d8f; color: #fff; font-size: 0.7rem; display: inline-grid; place-items: center; padding: 0 4px; }\n    .bau-liste { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: min(46vh, 420px); padding: 8px 2px 0 0; }\n    .bau-fertig { margin: 0; font-size: 0.95rem; line-height: 1.35; }\n    .bau-zeile { position: relative; display: grid; gap: 2px; text-align: left; border: 1px solid rgba(29, 50, 69, 0.12); border-radius: 12px;\n      background: #fff; padding: 10px 12px; font: inherit; color: #1d3245; cursor: pointer; }\n    .bau-zeile:hover { border-color: #2a9d8f; }\n    .bau-zeile-kopf { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }\n    .bau-zeile-preis { font-variant-numeric: tabular-nums; white-space: nowrap; }\n    .bau-zeile.teuer .bau-zeile-preis { color: #9a4a3c; }\n    .bau-zeile-text { font-size: 0.86rem; line-height: 1.3; opacity: 0.8; }\n    .bau-zeile.gesperrt { background: transparent; border-style: dashed; cursor: default; }\n    .bau-zeile.gesperrt .bau-zeile-kopf, .bau-zeile.gesperrt .bau-zeile-text { opacity: 0.55; }\n    .bau-zeile[data-bau="hafen:stufe"].gesperrt { cursor: pointer; }\n    .bau-marke { position: absolute; top: -8px; right: 10px; background: #f2c14e; color: #1d3245; font-size: 0.68rem; font-weight: 800;\n      border-radius: 6px; padding: 1px 6px; }\n    .bau-leer { margin: 6px 0; opacity: 0.7; font-size: 0.9rem; }\n    .bau-nutzen { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.92rem; line-height: 1.35; }\n    .bau-geschenk { margin: 0; padding: 8px 10px; background: #e3f3df; color: #24442a; border: 2px solid #5c9a52; font-size: 0.9rem; line-height: 1.35; }\n    #card .bau-ja.bau-leuchtet { animation: bau-leuchten 1.4s ease-in-out infinite; }\n    @keyframes bau-leuchten { 0%, 100% { box-shadow: 0 0 0 2px rgba(242,193,78,.9), 0 0 10px 2px rgba(242,193,78,.5); } 50% { box-shadow: 0 0 0 4px rgba(242,193,78,.6), 0 0 18px 6px rgba(242,193,78,.35); } }\n    @media (prefers-reduced-motion: reduce) { #card .bau-ja.bau-leuchtet { animation: none; box-shadow: 0 0 0 3px rgba(242,193,78,.9); } }\n    .bau-bedarf { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff4dc; font-size: 0.9rem; line-height: 1.35; }\n    .bau-endgueltig { background: #fde3dc; color: #7a2414; font-weight: 600; }\n    .bau-preis { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }\n    .bau-fortschritt { display: grid; gap: 6px; font-size: 0.86rem; }\n    .bau-balken-zeile { display: grid; gap: 3px; }\n    .bau-balken { height: 8px; border-radius: 4px; background: rgba(29, 50, 69, 0.12); overflow: hidden; }\n    .bau-balken > span { display: block; height: 100%; background: #2a9d8f; border-radius: 4px; }\n    #card.bau-karte .card-actions { display: flex; gap: 8px; flex-wrap: nowrap; }\n    #card.bau-karte .card-actions .hud-btn { flex: 1 1 auto; }\n    .bau-ja:not(:disabled) { background: #2a9d8f !important; color: #fff !important; flex: 2 1 auto !important; }\n    .bau-schilder { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }\n    .bau-schilder[hidden] { display: none; }\n    .bau-schild { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; gap: 0; text-align: center; border: 0;\n      border-radius: 10px; padding: 4px 9px; background: rgba(255, 252, 246, 0.95); color: #1d3245; font: inherit; font-size: 12px;\n      line-height: 1.2; box-shadow: 0 2px 8px rgba(20, 40, 60, 0.25); cursor: pointer; white-space: nowrap; }\n    .bau-schild::after { content: \'\'; position: absolute; left: var(--zeiger-x, 50%); bottom: -5px; margin-left: -5px; border: 5px solid transparent;\n      border-bottom: 0; border-top-color: rgba(255, 252, 246, 0.95); }\n    .bau-schild-name { font-weight: 700; }\n    .bau-schild-preis { font-variant-numeric: tabular-nums; color: #2a7d63; font-weight: 700; }\n    .bau-schild.teuer .bau-schild-preis { color: #9a4a3c; }\n    .bau-schild.empfohlen { outline: 3px solid #f2c14e; }\n    .bau-schild.rand::after { display: none; }\n    .bau-rueck { justify-self: center; margin-top: 6px; border: 0; background: none; color: #1d3245; font: inherit; font-size: 0.85rem;\n      text-decoration: underline; cursor: pointer; min-height: 40px; padding: 0 12px; }   /* 10 s zum Treffen: Fingergröße (Zusammenspiel 2) */\n    .bau-spar { border: 2px dashed #b8862a; background: #fff8e6; color: #6b4e12; border-radius: 10px; font: inherit; font-size: 0.85rem;\n      font-weight: 700; min-height: 38px; padding: 6px 10px; cursor: pointer; }\n    .bau-spar.an { border-style: solid; background: #f2c14e; color: #1d3245; }\n    .bau-sparbalken { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 4px; background: rgba(29, 50, 69, 0.15); pointer-events: none; }\n    .bau-sparbalken[hidden] { display: none; }\n    .bau-sparbalken > span { display: block; height: 100%; width: 0; background: #e8b02c; transition: width 0.4s; }\n    .bau-sparbalken.voll > span { background: #2a9d8f; }\n    .bau-sparschild { z-index: 3; }\n    .hm-status { position: relative; }\n    .bau-sparschild[hidden] { display: none; }\n    /* Zu wenig Platz: schmal mit gekuerztem Namen (ein Preis allein sagt nicht, was es ist; Feature-Test 14.11.),\n       zuletzt ein Punkt mit Plus (Antippen oeffnet die Vorschau) */\n    .bau-schild.klein { padding: 3px 6px; }\n    .bau-schild.klein .bau-schild-name { max-width: 84px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }\n    .bau-schild.punkt { width: 22px; height: 22px; padding: 0 !important; border-radius: 50%; place-items: center; }\n    .bau-schild.punkt > span { display: none; }\n    .bau-schild.punkt::before { content: \'+\'; font-weight: 800; font-size: 15px; line-height: 1; color: #2a7d63; }\n    /* Punkt sieht 22 px groß aus, nimmt den Finger aber auf 40 px an (Zusammenspiel 2) */\n    .bau-schild.punkt::after { display: block; content: \'\'; left: -9px; top: -9px; right: -9px; bottom: -9px; margin: 0; border: 0; }\n    .bau-schild.unten::after { bottom: auto; top: -5px; border-top: 0; border-bottom: 5px solid rgba(255, 252, 246, 0.95); }\n    .bau-schild.rand::before { content: attr(data-pfeil); position: absolute; left: -6px; top: -8px; width: 20px; height: 20px;\n      border-radius: 50%; background: #1d3245; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }\n    .bau-flieger { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; font-weight: 800; font-size: 18px; color: #fff;\n      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 10px rgba(42, 157, 143, 0.9); white-space: nowrap; }\n    .bau-tipp { position: absolute; z-index: 5; max-width: min(320px, calc(100vw - 32px)); display: grid; gap: 1px; text-align: left;\n      border: 0; border-radius: 14px; padding: 8px 12px; background: rgba(255, 252, 246, 0.96); color: #1d3245; font: inherit;\n      font-size: 13px; line-height: 1.3; box-shadow: 0 3px 12px rgba(20, 40, 60, 0.22); cursor: pointer; }\n    .bau-tipp[hidden] { display: none; }\n    .bau-tipp::after { content: \'\'; position: absolute; right: 26px; bottom: -6px; border: 6px solid transparent; border-bottom: 0;\n      border-top-color: rgba(255, 252, 246, 0.96); }\n    .bau-tipp.links::after { right: auto; left: 26px; }\n    #btn-build { position: relative; }\n    #btn-build.bau-punkt::after { content: \'\'; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%;\n      background: #f2c14e; border: 2px solid #fff; }\n    body.building.paused #stage { filter: none !important; }\n    /* Baumodus: Seitenleiste (Wetter, Tagesziele, Stufenziel) weg, die Karte zeigt den Rat selbst */\n    body.building #hm-seite { display: none !important; }\n    body.foto .bau-tipp, body.foto .bau-schilder { display: none; }\n    @media (max-width: 599px), (max-height: 499px) {\n      .bau-liste { max-height: 34dvh; gap: 4px; }\n      .bau-zeile { padding: 8px 10px; }\n      .bau-zeile:not(.gesperrt) .bau-zeile-text { display: none; }\n      .bau-zeile-text { font-size: 0.78rem; }\n      /* Zwei Zeilen statt einer: der Rat soll am Handy lesbar bleiben (Abnahme 30.11.: endete mitten im Satz) */\n      .bau-rat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }\n      .bau-rat .bau-tipp-titel { display: none; }\n      #card.bau-karte { gap: 6px; }\n      .bau-nutzen, .bau-bedarf { font-size: 0.86rem; }\n      .bau-rat { padding: 8px 10px; font-size: 0.86rem; }\n    }\n    /* Handy quer: wenig Hoehe, der Hinweis steht schon ueber dem Knopf, die Liste bekommt den Platz */\n    @media (max-height: 499px) {\n      #card.bau-karte .bau-rat, .bau-zahl { display: none; }\n      .bau-liste { max-height: calc(100dvh - 150px); }\n      .bau-tab { min-height: 36px; }\n      .bau-zeile { padding: 8px 10px; }\n      #card.bau-karte .card-actions .hud-btn { min-height: 38px; }\n    }\n  ');
   document.head.append(s);
 }

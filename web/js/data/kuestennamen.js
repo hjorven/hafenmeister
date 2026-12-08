@@ -7,6 +7,7 @@
 // Welche Art gilt, rechnet render/landschaft/formen.js (engpassArt) aus der Landschaft und meldet es hier an;
 // ohne Landschaft (Node, Regeltests) gilt die Nehrung wie bisher.
 import { ECONOMY } from './economy.js';
+import { tr as tr_ } from '../i18n.js';
 
 let quelle = () => 'durchstich';
 let nrQuelle = () => 1;
@@ -16,28 +17,28 @@ let revier = 'ostsee';
 // abschließt (engpassArt 'durchstich'). An offenen Küsten liegt der Steg an der Förde, im Bodden, hinter dem
 // Haken usw. stufe1/stufe2: Namen der Stufen, im: wo ein Bojenfeld liegt ("Bojenfeld im See").
 const OFFEN = {
-  1: { stufe1: 'Bootssteg an der Lagune', stufe2: 'Dorfhafen an der Lagune', im: 'in der Lagune' },
-  2: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht' },
-  3: { stufe1: 'Bootssteg an der Mündung', stufe2: 'Dorfhafen an der Mündung', im: 'in der Mündung' },
-  4: { stufe1: 'Bootssteg am Bodden', stufe2: 'Dorfhafen am Bodden', im: 'im Bodden' },
-  5: { stufe1: 'Bootssteg in den Schären', stufe2: 'Schärenhafen', im: 'zwischen den Schären' },
-  6: { stufe1: 'Bootssteg unterm Kliff', stufe2: 'Dorfhafen an der Steilküste', im: 'vor dem Kliff' },
-  7: { stufe1: 'Bootssteg am Priel', stufe2: 'Dorfhafen am Priel', im: 'im Priel' },
-  8: { stufe1: 'Bootssteg an der Förde', stufe2: 'Dorfhafen an der Förde', im: 'in der Förde' },
-  9: { stufe1: 'Bootssteg hinter dem Haken', stufe2: 'Dorfhafen hinter dem Haken', im: 'hinter dem Haken' },
-  10: { stufe1: 'Bootssteg auf der Insel', stufe2: 'Inselhafen', im: 'im Sund' },
-  11: { stufe1: 'Bootssteg am Sund', stufe2: 'Dorfhafen am Sund', im: 'im Sund' },
-  12: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht' },
-  14: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht' },
-  15: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht' },
+  1: { stufe1: tr_('Bootssteg an der Lagune'), stufe2: tr_('Dorfhafen an der Lagune'), im: tr_('in der Lagune') },
+  2: { stufe1: tr_('Bootssteg in der Bucht'), stufe2: tr_('Dorfhafen in der Bucht'), im: tr_('in der Bucht') },
+  3: { stufe1: tr_('Bootssteg an der Mündung'), stufe2: tr_('Dorfhafen an der Mündung'), im: tr_('in der Mündung') },
+  4: { stufe1: tr_('Bootssteg am Bodden'), stufe2: tr_('Dorfhafen am Bodden'), im: tr_('im Bodden') },
+  5: { stufe1: tr_('Bootssteg in den Schären'), stufe2: tr_('Schärenhafen'), im: tr_('zwischen den Schären') },
+  6: { stufe1: tr_('Bootssteg unterm Kliff'), stufe2: tr_('Dorfhafen an der Steilküste'), im: tr_('vor dem Kliff') },
+  7: { stufe1: tr_('Bootssteg am Priel'), stufe2: tr_('Dorfhafen am Priel'), im: tr_('im Priel') },
+  8: { stufe1: tr_('Bootssteg an der Förde'), stufe2: tr_('Dorfhafen an der Förde'), im: tr_('in der Förde') },
+  9: { stufe1: tr_('Bootssteg hinter dem Haken'), stufe2: tr_('Dorfhafen hinter dem Haken'), im: tr_('hinter dem Haken') },
+  10: { stufe1: tr_('Bootssteg auf der Insel'), stufe2: tr_('Inselhafen'), im: tr_('im Sund') },
+  11: { stufe1: tr_('Bootssteg am Sund'), stufe2: tr_('Dorfhafen am Sund'), im: tr_('im Sund') },
+  12: { stufe1: tr_('Bootssteg in der Bucht'), stufe2: tr_('Dorfhafen in der Bucht'), im: tr_('in der Bucht') },
+  14: { stufe1: tr_('Bootssteg in der Bucht'), stufe2: tr_('Dorfhafen in der Bucht'), im: tr_('in der Bucht') },
+  15: { stufe1: tr_('Bootssteg in der Bucht'), stufe2: tr_('Dorfhafen in der Bucht'), im: tr_('in der Bucht') },
 };
 // Küsten, auf denen engpassArt 'durchstich' misst, wo aber kein See liegt: Shilshole Bay (13) hat links und
 // rechts des Seegatts einen Steinwall; der Ausbau weitet eine schon vorhandene Lücke (Karten 13 bis 15, 29.11.).
 const SONDER = {
-  13: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht',
-    ausbau2: 'Einfahrt im Wellenbrecher', stufe3: 'Hafen hinter dem Wellenbrecher' },
+  13: { stufe1: tr_('Bootssteg in der Bucht'), stufe2: tr_('Dorfhafen in der Bucht'), im: tr_('in der Bucht'),
+    ausbau2: tr_('Einfahrt im Wellenbrecher'), stufe3: tr_('Hafen hinter dem Wellenbrecher') },
 };
-const OFFEN_SONST = { stufe1: 'Bootssteg an der Küste', stufe2: 'Dorfhafen an der Küste', im: 'vor dem Hafen' };
+const OFFEN_SONST = { stufe1: tr_('Bootssteg an der Küste'), stufe2: tr_('Dorfhafen an der Küste'), im: tr_('vor dem Hafen') };
 
 /** Revier des Spiels (features/gezeiten.js meldet es): an der Nordsee heißen Stufe 3 und ihr Ausbau anders. */
 export function setzeRevier(r) { revier = r === 'nordsee' ? 'nordsee' : 'ostsee'; }
@@ -69,7 +70,7 @@ const sonder = () => (revier === 'nordsee' ? null : SONDER[kuesteNr()] ?? null);
 const offenNamen = () => OFFEN[kuesteNr()] ?? OFFEN_SONST;
 
 /** Wo das Wasser vor den Stegen liegt, für Texte wie "Muringbojen im See": "im See", "in der Förde" ... */
-export function gewaesserIm() { return sonder()?.im ?? (offen() ? offenNamen().im : 'im See'); }
+export function gewaesserIm() { return sonder()?.im ?? (offen() ? offenNamen().im : tr_('im See')); }
 
 /** Name der Ausbaustufe n, passend zur Küste. */
 export function stufenName(n, r = revier) {
@@ -79,7 +80,7 @@ export function stufenName(n, r = revier) {
   const so = r === 'nordsee' ? null : SONDER[kuesteNr()];
   if (so?.[`stufe${n}`]) return so[`stufe${n}`];
   if (r !== 'nordsee' && (n === 1 || n === 2) && offen()) return offenNamen()[`stufe${n}`];
-  return (offen() && s?.nameOffen) || s?.name || `Stufe ${n}`;
+  return (offen() && s?.nameOffen) || s?.name || tr_('Stufe {n}', { n });
 }
 
 /** Name des großen Bauprojekts, das aus Stufe s (Eintrag aus ECONOMY.stufen) herausführt. */

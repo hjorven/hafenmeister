@@ -15,6 +15,7 @@ import { SEE_NORD, WELT, BEREICH, KAIFLAECHE, wasserBedarf, stegUfer } from './n
 import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { region as regionNach } from './regionen.js';
 import { SEE_RUNDE } from '../../data/verkehr.js';
+import { tr as tr_ } from '../../i18n.js';
 
 export const PLAN_M = 0.62;
 
@@ -107,11 +108,11 @@ export const SCHWIMMWELLENBRECHER = { ab: 4, punkte: [[-150, 136], [-110, 147], 
 
 export function molen(stufe) {
   const fest = stufe >= 5 ? [
-    { name: 'Westmole', punkte: [[-2, 224], [-10, 282], [18, 312], [96, 320]], breite: 9 },
-    { name: 'Ostmole', punkte: [[210, 222], [220, 280], [196, 306]], breite: 9 },
+    { name: tr_('Westmole'), punkte: [[-2, 224], [-10, 282], [18, 312], [96, 320]], breite: 9 },
+    { name: tr_('Ostmole'), punkte: [[210, 222], [220, 280], [196, 306]], breite: 9 },
   ] : stufe >= 3 ? [
-    { name: 'Westmole', punkte: [[146, 222], [142, 274]], breite: 8 },
-    { name: 'Ostmole', punkte: [[210, 222], [216, 268]], breite: 8 },
+    { name: tr_('Westmole'), punkte: [[146, 222], [142, 274]], breite: 8 },
+    { name: tr_('Ostmole'), punkte: [[210, 222], [216, 268]], breite: 8 },
   ] : [];
   return [...fest, ...wellenbrecher(stufe)];
 }
@@ -173,16 +174,16 @@ export function wellenbrecher(stufe) {
         for (let xb = ende0 - richtung * 16; richtung < 0 ? xb < teil[0][0] - 40 : xb > teil[0][0] + 40; xb -= richtung * 16) {
           if (!frei(xb)) continue;
           const yb = ufer(xb);
-          if (yb != null) { anschluss = { name: `${name} Anschluss`, punkte: [[xb, y], [xb, yb]], breite: 11 }; break; }
+          if (yb != null) { anschluss = { name: tr_('{name} Anschluss', { name }), punkte: [[xb, y], [xb, yb]], breite: 11 }; break; }
         }
       }
     }
     fertig();
     if (anschluss) out.push(anschluss);
   };
-  if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
-  else zug('Wellenbrecher West', [146, 222], -1, -250, 212);
-  zug('Wellenbrecher Ost', [210, 222], 1, 300, 212);
+  if (stufe >= 5) zug(tr_('Wellenbrecher West'), [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
+  else zug(tr_('Wellenbrecher West'), [146, 222], -1, -250, 212);
+  zug(tr_('Wellenbrecher Ost'), [210, 222], 1, 300, 212);
   return out;
 }
 

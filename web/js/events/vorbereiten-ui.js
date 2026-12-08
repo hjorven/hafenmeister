@@ -6,6 +6,7 @@ import { VORRANG } from '../ui/meldungen.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
 import * as V from './vorbereiten.js';
 import { EVENTS } from '../data/events.js';
+import { tr } from '../i18n.js';
 
 const STEHT_SEKUNDEN = 20;     // Ankündigung mit Knopf: so lange (echte Sekunden), danach steht der Knopf im Wetterbericht
 const ERGEBNIS_SEKUNDEN = 9;
@@ -42,8 +43,8 @@ export async function initVorbereiten(game) {
     const da = Object.keys(bauten).filter((id) => bauStufe(id) > 0);
     if (da.length) {
       const summe = da.reduce((a, id) => a + V.bauGeld(eventId, id, bauStufe(id)), 0);
-      const wer = da.length === 1 ? bauten[da[0]].text : da.slice(0, 3).map(serviceName).join(da.length === 2 ? ' und ' : ', ');
-      return `${wer}: +${summe.toLocaleString('de-DE')} € am Tag.`;
+      const wer = da.length === 1 ? bauten[da[0]].text : da.slice(0, 3).map(serviceName).join(da.length === 2 ? tr(' und ') : ', ');
+      return tr('{wer}: +{toLocaleString2} € am Tag.', { wer, toLocaleString2: summe.toLocaleString('de-DE') });
     }
     const s = st();
     // Nur Bauten, die man in dieser Stufe schon bauen kann (Katalog der Services)
@@ -51,7 +52,7 @@ export async function initVorbereiten(game) {
       const k = game.services?.katalog?.find?.((x) => x.id === id);
       return !k || (k.abStufe ?? 1) <= (s?.stage ?? 1);
     });
-    return kann.length ? `Mit ${serviceName(kann[0])}: ${bauten[kann[0]].text.split(': ').pop()}.` : '';
+    return kann.length ? tr('Mit {serviceName}: {pop}.', { serviceName: serviceName(kann[0]), pop: bauten[kann[0]].text.split(': ').pop() }) : '';
   }
 
   // ------------------------------------------------------------ Was kann man gerade vorbereiten?
@@ -65,22 +66,22 @@ export async function initVorbereiten(game) {
       const klar = !!(v?.klar && v.startDay === p.startDay);
       const liste = V.draussen(s, ctx);
       const n = liste.length;
-      const wann = p.startDay - s.day <= 1 ? 'Morgen' : 'Bald';
+      const wann = p.startDay - s.day <= 1 ? tr('Morgen') : tr('Bald');
       if (klar) {
         const weg = liste.filter((b) => b.trip?.away).length;
         const voll = n - weg;
         const teile = [];
-        if (voll > 0) teile.push(`${voll === 1 ? 'Ein Gast bleibt' : `${voll} Gäste bleiben`} draußen: innen ist nichts Passendes frei.`);
-        if (weg > 0) teile.push(`${weg === 1 ? 'Ein Gast ist' : `${weg} Gäste sind`} auf Tagestörn.`);
-        return { art: 'sturm', plan: p, erledigt: true, titel: 'Hafen ist sturmklar',
-          text: teile.length ? teile.join(' ') : 'Offene Plätze bleiben bis nach dem Sturm leer.',
-          knopf: voll > 0 && liste.some((b) => !b.trip?.away && V.innenZiel(s, ctx, b.id)) ? 'Noch einmal verholen' : null, zurueck: 'Offene Plätze freigeben' };
+        if (voll > 0) teile.push(tr('{x} draußen: innen ist nichts Passendes frei.', { x: voll === 1 ? tr('Ein Gast bleibt') : tr('{voll} Gäste bleiben', { voll }) }));
+        if (weg > 0) teile.push(tr('{x} auf Tagestörn.', { x: weg === 1 ? tr('Ein Gast ist') : tr('{weg} Gäste sind', { weg }) }));
+        return { art: 'sturm', plan: p, erledigt: true, titel: tr('Hafen ist sturmklar'),
+          text: teile.length ? teile.join(' ') : tr('Offene Plätze bleiben bis nach dem Sturm leer.'),
+          knopf: voll > 0 && liste.some((b) => !b.trip?.away && V.innenZiel(s, ctx, b.id)) ? tr('Noch einmal verholen') : null, zurueck: tr('Offene Plätze freigeben') };
       }
-      return { art: 'sturm', plan: p, erledigt: false, titel: `${wann} Sturm`,
+      return { art: 'sturm', plan: p, erledigt: false, titel: tr('{wann} Sturm', { wann }),
         text: n > 0
-          ? `${n === 1 ? 'Ein Gast liegt' : `${n} Gäste liegen`} offen am Stegkopf. Nach innen verholen?`
-          : 'Offene Plätze am Stegkopf bis nach dem Sturm sperren?',
-        knopf: 'Sturmklar machen' };
+          ? tr('{x} offen am Stegkopf. Nach innen verholen?', { x: n === 1 ? tr('Ein Gast liegt') : tr('{n} Gäste liegen', { n }) })
+          : tr('Offene Plätze am Stegkopf bis nach dem Sturm sperren?'),
+        knopf: tr('Sturmklar machen') };
     }
     const r = p?.id === 'regatta' ? p : (laufend()?.id === 'regatta' ? laufend() : null);
     // Großes Fest (Hanse-Woche, an der Nordsee Kutterkorso): lange vorher angekündigt; große Plätze freihalten
@@ -89,32 +90,32 @@ export async function initVorbereiten(game) {
     const g = istGross(geplantGross()) ? geplantGross() : (istGross(laufend()) ? laufend() : null);
     if (!r && g && s.stage >= 5) {
       const art = g.id;
-      const name = g.event?.title ?? V.NAMEN?.[art] ?? 'Fest';
+      const name = g.event?.title ?? V.NAMEN?.[art] ?? tr('Fest');
       const v = s.modules?.vorbereitung?.[art];
       const haben = v && v.startDay === g.startDay ? v.plaetze.length : 0;
       const n = V.freihaltenAnzahl(art, s.stage);
       const tage = g.startDay - s.day;
       if (haben > 0) {
         const mehr = haben < n && V.freihaltenKandidaten(art, s, ctx).length > 0;
-        return { art, plan: g, erledigt: true, titel: `${haben} große ${haben === 1 ? 'Platz' : 'Plätze'} freigehalten`,
-          text: 'Ab dem Start nur für große Schiffe, jedes zahlt Festgeld.',
-          knopf: mehr ? 'Mehr freihalten' : null, zurueck: 'Plätze freigeben' };
+        return { art, plan: g, erledigt: true, titel: tr('{haben} große {x} freigehalten', { haben, x: haben === 1 ? tr('Platz') : tr('Plätze') }),
+          text: tr('Ab dem Start nur für große Schiffe, jedes zahlt Festgeld.'),
+          knopf: mehr ? tr('Mehr freihalten') : null, zurueck: tr('Plätze freigeben') };
       }
-      const wann = tage <= 0 ? 'Heute' : tage === 1 ? 'Morgen' : tage === 2 ? 'Übermorgen' : `In ${tage} Tagen`;
+      const wann = tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : `In ${tage} Tagen`;
       if (tage > 2) {
         return { art, plan: g, erledigt: false, nurInfo: true, titel: `${wann}: ${name}`,
           text: art === 'kutterkorso'
-            ? 'Zwei Tage Fest, die Kutter fahren geschmückt hinaus. Zwei Tage vorher große Plätze für Gastschiffe freihalten.'
-            : 'Zwei Tage Fest mit Traditionsseglern. Zwei Tage vorher große Plätze freihalten.' };
+            ? tr('Zwei Tage Fest, die Kutter fahren geschmückt hinaus. Zwei Tage vorher große Plätze für Gastschiffe freihalten.')
+            : tr('Zwei Tage Fest mit Traditionsseglern. Zwei Tage vorher große Plätze freihalten.') };
       }
       if (n <= 0) return null;
       if (!V.freihaltenKandidaten(art, s, ctx).length) {
         return { art, plan: g, erledigt: false, nurInfo: true, titel: `${wann}: ${name}`,
-          text: 'Alle großen Plätze sind belegt. Wird einer frei, kannst du ihn im Wetterbericht freihalten.' };
+          text: tr('Alle großen Plätze sind belegt. Wird einer frei, kannst du ihn im Wetterbericht freihalten.') };
       }
       return { art, plan: g, erledigt: false, titel: `${wann}: ${name}`,
-        text: `${n} große Plätze freihalten? Jedes große Schiff darauf zahlt Festgeld.`,
-        knopf: 'Plätze freihalten' };
+        text: tr('{n} große Plätze freihalten? Jedes große Schiff darauf zahlt Festgeld.', { n }),
+        knopf: tr('Plätze freihalten') };
     }
     if (r && s.stage >= 3) {
       const v = s.modules?.vorbereitung?.regatta;
@@ -122,19 +123,19 @@ export async function initVorbereiten(game) {
       const n = V.regattaAnzahl(s.stage);
       if (haben > 0) {
         const mehr = haben < n && V.regattaKandidaten(s, ctx).length > 0;
-        return { art: 'regatta', plan: r, erledigt: true, titel: `${haben} ${haben === 1 ? 'Platz' : 'Plätze'} freigehalten`,
-          text: 'Ab dem Start nur für Segelboote, jedes zahlt Startgeld.',
-          knopf: mehr ? 'Mehr freihalten' : null, zurueck: 'Plätze freigeben' };
+        return { art: 'regatta', plan: r, erledigt: true, titel: `${haben} ${haben === 1 ? tr('Platz') : tr('Plätze')} freigehalten`,
+          text: tr('Ab dem Start nur für Segelboote, jedes zahlt Startgeld.'),
+          knopf: mehr ? tr('Mehr freihalten') : null, zurueck: tr('Plätze freigeben') };
       }
       const tage = r.startDay - s.day;
-      const wann = tage <= 0 ? 'Heute' : tage === 1 ? 'Morgen' : 'Übermorgen';
+      const wann = tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tr('Übermorgen');
       if (!V.regattaKandidaten(s, ctx).length) {
-        return { art: 'regatta', plan: r, erledigt: false, nurInfo: true, titel: `${wann} Regatta`,
-          text: 'Alle Plätze für Segler sind belegt. Wird einer frei, kannst du ihn im Wetterbericht freihalten.' };
+        return { art: 'regatta', plan: r, erledigt: false, nurInfo: true, titel: tr('{wann} Regatta', { wann }),
+          text: tr('Alle Plätze für Segler sind belegt. Wird einer frei, kannst du ihn im Wetterbericht freihalten.') };
       }
-      return { art: 'regatta', plan: r, erledigt: false, titel: `${wann} Regatta`,
-        text: `${n} Plätze für Segler freihalten? Jedes Regattaboot darauf zahlt Startgeld.`,
-        knopf: 'Plätze freihalten' };
+      return { art: 'regatta', plan: r, erledigt: false, titel: tr('{wann} Regatta', { wann }),
+        text: tr('{n} Plätze für Segler freihalten? Jedes Regattaboot darauf zahlt Startgeld.', { n }),
+        knopf: tr('Plätze freihalten') };
     }
     return null;
   }
@@ -237,7 +238,7 @@ export async function initVorbereiten(game) {
     if (!a) return false;
     const knoepfe = [];
     if (a.knopf) knoepfe.push(knopf(a.knopf, true, () => { handle(a.art); zeigeAngebotNach(); }));
-    knoepfe.push(knopf(a.erledigt || a.nurInfo ? 'Gut' : 'Später', false, schliesse));
+    knoepfe.push(knopf(a.erledigt || a.nurInfo ? tr('Gut') : tr('Später'), false, schliesse));
     fuelle(SYMBOL[a.art], a.titel, a.text, knoepfe);
     gezeigt = 'angebot';
     zeige(STEHT_SEKUNDEN);
@@ -247,7 +248,7 @@ export async function initVorbereiten(game) {
   function zeigeAngebotNach() {
     const a = angebot();
     if (!a) { schliesse(); return; }
-    fuelle(SYMBOL[a.art], a.titel, a.text, [knopf('Gut', false, schliesse)]);
+    fuelle(SYMBOL[a.art], a.titel, a.text, [knopf(tr('Gut'), false, schliesse)]);
     zeige(5);
   }
 
@@ -257,8 +258,8 @@ export async function initVorbereiten(game) {
     if (!zeile) return false;
     const s = st();
     const tage = startDay - (s?.day ?? startDay);
-    const wann = tage <= 0 ? 'Heute' : tage === 1 ? 'Morgen' : tage === 2 ? 'Übermorgen' : `In ${tage} Tagen`;
-    fuelle(SYMBOL[event.id] ?? 'fest', `${wann}: ${event.title}`, zeile, [knopf('Gut', false, schliesse)]);
+    const wann = tage <= 0 ? tr('Heute') : tage === 1 ? tr('Morgen') : tage === 2 ? tr('Übermorgen') : `In ${tage} Tagen`;
+    fuelle(SYMBOL[event.id] ?? 'fest', `${wann}: ${event.title}`, zeile, [knopf(tr('Gut'), false, schliesse)]);
     gezeigt = 'angebot';
     zeige(10);
     return true;
@@ -274,8 +275,8 @@ export async function initVorbereiten(game) {
     const heute = st()?.day ?? 0;
     if (gesagt != null && heute - gesagt >= 0 && heute - gesagt <= 2) return;
     const bonus = n.modsVorbereitet && st()?.modules?.vorbereitung?.nachspiel?.[event.id] != null;
-    const text = bonus ? `${n.text} Gut vorbereitet: Gäste bewerten besser.` : n.text;
-    fuelle(SYMBOL[event.id] ?? 'fest', n.title, text, [knopf('Gut', false, schliesse)]);
+    const text = bonus ? tr('{text} Gut vorbereitet: Gäste bewerten besser.', { text: n.text }) : n.text;
+    fuelle(SYMBOL[event.id] ?? 'fest', n.title, text, [knopf(tr('Gut'), false, schliesse)]);
     gezeigt = 'nachspiel';
     zeige(8);
   }
@@ -286,10 +287,10 @@ export async function initVorbereiten(game) {
     let text = t.text;
     if (n?.vorab) {
       const bonus = n.modsVorbereitet && st()?.modules?.vorbereitung?.nachspiel?.[e.art] != null;
-      text = `${text} ${n.vorab}${bonus ? ' Gut vorbereitet: Gäste bewerten besser.' : ''}`;
+      text = `${text} ${n.vorab}${bonus ? tr(' Gut vorbereitet: Gäste bewerten besser.') : ''}`;
       vorabGesagt.set(e.art, e.day ?? st()?.day ?? 0);
     }
-    fuelle(t.symbol, t.titel, text, [knopf('Gut', false, schliesse)]);
+    fuelle(t.symbol, t.titel, text, [knopf(tr('Gut'), false, schliesse)]);
     gezeigt = 'ergebnis';
     zeige(ERGEBNIS_SEKUNDEN + (text !== t.text ? 3 : 0));
   }
@@ -420,29 +421,6 @@ export async function initVorbereiten(game) {
   };
 
   const stil = document.createElement('style');
-  stil.textContent = `
-    #ev-vorbereiten { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26;
-      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);
-      width: min(420px, calc(100% - 32px)); padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }
-    #ev-vorbereiten:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-    #ev-vorbereiten[hidden], #ev-vorbereiten.zurueck { display: none; }
-    #ev-vorbereiten .evv-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }
-    #ev-vorbereiten .evv-kopf img, #ev-vorbereiten .evv-kopf svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
-    #ev-vorbereiten strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }
-    #ev-vorbereiten span { display: block; font-size: max(13px, 0.875rem); }
-    .evv-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; pointer-events: auto; }
-    .evv-knoepfe .hm-knopf { flex: 1 1 120px; }
-    #ev-vorbereiten .evv-knoepfe { padding-left: 34px; }
-    @media (max-width: 599px) {
-      #ev-vorbereiten { padding: 8px 10px; }
-      #ev-vorbereiten .evv-knoepfe { padding-left: 0; margin-top: 6px; }
-      #ev-vorbereiten .evv-knoepfe .hm-knopf { min-height: 44px; font-size: var(--hm-s, 16px); }
-    }
-    #weather-panel .evv-zeile { grid-column: 1 / -1; padding: 2px 4px 8px; text-align: left; }
-    #weather-panel .evv-zeile small { display: block; }
-    #weather-panel .evv-zeile .hm-knopf { min-height: 44px; }
-    /* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */
-    .hm-neu:has(#ev-vorbereiten:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }
-  `;
+  stil.textContent = tr('\n    #ev-vorbereiten { position: absolute; left: 50%; transform: translateX(-50%); z-index: 26;\n      top: calc(var(--hm-oben, env(safe-area-inset-top, 0px)) + var(--hm-knopf, 44px) + 8px);\n      width: min(420px, calc(100% - 32px)); padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.35; }\n    #ev-vorbereiten:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n    #ev-vorbereiten[hidden], #ev-vorbereiten.zurueck { display: none; }\n    #ev-vorbereiten .evv-kopf { display: flex; gap: 10px; align-items: flex-start; text-align: left; }\n    #ev-vorbereiten .evv-kopf img, #ev-vorbereiten .evv-kopf svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }\n    #ev-vorbereiten strong { display: block; font-weight: 600; font-family: var(--hm-pixel, inherit); }\n    #ev-vorbereiten span { display: block; font-size: max(13px, 0.875rem); }\n    .evv-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; pointer-events: auto; }\n    .evv-knoepfe .hm-knopf { flex: 1 1 120px; }\n    #ev-vorbereiten .evv-knoepfe { padding-left: 34px; }\n    @media (max-width: 599px) {\n      #ev-vorbereiten { padding: 8px 10px; }\n      #ev-vorbereiten .evv-knoepfe { padding-left: 0; margin-top: 6px; }\n      #ev-vorbereiten .evv-knoepfe .hm-knopf { min-height: 44px; font-size: var(--hm-s, 16px); }\n    }\n    #weather-panel .evv-zeile { grid-column: 1 / -1; padding: 2px 4px 8px; text-align: left; }\n    #weather-panel .evv-zeile small { display: block; }\n    #weather-panel .evv-zeile .hm-knopf { min-height: 44px; }\n    /* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */\n    .hm-neu:has(#ev-vorbereiten:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }\n  ');
   document.head.appendChild(stil);
 }

@@ -20,6 +20,7 @@
 // Zum Ausprobieren: ein Boot an einen Steg ziehen und das Tau-Symbol am Steg antippen.
 import { ECONOMY } from '../data/economy.js';
 import { FARBE } from '../ui/pixel-symbole.js';
+import { tr } from '../i18n.js';
 
 // Aufgeschossenes Tau mit losem Ende, 12 x 12, Farben aus pixel-symbole.js (k Tinte, L/H Holz)
 export const LEINE_RASTER = [
@@ -196,12 +197,12 @@ export function init(game) {
     knopf.type = 'button';
     knopf.className = 'hm-festmacher';
     const betrag = leinenTrinkgeld(anim.info?.size);
-    knopf.title = `Leine annehmen: Trinkgeld ${betrag} €`;
-    knopf.setAttribute('aria-label', `Leine annehmen, die Crew gibt ${betrag} Euro Trinkgeld`);
+    knopf.title = tr('Leine annehmen: Trinkgeld {betrag} €', { betrag });
+    knopf.setAttribute('aria-label', tr('Leine annehmen, die Crew gibt {betrag} Euro Trinkgeld', { betrag }));
     const puls = document.createElement('i'); puls.className = 'hm-fm-puls';
     const bild = document.createElement('i'); bild.className = 'hm-fm-knopf';
     const text = document.createElement('b'); text.className = 'hm-fm-text';
-    if (hinweis < HINWEIS_MAL) text.textContent = 'Leine annehmen';
+    if (hinweis < HINWEIS_MAL) text.textContent = tr('Leine annehmen');
     knopf.append(puls, bild, text);
     knopf.hidden = true;
     // Der Finger gehört dem Knopf: nichts darunter (Karte verschieben, Boot greifen) fängt an

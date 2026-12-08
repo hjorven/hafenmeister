@@ -12,6 +12,7 @@ import { REVIERE } from './regions.js';
 import { STEGBILDER } from './stegbilder.js';
 import { FORMEN } from '../render/landschaft/formen.js';
 import { flaggeAusSeed } from './hafenflagge.js';
+import { tr } from '../i18n.js';
 
 /** Spieltage eines Wochenhafens. */
 export const WOCHE_TAGE = 30;
@@ -47,7 +48,7 @@ export const wocheGueltig = (jahr, woche) => Number.isInteger(jahr) && jahr >= 2
  * Gleiche Woche, gleicher Hafen, auf jedem Gerät. Immer an der Ostsee (die Nordsee muss erst frei sein).
  */
 export function wochenWelt(jahr, woche) {
-  if (!wocheGueltig(jahr, woche)) throw new Error('Ungültige Woche');
+  if (!wocheGueltig(jahr, woche)) throw new Error(tr('Ungültige Woche'));
   const z = zufallAus(Math.imul(jahr, 7919) + woche * 104729 + 0x48616665);
   const seed = Math.floor(z() * 2 ** 32) >>> 0;
   const kuesten = REVIERE.ostsee?.kuesten ?? FORMEN.map((f) => f.nr);

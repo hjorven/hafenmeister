@@ -15,6 +15,7 @@ import { engpassArt } from '../data/kuestennamen.js';
 import { DURCHSTICH, ENGPASS_X, seeNord } from './landschaft/gelaende.js';
 import * as G from '../features/gezeiten-regeln.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 const SL = ECONOMY.nordsee?.schleuse ?? null;
@@ -98,7 +99,7 @@ export async function init(game) {
     const s = st();
     const an = !!s && G.hatSchleuse(s) && game.landscape?.region === 'nordsee';
     const offen = engpassArt() !== 'durchstich';
-    const sig = an ? `an|${krone()}|${offen}` : 'aus';
+    const sig = an ? `an|${krone()}|${offen}` : tr('aus');
     [yBinnen, yAussen] = offen ? LAGE.offen : LAGE.durchstich;
     root.visible = an;
     if (sig === gebaut) return;

@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { VORRANG } from '../ui/meldungen.js';
 import { meldungText } from './spaetankoemmling-text.js';
+import { tr } from '../i18n.js';
 
 export { meldungText };
 
@@ -99,7 +100,7 @@ export function init(game) {
     const k = document.createElement('button');
     k.type = 'button';
     k.className = 'hm-knopf hm-px hm-primaer';
-    k.textContent = 'Zeigen';
+    k.textContent = tr('Zeigen');
     k.addEventListener('click', (e) => { e.stopPropagation(); zeigen(); });
     knoepfe.append(k);
     text.append(titel, satz, knoepfe);

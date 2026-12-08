@@ -23,6 +23,7 @@
 import { SCHILD_VOLL_BIS, SCHILD_KLEIN_BIS, wunschName } from './vorschau.js';
 import { VORRANG } from './meldungen.js';
 import { ringZustand, ringBild } from './geduldsring.js';
+import { tr as tr_ } from '../i18n.js';
 
 // ------------------------------------------------------------------ Reine Regeln (auch für Node-Tests)
 
@@ -41,11 +42,11 @@ export function auslastungStufe(versorgt, kapazitaet) {
 /** Kurzer Text für das Schild und den Titel. */
 export function auslastungText(key, versorgt, kapazitaet) {
   const n = Math.min(versorgt, kapazitaet);
-  const name = key === 'essen' ? 'Essen' : wunschName(key);
+  const name = key === 'essen' ? tr_('Essen') : wunschName(key);
   const stufe = auslastungStufe(versorgt, kapazitaet);
-  const satz = stufe === 'voll' ? 'für heute voll, weitere Gäste bekommen das nicht mehr'
-    : stufe === 'knapp' ? 'fast voll' : 'noch Platz';
-  return { kurz: `${n}/${kapazitaet}`, titel: `${name}: heute ${n} von ${kapazitaet} Booten versorgt, ${satz}. Morgen zählt es neu.` };
+  const satz = stufe === 'voll' ? tr_('für heute voll, weitere Gäste bekommen das nicht mehr')
+    : stufe === 'knapp' ? 'fast voll' : tr_('noch Platz');
+  return { kurz: `${n}/${kapazitaet}`, titel: tr_('{name}: heute {n} von {kapazitaet} Booten versorgt, {satz}. Morgen zählt es neu.', { name, n, kapazitaet, satz }) };
 }
 
 /**
@@ -441,7 +442,7 @@ export function init(game) {
     const nr = ids.indexOf(naechstes) + 1;
     kn.zahl.textContent = `${nr}/${ids.length}`;
     const name = s.boats[naechstes]?.name;
-    labelSetzen(kn, `Weiter zum nächsten wartenden Boot${name ? ` (${name})` : ''}, ${nr} von ${ids.length}`);
+    labelSetzen(kn, tr_('Weiter zum nächsten wartenden Boot{x}, {nr} von {length}', { x: name ? ` (${name})` : '', nr, length: ids.length }));
     if (kn.node.hidden) kn.node.hidden = false;
     return pos;
   }
@@ -503,7 +504,7 @@ export function init(game) {
       kn.node.classList.remove('weiter');
       kn.zahl.textContent = g.length > 1 ? String(g.length) : '';
       const name = s.boats[ziel.id]?.name;
-      labelSetzen(kn, g.length > 1 ? `${g.length} Boote warten dort, zum eiligsten fahren` : `${name ? `${name} wartet` : 'Ein Boot wartet'} dort, hinfahren`);
+      labelSetzen(kn, g.length > 1 ? tr_('{length} Boote warten dort, zum eiligsten fahren', { length: g.length }) : tr_('{x} dort, hinfahren', { x: name ? `${name} wartet` : tr_('Ein Boot wartet') }));
       if (kn.node.hidden) kn.node.hidden = false;
       i++;
     }

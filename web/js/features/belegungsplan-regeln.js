@@ -18,16 +18,17 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
+import { tr } from '../i18n.js';
 
 export const REGELN = ECONOMY.belegungsplan ?? null;
 
 /** Pläne in der Reihenfolge, in der das Antippen sie durchgeht. */
 export const PLAENE = [
-  { id: 'alle', name: 'Alle', lang: 'Alle Boote' },
-  { id: 'segler', name: 'Segler', lang: 'Nur Segelboote' },
-  { id: 'motor', name: 'Motor', lang: 'Nur Motorboote' },
-  { id: 'gross', name: 'L/XL', lang: 'Nur große Boote (L und XL)' },
-  { id: 'dauer', name: 'Dauer', lang: 'Nur Dauerlieger, keine Gäste' },
+  { id: 'alle', name: tr('Alle'), lang: tr('Alle Boote') },
+  { id: 'segler', name: tr('Segler'), lang: tr('Nur Segelboote') },
+  { id: 'motor', name: tr('Motor'), lang: tr('Nur Motorboote') },
+  { id: 'gross', name: 'L/XL', lang: tr('Nur große Boote (L und XL)') },
+  { id: 'dauer', name: tr('Dauer'), lang: tr('Nur Dauerlieger, keine Gäste') },
 ];
 const IDS = new Set(PLAENE.map((p) => p.id));
 
@@ -55,9 +56,9 @@ export function sperre(state) {
 
 /** Plan eines Stegs ('alle', wenn nichts gesetzt ist oder der Plan noch nicht gilt). */
 export function planVon(state, steg) {
-  if (!freigeschaltet(state)) return 'alle';
+  if (!freigeschaltet(state)) return tr('alle');
   const p = state.modules?.belegungsplan?.stege?.[steg];
-  return IDS.has(p) ? p : 'alle';
+  return IDS.has(p) ? p : tr('alle');
 }
 
 /**
@@ -76,7 +77,7 @@ export function planbareStege(state, ctx) {
   const namen = HAFEN.stege || {};
   const reihe = (HAFEN.stufen?.[stufe]?.stege || []).map((l) => l.steg).filter((s, i, a) => a.indexOf(s) === i);
   for (const j of zahl.keys()) if (!reihe.includes(j)) reihe.push(j);
-  return reihe.filter((j) => zahl.get(j) > 0).map((j) => ({ steg: j, name: namen[j] ?? `Steg ${j}`, plaetze: zahl.get(j) }));
+  return reihe.filter((j) => zahl.get(j) > 0).map((j) => ({ steg: j, name: namen[j] ?? tr('Steg {j}', { j }), plaetze: zahl.get(j) }));
 }
 
 /** Plan setzen. { ok, grund? } */

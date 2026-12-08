@@ -26,6 +26,7 @@ import {
 import { hafenNameSauber, zeichenKuerzen } from '../data/hafenflagge.js';
 import { regelnVon } from '../data/herausforderungen.js';
 import { wochenhafenVon } from '../data/wochenhafen.js';
+import { tr as tr_ } from '../i18n.js';
 
 export const KEY_INDEX = 'hafenmeister.plaetze';
 export const KEY_ALT = 'hafenmeister.save'; // alter zweiter Speicherweg aus state.js
@@ -55,7 +56,7 @@ function lesenText(key) {
 
 function schreiben(key, text) {
   const s = speicher();
-  if (!s) throw new SaveError('kein-speicher', 'Der Browser erlaubt hier kein Speichern.');
+  if (!s) throw new SaveError(tr_('kein-speicher'), tr_('Der Browser erlaubt hier kein Speichern.'));
   for (;;) {
     try {
       s.setItem(key, text);
@@ -63,7 +64,7 @@ function schreiben(key, text) {
     } catch {
       // Speicher voll: zuerst Vorschaubilder, dann den ältesten Eintrag im Papierkorb opfern
       if (!platzSchaffen(key)) {
-        throw new SaveError('voll', 'Der Speicher im Browser ist voll. Lösche einen Hafen oder sichere ihn als Datei.');
+        throw new SaveError('voll', tr_('Der Speicher im Browser ist voll. Lösche einen Hafen oder sichere ihn als Datei.'));
       }
     }
   }
@@ -115,7 +116,7 @@ export function infoAus(game) {
 }
 
 /** Sauberer Hafenname (Regeln in data/hafenflagge.js, Audit C05). */
-export function nameSauber(name, ersatz = 'Mein Hafen') {
+export function nameSauber(name, ersatz = tr_('Mein Hafen')) {
   return hafenNameSauber(name, ersatz);
 }
 
@@ -182,7 +183,7 @@ const jetzt = () => new Date().toISOString();
  *    sonst keinen gibt, sonst als eigenen Platz "Älterer Hafen", falls es ein anderes Spiel ist).
  * Gibt das Verzeichnis zurück. Merkt sich den aktiven Platz für diesen Tab.
  */
-export function einrichten({ namensVorschlag = () => 'Mein Hafen' } = {}) {
+export function einrichten({ namensVorschlag = () => tr_('Mein Hafen') } = {}) {
   let v = verzeichnisLesen();
   const neu = !v;
   if (!v) v = leeresVerzeichnis();
@@ -194,7 +195,7 @@ export function einrichten({ namensVorschlag = () => 'Mein Hafen' } = {}) {
     const id = neueId(v);
     v.plaetze.push({
       id,
-      name: nameSauber(r?.game?.harborName, r ? 'Mein Hafen' : namensVorschlag()),
+      name: nameSauber(r?.game?.harborName, r ? tr_('Mein Hafen') : namensVorschlag()),
       erstellt: r?.savedAt ?? jetzt(),
       gespielt: r?.savedAt ?? null,
       info: r ? infoAus(r.game) : null,
@@ -220,7 +221,7 @@ export function einrichten({ namensVorschlag = () => 'Mein Hafen' } = {}) {
           const id = neueId(v);
           schreiben(platzKey(id), JSON.stringify(wrap(alt)));
           v.plaetze.push({
-            id, name: freierName(v, nameSauber(alt.harborName, 'Älterer Hafen')),
+            id, name: freierName(v, nameSauber(alt.harborName, tr_('Älterer Hafen'))),
             erstellt: jetzt(), gespielt: null, info: infoAus(alt),
           });
         }
@@ -340,7 +341,7 @@ function platzText(v, id) {
 
 function platzFrei(v) {
   if (v.plaetze.length >= MAX_PLAETZE) {
-    throw new SaveError('voll', `Alle ${MAX_PLAETZE} Plätze sind belegt. Lösche zuerst einen.`);
+    throw new SaveError('voll', tr_('Alle {MAX_PLAETZE} Plätze sind belegt. Lösche zuerst einen.', { MAX_PLAETZE }));
   }
 }
 
@@ -373,8 +374,8 @@ export function kopieren(id, { name, probe = false } = {}) {
   const v = verzeichnis();
   const e = eintrag(v, id);
   const r = platzLesen(id);
-  if (!e || !r) throw new SaveError('ungueltig', 'Dieser Platz ist leer oder beschädigt.');
-  const wunsch = name ?? (probe ? `Probe: ${e.name}` : `${e.name} (Kopie)`);
+  if (!e || !r) throw new SaveError('ungueltig', tr_('Dieser Platz ist leer oder beschädigt.'));
+  const wunsch = name ?? (probe ? tr_('Probe: {name}', { name: e.name }) : tr_('{name} (Kopie)', { name: e.name }));
   return platzAnlegen(r.game, { name: wunsch, probeVon: probe ? id : null });
 }
 
@@ -382,7 +383,7 @@ export function kopieren(id, { name, probe = false } = {}) {
 export function umbenennen(id, name) {
   const v = verzeichnis();
   const e = eintrag(v, id);
-  if (!e) throw new SaveError('ungueltig', 'Diesen Platz gibt es nicht mehr.');
+  if (!e) throw new SaveError('ungueltig', tr_('Diesen Platz gibt es nicht mehr.'));
   const andere = { ...v, plaetze: v.plaetze.filter((p) => p.id !== id) };
   const n = freierName(andere, nameSauber(name, e.name));
   e.name = n;
@@ -412,7 +413,7 @@ function inPapierkorb(v, e) {
 /** Legt einen Platz, der nicht aktiv ist, in den Papierkorb. */
 export function loeschen(id) {
   const v = verzeichnis();
-  if (id === v.aktiv) throw new SaveError('aktiv', 'Der laufende Hafen kann nicht gelöscht werden. Wechsle zuerst zu einem anderen.');
+  if (id === v.aktiv) throw new SaveError('aktiv', tr_('Der laufende Hafen kann nicht gelöscht werden. Wechsle zuerst zu einem anderen.'));
   const e = eintrag(v, id);
   if (!e) return;
   v.plaetze = v.plaetze.filter((p) => p.id !== id);
@@ -426,9 +427,9 @@ export function loeschen(id) {
 export function wiederherstellen(id) {
   const v = verzeichnis();
   const e = (v.papierkorb ?? []).find((p) => p.id === id);
-  if (!e) throw new SaveError('ungueltig', 'Dieser Hafen ist nicht mehr im Papierkorb.');
+  if (!e) throw new SaveError('ungueltig', tr_('Dieser Hafen ist nicht mehr im Papierkorb.'));
   platzFrei(v);
-  if (!lesenText(platzKey(id))) throw new SaveError('ungueltig', 'Die Daten dieses Hafens sind nicht mehr da.');
+  if (!lesenText(platzKey(id))) throw new SaveError('ungueltig', tr_('Die Daten dieses Hafens sind nicht mehr da.'));
   const { geloescht, ...rest } = e;
   v.papierkorb = v.papierkorb.filter((p) => p.id !== id);
   rest.name = freierName(v, rest.name);
@@ -486,8 +487,8 @@ export function belegt() {
 export function ueberschreiben(id, game) {
   const v = verzeichnis();
   const e = eintrag(v, id);
-  if (!e) throw new SaveError('ungueltig', 'Diesen Platz gibt es nicht mehr.');
-  if (id === v.aktiv) throw new SaveError('aktiv', 'Das ist der laufende Hafen.');
+  if (!e) throw new SaveError('ungueltig', tr_('Diesen Platz gibt es nicht mehr.'));
+  if (id === v.aktiv) throw new SaveError('aktiv', tr_('Das ist der laufende Hafen.'));
   const n = freierName({ ...v, plaetze: v.plaetze.filter((p) => p.id !== id) }, nameSauber(game?.harborName));
   // Der bisherige Stand kommt in den Papierkorb, falls man sich vertan hat
   const altText = lesenText(platzKey(id));
@@ -496,7 +497,7 @@ export function ueberschreiben(id, game) {
     try {
       schreiben(platzKey(altId), altText);
       const { probeVon, ...rest } = e;
-      inPapierkorb(v, { ...rest, id: altId, name: `${e.name} (überschrieben)` });
+      inPapierkorb(v, { ...rest, id: altId, name: tr_('{name} (überschrieben)', { name: e.name }) });
       const bild = bildLesen(id);
       if (bild) bildSpeichern(altId, bild);
     } catch { /* kein Platz für die Sicherung: trotzdem überschreiben, wie gewünscht */ }
@@ -518,12 +519,12 @@ export function ueberschreiben(id, game) {
 export function wechseln(ziel, laufend = null) {
   if (laufend && diesesTabAktiv()) speichernAktiv(laufend);
   const v = verzeichnis();
-  if (!eintrag(v, ziel)) throw new SaveError('ungueltig', 'Diesen Platz gibt es nicht mehr.');
-  if (!diesesTabAktiv()) throw new SaveError('anderer-tab', 'Das Spiel ist in einem anderen Fenster offen. Bitte diese Seite neu laden.');
+  if (!eintrag(v, ziel)) throw new SaveError('ungueltig', tr_('Diesen Platz gibt es nicht mehr.'));
+  if (!diesesTabAktiv()) throw new SaveError('anderer-tab', tr_('Das Spiel ist in einem anderen Fenster offen. Bitte diese Seite neu laden.'));
   if (ziel === v.aktiv) { gesperrt = true; return; }
   const zielText = lesenText(platzKey(ziel));
   try { unwrap(JSON.parse(zielText)); } catch {
-    throw new SaveError('ungueltig', 'Dieser Platz ist beschädigt und kann nicht geladen werden.');
+    throw new SaveError('ungueltig', tr_('Dieser Platz ist beschädigt und kann nicht geladen werden.'));
   }
   const alt = v.aktiv;
   const altText = lesenText(KEY_SAVE);
@@ -561,7 +562,7 @@ export function wechseln(ziel, laufend = null) {
 export function probeUebernehmen(laufend) {
   const v = verzeichnis();
   const probe = eintrag(v, v.aktiv);
-  if (!probe?.probeVon) throw new SaveError('ungueltig', 'Das ist keine Probe-Kopie.');
+  if (!probe?.probeVon) throw new SaveError('ungueltig', tr_('Das ist keine Probe-Kopie.'));
   const original = eintrag(v, probe.probeVon);
   if (!original) {
     delete probe.probeVon;
@@ -590,7 +591,7 @@ export function probeVerwerfen() {
   const v = verzeichnis();
   const probe = eintrag(v, v.aktiv);
   if (!probe?.probeVon || !eintrag(v, probe.probeVon)) {
-    throw new SaveError('ungueltig', 'Das Original dieser Probe gibt es nicht mehr.');
+    throw new SaveError('ungueltig', tr_('Das Original dieser Probe gibt es nicht mehr.'));
   }
   const ziel = probe.probeVon;
   wechseln(ziel, null);
@@ -600,7 +601,7 @@ export function probeVerwerfen() {
 
 /** Spielstand aus einer Datei als neuer Platz. Gibt die id zurück. */
 export function importieren(game, name = game?.harborName) {
-  return platzAnlegen(game, { name: nameSauber(name, 'Geladener Hafen') });
+  return platzAnlegen(game, { name: nameSauber(name, tr_('Geladener Hafen')) });
 }
 
 // ---------------------------------------------------------------------------

@@ -26,6 +26,7 @@ import { hafenNameSauber, flaggeSauber, flaggeZeichnen, FLAGGE_B, FLAGGE_H } fro
 import { VORRANG } from '../ui/meldungen.js';
 import { uhrzeitAusUhr } from '../render/landschaft/zeit.js';
 import { pixelBild, pixelSvg, PIXEL } from '../ui/pixel-symbole.js';
+import { tr } from '../i18n.js';
 
 const MELDUNG_ID = 'fotoauftrag';
 const SICHTBAR_S = 14;
@@ -38,99 +39,7 @@ const PLATZ_OHNE = new Set(['boje']);   // Bojenfeld zählt nicht als Steg
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const zeitText = (h) => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
-const CSS = `
-#hm-fotoauftrag { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);
-  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));
-  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }
-#hm-fotoauftrag:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-#hm-fotoauftrag[hidden], #hm-fotoauftrag.zurueck, body.building #hm-fotoauftrag, body.foto #hm-fotoauftrag,
-body.card-open #hm-fotoauftrag { display: none !important; }
-#hm-fotoauftrag > .hm-pixelbild { flex: none; margin-top: 2px; }
-#hm-fotoauftrag .fa-text { flex: 1; min-width: 0; }
-#hm-fotoauftrag strong { display: block; font-weight: 600; }
-#hm-fotoauftrag .fa-satz { display: block; font-size: max(13px, .8125rem); }
-#hm-fotoauftrag .fa-knoepfe { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-#hm-fotoauftrag .fa-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }
-#hm-fotoauftrag .fa-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-#hm-fotoauftrag .fa-knoepfe .hm-primaer { flex: 1 1 auto; }
-@media (max-height: 500px) {
-  #hm-fotoauftrag { gap: 8px; padding: 6px 10px; line-height: 1.2; }
-  #hm-fotoauftrag .fa-satz { font-size: 12px; }
-  #hm-fotoauftrag .fa-knoepfe { margin-top: 4px; }
-  #hm-fotoauftrag .fa-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }
-}
-/* Zettel oben im Fotomodus: Auftrag und was fehlt, eine schmale Zeile, verdeckt das Bild kaum */
-#hm-fa-zettel { position: absolute; z-index: 24; left: 50%; transform: translateX(-50%);
-  top: calc(10px + env(safe-area-inset-top, 0px)); max-width: calc(100% - 24px); box-sizing: border-box;
-  display: none; align-items: center; gap: 8px; padding: 5px 10px; pointer-events: none;
-  color: var(--hm-tinte, #283648); font: 600 13px/1.25 var(--hm-text, system-ui); transition: opacity .4s; }
-#hm-fa-zettel:not(.hm-px) { background: rgba(255, 252, 246, .9); border: 2px solid #283648; }
-body.foto #hm-fa-zettel.da { display: flex; }
-#hm-fa-zettel .hm-pixelbild { flex: none; width: 18px; height: 18px; }
-#hm-fa-zettel .fa-z-zeilen { min-width: 0; }
-#hm-fa-zettel .fa-z-zeile { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#hm-fa-zettel .fa-z-grund { font-weight: 400; font-size: 12px; }
-#hm-fa-zettel.bereit { box-shadow: inset 0 0 0 3px ${GOLD}; }
-#hm-fa-zettel.leise { opacity: .25; }
-/* Passt das Bild, bleibt die Leiste deutlich zu sehen, auch wenn sie sonst nach 3 s fast verschwindet */
-.hm-foto-leiste.leise:has(button.hm-fa-foto.bereit) { opacity: .9; }
-.hm-foto-leiste button.hm-fa-foto.bereit { background: ${GOLD} !important; color: #24364a !important; }
-.hm-foto-leiste button.hm-fa-foto.fertig { background: #9fd8a8 !important; color: #24364a !important; }
-.hm-foto-leiste button.hm-fa-foto .fa-kurz { display: none; }
-.hm-neu .hm-foto-leiste button.hm-fa-foto.bereit { border-image-source: var(--rahmen-gold); background: none !important; color: var(--hm-tinte, #24364a) !important; }
-.hm-neu .hm-foto-leiste button.hm-fa-foto.fertig { border-image-source: var(--rahmen-meer); background: none !important; color: #fff !important; }
-@media (max-width: 599px) {
-  .hm-foto-leiste { left: 0; right: 0; transform: none; margin-inline: auto; width: fit-content; max-width: calc(100% - 16px);
-    box-sizing: border-box; gap: 4px; padding: 6px; flex-wrap: wrap; justify-content: center; }
-  .hm-foto-leiste button { padding: 0 8px; font-size: 13px; }
-  .hm-foto-leiste button.hm-fa-foto .fa-lang { display: none; }
-  .hm-foto-leiste button.hm-fa-foto .fa-kurz { display: inline; }
-  #hm-fa-zettel { font-size: 12px; padding: 4px 8px; }
-  #hm-fa-zettel .fa-z-grund { font-size: 11px; }
-}
-.hm-fa-blitz { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #fff; opacity: 0; transition: opacity .35s ease-out; }
-.hm-fa-blitz.an { opacity: .85; transition: none; }
-/* Die neue Postkarte springt kurz ins Bild und fliegt dann nach unten weg */
-.hm-fa-pop { position: absolute; z-index: 41; left: 50%; top: 42%; width: min(300px, 70vw); pointer-events: none;
-  transform: translate(-50%, -50%); animation: hm-fa-pop 2.9s ease-in-out forwards; }
-.hm-fa-pop .hm-fa-geld { position: absolute; right: -6px; top: -14px; padding: 2px 8px; background: ${GOLD};
-  color: #24364a; font: 700 16px/1.2 var(--hm-pixel, system-ui); box-shadow: 2px 2px 0 #24364a; }
-@keyframes hm-fa-pop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-8deg); }
-  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(-3deg); }
-  20% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
-  72% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
-  100% { opacity: 0; transform: translate(-50%, 70%) scale(.35) rotate(6deg); }
-}
-@media (prefers-reduced-motion: reduce) { .hm-fa-pop { animation-duration: 2.2s; } }
-/* Postkarte (Pop, Logbuch): Bild mit weißem Rand, Briefmarke, Gruß */
-.hm-fa-karte { position: relative; display: block; background: #fbf6ea; padding: 6% 6% 0; box-shadow: 0 0 0 2px #24364a, 4px 4px 0 2px rgba(36,54,74,.3); }
-.hm-fa-karte img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: #a8d4e0; image-rendering: auto; }
-.hm-fa-karte .hm-fa-gruss { display: flex; flex-direction: column; gap: 1px; padding: 4px 0 6px;
-  font: 400 13px/1.2 var(--hm-pixel, system-ui); color: #24364a; }
-.hm-fa-karte .hm-fa-gruss b { font-weight: 400; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hm-fa-karte .hm-fa-gruss span { font-size: 12px; color: #5a6a7c; }
-.hm-fa-karte .hm-fa-marke { position: absolute; right: 3%; top: 2%; width: 13%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-  background: #fffcf6; border: 2px dashed #c4513f; }
-.hm-fa-karte .hm-fa-marke .hm-pixelbild { width: 70%; height: 70%; color: #c4513f; }
-/* Reiter "Postkarten" im Logbuch */
-.hm-fa-reiter .hm-fa-auftraege { display: grid; gap: 6px; margin: 0 0 10px; }
-.hm-fa-reiter .hm-fa-auftrag { display: flex; gap: 8px; align-items: center; padding: 8px; background: var(--hm-mulde, #e9dfca); }
-.hm-fa-reiter .hm-fa-auftrag.sonder { box-shadow: inset 0 0 0 2px ${GOLD}; }
-.hm-fa-reiter .hm-fa-auftrag .hm-pixelbild { flex: none; }
-.hm-fa-reiter .hm-fa-auftrag div { flex: 1; min-width: 0; }
-.hm-fa-reiter .hm-fa-auftrag b { display: block; }
-.hm-fa-reiter .hm-fa-auftrag small { display: block; color: var(--hm-tinte-2, #5a6a7c); }
-.hm-fa-reiter .hm-fa-auftrag button { flex: none; min-height: 40px; padding: 0 10px; cursor: pointer; font: 600 14px var(--hm-text, inherit); }
-.hm-fa-reiter .hm-lb-karte .hm-fa-karte { margin: 4px 4px 6px; padding: 5% 5% 0; }
-.hm-fa-reiter .hm-lb-karte .hm-fa-karte .hm-fa-gruss { display: none; }
-.hm-fa-reiter .hm-lb-karte .hm-fa-leer { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; margin: 4px 4px 6px;
-  border: 2px dashed #9a8f78; color: #9a8f78; }
-.hm-fa-reiter .hm-lb-karte .hm-fa-leer .hm-pixelbild { width: 28px; height: 28px; opacity: .7; }
-.hm-fa-reiter .hm-fa-gross { max-width: 420px; margin: 10px auto 6px; }
-.hm-fa-reiter .hm-fa-sichern { min-height: 44px; padding: 0 14px; cursor: pointer; font: 600 15px var(--hm-text, inherit); }
-.hm-fa-reiter .hm-bs-fakten, .hm-fa-reiter .hm-fa-fakten { margin: 8px 0 0; padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }
-`;
+const CSS = tr('\n#hm-fotoauftrag { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);\n  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));\n  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }\n#hm-fotoauftrag:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-fotoauftrag[hidden], #hm-fotoauftrag.zurueck, body.building #hm-fotoauftrag, body.foto #hm-fotoauftrag,\nbody.card-open #hm-fotoauftrag { display: none !important; }\n#hm-fotoauftrag > .hm-pixelbild { flex: none; margin-top: 2px; }\n#hm-fotoauftrag .fa-text { flex: 1; min-width: 0; }\n#hm-fotoauftrag strong { display: block; font-weight: 600; }\n#hm-fotoauftrag .fa-satz { display: block; font-size: max(13px, .8125rem); }\n#hm-fotoauftrag .fa-knoepfe { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }\n#hm-fotoauftrag .fa-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }\n#hm-fotoauftrag .fa-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-fotoauftrag .fa-knoepfe .hm-primaer { flex: 1 1 auto; }\n@media (max-height: 500px) {\n  #hm-fotoauftrag { gap: 8px; padding: 6px 10px; line-height: 1.2; }\n  #hm-fotoauftrag .fa-satz { font-size: 12px; }\n  #hm-fotoauftrag .fa-knoepfe { margin-top: 4px; }\n  #hm-fotoauftrag .fa-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }\n}\n/* Zettel oben im Fotomodus: Auftrag und was fehlt, eine schmale Zeile, verdeckt das Bild kaum */\n#hm-fa-zettel { position: absolute; z-index: 24; left: 50%; transform: translateX(-50%);\n  top: calc(10px + env(safe-area-inset-top, 0px)); max-width: calc(100% - 24px); box-sizing: border-box;\n  display: none; align-items: center; gap: 8px; padding: 5px 10px; pointer-events: none;\n  color: var(--hm-tinte, #283648); font: 600 13px/1.25 var(--hm-text, system-ui); transition: opacity .4s; }\n#hm-fa-zettel:not(.hm-px) { background: rgba(255, 252, 246, .9); border: 2px solid #283648; }\nbody.foto #hm-fa-zettel.da { display: flex; }\n#hm-fa-zettel .hm-pixelbild { flex: none; width: 18px; height: 18px; }\n#hm-fa-zettel .fa-z-zeilen { min-width: 0; }\n#hm-fa-zettel .fa-z-zeile { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n#hm-fa-zettel .fa-z-grund { font-weight: 400; font-size: 12px; }\n#hm-fa-zettel.bereit { box-shadow: inset 0 0 0 3px {GOLD}; }\n#hm-fa-zettel.leise { opacity: .25; }\n/* Passt das Bild, bleibt die Leiste deutlich zu sehen, auch wenn sie sonst nach 3 s fast verschwindet */\n.hm-foto-leiste.leise:has(button.hm-fa-foto.bereit) { opacity: .9; }\n.hm-foto-leiste button.hm-fa-foto.bereit { background: {GOLD} !important; color: #24364a !important; }\n.hm-foto-leiste button.hm-fa-foto.fertig { background: #9fd8a8 !important; color: #24364a !important; }\n.hm-foto-leiste button.hm-fa-foto .fa-kurz { display: none; }\n.hm-neu .hm-foto-leiste button.hm-fa-foto.bereit { border-image-source: var(--rahmen-gold); background: none !important; color: var(--hm-tinte, #24364a) !important; }\n.hm-neu .hm-foto-leiste button.hm-fa-foto.fertig { border-image-source: var(--rahmen-meer); background: none !important; color: #fff !important; }\n@media (max-width: 599px) {\n  .hm-foto-leiste { left: 0; right: 0; transform: none; margin-inline: auto; width: fit-content; max-width: calc(100% - 16px);\n    box-sizing: border-box; gap: 4px; padding: 6px; flex-wrap: wrap; justify-content: center; }\n  .hm-foto-leiste button { padding: 0 8px; font-size: 13px; }\n  .hm-foto-leiste button.hm-fa-foto .fa-lang { display: none; }\n  .hm-foto-leiste button.hm-fa-foto .fa-kurz { display: inline; }\n  #hm-fa-zettel { font-size: 12px; padding: 4px 8px; }\n  #hm-fa-zettel .fa-z-grund { font-size: 11px; }\n}\n.hm-fa-blitz { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #fff; opacity: 0; transition: opacity .35s ease-out; }\n.hm-fa-blitz.an { opacity: .85; transition: none; }\n/* Die neue Postkarte springt kurz ins Bild und fliegt dann nach unten weg */\n.hm-fa-pop { position: absolute; z-index: 41; left: 50%; top: 42%; width: min(300px, 70vw); pointer-events: none;\n  transform: translate(-50%, -50%); animation: hm-fa-pop 2.9s ease-in-out forwards; }\n.hm-fa-pop .hm-fa-geld { position: absolute; right: -6px; top: -14px; padding: 2px 8px; background: {GOLD};\n  color: #24364a; font: 700 16px/1.2 var(--hm-pixel, system-ui); box-shadow: 2px 2px 0 #24364a; }\n@keyframes hm-fa-pop {\n  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-8deg); }\n  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(-3deg); }\n  20% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); }\n  72% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-2deg); }\n  100% { opacity: 0; transform: translate(-50%, 70%) scale(.35) rotate(6deg); }\n}\n@media (prefers-reduced-motion: reduce) { .hm-fa-pop { animation-duration: 2.2s; } }\n/* Postkarte (Pop, Logbuch): Bild mit weißem Rand, Briefmarke, Gruß */\n.hm-fa-karte { position: relative; display: block; background: #fbf6ea; padding: 6% 6% 0; box-shadow: 0 0 0 2px #24364a, 4px 4px 0 2px rgba(36,54,74,.3); }\n.hm-fa-karte img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: #a8d4e0; image-rendering: auto; }\n.hm-fa-karte .hm-fa-gruss { display: flex; flex-direction: column; gap: 1px; padding: 4px 0 6px;\n  font: 400 13px/1.2 var(--hm-pixel, system-ui); color: #24364a; }\n.hm-fa-karte .hm-fa-gruss b { font-weight: 400; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hm-fa-karte .hm-fa-gruss span { font-size: 12px; color: #5a6a7c; }\n.hm-fa-karte .hm-fa-marke { position: absolute; right: 3%; top: 2%; width: 13%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;\n  background: #fffcf6; border: 2px dashed #c4513f; }\n.hm-fa-karte .hm-fa-marke .hm-pixelbild { width: 70%; height: 70%; color: #c4513f; }\n/* Reiter "Postkarten" im Logbuch */\n.hm-fa-reiter .hm-fa-auftraege { display: grid; gap: 6px; margin: 0 0 10px; }\n.hm-fa-reiter .hm-fa-auftrag { display: flex; gap: 8px; align-items: center; padding: 8px; background: var(--hm-mulde, #e9dfca); }\n.hm-fa-reiter .hm-fa-auftrag.sonder { box-shadow: inset 0 0 0 2px {GOLD}; }\n.hm-fa-reiter .hm-fa-auftrag .hm-pixelbild { flex: none; }\n.hm-fa-reiter .hm-fa-auftrag div { flex: 1; min-width: 0; }\n.hm-fa-reiter .hm-fa-auftrag b { display: block; }\n.hm-fa-reiter .hm-fa-auftrag small { display: block; color: var(--hm-tinte-2, #5a6a7c); }\n.hm-fa-reiter .hm-fa-auftrag button { flex: none; min-height: 40px; padding: 0 10px; cursor: pointer; font: 600 14px var(--hm-text, inherit); }\n.hm-fa-reiter .hm-lb-karte .hm-fa-karte { margin: 4px 4px 6px; padding: 5% 5% 0; }\n.hm-fa-reiter .hm-lb-karte .hm-fa-karte .hm-fa-gruss { display: none; }\n.hm-fa-reiter .hm-lb-karte .hm-fa-leer { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; margin: 4px 4px 6px;\n  border: 2px dashed #9a8f78; color: #9a8f78; }\n.hm-fa-reiter .hm-lb-karte .hm-fa-leer .hm-pixelbild { width: 28px; height: 28px; opacity: .7; }\n.hm-fa-reiter .hm-fa-gross { max-width: 420px; margin: 10px auto 6px; }\n.hm-fa-reiter .hm-fa-sichern { min-height: 44px; padding: 0 14px; cursor: pointer; font: 600 15px var(--hm-text, inherit); }\n.hm-fa-reiter .hm-bs-fakten, .hm-fa-reiter .hm-fa-fakten { margin: 8px 0 0; padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }\n', { GOLD });
 
 export function init(game) {
   if (typeof document === 'undefined') return;
@@ -407,8 +316,8 @@ async function start(game) {
       return `${FEHLT.zeit}: ${zeitText(f[0])} bis ${zeitText(f[1])} Uhr`;
     }
     if (g === 'boote') {
-      const n = motiv === 'ganzer-hafen' ? `${R.FA.ganzerHafen.mindestBoote} Boote im Hafen` : motiv === 'regatta' ? '2 Boote' : `${['sommertag', 'fest'].includes(motiv) ? R.FA.mindestBoote + 1 : R.FA.mindestBoote} Boote`;
-      return motiv === 'ganzer-hafen' ? `Zu wenige Boote: mindestens ${n}` : `${FEHLT.boote}: mindestens ${n}`;
+      const n = motiv === 'ganzer-hafen' ? tr('{mindestBoote} Boote im Hafen', { mindestBoote: R.FA.ganzerHafen.mindestBoote }) : motiv === 'regatta' ? tr('2 Boote') : tr('{x} Boote', { x: ['sommertag', 'fest'].includes(motiv) ? R.FA.mindestBoote + 1 : R.FA.mindestBoote });
+      return motiv === 'ganzer-hafen' ? tr('Zu wenige Boote: mindestens {n}', { n }) : `${FEHLT.boote}: mindestens ${n}`;
     }
     return FEHLT[g] ?? FEHLT.fehlt;
   }
@@ -448,8 +357,8 @@ async function start(game) {
     if (!x) return;
     const t = MOTIVE[x.a.motiv];
     // Zettel
-    const zeile1 = `${x.a.sonder ? 'Sonderauftrag' : 'Fotoauftrag'}: ${t.titel} · ${euro(x.a.honorar)}`;
-    const zeile2 = x.b.ok ? 'Passt! Goldener Knopf macht die Postkarte.' : grundText(x.a.motiv, x.b.grund);
+    const zeile1 = `${x.a.sonder ? tr('Sonderauftrag') : tr('Fotoauftrag')}: ${t.titel} · ${euro(x.a.honorar)}`;
+    const zeile2 = x.b.ok ? tr('Passt! Goldener Knopf macht die Postkarte.') : grundText(x.a.motiv, x.b.grund);
     const sig = `${zeile1}|${zeile2}|${x.b.ok}`;
     if (erzwingen || sig !== zettelSig) {
       zettelSig = sig;
@@ -469,8 +378,8 @@ async function start(game) {
     if (performance.now() < fertigBis) return;
     knopf.classList.remove('fertig');
     knopf.classList.toggle('bereit', x.b.ok);
-    const lang = x.b.ok ? `Postkarte: ${t.titel}` : x.b.ziel ? `${t.titel} suchen` : `Postkarte: ${t.titel}`;
-    const kurz = x.b.ok ? 'Postkarte' : x.b.ziel ? 'Suchen' : 'Auftrag';
+    const lang = x.b.ok ? tr('Postkarte: {titel}', { titel: t.titel }) : x.b.ziel ? `${t.titel} suchen` : tr('Postkarte: {titel}', { titel: t.titel });
+    const kurz = x.b.ok ? tr('Postkarte') : x.b.ziel ? tr('Suchen') : tr('Auftrag');
     if (knopf.dataset.text !== lang) {
       knopf.dataset.text = lang;
       const l = document.createElement('span');
@@ -480,7 +389,7 @@ async function start(game) {
       k.className = 'fa-kurz';
       k.textContent = kurz;
       knopf.replaceChildren(l, k);
-      knopf.setAttribute('aria-label', x.b.ok ? `Postkarte aufnehmen: ${t.titel}` : `${t.titel}: ${grundText(x.a.motiv, x.b.grund)}`);
+      knopf.setAttribute('aria-label', x.b.ok ? tr('Postkarte aufnehmen: {titel}', { titel: t.titel }) : `${t.titel}: ${grundText(x.a.motiv, x.b.grund)}`);
     }
   }
 
@@ -554,7 +463,7 @@ async function start(game) {
     if (x.b.besucher && game.besucher?.fotografiere) { try { game.besucher.fotografiere(); } catch {} }
     zeigePop(x.a.motiv, bild, r.honorar);
     const t = MOTIVE[x.a.motiv];
-    game.logbuch?.merken?.({ a: 'text', art: 'postkarte', text: r.erstes ? `Neue Postkarte: ${t.titel}` : `Nachdruck der Postkarte ${t.titel}` });
+    game.logbuch?.merken?.({ a: 'text', art: 'postkarte', text: r.erstes ? tr('Neue Postkarte: {titel}', { titel: t.titel }) : tr('Nachdruck der Postkarte {titel}', { titel: t.titel }) });
     if (knopf) {
       knopf.classList.remove('bereit');
       knopf.classList.add('fertig');
@@ -593,7 +502,7 @@ async function start(game) {
       const g = document.createElement('span');
       g.className = 'hm-fa-gruss';
       const b = document.createElement('b');
-      b.textContent = `Grüße aus ${hafenName()}`;
+      b.textContent = tr('Grüße aus {hafenName}', { hafenName: hafenName() });
       const sp = document.createElement('span');
       sp.textContent = t.titel;
       g.append(b, sp);
@@ -661,7 +570,7 @@ async function start(game) {
       gx = pad + FLAGGE_B * fm + 18;
     }
     g.fillStyle = '#24364a';
-    g.fillText(`Grüße aus ${hafenName()}`, gx, pad + bh + 42, bw * 0.68 - (gx - pad));
+    g.fillText(tr('Grüße aus {hafenName}', { hafenName: hafenName() }), gx, pad + bh + 42, bw * 0.68 - (gx - pad));
     g.font = '26px "Pixelify Sans", system-ui, sans-serif';
     g.fillStyle = '#5a6a7c';
     g.textAlign = 'right';
@@ -730,16 +639,16 @@ async function start(game) {
     const satz = document.createElement('span');
     satz.className = 'fa-satz';
     if (m.typ === 'erinnerung') {
-      titel.textContent = m.motiv === 'abendrot' ? 'Die Sonne geht unter' : 'Guten Morgen im Hafen';
-      satz.textContent = `Jetzt passt das Licht für den Fotoauftrag „${t.titel}“ (${euro(a.honorar)}).`;
+      titel.textContent = m.motiv === 'abendrot' ? tr('Die Sonne geht unter') : tr('Guten Morgen im Hafen');
+      satz.textContent = tr('Jetzt passt das Licht für den Fotoauftrag „{titel}“ ({euro}).', { titel: t.titel, euro: euro(a.honorar) });
     } else {
-      titel.textContent = `${a.sonder ? 'Sonderauftrag' : 'Fotoauftrag'}: ${t.titel}`;
-      const frist = a.sonder ? 'Nur heute.' : a.bis > s.day ? `Bis Tag ${a.bis}.` : 'Nur heute.';
-      satz.textContent = `Der Postkartenverlag wünscht sich: ${t.auftrag} ${euro(a.honorar)} Honorar. ${frist}`;
+      titel.textContent = `${a.sonder ? tr('Sonderauftrag') : tr('Fotoauftrag')}: ${t.titel}`;
+      const frist = a.sonder ? tr('Nur heute.') : a.bis > s.day ? tr('Bis Tag {bis}.', { bis: a.bis }) : tr('Nur heute.');
+      satz.textContent = tr('Der Postkartenverlag wünscht sich: {auftrag} {euro} Honorar. {frist}', { auftrag: t.auftrag, euro: euro(a.honorar), frist });
     }
     const knoepfe = document.createElement('div');
     knoepfe.className = 'fa-knoepfe';
-    knoepfe.append(knopfEl('Zum Foto', true, () => zumFoto(m.motiv)), knopfEl('Später', false, fertig));
+    knoepfe.append(knopfEl(tr('Zum Foto'), true, () => zumFoto(m.motiv)), knopfEl(tr('Später'), false, fertig));
     const text = document.createElement('div');
     text.className = 'fa-text';
     text.append(titel, satz, knoepfe);
@@ -786,7 +695,7 @@ async function start(game) {
     // nur wenn der Auftrag offen ist. Der Auftrag steht danach weiter im Logbuch und an der Tafel.
     if (s.phase === 'day' || s.phase === 'evening') {
       const h = stunde();
-      for (const motiv of ['abendrot', 'morgen']) {
+      for (const motiv of ['abendrot', tr('morgen')]) {
         const a = R.offen(s).find((x) => x.motiv === motiv);
         if (!a) continue;
         const k = `${a.sonder ? 's' : 'a'}:${a.bis}`;
@@ -836,35 +745,35 @@ async function start(game) {
         const b = e.currentTarget;
         b.disabled = true;
         try { await sichern(motiv); } finally { b.disabled = false; }
-      } }, 'Postkarte sichern');
+      } }, tr('Postkarte sichern'));
       wrap.append(
         el('div', { class: 'hm-lb-sb-leiste' },
-          el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichneNeu(); } }, 'Alle Postkarten')),
+          el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichneNeu(); } }, tr('Alle Postkarten'))),
         el('div', { class: 'hm-fa-gross' }, karteEl(motiv, k.bild)),
         el('h3', {}, t.titel),
-        el('p', { class: 'hm-fa-fakten' }, `Aufgenommen an Tag ${k.tag ?? '?'}${k.stufe ? `, Ausbaustufe ${k.stufe}` : ''}.${k.mal > 1 ? ` ${k.mal}-mal gedruckt.` : ''} ${t.hinweis}`),
+        el('p', { class: 'hm-fa-fakten' }, tr('Aufgenommen an Tag {x}{x2}.{x3} {hinweis}', { x: k.tag ?? '?', x2: k.stufe ? tr(', Ausbaustufe {stufe}', { stufe: k.stufe }) : '', x3: k.mal > 1 ? ` ${k.mal}-mal gedruckt.` : '', hinweis: t.hinweis })),
         k.bild ? knopfS : null);
       return [wrap];
     }
     steckbrief = null;
     const fo = R.fortschritt(s);
     wrap.append(el('div', { class: 'hm-lb-stand' },
-      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, `${fo.karten} von ${fo.gesamt}`), el('span', {}, ` Postkarten · ${euro(fo.summe)} Honorar`)),
-      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(fo.gesamt), 'aria-valuenow': String(fo.karten), 'aria-label': 'Postkarten' },
+      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, tr('{karten} von {gesamt}', { karten: fo.karten, gesamt: fo.gesamt })), el('span', {}, tr(' Postkarten · {euro} Honorar', { euro: euro(fo.summe) }))),
+      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(fo.gesamt), 'aria-valuenow': String(fo.karten), 'aria-label': tr('Postkarten') },
         el('i', { style: `width: ${Math.round((fo.karten / fo.gesamt) * 1000) / 10}%` }))));
     const auftraege = el('div', { class: 'hm-fa-auftraege' });
     for (const a of R.offen(s)) {
       const t = MOTIVE[a.motiv];
       auftraege.append(el('div', { class: `hm-fa-auftrag${a.sonder ? ' sonder' : ''}` },
         pixelBild(t.sym ?? 'foto', 24),
-        el('div', {}, el('b', {}, `${a.sonder ? 'Sonderauftrag' : 'Fotoauftrag'}: ${t.titel} · ${euro(a.honorar)}`),
-          el('small', {}, `${t.hinweis} ${a.sonder || a.bis <= s.day ? 'Nur heute.' : `Bis Tag ${a.bis}.`}`)),
-        el('button', { type: 'button', class: 'hm-knopf hm-px', onclick: () => { game.logbuch?.schliessen?.(); zumFoto(a.motiv); } }, 'Zum Foto')));
+        el('div', {}, el('b', {}, `${a.sonder ? tr('Sonderauftrag') : tr('Fotoauftrag')}: ${t.titel} · ${euro(a.honorar)}`),
+          el('small', {}, `${t.hinweis} ${a.sonder || a.bis <= s.day ? tr('Nur heute.') : tr('Bis Tag {bis}.', { bis: a.bis })}`)),
+        el('button', { type: 'button', class: 'hm-knopf hm-px', onclick: () => { game.logbuch?.schliessen?.(); zumFoto(a.motiv); } }, tr('Zum Foto'))));
     }
     if (!auftraege.childElementCount) {
       auftraege.append(el('p', { class: 'hm-lb-klein' }, s.day < R.FA.abTag
-        ? 'Ab dem zweiten Tag bestellt der Postkartenverlag Fotos vom Hafen.'
-        : 'Gerade kein Auftrag. Der nächste kommt an einem der nächsten Morgen.'));
+        ? tr('Ab dem zweiten Tag bestellt der Postkartenverlag Fotos vom Hafen.')
+        : tr('Gerade kein Auftrag. Der nächste kommt an einem der nächsten Morgen.')));
     }
     wrap.append(auftraege);
     const raster = el('ul', { class: 'hm-lb-raster' });
@@ -880,17 +789,17 @@ async function start(game) {
         onclick: () => { if (k) { steckbrief = id; zeichneNeu(); } },
       }, bild,
       el('span', { class: 'hm-lb-name' }, t.titel),
-      el('span', { class: 'hm-lb-klein' }, k ? `Tag ${k.tag ?? '?'}` : t.art === 'sonder' ? 'Nur an besonderen Tagen' : t.nurWinter ? 'Nur im Winter' : 'Kommt als Auftrag'),
+      el('span', { class: 'hm-lb-klein' }, k ? tr('Tag {x}', { x: k.tag ?? '?' }) : t.art === 'sonder' ? tr('Nur an besonderen Tagen') : t.nurWinter ? tr('Nur im Winter') : tr('Kommt als Auftrag')),
       neu ? el('span', { class: 'hm-lb-neu' }, 'neu') : null)));
     }
     wrap.append(raster, el('p', { class: 'hm-lb-klein' },
-      'Der Postkartenverlag bestellt ab und zu ein Foto. Im Fotomodus (P) zeigt ein Zettel oben, was fehlt; passt das Bild, wird der Knopf gold.'));
+      tr('Der Postkartenverlag bestellt ab und zu ein Foto. Im Fotomodus (P) zeigt ein Zettel oben, was fehlt; passt das Bild, wird der Knopf gold.')));
     if (gesehen.length) setTimeout(() => { f.neu = f.neu.filter((m) => !gesehen.includes(m)); game.logbuch?.neuZeichnen?.({ nurZahl: true }); }, 0);
     return [wrap];
   }
   function reiterAnmelden() {
     if (!game.logbuch?.reiter) return false;
-    game.logbuch.reiter({ id: 'postkarten', name: 'Postkarten', teil, zahl: () => (st() ? R.faState(st()).neu.length : 0) });
+    game.logbuch.reiter({ id: 'postkarten', name: tr('Postkarten'), teil, zahl: () => (st() ? R.faState(st()).neu.length : 0) });
     return true;
   }
   if (!reiterAnmelden()) game.on('ready', reiterAnmelden);

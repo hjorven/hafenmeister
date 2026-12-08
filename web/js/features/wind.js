@@ -28,6 +28,7 @@ import { windRaster, platzLagen, wellenweg, richtungsName, bugGegenWind } from '
 import { regelnBereit } from './regeln-bereit.js';
 import { istStark, lageZaehlt, windTick, windScore, platzZeichen, anlegeTempo } from './wind-regeln.js';
 import { PIXEL, FARBE } from '../ui/pixel-symbole.js';
+import { tr } from '../i18n.js';
 
 export const WIND = ECONOMY.wind;
 const U = 0.62;
@@ -184,8 +185,8 @@ export function init(game) {
     const l = [...sichereLagen().values()];
     const offen = l.filter((x) => x.lage === 'offen').length, schutz = l.filter((x) => x.lage === 'geschuetzt').length;
     if (!offen && !schutz) return;
-    const text = `Offene Plätze werden unruhig (−${komma(r.wind.exposed)}), geschützte bringen +${komma(r.wind.sheltered)} Anker.`;
-    game.banner?.zeige?.('wind', `Starkwind aus ${richtungsName(heute.richtung)}`, text, 8);
+    const text = tr('Offene Plätze werden unruhig (−{komma}), geschützte bringen +{komma2} Anker.', { komma: komma(r.wind.exposed), komma2: komma(r.wind.sheltered) });
+    game.banner?.zeige?.('wind', tr('Starkwind aus {richtungsName}', { richtungsName: richtungsName(heute.richtung) }), text, 8);
   }
 
   // --- Zeichen über den Boxen beim Ziehen
@@ -256,14 +257,14 @@ export function init(game) {
     const r = rules(), state = game.sim?.state;
     if (!r?.wind || !state || !boot || !istStark(heute, r) || (state.stage ?? 1) < (r.wind.from ?? 1)) return null;
     const teile = [];
-    if (lageZaehlt(state, heute, r)) teile.push(`Starkwind aus ${richtungsName(heute.richtung)}: Schild = geschützt (+${komma(r.wind.sheltered)}), Welle = unruhig (−${komma(r.wind.exposed)}).`);
-    if (r.wind.sizes.includes(boot.size)) teile.push(`Windlinien = Wind von achtern, Anlegen dauert (−${komma(r.wind.tailwind)}).`);
+    if (lageZaehlt(state, heute, r)) teile.push(tr('Starkwind aus {richtungsName}: Schild = geschützt (+{komma}), Welle = unruhig (−{komma2}).', { richtungsName: richtungsName(heute.richtung), komma: komma(r.wind.sheltered), komma2: komma(r.wind.exposed) }));
+    if (r.wind.sizes.includes(boot.size)) teile.push(tr('Windlinien = Wind von achtern, Anlegen dauert (−{komma}).', { komma: komma(r.wind.tailwind) }));
     return teile.join(' ') || null;
   }
   function berichtSatz(wx) {
     const r = rules() ?? { wind: { strong: WIND.stark, exposed: WIND.unruhig, sheltered: WIND.geschuetzt } };
     if (!wx || wx.wind < (r.wind?.strong ?? WIND.stark) || stufe() < (WIND.abStufe ?? 1)) return null;
-    return `Offene Plätze werden unruhig, geschützte Boxen bringen +${komma(WIND.geschuetzt)} Anker.`;
+    return tr('Offene Plätze werden unruhig, geschützte Boxen bringen +{komma} Anker.', { komma: komma(WIND.geschuetzt) });
   }
 
   game.wind = {

@@ -6,6 +6,7 @@
 //   startPwa({ onUpdate: (apply) => zeigeHinweis('Neue Version da', apply) });
 
 import { daysSinceExport, hasSave } from './storage.js';
+import { tr } from '../i18n.js';
 
 /** true, wenn das Spiel als App vom Home-Bildschirm läuft. */
 export function isStandalone() {
@@ -57,7 +58,7 @@ export function installState() {
   if (isStandalone()) return 'installiert';
   if (deferredPrompt) return 'bereit';
   if (isIOS()) return 'ios-anleitung';
-  return 'nicht-moeglich';
+  return tr('nicht-moeglich');
 }
 
 /** Ruft fn(state) auf, sobald sich installState() ändert. Gibt eine Abmeldefunktion zurück. */
@@ -78,8 +79,8 @@ export async function promptInstall() {
 }
 
 export const IOS_INSTALL_TEXT =
-  'Im Safari unten auf Teilen tippen, dann "Zum Home-Bildschirm". ' +
-  'Als App bleibt dein Spielstand erhalten, auch wenn du länger nicht spielst.';
+  tr('Im Safari unten auf Teilen tippen, dann "Zum Home-Bildschirm". ') +
+  tr('Als App bleibt dein Spielstand erhalten, auch wenn du länger nicht spielst.');
 
 // ---------------------------------------------------------------------------
 // Service Worker

@@ -31,6 +31,7 @@
 // Abschalten zum Vergleichen: ?sammeln=aus oder game.sammler.an = false.
 // Zahlen für Tests: game.sammler.stand() -> { teile, gesammelt, netze, aufrufe, dreiecke, wechselnd }.
 import * as THREE from 'three';
+import { tr as tr_ } from '../i18n.js';
 
 export const VERSTECKT = 30;              // Ebene, die keine Kamera zeigt; Strahlen sehen sie
 const MASKE_VERSTECKT = 1 << VERSTECKT;
@@ -384,8 +385,8 @@ export function initSammler(game) {
       for (const [o, rec] of recs) {
         if (rec.drin && !(rec.netz?.mesh)) fehler.push(`${o.name || o.id}: versteckt ohne Netz`);
         if (!rec.drin) continue;
-        if (o.layers.mask !== MASKE_VERSTECKT) fehler.push(`${o.name || o.id}: Ebene ${o.layers.mask}`);
-        if (!gezeigt(rec)) fehler.push(`${o.name || o.id}: im Netz, aber nicht zu sehen`);
+        if (o.layers.mask !== MASKE_VERSTECKT) fehler.push(tr_('{x}: Ebene {mask}', { x: o.name || o.id, mask: o.layers.mask }));
+        if (!gezeigt(rec)) fehler.push(tr_('{x}: im Netz, aber nicht zu sehen', { x: o.name || o.id }));
         const el = o.matrixWorld.elements;
         for (let i = 0; i < 16; i++) if (Math.abs(el[i] - rec.el[i]) > 1e-5) { fehler.push(`${o.name || o.id}: bewegt`); break; }
         if (o.material !== rec.mat) fehler.push(`${o.name || o.id}: anderes Material`);

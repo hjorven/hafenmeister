@@ -20,23 +20,24 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export const REGELN = ECONOMY.verschoenern ?? { anker: 0, arten: {}, anstrich: null };
 export const ARTEN = Object.keys(REGELN.arten ?? {});
 
 /** Farben für den Anstrich der Hafenhäuser (nur Aussehen, darum hier und nicht in economy.js). */
 export const FARBEN = [
-  { id: 'schwedenrot', name: 'Schwedenrot', farbe: '#9c3b2f' },
-  { id: 'friesenblau', name: 'Friesenblau', farbe: '#3f6f98' },
-  { id: 'kalkweiss', name: 'Kalkweiß', farbe: '#f1ece1' },
-  { id: 'ockergelb', name: 'Ockergelb', farbe: '#dfae4c' },
-  { id: 'salbeigruen', name: 'Salbeigrün', farbe: '#7f9e7c' },
+  { id: 'schwedenrot', name: tr('Schwedenrot'), farbe: '#9c3b2f' },
+  { id: 'friesenblau', name: tr('Friesenblau'), farbe: '#3f6f98' },
+  { id: 'kalkweiss', name: tr('Kalkweiß'), farbe: '#f1ece1' },
+  { id: 'ockergelb', name: tr('Ockergelb'), farbe: '#dfae4c' },
+  { id: 'salbeigruen', name: tr('Salbeigrün'), farbe: '#7f9e7c' },
 ];
 export const farbeVon = (id) => FARBEN.find((f) => f.id === id) ?? null;
 
 /** Plural und Einzahl für Texte. */
 export const WORT = {
-  baenke: ['Bank', 'Bänke'], kuebel: ['Blumenkübel', 'Blumenkübel'], baeume: ['Baum', 'Bäume'], laternen: ['Laterne', 'Laternen'],
+  baenke: [tr('Bank'), tr('Bänke')], kuebel: [tr('Blumenkübel'), tr('Blumenkübel')], baeume: [tr('Baum'), tr('Bäume')], laternen: [tr('Laterne'), tr('Laternen')],
 };
 
 export function dekoState(state) {
@@ -106,7 +107,7 @@ export function angebote(state, ctx) {
     const diesesJahr = farbe && m.anstrichJahr === saison(state, ctx);
     out.push({ art: 'anstrich', nr: 1, kosten: an.kosten[Math.min(an.kosten.length, stufe) - 1] ?? an.kosten[an.kosten.length - 1],
       erster: !farbe, farbe, anker: farbe ? 0 : an.anker ?? 0,
-      gesperrt: stufe < an.abStufe ? `ab Ausbaustufe ${an.abStufe}` : diesesJahr ? 'nächste Saison wieder' : null });
+      gesperrt: stufe < an.abStufe ? `ab Ausbaustufe ${an.abStufe}` : diesesJahr ? tr('nächste Saison wieder') : null });
   }
   return out;
 }

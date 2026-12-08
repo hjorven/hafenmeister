@@ -6,6 +6,7 @@
 import { pixelBild } from '../ui/pixel-symbole.js';
 import { richtungsName } from '../world/wind.js';
 import { ECONOMY } from '../data/economy.js';
+import { tr } from '../i18n.js';
 
 const EVENT_ICON = {
   nebel: 'nebel', sommertag: 'sonne', sturm: 'sturm', regatta: 'regatta',
@@ -14,7 +15,7 @@ const EVENT_ICON = {
   krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter',
 };
 
-const PART_NAME = { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst', winter: 'Winter' };
+const PART_NAME = { fruehling: tr('Frühling'), sommer: tr('Sommer'), herbst: tr('Herbst'), winter: tr('Winter') };
 
 function iconFor(entry) {
   if (entry.event) return EVENT_ICON[entry.event.id] ?? 'wolke';
@@ -30,7 +31,7 @@ function svgIcon(name) {
 }
 
 function dayLabel(offset) {
-  return ['Heute', 'Morgen', 'Übermorgen'][offset] ?? `In ${offset} Tagen`;
+  return [tr('Heute'), tr('Morgen'), tr('Übermorgen')][offset] ?? `In ${offset} Tagen`;
 }
 
 export function initBanner(game) {
@@ -96,7 +97,7 @@ export function initBanner(game) {
   chip.type = 'button';
   chip.id = 'weather-chip';
   chip.setAttribute('aria-expanded', 'false');
-  chip.setAttribute('aria-label', 'Wetterbericht');
+  chip.setAttribute('aria-label', tr('Wetterbericht'));
   host.appendChild(chip);
 
   const panel = document.createElement('div');
@@ -116,7 +117,7 @@ export function initBanner(game) {
     const grossIn = gross ? gross.startDay - fc[0].day : null;
     if (fc[0].event) label.textContent = fc[0].event.title;
     else if (next) label.textContent = `${dayLabel(next.day - fc[0].day)}: ${next.event.title}`;
-    else if (gross && grossIn > 0) label.textContent = `${gross.event.title} in ${grossIn} ${grossIn === 1 ? 'Tag' : 'Tagen'}`;
+    else if (gross && grossIn > 0) label.textContent = `${gross.event.title} in ${grossIn} ${grossIn === 1 ? tr('Tag') : tr('Tagen')}`;
     else label.textContent = PART_NAME[fc[0].season.part] ?? '';
     chip.append(label);
     // Nordsee (P57): Pegel im Knopf, "Flut 2,4 m" oder "Ebbe 0,8 m"
@@ -126,8 +127,8 @@ export function initBanner(game) {
       tide.className = 'hm-chip-zahl wp-tide-chip';
       tide.textContent = tideText;
       chip.append(tide);
-      chip.setAttribute('aria-label', `Wetterbericht, ${tideText}`);
-    } else chip.setAttribute('aria-label', 'Wetterbericht');
+      chip.setAttribute('aria-label', tr('Wetterbericht, {tideText}', { tideText }));
+    } else chip.setAttribute('aria-label', tr('Wetterbericht'));
     chip.classList.toggle('has-news', !!next || !!fc[0].event || !!gross);
   }
 
@@ -137,7 +138,7 @@ export function initBanner(game) {
     const head = document.createElement('div');
     head.className = 'wp-head';
     const s = fc[0]?.season;
-    head.textContent = s ? (s.winter ? `Winter, Jahr ${s.year}` : `${PART_NAME[s.part]}, Tag ${s.seasonDay} von ${game.sim?.ctx?.rules?.seasonDays ?? 16}, Jahr ${s.year}`) : '';
+    head.textContent = s ? (s.winter ? tr('Winter, Jahr {year}', { year: s.year }) : tr('{x}, Tag {seasonDay} von {x2}, Jahr {year}', { x: PART_NAME[s.part], seasonDay: s.seasonDay, x2: game.sim?.ctx?.rules?.seasonDays ?? 16, year: s.year })) : '';
     panel.append(head);
     // Nordsee (P57): Gezeiten heute, vor den Tagen
     const tide = game.gezeiten?.berichtZeile?.();
@@ -148,7 +149,7 @@ export function initBanner(game) {
       row.append(svgIcon(iconFor(e)));
       const txt = document.createElement('div');
       const t = document.createElement('strong');
-      t.textContent = `${dayLabel(i)}: ${e.event ? e.event.title : (e.season.winter ? 'Winterruhe' : wxText(e.weather))}`;
+      t.textContent = `${dayLabel(i)}: ${e.event ? e.event.title : (e.season.winter ? tr('Winterruhe') : wxText(e.weather))}`;
       txt.append(t);
       // Starkwind (P34): was er im Hafen bedeutet
       const windSatz = !e.event && !e.season.winter ? game.wind?.berichtSatz?.(e.weather, e.day) : null;
@@ -198,9 +199,9 @@ export function initBanner(game) {
     // Windrichtung (P34): ab frischem Wind mit Himmelsrichtung, damit man die Windseite planen kann,
     // auch an Regentagen (sonst stand dort nur „Schauer“ und die Richtung fehlte zum Starkwind-Satz)
     const stark = wx.wind >= (ECONOMY.wind?.stark ?? 0.55);
-    if (wx.rain > 0.3) return stark ? `Schauer, Starkwind aus ${richtungsName(wx.richtung ?? 180)}` : 'Schauer';
-    if (stark) return `Starkwind aus ${richtungsName(wx.richtung ?? 180)}`;
-    if (wx.wind > 0.5) return `frischer Wind aus ${richtungsName(wx.richtung ?? 180)}`;
+    if (wx.rain > 0.3) return stark ? tr('Schauer, Starkwind aus {richtungsName}', { richtungsName: richtungsName(wx.richtung ?? 180) }) : tr('Schauer');
+    if (stark) return tr('Starkwind aus {richtungsName}', { richtungsName: richtungsName(wx.richtung ?? 180) });
+    if (wx.wind > 0.5) return tr('frischer Wind aus {richtungsName}', { richtungsName: richtungsName(wx.richtung ?? 180) });
     if (wx.sun > 0.75) return 'sonnig';
     return 'heiter bis wolkig';
   }
@@ -247,12 +248,12 @@ export function initBanner(game) {
     const k = r?.krantag;
     if (!k?.boote) return;
     const eins = k.boote === 1;
-    const wer = eins ? 'Ein Dauerlieger' : `${k.boote} Dauerlieger`;
-    const was = k.art === 'fruehling' ? (eins ? 'ist wieder im Wasser' : 'sind wieder im Wasser') : (eins ? 'geht an Land' : 'gehen an Land');
-    show('muenze', 'Krantag', `${wer} ${was}: ${Math.round(k.betrag).toLocaleString('de-DE')} € für Kran und Werft.`, 6);
+    const wer = eins ? tr('Ein Dauerlieger') : tr('{boote} Dauerlieger', { boote: k.boote });
+    const was = k.art === 'fruehling' ? (eins ? tr('ist wieder im Wasser') : tr('sind wieder im Wasser')) : (eins ? 'geht an Land' : 'gehen an Land');
+    show('muenze', tr('Krantag'), tr('{wer} {was}: {toLocaleString2} € für Kran und Werft.', { wer, was, toLocaleString2: Math.round(k.betrag).toLocaleString('de-DE') }), 6);
   });
   game.on('event:start', ({ event }) => {
-    show(EVENT_ICON[event.id] ?? 'wolke', `Heute: ${event.title}`, event.text, 5);
+    show(EVENT_ICON[event.id] ?? 'wolke', tr('Heute: {title}', { title: event.title }), event.text, 5);
   });
   let teilVorher = null;
   game.on('season', (s) => {
@@ -260,11 +261,11 @@ export function initBanner(game) {
     const neu = teilVorher != null && teilVorher !== s.part;
     teilVorher = s.part;
     if (!neu && (s.part === 'sommer' || s.part === 'herbst')) return;
-    if (s.part === 'sommer') { show('sonne', 'Hochsaison', 'Sommer: Es kommen mehr Boote, viele kleine. Die Stege werden voll.', 6); return; }
-    if (s.part === 'herbst') { show('wolke', 'Herbst', 'Mehr Wind, weniger Boote. Jetzt kommen die letzten Fahrtensegler.', 6); return; }
+    if (s.part === 'sommer') { show('sonne', tr('Hochsaison'), tr('Sommer: Es kommen mehr Boote, viele kleine. Die Stege werden voll.'), 6); return; }
+    if (s.part === 'herbst') { show('wolke', tr('Herbst'), tr('Mehr Wind, weniger Boote. Jetzt kommen die letzten Fahrtensegler.'), 6); return; }
     // Winterpause und Frühlingsgruß zeigt features/winter.js als eigene Karte
     if (game.winter) return;
-    if (s.part === 'winter') show('schnee', 'Winter', 'Die Boote gehen ins Winterlager. Keine Gäste, Zeit zum Bauen und Planen.', 6);
-    else if (s.part === 'fruehling' && s.year > 1) show('sonne', `Saison ${s.year} beginnt`, 'Die ersten Boote kommen aus dem Winterlager.', 6);
+    if (s.part === 'winter') show('schnee', tr('Winter'), tr('Die Boote gehen ins Winterlager. Keine Gäste, Zeit zum Bauen und Planen.'), 6);
+    else if (s.part === 'fruehling' && s.year > 1) show('sonne', tr('Saison {year} beginnt', { year: s.year }), tr('Die ersten Boote kommen aus dem Winterlager.'), 6);
   });
 }

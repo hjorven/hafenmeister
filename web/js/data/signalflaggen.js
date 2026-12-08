@@ -5,6 +5,7 @@
 // Jede Flagge ist ein Raster BREITE x HOEHE aus Farbbuchstaben (FARBEN). Gezeichnet wird sie von
 // render/signalflaggen.js (Tuch am Boot) und features/hafenwissen.js (Lexikon im Logbuch, Karte).
 // '.' ist durchsichtig (Schwalbenschwanz von A und B).
+import { tr } from '../i18n.js';
 
 export const BREITE = 15;
 export const HOEHE = 10;
@@ -75,31 +76,31 @@ export function flaggenRaster(buchstabe) {
 
 // Buchstabiertafel (Seefunk) und Bedeutung als Einzelflagge im Internationalen Signalbuch
 export const SIGNALBUCH = {
-  A: { name: 'Alfa', echt: 'Ich habe Taucher unten. Halten Sie sich frei und fahren Sie langsam.' },
-  B: { name: 'Bravo', echt: 'Ich lade, lösche oder befördere gefährliche Güter, zum Beispiel Treibstoff.' },
-  C: { name: 'Charlie', echt: 'Ja.' },
-  D: { name: 'Delta', echt: 'Halten Sie sich frei von mir, ich bin manövrierbehindert.' },
-  E: { name: 'Echo', echt: 'Ich ändere meinen Kurs nach Steuerbord.' },
-  F: { name: 'Foxtrot', echt: 'Ich bin manövrierunfähig, nehmen Sie Verbindung mit mir auf.' },
-  G: { name: 'Golf', echt: 'Ich brauche einen Lotsen. Auf Fischern: Ich hole Netze ein.' },
-  H: { name: 'Hotel', echt: 'Ich habe einen Lotsen an Bord.' },
-  I: { name: 'India', echt: 'Ich ändere meinen Kurs nach Backbord.' },
-  J: { name: 'Juliett', echt: 'Ich habe Feuer an Bord und gefährliche Ladung, halten Sie sich frei.' },
-  K: { name: 'Kilo', echt: 'Ich möchte mit Ihnen Verbindung aufnehmen.' },
-  L: { name: 'Lima', echt: 'Stoppen Sie Ihr Schiff sofort.' },
-  M: { name: 'Mike', echt: 'Meine Maschine ist gestoppt, ich mache keine Fahrt durchs Wasser.' },
-  N: { name: 'November', echt: 'Nein.' },
-  O: { name: 'Oscar', echt: 'Mensch über Bord!' },
-  P: { name: 'Papa', echt: 'Im Hafen: Alle an Bord, das Schiff läuft gleich aus. Seeleute nennen sie den Blauen Peter.' },
-  Q: { name: 'Quebec', echt: 'Mein Schiff ist gesund, ich bitte um freie Verkehrserlaubnis.' },
-  R: { name: 'Romeo', echt: 'Als einzelne Flagge ohne eigene Bedeutung, in Signalen ein Buchstabe.' },
-  S: { name: 'Sierra', echt: 'Meine Maschine geht rückwärts.' },
-  T: { name: 'Tango', echt: 'Halten Sie sich frei von mir, ich fische im Gespann.' },
-  U: { name: 'Uniform', echt: 'Sie begeben sich in Gefahr.' },
-  V: { name: 'Victor', echt: 'Ich benötige Hilfe.' },
-  W: { name: 'Whiskey', echt: 'Ich benötige ärztliche Hilfe.' },
-  Y: { name: 'Yankee', echt: 'Mein Anker schleppt.' },
-  Z: { name: 'Zulu', echt: 'Ich benötige einen Schlepper.' },
+  A: { name: tr('Alfa'), echt: tr('Ich habe Taucher unten. Halten Sie sich frei und fahren Sie langsam.') },
+  B: { name: tr('Bravo'), echt: tr('Ich lade, lösche oder befördere gefährliche Güter, zum Beispiel Treibstoff.') },
+  C: { name: tr('Charlie'), echt: tr('Ja.') },
+  D: { name: tr('Delta'), echt: tr('Halten Sie sich frei von mir, ich bin manövrierbehindert.') },
+  E: { name: tr('Echo'), echt: tr('Ich ändere meinen Kurs nach Steuerbord.') },
+  F: { name: tr('Foxtrot'), echt: tr('Ich bin manövrierunfähig, nehmen Sie Verbindung mit mir auf.') },
+  G: { name: tr('Golf'), echt: tr('Ich brauche einen Lotsen. Auf Fischern: Ich hole Netze ein.') },
+  H: { name: tr('Hotel'), echt: tr('Ich habe einen Lotsen an Bord.') },
+  I: { name: tr('India'), echt: tr('Ich ändere meinen Kurs nach Backbord.') },
+  J: { name: tr('Juliett'), echt: tr('Ich habe Feuer an Bord und gefährliche Ladung, halten Sie sich frei.') },
+  K: { name: tr('Kilo'), echt: tr('Ich möchte mit Ihnen Verbindung aufnehmen.') },
+  L: { name: tr('Lima'), echt: tr('Stoppen Sie Ihr Schiff sofort.') },
+  M: { name: tr('Mike'), echt: tr('Meine Maschine ist gestoppt, ich mache keine Fahrt durchs Wasser.') },
+  N: { name: tr('November'), echt: tr('Nein.') },
+  O: { name: tr('Oscar'), echt: tr('Mensch über Bord!') },
+  P: { name: tr('Papa'), echt: tr('Im Hafen: Alle an Bord, das Schiff läuft gleich aus. Seeleute nennen sie den Blauen Peter.') },
+  Q: { name: tr('Quebec'), echt: tr('Mein Schiff ist gesund, ich bitte um freie Verkehrserlaubnis.') },
+  R: { name: tr('Romeo'), echt: tr('Als einzelne Flagge ohne eigene Bedeutung, in Signalen ein Buchstabe.') },
+  S: { name: tr('Sierra'), echt: tr('Meine Maschine geht rückwärts.') },
+  T: { name: tr('Tango'), echt: tr('Halten Sie sich frei von mir, ich fische im Gespann.') },
+  U: { name: tr('Uniform'), echt: tr('Sie begeben sich in Gefahr.') },
+  V: { name: tr('Victor'), echt: tr('Ich benötige Hilfe.') },
+  W: { name: tr('Whiskey'), echt: tr('Ich benötige ärztliche Hilfe.') },
+  Y: { name: tr('Yankee'), echt: tr('Mein Anker schleppt.') },
+  Z: { name: tr('Zulu'), echt: tr('Ich benötige einen Schlepper.') },
 };
 
 // Hafen-Code: welche Flagge ein Gast für einen Wunsch setzt, mit Merkhilfe. Jeder Wunsch des Spiels
@@ -109,27 +110,27 @@ export const WUNSCH_FLAGGE = {
   wc:          { flagge: 'W', merk: 'W wie WC' },
   dusche:      { flagge: 'D', merk: 'D wie Dusche' },
   essen:       { flagge: 'E', merk: 'E wie Essen' },
-  wasser:      { flagge: 'Q', merk: 'Q wie Quelle: frisches Wasser für den Tank' },
-  strom:       { flagge: 'S', merk: 'S wie Strom' },
-  wlan:        { flagge: 'K', merk: 'Echt heißt Kilo: „Ich möchte Verbindung aufnehmen“' },
-  diesel:      { flagge: 'B', merk: 'Echt heißt Bravo: Treibstoff an Bord' },
-  waesche:     { flagge: 'L', merk: 'L wie Leine: die Wäscheleine' },
-  absaugen:    { flagge: 'T', merk: 'T wie Tank: der Fäkalientank muss leer' },
+  wasser:      { flagge: 'Q', merk: tr('Q wie Quelle: frisches Wasser für den Tank') },
+  strom:       { flagge: 'S', merk: tr('S wie Strom') },
+  wlan:        { flagge: 'K', merk: tr('Echt heißt Kilo: „Ich möchte Verbindung aufnehmen“') },
+  diesel:      { flagge: 'B', merk: tr('Echt heißt Bravo: Treibstoff an Bord') },
+  waesche:     { flagge: 'L', merk: tr('L wie Leine: die Wäscheleine') },
+  absaugen:    { flagge: 'T', merk: tr('T wie Tank: der Fäkalientank muss leer') },
   ehrenplatz:  { flagge: 'R', merk: 'R wie roter Teppich' },
   broetchen:   { flagge: 'O', merk: 'O wie ofenfrisch' },
   cafe:        { flagge: 'C', merk: 'C wie Café' },
   grill:       { flagge: 'G', merk: 'G wie Grill' },
   fisch:       { flagge: 'F', merk: 'F wie Fisch' },
-  segelclub:   { flagge: 'J', merk: 'J wie Jollen: Klönschnack im Segelclub' },
+  segelclub:   { flagge: 'J', merk: tr('J wie Jollen: Klönschnack im Segelclub') },
   rad:         { flagge: 'Z', merk: 'Z wie Zweirad' },
-  ausruester:  { flagge: 'A', merk: 'A wie Ausrüster' },
-  kran:        { flagge: 'M', merk: 'M wie Mast: der Mast soll gelegt werden' },
+  ausruester:  { flagge: 'A', merk: tr('A wie Ausrüster') },
+  kran:        { flagge: 'M', merk: tr('M wie Mast: der Mast soll gelegt werden') },
   eis:         { flagge: 'I', merk: 'I wie „Ich will Eis“' },
-  werft:       { flagge: 'V', merk: 'Echt heißt Victor: „Ich benötige Hilfe“' },
-  segelmacher: { flagge: 'Y', merk: 'Y wie Yachtsegel: das Segel ist eingerissen' },
+  werft:       { flagge: 'V', merk: tr('Echt heißt Victor: „Ich benötige Hilfe“') },
+  segelmacher: { flagge: 'Y', merk: tr('Y wie Yachtsegel: das Segel ist eingerissen') },
   barkasse:    { flagge: 'H', merk: 'H wie Hafenrundfahrt' },
-  bummeln:     { flagge: 'U', merk: 'U wie Umschauen: Bummeln in den Läden' },   // P70, Stufe 7
-  insel:       { flagge: 'N', merk: 'N wie Nachbarinsel: mit der Fähre hinüber' },   // P71, Stufe 8
+  bummeln:     { flagge: 'U', merk: tr('U wie Umschauen: Bummeln in den Läden') },   // P70, Stufe 7
+  insel:       { flagge: 'N', merk: tr('N wie Nachbarinsel: mit der Fähre hinüber') },   // P71, Stufe 8
 };
 
 /** Flagge vor dem Auslaufen (Blauer Peter). */

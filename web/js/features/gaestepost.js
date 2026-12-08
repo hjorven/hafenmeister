@@ -21,6 +21,7 @@ import { random, randomInt } from '../random.js';
 import { ECONOMY } from '../data/economy.js';
 import { stammState, istStamm, istDa, alsStammgast, freierName } from './stammgaeste.js';
 import { heimathaefen } from '../data/bootsnamen.js';
+import { tr } from '../i18n.js';
 
 export const POST = ECONOMY.stammgaeste.post;
 
@@ -181,10 +182,10 @@ function wahl(liste, k, salz = 0) {
   return liste[Math.abs(h) % liste.length];
 }
 
-const GRUSS = ['Moin aus', 'Viele Grüße aus', 'Herzliche Grüße aus', 'Ahoi aus'];
+const GRUSS = [tr('Moin aus'), tr('Viele Grüße aus'), tr('Herzliche Grüße aus'), tr('Ahoi aus')];
 const WANN = (k, heute) => {
   const d = k.besuchTag - heute;
-  return d <= 0 ? 'heute' : d === 1 ? 'morgen' : d === 2 ? 'übermorgen' : `am Tag ${k.besuchTag}`;
+  return d <= 0 ? tr('heute') : d === 1 ? tr('morgen') : d === 2 ? tr('übermorgen') : tr('am Tag {besuchTag}', { besuchTag: k.besuchTag });
 };
 
 /**
@@ -192,22 +193,22 @@ const WANN = (k, heute) => {
  * wunschName(key) liefert den Namen eines Wunschs („Strom“), heute ist der aktuelle Spieltag.
  */
 export function kartenText(k, heute, wunschName = (w) => w) {
-  const gruss = `${wahl(GRUSS, k)} ${k.heimathafen ?? 'der Ferne'}!`;
+  const gruss = `${wahl(GRUSS, k)} ${k.heimathafen ?? tr('der Ferne')}!`;
   if (k.art === 'empfehlung') {
-    const f = k.freund?.bootsname ? `der „${k.freund.bootsname}“` : 'einem anderen Boot';
-    if (k.stand === 'da') return `${gruss} Wir haben unseren Freunden von ${f} von euch erzählt. Sie waren schon da.`;
-    return `${gruss} Wir haben unseren Freunden von ${f} von euch erzählt. Sie kommen ${WANN(k, heute)}.`;
+    const f = k.freund?.bootsname ? tr('der „{bootsname}“', { bootsname: k.freund.bootsname }) : tr('einem anderen Boot');
+    if (k.stand === 'da') return tr('{gruss} Wir haben unseren Freunden von {f} von euch erzählt. Sie waren schon da.', { gruss, f });
+    return tr('{gruss} Wir haben unseren Freunden von {f} von euch erzählt. Sie kommen {WANN}.', { gruss, f, WANN: WANN(k, heute) });
   }
   const platz = k.platz ? `, gern wieder in Box ${k.platz}` : '';
-  const w = k.wuensche?.length ? ` Wir brauchen wieder ${k.wuensche.map(wunschName).join(' und ')}.` : '';
-  if (k.stand === 'da') return `${gruss} Wir sind wieder da${platz ? ` und hoffen auf Box ${k.platz}` : ''}.`;
-  if (k.stand === 'verpasst') return `${gruss} Leider wird es diesmal nichts mit dem Besuch.`;
-  return `${gruss} Wir kommen ${WANN(k, heute)} wieder${platz}.${w}`;
+  const w = k.wuensche?.length ? tr(' Wir brauchen wieder {join}.', { join: k.wuensche.map(wunschName).join(' und ') }) : '';
+  if (k.stand === 'da') return tr('{gruss} Wir sind wieder da{x}.', { gruss, x: platz ? tr(' und hoffen auf Box {platz}', { platz: k.platz }) : '' });
+  if (k.stand === 'verpasst') return tr('{gruss} Leider wird es diesmal nichts mit dem Besuch.', { gruss });
+  return tr('{gruss} Wir kommen {WANN} wieder{platz}.{w}', { gruss, WANN: WANN(k, heute), platz, w });
 }
 
 /** Kurzer Status für die Pinnwand, zum Beispiel „kommt morgen“ oder „ist da“. */
 export function kartenStand(k, heute) {
-  if (k.stand === 'da') return k.art === 'empfehlung' ? 'Freunde sind da' : 'ist da';
-  if (k.stand === 'verpasst') return 'kommt nicht';
-  return k.art === 'empfehlung' ? `Freunde kommen ${WANN(k, heute)}` : `kommt ${WANN(k, heute)}`;
+  if (k.stand === 'da') return k.art === 'empfehlung' ? tr('Freunde sind da') : tr('ist da');
+  if (k.stand === 'verpasst') return tr('kommt nicht');
+  return k.art === 'empfehlung' ? tr('Freunde kommen {WANN}', { WANN: WANN(k, heute) }) : tr('kommt {WANN}', { WANN: WANN(k, heute) });
 }

@@ -20,6 +20,7 @@
 // beginnt deshalb bei 1,2 m.
 
 /** Liegeplatz für XL-Schiffe. Werte wie in docs/hafen-und-schiffe.md, Abschnitt 2. */
+import { tr } from '../../i18n.js';
 export const BERTHS = {
   kai: { name: 'Kai', length: 40, beam: 8, depth: 5.0, fromStage: 5 },
 };
@@ -40,7 +41,7 @@ export const TYPES = [
     propulsion: 'sail',
     role: 'guest',
     crew: [8, 40],
-    note: 'Bringt Zuschauer an die Promenade, solange er im Hafen liegt.',
+    note: tr('Bringt Zuschauer an die Promenade, solange er im Hafen liegt.'),
   },
   {
     id: 'XL2',
@@ -53,7 +54,7 @@ export const TYPES = [
     propulsion: 'mixed',
     role: 'guest',
     crew: [6, 16],
-    note: 'Zahlt viel und will alle Wünsche erfüllt haben.',
+    note: tr('Zahlt viel und will alle Wünsche erfüllt haben.'),
   },
   {
     id: 'XL3',
@@ -66,7 +67,7 @@ export const TYPES = [
     propulsion: 'motor',
     role: 'mixed',
     crew: [6, 40],
-    note: 'Ausflugsschiff, Raddampfer und Fähre bringen Tagesgäste. Tonnenleger und Schlepper sind Sondergäste: zahlen wenig, heben den Ruf.',
+    note: tr('Ausflugsschiff, Raddampfer und Fähre bringen Tagesgäste. Tonnenleger und Schlepper sind Sondergäste: zahlen wenig, heben den Ruf.'),
   },
 ];
 
@@ -97,8 +98,8 @@ export const MODELS = [
     length: 36, beam: 6.8, draft: 2.8, airDraft: 28, mooring: 'kai',
     propulsion: 'sail', role: 'guest',
     crew: [10, 30],
-    shape: 'zwei Masten, der hintere höher, langer Bugspriet',
-    parts: { hull: 'klipper-spiegel', deck: 'glattdeck-niedriges-deckshaus', rig: 'schoner', extras: ['bugspriet', 'klüver', 'stagfock', 'beiboot-davits'] },
+    shape: tr('zwei Masten, der hintere höher, langer Bugspriet'),
+    parts: { hull: 'klipper-spiegel', deck: 'glattdeck-niedriges-deckshaus', rig: 'schoner', extras: ['bugspriet', tr('klüver'), 'stagfock', 'beiboot-davits'] },
     palettes: [
       pal({ hull: P.black, stripe: P.white, boot: P.darkred, deck: P.teak, house: P.darkwood, trim: P.darkwood, spar: P.darkwood }),
       pal({ hull: P.darkgreen, stripe: P.yellow, boot: P.darkred, deck: P.teak, house: P.white, trim: P.darkwood, spar: P.darkwood }),
@@ -110,8 +111,8 @@ export const MODELS = [
     length: 38, beam: 7.6, draft: 3.3, airDraft: 30, mooring: 'kai',
     propulsion: 'sail', role: 'guest',
     crew: [16, 40],
-    shape: 'zwei Masten mit Rahen quer zum Schiff, viele Wanten',
-    parts: { hull: 'senkrecht-spiegel-hoch', deck: 'glattdeck-kajütkappe', rig: 'brigg', extras: ['bugspriet', 'stückpforten', 'besan-gaffel', 'viele-wanten'] },
+    shape: tr('zwei Masten mit Rahen quer zum Schiff, viele Wanten'),
+    parts: { hull: 'senkrecht-spiegel-hoch', deck: tr('glattdeck-kajütkappe'), rig: 'brigg', extras: ['bugspriet', tr('stückpforten'), 'besan-gaffel', 'viele-wanten'] },
     palettes: [
       pal({ hull: P.black, stripe: P.white, boot: P.darkred, deck: P.teak, house: P.darkwood, trim: P.darkwood, spar: P.darkwood }),
       pal({ hull: P.navy, stripe: P.yellow, boot: P.darkred, deck: P.teak, house: P.darkwood, trim: P.darkwood, spar: P.darkwood }),
@@ -136,7 +137,7 @@ export const MODELS = [
     length: 26, beam: 7.6, draft: 2.3, airDraft: 24, mooring: 'kai',
     propulsion: 'sail', role: 'guest',
     crew: [10, 30],
-    shape: 'bauchiger Rumpf, ein Mast mit einem Rahsegel, Kastell am Heck',
+    shape: tr('bauchiger Rumpf, ein Mast mit einem Rahsegel, Kastell am Heck'),
     parts: { hull: 'gerade-steven-bauchig-klinker', deck: 'achterkastell', rig: 'rahsegel-einmaster', extras: ['achterkastell', 'heckruder', 'mars-korb', 'wimpel'] },
     palettes: [
       pal({ hull: P.darkwood, stripe: P.wood, boot: P.black, deck: P.wood, house: P.darkwood, trim: P.wood, spar: P.darkwood, sail: P.cream, accent: P.red }),
@@ -164,7 +165,7 @@ export const MODELS = [
     length: 32, beam: 7.2, draft: 2.1, airDraft: 12.5, mooring: 'kai',
     propulsion: 'motor', role: 'guest',
     crew: [8, 16],
-    shape: 'drei Decks, Radardom, Beiboot-Garage im Heck',
+    shape: tr('drei Decks, Radardom, Beiboot-Garage im Heck'),
     parts: { hull: 'spitz-spiegel-breit', deck: 'drei-decks', rig: 'keins', extras: ['radardom', 'radar', 'beiboot-garage', 'badeplattform', 'fensterband-rumpf'] },
     palettes: [
       pal({ hull: P.white, stripe: P.glass, boot: P.navy, deck: P.teak, house: P.white, trim: P.dark }),
@@ -177,8 +178,8 @@ export const MODELS = [
     length: 34, beam: 7.4, draft: 3.5, airDraft: 44, mooring: 'kai',
     propulsion: 'sail', role: 'guest',
     crew: [6, 12],
-    shape: 'ein sehr hoher Mast, glattes Deck, flacher Aufbau',
-    parts: { hull: 'spitz-spiegel-lang', deck: 'glattdeck-flacher-aufbau', rig: 'slup-hoch', extras: ['rollfock', 'baumpersenning', 'zwei-steuerräder'] },
+    shape: tr('ein sehr hoher Mast, glattes Deck, flacher Aufbau'),
+    parts: { hull: 'spitz-spiegel-lang', deck: 'glattdeck-flacher-aufbau', rig: 'slup-hoch', extras: ['rollfock', 'baumpersenning', tr('zwei-steuerräder')] },
     palettes: [
       pal({ hull: P.navy, stripe: P.white, boot: P.white, deck: P.teak, house: P.white, trim: P.navy, spar: P.white, sail: P.white }),
       pal({ hull: P.white, stripe: P.navy, boot: P.navy, deck: P.teak, house: P.white, trim: P.navy, spar: P.mast, sail: P.white }),
@@ -190,7 +191,7 @@ export const MODELS = [
     length: 30, beam: 7.4, draft: 2.4, airDraft: 12.5, mooring: 'kai',
     propulsion: 'motor', role: 'guest',
     crew: [8, 14],
-    shape: 'hoher Bug, Kran, Beiboote an Deck',
+    shape: tr('hoher Bug, Kran, Beiboote an Deck'),
     parts: { hull: 'senkrecht-spiegel-hoher-bug', deck: 'aufbau-vorn-arbeitsdeck-achtern', rig: 'radarmast', extras: ['kran', 'beiboot', 'beiboot', 'radar'] },
     palettes: [
       pal({ hull: P.darkgrey, stripe: P.orange, boot: P.black, deck: P.grey, house: P.white, trim: P.darkgrey, accent: P.orange }),
@@ -203,7 +204,7 @@ export const MODELS = [
     length: 28, beam: 5.6, draft: 2.2, airDraft: 12, mooring: 'kai',
     propulsion: 'motor', role: 'guest',
     crew: [6, 10],
-    shape: 'Klipperbug, Schornstein, langes Teakdeck mit Sonnensegel',
+    shape: tr('Klipperbug, Schornstein, langes Teakdeck mit Sonnensegel'),
     parts: { hull: 'klipper-rund-schlank', deck: 'holzaufbau-lang', rig: 'flaggenmast', extras: ['schornstein', 'sonnensegel', 'beiboot-davits'] },
     palettes: [
       pal({ hull: P.white, stripe: P.darkwood, boot: P.darkred, deck: P.teak, house: P.darkwood, trim: P.white, accent: P.yellow }),
@@ -216,8 +217,8 @@ export const MODELS = [
     length: 30, beam: 6.2, draft: 3.5, airDraft: 41, mooring: 'kai',
     propulsion: 'sail', role: 'guest',
     crew: [10, 16],
-    shape: 'riesiges Rigg, offenes Heck, zwei Steuerräder, kaum Aufbau',
-    parts: { hull: 'senkrecht-offen-flach', deck: 'glattdeck', rig: 'slup-karbon', extras: ['zwei-steuerräder', 'bugspriet-kurz', 'offenes-heck'] },
+    shape: tr('riesiges Rigg, offenes Heck, zwei Steuerräder, kaum Aufbau'),
+    parts: { hull: 'senkrecht-offen-flach', deck: 'glattdeck', rig: 'slup-karbon', extras: [tr('zwei-steuerräder'), 'bugspriet-kurz', 'offenes-heck'] },
     palettes: [
       pal({ hull: P.white, stripe: P.red, boot: P.dark, deck: P.grey, house: P.dark, trim: P.red, spar: P.black, sail: P.dark }),
       pal({ hull: P.dark, stripe: P.yellow, boot: P.black, deck: P.grey, house: P.black, trim: P.yellow, spar: P.black, sail: P.dark }),
@@ -231,8 +232,8 @@ export const MODELS = [
     length: 32, beam: 7.2, draft: 1.6, airDraft: 11, mooring: 'kai',
     propulsion: 'motor', role: 'passenger',
     crew: [20, 40],
-    shape: 'Sonnendeck mit Bänken, großer Salon',
-    parts: { hull: 'spitz-rund-voll', deck: 'salon-sonnendeck', rig: 'flaggenmast', extras: ['bänke', 'reling', 'steuerhaus-oben', 'rettungsringe'] },
+    shape: tr('Sonnendeck mit Bänken, großer Salon'),
+    parts: { hull: 'spitz-rund-voll', deck: 'salon-sonnendeck', rig: 'flaggenmast', extras: [tr('bänke'), 'reling', 'steuerhaus-oben', 'rettungsringe'] },
     palettes: [
       pal({ hull: P.white, stripe: P.blue, boot: P.darkred, deck: P.wood, house: P.white, trim: P.blue, accent: P.red }),
       pal({ hull: P.navy, stripe: P.white, boot: P.darkred, deck: P.wood, house: P.white, trim: P.navy, accent: P.yellow }),
@@ -244,8 +245,8 @@ export const MODELS = [
     length: 33, beam: 8, draft: 1.3, airDraft: 11, mooring: 'kai',
     propulsion: 'motor', role: 'passenger',
     crew: [20, 40],
-    shape: 'Schaufelradkästen an beiden Seiten, hoher Schornstein',
-    parts: { hull: 'spitz-rund-schlank', deck: 'salon-promenadendeck', rig: 'flaggenmast', extras: ['radkästen', 'schaufelräder', 'schornstein-hoch', 'steuerhaus-oben'] },
+    shape: tr('Schaufelradkästen an beiden Seiten, hoher Schornstein'),
+    parts: { hull: 'spitz-rund-schlank', deck: 'salon-promenadendeck', rig: 'flaggenmast', extras: [tr('radkästen'), tr('schaufelräder'), 'schornstein-hoch', 'steuerhaus-oben'] },
     palettes: [
       pal({ hull: P.black, stripe: P.white, boot: P.darkred, deck: P.wood, house: P.white, trim: P.darkred, accent: P.red }),
       pal({ hull: P.white, stripe: P.darkgreen, boot: P.darkred, deck: P.wood, house: P.white, trim: P.darkgreen, accent: P.yellow }),
@@ -257,8 +258,8 @@ export const MODELS = [
     length: 28, beam: 7.8, draft: 1.8, airDraft: 10.5, mooring: 'kai',
     propulsion: 'motor', role: 'passenger',
     crew: [10, 40],
-    shape: 'vorn und hinten gleich, Rampe, offenes Fahrraddeck',
-    parts: { hull: 'doppelend-stumpf', deck: 'fahrraddeck-brücke', rig: 'keins', extras: ['rampe', 'rampe', 'fahrräder', 'brücke-mittig', 'fahrgastraum-seitlich'] },
+    shape: tr('vorn und hinten gleich, Rampe, offenes Fahrraddeck'),
+    parts: { hull: 'doppelend-stumpf', deck: tr('fahrraddeck-brücke'), rig: 'keins', extras: ['rampe', 'rampe', tr('fahrräder'), tr('brücke-mittig'), 'fahrgastraum-seitlich'] },
     palettes: [
       pal({ hull: P.blue, stripe: P.white, boot: P.darkred, deck: P.grey, house: P.white, trim: P.blue, accent: P.yellow }),
       pal({ hull: P.red, stripe: P.white, boot: P.dark, deck: P.grey, house: P.white, trim: P.red, accent: P.yellow }),
@@ -270,7 +271,7 @@ export const MODELS = [
     length: 33, beam: 7.8, draft: 2.5, airDraft: 11.5, mooring: 'kai',
     propulsion: 'motor', role: 'special',
     crew: [6, 10],
-    shape: 'großes freies Arbeitsdeck, Kran, Tonnen an Deck',
+    shape: tr('großes freies Arbeitsdeck, Kran, Tonnen an Deck'),
     parts: { hull: 'senkrecht-spiegel-arbeit', deck: 'aufbau-vorn-arbeitsdeck', rig: 'radarmast', extras: ['kran-gross', 'tonnen', 'radar', 'schanzkleid'] },
     palettes: [
       pal({ hull: P.black, stripe: P.white, boot: P.darkred, deck: P.darkgrey, house: P.white, trim: P.black, accent: P.yellow }),
@@ -283,7 +284,7 @@ export const MODELS = [
     length: 26, beam: 7.6, draft: 2.5, airDraft: 11, mooring: 'kai',
     propulsion: 'motor', role: 'special',
     crew: [6, 8],
-    shape: 'hoher Bug, Steuerhaus mit Rundumsicht, Schleppwinde und Schleppbogen achtern, umlaufender Gummifender',
+    shape: tr('hoher Bug, Steuerhaus mit Rundumsicht, Schleppwinde und Schleppbogen achtern, umlaufender Gummifender'),
     parts: { hull: 'spitz-rund-schlepper', deck: 'aufbau-mittig-steuerhaus', rig: 'signalmast', extras: ['gummifender', 'schleppwinde', 'schleppbogen', 'schornstein', 'radar'] },
     palettes: [
       pal({ hull: P.red, stripe: P.black, boot: P.black, deck: P.darkgrey, house: P.white, trim: P.black, accent: P.yellow }),

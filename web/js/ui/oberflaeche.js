@@ -44,6 +44,7 @@ const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
 
 import { initEinstellungen, SCHALTER, WAHLEN } from './einstellungen.js';
+import { tr } from '../i18n.js';
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -58,10 +59,10 @@ function el(tag, attrs = {}, ...kids) {
 
 // Tempo: Pause, normal, schnell, sehr schnell (vorher: Sonne ziehen bis 8-fach)
 const TEMPO = [
-  { id: 'pause', label: 'Pause', speed: 0 },
-  { id: 'tempo1', label: 'Normale Geschwindigkeit', speed: 1 },
-  { id: 'tempo2', label: 'Dreifach vorspulen', speed: 3 },
-  { id: 'tempo3', label: 'Achtfach vorspulen', speed: 8 },
+  { id: 'pause', label: tr('Pause'), speed: 0 },
+  { id: 'tempo1', label: tr('Normale Geschwindigkeit'), speed: 1 },
+  { id: 'tempo2', label: tr('Dreifach vorspulen'), speed: 3 },
+  { id: 'tempo3', label: tr('Achtfach vorspulen'), speed: 8 },
 ];
 
 export function init(game) {
@@ -86,12 +87,12 @@ export function init(game) {
   };
 
   // ---------------------------------------------------------------- Gerüst
-  const status = el('div', { class: 'hm-status hm-px', role: 'group', 'aria-label': 'Kasse und Ruf' });
+  const status = el('div', { class: 'hm-status hm-px', role: 'group', 'aria-label': tr('Kasse und Ruf') });
   const werkzeuge = el('div', { class: 'hm-werkzeuge' });
   top.prepend(status);
   top.append(werkzeuge);
   const menueBtn = el('button', {
-    type: 'button', class: 'hm-px hm-rund', id: 'btn-menu', 'aria-label': 'Menü', title: 'Menü',
+    type: 'button', class: 'hm-px hm-rund', id: 'btn-menu', 'aria-label': tr('Menü'), title: tr('Menü'),
     'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'hm-menue',
   });
   symbol(menueBtn, 'menue');
@@ -106,7 +107,7 @@ export function init(game) {
   const gestirn = el('i', { class: 'hm-gestirn' });
   const abendteil = el('i', { class: 'hm-abendteil' });
   const himmel = el('div', { class: 'hm-himmel', 'aria-hidden': 'true' }, abendteil, gestirn);
-  const tempoLeiste = el('div', { class: 'hm-tempo', role: 'group', 'aria-label': 'Zeit' });
+  const tempoLeiste = el('div', { class: 'hm-tempo', role: 'group', 'aria-label': tr('Zeit') });
   const tempoKnopf = {};
   for (const t of TEMPO) {
     const alt = t.id === 'pause' ? $('btn-pause') : null;
@@ -114,12 +115,12 @@ export function init(game) {
     b.className = 'hm-tempo-knopf';
     b.dataset.tempo = t.id;
     b.setAttribute('aria-label', t.label);
-    b.title = t.id === 'tempo2' ? `${t.label} (Taste F)` : t.id === 'tempo3' ? `${t.label} (Taste G)` : t.label;
+    b.title = t.id === 'tempo2' ? tr('{label} (Taste F)', { label: t.label }) : t.id === 'tempo3' ? tr('{label} (Taste G)', { label: t.label }) : t.label;
     b.hidden = false;
     b.textContent = '';
     symbol(b, t.id);
     // Unsichtbare Beschriftung: Bildschirmleser und Tests lesen "Pause" / "Weiter" am Knopf
-    if (t.id === 'pause') b.append(el('span', { class: 'hm-leise' }, game.paused ? 'Weiter' : 'Pause'));
+    if (t.id === 'pause') b.append(el('span', { class: 'hm-leise' }, game.paused ? tr('Weiter') : tr('Pause')));
     // Pause: main.js schaltet bei Klick auf #btn-pause schon um; die anderen setzen das Tempo
     if (t.id !== 'pause') b.addEventListener('click', () => waehleTempo(t.speed));
     else if (!alt) b.addEventListener('click', () => game.setPaused?.(!game.paused));
@@ -152,7 +153,7 @@ export function init(game) {
   game.on('ui:vorspulen', zeigeTempo);
   game.on('pause', (p) => {
     const l = tempoKnopf.pause.querySelector('.hm-leise');
-    if (l) l.textContent = p ? 'Weiter' : 'Pause';
+    if (l) l.textContent = p ? tr('Weiter') : tr('Pause');
     zeigeTempo();
   });
 
@@ -197,12 +198,12 @@ export function init(game) {
     if (rg?.active) {
       const g = rg.goal;
       const zeilen = [
-        { name: 'Große Schiffe zu Besuch', ist: Math.min(rg.visits, g.bigVisits), soll: g.bigVisits, text: `${Math.min(rg.visits, g.bigVisits)} von ${g.bigVisits}` },
-        { name: 'Ruf', ist: rg.reputation, soll: g.reputation, text: `${num1(rg.reputation)} von ${num1(g.reputation)}` },
+        { name: tr('Große Schiffe zu Besuch'), ist: Math.min(rg.visits, g.bigVisits), soll: g.bigVisits, text: tr('{min} von {bigVisits}', { min: Math.min(rg.visits, g.bigVisits), bigVisits: g.bigVisits }) },
+        { name: tr('Ruf'), ist: rg.reputation, soll: g.reputation, text: tr('{num1} von {num12}', { num1: num1(rg.reputation), num12: num1(g.reputation) }) },
       ];
-      if (g.allBerths) zeilen.push({ name: 'Alle Plätze gebaut', ist: rg.openBerths ? 0 : 1, soll: 1, text: rg.openBerths ? `noch ${rg.openBerths}` : 'fertig' });
+      if (g.allBerths) zeilen.push({ name: tr('Alle Plätze gebaut'), ist: rg.openBerths ? 0 : 1, soll: 1, text: rg.openBerths ? tr('noch {openBerths}', { openBerths: rg.openBerths }) : 'fertig' });
       const fertig = rg.done || rg.ok;
-      return { titel: fertig ? 'Geschafft' : 'Hafenziel', kopf: fertig ? 'Dein Hafen ist fertig ausgebaut.' : 'Letztes Ziel der Region', zeilen, fertig, aktion: null };
+      return { titel: fertig ? tr('Geschafft') : tr('Hafenziel'), kopf: fertig ? tr('Dein Hafen ist fertig ausgebaut.') : tr('Letztes Ziel der Region'), zeilen, fertig, aktion: null };
     }
     const adv = sim.canAdvanceStage?.();
     if (!adv?.goal) return null;
@@ -214,28 +215,28 @@ export function init(game) {
     const begonnen = abschnitte && (ab.fertig > 0 || ab.imBau);
     const preis = abschnitte ? ab.preis : g.cost;
     const nr = abschnitte ? Math.min(ab.n, ab.fertig + 1) : 1;
-    const kasse = { name: abschnitte ? `Kasse für Abschnitt ${nr}` : 'Kasse', ist: Math.min(geld, preis), soll: preis, text: `${euro(Math.min(geld, preis))} von ${euro(preis)}` };
+    const kasse = { name: abschnitte ? tr('Kasse für Abschnitt {nr}', { nr }) : tr('Kasse'), ist: Math.min(geld, preis), soll: preis, text: tr('{euro} von {euro2}', { euro: euro(Math.min(geld, preis)), euro2: euro(preis) }) };
     const zeilen = begonnen
       ? [
-        { name: 'Bauabschnitte', ist: ab.fertig, soll: ab.n, text: `${ab.fertig} von ${ab.n}${ab.imBau ? ', Baustelle läuft' : ''}` },
-        ab.imBau ? { name: 'Baustelle', ist: 0, soll: 1, text: 'morgen früh fertig' } : kasse,
+        { name: tr('Bauabschnitte'), ist: ab.fertig, soll: ab.n, text: tr('{fertig} von {n}{x}', { fertig: ab.fertig, n: ab.n, x: ab.imBau ? tr(', Baustelle läuft') : '' }) },
+        ab.imBau ? { name: tr('Baustelle'), ist: 0, soll: 1, text: tr('morgen früh fertig') } : kasse,
       ]
       : [
         // Ausbau nach der Regionsfeier (Yachthafen Ost) hat kein Gästeziel
-        g.guests > 0 ? { name: 'Gäste', ist: Math.min(adv.guests, g.guests), soll: g.guests, text: `${ganz(Math.min(adv.guests, g.guests))} von ${ganz(g.guests)}` } : null,
-        { name: 'Ruf', ist: Math.min(adv.reputation, g.reputation), soll: g.reputation, text: `${num1(adv.reputation)} von ${num1(g.reputation)}` },
+        g.guests > 0 ? { name: tr('Gäste'), ist: Math.min(adv.guests, g.guests), soll: g.guests, text: tr('{ganz} von {ganz2}', { ganz: ganz(Math.min(adv.guests, g.guests)), ganz2: ganz(g.guests) }) } : null,
+        { name: tr('Ruf'), ist: Math.min(adv.reputation, g.reputation), soll: g.reputation, text: tr('{num1} von {num12}', { num1: num1(adv.reputation), num12: num1(g.reputation) }) },
         kasse,
       ].filter(Boolean);
     const bereit = begonnen ? !ab.imBau && geld >= preis
       : abschnitte ? adv.missing.every((m) => m === 'money') && geld >= preis : adv.ok;
     return {
-      titel: 'Ausbau',   // "Stufe 2" in Stufe 1 las sich wie die aktuelle Stufe
-      kopf: `Nächster Ausbau: ${g.name ?? 'Hafen erweitern'}${abschnitte ? `, Abschnitt ${nr} von ${ab.n}` : ''}`,
+      titel: tr('Ausbau'),   // "Stufe 2" in Stufe 1 las sich wie die aktuelle Stufe
+      kopf: tr('Nächster Ausbau: {x}{x2}', { x: g.name ?? tr('Hafen erweitern'), x2: abschnitte ? tr(', Abschnitt {nr} von {n}', { nr, n: ab.n }) : '' }),
       zeilen, fertig: bereit,
       // Begonnener Ausbau: das Faehnchen zaehlt Abschnitte ("1/2"), nicht erfuellte Zeilen (las sich wie "nichts gebaut")
       zahl: begonnen && !bereit ? `${ab.fertig}/${ab.n}` : undefined,
-      zahlText: begonnen && !bereit ? `${ab.fertig} von ${ab.n} Bauabschnitten fertig` : undefined,
-      aktion: game.bauen?.oeffnen ? { text: bereit ? 'Jetzt ausbauen' : 'Im Baumenü ansehen', tun: () => game.bauen.oeffnen('hafen') } : null,
+      zahlText: begonnen && !bereit ? tr('{fertig} von {n} Bauabschnitten fertig', { fertig: ab.fertig, n: ab.n }) : undefined,
+      aktion: game.bauen?.oeffnen ? { text: bereit ? tr('Jetzt ausbauen') : tr('Im Baumenü ansehen'), tun: () => game.bauen.oeffnen('hafen') } : null,
     };
   }
 
@@ -254,7 +255,7 @@ export function init(game) {
       el('span', { class: 'hm-chip-text' }, d.titel),
       el('span', { class: 'hm-chip-zahl' }, d.zahl ?? (d.fertig ? 'bereit' : `${erfuellt}/${d.zeilen.length}`)),
     );
-    zielKnopf.setAttribute('aria-label', `${d.kopf}. ${d.zahlText ?? `${erfuellt} von ${d.zeilen.length} erfüllt`}.`);
+    zielKnopf.setAttribute('aria-label', `${d.kopf}. ${d.zahlText ?? tr('{erfuellt} von {length} erfüllt', { erfuellt, length: d.zeilen.length })}.`);
     if (zielPanel.hidden) return;
     zielPanel.replaceChildren(
       el('p', { class: 'hm-klapp-kopf' }, d.kopf),
@@ -281,26 +282,26 @@ export function init(game) {
 
   // ---------------------------------------------------------------- Menü
   const MENUE = [
-    ['btn-tagesabschluss', 'Tagesabschluss', 'abschluss'],   // ui/tagesabschluss.js
-    ['btn-statistik', 'Statistik', 'statistik'],             // ui/statistik.js (P41)
-    ['btn-foto', 'Fotomodus', 'foto'],
+    ['btn-tagesabschluss', tr('Tagesabschluss'), 'abschluss'],   // ui/tagesabschluss.js
+    ['btn-statistik', tr('Statistik'), 'statistik'],             // ui/statistik.js (P41)
+    ['btn-foto', tr('Fotomodus'), 'foto'],
     ['btn-sound', null, 'ton'],      // Text setzt das Ton-Modul (Ton / Stumm)
-    ['btn-save', 'Spielstand', 'spielstand'],
-    ['btn-hafenflagge', 'Name und Flagge', 'flagge'],    // P44 (ui/hafenflagge.js)
-    ['btn-hilfe', 'Hilfe', 'hilfe'],
-    ['btn-help', 'Maus und Tastatur', 'tasten'],
-    ['btn-einstellungen', 'Einstellungen', 'zahnrad'],
+    ['btn-save', tr('Spielstand'), 'spielstand'],
+    ['btn-hafenflagge', tr('Name und Flagge'), 'flagge'],    // P44 (ui/hafenflagge.js)
+    ['btn-hilfe', tr('Hilfe'), 'hilfe'],
+    ['btn-help', tr('Maus und Tastatur'), 'tasten'],
+    ['btn-einstellungen', tr('Einstellungen'), 'zahnrad'],
   ];
 
   // ---------------------------------------------------------------- Einstellungen (P50)
   const einst = initEinstellungen(game);
-  const einstBtn = el('button', { type: 'button', id: 'btn-einstellungen', 'aria-haspopup': 'dialog', 'aria-controls': 'hm-einstellungen' }, 'Einstellungen');
+  const einstBtn = el('button', { type: 'button', id: 'btn-einstellungen', 'aria-haspopup': 'dialog', 'aria-controls': 'hm-einstellungen' }, tr('Einstellungen'));
   top.append(einstBtn);
-  const einstTafel = el('div', { id: 'hm-einstellungen', class: 'hm-px hm-tafel-px', role: 'dialog', 'aria-label': 'Einstellungen', hidden: true });
-  const einstZu = el('button', { type: 'button', class: 'hm-zu', 'aria-label': 'Einstellungen schließen', onclick: () => einstAuf(false) });
+  const einstTafel = el('div', { id: 'hm-einstellungen', class: 'hm-px hm-tafel-px', role: 'dialog', 'aria-label': tr('Einstellungen'), hidden: true });
+  const einstZu = el('button', { type: 'button', class: 'hm-zu', 'aria-label': tr('Einstellungen schließen'), onclick: () => einstAuf(false) });
   const touch = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
   const schalterKnopf = {};
-  einstTafel.append(el('div', { class: 'hm-karte-kopf' }, el('p', { class: 'hm-klapp-kopf' }, 'Einstellungen'), einstZu));
+  einstTafel.append(el('div', { class: 'hm-karte-kopf' }, el('p', { class: 'hm-klapp-kopf' }, tr('Einstellungen')), einstZu));
   for (const sch of SCHALTER) {
     if (sch.nurTouch && !touch) continue;
     const k = el('button', {
@@ -321,7 +322,7 @@ export function init(game) {
     einstTafel.append(el('div', { class: 'hm-wahl' }, el('span', { class: 'hm-schalter-text' }, el('strong', {}, w.titel), el('span', {}, w.text)), gruppe));
   }
   // Ton und Musik haben eigene Regler im Ton-Fenster (audio.js): von hier aus dorthin
-  const tonKnopf = el('button', { type: 'button', class: 'hud-btn hm-knopf', onclick: (e) => { e.stopPropagation(); einstAuf(false); $('btn-sound')?.click(); } }, 'Ton und Musik einstellen');
+  const tonKnopf = el('button', { type: 'button', class: 'hud-btn hm-knopf', onclick: (e) => { e.stopPropagation(); einstAuf(false); $('btn-sound')?.click(); } }, tr('Ton und Musik einstellen'));
   // Gleich unter die Überschrift: am Handy hochkant passt die Tafel nicht ganz auf den Bildschirm, der Knopf läge sonst unter dem Rand
   einstTafel.firstElementChild.after(tonKnopf);
   root.append(einstTafel);

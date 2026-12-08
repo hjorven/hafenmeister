@@ -26,6 +26,7 @@
 
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bildMaler } from './logbuch-bild.js';
+import { tr } from '../i18n.js';
 
 const BUERO = new Set(['hafenmeister', 'hafenbuero']);
 const HALTEN_MS = 500;        // so lange auf das Büro drücken, bis das Horn tönt
@@ -216,7 +217,7 @@ export function init(game) {
     const t = document.createElement('div');
     t.className = 'hm-flugtext hm-px gold hm-horn-betrag';
     t.setAttribute('role', 'status');
-    t.textContent = `+${betrag.toLocaleString('de-DE')} € in der Kasse`;
+    t.textContent = tr('+{toLocaleString2} € in der Kasse', { toLocaleString2: betrag.toLocaleString('de-DE') });
     t.style.left = `${Math.round(r.left + s.x)}px`;
     t.style.top = `${Math.round(r.top + s.y)}px`;
     document.body.append(t);
@@ -476,7 +477,7 @@ export function init(game) {
     let dx = mw.pos.x - von.x, dz = mw.pos.z - von.z;
     if (Math.hypot(dx, dz) < 0.5) { const a = Math.random() * Math.PI * 2; dx = Math.cos(a); dz = Math.sin(a); }
     const d = Math.hypot(dx, dz);
-    mw.zustand = 'auf';
+    mw.zustand = tr('auf');
     mw.t = 0;
     mw.p0 = mw.pos.clone();
     mw.richtung = new THREE.Vector3(dx / d, 0, dz / d);
@@ -822,7 +823,7 @@ export function init(game) {
     if (!iosFrage) { schuettelnStarten(); return Promise.resolve(true); }
     return DeviceMotionEvent.requestPermission().then((r) => {
       const ok = r === 'granted';
-      try { localStorage.setItem(SCHUETTELN, ok ? 'an' : 'aus'); } catch { /* egal */ }
+      try { localStorage.setItem(SCHUETTELN, ok ? 'an' : tr('aus')); } catch { /* egal */ }
       if (ok) schuettelnStarten();
       return ok;
     }).catch(() => false);
@@ -855,16 +856,16 @@ export function init(game) {
     const touch = matchMedia('(pointer: coarse)').matches;
     const text = document.createElement('span');
     const knoepfe = [];
-    if (!touch) text.textContent = 'Möwen! Mit der Taste H fliegen alle auf einmal auf.';
+    if (!touch) text.textContent = tr('Möwen! Mit der Taste H fliegen alle auf einmal auf.');
     else if (iosFrage && !schuettelnAn) {
-      text.textContent = 'Möwen! Schüttel das Gerät, dann fliegen alle auf. Dafür braucht das Spiel einmal deine Erlaubnis.';
+      text.textContent = tr('Möwen! Schüttel das Gerät, dann fliegen alle auf. Dafür braucht das Spiel einmal deine Erlaubnis.');
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'hm-px';
-      b.textContent = 'Schütteln erlauben';
+      b.textContent = tr('Schütteln erlauben');
       b.addEventListener('click', () => { schuettelnErlauben().then(() => tippZu()); });
       knoepfe.push(b);
-    } else text.textContent = 'Möwen! Schüttel das Gerät kurz, dann fliegen alle auf einmal auf.';
+    } else text.textContent = tr('Möwen! Schüttel das Gerät kurz, dann fliegen alle auf einmal auf.');
     const zu = document.createElement('button');
     zu.type = 'button';
     zu.className = 'hm-px';
@@ -889,7 +890,7 @@ export function init(game) {
   const karte = document.createElement('section');
   karte.className = 'hm-steckbrief hm-px';
   karte.setAttribute('role', 'dialog');
-  karte.setAttribute('aria-label', 'Steckbrief durchs Fernglas');
+  karte.setAttribute('aria-label', tr('Steckbrief durchs Fernglas'));
   karte.hidden = true;
   document.body.appendChild(karte);
   let maler = null;
@@ -906,29 +907,29 @@ export function init(game) {
     return t?.name ?? null;
   }
   function statusText(b) {
-    if (!b) return 'Unterwegs.';
-    if (sim()?.aufAusflug?.(b.id)) return 'Ist draußen auf Törn und kommt abends zurück.';
-    const nacht = (n) => `${n} ${n === 1 ? 'Nacht' : 'Nächte'}`;
+    if (!b) return tr('Unterwegs.');
+    if (sim()?.aufAusflug?.(b.id)) return tr('Ist draußen auf Törn und kommt abends zurück.');
+    const nacht = (n) => `${n} ${n === 1 ? tr('Nacht') : tr('Nächte')}`;
     switch (b.status) {
-      case 'expected': return 'Ist auf dem Weg in deinen Hafen.';
-      case 'waiting': return b.atBuoy ? 'Wartet draußen auf einen Platz.' : 'Läuft die Warteplätze an.';
+      case 'expected': return tr('Ist auf dem Weg in deinen Hafen.');
+      case 'waiting': return b.atBuoy ? tr('Wartet draußen auf einen Platz.') : tr('Läuft die Warteplätze an.');
       case 'moored': {
-        const platz = b.berthId ? `Liegt in Box ${b.berthId}` : 'Liegt fest';
-        if (b.stationed) return `${platz}, fester Liegeplatz.`;
-        const geld = b.pendingFee > 0 ? ' Liegegeld ist offen.' : b.paid ? ' Hat bezahlt.' : '';
-        return `${platz}, ${b.nights > 0 ? `noch ${nacht(b.nights)}` : 'legt bald ab'}.${geld}`;
+        const platz = b.berthId ? tr('Liegt in Box {berthId}', { berthId: b.berthId }) : tr('Liegt fest');
+        if (b.stationed) return tr('{platz}, fester Liegeplatz.', { platz });
+        const geld = b.pendingFee > 0 ? tr(' Liegegeld ist offen.') : b.paid ? tr(' Hat bezahlt.') : '';
+        return `${platz}, ${b.nights > 0 ? tr('noch {nacht}', { nacht: nacht(b.nights) }) : 'legt bald ab'}.${geld}`;
       }
-      default: return 'Läuft aus und fährt weiter.';
+      default: return tr('Läuft aus und fährt weiter.');
     }
   }
   function zeichneKarte(id) {
     const b = bootDaten(id);
     const a = game.boatView?.boot?.(id);
     const info = a?.info ?? {};
-    const name = b?.bootsname ? `„${b.bootsname}“` : b?.name ?? info.name ?? 'Boot';
+    const name = b?.bootsname ? `„${b.bootsname}“` : b?.name ?? info.name ?? tr('Boot');
     // Unterzeile: Modell und Art, ohne zu wiederholen, was schon im Titel steht
     const art = b ? [b.bootsname ? b.name : null, artName(b)].filter((x, i, l) => x && x !== name && l.indexOf(x) === i) : [];
-    const unter = [art.join(', '), b?.heimathafen ? `aus ${b.heimathafen}` : null].filter(Boolean).join(' ');
+    const unter = [art.join(', '), b?.heimathafen ? tr('aus {heimathafen}', { heimathafen: b.heimathafen }) : null].filter(Boolean).join(' ');
     const groesseKl = b?.size ?? info.size ?? null;
     const laenge = b?.length ?? info.length, breite = b?.beam ?? info.beam;
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -942,23 +943,23 @@ export function init(game) {
     }
     const kopf = el('div', 'hm-sb-kopf');
     const txt = el('div', 'hm-sb-text');
-    txt.append(el('small', null, 'Fernglas'), el('b', null, name));
+    txt.append(el('small', null, tr('Fernglas')), el('b', null, name));
     if (unter) txt.append(el('span', null, unter));
     kopf.append(bild, txt);
     const fakten = el('ul', 'hm-sb-fakten');
-    if (groesseKl) fakten.append(el('li', null, `Größe ${groesseKl}`));
+    if (groesseKl) fakten.append(el('li', null, tr('Größe {groesseKl}', { groesseKl })));
     if (Number.isFinite(laenge)) fakten.append(el('li', null, `${meter(laenge)} × ${meter(breite)}`));
-    if (Number.isFinite(b?.draft)) fakten.append(el('li', null, `Tiefgang ${meter(b.draft)}`));
-    if (b?.besuche > 1) fakten.append(el('li', null, `Stammgast, ${b.besuche}. Besuch`));
+    if (Number.isFinite(b?.draft)) fakten.append(el('li', null, tr('Tiefgang {meter}', { meter: meter(b.draft) })));
+    if (b?.besuche > 1) fakten.append(el('li', null, tr('Stammgast, {besuche}. Besuch', { besuche: b.besuche })));
     const status = el('p', 'hm-sb-status', statusText(b));
     const knoepfe = el('div', 'hm-sb-knoepfe');
     if (game.logbuch?.oeffnen && b) {
-      const lb = el('button', 'hm-px', 'Im Logbuch');
+      const lb = el('button', 'hm-px', tr('Im Logbuch'));
       lb.type = 'button';
       lb.addEventListener('click', () => { const m = b.modelId ?? b.typeId; fernglas.ende(); game.logbuch.oeffnen('boote', m); });
       knoepfe.append(lb);
     }
-    const ab = el('button', 'hm-px', 'Fernglas ab');
+    const ab = el('button', 'hm-px', tr('Fernglas ab'));
     ab.type = 'button';
     ab.addEventListener('click', () => fernglas.ende());
     knoepfe.append(ab);

@@ -19,6 +19,7 @@
 //   ein kleiner Zähler (+2) zeigt, wie viele noch kommen. Der Platz liegt unten: in der Lücke zwischen
 //   Zeit, Kassieren und Bauen, wenn sie breit genug ist (PC, Tablet quer, Handy quer), sonst über den
 //   Knöpfen (Handy hochkant). So bleibt die Mitte frei und die Meldung liegt beim Daumen.
+import { tr as tr_ } from '../i18n.js';
 
 export const VORRANG = {
   feier: 100,          // features/aufstieg.js, #hm-feier
@@ -161,7 +162,7 @@ export function init(game) {
       }
     };
     setInterval(merke, 250);
-    for (const name of ['meldungen:wechsel', 'feier:auf', 'feier:zu']) game.on?.(name, merke);
+    for (const name of ['meldungen:wechsel', tr_('feier:auf'), tr_('feier:zu')]) game.on?.(name, merke);
   }
 
   // ---------------------------------------------------------------- Meldeplatz
@@ -171,7 +172,7 @@ export function init(game) {
     platz = document.createElement('div');
     platz.id = 'hm-meldeplatz';
     platz.setAttribute('role', 'region');
-    platz.setAttribute('aria-label', 'Meldungen');
+    platz.setAttribute('aria-label', tr_('Meldungen'));
     zahl = document.createElement('span');
     zahl.className = 'hm-meldeplatz-zahl';
     zahl.hidden = true;
