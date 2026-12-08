@@ -34,6 +34,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MODELS, TYPES, getModel, getType, SIZE } from '../../data/boats/s.js';
+import { tr } from '../../i18n.js';
 
 // ---------------------------------------------------------------- Farben und Materialien
 
@@ -1170,7 +1171,7 @@ const KIND = { S1: 'row', S2: 'pedal', S3: 'motor', S4: 'sail', S5: 'motor' };
 
 export function buildBoat(modelOrId, opts = {}) {
   const model = typeof modelOrId === 'string' ? getModel(modelOrId) : modelOrId;
-  if (!model) throw new Error(`Unbekanntes Boot: ${modelOrId}`);
+  if (!model) throw new Error(tr('Unbekanntes Boot: {modelOrId}', { modelOrId }));
   const { palette = 0 } = opts;
   const col = resolvePalette(model, palette);
   const L = model.length, B = model.beam;

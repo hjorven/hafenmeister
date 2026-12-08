@@ -13,6 +13,7 @@
 //   tests/regionen.test.mjs prüft, dass jeder Eintrag dort existiert.
 // Das Spiel liest: id, name, hafenname, freischalten, kuesten, farben, licht, wasser. vorbilder, karte, kueste
 // und bauweise beschreiben das Revier für Modelle (docs/regionen.md), eigenes ist die Übersicht.
+import { tr } from '../i18n.js';
 export const REVIER_FORMAT = 4;
 
 export const REVIER_REIHENFOLGE = ['ostsee', 'nordsee'];
@@ -20,12 +21,12 @@ export const REVIER_REIHENFOLGE = ['ostsee', 'nordsee'];
 export const REVIERE = {
   ostsee: {
     id: 'ostsee',
-    name: 'Deutsche Ostsee',
-    hafenname: 'Dünenhafen',
-    vorbilder: ['Burgtiefe (Fehmarn)', 'Heiligenhafen', 'Marstal (Ærø)', 'Svendborg', 'Smögen', 'Sandhamn'],
+    name: tr('Deutsche Ostsee'),
+    hafenname: tr('Dünenhafen'),
+    vorbilder: [tr('Burgtiefe (Fehmarn)'), tr('Heiligenhafen'), tr('Marstal (Ærø)'), tr('Svendborg'), tr('Smögen'), tr('Sandhamn')],
     freischalten: { start: true },
     karte: 'nehrung',
-    kueste: { typ: 'nehrung', text: 'Binnensee hinter einer Nehrung mit Dünen und Strand, Schärenfelsen am Rand, dahinter die offene Ostsee' },
+    kueste: { typ: 'nehrung', text: tr('Binnensee hinter einer Nehrung mit Dünen und Strand, Schärenfelsen am Rand, dahinter die offene Ostsee') },
     farben: {
       wasserTief: '#62b4c2', wasserFlach: '#9ccfc0', strand: '#f7e4b6', wiese: '#b8dca8',
       fels: '#a9a39a', himmel: '#8fd0dc', dunst: '#cfe8ec',
@@ -40,8 +41,8 @@ export const REVIERE = {
       daecher: ['#a8443a', '#8f7a55', '#3b3b3f'],
       dachformen: ['satteldach', 'reetdach', 'walmdach', 'krueppelwalm'],
       holz: '#e2b67e', akzent: '#3f7fb5', fensterAbend: '#ffd77a', fahne: ['#ffffff', '#3f7fb5'],
-      typisch: ['Bäderarchitektur mit weißen Balkonen', 'Backstein mit roten Ziegeln', 'Fischerkate mit Reetdach',
-        'gelbes Fachwerk mit schwarzen Balken', 'falunrote Holzhäuser mit weißen Ecken', 'Bootsschuppen in Reihe an einer Holzpromenade'],
+      typisch: [tr('Bäderarchitektur mit weißen Balkonen'), tr('Backstein mit roten Ziegeln'), tr('Fischerkate mit Reetdach'),
+        tr('gelbes Fachwerk mit schwarzen Balken'), tr('falunrote Holzhäuser mit weißen Ecken'), tr('Bootsschuppen in Reihe an einer Holzpromenade')],
     },
     wasser: { wellen: 0.3, farbeSchaum: '#ffffff', tide: null },
     // Küstentypen (render/landschaft/natur.js), aus denen ein neuer Hafen hier wählt: alle
@@ -58,13 +59,13 @@ export const REVIERE = {
 
   nordsee: {
     id: 'nordsee',
-    name: 'Nordsee',
-    hafenname: 'Sielhafen',
-    vorbilder: ['Neuharlingersiel', 'Greetsiel', 'Büsum'],
+    name: tr('Nordsee'),
+    hafenname: tr('Sielhafen'),
+    vorbilder: [tr('Neuharlingersiel'), tr('Greetsiel'), tr('Büsum')],
     // Stufe und Startgeld: ECONOMY.nordsee.start (save/reviere.js)
     freischalten: { nach: 'ostsee' },
     karte: 'nehrung',
-    kueste: { typ: 'deich-watt', text: 'grüner Deich mit Schafen, Salzwiesen, Watt mit Prielen, der Hafen liegt hinter dem Siel' },
+    kueste: { typ: 'deich-watt', text: tr('grüner Deich mit Schafen, Salzwiesen, Watt mit Prielen, der Hafen liegt hinter dem Siel') },
     farben: {
       wasserTief: '#6f9faa', wasserFlach: '#93b8b6', strand: '#ead9ad', wiese: '#9cc47f',
       fels: '#8f8a82', watt: '#a89f86', himmel: '#a7c8d4', dunst: '#dde6e6',
@@ -78,7 +79,7 @@ export const REVIERE = {
       daecher: ['#a8443a', '#3e4047', '#8f7a55'],
       dachformen: ['satteldach', 'reetdach', 'giebelfront'],
       holz: '#d7b98a', akzent: '#c8393b', fensterAbend: '#ffd27a', fahne: ['#000000', '#dd0000', '#ffce00'],
-      typisch: ['dunkelroter Klinker', 'Giebelhäuser am Hafen', 'rot-weißer Leuchtturm', 'Siel mit Tor im Deich'],
+      typisch: ['dunkelroter Klinker', tr('Giebelhäuser am Hafen'), tr('rot-weißer Leuchtturm'), tr('Siel mit Tor im Deich')],
     },
     wasser: {
       wellen: 0.45,

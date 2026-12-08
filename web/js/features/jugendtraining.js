@@ -25,6 +25,7 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export const JT = ECONOMY.jugendtraining ?? null;
 export const TRAINER_ID = 'jugend-trainer';
@@ -33,7 +34,7 @@ export const TRAINER_ID = 'jugend-trainer';
 export function trainerBoot() {
   const t = JT?.trainerboot ?? { laenge: 4.8, breite: 2, tiefgang: 0.4 };
   return {
-    id: TRAINER_ID, typeId: 'S3', modelId: t.modell ?? 'S3-3', name: 'Trainerboot', size: 'S', kind: 'schlauchboot',
+    id: TRAINER_ID, typeId: 'S3', modelId: t.modell ?? 'S3-3', name: tr('Trainerboot'), size: 'S', kind: 'schlauchboot',
     length: t.laenge, beam: t.breite, draft: t.tiefgang, motor: true, special: false, stationed: false, wishes: [],
   };
 }
@@ -275,12 +276,12 @@ export function haengeEin(addHook, opts = {}) {
 
 /** Text zum Grund eines Ausfalls. */
 export const AUSFALL = {
-  sturm: 'Sturm: Das Jugendtraining fällt heute aus.',
-  wind: 'Zu viel Wind für die Optis: Das Jugendtraining fällt heute aus.',
-  regatta: 'Heute ist Regatta, der Club hat kein Training.',
-  keineBox: 'Das Trainerboot hatte keine Box: Das Training ist ausgefallen.',
-  abgesagt: 'Das Jugendtraining ist für heute abgesagt.',
-  spaet: 'Das Jugendtraining ist ausgefallen.',
+  sturm: tr('Sturm: Das Jugendtraining fällt heute aus.'),
+  wind: tr('Zu viel Wind für die Optis: Das Jugendtraining fällt heute aus.'),
+  regatta: tr('Heute ist Regatta, der Club hat kein Training.'),
+  keineBox: tr('Das Trainerboot hatte keine Box: Das Training ist ausgefallen.'),
+  abgesagt: tr('Das Jugendtraining ist für heute abgesagt.'),
+  spaet: tr('Das Jugendtraining ist ausgefallen.'),
 };
 
 // ------------------------------------------------------------------ Browser
@@ -346,8 +347,8 @@ export async function init(game) {
   game.on('sim:jugend', (e) => {
     if (e.phase === 'zurueck') {
       const g = game.jugendtraining.heute()?.gruppe ?? gruppeFuer(st());
-      const was = g.jollen ? `${g.optis} Optis und ${g.jollen} Jollen` : `${g.optis} Optis`;
-      game.logbuch?.merken?.({ a: 'text', art: 'jugend', text: `Jugendtraining: ${was} waren draußen` });
+      const was = g.jollen ? tr('{optis} Optis und {jollen} Jollen', { optis: g.optis, jollen: g.jollen }) : tr('{optis} Optis', { optis: g.optis });
+      game.logbuch?.merken?.({ a: 'text', art: 'jugend', text: tr('Jugendtraining: {was} waren draußen', { was }) });
     }
   });
 

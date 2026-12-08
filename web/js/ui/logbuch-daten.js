@@ -24,6 +24,7 @@
 import { FLOTTE } from '../data/verkehr.js';
 import { BESUCH_MODELL } from '../data/besuchswege.js';
 import { TYPES as BESUCHER_TYPEN } from '../data/boats/besucher.js';
+import { tr } from '../i18n.js';
 
 const BESUCHER_ARTEN = new Set(BESUCHER_TYPEN.map((t) => t.id));
 
@@ -102,7 +103,7 @@ export const GROESSEN = ['S', 'M', 'L', 'XL', 'XXL'];
 // (bridge.js, sim.logbookSighting): als Besuch an ihrem Anleger, als Verkehr vor dem Hafen oder an der
 // Seenotretter-Station. Ein XXL-Modell ohne einen dieser Wege kommt im Spiel nie vor und steht darum nicht
 // im Logbuch (sonst bliebe es für immer ein Schattenriss).
-export const XXL_STATION = { 'XXL3-1': 'Liegt an der Seenotretter-Station (ab ihrer zweiten Stufe)' };
+export const XXL_STATION = { 'XXL3-1': tr('Liegt an der Seenotretter-Station (ab ihrer zweiten Stufe)') };
 const XXL_BESUCH = new Set(Object.values(BESUCH_MODELL));
 // FLOTTE: Listen (ufer, see) oder Tabellen Stufe -> Modelle (klein, gross)
 const FLOTTE_STUFEN = Object.values(FLOTTE).flatMap((t) => (Array.isArray(t) ? [[1, t]] : Object.entries(t).map(([k, v]) => [+k, v])));
@@ -362,7 +363,7 @@ export function aufzaehlen(namen, max = 2) {
   const n = [...new Set(namen)];
   if (n.length <= 1) return n[0] ?? '';
   // Namen mit "und" (Beiboot und Schlauchboot): dann "sowie", damit klar bleibt, was zusammengehört
-  const und = n.some((x) => / und /.test(x)) ? ' sowie ' : ' und ';
+  const und = n.some((x) => / und /.test(x)) ? ' sowie ' : tr(' und ');
   if (n.length <= max + 1 && n.length <= 3) return `${n.slice(0, -1).join(', ')}${und}${n[n.length - 1]}`;
   return `${n.slice(0, max).join(', ')}${und}${n.length - max} weitere`;
 }
@@ -372,40 +373,40 @@ export function saetze(z) {
   const merk = [...(z.merk || [])].sort((a, b) => (WICHTIG[a.a] ?? 20) - (WICHTIG[b.a] ?? 20));
   const nach = (a) => merk.filter((x) => x.a === a);
   const out = [];
-  if (nach('region').length) out.push('Der Hafen ist fertig ausgebaut.');
-  for (const s of nach('stufe')) out.push(`Aufstieg auf Stufe ${s.stufe}.`);
-  if (nach('start').length) out.push(z.vorher ? 'Der Hafen wird eröffnet.' : 'Der Hafen öffnet zum ersten Mal.');
+  if (nach('region').length) out.push(tr('Der Hafen ist fertig ausgebaut.'));
+  for (const s of nach('stufe')) out.push(tr('Aufstieg auf Stufe {stufe}.', { stufe: s.stufe }));
+  if (nach('start').length) out.push(z.vorher ? tr('Der Hafen wird eröffnet.') : tr('Der Hafen öffnet zum ersten Mal.'));
   for (const t of nach('text')) out.push(/[.!?]$/.test(t.text) ? t.text : `${t.text}.`);
   const neu = nach('neu');
   const neueArten = neu.filter((x) => x.art);
-  if (neueArten.length) out.push(`Zum ersten Mal da: ${aufzaehlen(neueArten.map((x) => x.typ))}.`);
+  if (neueArten.length) out.push(tr('Zum ersten Mal da: {aufzaehlen}.', { aufzaehlen: aufzaehlen(neueArten.map((x) => x.typ)) }));
   const neueModelle = neu.filter((x) => !x.art);
-  if (neueModelle.length) out.push(`Neu im Logbuch: ${aufzaehlen(neueModelle.map((x) => x.name))}.`);
+  if (neueModelle.length) out.push(tr('Neu im Logbuch: {aufzaehlen}.', { aufzaehlen: aufzaehlen(neueModelle.map((x) => x.name)) }));
   const bau = nach('bau');
-  if (bau.length) out.push(`Gebaut: ${aufzaehlen(bau.map((x) => x.name))}.`);
+  if (bau.length) out.push(tr('Gebaut: {aufzaehlen}.', { aufzaehlen: aufzaehlen(bau.map((x) => x.name)) }));
   for (const e of nach('ereignis')) out.push(`${e.name}.`);
   const stamm = nach('stamm').map((x) => `„${x.name}“`);
-  if (stamm.length === 1) out.push(`${stamm[0]} kommt jetzt als Stammgast.`);
-  else if (stamm.length > 1) out.push(`Neue Stammgäste: ${aufzaehlen(stamm)}.`);
-  if (nach('woche').length) out.push('Wochenziel geschafft.');
-  else if (nach('ziel').length) out.push('Tagesziel geschafft.');
-  if (z.rekord) out.push('Bester Tag bisher.');
+  if (stamm.length === 1) out.push(tr('{x} kommt jetzt als Stammgast.', { x: stamm[0] }));
+  else if (stamm.length > 1) out.push(tr('Neue Stammgäste: {aufzaehlen}.', { aufzaehlen: aufzaehlen(stamm) }));
+  if (nach('woche').length) out.push(tr('Wochenziel geschafft.'));
+  else if (nach('ziel').length) out.push(tr('Tagesziel geschafft.'));
+  if (z.rekord) out.push(tr('Bester Tag bisher.'));
   if (!out.length) {
-    if (z.winter) out.push('Winterruhe.');
-    else if (!z.angelegt && !z.gaeste) out.push('Ruhiger Tag, niemand hat angelegt.');
-    else if (z.angelegt >= 12) out.push('Viel los im Hafen.');
-    else out.push('Ein gewöhnlicher Hafentag.');
+    if (z.winter) out.push(tr('Winterruhe.'));
+    else if (!z.angelegt && !z.gaeste) out.push(tr('Ruhiger Tag, niemand hat angelegt.'));
+    else if (z.angelegt >= 12) out.push(tr('Viel los im Hafen.'));
+    else out.push(tr('Ein gewöhnlicher Hafentag.'));
   }
   return out;
 }
 
 /** Zahlen eines Chronik-Tags in einer kurzen Zeile. */
 export function zahlenText(z) {
-  if (z.vorher) return z.bis > z.tag ? `Tag ${z.tag} bis ${z.bis}, vor dem Logbuch` : 'vor dem Logbuch';
+  if (z.vorher) return z.bis > z.tag ? tr('Tag {tag} bis {bis}, vor dem Logbuch', { tag: z.tag, bis: z.bis }) : tr('vor dem Logbuch');
   const t = [];
-  if (z.angelegt) t.push(`${z.angelegt} ${z.angelegt === 1 ? 'Boot' : 'Boote'} angelegt`);
+  if (z.angelegt) t.push(`${z.angelegt} ${z.angelegt === 1 ? tr('Boot') : tr('Boote')} angelegt`);
   if (z.summe) t.push(euro(z.summe));
-  if (z.ruf != null && !z.winter) t.push(`Ruf ${komma(z.ruf)}`);
+  if (z.ruf != null && !z.winter) t.push(tr('Ruf {komma}', { komma: komma(z.ruf) }));
   return t.join(' · ');
 }
 
@@ -443,8 +444,8 @@ export function chronikAnsicht(chronik) {
 
 /** Tag-Überschrift einer Chronik-Zeile. */
 export function tagTitel(z) {
-  if (z.bis && z.bis > z.tag) return z.ruhig ? `Tag ${z.tag} bis ${z.bis} · Winterpause` : `Tag ${z.tag} bis ${z.bis}`;
-  return `Tag ${z.tag}`;
+  if (z.bis && z.bis > z.tag) return z.ruhig ? tr('Tag {tag} bis {bis} · Winterpause', { tag: z.tag, bis: z.bis }) : tr('Tag {tag} bis {bis}', { tag: z.tag, bis: z.bis });
+  return tr('Tag {tag}', { tag: z.tag });
 }
 
 /** Steckbrief-Text: "12,0 m lang, 4,0 m breit, 1,9 m Tiefgang" */
@@ -453,26 +454,26 @@ export function masse(mo) {
   const t = [];
   if (mo.length) t.push(`${m(mo.length)} lang`);
   if (mo.beam) t.push(`${m(mo.beam)} breit`);
-  if (mo.draft) t.push(`${m(mo.draft)} Tiefgang`);
+  if (mo.draft) t.push(tr('{m} Tiefgang', { m: m(mo.draft) }));
   return t.join(', ');
 }
 
 /** Wann zuerst gesehen, als Satz. */
 export function erstText(e) {
   if (!e) return '';
-  const boot = e.boot ? `„${e.boot}“${e.hafen ? ` aus ${e.hafen}` : ''}` : '';
-  if (!e.tag) return 'Schon vor dem Logbuch im Hafen gewesen.';
-  return `Zuerst ${e.gesichtet ? 'gesichtet ' : ''}am Tag ${e.tag}${e.stufe ? ` (Stufe ${e.stufe})` : ''}${boot ? `: ${boot}` : ''}.`;
+  const boot = e.boot ? `„${e.boot}“${e.hafen ? tr(' aus {hafen}', { hafen: e.hafen }) : ''}` : '';
+  if (!e.tag) return tr('Schon vor dem Logbuch im Hafen gewesen.');
+  return tr('Zuerst {x}am Tag {tag}{x2}{x3}.', { x: e.gesichtet ? 'gesichtet ' : '', tag: e.tag, x2: e.stufe ? tr(' (Stufe {stufe})', { stufe: e.stufe }) : '', x3: boot ? `: ${boot}` : '' });
 }
 
 /** Hinweis für ein Modell, das noch fehlt. */
 export function fehltText(art, mo, stufe) {
   const ab = Math.max(art.minStage || 1, mo.minStage || 1);
   if (XXL_STATION[mo.id]) return XXL_STATION[mo.id];
-  if (mo.size === 'XXL' && XXL_BESUCH.has(mo.id)) return 'Kommt zu Besuch an seinen eigenen Anleger';
-  if (mo.size === 'XXL' && XXL_VERKEHR.has(mo.id)) return stufe < XXL_VERKEHR_AB ? `Fährt ab Stufe ${XXL_VERKEHR_AB} vor dem Hafen vorbei` : 'Fährt manchmal vor dem Hafen vorbei';
-  if (art.unlock) return 'Kommt mit einem eigenen Anleger';
-  if (art.stationed) return ab > stufe ? `Liegt ab Stufe ${ab} fest im Hafen` : 'Liegt fest im Hafen';
-  if (ab > stufe) return `Kommt ab Stufe ${ab}`;
-  return 'Noch nicht gesehen';
+  if (mo.size === 'XXL' && XXL_BESUCH.has(mo.id)) return tr('Kommt zu Besuch an seinen eigenen Anleger');
+  if (mo.size === 'XXL' && XXL_VERKEHR.has(mo.id)) return stufe < XXL_VERKEHR_AB ? tr('Fährt ab Stufe {XXL_VERKEHR_AB} vor dem Hafen vorbei', { XXL_VERKEHR_AB }) : tr('Fährt manchmal vor dem Hafen vorbei');
+  if (art.unlock) return tr('Kommt mit einem eigenen Anleger');
+  if (art.stationed) return ab > stufe ? tr('Liegt ab Stufe {ab} fest im Hafen', { ab }) : tr('Liegt fest im Hafen');
+  if (ab > stufe) return tr('Kommt ab Stufe {ab}', { ab });
+  return tr('Noch nicht gesehen');
 }

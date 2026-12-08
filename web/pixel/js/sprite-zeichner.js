@@ -9,6 +9,7 @@
 //   - innen eine Kante, wo ein Teil vor einem anderen liegt
 //   - Masten, Leinen und duenne Teile bleiben 1 Pixel breit und deckend
 import { hexToRgb, oklab } from './palette.js';
+import { tr } from '../../js/i18n.js';
 
 const LICHT = [-0.42, 0.78, 0.46];   // Richtung zur Sonne (Welt), wie im Spiel von Suedwest oben
 const len = Math.hypot(...LICHT);
@@ -73,16 +74,7 @@ const FRAG_ID = /* glsl */`
   void main() { gl_FragColor = vec4(uId, 1.0); }
 `;
 // Flaechenrichtung aus den Ableitungen (eine Richtung je Dreieck) und Tiefe
-const FRAG_N = /* glsl */`
-  varying vec3 vWelt;
-  uniform float uLinie;
-  void main() {
-    vec3 n = normalize(cross(dFdx(vWelt), dFdy(vWelt)));
-    if (uLinie > 0.5) n = vec3(0.0, 1.0, 0.0);
-    if (!gl_FrontFacing) n = n;   // Richtung kommt aus den Ableitungen, Vorder-/Rueckseite egal
-    gl_FragColor = vec4(n * 0.5 + 0.5, gl_FragCoord.z);
-  }
-`;
+const FRAG_N = /* glsl */tr('\n  varying vec3 vWelt;\n  uniform float uLinie;\n  void main() {\n    vec3 n = normalize(cross(dFdx(vWelt), dFdy(vWelt)));\n    if (uLinie > 0.5) n = vec3(0.0, 1.0, 0.0);\n    if (!gl_FrontFacing) n = n;   // Richtung kommt aus den Ableitungen, Vorder-/Rueckseite egal\n    gl_FragColor = vec4(n * 0.5 + 0.5, gl_FragCoord.z);\n  }\n');
 
 export function createSpriteZeichner(THREE, renderer) {
   let rtId = null, rtN = null;

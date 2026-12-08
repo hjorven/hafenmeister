@@ -20,51 +20,17 @@ import { regelnBereit } from './regeln-bereit.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { rulesFromEconomy } from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
+import { tr } from '../i18n.js';
 
 // Welchen Anteil der Rundgang am Abend von liegen gelassenen Münzen holt (Balancing, nicht fest im Text)
 const REGELN = rulesFromEconomy(ECONOMY);
 export function anteilText(a) {
-  const namen = { 0.5: 'die Hälfte', 0.25: 'ein Viertel', 0.75: 'drei Viertel', 0.8: 'vier Fünftel', 0.6: 'drei Fünftel', 0.4: 'zwei Fünftel' };
-  return namen[a] ?? `${Math.round(a * 100)} Prozent`;
+  const namen = { 0.5: tr('die Hälfte'), 0.25: tr('ein Viertel'), 0.75: 'drei Viertel', 0.8: tr('vier Fünftel'), 0.6: tr('drei Fünftel'), 0.4: tr('zwei Fünftel') };
+  return namen[a] ?? tr('{round} Prozent', { round: Math.round(a * 100) });
 }
 const ANTEIL = anteilText(REGELN.roundShare ?? REGELN.uncollectedShare ?? 0.5);
 
-const CSS = `
-.hm-ring { position: absolute; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: 50%;
-  border: 3px solid #fff6d8; box-shadow: 0 0 0 3px rgba(242,193,78,.85), 0 0 22px 6px rgba(242,193,78,.55);
-  transform-origin: center; animation: hm-ring-puls 1.6s ease-in-out infinite; }
-.hm-ring[hidden] { display: none; }
-@keyframes hm-ring-puls { 0%,100% { scale: 1; opacity: .95; } 50% { scale: 1.1; opacity: .7; } }
-.hm-tipp { position: absolute; z-index: 31; left: calc(12px + env(safe-area-inset-left, 0px));
-  width: min(360px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  box-sizing: border-box; padding: 12px 14px 10px; border-radius: 0;
-  background: var(--hm-papier, #fffaf0); color: var(--hm-tinte, #24364a);
-  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); line-height: 1.4;
-  pointer-events: none; animation: hm-tipp-rein .35s ease-out; }
-.hm-tipp button { pointer-events: auto; }
-.hm-tipp[hidden] { display: none; }
-@keyframes hm-tipp-rein { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
-.hm-tipp .zaehler { font-size: calc(var(--hm-s, 15px) - 3px); color: var(--hm-tinte-2, #5a6a7c); margin-bottom: 4px; }
-.hm-tipp .titel { font-weight: 600; font-size: calc(var(--hm-s, 15px) + 2px); margin: 0 0 4px; }
-.hm-tipp p { margin: 0; }
-.hm-tipp .kurz { display: none; }
-.hm-tipp.eng .lang, .hm-tipp.eng .zaehler { display: none; }
-.hm-tipp.eng .kurz { display: block; }
-.hm-tipp.eng { padding: 8px 12px 6px; font-size: calc(var(--hm-s, 15px) - 1px); }
-.hm-tipp.eng .titel { font-size: var(--hm-s, 15px); margin-bottom: 2px; }
-.hm-tipp.eng .knoepfe { margin-top: 4px; }
-.hm-tipp.eng button { min-height: 36px; }
-.hm-tipp .knoepfe { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 10px; }
-.hm-tipp button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 0; cursor: pointer;
-  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); }
-.hm-tipp .weiter { background: var(--hm-meer, #23897d); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); }
-.hm-tipp .beenden { background: transparent; color: var(--hm-tinte-2, #5a6a7c); padding: 0 8px; }
-.hm-tipp .weiter:focus-visible, .hm-tipp .beenden:focus-visible { outline: 3px solid var(--hm-gold, #f2c14e); outline-offset: 2px; }
-body.hm.foto .hm-tipp, body.hm.foto .hm-ring { display: none; }
-/* Ein Tipp beim ersten Mal steht neben der linken Spalte, die bleibt sichtbar (ui-phone.css blendet sie sonst aus) */
-@media (max-height: 499px) and (orientation: landscape) { .hm-neu:has(.hm-tipp.hinweis:not([hidden])) #hm-seite { visibility: visible; } }
-@media (max-height: 499px) { .hm-tipp { font-size: calc(var(--hm-s, 15px) - 1px); padding: 10px 14px 8px; width: min(340px, 46%); } }
-`;
+const CSS = tr('\n.hm-ring { position: absolute; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: 50%;\n  border: 3px solid #fff6d8; box-shadow: 0 0 0 3px rgba(242,193,78,.85), 0 0 22px 6px rgba(242,193,78,.55);\n  transform-origin: center; animation: hm-ring-puls 1.6s ease-in-out infinite; }\n.hm-ring[hidden] { display: none; }\n@keyframes hm-ring-puls { 0%,100% { scale: 1; opacity: .95; } 50% { scale: 1.1; opacity: .7; } }\n.hm-tipp { position: absolute; z-index: 31; left: calc(12px + env(safe-area-inset-left, 0px));\n  width: min(360px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));\n  box-sizing: border-box; padding: 12px 14px 10px; border-radius: 0;\n  background: var(--hm-papier, #fffaf0); color: var(--hm-tinte, #24364a);\n  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); line-height: 1.4;\n  pointer-events: none; animation: hm-tipp-rein .35s ease-out; }\n.hm-tipp button { pointer-events: auto; }\n.hm-tipp[hidden] { display: none; }\n@keyframes hm-tipp-rein { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }\n.hm-tipp .zaehler { font-size: calc(var(--hm-s, 15px) - 3px); color: var(--hm-tinte-2, #5a6a7c); margin-bottom: 4px; }\n.hm-tipp .titel { font-weight: 600; font-size: calc(var(--hm-s, 15px) + 2px); margin: 0 0 4px; }\n.hm-tipp p { margin: 0; }\n.hm-tipp .kurz { display: none; }\n.hm-tipp.eng .lang, .hm-tipp.eng .zaehler { display: none; }\n.hm-tipp.eng .kurz { display: block; }\n.hm-tipp.eng { padding: 8px 12px 6px; font-size: calc(var(--hm-s, 15px) - 1px); }\n.hm-tipp.eng .titel { font-size: var(--hm-s, 15px); margin-bottom: 2px; }\n.hm-tipp.eng .knoepfe { margin-top: 4px; }\n.hm-tipp.eng button { min-height: 36px; }\n.hm-tipp .knoepfe { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 10px; }\n.hm-tipp button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 0; cursor: pointer;\n  font-family: var(--hm-pixel); font-size: var(--hm-s, 15px); }\n.hm-tipp .weiter { background: var(--hm-meer, #23897d); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); }\n.hm-tipp .beenden { background: transparent; color: var(--hm-tinte-2, #5a6a7c); padding: 0 8px; }\n.hm-tipp .weiter:focus-visible, .hm-tipp .beenden:focus-visible { outline: 3px solid var(--hm-gold, #f2c14e); outline-offset: 2px; }\nbody.hm.foto .hm-tipp, body.hm.foto .hm-ring { display: none; }\n/* Ein Tipp beim ersten Mal steht neben der linken Spalte, die bleibt sichtbar (ui-phone.css blendet sie sonst aus) */\n@media (max-height: 499px) and (orientation: landscape) { .hm-neu:has(.hm-tipp.hinweis:not([hidden])) #hm-seite { visibility: visible; } }\n@media (max-height: 499px) { .hm-tipp { font-size: calc(var(--hm-s, 15px) - 1px); padding: 10px 14px 8px; width: min(340px, 46%); } }\n');
 
 // Wie ui-phone.css: flaches Querformat, dort blendet die Oberfläche die Seitenleiste unter der Blase aus
 const QUER = typeof matchMedia === 'function' ? matchMedia('(max-height: 499px) and (orientation: landscape)') : { matches: false };
@@ -73,65 +39,65 @@ const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)'
 /** Texte je Schritt, für Finger und Maus getrennt, wo es einen Unterschied macht. */
 export const TEXTE = {
   willkommen: {
-    titel: 'Willkommen im Hafen',
-    text: 'Boote, die einen Liegeplatz suchen, kommen übers Wasser und warten an den gelben Bojen. Das erste ist schon unterwegs.',
-    kurz: 'Boote warten an den gelben Bojen. Das erste ist unterwegs.',
+    titel: tr('Willkommen im Hafen'),
+    text: tr('Boote, die einen Liegeplatz suchen, kommen übers Wasser und warten an den gelben Bojen. Das erste ist schon unterwegs.'),
+    kurz: tr('Boote warten an den gelben Bojen. Das erste ist unterwegs.'),
   },
   anlegen: {
-    titel: 'Ein Boot wartet',
+    titel: tr('Ein Boot wartet'),
     text: TOUCH
-      ? 'Zieh es mit dem Finger auf einen leuchtenden Platz (grünes Schild heißt frei). Oder tipp es an und lass es einfahren.'
-      : 'Zieh es mit der Maus auf einen leuchtenden Platz (grünes Schild heißt frei). Oder klick es an und lass es einfahren.',
-    kurz: TOUCH ? 'Boot auf einen leuchtenden Platz ziehen oder antippen und einfahren lassen.' : 'Boot auf einen leuchtenden Platz ziehen oder anklicken und einfahren lassen.',
+      ? tr('Zieh es mit dem Finger auf einen leuchtenden Platz (grünes Schild heißt frei). Oder tipp es an und lass es einfahren.')
+      : tr('Zieh es mit der Maus auf einen leuchtenden Platz (grünes Schild heißt frei). Oder klick es an und lass es einfahren.'),
+    kurz: TOUCH ? tr('Boot auf einen leuchtenden Platz ziehen oder antippen und einfahren lassen.') : tr('Boot auf einen leuchtenden Platz ziehen oder anklicken und einfahren lassen.'),
   },
   muenzen: {
-    titel: 'Liegegeld beim Anlegen',
+    titel: tr('Liegegeld beim Anlegen'),
     text: TOUCH
-      ? `Angelegt. Das Boot zahlt gleich: Tipp auf die Münze am Boot, mehrere streichst du in einem Zug ein. Bezahlt zeigt einen Wimpel am Bug. Was liegen bleibt, holt abends der Hafenmeister, aber nur ${ANTEIL}.`
-      : `Angelegt. Das Boot zahlt gleich: Klick auf die Münze am Boot, mehrere fährst du mit gedrückter Maustaste in einem Zug ab. Bezahlt zeigt einen Wimpel am Bug. Was liegen bleibt, holt abends der Hafenmeister, aber nur ${ANTEIL}.`,
-    kurz: TOUCH ? `Tipp auf die Münze am Boot. Liegen gelassen gibt es abends nur ${ANTEIL}.` : `Klick auf die Münze am Boot. Liegen gelassen gibt es abends nur ${ANTEIL}.`,
+      ? tr('Angelegt. Das Boot zahlt gleich: Tipp auf die Münze am Boot, mehrere streichst du in einem Zug ein. Bezahlt zeigt einen Wimpel am Bug. Was liegen bleibt, holt abends der Hafenmeister, aber nur {ANTEIL}.', { ANTEIL })
+      : tr('Angelegt. Das Boot zahlt gleich: Klick auf die Münze am Boot, mehrere fährst du mit gedrückter Maustaste in einem Zug ab. Bezahlt zeigt einen Wimpel am Bug. Was liegen bleibt, holt abends der Hafenmeister, aber nur {ANTEIL}.', { ANTEIL }),
+    kurz: TOUCH ? tr('Tipp auf die Münze am Boot. Liegen gelassen gibt es abends nur {ANTEIL}.', { ANTEIL }) : tr('Klick auf die Münze am Boot. Liegen gelassen gibt es abends nur {ANTEIL}.', { ANTEIL }),
   },
   // Wie "muenzen", solange das Boot noch in die Box fährt: Die Regel meldet das Anlegen schon beim
   // Zuweisen, die Münze kommt erst, wenn es sichtbar fest ist (render/boat-view.js). Feature-Test 14.11.
   muenzenUnterwegs: {
-    titel: 'Das Boot legt an',
-    text: 'Es fährt jetzt in die Box. Sobald die Leinen fest sind, zahlt es: Am Boot erscheint eine Münze.',
-    kurz: 'Das Boot fährt in die Box. Gleich erscheint seine Münze.',
+    titel: tr('Das Boot legt an'),
+    text: tr('Es fährt jetzt in die Box. Sobald die Leinen fest sind, zahlt es: Am Boot erscheint eine Münze.'),
+    kurz: tr('Das Boot fährt in die Box. Gleich erscheint seine Münze.'),
   },
   tempo: {
-    titel: 'Der Tag läuft',
+    titel: tr('Der Tag läuft'),
     text: TOUCH
-      ? 'Bis zum Abend kommen weitere Boote. Wer länger wartet, fährt selbst ein, aber nur von Hand kannst du Wünsche erfüllen, und die bringen mehr. Unten links hältst du die Zeit an oder spulst vor: 1x, 3x oder 8x.'
-      : 'Bis zum Abend kommen weitere Boote. Wer länger wartet, fährt selbst ein, aber nur von Hand kannst du Wünsche erfüllen, und die bringen mehr. Unten links hältst du die Zeit an oder spulst vor: 1x, 3x oder 8x. Taste F schaltet 3x ein und aus.',
-    kurz: 'Weitere Boote kommen. Vorspulen geht unten links mit dem Doppelpfeil.',
+      ? tr('Bis zum Abend kommen weitere Boote. Wer länger wartet, fährt selbst ein, aber nur von Hand kannst du Wünsche erfüllen, und die bringen mehr. Unten links hältst du die Zeit an oder spulst vor: 1x, 3x oder 8x.')
+      : tr('Bis zum Abend kommen weitere Boote. Wer länger wartet, fährt selbst ein, aber nur von Hand kannst du Wünsche erfüllen, und die bringen mehr. Unten links hältst du die Zeit an oder spulst vor: 1x, 3x oder 8x. Taste F schaltet 3x ein und aus.'),
+    kurz: tr('Weitere Boote kommen. Vorspulen geht unten links mit dem Doppelpfeil.'),
   },
   bauen: {
-    titel: 'Hafen ausbauen',
+    titel: tr('Hafen ausbauen'),
     text: TOUCH
-      ? 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Das erste Bauwerk, ein Toilettenhäuschen, ist geschenkt. Tipp auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“.'
-      : 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Das erste Bauwerk, ein Toilettenhäuschen, ist geschenkt. Klick auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“.',
-    kurz: 'Das erste Bauwerk ist geschenkt: „Bauen“, Vorschau ansehen, dann „Bauen für …“.',
+      ? tr('Mit dem Geld baust du neue Liegeplätze und Anlagen. Das erste Bauwerk, ein Toilettenhäuschen, ist geschenkt. Tipp auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“.')
+      : tr('Mit dem Geld baust du neue Liegeplätze und Anlagen. Das erste Bauwerk, ein Toilettenhäuschen, ist geschenkt. Klick auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“.'),
+    kurz: tr('Das erste Bauwerk ist geschenkt: „Bauen“, Vorschau ansehen, dann „Bauen für …“.'),
   },
   // Wie "bauen", wenn das geschenkte erste Bauwerk schon vorher gebaut wurde (ui/bauen.js, Roadmap J4)
   bauenOhneGeschenk: {
-    titel: 'Hafen ausbauen',
+    titel: tr('Hafen ausbauen'),
     text: TOUCH
-      ? 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Tipp auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“. Mit dem Ruf deiner Gäste wächst der Hafen.'
-      : 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Klick auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“. Mit dem Ruf deiner Gäste wächst der Hafen.',
-    kurz: 'Mit dem Geld baust du aus. Erst Vorschau, gekauft wird mit „Bauen für …“.',
+      ? tr('Mit dem Geld baust du neue Liegeplätze und Anlagen. Tipp auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“. Mit dem Ruf deiner Gäste wächst der Hafen.')
+      : tr('Mit dem Geld baust du neue Liegeplätze und Anlagen. Klick auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“. Mit dem Ruf deiner Gäste wächst der Hafen.'),
+    kurz: tr('Mit dem Geld baust du aus. Erst Vorschau, gekauft wird mit „Bauen für …“.'),
   },
   ziele: {
-    titel: 'Tagesziele',
-    text: 'Jeden Morgen liegen hier drei Ziele zur Wahl, leicht, mittel und schwer. Nimm eins, es zählt nur, was du selbst tust. Das war es schon. Viel Freude im Hafen.',
-    kurz: 'Jeden Morgen ein Ziel zur Wahl, es zählt nur, was du selbst tust. Viel Freude im Hafen.',
+    titel: tr('Tagesziele'),
+    text: tr('Jeden Morgen liegen hier drei Ziele zur Wahl, leicht, mittel und schwer. Nimm eins, es zählt nur, was du selbst tust. Das war es schon. Viel Freude im Hafen.'),
+    kurz: tr('Jeden Morgen ein Ziel zur Wahl, es zählt nur, was du selbst tust. Viel Freude im Hafen.'),
   },
 };
 
 // Über wie viele Tage der Ruf zählt, aus den Zahlen (data/economy.js ruf.tage über REGELN), für den Ruf-Hinweis
-const ZAHLWORT = ['', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'];
+const ZAHLWORT = ['', 'eins', 'zwei', 'drei', 'vier', tr('fünf'), 'sechs', 'sieben'];
 export function rufTageText(tage) {
-  if (!(tage > 1)) return 'von heute';
-  return `der letzten ${ZAHLWORT[tage] ?? tage} Tage`;
+  if (!(tage > 1)) return tr('von heute');
+  return tr('der letzten {x} Tage', { x: ZAHLWORT[tage] ?? tage });
 }
 const RUF_TAGE = rufTageText(REGELN.reputation?.days);
 
@@ -141,42 +107,42 @@ const RUF_TAGE = rufTageText(REGELN.reputation?.days);
  */
 export const HINWEISE = {
   geduld: {
-    titel: 'Ein Boot ist weitergefahren',
-    text: 'Es hat zu lange an der Boje gewartet. Der Ring über einem wartenden Boot zeigt seine Geduld, rot heißt: gleich fährt es. Weise wartende Boote schneller zu oder bau mehr passende Plätze.',
-    kurz: 'Es hat zu lange gewartet. Der Ring über dem Boot zeigt die Geduld.',
+    titel: tr('Ein Boot ist weitergefahren'),
+    text: tr('Es hat zu lange an der Boje gewartet. Der Ring über einem wartenden Boot zeigt seine Geduld, rot heißt: gleich fährt es. Weise wartende Boote schneller zu oder bau mehr passende Plätze.'),
+    kurz: tr('Es hat zu lange gewartet. Der Ring über dem Boot zeigt die Geduld.'),
   },
   voll: {
-    titel: 'Kein Platz an den Bojen',
-    text: 'Alle Wartebojen waren besetzt, darum ist ein Boot gleich weitergefahren. Mehr Liegeplätze machen die Bojen schneller frei.',
-    kurz: 'Alle Bojen waren besetzt. Mehr Liegeplätze helfen.',
+    titel: tr('Kein Platz an den Bojen'),
+    text: tr('Alle Wartebojen waren besetzt, darum ist ein Boot gleich weitergefahren. Mehr Liegeplätze machen die Bojen schneller frei.'),
+    kurz: tr('Alle Bojen waren besetzt. Mehr Liegeplätze helfen.'),
   },
   versorgung: {
-    titel: 'Versorgung für heute voll',
-    text: 'Das Schild über dem Gebäude zählt, wie viele Boote heute versorgt wurden. Ist es rot, bekommen weitere Gäste diesen Wunsch nicht mehr erfüllt. Morgen zählt es neu, ein Ausbau unter „Bauen“ versorgt mehr Boote.',
-    kurz: 'Rotes Schild: für heute voll. Ein Ausbau versorgt mehr Boote.',
+    titel: tr('Versorgung für heute voll'),
+    text: tr('Das Schild über dem Gebäude zählt, wie viele Boote heute versorgt wurden. Ist es rot, bekommen weitere Gäste diesen Wunsch nicht mehr erfüllt. Morgen zählt es neu, ein Ausbau unter „Bauen“ versorgt mehr Boote.'),
+    kurz: tr('Rotes Schild: für heute voll. Ein Ausbau versorgt mehr Boote.'),
   },
   stufe: {
-    titel: 'Der Hafen kann wachsen',
-    text: 'Das Ziel dieser Stufe ist geschafft. Unter „Bauen“, Reiter „Hafen“, baust du die nächste Ausbaustufe, sobald das Geld reicht.',
-    kurz: 'Ziel geschafft. Unter „Bauen“, Reiter „Hafen“, geht es zur nächsten Stufe.',
+    titel: tr('Der Hafen kann wachsen'),
+    text: tr('Das Ziel dieser Stufe ist geschafft. Unter „Bauen“, Reiter „Hafen“, baust du die nächste Ausbaustufe, sobald das Geld reicht.'),
+    kurz: tr('Ziel geschafft. Unter „Bauen“, Reiter „Hafen“, geht es zur nächsten Stufe.'),
   },
   // Päckchen (P27): kommt, sobald ein Boot an der Boje wartet, keine Box frei ist und es längsseits darf
   paeckchen: {
-    titel: 'Hafen voll: ins Päckchen',
-    text: 'Für ein wartendes Boot ist keine Box frei. Zieh es auf den weißen Rahmen neben einem gleich großen oder größeren Boot: Es legt sich längsseits daneben, zahlt das halbe Liegegeld und bleibt eine Nacht. Beide Crews geben einen halben Anker weniger. Wird eine Box frei, kannst du es umlegen.',
-    kurz: 'Keine Box frei: Zieh das Boot auf den weißen Rahmen neben einem Boot. Halbes Liegegeld, eine Nacht.',
+    titel: tr('Hafen voll: ins Päckchen'),
+    text: tr('Für ein wartendes Boot ist keine Box frei. Zieh es auf den weißen Rahmen neben einem gleich großen oder größeren Boot: Es legt sich längsseits daneben, zahlt das halbe Liegegeld und bleibt eine Nacht. Beide Crews geben einen halben Anker weniger. Wird eine Box frei, kannst du es umlegen.'),
+    kurz: tr('Keine Box frei: Zieh das Boot auf den weißen Rahmen neben einem Boot. Halbes Liegegeld, eine Nacht.'),
   },
   // Ruf (J5): beim ersten Gast, der nach dem Einstieg ablegt und seine Note in der Blase zeigt
   ruf: {
-    titel: 'Gäste bewerten deinen Hafen',
-    text: `Beim Ablegen zeigt jeder Gast seine Note über dem Boot, höchstens 5. Erfüllte Wünsche, ein guter Platz und selbst einweisen bringen mehr, was gefehlt hat, steht durchgestrichen in der Blase. Dein Ruf oben ist der Schnitt aller Bewertungen ${RUF_TAGE}. Ein guter Ruf lockt mehr und größere Boote, manche Ausbauten brauchen ihn. ${TOUCH ? 'Tipp' : 'Klick'} auf den Ruf öffnet das Gästebuch.`,
+    titel: tr('Gäste bewerten deinen Hafen'),
+    text: tr('Beim Ablegen zeigt jeder Gast seine Note über dem Boot, höchstens 5. Erfüllte Wünsche, ein guter Platz und selbst einweisen bringen mehr, was gefehlt hat, steht durchgestrichen in der Blase. Dein Ruf oben ist der Schnitt aller Bewertungen {RUF_TAGE}. Ein guter Ruf lockt mehr und größere Boote, manche Ausbauten brauchen ihn. {x} auf den Ruf öffnet das Gästebuch.', { RUF_TAGE, x: TOUCH ? tr('Tipp') : tr('Klick') }),
     // Am Meldeplatz unten steht nur kurz: Es muss allein erklären, was der Ruf ist und wie er entsteht
-    kurz: `Jeder Gast bewertet beim Ablegen, bis 5 für erfüllte Wünsche und einen guten Platz. Dein Ruf oben ist der Schnitt ${RUF_TAGE}.`,
+    kurz: tr('Jeder Gast bewertet beim Ablegen, bis 5 für erfüllte Wünsche und einen guten Platz. Dein Ruf oben ist der Schnitt {RUF_TAGE}.', { RUF_TAGE }),
   },
   stammgast: {
-    titel: 'Ein neuer Stammgast',
-    text: 'Ein Gast war sehr zufrieden und kommt wieder: gleiches Boot, gleicher Name, gleiche Wünsche. Ab dem fünften Besuch kannst du ihn als Dauerlieger behalten.',
-    kurz: 'Ein zufriedener Gast kommt wieder. Ab dem fünften Besuch kann er Dauerlieger werden.',
+    titel: tr('Ein neuer Stammgast'),
+    text: tr('Ein Gast war sehr zufrieden und kommt wieder: gleiches Boot, gleicher Name, gleiche Wünsche. Ab dem fünften Besuch kannst du ihn als Dauerlieger behalten.'),
+    kurz: tr('Ein zufriedener Gast kommt wieder. Ab dem fünften Besuch kann er Dauerlieger werden.'),
   },
 };
 
@@ -493,19 +459,19 @@ export async function init(game) {
     const nr = REIHENFOLGE.indexOf(id) + 1;
     const info = id === 'tempo' || id === 'bauen' || id === 'ziele';
     tipp.replaceChildren();
-    const z = document.createElement('div'); z.className = 'zaehler'; z.textContent = `Einstieg ${nr} von ${REIHENFOLGE.length}`;
+    const z = document.createElement('div'); z.className = 'zaehler'; z.textContent = tr('Einstieg {nr} von {length}', { nr, length: REIHENFOLGE.length });
     const h = document.createElement('p'); h.className = 'titel'; h.textContent = t.titel;
     const p = document.createElement('p'); p.textContent = t.text;
     const k = document.createElement('div'); k.className = 'knoepfe';
     if (id !== 'ziele') {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'beenden'; b.textContent = 'Einstieg beenden';
+      b.type = 'button'; b.className = 'beenden'; b.textContent = tr('Einstieg beenden');
       b.addEventListener('click', beenden);
       k.append(b);
     }
     if (info) {
       const w = document.createElement('button');
-      w.type = 'button'; w.className = 'weiter'; w.textContent = id === 'ziele' ? 'Los geht’s' : 'Weiter';
+      w.type = 'button'; w.className = 'weiter'; w.textContent = id === 'ziele' ? tr('Los geht’s') : tr('Weiter');
       w.addEventListener('click', () => schritt(id));
       k.append(w);
     }
@@ -765,13 +731,13 @@ export async function init(game) {
     game.meldungen?.wunsch('einstieg', VORRANG.tipp);
     game.emit('einstieg:schritt', { schritt: aktuell });
     tipp.replaceChildren();
-    const z = document.createElement('div'); z.className = 'zaehler'; z.textContent = 'Tipp';
+    const z = document.createElement('div'); z.className = 'zaehler'; z.textContent = tr('Tipp');
     const h = document.createElement('p'); h.className = 'titel'; h.textContent = t.titel;
     const p = document.createElement('p'); p.className = 'lang'; p.textContent = t.text;
     const pk = document.createElement('p'); pk.className = 'kurz'; pk.textContent = t.kurz;
     const kn = document.createElement('div'); kn.className = 'knoepfe';
     const w = document.createElement('button');
-    w.type = 'button'; w.className = 'weiter'; w.textContent = 'Verstanden';
+    w.type = 'button'; w.className = 'weiter'; w.textContent = tr('Verstanden');
     w.addEventListener('click', schliesseHinweis);
     kn.append(w);
     tipp.append(z, h, p, pk, kn);

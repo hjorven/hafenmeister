@@ -29,6 +29,7 @@
 //   stegTeile(hafen, stufe)                   Stege, Heckpfähle, Dienstplätze, festes Gerät als Polygone
 //   platzGrenzen(hafen, stufe, plaetze)       Map platzId -> { laenge } größte Länge ohne Anstoßen
 //   nachbarFrei(geoMap, id, boot, belegt)     stößt ein Boot an id an die Boote, die an belegt liegen?
+import { tr } from '../i18n.js';
 
 export const U = 0.62;            // Meter je Planeinheit (wie harbor.js und main.js)
 export const LUFT_M = 0.3;        // Fender zwischen Bordwand und Steg, Bug und Steg
@@ -228,9 +229,9 @@ export function liegeRumpf(geo, laengeM, breiteM, rand = 0) {
 function festesGeraet(stufe) {
   const rand = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
   const h = [];
-  if (stufe >= 2) h.push({ name: 'Slip', poly: rand(-131, -16, -123, 24) });
-  if (stufe >= 3) h.push({ name: 'Mastenkran', poly: rand(62, 4, 78, 22) });
-  if (stufe >= 4) h.push({ name: 'Travellift', poly: rand(143, 4, 169, 31) });
+  if (stufe >= 2) h.push({ name: tr('Slip'), poly: rand(-131, -16, -123, 24) });
+  if (stufe >= 3) h.push({ name: tr('Mastenkran'), poly: rand(62, 4, 78, 22) });
+  if (stufe >= 4) h.push({ name: tr('Travellift'), poly: rand(143, 4, 169, 31) });
   return h;
 }
 
@@ -244,18 +245,18 @@ export function stegTeile(hafen, stufe) {
   for (const l of st?.stege ?? []) {
     if (!(l.breite > 0)) continue;
     // wie render/stege.js segment(): Länge plus eine viertel Breite an jedem Ende
-    for (let i = 0; i + 1 < l.punkte.length; i++) teile.push({ name: `Steg ${l.steg ?? l.bauart}`, poly: strecke(l.punkte[i], l.punkte[i + 1], l.breite / 2, l.breite / 4) });
+    for (let i = 0; i + 1 < l.punkte.length; i++) teile.push({ name: tr('Steg {x}', { x: l.steg ?? l.bauart }), poly: strecke(l.punkte[i], l.punkte[i + 1], l.breite / 2, l.breite / 4) });
   }
   for (const d of st?.dienste ?? []) {
     const u = [Math.cos((d.richtung ?? 0) * RAD), Math.sin((d.richtung ?? 0) * RAD)];
-    teile.push({ name: `Dienstplatz ${d.art}`, poly: rechteck([d.x, d.y], u, d.laenge / 2, d.breite / 2) });
+    teile.push({ name: tr('Dienstplatz {art}', { art: d.art }), poly: rechteck([d.x, d.y], u, d.laenge / 2, d.breite / 2) });
   }
   // Heckpfähle (render/stege.js: 0,3 m vor dem seeseitigen Ende der Box, links und rechts)
   for (const g of liegeGeometrie(hafen, stufe).values()) {
     if (g.art !== 'box') continue;
     for (const s of [0.5, -0.5]) {
       const k = g.laenge / 2 - 0.3 / U;
-      teile.push({ name: `Heckpfahl ${g.id}`, platz: g.id, poly: kreis([g.c[0] - g.u[0] * k + g.n[0] * g.breite * s, g.c[1] - g.u[1] * k + g.n[1] * g.breite * s], PFAHL_M / U) });
+      teile.push({ name: tr('Heckpfahl {id}', { id: g.id }), platz: g.id, poly: kreis([g.c[0] - g.u[0] * k + g.n[0] * g.breite * s, g.c[1] - g.u[1] * k + g.n[1] * g.breite * s], PFAHL_M / U) });
     }
   }
   for (const f of festesGeraet(stufe)) teile.push(f);

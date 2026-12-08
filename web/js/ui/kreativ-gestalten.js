@@ -11,15 +11,16 @@
 import { PIXEL, pixelSvg } from './pixel-symbole.js';
 import { STUECKE, stueckDef } from '../features/kreativ.js';
 import { wort } from '../core/geraet.js';
+import { tr } from '../i18n.js';
 
 const GRUND = {
-  wasser: 'Hier ist Wasser. Stücke stehen an Land.',
-  hang: 'Zu steil hier, der Boden muss eben sein.',
-  gebaeude: 'Da steht schon ein Gebäude.',
-  bauplatz: 'Das ist der Bauplatz einer Anlage.',
-  weg: 'Auf dem Weg ist kein Platz, hier laufen die Leute.',
-  deko: 'Hier steht schon etwas.',
-  rand: 'So weit draußen geht es nicht, nur rund um den Hafen.',
+  wasser: tr('Hier ist Wasser. Stücke stehen an Land.'),
+  hang: tr('Zu steil hier, der Boden muss eben sein.'),
+  gebaeude: tr('Da steht schon ein Gebäude.'),
+  bauplatz: tr('Das ist der Bauplatz einer Anlage.'),
+  weg: tr('Auf dem Weg ist kein Platz, hier laufen die Leute.'),
+  deko: tr('Hier steht schon etwas.'),
+  rand: tr('So weit draußen geht es nicht, nur rund um den Hafen.'),
 };
 
 function el(tag, attrs = {}, ...kids) {
@@ -43,8 +44,8 @@ export function init(game) {
   // ---------------------------------------------------------------- Chip und Tafel
   const chip = el('button', { type: 'button', class: 'hm-px hm-chip kg-chip', 'aria-expanded': 'false', 'aria-controls': 'kg-tafel' },
     el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-gestalten)' }),
-    el('span', { class: 'hm-chip-text' }, 'Gestalten'));
-  const tafel = el('div', { id: 'kg-tafel', class: 'hm-px hm-tafel-px kg-tafel', hidden: true, role: 'group', 'aria-label': 'Frei gestalten' });
+    el('span', { class: 'hm-chip-text' }, tr('Gestalten')));
+  const tafel = el('div', { id: 'kg-tafel', class: 'hm-px hm-tafel-px kg-tafel', hidden: true, role: 'group', 'aria-label': tr('Frei gestalten') });
   const box = el('div', { id: 'hm-kreativ', class: 'kg', hidden: true }, chip, tafel);
   (document.getElementById('game') ?? document.body).append(box);
   game.oberflaeche?.ordnen?.();
@@ -83,19 +84,19 @@ export function init(game) {
     const max = game.kreativ.zahlen.maxStuecke;
     const sel = gewaehlt >= 0 ? game.kreativ.stuecke()[gewaehlt] : null;
     tafel.replaceChildren(
-      el('div', { class: 'kg-stuecke', role: 'radiogroup', 'aria-label': 'Stück zum Setzen' },
+      el('div', { class: 'kg-stuecke', role: 'radiogroup', 'aria-label': tr('Stück zum Setzen') },
         STUECKE.map((s) => el('button', { type: 'button', role: 'radio', class: 'kg-stueck', 'data-stueck': s.id, 'aria-checked': String(wahl === s.id && !sel), title: s.name, 'aria-label': s.name,
           onclick: (e) => { e.stopPropagation(); wahl = s.id; gewaehlt = -1; zeile = ''; zeigeAuswahl(); zeichne(); game.audio?.sfx?.('auswahl'); } },
         bild(s.sym), el('span', {}, s.kurz)))),
       el('div', { class: 'kg-werkzeug' },
-        el('button', { type: 'button', class: 'hm-px hm-knopf kg-drehen', disabled: !sel && zuletzt < 0, title: 'Drehen (Taste R)', onclick: (e) => { e.stopPropagation(); drehe(); } },
-          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-drehen)' }), 'Drehen'),
-        el('button', { type: 'button', class: 'hm-px hm-knopf kg-weg', disabled: !sel, title: 'Wegnehmen (Entf)', onclick: (e) => { e.stopPropagation(); wegnehmen(); } },
-          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-zu)' }), 'Weg'),
-        el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer kg-fertig', onclick: (e) => { e.stopPropagation(); auf(false); } }, 'Fertig')),
+        el('button', { type: 'button', class: 'hm-px hm-knopf kg-drehen', disabled: !sel && zuletzt < 0, title: tr('Drehen (Taste R)'), onclick: (e) => { e.stopPropagation(); drehe(); } },
+          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-drehen)' }), tr('Drehen')),
+        el('button', { type: 'button', class: 'hm-px hm-knopf kg-weg', disabled: !sel, title: tr('Wegnehmen (Entf)'), onclick: (e) => { e.stopPropagation(); wegnehmen(); } },
+          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: tr('--sym: var(--px-zu)') }), tr('Weg')),
+        el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer kg-fertig', onclick: (e) => { e.stopPropagation(); auf(false); } }, tr('Fertig'))),
       el('p', { class: `kg-zeile${zeileFehler && zeile ? ' fehler' : ''}`, role: 'status' },
-        zeile || (sel ? `${stueckDef(sel.a)?.name ?? 'Stück'} gewählt: drehen, wegnehmen oder woandershin ${wort('tippen', 'klicken')}.`
-          : `${wort('Tippe', 'Klicke')} aufs Land: ${stueckDef(wahl)?.name ?? 'Stück'} setzen.`),
+        zeile || (sel ? tr('{x} gewählt: drehen, wegnehmen oder woandershin {wort}.', { x: stueckDef(sel.a)?.name ?? tr('Stück'), wort: wort('tippen', 'klicken') })
+          : `${wort(tr('Tippe'), tr('Klicke'))} aufs Land: ${stueckDef(wahl)?.name ?? tr('Stück')} setzen.`),
         el('span', { class: 'kg-zahl' }, `${n}/${max}`)),
     );
   }
@@ -154,7 +155,7 @@ export function init(game) {
       // Ausgewähltes Stück woandershin setzen (verschieben)
       const s = game.kreativ.stuecke()[gewaehlt];
       const r = game.verschoenern?.platzFrei?.(p.x, p.z, stueckDef(s.a)?.r ?? 1, gewaehlt);
-      if (!r?.ok) { blitz(p.x, p.z, false); sage(GRUND[r?.grund] ?? 'Hier ist kein Platz.', true); game.audio?.sfx?.('fehler'); return; }
+      if (!r?.ok) { blitz(p.x, p.z, false); sage(GRUND[r?.grund] ?? tr('Hier ist kein Platz.'), true); game.audio?.sfx?.('fehler'); return; }
       game.kreativ.verschieben(gewaehlt, p.x, p.z, stueckDef(s.a)?.blick ? drehungFuer(s.a, p.x, p.z) : null);
       blitz(p.x, p.z, true);
       game.audio?.sfx?.('bauen');
@@ -166,10 +167,10 @@ export function init(game) {
     const def = stueckDef(wahl);
     if (!def) return;
     const r = game.verschoenern?.platzFrei?.(p.x, p.z, def.r);
-    if (!r?.ok) { blitz(p.x, p.z, false); sage(GRUND[r?.grund] ?? 'Hier ist kein Platz.', true); game.audio?.sfx?.('fehler'); return; }
+    if (!r?.ok) { blitz(p.x, p.z, false); sage(GRUND[r?.grund] ?? tr('Hier ist kein Platz.'), true); game.audio?.sfx?.('fehler'); return; }
     const neu = game.kreativ.setzen(def.id, p.x, p.z, drehungFuer(def.id, p.x, p.z));
     if (!neu.ok) {
-      sage(neu.grund === 'voll' ? `Mehr als ${game.kreativ.zahlen.maxStuecke} Stücke gehen nicht. Nimm eins weg.` : 'Das geht gerade nicht.', true);
+      sage(neu.grund === 'voll' ? tr('Mehr als {maxStuecke} Stücke gehen nicht. Nimm eins weg.', { maxStuecke: game.kreativ.zahlen.maxStuecke }) : tr('Das geht gerade nicht.'), true);
       game.audio?.sfx?.('fehler');
       return;
     }
@@ -199,7 +200,7 @@ export function init(game) {
     gewaehlt = -1;
     zuletzt = -1;
     game.audio?.sfx?.('abbrechen');
-    sage(`${stueckDef(s?.a)?.name ?? 'Stück'} weggenommen.`);
+    sage(`${stueckDef(s?.a)?.name ?? tr('Stück')} weggenommen.`);
     zeigeAuswahl();
   }
 
@@ -336,25 +337,6 @@ function stil() {
   if (document.getElementById('kg-stil')) return;
   const s = document.createElement('style');
   s.id = 'kg-stil';
-  s.textContent = `
-#hm-kreativ[hidden] { display: none !important; }
-/* Kreativmodus: keine Tagesziele (features/tagesziele.js), es gibt nichts zu verdienen */
-body.hm-kreativ .hm-tafel { display: none !important; }
-.hm-neu .kg-chip .hm-sym { color: var(--hm-meer, #23897d); }
-.hm-neu .kg-chip[aria-expanded="true"] .hm-sym { color: inherit; }
-.hm-neu .kg-tafel { width: min(300px, calc(100vw - 24px)) !important; max-height: none !important; padding: 6px 8px !important; }
-.kg-stuecke { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 0 0 5px; }
-.kg-stueck { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 1px; border: 2px solid transparent;
-  background: var(--hm-mulde, #e9dfca); color: var(--hm-tinte, #24364a); font-family: var(--hm-pixel, inherit); font-size: 11px; line-height: 1; cursor: pointer; }
-.kg-stueck[aria-checked="true"] { border-color: var(--hm-tinte, #24364a); background: #fffaf0; box-shadow: inset 0 -3px 0 var(--hm-gold, #f2c14e); }
-.kg-bild { display: block; width: 24px; height: 24px; background: center / contain no-repeat; image-rendering: pixelated; }
-.kg-werkzeug { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
-.hm-neu .kg-werkzeug .hm-knopf { margin-top: 0 !important; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 2px 4px; font-size: calc(var(--hm-s, 14px)); }
-.hm-neu .kg-werkzeug .hm-knopf:disabled { opacity: 0.45; cursor: default; }
-.kg-werkzeug .hm-sym { display: inline-block; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; }
-.kg-zeile { display: flex; gap: 8px; align-items: baseline; margin: 5px 0 0; line-height: 1.2; font-size: 0.92em; }
-.kg-zeile.fehler { color: #b8473a; font-weight: 650; }
-.kg-zahl { margin-left: auto; flex: none; font-size: 0.85em; opacity: 0.7; font-weight: 400; color: var(--hm-tinte, #24364a); }
-`;
+  s.textContent = tr('\n#hm-kreativ[hidden] { display: none !important; }\n/* Kreativmodus: keine Tagesziele (features/tagesziele.js), es gibt nichts zu verdienen */\nbody.hm-kreativ .hm-tafel { display: none !important; }\n.hm-neu .kg-chip .hm-sym { color: var(--hm-meer, #23897d); }\n.hm-neu .kg-chip[aria-expanded="true"] .hm-sym { color: inherit; }\n.hm-neu .kg-tafel { width: min(300px, calc(100vw - 24px)) !important; max-height: none !important; padding: 6px 8px !important; }\n.kg-stuecke { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 0 0 5px; }\n.kg-stueck { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 1px; border: 2px solid transparent;\n  background: var(--hm-mulde, #e9dfca); color: var(--hm-tinte, #24364a); font-family: var(--hm-pixel, inherit); font-size: 11px; line-height: 1; cursor: pointer; }\n.kg-stueck[aria-checked="true"] { border-color: var(--hm-tinte, #24364a); background: #fffaf0; box-shadow: inset 0 -3px 0 var(--hm-gold, #f2c14e); }\n.kg-bild { display: block; width: 24px; height: 24px; background: center / contain no-repeat; image-rendering: pixelated; }\n.kg-werkzeug { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }\n.hm-neu .kg-werkzeug .hm-knopf { margin-top: 0 !important; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 2px 4px; font-size: calc(var(--hm-s, 14px)); }\n.hm-neu .kg-werkzeug .hm-knopf:disabled { opacity: 0.45; cursor: default; }\n.kg-werkzeug .hm-sym { display: inline-block; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; }\n.kg-zeile { display: flex; gap: 8px; align-items: baseline; margin: 5px 0 0; line-height: 1.2; font-size: 0.92em; }\n.kg-zeile.fehler { color: #b8473a; font-weight: 650; }\n.kg-zahl { margin-left: auto; flex: none; font-size: 0.85em; opacity: 0.7; font-weight: 400; color: var(--hm-tinte, #24364a); }\n');
   document.head.append(s);
 }

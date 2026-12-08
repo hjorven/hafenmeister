@@ -10,6 +10,7 @@
 
 import { aufbauenAusAltstand } from '../ui/logbuch-daten.js';
 import { flaggeSauber } from '../data/hafenflagge.js';
+import { tr as tr_ } from '../i18n.js';
 
 export const SAVE_FORMAT = 'hafenmeister-spielstand';
 export const SAVE_VERSION = 4;
@@ -94,7 +95,7 @@ export function storageAvailable() {
 
 export function wrap(game, now = new Date()) {
   if (game === null || typeof game !== 'object' || Array.isArray(game)) {
-    throw new SaveError('ungueltig', 'Der Spielzustand muss ein Objekt sein.');
+    throw new SaveError('ungueltig', tr_('Der Spielzustand muss ein Objekt sein.'));
   }
   return {
     format: SAVE_FORMAT,
@@ -110,27 +111,27 @@ export function wrap(game, now = new Date()) {
  */
 export function unwrap(data) {
   if (data === null || typeof data !== 'object') {
-    throw new SaveError('ungueltig', 'Das ist kein Hafenmeister-Spielstand.');
+    throw new SaveError('ungueltig', tr_('Das ist kein Hafenmeister-Spielstand.'));
   }
   if (data.format !== SAVE_FORMAT) {
-    throw new SaveError('ungueltig', 'Das ist kein Hafenmeister-Spielstand.');
+    throw new SaveError('ungueltig', tr_('Das ist kein Hafenmeister-Spielstand.'));
   }
   let version = data.version;
   if (!Number.isInteger(version) || version < 1) {
-    throw new SaveError('ungueltig', 'Der Spielstand hat keine gültige Version.');
+    throw new SaveError('ungueltig', tr_('Der Spielstand hat keine gültige Version.'));
   }
   if (version > SAVE_VERSION) {
-    throw new SaveError('zu-neu',
-      'Dieser Spielstand stammt aus einer neueren Version des Spiels. Bitte die Seite neu laden.');
+    throw new SaveError(tr_('zu-neu'),
+      tr_('Dieser Spielstand stammt aus einer neueren Version des Spiels. Bitte die Seite neu laden.'));
   }
   let game = data.spiel;
   if (game === null || typeof game !== 'object' || Array.isArray(game)) {
-    throw new SaveError('ungueltig', 'Der Spielstand ist beschädigt.');
+    throw new SaveError('ungueltig', tr_('Der Spielstand ist beschädigt.'));
   }
   while (version < SAVE_VERSION) {
     const step = MIGRATIONS[version];
     if (typeof step !== 'function') {
-      throw new SaveError('ungueltig', `Spielstand Version ${version} kann nicht umgebaut werden.`);
+      throw new SaveError('ungueltig', tr_('Spielstand Version {version} kann nicht umgebaut werden.', { version }));
     }
     game = step(game);
     version += 1;
@@ -142,7 +143,7 @@ function parse(text) {
   try {
     return JSON.parse(text);
   } catch {
-    throw new SaveError('ungueltig', 'Die Datei ist kein gültiger Spielstand.');
+    throw new SaveError('ungueltig', tr_('Die Datei ist kein gültiger Spielstand.'));
   }
 }
 
@@ -270,10 +271,10 @@ export function exportText(game) {
  */
 export function importText(text) {
   if (typeof text !== 'string' || text.trim() === '') {
-    throw new SaveError('ungueltig', 'Die Datei ist leer.');
+    throw new SaveError('ungueltig', tr_('Die Datei ist leer.'));
   }
   if (text.length > MAX_IMPORT_BYTES) {
-    throw new SaveError('ungueltig', 'Die Datei ist zu groß für einen Spielstand.');
+    throw new SaveError('ungueltig', tr_('Die Datei ist zu groß für einen Spielstand.'));
   }
   const t = text.replace(/^\ufeff/, '').trim();
   if (t.startsWith(ALT_EXPORT_PREFIX)) return altenStandLesen(alterKurztext(t));
@@ -291,7 +292,7 @@ function alterKurztext(text) {
   try {
     bin = atob(text.slice(ALT_EXPORT_PREFIX.length).replace(/\s+/g, ''));
   } catch {
-    throw new SaveError('ungueltig', 'Der Spielstand ist beschädigt.');
+    throw new SaveError('ungueltig', tr_('Der Spielstand ist beschädigt.'));
   }
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   return parse(new TextDecoder().decode(bytes));
@@ -301,7 +302,7 @@ function alterKurztext(text) {
 export function altenStandLesen(data) {
   if (data === null || typeof data !== 'object' || Array.isArray(data)
     || typeof data.version !== 'number' || !('day' in data) || !('boats' in data)) {
-    throw new SaveError('ungueltig', 'Das ist kein Hafenmeister-Spielstand.');
+    throw new SaveError('ungueltig', tr_('Das ist kein Hafenmeister-Spielstand.'));
   }
   // Ein alter Stand hat keinen Umschlag und damit keine Version: wie Version 1 umbauen,
   // sonst fehlen später Felder wie modules.stegbild.nr (MIGRATIONS füllen nur Fehlendes).
@@ -332,7 +333,7 @@ export async function exportGame(game, { preferShare = isTouchDevice(), hafenNam
     const file = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Hafenmeister Spielstand' });
+        await navigator.share({ files: [file], title: tr_('Hafenmeister Spielstand') });
         updateMeta({ zuletztExportiert: new Date().toISOString() });
         return 'geteilt';
       } catch (err) {
@@ -358,9 +359,9 @@ export async function exportGame(game, { preferShare = isTouchDevice(), hafenNam
 
 /** Liest eine gewählte Datei (File) und gibt eine Liste { name, spiel } zurück (siehe importInhalt). */
 export async function importFile(file) {
-  if (!file) throw new SaveError('abgebrochen', 'Keine Datei gewählt.');
+  if (!file) throw new SaveError('abgebrochen', tr_('Keine Datei gewählt.'));
   if (file.size > MAX_IMPORT_BYTES * 8) {
-    throw new SaveError('ungueltig', 'Die Datei ist zu groß für einen Spielstand.');
+    throw new SaveError('ungueltig', tr_('Die Datei ist zu groß für einen Spielstand.'));
   }
   return importInhalt(await file.text());
 }
@@ -386,15 +387,15 @@ export function sammlungText(plaetze, now = new Date()) {
  */
 export function importInhalt(text) {
   if (typeof text !== 'string' || text.trim() === '') {
-    throw new SaveError('ungueltig', 'Die Datei ist leer.');
+    throw new SaveError('ungueltig', tr_('Die Datei ist leer.'));
   }
   const t = text.replace(/^\ufeff/, '').trim();
   if (t.startsWith('{') && t.includes(SAMMLUNG_FORMAT)) {
     const data = parse(t);
     if (data?.format === SAMMLUNG_FORMAT) {
-      if (!Array.isArray(data.plaetze)) throw new SaveError('ungueltig', 'Die Datei ist beschädigt.');
+      if (!Array.isArray(data.plaetze)) throw new SaveError('ungueltig', tr_('Die Datei ist beschädigt.'));
       const liste = data.plaetze.map((p) => ({ name: typeof p?.name === 'string' ? p.name : '', spiel: unwrap(p).game }));
-      if (!liste.length) throw new SaveError('ungueltig', 'In der Datei ist kein Hafen.');
+      if (!liste.length) throw new SaveError('ungueltig', tr_('In der Datei ist kein Hafen.'));
       return liste;
     }
   }
@@ -409,7 +410,7 @@ export async function exportDatei(text, name, { preferShare = isTouchDevice(), m
     const file = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Hafenmeister Spielstände' });
+        await navigator.share({ files: [file], title: tr_('Hafenmeister Spielstände') });
         if (merken) updateMeta({ zuletztExportiert: new Date().toISOString() });
         return 'geteilt';
       } catch (err) {
@@ -445,14 +446,14 @@ export function pickAndImport() {
       const file = input.files && input.files[0];
       input.remove();
       if (!file) {
-        reject(new SaveError('abgebrochen', 'Keine Datei gewählt.'));
+        reject(new SaveError('abgebrochen', tr_('Keine Datei gewählt.')));
         return;
       }
       importFile(file).then(resolve, reject);
     }, { once: true });
     input.addEventListener('cancel', () => {
       input.remove();
-      reject(new SaveError('abgebrochen', 'Keine Datei gewählt.'));
+      reject(new SaveError('abgebrochen', tr_('Keine Datei gewählt.')));
     }, { once: true });
     document.body.appendChild(input);
     input.click();

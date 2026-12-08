@@ -25,9 +25,10 @@ import { regelnBereit } from './regeln-bereit.js';
 import { uhrzeitText } from '../ui/vorschau.js';
 import { pixelBild } from '../ui/pixel-symbole.js';
 import { setzeRevier } from '../data/kuestennamen.js';
+import { tr } from '../i18n.js';
 
 // Pegel im Wetterknopf: am Scheitel Hoch- oder Niedrigwasser, dazwischen Flut (steigt) oder Ebbe (fällt)
-const PHASE_NAME = { hw: 'Hochwasser', nw: 'Niedrigwasser', flut: 'Flut', ebbe: 'Ebbe' };
+const PHASE_NAME = { hw: tr('Hochwasser'), nw: tr('Niedrigwasser'), flut: tr('Flut'), ebbe: tr('Ebbe') };
 const WINDSTAU = 0.8;          // m höher am Sturmtag (nur Bild)
 const meter = (x) => `${(Math.round(x * 10) / 10).toFixed(1).replace('.', ',')} m`;
 
@@ -67,13 +68,13 @@ export async function init(game) {
       if (G.zufahrtOffen(st(), ctx(), b)) {
         // Schleuse (Teil 4): Tor gerade zu
         if (G.schleuseOffen(st())) return null;
-        return `Die Schleuse ist gerade zu. Mit der nächsten Schleusung um etwa ${uhrzeitText(G.naechsteSchleusung(st()), ctx().rules)} Uhr läuft es ein.`;
+        return tr('Die Schleuse ist gerade zu. Mit der nächsten Schleusung um etwa {uhrzeitText} Uhr läuft es ein.', { uhrzeitText: uhrzeitText(G.naechsteSchleusung(st()), ctx().rules) });
       }
       const t = G.naechstesFenster(st(), ctx(), b);
       const tief = meter(b.draft);
       return t == null
-        ? `Ebbe: Mit ${tief} Tiefgang kommt es heute nicht mehr durch die Zufahrt. Es wartet ohne Eile bis zur Flut morgen früh.`
-        : `Ebbe: Mit ${tief} Tiefgang kommt es erst ab etwa ${uhrzeitText(t, ctx().rules)} Uhr durch die Zufahrt. Bis dahin wartet es ohne Eile.`;
+        ? tr('Ebbe: Mit {tief} Tiefgang kommt es heute nicht mehr durch die Zufahrt. Es wartet ohne Eile bis zur Flut morgen früh.', { tief })
+        : tr('Ebbe: Mit {tief} Tiefgang kommt es erst ab etwa {uhrzeitText} Uhr durch die Zufahrt. Bis dahin wartet es ohne Eile.', { tief, uhrzeitText: uhrzeitText(t, ctx().rules) });
     },
   };
 
@@ -87,21 +88,21 @@ export async function init(game) {
     const txt = document.createElement('div');
     const t = document.createElement('strong');
     const ph = G.phase(s, c);
-    t.textContent = `Gezeiten jetzt: ${game.gezeiten.chipText()}${ph === 'flut' ? ', das Wasser steigt' : ph === 'ebbe' ? ', das Wasser fällt' : ''}`;
+    t.textContent = tr('Gezeiten jetzt: {chipText}{x}', { chipText: game.gezeiten.chipText(), x: ph === 'flut' ? tr(', das Wasser steigt') : ph === 'ebbe' ? tr(', das Wasser fällt') : '' });
     txt.append(t, kurve(s, c));
     const sch = game.gezeiten.scheitel().filter((x) => x.clock <= (c.rules.dayLength ?? 90));   // bei Tageslicht
     if (sch.length) {
       const p = document.createElement('span');
-      p.textContent = sch.map((x) => `${x.art === 'hw' ? 'Hochwasser' : 'Niedrigwasser'} ${x.uhr} Uhr`).join(', ');
+      p.textContent = sch.map((x) => tr('{x} {uhr} Uhr', { x: x.art === 'hw' ? tr('Hochwasser') : tr('Niedrigwasser'), uhr: x.uhr })).join(', ');
       txt.append(p);
     }
     const p2 = document.createElement('span');
     const tg = game.gezeiten.tiefgangJetzt();
     // Bei Niedrigwasser in Stufe 1 und 2 fällt der Priel fast trocken: dann sagen, wann wieder Boote kommen
     const ab = tg < 0.1 ? G.naechstesFenster(s, c, { draft: 0.1 }) : null;
-    p2.textContent = tg >= 0.1 ? `Zufahrt jetzt bis ${meter(tg)} Tiefgang.`
-      : ab != null ? `Der Priel ist gerade fast trocken. Ab etwa ${uhrzeitText(ab, c.rules)} Uhr kommen wieder Boote herein.`
-        : 'Der Priel ist gerade fast trocken. Erst die nächste Flut bringt wieder Boote herein.';
+    p2.textContent = tg >= 0.1 ? tr('Zufahrt jetzt bis {meter} Tiefgang.', { meter: meter(tg) })
+      : ab != null ? tr('Der Priel ist gerade fast trocken. Ab etwa {uhrzeitText} Uhr kommen wieder Boote herein.', { uhrzeitText: uhrzeitText(ab, c.rules) })
+        : tr('Der Priel ist gerade fast trocken. Erst die nächste Flut bringt wieder Boote herein.');
     txt.append(p2);
     row.append(txt);
     return row;
@@ -134,7 +135,7 @@ export async function init(game) {
     const jetzt = document.createElementNS(ns, 'rect');
     jetzt.setAttribute('x', String(Math.round((Math.min(ende, s.clock ?? 0) / ende) * B) - 1));
     jetzt.setAttribute('y', '0'); jetzt.setAttribute('width', '2'); jetzt.setAttribute('height', String(H));
-    jetzt.setAttribute('class', 'wp-tide-jetzt');
+    jetzt.setAttribute('class', tr('wp-tide-jetzt'));
     svg.append(flaeche, linie, jetzt);
     return svg;
   }
@@ -146,8 +147,8 @@ export async function init(game) {
     if (m.erklaert || !(game.speed > 0)) return;
     if (!s.queue.some((id) => s.boats[id]?.flut != null)) return;
     m.erklaert = true;
-    game.banner?.zeige?.('welle', 'Ebbe in der Zufahrt',
-      'Tiefgehende Boote warten an der Boje auf die Flut, ohne ungeduldig zu werden. Die Zeiten stehen im Wetterbericht.', 9);
+    game.banner?.zeige?.('welle', tr('Ebbe in der Zufahrt'),
+      tr('Tiefgehende Boote warten an der Boje auf die Flut, ohne ungeduldig zu werden. Die Zeiten stehen im Wetterbericht.'), 9);
   }
 
   // Pegel für die Landschaft (Wasserfläche, trockenfallendes Watt). region.js sendet ohne dieses Modul nichts.

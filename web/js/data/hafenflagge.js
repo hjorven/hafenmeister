@@ -7,6 +7,7 @@
 // Buchstaben, Ziffern, Leerzeichen und wenige Satzzeichen durch, schneidet nach Zeichen (nicht nach
 // UTF-16-Einheiten) und entfernt Steuer- und Richtungszeichen. Eine Flagge besteht nur aus IDs dieser
 // Datei; alles andere fällt beim Laden auf die Flagge aus dem Seed zurück.
+import { tr } from '../i18n.js';
 
 export const NAME_MAX = 32;
 
@@ -23,7 +24,7 @@ export function zeichenKuerzen(text, max) {
  * Sauberer Hafenname: höchstens NAME_MAX Zeichen, nur erlaubte Zeichen, Leerraum zusammengefasst.
  * Leer (oder nur Verbotenes) gibt den Ersatz zurück.
  */
-export function hafenNameSauber(name, ersatz = 'Mein Hafen') {
+export function hafenNameSauber(name, ersatz = tr('Mein Hafen')) {
   let n = String(name ?? '');
   try { n = n.normalize('NFC'); } catch { /* sehr alte Browser */ }
   n = n.replace(/\s+/gu, ' ').replace(NICHT_ERLAUBT, '').replace(/ {2,}/g, ' ').trim();
@@ -40,17 +41,17 @@ export const FLAGGE_H = 16;
 
 /** Farben (Pixel-Palette, kräftig wie Flaggentuch). Reihenfolge = Reihenfolge der Auswahl. */
 export const FLAGGEN_FARBEN = [
-  { id: 'weiss', name: 'Weiß', hex: '#f6f3ec' },
-  { id: 'rot', name: 'Rot', hex: '#d9443b' },
-  { id: 'blau', name: 'Blau', hex: '#2f6db5' },
-  { id: 'marine', name: 'Marineblau', hex: '#1f3555' },
-  { id: 'himmel', name: 'Himmelblau', hex: '#6fb5e0' },
-  { id: 'gelb', name: 'Gelb', hex: '#f2c14e' },
-  { id: 'gruen', name: 'Grün', hex: '#3f8f55' },
-  { id: 'tuerkis', name: 'Türkis', hex: '#23897d' },
-  { id: 'orange', name: 'Orange', hex: '#f08a24' },
-  { id: 'bordeaux', name: 'Bordeaux', hex: '#8c2a3c' },
-  { id: 'schwarz', name: 'Schwarz', hex: '#283648' },
+  { id: 'weiss', name: tr('Weiß'), hex: '#f6f3ec' },
+  { id: 'rot', name: tr('Rot'), hex: '#d9443b' },
+  { id: 'blau', name: tr('Blau'), hex: '#2f6db5' },
+  { id: 'marine', name: tr('Marineblau'), hex: '#1f3555' },
+  { id: 'himmel', name: tr('Himmelblau'), hex: '#6fb5e0' },
+  { id: 'gelb', name: tr('Gelb'), hex: '#f2c14e' },
+  { id: 'gruen', name: tr('Grün'), hex: '#3f8f55' },
+  { id: 'tuerkis', name: tr('Türkis'), hex: '#23897d' },
+  { id: 'orange', name: tr('Orange'), hex: '#f08a24' },
+  { id: 'bordeaux', name: tr('Bordeaux'), hex: '#8c2a3c' },
+  { id: 'schwarz', name: tr('Schwarz'), hex: '#283648' },
 ];
 // Maps statt Objekte: "__proto__" oder "constructor" aus einem präparierten Stand sind keine IDs
 const FARBE_MAP = new Map(FLAGGEN_FARBEN.map((f) => [f.id, f]));
@@ -59,12 +60,12 @@ const FARBE_MAP = new Map(FLAGGEN_FARBEN.map((f) => [f.id, f]));
 // x 0..23 (0 = am Mast), y 0..15 (0 = oben). zeichenAt: Mitte des Zeichens.
 const B = FLAGGE_B, H = FLAGGE_H;
 export const FLAGGEN_MUSTER = [
-  { id: 'einfarbig', name: 'Einfarbig', felder: 1, feld: () => 0, zeichenAt: [12, 8] },
-  { id: 'quer', name: 'Zwei Streifen', felder: 2, feld: (x, y) => (y < H / 2 ? 0 : 1), zeichenAt: [12, 8] },
-  { id: 'drei', name: 'Drei Streifen', felder: 3, feld: (x, y) => (y < 5 ? 0 : y < 11 ? 1 : 2), zeichenAt: [12, 8] },
-  { id: 'senkrecht', name: 'Drei Bahnen', felder: 3, feld: (x) => (x < 8 ? 0 : x < 16 ? 1 : 2), zeichenAt: [12, 8] },
+  { id: 'einfarbig', name: tr('Einfarbig'), felder: 1, feld: () => 0, zeichenAt: [12, 8] },
+  { id: 'quer', name: tr('Zwei Streifen'), felder: 2, feld: (x, y) => (y < H / 2 ? 0 : 1), zeichenAt: [12, 8] },
+  { id: 'drei', name: tr('Drei Streifen'), felder: 3, feld: (x, y) => (y < 5 ? 0 : y < 11 ? 1 : 2), zeichenAt: [12, 8] },
+  { id: 'senkrecht', name: tr('Drei Bahnen'), felder: 3, feld: (x) => (x < 8 ? 0 : x < 16 ? 1 : 2), zeichenAt: [12, 8] },
   {
-    id: 'kreuz', name: 'Nordisches Kreuz', felder: 3, zeichenAt: [4, 3],
+    id: 'kreuz', name: tr('Nordisches Kreuz'), felder: 3, zeichenAt: [4, 3],
     // Skandinavisches Kreuz, zum Mast hin versetzt; Feld 2 ist der schmale Innenstreifen
     feld: (x, y) => {
       const innen = (x >= 8 && x <= 9) || (y >= 7 && y <= 8);
@@ -72,15 +73,15 @@ export const FLAGGEN_MUSTER = [
       return innen ? 2 : aussen ? 1 : 0;
     },
   },
-  { id: 'schraeg', name: 'Schräg geteilt', felder: 2, feld: (x, y) => (x * H < (H - 1 - y) * B ? 0 : 1), zeichenAt: [6, 4] },
-  { id: 'viertel', name: 'Geviertelt', felder: 2, feld: (x, y) => ((x < B / 2) === (y < H / 2) ? 0 : 1), zeichenAt: [6, 4] },
-  { id: 'keil', name: 'Keil am Mast', felder: 2, feld: (x, y) => (x <= 11 - Math.abs(y - 7.5) * 1.45 ? 1 : 0), zeichenAt: [4, 8] },
+  { id: 'schraeg', name: tr('Schräg geteilt'), felder: 2, feld: (x, y) => (x * H < (H - 1 - y) * B ? 0 : 1), zeichenAt: [6, 4] },
+  { id: 'viertel', name: tr('Geviertelt'), felder: 2, feld: (x, y) => ((x < B / 2) === (y < H / 2) ? 0 : 1), zeichenAt: [6, 4] },
+  { id: 'keil', name: tr('Keil am Mast'), felder: 2, feld: (x, y) => (x <= 11 - Math.abs(y - 7.5) * 1.45 ? 1 : 0), zeichenAt: [4, 8] },
   {
-    id: 'rand', name: 'Mit Rand', felder: 2, zeichenAt: [12, 8],
+    id: 'rand', name: tr('Mit Rand'), felder: 2, zeichenAt: [12, 8],
     feld: (x, y) => (x < 2 || y < 2 || x > B - 3 || y > H - 3 ? 1 : 0),
   },
   {
-    id: 'stander', name: 'Stander', felder: 2, zeichenAt: [6, 8],
+    id: 'stander', name: tr('Stander'), felder: 2, zeichenAt: [6, 8],
     // Dreieckiger Vereinsstander: außerhalb des Dreiecks kein Tuch, Feld 1 ist ein Streifen in der Mitte
     feld: (x, y) => {
       const halb = 7.9 * (1 - x / B);
@@ -93,16 +94,16 @@ const MUSTER_MAP = new Map(FLAGGEN_MUSTER.map((m) => [m.id, m]));
 
 // Zeichen als 9 x 9 Pixel ('#' = Zeichenfarbe)
 export const FLAGGEN_ZEICHEN = [
-  { id: 'keins', name: 'Ohne', pixel: null },
-  { id: 'anker', name: 'Anker', pixel: ['....#....', '...#.#...', '....#....', '..#####..', '....#....', '....#....', '#...#...#', '.#..#..#.', '..#####..'] },
-  { id: 'stern', name: 'Stern', pixel: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'] },
-  { id: 'moewe', name: 'Möwe', pixel: ['.........', '.........', '##.....##', '.##...##.', '..##.##..', '...###...', '....#....', '.........', '.........'] },
-  { id: 'fisch', name: 'Fisch', pixel: ['.........', '..####...', '.######.#', '##.######', '########.', '.######.#', '..####...', '.........', '.........'] },
-  { id: 'krone', name: 'Krone', pixel: ['.........', '#...#...#', '##.###.##', '#########', '#########', '#########', '.#######.', '.........', '.........'] },
-  { id: 'welle', name: 'Welle', pixel: ['.........', '..###....', '.#...#..#', '#.....##.', '.........', '..###....', '.#...#..#', '#.....##.', '.........'] },
-  { id: 'kompass', name: 'Kompass', pixel: ['....#....', '....#....', '...###...', '..#.#.#..', '#########', '..#.#.#..', '...###...', '....#....', '....#....'] },
-  { id: 'herz', name: 'Herz', pixel: ['.........', '.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'] },
-  { id: 'leuchtturm', name: 'Leuchtturm', pixel: ['...###...', '#..###..#', '...###...', '...#.#...', '..##.##..', '..#...#..', '..##.##..', '.#.....#.', '#########'] },
+  { id: 'keins', name: tr('Ohne'), pixel: null },
+  { id: 'anker', name: tr('Anker'), pixel: ['....#....', '...#.#...', '....#....', '..#####..', '....#....', '....#....', '#...#...#', '.#..#..#.', '..#####..'] },
+  { id: 'stern', name: tr('Stern'), pixel: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'] },
+  { id: 'moewe', name: tr('Möwe'), pixel: ['.........', '.........', '##.....##', '.##...##.', '..##.##..', '...###...', '....#....', '.........', '.........'] },
+  { id: 'fisch', name: tr('Fisch'), pixel: ['.........', '..####...', '.######.#', '##.######', '########.', '.######.#', '..####...', '.........', '.........'] },
+  { id: 'krone', name: tr('Krone'), pixel: ['.........', '#...#...#', '##.###.##', '#########', '#########', '#########', '.#######.', '.........', '.........'] },
+  { id: 'welle', name: tr('Welle'), pixel: ['.........', '..###....', '.#...#..#', '#.....##.', '.........', '..###....', '.#...#..#', '#.....##.', '.........'] },
+  { id: 'kompass', name: tr('Kompass'), pixel: ['....#....', '....#....', '...###...', '..#.#.#..', '#########', '..#.#.#..', '...###...', '....#....', '....#....'] },
+  { id: 'herz', name: tr('Herz'), pixel: ['.........', '.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'] },
+  { id: 'leuchtturm', name: tr('Leuchtturm'), pixel: ['...###...', '#..###..#', '...###...', '...#.#...', '..##.##..', '..#...#..', '..##.##..', '.#.....#.', '#########'] },
 ];
 const ZEICHEN_MAP = new Map(FLAGGEN_ZEICHEN.map((z) => [z.id, z]));
 
@@ -229,5 +230,5 @@ export function flaggeBeschreibung(flagge) {
   const m = MUSTER_MAP.get(f.muster);
   const farben = f.farben.slice(0, m.felder).map((id) => FARBE_MAP.get(id).name);
   const z = ZEICHEN_MAP.get(f.zeichen);
-  return `${m.name} in ${farben.join(', ')}${z?.pixel ? ` mit ${z.name}` : ''}`;
+  return `${m.name} in ${farben.join(', ')}${z?.pixel ? tr(' mit {name}', { name: z.name }) : ''}`;
 }

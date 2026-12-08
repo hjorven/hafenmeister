@@ -8,6 +8,7 @@
 import { ECONOMY } from './economy.js';
 import { WUNSCH_FLAGGE, SIGNALBUCH, FLAGGEN_IM_SPIEL, AUSLAUFEN } from './signalflaggen.js';
 import { VERSORGUNG_TEXTE, ANGEBOT_TEXTE } from './wuensche-texte.js';
+import { tr } from '../i18n.js';
 
 export const PALETTE = {
   k: '#24364a', r: '#c8202f', g: '#2e9b4f', y: '#f2c014', w: '#f6f3ea', b: '#8a5a2b', l: '#8fcbe0',
@@ -15,126 +16,126 @@ export const PALETTE = {
 };
 
 export const GRUPPEN = [
-  { id: 'flaggen', name: 'Signalflaggen' },
-  { id: 'seezeichen', name: 'Seezeichen und Bojen' },
-  { id: 'lichter', name: 'Feuer und Lichter' },
-  { id: 'knoten', name: 'Knoten' },
+  { id: 'flaggen', name: tr('Signalflaggen') },
+  { id: 'seezeichen', name: tr('Seezeichen und Bojen') },
+  { id: 'lichter', name: tr('Feuer und Lichter') },
+  { id: 'knoten', name: tr('Knoten') },
 ];
 
 // id, gruppe, name, text (was es ist), wo (wo man es im Spiel sieht, auch als Hinweis, solange es fehlt)
 export const WISSEN = [
   {
-    id: 'warteboje', gruppe: 'seezeichen', name: 'Warteboje',
-    text: 'Eine gelbe Boje vor den Stegen. Hier macht ein Boot fest und wartet, bis du ihm eine Box gibst.',
-    wo: 'Sobald das erste Boot an der Warteboje wartet.',
+    id: 'warteboje', gruppe: 'seezeichen', name: tr('Warteboje'),
+    text: tr('Eine gelbe Boje vor den Stegen. Hier macht ein Boot fest und wartet, bis du ihm eine Box gibst.'),
+    wo: tr('Sobald das erste Boot an der Warteboje wartet.'),
     bild: [
       '................', '................', '.......kk.......', '.......kk.......', '......kddk......', '.....kyyyyk.....',
       '....kyyyyyyk....', '...kyyyyyyyyk...', '...krrrrrrrrk...', '...kyyyyyyyyk...', '..llkyyyyyykll..', 'llllllkkkkkllll.',
       '.llllllllllllll.', '...llll..llll...', '................', '................'],
   },
   {
-    id: 'pricke', gruppe: 'seezeichen', name: 'Pricke',
-    text: 'Ein Reisigbesen auf einer Stange. Pricken stecken am Rand flacher Rinnen in Bodden und Haff, damit niemand auf Grund läuft.',
-    wo: 'An Küsten mit flacher Rinne in Stufe 1 und 2, sobald ein Boot hindurchfährt.',
+    id: 'pricke', gruppe: 'seezeichen', name: tr('Pricke'),
+    text: tr('Ein Reisigbesen auf einer Stange. Pricken stecken am Rand flacher Rinnen in Bodden und Haff, damit niemand auf Grund läuft.'),
+    wo: tr('An Küsten mit flacher Rinne in Stufe 1 und 2, sobald ein Boot hindurchfährt.'),
     bild: [
       '................', '....b.b..b......', '.....bbbb.b.....', '...b.bbbbb......', '....bbbbbbb.....', '.....bbbbb......',
       '.......k........', '.......k........', '.......k........', '.......k........', '.......k........', '.......k........',
       '..lllllkllll....', '.llllllkllllll..', '...llll.llll....', '................'],
   },
   {
-    id: 'muringboje', gruppe: 'seezeichen', name: 'Muringboje',
-    text: 'Eine Boje an einer schweren Kette mit einem Betonklotz am Grund. Wer hier festmacht, liegt günstig und dreht sich mit dem Wind um die Boje.',
-    wo: 'Im Bojenfeld (ab Stufe 2 zu bauen), sobald dort ein Boot festmacht.',
+    id: 'muringboje', gruppe: 'seezeichen', name: tr('Muringboje'),
+    text: tr('Eine Boje an einer schweren Kette mit einem Betonklotz am Grund. Wer hier festmacht, liegt günstig und dreht sich mit dem Wind um die Boje.'),
+    wo: tr('Im Bojenfeld (ab Stufe 2 zu bauen), sobald dort ein Boot festmacht.'),
     bild: [
       '................', '................', '.......kkk......', '......k...k.....', '.......kkk......', '.....kwwwwwk....',
       '....kwwwwwwwk...', '..llkrrrrrrrkll.', 'llllllkkkkkllll.', '.lllllllslllll..', '........s.......', '........s.......',
       '.......s........', '.......s........', '.....kkkkkk.....', '.....kddddk.....'],
   },
   {
-    id: 'regattatonne', gruppe: 'seezeichen', name: 'Regattatonne',
-    text: 'Eine große gelbe Tonne als Wendemarke. Die Luvtonne liegt gegen den Wind, dorthin kreuzen die Boote hinauf und laufen dann vor dem Wind zurück.',
-    wo: 'Draußen vor dem Hafen, wenn eine Regatta läuft.',
+    id: 'regattatonne', gruppe: 'seezeichen', name: tr('Regattatonne'),
+    text: tr('Eine große gelbe Tonne als Wendemarke. Die Luvtonne liegt gegen den Wind, dorthin kreuzen die Boote hinauf und laufen dann vor dem Wind zurück.'),
+    wo: tr('Draußen vor dem Hafen, wenn eine Regatta läuft.'),
     bild: [
       '................', '.......kk.......', '......kyyk......', '......kyyk......', '.....kyyyyk.....', '.....kyyyyk.....',
       '....kyyyyyyk....', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyyyyyyyyk...', '..lkkkkkkkkkkl..', 'lllllllllllllll.',
       '.lllll.llll.lll.', '................', '................', '................'],
   },
   {
-    id: 'molenfeuer', gruppe: 'lichter', name: 'Molenfeuer',
-    text: 'Zwei kleine Türme auf den Molenköpfen. Wer in den Hafen einläuft, hat Grün an Steuerbord und Rot an Backbord. Nachts blinken beide und zeigen die Einfahrt.',
-    wo: 'Nachts an den Molenköpfen, ab Stufe 3.',
+    id: 'molenfeuer', gruppe: 'lichter', name: tr('Molenfeuer'),
+    text: tr('Zwei kleine Türme auf den Molenköpfen. Wer in den Hafen einläuft, hat Grün an Steuerbord und Rot an Backbord. Nachts blinken beide und zeigen die Einfahrt.'),
+    wo: tr('Nachts an den Molenköpfen, ab Stufe 3.'),
     bild: [
       '..h..........h..', '.hrh........hgh.', '..kk........kk..', '.krrk......kggk.', '.krrk......kggk.', '.kwwk......kwwk.',
       '.krrk......kggk.', '.kwwk......kwwk.', '.krrk......kggk.', 'kssssk....kssssk', 'kssssk....kssssk', 'lllllllllllllll.',
       '.llll.llll.llll.', '................', '................', '................'],
   },
   {
-    id: 'leuchtfeuer', gruppe: 'lichter', name: 'Leuchtfeuer',
-    text: 'Jeder Leuchtturm hat seine Kennung. Dieser blitzt einmal alle sechs Sekunden („Fl 6s“). So weiß man nachts, welcher Turm es ist.',
-    wo: 'Nachts an Küsten mit Leuchtturm.',
+    id: 'leuchtfeuer', gruppe: 'lichter', name: tr('Leuchtfeuer'),
+    text: tr('Jeder Leuchtturm hat seine Kennung. Dieser blitzt einmal alle sechs Sekunden („Fl 6s“). So weiß man nachts, welcher Turm es ist.'),
+    wo: tr('Nachts an Küsten mit Leuchtturm.'),
     bild: [
       'hh.....kk.....hh', '..hhh.khhk.hhh..', '.....kkkkkk.....', '......krrk......', '......krrk......', '.....kwwwwk.....',
       '.....kwwwwk.....', '.....krrrrk.....', '.....krrrrk.....', '....kwwwwwwk....', '....kwwwwwwk....', '....krrrrrrk....',
       '...kssssssssk...', '..kssssssssssk..', 'lllllllllllllll.', '.llll.llll.llll.'],
   },
   {
-    id: 'ankerlicht', gruppe: 'lichter', name: 'Ankerlicht',
-    text: 'Ein weißes Rundumlicht oben am Mast. Wer nachts vor Anker oder an einer Boje liegt, zeigt es, damit andere ihn sehen.',
-    wo: 'Nachts an Booten, die an einer Boje liegen.',
+    id: 'ankerlicht', gruppe: 'lichter', name: tr('Ankerlicht'),
+    text: tr('Ein weißes Rundumlicht oben am Mast. Wer nachts vor Anker oder an einer Boje liegt, zeigt es, damit andere ihn sehen.'),
+    wo: tr('Nachts an Booten, die an einer Boje liegen.'),
     bild: [
       '......hhh.......', '.....hhwhh......', '......hhh.......', '.......k........', '.......k........', '.......k........',
       '.......k........', '.......k........', '.......k........', '.......k........', '..kkkkkkkkkkkk..', '..kwwwwwwwwwwk..',
       '...kwwwwwwwwk...', 'llllkkkkkkkkllll', '.llllllllllllll.', '................'],
   },
   {
-    id: 'positionslichter', gruppe: 'lichter', name: 'Positionslichter',
-    text: 'Rot an Backbord, Grün an Steuerbord, Weiß am Heck. Wer nachts ein rotes Licht sieht, blickt auf die Backbordseite eines Boots und weiß, wohin es fährt.',
-    wo: 'Abends und nachts an Booten, die fahren.',
+    id: 'positionslichter', gruppe: 'lichter', name: tr('Positionslichter'),
+    text: tr('Rot an Backbord, Grün an Steuerbord, Weiß am Heck. Wer nachts ein rotes Licht sieht, blickt auf die Backbordseite eines Boots und weiß, wohin es fährt.'),
+    wo: tr('Abends und nachts an Booten, die fahren.'),
     bild: [
       '................', '.......hh.......', '.......hh.......', '.......kk.......', '.......kk.......', '......kddk......',
       '.....kwwwwk.....', '....kwwwwwwk....', '.rr.kwwwwwwk.gg.', 'rrrrkwwwwwwkgggg', '.rr.kwwwwwwk.gg.', '...kwwwwwwwwk...',
       '...kkkkkkkkkk...', 'llllllllllllllll', '.llll.llll.llll.', '................'],
   },
   {
-    id: 'klampenschlag', gruppe: 'knoten', name: 'Klampenschlag',
-    text: 'Die Leine einmal um die Klampe, dann in Achten darüber und mit einem Kopfschlag sichern. So macht man ein Boot am Steg fest, und es lässt sich schnell wieder lösen.',
-    wo: 'Sobald das erste Boot in einer Box festmacht.',
+    id: 'klampenschlag', gruppe: 'knoten', name: tr('Klampenschlag'),
+    text: tr('Die Leine einmal um die Klampe, dann in Achten darüber und mit einem Kopfschlag sichern. So macht man ein Boot am Steg fest, und es lässt sich schnell wieder lösen.'),
+    wo: tr('Sobald das erste Boot in einer Box festmacht.'),
     bild: [
       '................', '................', '................', '...oo......oo...', '....oo....oo....', '.....oo..oo.....',
       '..kkkkooookkkk..', '.ksssssoossssk..', '..kkkooookkkk...', '....oo.kk.oo....', '...oo..kk..oo...', '..oo..kkkk..oo..',
       '.oo..kddddk.....', 'oo..kddddddk....', '...kkkkkkkkkk...', '................'],
   },
   {
-    id: 'palstek', gruppe: 'knoten', name: 'Palstek',
-    text: 'Der König der Knoten: ein festes Auge, das sich nicht zuzieht und trotzdem leicht wieder aufgeht. Damit legt man die Leine um eine Boje oder einen Pfahl.',
-    wo: 'Wenn ein Boot an einer Muringboje im Bojenfeld festmacht.',
+    id: 'palstek', gruppe: 'knoten', name: tr('Palstek'),
+    text: tr('Der König der Knoten: ein festes Auge, das sich nicht zuzieht und trotzdem leicht wieder aufgeht. Damit legt man die Leine um eine Boje oder einen Pfahl.'),
+    wo: tr('Wenn ein Boot an einer Muringboje im Bojenfeld festmacht.'),
     bild: [
       '.......oo.......', '.......oo.......', '.......oo.......', '......oooo......', '.....oo..oo.....', '.....ooooooo....',
       '.....o.oo..o....', '....oo..oo.oo...', '...oo......oo...', '..oo........oo..', '..o..........o..', '..o..........o..',
       '..oo........oo..', '...oo......oo...', '....oooooooo....', '................'],
   },
   {
-    id: 'webeleinstek', gruppe: 'knoten', name: 'Webeleinstek',
-    text: 'Zwei Törns über Kreuz um eine Stange. Damit hängen die Fender an der Reling, und ihre Höhe lässt sich leicht verstellen.',
-    wo: 'Wenn zwei Boote im Päckchen liegen und Fender dazwischen hängen.',
+    id: 'webeleinstek', gruppe: 'knoten', name: tr('Webeleinstek'),
+    text: tr('Zwei Törns über Kreuz um eine Stange. Damit hängen die Fender an der Reling, und ihre Höhe lässt sich leicht verstellen.'),
+    wo: tr('Wenn zwei Boote im Päckchen liegen und Fender dazwischen hängen.'),
     bild: [
       '................', 'kkkkkkkkkkkkkkkk', 'sssssosssossssss', 'kkkkoookoookkkkk', '.....oo.oo......', '......ooo.......',
       '.......o........', '.......o........', '......kkk.......', '.....kwwwk......', '.....kwwwk......', '.....kwwwk......',
       '.....kwwwk......', '.....kwwwk......', '......kkk.......', '................'],
   },
   {
-    id: 'achtknoten', gruppe: 'knoten', name: 'Achtknoten',
-    text: 'Ein Stopperknoten in Form einer Acht am Ende der Schot. Er hält die Leine im Block, damit sie nicht ausrauscht. Den lernen die Kinder im Opti zuerst.',
-    wo: 'Beim Jugendtraining, wenn die Optis auf dem Wasser sind.',
+    id: 'achtknoten', gruppe: 'knoten', name: tr('Achtknoten'),
+    text: tr('Ein Stopperknoten in Form einer Acht am Ende der Schot. Er hält die Leine im Block, damit sie nicht ausrauscht. Den lernen die Kinder im Opti zuerst.'),
+    wo: tr('Beim Jugendtraining, wenn die Optis auf dem Wasser sind.'),
     bild: [
       '................', '.....oooo.......', '....oo..oo......', '....o....o......', '....oo..oo......', '.....oooo.......',
       '.....oooo.......', '....oo..oo......', '....o....o......', '....oo..oo......', '.....oooo.......', '........oo......',
       '.........oo.....', '..........oo....', '...........oo...', '................'],
   },
   {
-    id: 'rundtoern', gruppe: 'knoten', name: 'Rundtörn mit zwei halben Schlägen',
-    text: 'Die Leine einmal ganz um den Poller und mit zwei halben Schlägen sichern. Hält auch unter Zug, darum nimmt man ihn für die Schleppleine.',
-    wo: 'Wenn ein Havarist eingeschleppt wird.',
+    id: 'rundtoern', gruppe: 'knoten', name: tr('Rundtörn mit zwei halben Schlägen'),
+    text: tr('Die Leine einmal ganz um den Poller und mit zwei halben Schlägen sichern. Hält auch unter Zug, darum nimmt man ihn für die Schleppleine.'),
+    wo: tr('Wenn ein Havarist eingeschleppt wird.'),
     bild: [
       '................', '.....kkkkkk.....', '....kddddddk....', '.....kddddk.....', '.....kddddk.....', 'ooooooooooooo...',
       '....oddddddo....', '....oooooooo....', '.....kddddk.oo..', '.....kddddk..oo.', '.....kddddk...oo', '....kddddddk....',
@@ -161,10 +162,10 @@ export const FLAGGEN_WISSEN = FLAGGEN_IM_SPIEL.map((b) => {
     name: `${b} · ${SIGNALBUCH[b].name}`,
     echt: SIGNALBUCH[b].echt,
     hier: b === AUSLAUFEN
-      ? 'Das Boot legt gleich ab: Die Box wird bald frei.'
-      : `Der Gast wünscht sich ${t?.mit ?? wunsch}. Ist der Wunsch erfüllt, holt die Crew die Flagge ein.`,
-    merk: b === AUSLAUFEN ? 'P wie Peter, der Blaue Peter' : WUNSCH_FLAGGE[wunsch].merk,
-    wo: b === AUSLAUFEN ? 'Vor dem Auslaufen, an Booten, die heute abreisen.' : `Kommt ab Stufe ${ab}, wenn ein Gast ${t?.mit ?? wunsch} möchte.`,
+      ? tr('Das Boot legt gleich ab: Die Box wird bald frei.')
+      : tr('Der Gast wünscht sich {x}. Ist der Wunsch erfüllt, holt die Crew die Flagge ein.', { x: t?.mit ?? wunsch }),
+    merk: b === AUSLAUFEN ? tr('P wie Peter, der Blaue Peter') : WUNSCH_FLAGGE[wunsch].merk,
+    wo: b === AUSLAUFEN ? tr('Vor dem Auslaufen, an Booten, die heute abreisen.') : tr('Kommt ab Stufe {ab}, wenn ein Gast {x} möchte.', { ab, x: t?.mit ?? wunsch }),
     ab,
   };
 });

@@ -15,6 +15,7 @@
 // Felder je Art (TYPES): crew = [min, max] Menschen an Bord (docs/plan.md, Abschnitt 11a, M: 2 bis 5)
 
 // Grundfarben im Flat-Vector-Stil (aus docs/stile/bilder/02-flat-vector-max.png abgeleitet)
+import { tr } from '../../i18n.js';
 const C = {
   weiss: '#f4f1ea',
   creme: '#ece4d2',
@@ -58,7 +59,7 @@ export const MODELS = [
   {
     id: 'M1-1', typeId: 'M1', name: 'Jollenkreuzer', fromStage: 2,
     length: 6.6, beam: 2.5, draft: 0.3, airDraft: 9.0, mooring: 'box',
-    form: 'sehr flach und breit, Schwert statt Kiel, langer niedriger Aufbau',
+    form: tr('sehr flach und breit, Schwert statt Kiel, langer niedriger Aufbau'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.78, fullness: 0.8, freeboard: 0.5, sheerBow: 0.12, depth: 0.25, bottom: 'flach', bowOver: 0.1, sternOver: 0.02, keelPow: 3, keel: 'keiner', rudder: 'angehaengt' },
       cabins: [{ x0: -0.12, x1: 0.28, hw: 0.32, h: 0.38, inset: 0.05, rakeAft: 0.02, rakeFore: 0.12, taper: 0.25, windows: { kind: 'band', from: 0.35, to: 0.75 } }],
@@ -74,7 +75,7 @@ export const MODELS = [
   {
     id: 'M1-2', typeId: 'M1', name: 'Kleinkreuzer mit Hubkiel', fromStage: 2,
     length: 6.5, beam: 2.45, draft: 0.4, airDraft: 9.2, mooring: 'box',
-    form: 'hoher Aufbau, Kiel hochgekurbelt, Außenborder am Heck',
+    form: tr('hoher Aufbau, Kiel hochgekurbelt, Außenborder am Heck'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.82, fullness: 0.9, freeboard: 0.7, sheerBow: 0.14, depth: 0.35, bottom: 'v', bowOver: 0.06, sternOver: 0.01, keelPow: 4, keel: 'keiner', rudder: 'angehaengt' },
       cabins: [{ x0: -0.15, x1: 0.26, hw: 0.34, h: 0.62, inset: 0.07, rakeAft: 0.03, rakeFore: 0.1, taper: 0.2, windows: { kind: 'band', from: 0.4, to: 0.72 } }],
@@ -123,7 +124,7 @@ export const MODELS = [
   {
     id: 'M1-5', typeId: 'M1', name: 'Kleiner Trimaran', fromStage: 3,
     length: 7.4, beam: 2.6, draft: 0.3, airDraft: 10.0, mooring: 'box',
-    form: 'drei Rümpfe, Ausleger angeklappt (passt so in eine Box M, ausgeklappt 5,6 m breit)',
+    form: tr('drei Rümpfe, Ausleger angeklappt (passt so in eine Box M, ausgeklappt 5,6 m breit)'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.6, fullness: 0.9, freeboard: 0.7, sheerBow: 0.08, depth: 0.45, bottom: 'v', bowOver: 0.03, sternOver: 0.0, keelPow: 4, keel: 'keiner', rudder: 'spaten', beamScale: 0.5 },
       cabins: [{ x0: -0.12, x1: 0.2, hw: 0.4, h: 0.42, inset: 0.06, rakeAft: 0.02, rakeFore: 0.1, taper: 0.3, windows: { kind: 'band', from: 0.4, to: 0.75 } }],
@@ -141,7 +142,7 @@ export const MODELS = [
   {
     id: 'M2-1', typeId: 'M2', name: 'Folkeboot-Art', fromStage: 3,
     length: 7.6, beam: 2.2, draft: 1.2, airDraft: 9.8, mooring: 'box',
-    form: 'geklinkerter Langkieler, niedriger Aufbau, schräges Heck mit angehängtem Ruder',
+    form: tr('geklinkerter Langkieler, niedriger Aufbau, schräges Heck mit angehängtem Ruder'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.35, fullness: 1.1, freeboard: 0.6, sheerBow: 0.22, sheerStern: 0.12, depth: 0.5, bottom: 'rund', bowOver: 0.13, sternOver: 0.1, keelPow: 2.5, keel: 'lang', rudder: 'angehaengt', build: 'klinker' },
       cabins: [{ x0: -0.08, x1: 0.2, hw: 0.3, h: 0.32, inset: 0.04, rakeAft: 0.01, rakeFore: 0.06, taper: 0.35, windows: { kind: 'luken', count: 2, from: 0.35, to: 0.7 }, color: 'accent' }],
@@ -158,7 +159,7 @@ export const MODELS = [
   {
     id: 'M2-2', typeId: 'M2', name: 'Spitzgatter', fromStage: 3,
     length: 8.0, beam: 2.6, draft: 1.3, airDraft: 10.2, mooring: 'box',
-    form: 'Bug und Heck spitz, fülliger Rumpf, angehängtes Ruder',
+    form: tr('Bug und Heck spitz, fülliger Rumpf, angehängtes Ruder'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0, sternFullness: 0.7, fullness: 0.75, freeboard: 0.75, sheerBow: 0.2, sheerStern: 0.16, depth: 0.55, bottom: 'rund', bowOver: 0.07, sternOver: 0.05, keelPow: 2.5, keel: 'lang', rudder: 'angehaengt' },
       cabins: [{ x0: -0.12, x1: 0.2, hw: 0.32, h: 0.42, inset: 0.05, rakeAft: 0.01, rakeFore: 0.05, taper: 0.3, windows: { kind: 'luken', count: 3, from: 0.4, to: 0.7 }, color: 'accent' }],
@@ -174,7 +175,7 @@ export const MODELS = [
   {
     id: 'M2-3', typeId: 'M2', name: 'Schärenkreuzer', fromStage: 3,
     length: 9.0, beam: 2.0, draft: 1.4, airDraft: 13.0, mooring: 'box',
-    form: 'sehr lang und schmal, niedriges Freibord, lange Überhänge vorn und achtern',
+    form: tr('sehr lang und schmal, niedriges Freibord, lange Überhänge vorn und achtern'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.4, fullness: 1.3, freeboard: 0.42, sheerBow: 0.14, sheerStern: 0.06, depth: 0.32, bottom: 'rund', bowOver: 0.2, sternOver: 0.17, keelPow: 2, keel: 'flosse', rudder: 'spaten' },
       cabins: [{ x0: -0.06, x1: 0.16, hw: 0.26, h: 0.26, inset: 0.04, rakeAft: 0.01, rakeFore: 0.06, taper: 0.4, windows: { kind: 'luken', count: 2, from: 0.35, to: 0.7 }, color: 'accent' }],
@@ -190,7 +191,7 @@ export const MODELS = [
   {
     id: 'M2-4', typeId: 'M2', name: 'Zeesboot', fromStage: 3,
     length: 8.5, beam: 2.8, draft: 1.1, airDraft: 9.0, mooring: 'box',
-    form: 'breiter dunkler Rumpf, zwei Masten, braune Segel',
+    form: tr('breiter dunkler Rumpf, zwei Masten, braune Segel'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.55, fullness: 0.6, freeboard: 0.7, sheerBow: 0.25, sheerStern: 0.15, depth: 0.4, bottom: 'flach', bowOver: 0.03, sternOver: 0.02, keelPow: 5, keel: 'keiner', rudder: 'angehaengt', build: 'klinker' },
       cabins: [{ x0: -0.05, x1: 0.15, hw: 0.28, h: 0.35, inset: 0.03, rakeAft: 0.0, rakeFore: 0.0, taper: 0.1, windows: { kind: 'luken', count: 1, from: 0.4, to: 0.7 }, color: 'accent' }],
@@ -206,7 +207,7 @@ export const MODELS = [
   {
     id: 'M2-5', typeId: 'M2', name: 'Gaffelkutter', fromStage: 3,
     length: 8.8, beam: 2.7, draft: 1.5, airDraft: 11.5, mooring: 'box',
-    form: 'senkrechter Steven, langer Bugspriet, Gaffelgroß mit Toppsegel',
+    form: tr('senkrechter Steven, langer Bugspriet, Gaffelgroß mit Toppsegel'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.5, fullness: 0.85, freeboard: 0.75, sheerBow: 0.2, sheerStern: 0.1, depth: 0.6, bottom: 'rund', bowOver: 0.0, sternOver: 0.07, keelPow: 8, keel: 'lang', rudder: 'angehaengt' },
       cabins: [{ x0: -0.1, x1: 0.12, hw: 0.28, h: 0.38, inset: 0.03, rakeAft: 0.0, rakeFore: 0.02, taper: 0.15, windows: { kind: 'luken', count: 2, from: 0.4, to: 0.7 }, color: 'accent' }],
@@ -225,7 +226,7 @@ export const MODELS = [
   {
     id: 'M3-1', typeId: 'M3', name: 'Verdränger aus Stahl', fromStage: 2,
     length: 8.5, beam: 3.0, draft: 0.9, airDraft: 3.2, mooring: 'box',
-    form: 'runder Bug, Steuerhaus mittig, Achterkajüte, dicke Scheuerleiste',
+    form: tr('runder Bug, Steuerhaus mittig, Achterkajüte, dicke Scheuerleiste'),
     look: {
       hull: { bowWidth: 0.08, sternWidth: 0.55, fullness: 0.55, sternFullness: 0.7, freeboard: 0.9, sheerBow: 0.18, sheerStern: 0.05, depth: 0.55, bottom: 'rund', bowOver: 0.04, sternOver: 0.03, keelPow: 3, keel: 'lang', rudder: 'spaten' },
       cabins: [
@@ -245,7 +246,7 @@ export const MODELS = [
   {
     id: 'M3-2', typeId: 'M3', name: 'Gleiter mit Hardtop', fromStage: 2,
     length: 8.0, beam: 2.8, draft: 0.7, airDraft: 2.9, mooring: 'box',
-    form: 'flach und keilförmig, große Frontscheibe, Badeplattform',
+    form: tr('flach und keilförmig, große Frontscheibe, Badeplattform'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.95, fullness: 1.4, freeboard: 0.85, sheerBow: 0.2, depth: 0.45, bottom: 'v', bowOver: 0.1, sternOver: 0.0, keelPow: 8, keel: 'keiner', rudder: 'keiner' },
       cabins: [
@@ -265,7 +266,7 @@ export const MODELS = [
   {
     id: 'M3-3', typeId: 'M3', name: 'Nordisches Pilothausboot', fromStage: 2,
     length: 7.5, beam: 2.6, draft: 0.7, airDraft: 3.0, mooring: 'box',
-    form: 'Steuerhaus weit vorn mit nach vorn geneigter Scheibe, offenes Achterdeck',
+    form: tr('Steuerhaus weit vorn mit nach vorn geneigter Scheibe, offenes Achterdeck'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.85, fullness: 1.0, freeboard: 0.9, sheerBow: 0.25, depth: 0.45, bottom: 'v', bowOver: 0.03, sternOver: 0.0, keelPow: 6, keel: 'keiner', rudder: 'keiner' },
       cabins: [{ x0: -0.02, x1: 0.26, hw: 0.4, h: 1.35, inset: 0.03, rakeAft: 0.0, rakeFore: -0.06, taper: 0.15, windows: { kind: 'band', from: 0.5, to: 0.9 }, roof: 'trim' }],
@@ -282,7 +283,7 @@ export const MODELS = [
   {
     id: 'M3-4', typeId: 'M3', name: 'Weekender', fromStage: 2,
     length: 7.0, beam: 2.5, draft: 0.6, airDraft: 2.4, mooring: 'box',
-    form: 'offenes Cockpit unter einem Stoffverdeck, kleine Schlupfkajüte im Bug',
+    form: tr('offenes Cockpit unter einem Stoffverdeck, kleine Schlupfkajüte im Bug'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.88, fullness: 1.2, freeboard: 0.75, sheerBow: 0.18, depth: 0.4, bottom: 'v', bowOver: 0.08, sternOver: 0.0, keelPow: 6, keel: 'keiner', rudder: 'keiner' },
       cabins: [{ x0: 0.06, x1: 0.34, hw: 0.36, h: 0.32, inset: 0.05, rakeAft: 0.0, rakeFore: 0.18, taper: 0.5, windows: { kind: 'luken', count: 1, from: 0.35, to: 0.7 } }],
@@ -299,7 +300,7 @@ export const MODELS = [
   {
     id: 'M3-5', typeId: 'M3', name: 'Hausboot auf Pontons', fromStage: 2,
     length: 9.0, beam: 3.2, draft: 0.6, airDraft: 3.6, mooring: 'box',
-    form: 'kastenförmiger Aufbau, Dachterrasse, zwei Schwimmer',
+    form: tr('kastenförmiger Aufbau, Dachterrasse, zwei Schwimmer'),
     look: {
       hull: { kind: 'pontons', freeboard: 0.55, depth: 0.45 },
       cabins: [{ x0: -0.3, x1: 0.3, hw: 0.44, h: 1.9, inset: 0.0, rakeAft: 0.0, rakeFore: 0.0, taper: 0.0, windows: { kind: 'luken', count: 4, from: 0.35, to: 0.75 }, roof: 'deck', door: true }],
@@ -317,7 +318,7 @@ export const MODELS = [
   {
     id: 'M4-1', typeId: 'M4', name: 'Offenes Strandboot', fromStage: 2,
     length: 6.4, beam: 2.6, draft: 0.6, airDraft: 1.6, mooring: 'fischer',
-    form: 'breit, geklinkert, Netzkisten und Fischkörbe an Deck',
+    form: tr('breit, geklinkert, Netzkisten und Fischkörbe an Deck'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.55, fullness: 0.6, freeboard: 0.75, sheerBow: 0.25, sheerStern: 0.15, depth: 0.4, bottom: 'flach', bowOver: 0.04, sternOver: 0.02, keelPow: 3, keel: 'keiner', rudder: 'angehaengt', build: 'klinker', open: true },
       cabins: [],
@@ -333,7 +334,7 @@ export const MODELS = [
   {
     id: 'M4-2', typeId: 'M4', name: 'Reusenboot', fromStage: 2,
     length: 7.4, beam: 2.6, draft: 0.6, airDraft: 2.6, mooring: 'fischer',
-    form: 'flach, offene Ladefläche, Stangen und Reusen',
+    form: tr('flach, offene Ladefläche, Stangen und Reusen'),
     look: {
       hull: { bowWidth: 0.25, sternWidth: 0.8, fullness: 0.7, freeboard: 0.55, sheerBow: 0.15, depth: 0.35, bottom: 'flach', bowOver: 0.06, sternOver: 0.0, keelPow: 5, keel: 'keiner', rudder: 'keiner', build: 'kantig', open: true },
       cabins: [{ x0: -0.46, x1: -0.3, hw: 0.3, h: 1.0, inset: 0.03, rakeAft: 0.0, rakeFore: 0.04, taper: 0.0, windows: { kind: 'band', from: 0.55, to: 0.85 }, roof: 'trim' }],
@@ -348,7 +349,7 @@ export const MODELS = [
   {
     id: 'M4-3', typeId: 'M4', name: 'Stellnetzkutter', fromStage: 3,
     length: 8.5, beam: 3.0, draft: 1.0, airDraft: 4.2, mooring: 'fischer',
-    form: 'Steuerhaus achtern, Netzholer am Bug, Fähnchenbojen',
+    form: tr('Steuerhaus achtern, Netzholer am Bug, Fähnchenbojen'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.6, fullness: 0.6, freeboard: 0.95, sheerBow: 0.3, sheerStern: 0.1, depth: 0.6, bottom: 'rund', bowOver: 0.02, sternOver: 0.02, keelPow: 4, keel: 'lang', rudder: 'angehaengt', bulwark: 0.35 },
       cabins: [{ x0: -0.42, x1: -0.16, hw: 0.36, h: 1.4, inset: 0.02, rakeAft: 0.0, rakeFore: 0.03, taper: 0.0, windows: { kind: 'band', from: 0.55, to: 0.85 }, roof: 'trim' }],
@@ -364,7 +365,7 @@ export const MODELS = [
   {
     id: 'M4-4', typeId: 'M4', name: 'Angelkutter für Gäste', fromStage: 3,
     length: 9.0, beam: 3.2, draft: 1.0, airDraft: 4.0, mooring: 'fischer',
-    form: 'Reling rundum, Sitzbänke, viele Angelruten',
+    form: tr('Reling rundum, Sitzbänke, viele Angelruten'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.75, fullness: 0.7, freeboard: 0.95, sheerBow: 0.3, sheerStern: 0.05, depth: 0.55, bottom: 'rund', bowOver: 0.03, sternOver: 0.0, keelPow: 4, keel: 'lang', rudder: 'spaten' },
       cabins: [{ x0: 0.0, x1: 0.24, hw: 0.36, h: 1.45, inset: 0.03, rakeAft: 0.0, rakeFore: 0.05, taper: 0.1, windows: { kind: 'band', from: 0.55, to: 0.88 }, roof: 'trim' }],
@@ -379,7 +380,7 @@ export const MODELS = [
   {
     id: 'M4-5', typeId: 'M4', name: 'Kutter mit Fischverkauf', fromStage: 3,
     length: 8.8, beam: 3.1, draft: 0.9, airDraft: 4.0, mooring: 'fischer',
-    form: 'Verkaufstresen an der Reling, Schild, Kühlkisten',
+    form: tr('Verkaufstresen an der Reling, Schild, Kühlkisten'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.65, fullness: 0.65, freeboard: 0.95, sheerBow: 0.3, sheerStern: 0.1, depth: 0.55, bottom: 'rund', bowOver: 0.02, sternOver: 0.02, keelPow: 4, keel: 'lang', rudder: 'angehaengt', bulwark: 0.3 },
       cabins: [{ x0: 0.02, x1: 0.24, hw: 0.36, h: 1.4, inset: 0.02, rakeAft: 0.0, rakeFore: 0.03, taper: 0.1, windows: { kind: 'band', from: 0.55, to: 0.85 }, roof: 'trim' }],
@@ -397,7 +398,7 @@ export const MODELS = [
   {
     id: 'M4-6', typeId: 'M4', name: 'Kleiner Krabbenkutter', fromStage: 2, revier: 'nordsee',
     length: 7.4, beam: 2.6, draft: 0.6, airDraft: 5.6, mooring: 'fischer',
-    form: 'Steuerhaus achtern, Mast mit zwei Auslegern, Baumkurren, Krabbenkocher',
+    form: tr('Steuerhaus achtern, Mast mit zwei Auslegern, Baumkurren, Krabbenkocher'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.7, fullness: 0.7, freeboard: 0.95, sheerBow: 0.35, sheerStern: 0.1, depth: 0.5, bottom: 'flach', bowOver: 0.03, sternOver: 0.02, keelPow: 4, keel: 'kurz', rudder: 'angehaengt', bulwark: 0.35 },
       cabins: [{ x0: -0.42, x1: -0.2, hw: 0.36, h: 1.45, inset: 0.02, rakeAft: 0.0, rakeFore: 0.04, taper: 0.0, windows: { kind: 'band', from: 0.55, to: 0.85 }, roof: 'trim' }],
@@ -413,7 +414,7 @@ export const MODELS = [
   {
     id: 'M4-7', typeId: 'M4', name: 'Krabbenkutter', fromStage: 3, revier: 'nordsee',
     length: 9.0, beam: 3.2, draft: 0.9, airDraft: 6.8, mooring: 'fischer',
-    form: 'Ruderhaus vorn, lange Ausleger, Arbeitsdeck achtern',
+    form: tr('Ruderhaus vorn, lange Ausleger, Arbeitsdeck achtern'),
     look: {
       hull: { bowWidth: 0, sternWidth: 0.72, fullness: 0.7, freeboard: 1.0, sheerBow: 0.4, sheerStern: 0.08, depth: 0.55, bottom: 'flach', bowOver: 0.03, sternOver: 0.02, keelPow: 4, keel: 'kurz', rudder: 'angehaengt', bulwark: 0.35 },
       cabins: [{ x0: 0.1, x1: 0.32, hw: 0.36, h: 1.5, inset: 0.02, rakeAft: 0.0, rakeFore: 0.05, taper: 0.1, windows: { kind: 'band', from: 0.55, to: 0.88 }, roof: 'trim' }],

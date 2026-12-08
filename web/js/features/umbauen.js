@@ -17,10 +17,11 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export const REGELN = ECONOMY.doppelbox ?? null;
 
-export const stegName = (id) => HAFEN.stege?.[id] ?? `Steg ${id}`;
+export const stegName = (id) => HAFEN.stege?.[id] ?? tr('Steg {id}', { id });
 const frei = (state, ctx, id) => sim.berthState(state, ctx, id) === 'frei';
 // Zum Umbauen frei: Ein Dauerplatz ist es nie, auch wenn sein Boot gerade auf Törn oder im Winterlager ist
 // (dann meldet berthState 'frei', weil Gäste dort kurz liegen dürfen; das Boot kommt aber an diese Box zurück).
@@ -80,7 +81,7 @@ export function angebote(state, ctx) {
       const wahl = [...offen].reverse().find((p) => p.teile.every((t) => umbaubar(state, ctx, t.id)));
       const p = wahl ?? offen[offen.length - 1];
       out.push({ art: 'umbau', steg, platz: p.platz.id, teile: p.teile.map((t) => t.id), kosten: REGELN.kosten,
-        gesperrt: stufe ?? (wahl ? null : 'alle Boxen belegt'), gebaut: gebaut.length, moeglich: liste.length });
+        gesperrt: stufe ?? (wahl ? null : tr('alle Boxen belegt')), gebaut: gebaut.length, moeglich: liste.length });
     }
     const schmalFrei = ctx.berths.some((b) => b.jetty === steg && b.kind === 'box' && !b.doppel && klassen.includes(b.size)
       && sim.berthAvailable(state, b) && frei(state, ctx, b.id));

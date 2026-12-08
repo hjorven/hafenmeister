@@ -13,6 +13,7 @@
 // Keine neue SAVE_VERSION: fehlt der Eintrag, wird er leer angelegt.
 
 import * as sim from '../sim.js';
+import { tr } from '../i18n.js';
 
 export const NACHT_MAX = 30;      // so lang wie state.stats.verlauf
 export const SAISONS_MAX = 20;    // ältere Saisons fallen weg (Spielstand bleibt klein)
@@ -21,13 +22,13 @@ export const VOLL_AB = 0.95;      // Nacht gilt als voll
 /** Feste Reihenfolge und Namen der Einnahmequellen (wie im Tagesabschluss). */
 export const QUELLEN = ['liegegeld', 'pacht', 'gastro', 'services', 'tagesziele', 'saisonziele', 'sonstiges'];
 export const QUELLE_NAME = {
-  liegegeld: 'Liegegeld',
-  pacht: 'Pacht',
-  gastro: 'Gastronomie',
-  services: 'Services',
-  tagesziele: 'Tagesziele',
-  saisonziele: 'Saisonziele',
-  sonstiges: 'Sonstiges',
+  liegegeld: tr('Liegegeld'),
+  pacht: tr('Pacht'),
+  gastro: tr('Gastronomie'),
+  services: tr('Services'),
+  tagesziele: tr('Tagesziele'),
+  saisonziele: tr('Saisonziele'),
+  sonstiges: tr('Sonstiges'),
 };
 
 const istObjekt = (x) => x != null && typeof x === 'object' && !Array.isArray(x);

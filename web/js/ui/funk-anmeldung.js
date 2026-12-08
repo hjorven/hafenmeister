@@ -12,52 +12,28 @@
 import { VORRANG } from './meldungen.js';
 import { uhrzeitText, wunschName } from './vorschau.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 const SICHTBAR_S = 25;      // so lange steht eine Anmeldung ohne Entscheidung (nur sichtbare Zeit zählt)
 const BESTAETIGT_S = 5;     // so lange steht die Bestätigung nach dem Freihalten
 
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')}\u00a0€`;
 const meter = (m) => `${String(Math.round(m * 10) / 10).replace('.', ',')} m`;
-const liste = (l) => (l.length <= 1 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}`);
+const liste = (l) => (l.length <= 1 ? l.join('') : tr('{join} und {x}', { join: l.slice(0, -1).join(', '), x: l[l.length - 1] }));
 
 /** Name für Texte: Bootsname in Anführungszeichen, sonst die Bootsart. */
 export function bootTitel(b) {
-  return b?.bootsname ? `„${b.bootsname}“` : (b?.name || 'Ein Boot');
+  return b?.bootsname ? `„${b.bootsname}“` : (b?.name || tr('Ein Boot'));
 }
 
 /** Satz zur Anmeldung, zum Beispiel "Fahrtenyacht, 12 m, gegen 15:40, möchte Strom und Dusche." */
 export function anmeldeSatz(b, rules) {
   const art = b.bootsname ? `${b.name}, ` : '';
-  const w = b.wishes?.length ? `, möchte ${liste(b.wishes.map(wunschName))}` : '';
+  const w = b.wishes?.length ? tr(', möchte {liste}', { liste: liste(b.wishes.map(wunschName)) }) : '';
   return `${art}${meter(b.length)}, gegen ${uhrzeitText(b.arriveAt, rules)}${w}.`;
 }
 
-const CSS = `
-#hm-funk-anmeldung { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);
-  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));
-  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }
-#hm-funk-anmeldung:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-#hm-funk-anmeldung[hidden], #hm-funk-anmeldung.zurueck, body.building #hm-funk-anmeldung, body.foto #hm-funk-anmeldung,
-body.card-open #hm-funk-anmeldung { display: none !important; }
-#hm-funk-anmeldung > .hm-sym { flex: none; width: 24px; height: 24px; margin-top: 2px; }
-#hm-funk-anmeldung .fa-text { flex: 1; min-width: 0; }
-#hm-funk-anmeldung strong { display: block; font-weight: 600; }
-#hm-funk-anmeldung .fa-satz { display: block; font-size: max(13px, .8125rem); }
-#hm-funk-anmeldung .fa-knoepfe { display: flex; gap: 6px; margin-top: 8px; }
-#hm-funk-anmeldung .fa-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }
-#hm-funk-anmeldung .fa-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
-#hm-funk-anmeldung .fa-knoepfe .hm-primaer { flex: 1 1 auto; }
-@media (max-width: 420px) { #hm-funk-anmeldung .fa-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }
-/* Niedrige Bildschirme (Handy quer): flacher, damit die Karte nicht ein Drittel des Hafens samt Münzen verdeckt (Schichttest F8) */
-@media (max-height: 500px) {
-  #hm-funk-anmeldung { gap: 8px; padding: 6px 10px; line-height: 1.2; }
-  #hm-funk-anmeldung > .hm-sym { width: 20px; height: 20px; margin-top: 0; }
-  #hm-funk-anmeldung .fa-satz { font-size: 12px; }
-  #hm-funk-anmeldung .fa-knoepfe { margin-top: 4px; }
-  #hm-funk-anmeldung .fa-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }
-}
-#hm-funk-anmeldung .fa-zaehler { position: absolute; right: 8px; top: 6px; font-size: 12px; color: var(--hm-tinte-2, #5a6a7c); }
-`;
+const CSS = tr('\n#hm-funk-anmeldung { position: absolute; z-index: 25; left: 50%; transform: translateX(-50%);\n  bottom: calc(var(--hm-unten, 12px) + 132px); width: min(440px, calc(100% - 32px));\n  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--hm-tinte, #283648); line-height: 1.3; }\n#hm-funk-anmeldung:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-funk-anmeldung[hidden], #hm-funk-anmeldung.zurueck, body.building #hm-funk-anmeldung, body.foto #hm-funk-anmeldung,\nbody.card-open #hm-funk-anmeldung { display: none !important; }\n#hm-funk-anmeldung > .hm-sym { flex: none; width: 24px; height: 24px; margin-top: 2px; }\n#hm-funk-anmeldung .fa-text { flex: 1; min-width: 0; }\n#hm-funk-anmeldung strong { display: block; font-weight: 600; }\n#hm-funk-anmeldung .fa-satz { display: block; font-size: max(13px, .8125rem); }\n#hm-funk-anmeldung .fa-knoepfe { display: flex; gap: 6px; margin-top: 8px; }\n#hm-funk-anmeldung .fa-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 10px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }\n#hm-funk-anmeldung .fa-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }\n#hm-funk-anmeldung .fa-knoepfe .hm-primaer { flex: 1 1 auto; }\n@media (max-width: 420px) { #hm-funk-anmeldung .fa-knoepfe .hm-knopf { padding: 4px 8px; font-size: 13px; } }\n/* Niedrige Bildschirme (Handy quer): flacher, damit die Karte nicht ein Drittel des Hafens samt Münzen verdeckt (Schichttest F8) */\n@media (max-height: 500px) {\n  #hm-funk-anmeldung { gap: 8px; padding: 6px 10px; line-height: 1.2; }\n  #hm-funk-anmeldung > .hm-sym { width: 20px; height: 20px; margin-top: 0; }\n  #hm-funk-anmeldung .fa-satz { font-size: 12px; }\n  #hm-funk-anmeldung .fa-knoepfe { margin-top: 4px; }\n  #hm-funk-anmeldung .fa-knoepfe .hm-knopf { min-height: 32px; padding: 2px 10px; font-size: 13px; }\n}\n#hm-funk-anmeldung .fa-zaehler { position: absolute; right: 8px; top: 6px; font-size: 12px; color: var(--hm-tinte-2, #5a6a7c); }\n');
 
 export async function init(game) {
   if (typeof document === 'undefined') return;
@@ -154,31 +130,31 @@ export async function init(game) {
     const bonus = boote.reduce((a, x) => a + (sim.funkBonus(x.id) || 0), 0);
     const laengen = boote.map((x) => x.length);
     const lang = Math.min(...laengen) === Math.max(...laengen) ? meter(laengen[0]) : `${meter(Math.min(...laengen))} bis ${meter(Math.max(...laengen))}`;
-    const w = b.wishes?.length ? `, möchten ${liste(b.wishes.map(wunschName))}` : '';
+    const w = b.wishes?.length ? tr(', möchten {liste}', { liste: liste(b.wishes.map(wunschName)) }) : '';
     const name = `„${b.flotte.name}“`;
     const steg = gehalten.length ? sim.flottillenSteg?.(gehalten[0]) : null;
     if (gehalten.length && (aktuell.art === 'bestaetigt' || gehalten.length === n)) {
-      titel.textContent = `Steg ${steg} ist für die Flottille frei gehalten`;
-      satz.textContent = `${name}: ${n} ${art?.mehrzahl ?? 'Boote'} kommen gegen ${uhrzeitText(b.arriveAt, rules())} im Konvoi und fahren direkt in ${gehalten.length === 1 ? 'Box' : 'die Boxen'} ${liste(gehalten)}. Bonus beim Einlaufen: ${euro(bonus)}.`;
+      titel.textContent = tr('Steg {steg} ist für die Flottille frei gehalten', { steg });
+      satz.textContent = tr('{name}: {n} {x} kommen gegen {uhrzeitText} im Konvoi und fahren direkt in {x2} {liste}. Bonus beim Einlaufen: {euro}.', { name, n, x: art?.mehrzahl ?? tr('Boote'), uhrzeitText: uhrzeitText(b.arriveAt, rules()), x2: gehalten.length === 1 ? tr('Box') : tr('die Boxen'), liste: liste(gehalten), euro: euro(bonus) });
       markiere(gehalten);
-      knoepfe.append(knopf('Gut', true, () => fertig()));
-      if (wahl.length > 1) knoepfe.append(knopf('Anderer Steg', false, andereBox));
-      knoepfe.append(knopf('Freigeben', false, freigeben));
+      knoepfe.append(knopf(tr('Gut'), true, () => fertig()));
+      if (wahl.length > 1) knoepfe.append(knopf(tr('Anderer Steg'), false, andereBox));
+      knoepfe.append(knopf(tr('Freigeben'), false, freigeben));
     } else {
-      titel.textContent = `Funk: Flottille ${name} meldet sich an`;
-      satz.textContent = `${art?.anlass ?? 'Flottille'}, ${n} ${art?.mehrzahl ?? 'Boote'}, ${lang}, gegen ${uhrzeitText(b.arriveAt, rules())}, wollen zusammen an einem Steg liegen${w}.`;
+      titel.textContent = tr('Funk: Flottille {name} meldet sich an', { name });
+      satz.textContent = tr('{x}, {n} {x2}, {lang}, gegen {uhrzeitText}, wollen zusammen an einem Steg liegen{w}.', { x: art?.anlass ?? tr('Flottille'), n, x2: art?.mehrzahl ?? tr('Boote'), lang, uhrzeitText: uhrzeitText(b.arriveAt, rules()), w });
       if (wahl.length) {
         const i = (aktuell.auswahl ?? 0) % wahl.length;
         const o = wahl[i];
         markiere(Object.values(o.plaetze));
-        satz.textContent += ` Steg ${o.jetty} frei halten (${n} Boxen)? Bonus ${euro(bonus)}.`;
-        knoepfe.append(knopf(`Steg ${o.jetty} freihalten`, true, () => halten(o.jetty)));
-        if (wahl.length > 1) knoepfe.append(knopf('Anderer', false, () => { aktuell.auswahl = i + 1; zeigePlatz(Object.values(wahl[(i + 1) % wahl.length].plaetze)[0]); zeichne(); }));
-        knoepfe.append(knopf('Nein', false, () => fertig()));
+        satz.textContent += tr(' Steg {jetty} frei halten ({n} Boxen)? Bonus {euro}.', { jetty: o.jetty, n, euro: euro(bonus) });
+        knoepfe.append(knopf(tr('Steg {jetty} freihalten', { jetty: o.jetty }), true, () => halten(o.jetty)));
+        if (wahl.length > 1) knoepfe.append(knopf(tr('Anderer'), false, () => { aktuell.auswahl = i + 1; zeigePlatz(Object.values(wahl[(i + 1) % wahl.length].plaetze)[0]); zeichne(); }));
+        knoepfe.append(knopf(tr('Nein'), false, () => fertig()));
       } else {
         markiere(null);
-        satz.textContent += ` An keinem Steg sind gerade ${n} passende Boxen frei.`;
-        knoepfe.append(knopf('Gut', true, () => fertig()));
+        satz.textContent += tr(' An keinem Steg sind gerade {n} passende Boxen frei.', { n });
+        knoepfe.append(knopf(tr('Gut'), true, () => fertig()));
       }
     }
     return [titel, satz, knoepfe];
@@ -217,28 +193,28 @@ export async function init(game) {
     knoepfe.className = 'fa-knoepfe';
     const bonus = sim.funkBonus(b.id);
     if (aktuell.art === 'bestaetigt' && b.funk?.platz) {
-      titel.textContent = `Box ${b.funk.platz} ist frei gehalten`;
-      satz.textContent = `${bootTitel(b)} kommt gegen ${uhrzeitText(b.arriveAt, rules())} und fährt direkt hinein. Bonus beim Einlaufen: ${euro(bonus)}.`;
+      titel.textContent = tr('Box {platz} ist frei gehalten', { platz: b.funk.platz });
+      satz.textContent = tr('{bootTitel} kommt gegen {uhrzeitText} und fährt direkt hinein. Bonus beim Einlaufen: {euro}.', { bootTitel: bootTitel(b), uhrzeitText: uhrzeitText(b.arriveAt, rules()), euro: euro(bonus) });
       markiere(b.funk.platz);
-      knoepfe.append(knopf('Gut', true, () => fertig()), knopf('Andere', false, andereBox), knopf('Freigeben', false, freigeben));
+      knoepfe.append(knopf(tr('Gut'), true, () => fertig()), knopf(tr('Andere'), false, andereBox), knopf(tr('Freigeben'), false, freigeben));
     } else {
       const frei = freiListe;
-      titel.textContent = b.funk?.platz ? `Funk: ${bootTitel(b)}, Box ${b.funk.platz}` : `Funk: ${bootTitel(b)} meldet sich an`;
+      titel.textContent = b.funk?.platz ? tr('Funk: {bootTitel}, Box {platz}', { bootTitel: bootTitel(b), platz: b.funk.platz }) : tr('Funk: {bootTitel} meldet sich an', { bootTitel: bootTitel(b) });
       satz.textContent = anmeldeSatz(b, rules());
       if (b.funk?.platz) {
         markiere(b.funk.platz);
-        knoepfe.append(knopf('Gut', true, () => fertig()), knopf('Andere', false, andereBox), knopf('Freigeben', false, freigeben));
+        knoepfe.append(knopf(tr('Gut'), true, () => fertig()), knopf(tr('Andere'), false, andereBox), knopf(tr('Freigeben'), false, freigeben));
       } else if (frei.length) {
         const i = (aktuell.auswahl ?? 0) % frei.length;
         markiere(frei[i]);
-        satz.textContent += ` Box frei halten? Bonus ${euro(bonus)}.`;
+        satz.textContent += tr(' Box frei halten? Bonus {euro}.', { euro: euro(bonus) });
         knoepfe.append(knopf(`${frei[i]} freihalten`, true, () => halten(frei[i])));
-        if (frei.length > 1) knoepfe.append(knopf('Andere', false, () => { aktuell.auswahl = i + 1; zeigePlatz(frei[(i + 1) % frei.length]); zeichne(); }));
-        knoepfe.append(knopf('Nein', false, () => fertig()));
+        if (frei.length > 1) knoepfe.append(knopf(tr('Andere'), false, () => { aktuell.auswahl = i + 1; zeigePlatz(frei[(i + 1) % frei.length]); zeichne(); }));
+        knoepfe.append(knopf(tr('Nein'), false, () => fertig()));
       } else {
         markiere(null);
-        satz.textContent += ' Gerade ist keine passende Box frei.';
-        knoepfe.append(knopf('Gut', true, () => fertig()));
+        satz.textContent += tr(' Gerade ist keine passende Box frei.');
+        knoepfe.append(knopf(tr('Gut'), true, () => fertig()));
       }
     }
     text.append(titel, satz, knoepfe);
@@ -434,7 +410,7 @@ export async function init(game) {
     if (!bonusOffen.has(id)) return;
     const betrag = bonusOffen.get(id);
     bonusOffen.delete(id);
-    game.flugtext?.(id, `Box frei gehalten: +${euro(betrag)}`, true);
+    game.flugtext?.(id, tr('Box frei gehalten: +{euro}', { euro: euro(betrag) }), true);
   }
   game.on('boat:moored', (e) => {
     if (e?.id == null || !bonusOffen.has(e.id) || /^(boje|anker)-/.test(String(e.berth ?? ''))) return;

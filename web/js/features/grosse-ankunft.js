@@ -16,6 +16,7 @@
 
 import { VORRANG } from '../ui/meldungen.js';
 import { SCHIFF_TEXTE } from '../data/besucher.js';
+import { tr } from '../i18n.js';
 
 export const IDLE_S = 4;            // so lange muss der Spieler nichts berührt haben, bevor die Kamera von selbst fährt
 export const ABSTAND_S = 60;        // höchstens eine Kamerafahrt von selbst je Minute
@@ -29,15 +30,15 @@ export const VORRANG_FAHRT = 59;    // Vorrang der Meldung, solange die Kamera f
 // Dienste-Besuche (data/besuchswege.js, AUFTRITTE[id].art). Das tägliche Ausflugsschiff zählt nicht.
 export const DIENST_ARTEN = {
   kreuzfahrt: {
-    titel: 'Kreuzfahrtschiff läuft ein', satz: 'Gleich kommen viele Tagesgäste in den Ort.',
+    titel: tr('Kreuzfahrtschiff läuft ein'), satz: tr('Gleich kommen viele Tagesgäste in den Ort.'),
     sym: 'schiff', horn: { groesse: 'XXL', stoesse: 1 },
   },
   flottenbesuch: {
-    titel: 'Flottenbesuch läuft ein', satz: 'Korvette und Minenjagdboot machen am Marineanleger fest. Zuschauer kommen an die Pier.',
+    titel: tr('Flottenbesuch läuft ein'), satz: tr('Korvette und Minenjagdboot machen am Marineanleger fest. Zuschauer kommen an die Pier.'),
     sym: 'schiff', horn: { groesse: 'XXL', stoesse: 2, kurz: true },
   },
   windjammer: {
-    titel: 'Großsegler laufen ein', satz: 'Drei Traditionssegler kommen unter Segeln und ankern vor der Pier.',
+    titel: tr('Großsegler laufen ein'), satz: tr('Drei Traditionssegler kommen unter Segeln und ankern vor der Pier.'),
     sym: 'kogge', horn: { groesse: 'XL', stoesse: 2, kurz: true }, breite: 220,   // drei Schiffe hintereinander
   },
 };
@@ -57,8 +58,8 @@ export function besucherText(art, name = null, platz = null) {
   const t = SCHIFF_TEXTE[art];
   if (!t) return null;
   const n = name ? ` „${name}“` : '';
-  const titel = `${gross(t.artikel)} ${t.titel}${n} läuft ein`;
-  const satz = platz ? `${gross(t.artikel === 'die' ? 'sie' : 'er')} fährt zum Ehrenplatz ${platz}.` : t.kommt;
+  const titel = tr('{gross} {titel}{n} läuft ein', { gross: gross(t.artikel), titel: t.titel, n });
+  const satz = platz ? tr('{gross} fährt zum Ehrenplatz {platz}.', { gross: gross(t.artikel === 'die' ? 'sie' : 'er'), platz }) : t.kommt;
   return { titel, satz };
 }
 
@@ -140,7 +141,7 @@ export function init(game) {
   addEventListener('pointerup', (e) => zeiger.delete(e.pointerId), true);
   addEventListener('pointercancel', (e) => zeiger.delete(e.pointerId), true);
   addEventListener('wheel', eingabe, { capture: true, passive: true });
-  addEventListener('keydown', (e) => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) eingabe(e); }, true);
+  addEventListener('keydown', (e) => { if (![tr('Shift'), tr('Control'), tr('Alt'), tr('Meta')].includes(e.key)) eingabe(e); }, true);
   addEventListener('blur', () => zeiger.clear());
 
   // ------------------------------------------------------------------ Meldung
@@ -195,8 +196,8 @@ export function init(game) {
     satz.textContent = k.satz ?? '';
     const knoepfe = document.createElement('div');
     knoepfe.className = 'an-knoepfe';
-    if (faehrt) knoepfe.append(knopf('Zurück', () => zurueck()));
-    else if (!k.fertig()) knoepfe.append(knopf('Ansehen', () => ansehen(k), true));
+    if (faehrt) knoepfe.append(knopf(tr('Zurück'), () => zurueck()));
+    else if (!k.fertig()) knoepfe.append(knopf(tr('Ansehen'), () => ansehen(k), true));
     text.append(titel, satz);
     if (knoepfe.childElementCount) text.append(knoepfe);
     box.replaceChildren(sym, text);

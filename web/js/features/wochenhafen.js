@@ -12,6 +12,7 @@ import { WOCHE_TAGE, wochenhafenVon, wocheAbschliessen, kennzahlen, wochenTag, w
 import { flaggeZeichnen, flaggeSauber, FLAGGE_B, FLAGGE_H } from '../data/hafenflagge.js';
 import { regelnVon, regelnText } from '../data/herausforderungen.js';
 import { wort } from '../core/geraet.js';
+import { tr } from '../i18n.js';
 
 const KARTE_B = 1080;
 const KARTE_H = 1350;
@@ -55,7 +56,7 @@ export function zeichneKarte(ctx, { name, flagge, woche, regeln, werte, fertig, 
   ctx.fillStyle = FARBE.gold;
   ctx.font = schrift(40);
   ctx.textBaseline = 'middle';
-  ctx.fillText(`Wochenhafen ${wochenName(woche)}`, 60, 80, 480);
+  ctx.fillText(tr('Wochenhafen {wochenName}', { wochenName: wochenName(woche) }), 60, 80, 480);
   // Flagge und Name
   const m = 7;
   const fy = fh + 48;
@@ -65,16 +66,16 @@ export function zeichneKarte(ctx, { name, flagge, woche, regeln, werte, fertig, 
   ctx.fillStyle = FARBE.tinte;
   ctx.textBaseline = 'alphabetic';
   ctx.font = schrift(64);
-  ctx.fillText(name || 'Mein Hafen', 260, fy + 58, KARTE_B - 300);
+  ctx.fillText(name || tr('Mein Hafen'), 260, fy + 58, KARTE_B - 300);
   ctx.font = schrift(32, 500);
   ctx.fillStyle = FARBE.grau;
-  const regel = regeln.length ? `Regel der Woche: ${regelnText(regeln, true)}` : 'Ohne Sonderregel';
-  ctx.fillText(fertig ? `${WOCHE_TAGE} Tage gespielt · ${regel}` : `Zwischenstand Tag ${werte.tag} von ${WOCHE_TAGE} · ${regel}`, 260, fy + 106, KARTE_B - 300);
+  const regel = regeln.length ? tr('Regel der Woche: {regelnText}', { regelnText: regelnText(regeln, true) }) : tr('Ohne Sonderregel');
+  ctx.fillText(fertig ? tr('{WOCHE_TAGE} Tage gespielt · {regel}', { WOCHE_TAGE, regel }) : tr('Zwischenstand Tag {tag} von {WOCHE_TAGE} · {regel}', { tag: werte.tag, WOCHE_TAGE, regel }), 260, fy + 106, KARTE_B - 300);
   // Kennzahlen: zwei Spalten, drei Zeilen
   const felder = [
-    ['Einnahmen', euro(werte.einnahmen)], ['Gäste', ganz(werte.gaeste)],
-    ['Ruf', `${werte.ruf.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Anker`], ['Ausbaustufe', String(werte.stufe)],
-    ['Bester Tag', euro(werte.besterTag)], ['Weitergeschickt', ganz(werte.abgewiesen)],
+    [tr('Einnahmen'), euro(werte.einnahmen)], [tr('Gäste'), ganz(werte.gaeste)],
+    [tr('Ruf'), tr('{toLocaleString2} Anker', { toLocaleString2: werte.ruf.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })], [tr('Ausbaustufe'), String(werte.stufe)],
+    [tr('Bester Tag'), euro(werte.besterTag)], [tr('Weitergeschickt'), ganz(werte.abgewiesen)],
   ];
   const y0 = fy + 160, gap = 24, bw = (KARTE_B - 112 - gap) / 2, bh = 120;
   felder.forEach(([titel, wert], i) => {
@@ -91,7 +92,7 @@ export function zeichneKarte(ctx, { name, flagge, woche, regeln, werte, fertig, 
   });
   ctx.fillStyle = FARBE.grau;
   ctx.font = schrift(26, 500);
-  ctx.fillText('Hafenmeister · gleicher Hafen für alle in dieser Woche', 56, KARTE_H - 40, KARTE_B - 112);
+  ctx.fillText(tr('Hafenmeister · gleicher Hafen für alle in dieser Woche'), 56, KARTE_H - 40, KARTE_B - 112);
 }
 
 export async function init(game) {
@@ -111,10 +112,10 @@ export async function init(game) {
       chip.className = 'hm-px hm-chip hm-woche-chip';
       chip.addEventListener('click', () => karte());
     }
-    const text = w.ergebnis ? `KW ${w.woche} · Ergebnis` : `KW ${w.woche} · Tag ${wochenTag(st())}/${WOCHE_TAGE}`;
+    const text = w.ergebnis ? `KW ${w.woche} · Ergebnis` : tr('KW {woche} · Tag {wochenTag}/{WOCHE_TAGE}', { woche: w.woche, wochenTag: wochenTag(st()), WOCHE_TAGE });
     chip.innerHTML = '<i class="hm-sym" aria-hidden="true" style="--sym: var(--px-abschluss)"></i><span></span>';
     chip.querySelector('span').textContent = text;
-    chip.title = w.ergebnis ? 'Wochenhafen beendet: Ergebniskarte ansehen' : `Wochenhafen: ${WOCHE_TAGE} Spieltage, dann kommt die Ergebniskarte. ${wort('Antippen', 'Anklicken')} für den Zwischenstand.`;
+    chip.title = w.ergebnis ? tr('Wochenhafen beendet: Ergebniskarte ansehen') : tr('Wochenhafen: {WOCHE_TAGE} Spieltage, dann kommt die Ergebniskarte. {wort} für den Zwischenstand.', { WOCHE_TAGE, wort: wort(tr('Antippen'), tr('Anklicken')) });
     const seite = document.getElementById('hm-seite');
     if (seite && chip.parentNode !== seite) seite.append(chip);
     else if (!seite && !chip.parentNode) document.body.append(chip);
@@ -183,26 +184,26 @@ export async function init(game) {
     };
     const backdrop = el('div', { class: 'hm-save-backdrop hm-sp-start', 'data-art': 'wochenhafen' });
     const box = el('div', { class: 'hm-sp hm-px', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'hm-woche-titel', style: 'max-width:440px' });
-    const titel = el('h2', { id: 'hm-woche-titel' }, w.ergebnis ? `Wochenhafen ${wochenName(w)}: geschafft` : `Wochenhafen ${wochenName(w)}`);
+    const titel = el('h2', { id: 'hm-woche-titel' }, w.ergebnis ? tr('Wochenhafen {wochenName}: geschafft', { wochenName: wochenName(w) }) : tr('Wochenhafen {wochenName}', { wochenName: wochenName(w) }));
     const inhalt = el('div', { class: 'hm-sp-inhalt' });
-    const bild = el('img', { id: 'hm-woche-bild', alt: `Ergebniskarte ${wochenName(w)}`, style: 'display:block;width:100%;height:auto;image-rendering:auto;box-shadow:0 0 0 2px #24364a' });
+    const bild = el('img', { id: 'hm-woche-bild', alt: tr('Ergebniskarte {wochenName}', { wochenName: wochenName(w) }), style: 'display:block;width:100%;height:auto;image-rendering:auto;box-shadow:0 0 0 2px #24364a' });
     if (c) bild.src = c.toDataURL('image/png');
     const status = el('p', { class: 'hm-sp-msg', role: 'status', style: 'margin:8px 0 0' });
     const knopf = (text, art, fn) => { const b = el('button', { type: 'button', class: `hm-px hm-sp-k ${art}`.trim() }, text); b.addEventListener('click', fn); return b; };
     const zu = () => { backdrop.remove(); document.removeEventListener('keydown', taste, true); if (!warPausiert) game.setPaused?.(false); };
-    const sichern = knopf('Bild sichern', 'hm-primaer', async () => {
+    const sichern = knopf(tr('Bild sichern'), 'hm-primaer', async () => {
       if (!c) return;
       const r = await bildSichern(c, w);
-      status.textContent = r === 'geladen' ? 'Bild gespeichert.' : r === 'geteilt' ? 'Geteilt.' : '';
+      status.textContent = r === 'geladen' ? tr('Bild gespeichert.') : r === 'geteilt' ? tr('Geteilt.') : '';
     });
     sichern.id = 'hm-woche-sichern';
-    const weiter = knopf(w.ergebnis ? 'Weiterspielen' : 'Zurück zum Hafen', '', zu);
+    const weiter = knopf(w.ergebnis ? tr('Weiterspielen') : tr('Zurück zum Hafen'), '', zu);
     weiter.id = 'hm-woche-weiter';
     inhalt.append(bild, status,
       el('div', { class: 'hm-sp-reihe' }, sichern, weiter),
       el('p', { class: 'hm-sp-info', style: 'margin-top:8px' }, w.ergebnis
-        ? 'Alle, die diese Woche einen Wochenhafen gründen, spielen denselben Hafen mit derselben Regel. Vergleicht eure Karten! Dein Hafen bleibt und geht frei weiter; das Ergebnis ändert sich nicht mehr. Nächste Woche gibt es einen neuen Wochenhafen unter Neues Spiel.'
-        : `Nach Tag ${WOCHE_TAGE} wird das Ergebnis festgehalten. Bis dahin zählt jeder Tag.`));
+        ? tr('Alle, die diese Woche einen Wochenhafen gründen, spielen denselben Hafen mit derselben Regel. Vergleicht eure Karten! Dein Hafen bleibt und geht frei weiter; das Ergebnis ändert sich nicht mehr. Nächste Woche gibt es einen neuen Wochenhafen unter Neues Spiel.')
+        : tr('Nach Tag {WOCHE_TAGE} wird das Ergebnis festgehalten. Bis dahin zählt jeder Tag.', { WOCHE_TAGE })));
     box.append(el('div', { class: 'hm-sp-kopf' }, titel), inhalt);
     backdrop.append(box);
     backdrop.addEventListener('click', (e) => { if (e.target === backdrop) zu(); });
@@ -222,7 +223,7 @@ export async function init(game) {
     const ergebnis = wocheAbschliessen(s, tag, ruf());
     zeigeChip();
     if (!ergebnis) return;
-    game.logbuch?.merken?.({ a: 'text', art: 'erfolg', text: `Wochenhafen ${wochenName(wochenhafenVon(s))} beendet: ${euro(ergebnis.einnahmen)} Einnahmen, ${ganz(ergebnis.gaeste)} Gäste.` });
+    game.logbuch?.merken?.({ a: 'text', art: 'erfolg', text: tr('Wochenhafen {wochenName} beendet: {euro} Einnahmen, {ganz} Gäste.', { wochenName: wochenName(wochenhafenVon(s)), euro: euro(ergebnis.einnahmen), ganz: ganz(ergebnis.gaeste) }) });
     game.emit('wochenhafen:ende', { ergebnis });
     if (!s.testmodus) game.spielstand?.speichern?.();
     // Erst nach dem Tagesabschluss zeigen (der hat eigene Bilder), sonst gleich

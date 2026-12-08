@@ -7,6 +7,7 @@
 // - Antippen, Mausrad oder Escape beendet den Modus; das Spiel läuft normal weiter.
 
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 const TAKT = 2;   // Sekunden zwischen zwei Runden des Büros
 
@@ -23,8 +24,8 @@ export async function init(game) {
 
   const knopf = document.createElement('button');
   knopf.type = 'button';
-  knopf.textContent = 'Hafen schauen';
-  knopf.setAttribute('aria-label', 'Hafen schauen: Büro weist alles zu, Kamera gleitet, Bildschirm bleibt an');
+  knopf.textContent = tr('Hafen schauen');
+  knopf.setAttribute('aria-label', tr('Hafen schauen: Büro weist alles zu, Kamera gleitet, Bildschirm bleibt an'));
   knopf.setAttribute('aria-pressed', 'false');
   foto.leiste.insertBefore(knopf, foto.leiste.lastElementChild);   // vor „Zurück“
 

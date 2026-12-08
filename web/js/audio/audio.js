@@ -19,6 +19,7 @@
 //   audio.toggleMute();
 //
 // Details und Liste aller Klänge: web/js/audio/README.md
+import { tr } from '../i18n.js';
 
 const STORAGE_KEY = 'hafenmeister.audio.v1';
 const DEFAULTS = Object.freeze({ master: 0.8, musik: 0.5, atmo: 0.7, effekte: 0.8, stumm: false });
@@ -161,52 +162,52 @@ const SCHLUSS = [[[0, 6]], [[0, 3], [3, 3]]];
 // label: Anzeige in der Testseite, wet: Hallanteil, gap: Mindestabstand in s,
 // queue: zu schnelle Aufrufe werden um gap versetzt nachgespielt statt verworfen
 export const SOUNDS = {
-  klick: { label: 'Antippen', wet: 0, gap: 0.03 },
-  auswahl: { label: 'Boot ausgewählt', wet: 0.1, gap: 0.05 },
-  abbrechen: { label: 'Abbrechen', wet: 0, gap: 0.05 },
-  platz: { label: 'Platz zugewiesen', wet: 0.1, gap: 0.05 },
-  anlegen: { label: 'Boot legt an', wet: 0.15, gap: 0.08 },
-  ablegen: { label: 'Boot legt ab (Motor)', wet: 0.15, gap: 0.2 },
-  platsch: { label: 'Platschen', wet: 0.1, gap: 0.05 },
-  muenze: { label: 'Münze kassieren', wet: 0.15, gap: 0.03, queue: true },
-  'strich-ende': { label: 'Münzstrich fertig', wet: 0.35, gap: 0.2 },
-  'leine-greifen': { label: 'Leine greifen', wet: 0.1, gap: 0.1 },
-  'leine-einrasten': { label: 'Leine rastet ein', wet: 0.15, gap: 0.06, queue: true },
-  'vorspulen-start': { label: 'Vorspulen Start', wet: 0.3, gap: 0.3 },
-  'vorspulen-ende': { label: 'Vorspulen Ende', wet: 0.3, gap: 0.3 },
-  kasse: { label: 'Alles kassieren', wet: 0.2, gap: 0.3 },
-  bauen: { label: 'Bauen (Hämmern)', wet: 0.15, gap: 0.3 },
-  fertig: { label: 'Bau fertig', wet: 0.3, gap: 0.2 },
-  stufe: { label: 'Neue Ausbaustufe', wet: 0.4, gap: 1 },
-  erfolg: { label: 'Erfolg (Wimpel, Pokal mit { gross: true })', wet: 0.35, gap: 0.6 },
-  bewertung: { label: 'Bewertung (Anker)', wet: 0.25, gap: 0.1 },
-  abgelehnt: { label: 'Boot fährt weiter', wet: 0.2, gap: 0.3 },
-  fehler: { label: 'Geht nicht', wet: 0, gap: 0.15 },
-  hinweis: { label: 'Hinweis', wet: 0.25, gap: 0.3 },
-  glocke: { label: 'Schiffsglocke', wet: 0.35, gap: 0.5 },
-  horn: { label: 'Schiffshorn', wet: 0.3, gap: 0.25 },
-  hafenhorn: { label: 'Hafenhorn (Kassieren)', wet: 0.45, gap: 0.8 },
-  glockenschlag: { label: 'Ein Schlag der Hafenglocke (antippen)', wet: 0.4, gap: 0.12 },
-  moewen: { label: 'Möwen fliegen auf', wet: 0.3, gap: 0.6 },
-  plaetschern: { label: 'Leises Plätschern (Wellenring)', wet: 0.25, gap: 0.25 },
-  fernglas: { label: 'Fernglas ansetzen', wet: 0.1, gap: 0.4 },
-  sturmwarnung: { label: 'Sturmwarnung', wet: 0.4, gap: 2 },
-  regatta: { label: 'Regatta-Startschuss', wet: 0.5, gap: 1 },
-  seenot: { label: 'Seenotretter läuft aus', wet: 0.3, gap: 2 },
-  serie: { label: 'Serie passgenau (schritt 1 bis 3, 3 = Akkord)', wet: 0.45, gap: 0.15 },
-  abendruhe: { label: 'Ruhiger Abend (Lichterketten an)', wet: 0.55, gap: 3 },
-  stammgast: { label: 'Neuer Stammgast', wet: 0.4, gap: 1 },
-  stufenziel: { label: 'Stufenziel erreicht', wet: 0.4, gap: 2 },
-  miau: { label: 'Hafenkatze miaut (antippen)', wet: 0.15, gap: 0.5 },
-  wuff: { label: 'Hafenhund bellt (antippen)', wet: 0.2, gap: 0.5 },
-  reiher: { label: 'Graureiher fliegt auf', wet: 0.3, gap: 0.8 },
-  rohrsaenger: { label: 'Teichrohrsänger im Schilf (Naturecke)', wet: 0.25, gap: 4 },
-  froesche: { label: 'Frösche am Abend (Naturecke)', wet: 0.3, gap: 5 },
-  eintrag: { label: 'Neu im Logbuch (leise, höchstens alle 12 s)', wet: 0.2, gap: 12 },
-  feuerwerk: { label: 'Feuerwerk (Rakete, Knall, Knistern)', wet: 0.5, gap: 0.35 },
-  donner: { label: 'Donner zum Blitz', wet: 0.3, gap: 4 },
-  austernfischer: { label: 'Austernfischer rufen (Nordsee)', wet: 0.3, gap: 1.5 },
-  kutter: { label: 'Krabbenkutter tuckert (Nordsee)', wet: 0.2, gap: 3 },
+  klick: { label: tr('Antippen'), wet: 0, gap: 0.03 },
+  auswahl: { label: tr('Boot ausgewählt'), wet: 0.1, gap: 0.05 },
+  abbrechen: { label: tr('Abbrechen'), wet: 0, gap: 0.05 },
+  platz: { label: tr('Platz zugewiesen'), wet: 0.1, gap: 0.05 },
+  anlegen: { label: tr('Boot legt an'), wet: 0.15, gap: 0.08 },
+  ablegen: { label: tr('Boot legt ab (Motor)'), wet: 0.15, gap: 0.2 },
+  platsch: { label: tr('Platschen'), wet: 0.1, gap: 0.05 },
+  muenze: { label: tr('Münze kassieren'), wet: 0.15, gap: 0.03, queue: true },
+  'strich-ende': { label: tr('Münzstrich fertig'), wet: 0.35, gap: 0.2 },
+  'leine-greifen': { label: tr('Leine greifen'), wet: 0.1, gap: 0.1 },
+  'leine-einrasten': { label: tr('Leine rastet ein'), wet: 0.15, gap: 0.06, queue: true },
+  'vorspulen-start': { label: tr('Vorspulen Start'), wet: 0.3, gap: 0.3 },
+  'vorspulen-ende': { label: tr('Vorspulen Ende'), wet: 0.3, gap: 0.3 },
+  kasse: { label: tr('Alles kassieren'), wet: 0.2, gap: 0.3 },
+  bauen: { label: tr('Bauen (Hämmern)'), wet: 0.15, gap: 0.3 },
+  fertig: { label: tr('Bau fertig'), wet: 0.3, gap: 0.2 },
+  stufe: { label: tr('Neue Ausbaustufe'), wet: 0.4, gap: 1 },
+  erfolg: { label: tr('Erfolg (Wimpel, Pokal mit { gross: true })'), wet: 0.35, gap: 0.6 },
+  bewertung: { label: tr('Bewertung (Anker)'), wet: 0.25, gap: 0.1 },
+  abgelehnt: { label: tr('Boot fährt weiter'), wet: 0.2, gap: 0.3 },
+  fehler: { label: tr('Geht nicht'), wet: 0, gap: 0.15 },
+  hinweis: { label: tr('Hinweis'), wet: 0.25, gap: 0.3 },
+  glocke: { label: tr('Schiffsglocke'), wet: 0.35, gap: 0.5 },
+  horn: { label: tr('Schiffshorn'), wet: 0.3, gap: 0.25 },
+  hafenhorn: { label: tr('Hafenhorn (Kassieren)'), wet: 0.45, gap: 0.8 },
+  glockenschlag: { label: tr('Ein Schlag der Hafenglocke (antippen)'), wet: 0.4, gap: 0.12 },
+  moewen: { label: tr('Möwen fliegen auf'), wet: 0.3, gap: 0.6 },
+  plaetschern: { label: tr('Leises Plätschern (Wellenring)'), wet: 0.25, gap: 0.25 },
+  fernglas: { label: tr('Fernglas ansetzen'), wet: 0.1, gap: 0.4 },
+  sturmwarnung: { label: tr('Sturmwarnung'), wet: 0.4, gap: 2 },
+  regatta: { label: tr('Regatta-Startschuss'), wet: 0.5, gap: 1 },
+  seenot: { label: tr('Seenotretter läuft aus'), wet: 0.3, gap: 2 },
+  serie: { label: tr('Serie passgenau (schritt 1 bis 3, 3 = Akkord)'), wet: 0.45, gap: 0.15 },
+  abendruhe: { label: tr('Ruhiger Abend (Lichterketten an)'), wet: 0.55, gap: 3 },
+  stammgast: { label: tr('Neuer Stammgast'), wet: 0.4, gap: 1 },
+  stufenziel: { label: tr('Stufenziel erreicht'), wet: 0.4, gap: 2 },
+  miau: { label: tr('Hafenkatze miaut (antippen)'), wet: 0.15, gap: 0.5 },
+  wuff: { label: tr('Hafenhund bellt (antippen)'), wet: 0.2, gap: 0.5 },
+  reiher: { label: tr('Graureiher fliegt auf'), wet: 0.3, gap: 0.8 },
+  rohrsaenger: { label: tr('Teichrohrsänger im Schilf (Naturecke)'), wet: 0.25, gap: 4 },
+  froesche: { label: tr('Frösche am Abend (Naturecke)'), wet: 0.3, gap: 5 },
+  eintrag: { label: tr('Neu im Logbuch (leise, höchstens alle 12 s)'), wet: 0.2, gap: 12 },
+  feuerwerk: { label: tr('Feuerwerk (Rakete, Knall, Knistern)'), wet: 0.5, gap: 0.35 },
+  donner: { label: tr('Donner zum Blitz'), wet: 0.3, gap: 4 },
+  austernfischer: { label: tr('Austernfischer rufen (Nordsee)'), wet: 0.3, gap: 1.5 },
+  kutter: { label: tr('Krabbenkutter tuckert (Nordsee)'), wet: 0.2, gap: 3 },
 };
 
 // Schiffshörner: kleine Boote hoch und kurz, große tief und lang
@@ -441,7 +442,7 @@ class HafenAudio {
     mute.className = 'hm-audio-mute';
     mute.addEventListener('click', () => this.toggleMute());
     el.appendChild(mute);
-    const rows = [['master', 'Gesamt'], ['musik', 'Musik'], ['atmo', 'Hafen'], ['effekte', 'Effekte']];
+    const rows = [['master', tr('Gesamt')], ['musik', tr('Musik')], ['atmo', tr('Hafen')], ['effekte', tr('Effekte')]];
     const inputs = {};
     for (const [key, text] of rows) {
       const label = document.createElement('label');
@@ -462,7 +463,7 @@ class HafenAudio {
       inputs[key] = input;
     }
     const update = () => {
-      mute.textContent = this.settings.stumm ? 'Ton an' : 'Ton aus';
+      mute.textContent = this.settings.stumm ? tr('Ton an') : tr('Ton aus');
       mute.setAttribute('aria-pressed', String(this.settings.stumm));
       el.classList.toggle('hm-audio-stumm', this.settings.stumm);
       for (const key of Object.keys(inputs)) {
@@ -1833,8 +1834,8 @@ function addSoundButton() {
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
 
   const label = () => {
-    btn.textContent = audio.muted ? 'Stumm' : 'Ton';
-    btn.setAttribute('aria-label', audio.muted ? 'Ton ist aus, Einstellungen öffnen' : 'Ton-Einstellungen');
+    btn.textContent = audio.muted ? tr('Stumm') : tr('Ton');
+    btn.setAttribute('aria-label', audio.muted ? tr('Ton ist aus, Einstellungen öffnen') : tr('Ton-Einstellungen'));
     btn.classList.toggle('hm-audio-off', audio.muted);
   };
   label();

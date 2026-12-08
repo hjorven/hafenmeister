@@ -10,6 +10,7 @@ import { ECONOMY } from './data/economy.js';
 import { GROSSSCHIFF_BESUCHE } from './data/services.js';
 import { besuchModelle } from './data/besuchswege.js';
 import { FLOTTILLEN_ARTEN } from './data/flottillen.js';
+import { tr } from './i18n.js';
 
 const BOAT_FILES = ['./data/boats/s.js', './data/boats/m.js', './data/boats/l.js', './data/boats/xl.js', './data/boats/xxl.js'];
 
@@ -153,7 +154,7 @@ export async function initBridge(game) {
       // Flottille (P32): alle Boote der Gruppe in denselben Farben
       id: b.id, groesse: b.size, art: b.typeId, modell: b.modelId, palette: b.flotte ? b.flotte.palette ?? b.flotte.id % 4 : b.id % 4, name: b.name, herkunft: b.origin ?? null,
       flotte: b.flotte ? { id: b.flotte.id, nr: b.flotte.nr, n: b.flotte.n, name: b.flotte.name } : null,
-      platz: b.berthId, boje: b.waitSpot, zustand: b.status === 'moored' ? 'liegt' : b.status === 'waiting' ? 'wartet' : 'kommt',
+      platz: b.berthId, boje: b.waitSpot, zustand: b.status === 'moored' ? tr('liegt') : b.status === 'waiting' ? 'wartet' : tr('kommt'),
       bezahlt: b.status === 'moored' ? (b.stationed ? true : b.paid !== false && !(b.pendingFee > 0)) : false, offen: b.pendingFee || 0,
     };
   }

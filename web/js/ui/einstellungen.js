@@ -12,26 +12,27 @@
 //
 // Schnittstelle: game.einstellungen = { wert(name), setze(name, an), alle() }, Ereignis 'einstellungen' { name, an, alle }
 // Die Tafel öffnet ui/oberflaeche.js aus dem Menü (Eintrag "Einstellungen").
+import { tr } from '../i18n.js';
 
 const SCHLUESSEL = 'hafenmeister:einstellungen';
 
 export const SCHALTER = [
-  { name: 'formen', klasse: 'hm-formen', titel: 'Schilder mit Form', text: 'Belegte Plätze bekommen zusätzlich einen weißen Balken, nicht nur die rote Farbe.' },
-  { name: 'ruhig', klasse: 'hm-ruhig', titel: 'Weniger Bewegung', text: 'Knöpfe und Tafeln springen nicht, Regen und Schnee fallen sparsamer.' },
-  { name: 'gross', klasse: 'hm-gross', titel: 'Größere Schrift', text: 'Texte der Oberfläche und der Karten werden größer.' },
-  { name: 'links', klasse: 'hand-links', titel: 'Linkshänder', text: 'Bauen wandert nach unten links, die Zeit nach unten rechts.', nurTouch: true },
+  { name: 'formen', klasse: 'hm-formen', titel: tr('Schilder mit Form'), text: tr('Belegte Plätze bekommen zusätzlich einen weißen Balken, nicht nur die rote Farbe.') },
+  { name: 'ruhig', klasse: 'hm-ruhig', titel: tr('Weniger Bewegung'), text: tr('Knöpfe und Tafeln springen nicht, Regen und Schnee fallen sparsamer.') },
+  { name: 'gross', klasse: 'hm-gross', titel: tr('Größere Schrift'), text: tr('Texte der Oberfläche und der Karten werden größer.') },
+  { name: 'links', klasse: 'hand-links', titel: tr('Linkshänder'), text: tr('Bauen wandert nach unten links, die Zeit nach unten rechts.'), nurTouch: true },
 ];
 
 // Auswahl mit mehreren Stufen
 export const WAHLEN = [
   {
-    name: 'einfahren', titel: 'Boote fahren selbst ein', text: 'Wie lange ein Boot an der Boje auf dich wartet, bevor es sich selbst eine freie Box sucht.',
-    stufen: [['normal', 'Normal'], ['langsam', 'Langsam'], ['aus', 'Nie']],
+    name: 'einfahren', titel: tr('Boote fahren selbst ein'), text: tr('Wie lange ein Boot an der Boje auf dich wartet, bevor es sich selbst eine freie Box sucht.'),
+    stufen: [['normal', tr('Normal')], ['langsam', tr('Langsam')], [tr('aus'), tr('Nie')]],
   },
   {
     // P47 (features/grosse-ankunft.js): Großschiffe und seltene Besucher tuten beim Einlaufen, die Kamera fährt kurz hin
-    name: 'ankuenfte', titel: 'Große Ankünfte', text: 'Wenn ein großes Schiff einläuft: Horn und eine kurze Kamerafahrt, nur wenn du gerade nichts tust.',
-    stufen: [['kamera', 'Mit Kamera'], ['horn', 'Nur Horn'], ['aus', 'Aus']],
+    name: 'ankuenfte', titel: tr('Große Ankünfte'), text: tr('Wenn ein großes Schiff einläuft: Horn und eine kurze Kamerafahrt, nur wenn du gerade nichts tust.'),
+    stufen: [['kamera', tr('Mit Kamera')], ['horn', tr('Nur Horn')], [tr('aus'), tr('Aus')]],
   },
 ];
 const LANGSAM = 2.5;   // Faktor auf ECONOMY.warten.selbstEinfahrenNach (8 s -> 20 s)

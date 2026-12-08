@@ -12,6 +12,7 @@
 import { GESCHICHTEN, HAEFEN, CREW, ERSATZ } from '../data/geschichten.js';
 import { random } from '../random.js';
 import { engpassArt } from '../data/kuestennamen.js';
+import { tr as tr_ } from '../i18n.js';
 
 export const BY_ID = Object.fromEntries(GESCHICHTEN.map((g) => [g.id, g]));
 
@@ -52,7 +53,7 @@ export function gebaut(state, mods, braucht) {
   return true;
 }
 
-const ART_NACH_NAECHTEN = (n) => (n === 0 ? 'kurz' : n === 1 ? 'nacht' : 'mehr');
+const ART_NACH_NAECHTEN = (n) => (n === 0 ? 'kurz' : n === 1 ? 'nacht' : tr_('mehr'));
 
 /** Passt die Geschichte zu Boot, Stufe, Wetter und Hafen? (ohne Gewicht) */
 export function passt(g, { state, ctx, boat, mods, umfeld = {} }) {

@@ -22,6 +22,7 @@ import { HAFEN } from '../data/harbor.js';
 import { FARBE, mat } from './services-models.js';
 import { JT, TRAINER_ID } from '../features/jugendtraining.js';
 import { availableBerths } from '../sim.js';
+import { tr } from '../i18n.js';
 
 const TEMPO = { opti: 2.6, jolle: 3.0, slip: 0.9, max: 4.5 };   // m/s auf dem Wasser, am Slip (Wagen schieben), höchstens
 const ABSTAND = { opti: 7, jolle: 9 };               // Abstand in der Reihe (Bugspitze zu Bugspitze, Meter)
@@ -406,7 +407,7 @@ export function initJugendBild(game) {
       g.userData.boat = { size: 'S', length: 4.8, beam: 2, draft: 0.4, kind: 'motor' };
     }
     g.userData.pick = { type: 'jugend', id: 'trainer' };
-    g.userData.bootName = 'Trainerboot';
+    g.userData.bootName = tr('Trainerboot');
     g.name = 'jugend-trainerboot';
     const anim = addBoat(game, g, { id: TRAINER_ID, animate: types?.animateBoat, sails: false });
     anim.emit = () => {};   // kein Gast: keine Ereignisse an die Spielregeln

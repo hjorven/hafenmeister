@@ -31,6 +31,7 @@
 import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { PIXEL, FARBE as PIXELFARBE } from './pixel-symbole.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
+import { tr } from '../i18n.js';
 
 const TAP_SLOP = 10;          // px, ab hier wird aus einem Tipp ein Ziehen
 const SNAP_PX = 56;           // so nah muss der Finger am Platz sein, damit die Leine einrastet
@@ -269,7 +270,7 @@ export function init(game) {
     const ziele = umlegeZiele(h.boot);
     if (!ziele.length) {
       // Nichts frei: sagen statt still nichts tun. Der Finger verschiebt weiter die Karte.
-      textAmBoot(h.boot, 'Keine passende Box frei', '#ffd76a');
+      textAmBoot(h.boot, tr('Keine passende Box frei'), '#ffd76a');
       haptic(6);
       return;
     }
@@ -337,7 +338,7 @@ export function init(game) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'hm-einfahren';
-    el.textContent = 'Einfahren';
+    el.textContent = tr('Einfahren');
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
       game.emit('ui:auto-einfahren', { boot });
@@ -428,7 +429,7 @@ export function init(game) {
     game.emit('ui:strich-ende', { anzahl: s.combo });
     if (s.combo >= 2) sound.play('strich-ende', { anzahl: s.combo });
     if (s.combo >= 3) {
-      texte.push({ text: `${s.combo} Münzen in einem Strich`, x: p.x, y: p.y - 60, t: 0, dauer: 1.6 });
+      texte.push({ text: tr('{combo} Münzen in einem Strich', { combo: s.combo }), x: p.x, y: p.y - 60, t: 0, dauer: 1.6 });
       if (trinkgeld > 0) texte.push({ text: `+${trinkgeld} € Trinkgeld`, x: p.x, y: p.y - 30, t: 0, dauer: 1.8 });
       haptic(25);
     }
@@ -611,27 +612,27 @@ export function init(game) {
   // Platzwert beim Einrasten (Review A3): was die Box bringt, über der Box.
   // Erste Zeile Liegegeld und erwartete Anker, zweite Zeile erfüllte Wünsche und "passgenau".
   function drawWert(p, w, istGold) {
-    const anker = `${String(w.anchors.toFixed(1)).replace('.', ',')} Anker`;
+    const anker = tr('{replace} Anker', { replace: String(w.anchors.toFixed(1)).replace('.', ',') });
     // Umlegen (P33): Liegegeld bleibt, wie es ist; ab dem zweiten Mal kostet es Anker
-    const z1 = w.relocate ? `Umlegen · ${anker}` : `${w.fee} € · ${anker}`;
+    const z1 = w.relocate ? tr('Umlegen · {anker}', { anker }) : `${w.fee} € · ${anker}`;
     // weiter Weg zum WC oder zur Dusche (P19 B9): zählt nur halb, steht als "Dusche weit" da
     const weit = new Set(w.far || []);
     const teile = [...(w.wishesMet || []).map((k) => `${WUNSCH[k] ?? k}${weit.has(k) ? ' weit' : ''}`)];
-    if (w.comfort) teile.push('Fingersteg');
+    if (w.comfort) teile.push(tr('Fingersteg'));
     for (const t of w.extras || []) if (!teile.includes(t)) teile.push(t);
     if (w.snug) teile.push('passgenau');
-    if (w.lieblingsplatz) teile.unshift('Lieblingsplatz');   // Stammgast (P25)
-    let z3 = w.relocate && w.malus > 0 ? `${w.mal}. Mal umgelegt: −${String(w.malus).replace('.', ',')} Anker` : null;
+    if (w.lieblingsplatz) teile.unshift(tr('Lieblingsplatz'));   // Stammgast (P25)
+    let z3 = w.relocate && w.malus > 0 ? tr('{mal}. Mal umgelegt: −{replace} Anker', { mal: w.mal, replace: String(w.malus).replace('.', ',') }) : null;
     // Päckchen (P27): längsseits an einem anderen Boot, halbes Liegegeld, beide Crews weniger Anker
     if (w.paeckchen) {
-      teile.unshift('Päckchen · halbes Liegegeld');
-      if (w.malus > 0) z3 = `Beide Crews −${String(w.malus).replace('.', ',')} Anker`;
+      teile.unshift(tr('Päckchen · halbes Liegegeld'));
+      if (w.malus > 0) z3 = tr('Beide Crews −{replace} Anker', { replace: String(w.malus).replace('.', ',') });
     }
     // Flottille (P32): zusammen mit der Gruppe oder getrennt
     if (w.flotte) {
       const a = ankerText(Math.abs(w.flotte.wert));
-      if (w.flotte.zusammen) teile.unshift(`Flottille zusammen +${a}`);
-      else z3 = z3 ? `${z3} · Flottille getrennt −${a}` : `Flottille getrennt: −${a} Anker`;
+      if (w.flotte.zusammen) teile.unshift(tr('Flottille zusammen +{a}', { a }));
+      else z3 = z3 ? tr('{z3} · Flottille getrennt −{a}', { z3, a }) : tr('Flottille getrennt: −{a} Anker', { a });
     }
     const z2 = teile.join(' · ');
     ctx.font = `700 15px ${SCHRIFT}`;
@@ -673,20 +674,20 @@ export function init(game) {
     }
     texte.push({ text, x: s.x, y: s.y - 30, t: 0, dauer: 1.8, klein: true, farbe });
   };
-  game.on('sim:moored', (e) => { if (e?.passgenau && e.hand) textAmBoot(e.boatId, 'Passgenau +¼ Anker', '#ffd76a'); });
+  game.on('sim:moored', (e) => { if (e?.passgenau && e.hand) textAmBoot(e.boatId, tr('Passgenau +¼ Anker'), '#ffd76a'); });
   // Päckchen (P27): kurz sagen, was das bedeutet
-  game.on('sim:moored', (e) => { if (e?.paeckchen) textAmBoot(e.boatId, 'Im Päckchen · halbes Liegegeld', '#f4f1e6'); });
+  game.on('sim:moored', (e) => { if (e?.paeckchen) textAmBoot(e.boatId, tr('Im Päckchen · halbes Liegegeld'), '#f4f1e6'); });
   // Flottille (P32): alle an einem Steg oder aufgeteilt
   const flotteR = () => game.sim?.ctx?.rules?.flotilla;
-  game.on('sim:flotillaComplete', (e) => { if (e?.boatId != null) textAmBoot(e.boatId, `Flottille zusammen an Steg ${e.jetty} +${ankerText(flotteR()?.together ?? 0.5)} Anker`, '#ffd76a'); });
-  game.on('sim:flotillaSplit', (e) => { if (e?.boatId != null && !e.zerrissen) textAmBoot(e.boatId, `Flottille getrennt −${ankerText(flotteR()?.apart ?? 0.5)} Anker je Crew`, '#ff9a8a'); });
+  game.on('sim:flotillaComplete', (e) => { if (e?.boatId != null) textAmBoot(e.boatId, tr('Flottille zusammen an Steg {jetty} +{ankerText} Anker', { jetty: e.jetty, ankerText: ankerText(flotteR()?.together ?? 0.5) }), '#ffd76a'); });
+  game.on('sim:flotillaSplit', (e) => { if (e?.boatId != null && !e.zerrissen) textAmBoot(e.boatId, tr('Flottille getrennt −{ankerText} Anker je Crew', { ankerText: ankerText(flotteR()?.apart ?? 0.5) }), '#ff9a8a'); });
   // Kein Steg hatte Platz für alle: die Gruppe fährt zusammen weiter, statt sich aufzuteilen
-  game.on('sim:flotillaLeft', (e) => { if (e?.boatId != null) textAmBoot(e.boatId, 'Flottille fährt weiter: kein Steg für alle frei', '#ff9a8a', { nurImBild: true }); });
-  const aerger = (e) => { if (e?.rated) textAmBoot(e.boatId, `Verärgert: ${String(game.sim?.ctx?.rules?.turnAway?.rating ?? 2.5).replace('.', ',')} Anker`, '#ff9a8a', { nurImBild: true }); };
+  game.on('sim:flotillaLeft', (e) => { if (e?.boatId != null) textAmBoot(e.boatId, tr('Flottille fährt weiter: kein Steg für alle frei'), '#ff9a8a', { nurImBild: true }); });
+  const aerger = (e) => { if (e?.rated) textAmBoot(e.boatId, tr('Verärgert: {replace} Anker', { replace: String(game.sim?.ctx?.rules?.turnAway?.rating ?? 2.5).replace('.', ',') }), '#ff9a8a', { nurImBild: true }); };
   game.on('sim:dismissed', aerger);
   // Bojengeld über Nacht (Review A9): kleiner Betrag über jedem Boot an der Boje
   game.on('sim:buoyFee', (e) => {
-    for (const [id, betrag] of Object.entries(e?.perBoat || {})) if (betrag > 0) textAmBoot(Number(id), `Bojengeld +${betrag} €`, '#ffd76a', { nurImBild: true });
+    for (const [id, betrag] of Object.entries(e?.perBoat || {})) if (betrag > 0) textAmBoot(Number(id), tr('Bojengeld +{betrag} €', { betrag }), '#ffd76a', { nurImBild: true });
   });
   // Gold auch beim bloßen Antippen eines Boots (Bootskarte offen)
   let auswahlGold = new Set();
@@ -707,11 +708,11 @@ export function init(game) {
   // Umgelegt (P33): kurz bestätigen, beim zweiten Mal sagen, was es kostet
   game.on('sim:relocated', (e) => {
     if (e?.grund !== 'hand') return;
-    if (e.malus > 0) textAmBoot(e.boatId, `${e.mal}. Mal umgelegt: −${String(e.malus).replace('.', ',')} Anker`, '#ff9a8a');
-    else if (e.passgenau) textAmBoot(e.boatId, 'Umgelegt, passgenau', '#ffd76a');
-    else textAmBoot(e.boatId, 'Umgelegt', '#c9fff6');
+    if (e.malus > 0) textAmBoot(e.boatId, tr('{mal}. Mal umgelegt: −{replace} Anker', { mal: e.mal, replace: String(e.malus).replace('.', ',') }), '#ff9a8a');
+    else if (e.passgenau) textAmBoot(e.boatId, tr('Umgelegt, passgenau'), '#ffd76a');
+    else textAmBoot(e.boatId, tr('Umgelegt'), '#c9fff6');
   });
-  game.on('sim:relocateFailed', (e) => textAmBoot(e?.boatId, 'Dort geht es nicht', '#ff9a8a'));
+  game.on('sim:relocateFailed', (e) => textAmBoot(e?.boatId, tr('Dort geht es nicht'), '#ff9a8a'));
   // Das gehaltene Boot fährt gerade los (Tagestörn, Abreise): Leine los, nichts passiert
   const losfahren = (d = {}) => {
     const id = d.id ?? d.boatId;

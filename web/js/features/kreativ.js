@@ -20,6 +20,7 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export const KREATIV = ECONOMY.kreativ ?? { kasse: 1000000, maxStuecke: 150 };
 
@@ -28,14 +29,14 @@ export const KREATIV = ECONOMY.kreativ ?? { kasse: 1000000, maxStuecke: 150 };
  * ('deko': render/verschoenern-bild.js, 'ziel': features/ziel-deko.js), blick: dreht sich beim Setzen zum Wasser.
  */
 export const STUECKE = [
-  { id: 'baenke', name: 'Bank', kurz: 'Bank', r: 1.2, quelle: 'deko', blick: true, sym: 'bank' },
-  { id: 'baeume', name: 'Baum', kurz: 'Baum', r: 1.8, quelle: 'deko', sym: 'baum' },
-  { id: 'kuebel', name: 'Blumenkübel', kurz: 'Kübel', r: 0.7, quelle: 'deko', sym: 'kuebel' },
-  { id: 'laternen', name: 'Laterne', kurz: 'Laterne', r: 0.45, quelle: 'deko', sym: 'laterne' },
-  { id: 'rettungsring', name: 'Rettungsring', kurz: 'Ring', r: 0.7, quelle: 'ziel', blick: true, sym: 'rettungsring' },
-  { id: 'anker', name: 'Alter Anker', kurz: 'Anker', r: 1.1, quelle: 'ziel', sym: 'anker' },
-  { id: 'fischkisten', name: 'Fischkisten', kurz: 'Kisten', r: 1.3, quelle: 'ziel', sym: 'fischkisten' },
-  { id: 'tonne', name: 'Alte Tonne', kurz: 'Tonne', r: 0.9, quelle: 'ziel', sym: 'tonne' },
+  { id: 'baenke', name: tr('Bank'), kurz: tr('Bank'), r: 1.2, quelle: 'deko', blick: true, sym: 'bank' },
+  { id: 'baeume', name: tr('Baum'), kurz: tr('Baum'), r: 1.8, quelle: 'deko', sym: 'baum' },
+  { id: 'kuebel', name: tr('Blumenkübel'), kurz: tr('Kübel'), r: 0.7, quelle: 'deko', sym: 'kuebel' },
+  { id: 'laternen', name: tr('Laterne'), kurz: tr('Laterne'), r: 0.45, quelle: 'deko', sym: 'laterne' },
+  { id: 'rettungsring', name: tr('Rettungsring'), kurz: tr('Ring'), r: 0.7, quelle: 'ziel', blick: true, sym: 'rettungsring' },
+  { id: 'anker', name: tr('Alter Anker'), kurz: tr('Anker'), r: 1.1, quelle: 'ziel', sym: 'anker' },
+  { id: 'fischkisten', name: tr('Fischkisten'), kurz: tr('Kisten'), r: 1.3, quelle: 'ziel', sym: 'fischkisten' },
+  { id: 'tonne', name: tr('Alte Tonne'), kurz: tr('Tonne'), r: 0.9, quelle: 'ziel', sym: 'tonne' },
 ];
 export const stueckDef = (art) => STUECKE.find((s) => s.id === art) ?? null;
 
@@ -173,12 +174,12 @@ export async function init(game) {
     if (!an()) return null;
     const adv = game.sim.canAdvanceStage?.();
     if (!adv?.goal) {
-      return { titel: 'Kreativ', kopf: 'Kreativmodus: Dein Hafen ist ganz ausgebaut. Gestalte ihn weiter mit Deko.', zeilen: [], fertig: true, zahl: 'frei',
-        aktion: { text: 'Gestalten', tun: () => gestalten(true) } };
+      return { titel: tr('Kreativ'), kopf: tr('Kreativmodus: Dein Hafen ist ganz ausgebaut. Gestalte ihn weiter mit Deko.'), zeilen: [], fertig: true, zahl: 'frei',
+        aktion: { text: tr('Gestalten'), tun: () => gestalten(true) } };
     }
     return {
-      titel: 'Ausbau', kopf: `Kreativmodus: ${adv.goal.name ?? 'nächste Ausbaustufe'} geht jederzeit, ohne Kosten.`, zeilen: [], fertig: true, zahl: 'frei',
-      aktion: game.bauen?.oeffnen ? { text: 'Im Baumenü ausbauen', tun: () => game.bauen.oeffnen('hafen') } : null,
+      titel: tr('Ausbau'), kopf: tr('Kreativmodus: {x} geht jederzeit, ohne Kosten.', { x: adv.goal.name ?? tr('nächste Ausbaustufe') }), zeilen: [], fertig: true, zahl: 'frei',
+      aktion: game.bauen?.oeffnen ? { text: tr('Im Baumenü ausbauen'), tun: () => game.bauen.oeffnen('hafen') } : null,
     };
   }
 
@@ -237,8 +238,8 @@ export async function init(game) {
     }
     if (!weg) return;
     melde(null, 'weg', -1);
-    game.banner?.zeige?.('hinweis', weg === 1 ? 'Ein Stück ist dem Ausbau gewichen' : `${weg} Stücke sind dem Ausbau gewichen`,
-      'Wo jetzt Gebäude, Wege oder Bauplätze sind, wurden Bänke, Bäume und Hafenkram abgeräumt. Unter „Gestalten“ setzt du sie neu.', 8);
+    game.banner?.zeige?.('hinweis', weg === 1 ? tr('Ein Stück ist dem Ausbau gewichen') : tr('{weg} Stücke sind dem Ausbau gewichen', { weg }),
+      tr('Wo jetzt Gebäude, Wege oder Bauplätze sind, wurden Bänke, Bäume und Hafenkram abgeräumt. Unter „Gestalten“ setzt du sie neu.'), 8);
   }
   game.on('stufe', () => setTimeout(nachAusbau, 400));
 

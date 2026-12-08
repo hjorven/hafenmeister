@@ -21,6 +21,7 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export const ARTEN = ECONOMY.nachruesten ?? {};
 
@@ -32,7 +33,7 @@ export function nachruestState(state) {
 }
 
 export function stegName(id) {
-  return HAFEN.stege?.[id] ?? `Steg ${id}`;
+  return HAFEN.stege?.[id] ?? tr('Steg {id}', { id });
 }
 
 /** Hat der Steg diese Nachrüstung? */
@@ -122,7 +123,7 @@ export function haengeEin(addHook, getState) {
 // Im Browser: Finger, Laternen und Stromsäulen am Steg, Geisterbild für die Vorschau
 
 const FARBE = { finger: '#e3e0d8', fingerRand: '#b9b4a8', pfahl: '#4f4852', mast: '#2f3a44', glas: '#fff1c2', saeule: '#f2f0ea', strom: '#3d7fd9', wasser: '#2f8f6f', hahn: '#c9ccd2' };
-const TEXT = { finger: 'Fingersteg', licht: 'Licht', wasser: 'Wasser' };
+const TEXT = { finger: tr('Fingersteg'), licht: tr('Licht'), wasser: tr('Wasser') };
 
 export async function init(game) {
   const schnittstelle = game.nachruesten = {

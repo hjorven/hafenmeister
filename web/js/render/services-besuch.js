@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { FARBE, box, zyl, flagge, rumpf, mat, barkasseBoot, inselfaehre } from './services-models.js';
 import { HAFEN } from '../data/harbor.js';
 import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL, faehrplan } from '../data/besuchswege.js';
+import { tr } from '../i18n.js';
 
 const U = 0.62;
 const W = (x, y) => new THREE.Vector3(x * U, 0, -y * U);
@@ -783,12 +784,12 @@ export function initBesuche(game, services) {
   // Ankuendigung am Vorabend im Schild der Ereignisse (js/events/banner.js)
   game.on('services:besuch-angekuendigt', (b) => {
     if (b.art === 'ausflugsfahrt') return;
-    const titel = { kreuzfahrt: 'Kreuzfahrttag', flottenbesuch: 'Flottenbesuch', windjammer: 'Windjammertreffen' }[b.art] ?? 'Besuch';
-    const text = { kreuzfahrt: 'Viele Tagesgäste kommen in den Ort.',
-      windjammer: 'Drei Großsegler laufen unter Segeln ein und ankern zwei Tage vor der Pier.' }[b.art] ?? 'Zuschauer kommen an die Pier.';
+    const titel = { kreuzfahrt: tr('Kreuzfahrttag'), flottenbesuch: tr('Flottenbesuch'), windjammer: tr('Windjammertreffen') }[b.art] ?? tr('Besuch');
+    const text = { kreuzfahrt: tr('Viele Tagesgäste kommen in den Ort.'),
+      windjammer: tr('Drei Großsegler laufen unter Segeln ein und ankern zwei Tage vor der Pier.') }[b.art] ?? tr('Zuschauer kommen an die Pier.');
     game.emit('event:announce', {
       event: { id: b.art === 'kreuzfahrt' ? 'kreuzfahrttag' : 'hafenfest', title: titel,
-        teaser: `Morgen: ${b.text}`, text },
+        teaser: tr('Morgen: {text}', { text: b.text }), text },
       startDay: b.tag, day: b.tag - 1,
     });
   });

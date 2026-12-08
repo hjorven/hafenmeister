@@ -3,12 +3,13 @@
 // damit Stege, Liegeplätze und Gebäude überall an derselben Stelle passen.
 //
 // Farben sind sRGB-Hexwerte im Flat-Vector-Stil (Pastell, wenig Sättigung).
+import { tr } from '../../i18n.js';
 
 export const REGIONEN = {
   ostsee: {
     id: 'ostsee',
-    name: 'Ostsee',
-    beschreibung: 'Binnensee hinter einer Nehrung mit Dünen und Salzwiesen, Hügelland mit Feldern, Knicks, Buchen- und Kiefernwald, Steilufer und Dorf.',
+    name: tr('Ostsee'),
+    beschreibung: tr('Binnensee hinter einer Nehrung mit Dünen und Salzwiesen, Hügelland mit Feldern, Knicks, Buchen- und Kiefernwald, Steilufer und Dorf.'),
     // Keine Schärenfelsen: an der deutschen Ostsee gibt es Steilufer und Findlinge (vielfalt.js)
     gelaende: { strandBreite: 13, duenenHoehe: 3.2, huegel: 1.8, felsen: 0 },
     farben: {
@@ -33,8 +34,8 @@ export const REGIONEN = {
   },
   nordsee: {
     id: 'nordsee',
-    name: 'Nordsee',
-    beschreibung: 'Grüner Deich, hohe Dünen, Salzwiesen, weites Watt mit Priel vor der Einfahrt, graueres Wasser und Gezeiten.',
+    name: tr('Nordsee'),
+    beschreibung: tr('Grüner Deich, hohe Dünen, Salzwiesen, weites Watt mit Priel vor der Einfahrt, graueres Wasser und Gezeiten.'),
     gelaende: {
       strandBreite: 20, duenenHoehe: 5.5, huegel: 0, felsen: 0,
       wattBreite: 60, deich: { y: -110, breite: 16, hoehe: 5.0 },

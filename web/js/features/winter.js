@@ -24,6 +24,7 @@ import { HAFEN } from '../data/harbor.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { VORRANG } from '../ui/meldungen.js';
 import * as statistik from './statistik-daten.js';
+import { tr } from '../i18n.js';
 
 export const ARBEITEN = ECONOMY.winterarbeiten;
 
@@ -38,7 +39,7 @@ export function winterState(state) {
 }
 
 function stegName(id) {
-  return HAFEN.stege?.[id] ?? `Steg ${id}`;
+  return HAFEN.stege?.[id] ?? tr('Steg {id}', { id });
 }
 
 /** Stege mit Gastplätzen in der aktuellen Stufe, die meisten Plätze zuerst. */
@@ -65,33 +66,33 @@ export function angebote(state, ctx) {
   if (stege.length) {
     const s = stege[(jahr - 1) % Math.min(2, stege.length)];
     liste.push({ id: 'steg', steg: s.id, fuer, kosten: ARBEITEN.steg.kosten[i],
-      name: `${s.name} überholen`,
-      text: `Neue Bohlen, Leinen und Fender. Gäste an diesem Steg bewerten die ganze Saison ${anker(ARBEITEN.steg.bonus)} Anker besser (${s.plaetze} Plätze).` });
+      name: tr('{name} überholen', { name: s.name }),
+      text: tr('Neue Bohlen, Leinen und Fender. Gäste an diesem Steg bewerten die ganze Saison {anker} Anker besser ({plaetze} Plätze).', { anker: anker(ARBEITEN.steg.bonus), plaetze: s.plaetze }) });
   }
   liste.push({ id: 'werbung', fuer, kosten: ARBEITEN.werbung.kosten[i],
-    name: 'Frühjahrswerbung in Segelvereinen',
-    text: `Im Frühling (Saisontag 1 bis ${ARBEITEN.werbung.bisTag}) kommen ${Math.round((ARBEITEN.werbung.faktor - 1) * 100)} % mehr Boote.` });
+    name: tr('Frühjahrswerbung in Segelvereinen'),
+    text: tr('Im Frühling (Saisontag 1 bis {bisTag}) kommen {round} % mehr Boote.', { bisTag: ARBEITEN.werbung.bisTag, round: Math.round((ARBEITEN.werbung.faktor - 1) * 100) }) });
   const sanitaer = (state.facilities?.wc || 0) > 0 || (state.facilities?.dusche || 0) > 0;
   const baggern = (state.stage || 1) >= ARBEITEN.baggern.abStufe && ARBEITEN.baggern.kosten[i] > 0;
   const dritte = baggern && (!sanitaer || jahr % 2 === 0) ? 'baggern' : sanitaer ? 'sanitaer' : null;
   if (dritte === 'baggern') {
     liste.push({ id: 'baggern', fuer, kosten: ARBEITEN.baggern.kosten[i],
-      name: 'Fahrrinne ausbaggern',
-      text: `Tiefere Zufahrt: Boote der Größe ${ARBEITEN.baggern.klassen.join(' und ')} kommen die ganze Saison ${Math.round((ARBEITEN.baggern.faktor - 1) * 100)} % öfter.` });
+      name: tr('Fahrrinne ausbaggern'),
+      text: tr('Tiefere Zufahrt: Boote der Größe {join} kommen die ganze Saison {round} % öfter.', { join: ARBEITEN.baggern.klassen.join(' und '), round: Math.round((ARBEITEN.baggern.faktor - 1) * 100) }) });
   } else if (dritte === 'sanitaer') {
     liste.push({ id: 'sanitaer', fuer, kosten: ARBEITEN.sanitaer.kosten[i],
-      name: 'Sanitär winterfest machen',
-      text: `Leitungen, Fliesen, warmes Wasser: Gäste, die Toilette oder Dusche wollen, bewerten die ganze Saison ${anker(ARBEITEN.sanitaer.bonus)} Anker besser.` });
+      name: tr('Sanitär winterfest machen'),
+      text: tr('Leitungen, Fliesen, warmes Wasser: Gäste, die Toilette oder Dusche wollen, bewerten die ganze Saison {anker} Anker besser.', { anker: anker(ARBEITEN.sanitaer.bonus) }) });
   }
   return liste;
 }
 
 /** Kurzer Text, was ein Auftrag in der Saison bewirkt (für den Gruß zum Saisonbeginn). */
 export function fertigText(a) {
-  if (a.id === 'steg') return `${stegName(a.steg)} überholt: ${anker(ARBEITEN.steg.bonus)} Anker mehr für Gäste dort`;
-  if (a.id === 'werbung') return `Frühjahrswerbung: mehr Boote bis Saisontag ${ARBEITEN.werbung.bisTag}`;
-  if (a.id === 'sanitaer') return `Sanitär winterfest: ${anker(ARBEITEN.sanitaer.bonus)} Anker mehr für Gäste mit Wunsch Toilette oder Dusche`;
-  if (a.id === 'baggern') return `Fahrrinne ausgebaggert: mehr Boote der Größe ${ARBEITEN.baggern.klassen.join(' und ')}`;
+  if (a.id === 'steg') return tr('{stegName} überholt: {anker} Anker mehr für Gäste dort', { stegName: stegName(a.steg), anker: anker(ARBEITEN.steg.bonus) });
+  if (a.id === 'werbung') return tr('Frühjahrswerbung: mehr Boote bis Saisontag {bisTag}', { bisTag: ARBEITEN.werbung.bisTag });
+  if (a.id === 'sanitaer') return tr('Sanitär winterfest: {anker} Anker mehr für Gäste mit Wunsch Toilette oder Dusche', { anker: anker(ARBEITEN.sanitaer.bonus) });
+  if (a.id === 'baggern') return tr('Fahrrinne ausgebaggert: mehr Boote der Größe {join}', { join: ARBEITEN.baggern.klassen.join(' und ') });
   return a.name ?? a.id;
 }
 
@@ -200,7 +201,7 @@ export async function init(game) {
   host.append(karte);
   const knopf = el('button', { type: 'button', class: 'hm-px hm-chip hm-winter-knopf', hidden: true, onclick: () => (offen ? schliessen() : oeffnen()) },
     el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-schnee, var(--px-flagge))' }),
-    el('span', { class: 'hm-chip-text', text: 'Winterpause' }));
+    el('span', { class: 'hm-chip-text', text: tr('Winterpause') }));
   const haengeKnopf = () => {
     const seite = document.getElementById('hm-seite');
     if (seite && knopf.parentElement !== seite) seite.append(knopf);
@@ -241,10 +242,10 @@ export async function init(game) {
     if (art === 'fruehling') {
       const aktiv = aktiveAuftraege(s, c);
       karte.replaceChildren(
-        el('div', { class: 'hm-wi-kopf' }, el('h2', { id: 'hm-wi-titel', text: 'Winterarbeiten fertig' })),
-        el('p', { class: 'hm-wi-leise', text: `Das wirkt jetzt in Saison ${jahr()}:` }),
+        el('div', { class: 'hm-wi-kopf' }, el('h2', { id: 'hm-wi-titel', text: tr('Winterarbeiten fertig') })),
+        el('p', { class: 'hm-wi-leise', text: tr('Das wirkt jetzt in Saison {jahr}:', { jahr: jahr() }) }),
         el('ul', { class: 'hm-wi-liste' }, aktiv.map((a) => el('li', { text: fertigText(a) }))),
-        el('div', { class: 'hm-wi-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer hm-px hm-wi-ja', onclick: schliessen, text: 'Los geht’s' })),
+        el('div', { class: 'hm-wi-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer hm-px hm-wi-ja', onclick: schliessen, text: tr('Los geht’s') })),
       );
       return;
     }
@@ -261,25 +262,25 @@ export async function init(game) {
     const plus = statistik.vergleich(b.einnahmen, vor?.einnahmen);
     const quellen = statistik.quellenSumme([{ quellen: b.quellen || {} }]);
     const bilanz = b.tage ? el('div', { class: 'hm-wi-block hm-wi-bilanz' },
-      el('h3', { text: `Saison ${b.jahr}` }),
-      zeile('Einnahmen', euro(b.einnahmen)),
-      plus != null ? zeile(`Gegenüber Saison ${vor.jahr}`, `${plus > 0 ? '+' : plus < 0 ? '−' : '±'} ${Math.abs(plus)} %`, plus > 0 ? 'auf' : plus < 0 ? 'ab' : 'leise') : null,
-      quellen.length > 1 ? el('div', { class: 'hm-st-streifen', role: 'img', 'aria-label': `Einnahmen nach Quelle: ${quellen.map((q) => `${q.name} ${Math.round(q.anteil * 100)} %`).join(', ')}` },
+      el('h3', { text: tr('Saison {jahr}', { jahr: b.jahr }) }),
+      zeile(tr('Einnahmen'), euro(b.einnahmen)),
+      plus != null ? zeile(tr('Gegenüber Saison {jahr}', { jahr: vor.jahr }), `${plus > 0 ? '+' : plus < 0 ? '−' : '±'} ${Math.abs(plus)} %`, plus > 0 ? tr('auf') : plus < 0 ? 'ab' : 'leise') : null,
+      quellen.length > 1 ? el('div', { class: 'hm-st-streifen', role: 'img', 'aria-label': tr('Einnahmen nach Quelle: {join}', { join: quellen.map((q) => `${q.name} ${Math.round(q.anteil * 100)} %`).join(', ') }) },
         quellen.map((q) => el('i', { 'data-q': q.id, style: `flex-grow: ${q.summe}` }))) : null,
       quellen.length > 1 ? el('p', { class: 'hm-st-legende' },
         quellen.slice(0, 4).map((q) => el('span', { 'data-q': q.id }, el('i', { 'aria-hidden': 'true' }), `${q.name} ${euro(q.summe)}`))) : null,
-      b.ausgaben > 0 ? zeile('Ausgaben', `− ${euro(b.ausgaben)}`) : null,
-      zeile('Gäste angelegt', String(b.angelegt)),
-      b.belegung != null ? zeile('Belegung im Schnitt', `${Math.round(b.belegung * 100)} %${b.volleNaechte ? `, ${b.volleNaechte} ${b.volleNaechte === 1 ? 'Nacht' : 'Nächte'} voll` : ''}`) : null,
-      b.bewertung != null ? zeile('Bewertung im Schnitt', `${anker(b.bewertung)} Anker`) : null,
-      b.weggefahren > 0 ? zeile('Weitergefahren', `${b.weggefahren} Boote`, 'leise') : null,
-      b.ruf?.vorher != null && b.ruf?.nachher != null ? zeile('Ruf', `${anker(b.ruf.vorher)} auf ${anker(b.ruf.nachher)}`) : null,
-      b.besterTag ? zeile('Bester Tag', `Tag ${b.besterTag.tag}, ${euro(b.besterTag.summe)}`, 'leise') : null,
-      game.statistik ? el('button', { type: 'button', class: 'hm-knopf hm-px hm-wi-statistik', onclick: () => game.statistik.oeffnen() }, 'Statistik der letzten 30 Tage') : null,
+      b.ausgaben > 0 ? zeile(tr('Ausgaben'), `− ${euro(b.ausgaben)}`) : null,
+      zeile(tr('Gäste angelegt'), String(b.angelegt)),
+      b.belegung != null ? zeile(tr('Belegung im Schnitt'), `${Math.round(b.belegung * 100)} %${b.volleNaechte ? `, ${b.volleNaechte} ${b.volleNaechte === 1 ? tr('Nacht') : tr('Nächte')} voll` : ''}`) : null,
+      b.bewertung != null ? zeile(tr('Bewertung im Schnitt'), tr('{anker} Anker', { anker: anker(b.bewertung) })) : null,
+      b.weggefahren > 0 ? zeile(tr('Weitergefahren'), tr('{weggefahren} Boote', { weggefahren: b.weggefahren }), 'leise') : null,
+      b.ruf?.vorher != null && b.ruf?.nachher != null ? zeile(tr('Ruf'), tr('{anker} auf {anker2}', { anker: anker(b.ruf.vorher), anker2: anker(b.ruf.nachher) })) : null,
+      b.besterTag ? zeile(tr('Bester Tag'), tr('Tag {tag}, {euro}', { tag: b.besterTag.tag, euro: euro(b.besterTag.summe) }), 'leise') : null,
+      game.statistik ? el('button', { type: 'button', class: 'hm-knopf hm-px hm-wi-statistik', onclick: () => game.statistik.oeffnen() }, tr('Statistik der letzten 30 Tage')) : null,
     ) : null;
     const arbeiten = el('div', { class: 'hm-wi-block' },
-      el('h3', { text: 'Winterarbeiten' }),
-      el('p', { class: 'hm-wi-leise', text: `Fertig zum Frühling, wirken in Saison ${jahr() + 1}. Kasse ${euro(geld)}.` }),
+      el('h3', { text: tr('Winterarbeiten') }),
+      el('p', { class: 'hm-wi-leise', text: tr('Fertig zum Frühling, wirken in Saison {x}. Kasse {euro}.', { x: jahr() + 1, euro: euro(geld) }) }),
       liste.map((a) => {
         const schon = beauftragt(s, a);
         const teuer = !schon && a.kosten > geld;
@@ -287,29 +288,29 @@ export async function init(game) {
           el('div', { class: 'hm-wi-auftrag-kopf' }, el('b', { text: a.name }), el('span', { text: euro(a.kosten) })),
           el('p', { text: a.text }),
           el('button', { type: 'button', class: `hm-knopf hm-px hm-wi-auftrag-knopf${schon || teuer ? '' : ' hm-primaer'}`, disabled: schon || teuer,
-            onclick: () => auftrag(a.id) }, schon ? 'Beauftragt' : teuer ? `Noch ${euro(a.kosten - geld)} sparen` : `Beauftragen für ${euro(a.kosten)}`));
+            onclick: () => auftrag(a.id) }, schon ? tr('Beauftragt') : teuer ? tr('Noch {euro} sparen', { euro: euro(a.kosten - geld) }) : tr('Beauftragen für {euro}', { euro: euro(a.kosten) })));
       }),
       meldung ? el('p', { class: 'hm-wi-meldung', role: 'status', text: meldung }) : null,
     );
     const naechste = el('div', { class: 'hm-wi-block' },
-      el('h3', { text: 'Nächste Saison' }),
-      ziel?.goal ? zeile('Nächster Ausbau', ziel.goal.name ?? 'Hafen erweitern') : null,
-      vertraege ? zeile('Dauerlieger mit Vertrag', String(vertraege)) : null,
-      imLager ? zeile('Im Winterlager', `${imLager} ${imLager === 1 ? 'Boot' : 'Boote'}, zurück zum Saisonbeginn`, 'leise') : null,
-      zeile('Winter', `Tag ${winterTag} von ${c.rules.winterDays}`, 'leise'),
+      el('h3', { text: tr('Nächste Saison') }),
+      ziel?.goal ? zeile(tr('Nächster Ausbau'), ziel.goal.name ?? tr('Hafen erweitern')) : null,
+      vertraege ? zeile(tr('Dauerlieger mit Vertrag'), String(vertraege)) : null,
+      imLager ? zeile('Im Winterlager', tr('{imLager} {x}, zurück zum Saisonbeginn', { imLager, x: imLager === 1 ? tr('Boot') : tr('Boote') }), 'leise') : null,
+      zeile(tr('Winter'), tr('Tag {winterTag} von {winterDays}', { winterTag, winterDays: c.rules.winterDays }), 'leise'),
     );
     karte.replaceChildren(
       el('div', { class: 'hm-wi-kopf' },
-        el('h2', { id: 'hm-wi-titel', text: `Winterpause, Jahr ${jahr()}` }),
-        el('button', { type: 'button', class: 'hm-wi-zu', 'aria-label': 'Schließen', onclick: schliessen, text: '×' })),
+        el('h2', { id: 'hm-wi-titel', text: tr('Winterpause, Jahr {jahr}', { jahr: jahr() }) }),
+        el('button', { type: 'button', class: 'hm-wi-zu', 'aria-label': tr('Schließen'), onclick: schliessen, text: '×' })),
       el('p', { class: 'hm-wi-leise', text: imLager
-        ? 'Keine Gäste bis zum Frühling, die Dauerlieger sind im Winterlager. Zeit, Bilanz zu ziehen und die nächste Saison vorzubereiten.'
-        : 'Keine Gäste bis zum Frühling. Zeit, Bilanz zu ziehen und die nächste Saison vorzubereiten.' }),
+        ? tr('Keine Gäste bis zum Frühling, die Dauerlieger sind im Winterlager. Zeit, Bilanz zu ziehen und die nächste Saison vorzubereiten.')
+        : tr('Keine Gäste bis zum Frühling. Zeit, Bilanz zu ziehen und die nächste Saison vorzubereiten.') }),
       ...[bilanz, arbeiten, naechste].filter(Boolean),
       el('div', { class: 'hm-wi-knoepfe' },
-        el('p', { class: 'hm-wi-mehr', 'aria-hidden': 'true', text: matchMedia('(pointer: coarse)').matches ? 'Weiter unten mehr, nach oben wischen' : 'Weiter unten mehr, bitte scrollen' }),
-        el('button', { type: 'button', class: 'hm-knopf hm-primaer hm-px hm-wi-ja', onclick: ueberspringe, text: 'Winter überspringen' }),
-        el('button', { type: 'button', class: 'hm-knopf hm-px', onclick: schliessen, text: 'Hafen ansehen' })),
+        el('p', { class: 'hm-wi-mehr', 'aria-hidden': 'true', text: matchMedia('(pointer: coarse)').matches ? tr('Weiter unten mehr, nach oben wischen') : tr('Weiter unten mehr, bitte scrollen') }),
+        el('button', { type: 'button', class: 'hm-knopf hm-primaer hm-px hm-wi-ja', onclick: ueberspringe, text: tr('Winter überspringen') }),
+        el('button', { type: 'button', class: 'hm-knopf hm-px', onclick: schliessen, text: tr('Hafen ansehen') })),
     );
   }
 
@@ -321,7 +322,7 @@ export async function init(game) {
       game.emit('winter:auftrag', { id, kosten: r.auftrag.kosten });
       game.emit('sim:change', { reason: 'winter' });
     } else {
-      meldung = r.grund === 'geld' ? 'Dafür reicht das Geld noch nicht.' : 'Das geht gerade nicht.';
+      meldung = r.grund === 'geld' ? tr('Dafür reicht das Geld noch nicht.') : tr('Das geht gerade nicht.');
       game.audio?.sfx?.('fehler');
     }
     zeichne();

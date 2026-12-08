@@ -13,12 +13,13 @@
 // Meldet 'stegschild' { steg, art: 'hin' | 'ganz' } beim Antippen.
 // Schnittstelle: game.stegschilder = { liste(), antippen(steg), aktualisieren() }.
 import { VORRANG } from './meldungen.js';
+import { tr as tr_ } from '../i18n.js';
 
 // ------------------------------------------------------------------ Reine Regeln (auch für Node-Tests)
 
 /** Kurzname für das Schild: Kai heißt "Kai", sonst das Kürzel aus harbor.js (A, B, C, CS, D, F, ...). */
 export function stegKurz(id) {
-  return id === 'K' ? 'Kai' : String(id);
+  return id === 'K' ? tr_('Kai') : String(id);
 }
 
 /**
@@ -80,36 +81,7 @@ export const PUNKTE_MS = 8000;
 export const ZWEITES_TIPPEN_MS = 12000;
 
 // ------------------------------------------------------------------ Aussehen
-const CSS = `
-#hm-stegschild-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
-body.foto #hm-stegschild-ebene, body.building #hm-stegschild-ebene, body.hm-ueberblick #hm-stegschild-ebene { display: none !important; }
-.hm-stegschild { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 3px; margin: 0; padding: 2px 4px 2px 3px;
-  border: 0; background: #f4efe2; color: #24364a; font: 600 13px/1 var(--hm-pixel); white-space: nowrap; cursor: pointer;
-  box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); pointer-events: auto; touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent; will-change: transform; }
-.hm-stegschild[hidden] { display: none; }
-/* Wischen und Kneifen auf einem Schild übernimmt die Karte (druckAn/uebergeben), nicht der Browser.
-   Mit Kennung, weil .hm-neu button sonst manipulation setzt und der Browser den Finger abbricht. */
-#hm-stegschild-ebene .hm-stegschild { touch-action: none; }
-/* Am Touchgerät ist das Schild kleiner als ein Finger: unsichtbar größere Tippfläche (mind. 40 px hoch) */
-@media (pointer: coarse) { .hm-stegschild::before { content: ""; position: absolute; inset: -10px -6px; } }
-.hm-stegschild b { font-weight: 700; }
-.hm-stegschild i { display: block; width: 8px; height: 8px; background: #2fb24c; box-shadow: 0 0 0 1px #24364a; }
-.hm-stegschild.voll i { background: #e0453a; }
-.hm-stegschild .hm-stegschild-zahl:empty, .hm-stegschild.ohne i { display: none; }
-.hm-stegschild.aktiv { background: #f2c14e; }
-.hm-stegschild::after { content: ""; position: absolute; left: calc(50% - var(--stiel-x, 0px)); top: 100%; width: 2px; height: var(--stiel, 6px); margin: 2px 0 0 -1px; background: #24364a; }
-.hm-stegschild:focus-visible { outline: 3px dashed var(--hm-gold, #f2c14e); outline-offset: 2px; }
-.hm-stegschild.klein { font-size: 11px; padding: 1px 3px 1px 2px; }
-.hm-stegschild.klein i { width: 6px; height: 6px; }
-.hm-stegpunkt { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -12px 0 0 -6px; background: #2fb24c;
-  box-shadow: 0 0 0 2px #24364a, 1px 2px 0 2px rgba(20,32,48,.3); pointer-events: none; will-change: transform;
-  animation: hm-stegpunkt 0.9s steps(2, jump-none) infinite alternate; }
-.hm-stegpunkt[hidden] { display: none; }
-@keyframes hm-stegpunkt { 0% { background: #2fb24c; } 100% { background: #7be08c; } }
-@media (prefers-reduced-motion: reduce) { .hm-stegpunkt { animation: none; } }
-body.hm-ruhig .hm-stegpunkt { animation: none; }
-`;
+const CSS = tr_('\n#hm-stegschild-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }\nbody.foto #hm-stegschild-ebene, body.building #hm-stegschild-ebene, body.hm-ueberblick #hm-stegschild-ebene { display: none !important; }\n.hm-stegschild { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 3px; margin: 0; padding: 2px 4px 2px 3px;\n  border: 0; background: #f4efe2; color: #24364a; font: 600 13px/1 var(--hm-pixel); white-space: nowrap; cursor: pointer;\n  box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); pointer-events: auto; touch-action: manipulation;\n  -webkit-tap-highlight-color: transparent; will-change: transform; }\n.hm-stegschild[hidden] { display: none; }\n/* Wischen und Kneifen auf einem Schild übernimmt die Karte (druckAn/uebergeben), nicht der Browser.\n   Mit Kennung, weil .hm-neu button sonst manipulation setzt und der Browser den Finger abbricht. */\n#hm-stegschild-ebene .hm-stegschild { touch-action: none; }\n/* Am Touchgerät ist das Schild kleiner als ein Finger: unsichtbar größere Tippfläche (mind. 40 px hoch) */\n@media (pointer: coarse) { .hm-stegschild::before { content: ""; position: absolute; inset: -10px -6px; } }\n.hm-stegschild b { font-weight: 700; }\n.hm-stegschild i { display: block; width: 8px; height: 8px; background: #2fb24c; box-shadow: 0 0 0 1px #24364a; }\n.hm-stegschild.voll i { background: #e0453a; }\n.hm-stegschild .hm-stegschild-zahl:empty, .hm-stegschild.ohne i { display: none; }\n.hm-stegschild.aktiv { background: #f2c14e; }\n.hm-stegschild::after { content: ""; position: absolute; left: calc(50% - var(--stiel-x, 0px)); top: 100%; width: 2px; height: var(--stiel, 6px); margin: 2px 0 0 -1px; background: #24364a; }\n.hm-stegschild:focus-visible { outline: 3px dashed var(--hm-gold, #f2c14e); outline-offset: 2px; }\n.hm-stegschild.klein { font-size: 11px; padding: 1px 3px 1px 2px; }\n.hm-stegschild.klein i { width: 6px; height: 6px; }\n.hm-stegpunkt { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -12px 0 0 -6px; background: #2fb24c;\n  box-shadow: 0 0 0 2px #24364a, 1px 2px 0 2px rgba(20,32,48,.3); pointer-events: none; will-change: transform;\n  animation: hm-stegpunkt 0.9s steps(2, jump-none) infinite alternate; }\n.hm-stegpunkt[hidden] { display: none; }\n@keyframes hm-stegpunkt { 0% { background: #2fb24c; } 100% { background: #7be08c; } }\n@media (prefers-reduced-motion: reduce) { .hm-stegpunkt { animation: none; } }\nbody.hm-ruhig .hm-stegpunkt { animation: none; }\n');
 
 export function init(game) {
   if (typeof document === 'undefined') return;
@@ -137,7 +109,7 @@ export function init(game) {
   // Punkte über freien Plätzen: { steg, bis, knoten: [{ node, x, z, id }] }
   let punkte = null;
 
-  const name = (id) => stegNamen[id] ?? `Steg ${id}`;
+  const name = (id) => stegNamen[id] ?? tr_('Steg {id}', { id });
 
   // ---------------------------------------------------------------- Wischen über ein Schild
   // Ab Stufe 7 stehen viele Schilder mitten im Hafen. Ein Finger, der auf einem Schild landet und
@@ -222,7 +194,7 @@ export function init(game) {
         sch.masse = null;
         sch.node.classList.toggle('ohne', ohne);
         sch.node.classList.toggle('voll', !ohne && f.frei === 0);
-        const label = ohne ? `${name(id)}: hinfahren` : `${name(id)}: ${f.frei === 1 ? '1 Platz' : `${f.frei} Plätze`} frei, hinfahren`;
+        const label = ohne ? `${name(id)}: hinfahren` : `${name(id)}: ${f.frei === 1 ? tr_('1 Platz') : tr_('{frei} Plätze', { frei: f.frei })} frei, hinfahren`;
         sch.node.setAttribute('aria-label', label);
         sch.node.title = label;
       }

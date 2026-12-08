@@ -14,6 +14,7 @@ import * as sim from '../sim.js';
 import { GESCHICHTEN } from '../data/geschichten.js';
 import { installiere, nachtragen, text, BY_ID, gesehen as merkeGesehen, stand, wetterWorte } from './regeln.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
+import { tr } from '../i18n.js';
 
 export async function init(game) {
   const api = {
@@ -55,10 +56,10 @@ export async function init(game) {
 
   // Logbuch-Reiter "Geschichten": welche Anlässe schon im Hafen waren (Langzeitziel, x von 65)
   const GRUPPEN = [
-    { art: 'kurz', name: 'Kurzer Halt' },
-    { art: 'nacht', name: 'Eine Nacht' },
-    { art: 'mehr', name: 'Mehrere Nächte' },
-    { art: 'besonders', name: 'Besondere Tage' },
+    { art: 'kurz', name: tr('Kurzer Halt') },
+    { art: 'nacht', name: tr('Eine Nacht') },
+    { art: 'mehr', name: tr('Mehrere Nächte') },
+    { art: 'besonders', name: tr('Besondere Tage') },
   ];
   function teil(state, { el }) {
     const s = stand(state);
@@ -66,8 +67,8 @@ export async function init(game) {
     const da = GESCHICHTEN.filter((g) => s.gesehen[g.id]).length;
     const neu = new Set(s.neu || []);
     const teile = [el('div', { class: 'hm-lb-stand' },
-      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, `${da} von ${alle}`), el('span', {}, ' Geschichten im Hafen erlebt')),
-      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(alle), 'aria-valuenow': String(da), 'aria-label': 'Erlebte Geschichten' },
+      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, tr('{da} von {alle}', { da, alle })), el('span', {}, tr(' Geschichten im Hafen erlebt'))),
+      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(alle), 'aria-valuenow': String(da), 'aria-label': tr('Erlebte Geschichten') },
         el('i', { style: `width: ${Math.round((da / alle) * 1000) / 10}%` })))];
     for (const gr of GRUPPEN) {
       const liste = el('ul', { class: 'hm-ef-liste hm-gs-liste' });
@@ -78,8 +79,8 @@ export async function init(game) {
         liste.append(el('li', { class: `hm-ef-karte${tag ? ' da' : ''}${neu.has(g.id) ? ' neu' : ''}`, 'data-geschichte': g.id },
           el('span', { class: 'hm-ef-text' },
             el('b', {}, tag ? g.titel : '?'),
-            el('span', {}, tag ? g.logbuch : (g.abStufe > state.stage ? `Ab Stufe ${g.abStufe}` : 'Noch nicht erlebt')),
-            tag ? el('span', { class: 'hm-lb-klein' }, `Tag ${tag}`) : null),
+            el('span', {}, tag ? g.logbuch : (g.abStufe > state.stage ? tr('Ab Stufe {abStufe}', { abStufe: g.abStufe }) : tr('Noch nicht erlebt'))),
+            tag ? el('span', { class: 'hm-lb-klein' }, tr('Tag {tag}', { tag })) : null),
           neu.has(g.id) ? el('span', { class: 'hm-lb-neu' }, 'neu') : null));
       }
       const n = eintraege.filter((g) => s.gesehen[g.id]).length;
@@ -92,7 +93,7 @@ export async function init(game) {
   }
   function anmelden() {
     if (!game.logbuch?.reiter) return false;
-    game.logbuch.reiter({ id: 'geschichten', name: 'Geschichten', teil, zahl: () => (game.sim?.state ? (stand(game.sim.state).neu || []).length : 0) });
+    game.logbuch.reiter({ id: 'geschichten', name: tr('Geschichten'), teil, zahl: () => (game.sim?.state ? (stand(game.sim.state).neu || []).length : 0) });
     return true;
   }
   if (!anmelden()) game.on('ready', anmelden);

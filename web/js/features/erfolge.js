@@ -19,6 +19,7 @@ import {
 } from './erfolge-daten.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { regelnVon, regelnText, istHerausforderung } from '../data/herausforderungen.js';
+import { tr } from '../i18n.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12)
 export const SYMBOLE = {
@@ -53,7 +54,7 @@ const MELDUNG_DAUER = 4200;
 export const FARBE_POKAL = '#e3b23c';
 export const FARBE_SCHILD = '#b08d57';
 export const farbeVon = (e) => (e.ding === 'pokal' ? FARBE_POKAL : e.ding === 'schild' ? FARBE_SCHILD : GRUPPEN[e.gruppe]?.farbe ?? '#2f6db3');
-const tagText = (r) => (r?.tag ? `Tag ${r.tag}` : 'vor den Erfolgen');
+const tagText = (r) => (r?.tag ? tr('Tag {tag}', { tag: r.tag }) : tr('vor den Erfolgen'));
 const anzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const zahlText = (n) => (n >= 10000 ? n.toLocaleString('de-DE') : String(n));
 
@@ -126,7 +127,7 @@ export function init(game) {
 
   function verkuende(e) {
     const hf = regelnVon(st());
-    game.logbuch?.merken?.({ a: 'text', art: 'erfolg', text: `Erfolg: ${e.titel}${hf.length ? ` (Herausforderung: ${regelnText(hf)})` : ''}.` });
+    game.logbuch?.merken?.({ a: 'text', art: 'erfolg', text: tr('Erfolg: {titel}{x}.', { titel: e.titel, x: hf.length ? tr(' (Herausforderung: {regelnText})', { regelnText: regelnText(hf) }) : '' }) });
     game.emit('erfolg:neu', { id: e.id, titel: e.titel, ding: e.ding, gruppe: e.gruppe });
     // Stufenschilder kommen mit der Feier des Aufstiegs: dort steht es schon groß, keine eigene Meldung
     if (e.ding === 'schild') return;
@@ -184,18 +185,18 @@ export function init(game) {
     const liste = offeneMeldungen.splice(0);
     // Mehrere zugleich (Vorspulen): eine Meldung, der wichtigste (Pokal) vorn
     const erstes = liste.find((x) => x.ding === 'pokal') ?? liste[0];
-    const kopf = liste.length > 1 ? `${liste.length} neue Erfolge` : erstes.titel;
-    const zeile = liste.length > 1 ? `${erstes.titel} und ${liste.length - 1} weitere` : erstes.text;
+    const kopf = liste.length > 1 ? tr('{length} neue Erfolge', { length: liste.length }) : erstes.titel;
+    const zeile = liste.length > 1 ? tr('{titel} und {x} weitere', { titel: erstes.titel, x: liste.length - 1 }) : erstes.text;
     const knopf = el('button', {
-      type: 'button', class: `hm-ef-meldung ${erstes.ding}`, title: 'Erfolge im Logbuch ansehen',
-      'aria-label': `Erfolg: ${kopf}. ${zeile} Erfolge ansehen`,
+      type: 'button', class: `hm-ef-meldung ${erstes.ding}`, title: tr('Erfolge im Logbuch ansehen'),
+      'aria-label': tr('Erfolg: {kopf}. {zeile} Erfolge ansehen', { kopf, zeile }),
       onclick: () => { schliesseMeldung(); oeffnen(); },
       // Wer die Meldung liest (Zeiger darüber oder Fokus darauf), dem läuft sie nicht weg
       onpointerenter: () => { if (jetzt) jetzt.halt = true; },
       onpointerleave: () => { if (jetzt) jetzt.halt = false; },
       onfocus: () => { if (jetzt) jetzt.halt = true; },
       onblur: () => { if (jetzt) jetzt.halt = false; },
-    }, el('span', { class: 'hm-ef-feld' }, sym(erstes)), el('span', { class: 'hm-ef-meldung-text' }, el('small', {}, liste.length > 1 ? 'Erfolge' : erstes.ding === 'pokal' ? 'Pokal' : 'Erfolg'), el('b', {}, kopf), el('span', {}, zeile)));
+    }, el('span', { class: 'hm-ef-feld' }, sym(erstes)), el('span', { class: 'hm-ef-meldung-text' }, el('small', {}, liste.length > 1 ? tr('Erfolge') : erstes.ding === 'pokal' ? tr('Pokal') : tr('Erfolg')), el('b', {}, kopf), el('span', {}, zeile)));
     leiste.replaceChildren(knopf);
     leiste.hidden = false;
     jetzt = { lauf: 0 };   // gelaufene Zeit in ms, nur während die Meldung frei steht
@@ -230,7 +231,7 @@ export function init(game) {
   function teil(s) {
     if (kreativ(s)) {
       return [el('div', { class: 'hm-lb-stand' }, el('div', { class: 'hm-lb-stand-text' },
-        el('b', {}, 'Kreativmodus'), el('span', {}, ' · Hier zählen keine Erfolge. Im normalen Spiel sammelst du sie für Wimpel, Pokale und Schilder im Hafen.')))];
+        el('b', {}, tr('Kreativmodus')), el('span', {}, tr(' · Hier zählen keine Erfolge. Im normalen Spiel sammelst du sie für Wimpel, Pokale und Schilder im Hafen.'))))];
     }
     const m = erfolgeState(s);
     const gruppen = ansicht(s, h());
@@ -238,9 +239,9 @@ export function init(game) {
     const da = Object.keys(m.erreicht).filter((id) => ERFOLG_BY_ID[id]).length;
     const d = dinge(s);
     const oben = el('div', { class: 'hm-lb-stand' },
-      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, `${da} von ${alle}`), el('span', {}, ` Erfolgen · im Hafen: ${anzahl(d.wimpel.length, 'Wimpel', 'Wimpel')}, ${anzahl(d.pokale.length, 'Pokal', 'Pokale')}, ${anzahl(d.schilder.length, 'Schild', 'Schilder')}`),
-        istHerausforderung(s) ? el('span', { class: 'hm-ef-hf', style: 'display:block' }, `Herausforderung: ${regelnText(regelnVon(s), true)}. Erfolge aus diesem Hafen sind markiert.`) : null),
-      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(alle), 'aria-valuenow': String(da), 'aria-label': 'Erreichte Erfolge' },
+      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, tr('{da} von {alle}', { da, alle })), el('span', {}, tr(' Erfolgen · im Hafen: {anzahl}, {anzahl2}, {anzahl3}', { anzahl: anzahl(d.wimpel.length, tr('Wimpel'), tr('Wimpel')), anzahl2: anzahl(d.pokale.length, tr('Pokal'), tr('Pokale')), anzahl3: anzahl(d.schilder.length, tr('Schild'), tr('Schilder')) })),
+        istHerausforderung(s) ? el('span', { class: 'hm-ef-hf', style: 'display:block' }, tr('Herausforderung: {regelnText}. Erfolge aus diesem Hafen sind markiert.', { regelnText: regelnText(regelnVon(s), true) })) : null),
+      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(alle), 'aria-valuenow': String(da), 'aria-label': tr('Erreichte Erfolge') },
         el('i', { style: `width: ${Math.round((da / alle) * 1000) / 10}%` })));
     const teile = [oben];
     const gesehen = [];
@@ -260,8 +261,8 @@ export function init(game) {
             el('b', {}, e.titel),
             el('span', {}, e.text),
             e.erreicht
-              ? el('span', { class: 'hm-lb-klein' }, `${tagText(e.erreicht)}${e.erreicht.stufe ? ` · Stufe ${e.erreicht.stufe}` : ''}`,
-                Array.isArray(e.erreicht.h) && regelnText(e.erreicht.h) ? el('b', { class: 'hm-ef-hf', title: regelnText(e.erreicht.h, true) }, ` · Herausforderung: ${regelnText(e.erreicht.h)}`) : null)
+              ? el('span', { class: 'hm-lb-klein' }, `${tagText(e.erreicht)}${e.erreicht.stufe ? tr(' · Stufe {stufe}', { stufe: e.erreicht.stufe }) : ''}`,
+                Array.isArray(e.erreicht.h) && regelnText(e.erreicht.h) ? el('b', { class: 'hm-ef-hf', title: regelnText(e.erreicht.h, true) }, tr(' · Herausforderung: {regelnText}', { regelnText: regelnText(e.erreicht.h) })) : null)
               : e.stand.soll > 1
                 ? el('span', { class: 'hm-ef-fortschritt' },
                   el('span', { class: 'hm-lb-balken klein', 'aria-hidden': 'true' }, el('i', { style: `width: ${Math.round(anteil * 1000) / 10}%` })),
@@ -278,7 +279,7 @@ export function init(game) {
   }
   function anmelden() {
     if (!game.logbuch?.reiter) return false;
-    game.logbuch.reiter({ id: 'erfolge', name: 'Erfolge', teil, zahl: () => (st() ? erfolgeState(st()).neu.length : 0) });
+    game.logbuch.reiter({ id: 'erfolge', name: tr('Erfolge'), teil, zahl: () => (st() ? erfolgeState(st()).neu.length : 0) });
     return true;
   }
   if (!anmelden()) game.on('ready', anmelden);

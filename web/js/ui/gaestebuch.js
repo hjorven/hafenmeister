@@ -18,6 +18,7 @@ import { VORRANG } from './meldungen.js';
 import { ANGEBOT_BILDER, NEUE_BILDER } from './wunsch-bilder.js';
 import { ANGEBOT_TEXTE } from '../data/wuensche-texte.js';
 import { einFenster } from './fenster.js';
+import { tr } from '../i18n.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12, wie ui/oberflaeche.js)
 const FARBE = { s: '#e0962a', y: '#ffd95a', o: '#7a5212' };
@@ -253,10 +254,10 @@ export function init(game) {
   function leisteFertig() { game.meldungen?.fertig(MELDUNG_ID); meldungsLeiste.hidden = false; letzterTakt = 0; }
   game.on('meldungen:wechsel', () => { if (meldungen.size) leisteFrei(); });
   function meldung(eintrag, grund, gut) {
-    const name = eintrag.boot?.bootsname ? `„${eintrag.boot.bootsname}“` : (eintrag.boot?.name || 'Gast');
+    const name = eintrag.boot?.bootsname ? `„${eintrag.boot.bootsname}“` : (eintrag.boot?.name || tr('Gast'));
     const m = el('button', {
-      type: 'button', class: `hm-gb-meldung ${gut ? 'gut' : 'schlecht'}`, title: 'Gästebuch öffnen',
-      'aria-label': `${name} bewertet mit ${num1(eintrag.note)} Sternen. Gästebuch öffnen`,
+      type: 'button', class: `hm-gb-meldung ${gut ? 'gut' : 'schlecht'}`, title: tr('Gästebuch öffnen'),
+      'aria-label': tr('{name} bewertet mit {num1} Sternen. Gästebuch öffnen', { name, num1: num1(eintrag.note) }),
       onclick: () => oeffnen(),
     }, ...blasenInhalt(eintrag, grund), el('span', { class: 'hm-gb-meldung-name' }, name));
     meldungsLeiste.prepend(m);
@@ -333,7 +334,7 @@ export function init(game) {
     const l4 = y(4);
     for (let x = 0; x < W; x += 3) r += `<rect x="${x}" y="${l4}" width="1" height="1" fill="#24364a" opacity="0.5"/>`;
     r += `<rect x="0" y="${H - 2}" width="${W}" height="1" fill="#24364a" opacity="0.6"/>`;
-    return `<svg class="hm-gb-kurve" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="Ruf der letzten ${v.length} Tage">${r}</svg>`;
+    return tr('<svg class="hm-gb-kurve" viewBox="0 0 {W} {H}" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="Ruf der letzten {length} Tage">{r}</svg>', { W, H, length: v.length, r });
   }
 
   // Auszeichnung des Hafens (P19 C5, features/auszeichnung.js): Wimpel, Name, was zur nächsten Stufe fehlt
@@ -385,20 +386,20 @@ export function init(game) {
 
     const kopf = el('header', { class: 'hm-gb-kopf' },
       sym('buch', 'kopf-sym'),
-      el('h2', { id: 'hm-gb-titel' }, 'Gästebuch'),
-      el('button', { type: 'button', class: 'hm-gb-zu', 'aria-label': 'Gästebuch schließen', title: 'Schließen (Esc)', onclick: schliessen }, sym('zu')),
+      el('h2', { id: 'hm-gb-titel' }, tr('Gästebuch')),
+      el('button', { type: 'button', class: 'hm-gb-zu', 'aria-label': tr('Gästebuch schließen'), title: tr('Schließen (Esc)'), onclick: schliessen }, sym(tr('zu'))),
     );
 
     const rufTeil = el('div', { class: 'hm-gb-ruf' },
-      el('div', { class: 'hm-gb-ruf-zahl' }, sym('stern', 'stern'), el('b', {}, num1(ruf)), el('span', {}, 'Ruf')),
+      el('div', { class: 'hm-gb-ruf-zahl' }, sym('stern', 'stern'), el('b', {}, num1(ruf)), el('span', {}, tr('Ruf'))),
       el('div', { class: 'hm-gb-verlauf' }),
       el('p', { class: 'hm-gb-klein' },
-        v.length > 1 ? `Ruf der letzten ${v.length} Tage. Linie: 4 Sterne, ab da sind Gäste zufrieden.` : 'Hier wächst der Verlauf deines Rufs, Tag für Tag.'),
+        v.length > 1 ? tr('Ruf der letzten {length} Tage. Linie: 4 Sterne, ab da sind Gäste zufrieden.', { length: v.length }) : tr('Hier wächst der Verlauf deines Rufs, Tag für Tag.')),
       auszeichnungZeile(),
     );
     rufTeil.querySelector('.hm-gb-verlauf').innerHTML = verlaufSvg(v);
 
-    const gruendeTeil = el('div', { class: 'hm-gb-gruende' }, el('h3', {}, 'Was Gästen gefehlt hat'));
+    const gruendeTeil = el('div', { class: 'hm-gb-gruende' }, el('h3', {}, tr('Was Gästen gefehlt hat')));
     if (top.length) {
       const ol = el('ol');
       for (const g of top) {
@@ -406,17 +407,17 @@ export function init(game) {
         ol.append(el('li', {},
           sym(def?.sym ?? 'warten'),
           el('span', { class: 'hm-gb-grund' }, def?.lang ?? g.key),
-          el('span', { class: 'hm-gb-anzahl' }, `${g.gaeste} von ${z.anzahl}`),
+          el('span', { class: 'hm-gb-anzahl' }, tr('{gaeste} von {anzahl}', { gaeste: g.gaeste, anzahl: z.anzahl })),
           bauKnopf(g.key),
         ));
       }
       gruendeTeil.append(ol);
     } else {
-      gruendeTeil.append(el('p', { class: 'hm-gb-klein' }, z.anzahl ? 'Niemand hatte etwas zu meckern.' : 'Noch keine Bewertungen. Die ersten Gäste schreiben, wenn sie ablegen.'));
+      gruendeTeil.append(el('p', { class: 'hm-gb-klein' }, z.anzahl ? tr('Niemand hatte etwas zu meckern.') : tr('Noch keine Bewertungen. Die ersten Gäste schreiben, wenn sie ablegen.')));
     }
 
     const listeTeil = el('div', { class: 'hm-gb-liste' },
-      el('h3', {}, z.anzahl ? `Letzte ${z.anzahl} Bewertungen · ${z.zufrieden} zufrieden` : 'Letzte Bewertungen'));
+      el('h3', {}, z.anzahl ? tr('Letzte {anzahl} Bewertungen · {zufrieden} zufrieden', { anzahl: z.anzahl, zufrieden: z.zufrieden }) : tr('Letzte Bewertungen')));
     const ul = el('ul');
     for (const e of liste) {
       const gut = zufrieden(e);
@@ -424,7 +425,7 @@ export function init(game) {
       ul.append(el('li', { class: gut ? 'gut' : 'schlecht' },
         el('div', { class: 'hm-gb-note' }, sym('stern', 'stern'), el('b', {}, num1(e.note))),
         el('div', { class: 'hm-gb-text' },
-          el('div', { class: 'hm-gb-wer' }, el('b', {}, absender(e)), el('span', {}, ` · Tag ${e.tag}${e.platz ? ` · Platz ${e.platz}` : ''}`)),
+          el('div', { class: 'hm-gb-wer' }, el('b', {}, absender(e)), el('span', {}, tr(' · Tag {tag}{x}', { tag: e.tag, x: e.platz ? tr(' · Platz {platz}', { platz: e.platz }) : '' }))),
           el('q', {}, satz(e)),
           erklaerung(e) ? el('div', { class: 'hm-gb-warum' }, g && GRUND[g] ? sym(GRUND[g].sym) : null, erklaerung(e)) : null,
         ),
@@ -459,7 +460,7 @@ export function init(game) {
   }
   // Menüzeile (ui/oberflaeche.js räumt bekannte Knöpfe ein, diese hängt sich selbst an)
   const menueZeile = el('button', { type: 'button', id: 'btn-gaestebuch', class: 'hm-zeile', role: 'menuitem', onclick: () => oeffnen() },
-    el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-gb-buch)' }), 'Gästebuch');
+    el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-gb-buch)' }), tr('Gästebuch'));
   function menueEinhaengen() {
     const m = document.getElementById('hm-menue');
     if (m && menueZeile.parentNode !== m) m.append(menueZeile);

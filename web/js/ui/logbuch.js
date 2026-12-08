@@ -21,6 +21,7 @@ import {
 import { bildMaler } from './logbuch-bild.js';
 import { VORRANG } from './meldungen.js';
 import { einFenster } from './fenster.js';
+import { tr } from '../i18n.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12, wie ui/oberflaeche.js)
 const PIXEL = {
@@ -52,7 +53,7 @@ function el(tag, attrs = {}, ...kids) {
 }
 const sym = (name, cls = '') => el('i', { class: `hm-lb-sym ${cls}`.trim(), 'aria-hidden': 'true', style: `--lb-sym: var(--px-lb-${name})` });
 
-const GROESSE_NAME = { S: 'Klein', M: 'Mittel', L: 'Groß', XL: 'Sehr groß', XXL: 'Schiffe' };
+const GROESSE_NAME = { S: tr('Klein'), M: tr('Mittel'), L: tr('Groß'), XL: tr('Sehr groß'), XXL: tr('Schiffe') };
 const MELDUNG_ID = 'logbuch';
 const MELDUNG_DAUER = 3800;
 
@@ -171,14 +172,14 @@ export function init(game) {
     const erstes = liste.find((x) => x.art) ?? liste[0];
     const info = modellInfo(erstes.key);
     const name = info ? info.mo.name : namen(erstes.typeId, erstes.modelId).modell;
-    const kopf = liste.length > 1 ? `${liste.length} neu im Logbuch` : erstes.art ? 'Neue Bootsart' : 'Neu im Logbuch';
+    const kopf = liste.length > 1 ? tr('{length} neu im Logbuch', { length: liste.length }) : erstes.art ? tr('Neue Bootsart') : tr('Neu im Logbuch');
     const img = el('img', { class: 'hm-lb-meldung-bild', alt: '', width: 84, height: 44 });
     if (info) maler.bild(info.mo).then((b) => { img.src = b.src; });
     const knopf = el('button', {
-      type: 'button', class: 'hm-lb-meldung', title: 'Logbuch öffnen',
-      'aria-label': `${kopf}: ${name}. Logbuch öffnen`,
+      type: 'button', class: 'hm-lb-meldung', title: tr('Logbuch öffnen'),
+      'aria-label': tr('{kopf}: {name}. Logbuch öffnen', { kopf, name }),
       onclick: () => { schliesseMeldung(); oeffnen('boote', erstes.key); },
-    }, img, el('span', { class: 'hm-lb-meldung-text' }, el('b', {}, kopf), el('span', {}, liste.length > 1 ? `${name} und ${liste.length - 1} weitere` : name)));
+    }, img, el('span', { class: 'hm-lb-meldung-text' }, el('b', {}, kopf), el('span', {}, liste.length > 1 ? tr('{name} und {x} weitere', { name, x: liste.length - 1 }) : name)));
     leiste.replaceChildren(knopf);
     leiste.hidden = false;
     jetzt = { el: knopf, t0: performance.now() };
@@ -295,15 +296,15 @@ export function init(game) {
     }, text);
     return el('header', { class: 'hm-lb-kopf' },
       sym('logbuch', 'kopf-sym'),
-      el('h2', { id: 'hm-lb-titel' }, 'Logbuch'),
-      el('div', { class: 'hm-lb-reiterleiste', role: 'tablist' }, tab('boote', 'Boote'), tab('chronik', 'Chronik'),
+      el('h2', { id: 'hm-lb-titel' }, tr('Logbuch')),
+      el('div', { class: 'hm-lb-reiterleiste', role: 'tablist' }, tab('boote', tr('Boote')), tab('chronik', tr('Chronik')),
         zusatz.map((z) => {
           const n = z.zahl?.() || 0;
           const t = tab(z.id, z.name);
           if (n) t.append(el('span', { class: 'hm-lb-punkt', 'aria-label': `${n} neu` }));
           return t;
         })),
-      el('button', { type: 'button', class: 'hm-lb-zu', 'aria-label': 'Logbuch schließen', title: 'Schließen (Esc)', onclick: schliessen }, sym('zu')),
+      el('button', { type: 'button', class: 'hm-lb-zu', 'aria-label': tr('Logbuch schließen'), title: tr('Schließen (Esc)'), onclick: schliessen }, sym(tr('zu'))),
     );
   }
 
@@ -314,11 +315,11 @@ export function init(game) {
     const anteil = f.gesamt ? f.gesehen / f.gesamt : 0;
     const oben = el('div', { class: 'hm-lb-stand' },
       el('div', { class: 'hm-lb-stand-text' },
-        el('b', {}, `${f.gesehen} von ${f.gesamt}`), el('span', {}, ` Bootsmodellen · ${f.arten} von ${f.artenGesamt} Arten`)),
-      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(f.gesamt), 'aria-valuenow': String(f.gesehen), 'aria-label': 'Gesammelte Bootsmodelle' },
+        el('b', {}, tr('{gesehen} von {gesamt}', { gesehen: f.gesehen, gesamt: f.gesamt })), el('span', {}, tr(' Bootsmodellen · {arten} von {artenGesamt} Arten', { arten: f.arten, artenGesamt: f.artenGesamt }))),
+      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(f.gesamt), 'aria-valuenow': String(f.gesehen), 'aria-label': tr('Gesammelte Bootsmodelle') },
         el('i', { style: `width: ${Math.round(anteil * 1000) / 10}%` })),
     );
-    const chips = el('div', { class: 'hm-lb-groessen', role: 'tablist', 'aria-label': 'Bootsgröße' },
+    const chips = el('div', { class: 'hm-lb-groessen', role: 'tablist', 'aria-label': tr('Bootsgröße') },
       k.map((g) => {
         const j = f.je[g.size];
         const neu = m.ungelesen.some((key) => modellInfo(key)?.mo.size === g.size);
@@ -333,7 +334,7 @@ export function init(game) {
     for (const art of gr?.arten ?? []) {
       const zahl = art.modelle.filter((mo) => gesehen(s, art.id, mo.id)).length;
       const keine = !zahl;
-      const titel = keine && (art.minStage > s.stage || art.unlock) ? 'Unbekannte Bootsart' : art.name;
+      const titel = keine && (art.minStage > s.stage || art.unlock) ? tr('Unbekannte Bootsart') : art.name;
       const raster = el('ul', { class: 'hm-lb-raster' });
       for (const mo of art.modelle) {
         const da = gesehen(s, art.id, mo.id);
@@ -341,7 +342,7 @@ export function init(game) {
         if (neu) angesehen.push(mo.id);
         raster.append(el('li', {}, el('button', {
           type: 'button', class: `hm-lb-karte${da ? '' : ' fehlt'}${neu ? ' neu' : ''}`,
-          'aria-label': da ? `${mo.name}, ${art.name}. Steckbrief öffnen` : `Noch nicht im Logbuch. ${fehltText(art, mo, s.stage)}`,
+          'aria-label': da ? tr('{name}, {name2}. Steckbrief öffnen', { name: mo.name, name2: art.name }) : tr('Noch nicht im Logbuch. {fehltText}', { fehltText: fehltText(art, mo, s.stage) }),
           onclick: () => { if (da) { steckbrief = mo.id; zeichne(); } else knappHinweis(mo.id, fehltText(art, mo, s.stage)); },
         },
         bildEl(mo, !da),
@@ -356,7 +357,7 @@ export function init(game) {
     if (angesehen.length) setTimeout(() => gelesen(angesehen), 0);
     return [oben, chips, arten];
   }
-  const tagKurz = (e) => (e?.tag ? `Tag ${e.tag}` : e ? 'vor dem Logbuch' : '');
+  const tagKurz = (e) => (e?.tag ? tr('Tag {tag}', { tag: e.tag }) : e ? tr('vor dem Logbuch') : '');
 
   function knappHinweis(key, text) {
     const k = panel.querySelector(`.hm-lb-klein[data-modell="${CSS.escape(key)}"]`);
@@ -378,14 +379,14 @@ export function init(game) {
     const blaettern = (d) => { const n = reihe[(i + d + reihe.length) % reihe.length]; if (n) { steckbrief = n.id; zeichne(); } };
     return [el('div', { class: 'hm-lb-steckbrief' },
       el('div', { class: 'hm-lb-sb-leiste' },
-        el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichne(); } }, sym('zurueck'), 'Alle Boote'),
-        reihe.length > 1 ? el('span', { class: 'hm-lb-klein' }, `${i + 1} von ${reihe.length}`) : null),
+        el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichne(); } }, sym('zurueck'), tr('Alle Boote')),
+        reihe.length > 1 ? el('span', { class: 'hm-lb-klein' }, tr('{x} von {length}', { x: i + 1, length: reihe.length })) : null),
       el('div', { class: 'hm-lb-sb-bild' },
-        reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil links', 'aria-label': 'Voriges Boot', onclick: () => blaettern(-1) }, sym('zurueck')) : null,
+        reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil links', 'aria-label': tr('Voriges Boot'), onclick: () => blaettern(-1) }, sym('zurueck')) : null,
         bildEl(mo, false, true),
-        reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil rechts', 'aria-label': 'Nächstes Boot', onclick: () => blaettern(1) }, sym('zurueck')) : null),
+        reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil rechts', 'aria-label': tr('Nächstes Boot'), onclick: () => blaettern(1) }, sym('zurueck')) : null),
       el('h3', {}, mo.name),
-      el('p', { class: 'hm-lb-art-name' }, `${art.name} · Größe ${mo.size}`),
+      el('p', { class: 'hm-lb-art-name' }, tr('{name} · Größe {size}', { name: art.name, size: mo.size })),
       el('p', {}, masse(mo)),
       mo.shape ? el('p', { class: 'hm-lb-form' }, `${mo.shape[0].toUpperCase()}${mo.shape.slice(1)}.`) : null,
       el('p', { class: 'hm-lb-erst' }, erstText(e)),
@@ -398,11 +399,11 @@ export function init(game) {
     // Der laufende Tag oben, solange er noch Merkmale sammelt
     const heute = offeneMerk(s, s.day);
     if (heute.length) {
-      teile.push(el('div', { class: 'hm-lb-heute' }, el('b', {}, `Heute, Tag ${s.day}`), el('span', {}, saetze({ merk: heute, angelegt: 1 }).join(' '))));
+      teile.push(el('div', { class: 'hm-lb-heute' }, el('b', {}, tr('Heute, Tag {day}', { day: s.day })), el('span', {}, saetze({ merk: heute, angelegt: 1 }).join(' '))));
     }
     const kapitel = chronikAnsicht(m.chronik);
     if (!kapitel.length) {
-      teile.push(el('p', { class: 'hm-lb-klein' }, 'Jeden Abend schreibt der Hafenmeister hier eine Zeile über den Tag.'));
+      teile.push(el('p', { class: 'hm-lb-klein' }, tr('Jeden Abend schreibt der Hafenmeister hier eine Zeile über den Tag.')));
       return teile;
     }
     const zeige = kapitel.slice(0, chronikMehr);
@@ -416,12 +417,12 @@ export function init(game) {
           el('span', { class: 'hm-lb-satz' }, s2.join(' ')),
           zahlen ? el('span', { class: 'hm-lb-klein' }, zahlen) : null));
       }
-      teile.push(el('section', { class: 'hm-lb-kapitel' }, el('h3', {}, `Stufe ${k.stufe}`, el('span', { class: 'hm-lb-zahl' }, `ab Tag ${k.zeilen[k.zeilen.length - 1].tag}`)), ol));
+      teile.push(el('section', { class: 'hm-lb-kapitel' }, el('h3', {}, tr('Stufe {stufe}', { stufe: k.stufe }), el('span', { class: 'hm-lb-zahl' }, tr('ab Tag {tag}', { tag: k.zeilen[k.zeilen.length - 1].tag }))), ol));
     }
     if (kapitel.length > chronikMehr) {
-      teile.push(el('button', { type: 'button', class: 'hm-lb-mehr', onclick: () => { chronikMehr += 2; zeichne(); } }, 'Frühere Kapitel zeigen'));
+      teile.push(el('button', { type: 'button', class: 'hm-lb-mehr', onclick: () => { chronikMehr += 2; zeichne(); } }, tr('Frühere Kapitel zeigen')));
     }
-    if (m.ab > 1) teile.push(el('p', { class: 'hm-lb-klein hm-lb-fuss' }, `Das Logbuch wird seit Tag ${m.ab} geführt; frühere Tage stehen nur zusammengefasst darin.`));
+    if (m.ab > 1) teile.push(el('p', { class: 'hm-lb-klein hm-lb-fuss' }, tr('Das Logbuch wird seit Tag {ab} geführt; frühere Tage stehen nur zusammengefasst darin.', { ab: m.ab })));
     return teile;
   }
 
@@ -451,7 +452,7 @@ export function init(game) {
   // ---------------------------------------------------------------- Menü
   const zahlEl = el('span', { class: 'hm-lb-menue-zahl', hidden: true });
   const menueZeile = el('button', { type: 'button', id: 'btn-logbuch', class: 'hm-zeile', role: 'menuitem', onclick: () => oeffnen() },
-    el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-lb-logbuch)' }), 'Logbuch', zahlEl);
+    el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-lb-logbuch)' }), tr('Logbuch'), zahlEl);
   function menueZahl() {
     const s = st();
     const n = s ? buchState(s).ungelesen.length + zusatz.reduce((a, z) => a + (z.zahl?.() || 0), 0) : 0;

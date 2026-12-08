@@ -10,6 +10,7 @@
 // Tempo ändert sich nie von selbst.
 import { VORRANG } from './meldungen.js';
 import { JT } from '../features/jugendtraining.js';
+import { tr } from '../i18n.js';
 
 const KURZ_S = 7;
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
@@ -45,9 +46,9 @@ body.card-open #hm-jugend { display: none !important; }
 
 /** "5 Optis", "6 Optis und 2 Jollen" */
 export function gruppeText(g) {
-  if (!g) return 'Die Jugend';
-  const o = `${g.optis} Opti${g.optis === 1 ? '' : 's'}`;
-  return g.jollen ? `${o} und ${g.jollen} Jolle${g.jollen === 1 ? '' : 'n'}` : o;
+  if (!g) return tr('Die Jugend');
+  const o = tr('{optis} Opti{x}', { optis: g.optis, x: g.optis === 1 ? '' : 's' });
+  return g.jollen ? tr('{o} und {jollen} Jolle{x}', { o, jollen: g.jollen, x: g.jollen === 1 ? '' : 'n' }) : o;
 }
 
 export function initJugendMeldung(game) {
@@ -144,30 +145,30 @@ export function initJugendMeldung(game) {
     if (art === 'nachricht' && nachricht) {
       titel.textContent = nachricht.titel;
       satz.textContent = nachricht.satz;
-      if (nachricht.zeigen) knoepfe.append(knopf('Zeigen', false, zeigeGruppe));
-      knoepfe.append(knopf('Gut', true, schliessen));
+      if (nachricht.zeigen) knoepfe.append(knopf(tr('Zeigen'), false, zeigeGruppe));
+      knoepfe.append(knopf(tr('Gut'), true, schliessen));
     } else if (art === 'bestaetigt' && h) {
-      titel.textContent = `Box ${h.platz} für das Trainerboot`;
-      satz.textContent = `Das Trainerboot kommt vom Slip und legt dort an. Am Vormittag gehen ${gruppeText(g)} ins Wasser.`;
-      knoepfe.append(knopf('Gut', true, schliessen));
-      if (jt.stammbox() !== h.platz) knoepfe.append(knopf('Immer diese Box', false, () => { jt.merken(h.platz); melde('Feste Trainerbox gemerkt', `An den nächsten Trainingstagen liegt das Trainerboot von selbst in Box ${h.platz}, wenn sie frei ist.`); }));
+      titel.textContent = tr('Box {platz} für das Trainerboot', { platz: h.platz });
+      satz.textContent = tr('Das Trainerboot kommt vom Slip und legt dort an. Am Vormittag gehen {gruppeText} ins Wasser.', { gruppeText: gruppeText(g) });
+      knoepfe.append(knopf(tr('Gut'), true, schliessen));
+      if (jt.stammbox() !== h.platz) knoepfe.append(knopf(tr('Immer diese Box'), false, () => { jt.merken(h.platz); melde(tr('Feste Trainerbox gemerkt'), tr('An den nächsten Trainingstagen liegt das Trainerboot von selbst in Box {platz}, wenn sie frei ist.', { platz: h.platz })); }));
     } else if (art === 'auto' && h) {
-      titel.textContent = 'Heute Jugendtraining';
-      satz.textContent = `Das Trainerboot liegt wieder in Box ${h.platz}. Am Vormittag segeln ${gruppeText(g)} hinaus.`;
-      knoepfe.append(knopf('Gut', true, schliessen), knopf('Andere Box', false, () => oeffnen('frage')), knopf('Absagen', false, absagen));
+      titel.textContent = tr('Heute Jugendtraining');
+      satz.textContent = tr('Das Trainerboot liegt wieder in Box {platz}. Am Vormittag segeln {gruppeText} hinaus.', { platz: h.platz, gruppeText: gruppeText(g) });
+      knoepfe.append(knopf(tr('Gut'), true, schliessen), knopf(tr('Andere Box'), false, () => oeffnen('frage')), knopf(tr('Absagen'), false, absagen));
     } else if (art === 'frage' && h) {
-      titel.textContent = 'Heute Jugendtraining';
-      let s = `${gruppeText(g)} segeln am Vormittag aus dem Hafen. Das Trainerboot braucht für den Tag eine Box.`;
-      s += ` Der Verein zahlt ${euro(g?.beitrag ?? 0)}, und Gäste, die zusehen, bewerten +${anker} Anker.`;
+      titel.textContent = tr('Heute Jugendtraining');
+      let s = tr('{gruppeText} segeln am Vormittag aus dem Hafen. Das Trainerboot braucht für den Tag eine Box.', { gruppeText: gruppeText(g) });
+      s += tr(' Der Verein zahlt {euro}, und Gäste, die zusehen, bewerten +{anker} Anker.', { euro: euro(g?.beitrag ?? 0), anker });
       satz.textContent = s;
       if (frei.length) {
         const i = auswahl % frei.length;
-        knoepfe.append(knopf(`Box ${frei[i]}`, true, () => waehle(frei[i])));
-        if (frei.length > 1) knoepfe.append(knopf('Andere', false, () => { auswahl = i + 1; zeigePlatz(frei[(i + 1) % frei.length]); zeichne(); }));
+        knoepfe.append(knopf(tr('Box {x}', { x: frei[i] }), true, () => waehle(frei[i])));
+        if (frei.length > 1) knoepfe.append(knopf(tr('Andere'), false, () => { auswahl = i + 1; zeigePlatz(frei[(i + 1) % frei.length]); zeichne(); }));
       } else {
-        satz.textContent += ' Gerade ist keine passende Box frei.';
+        satz.textContent += tr(' Gerade ist keine passende Box frei.');
       }
-      knoepfe.append(knopf('Absagen', false, absagen));
+      knoepfe.append(knopf(tr('Absagen'), false, absagen));
       const f = document.createElement('div');
       f.className = 'jt-frist';
       f.append(document.createElement('i'));
@@ -193,7 +194,7 @@ export function initJugendMeldung(game) {
   }
   function absagen() {
     jt.absagen();
-    melde('Jugendtraining abgesagt', 'Heute bleiben die Optis an Land. Das kostet nichts.');
+    melde(tr('Jugendtraining abgesagt'), tr('Heute bleiben die Optis an Land. Das kostet nichts.'));
   }
   function oeffnen(neu) {
     art = neu;
@@ -225,7 +226,7 @@ export function initJugendMeldung(game) {
       if (!h) return;
       if (h.phase === 'angekuendigt') oeffnen('frage');
       else if (h.phase === 'bereit') oeffnen(h.auto ? 'auto' : 'bestaetigt');
-      else if (h.phase === 'draussen') melde('Jugendtraining', `${gruppeText(h.gruppe)} sind draußen. Das Trainerboot ist dabei, Box ${h.platz ?? '-'} bleibt frei.`, true);
+      else if (h.phase === 'draussen') melde(tr('Jugendtraining'), tr('{gruppeText} sind draußen. Das Trainerboot ist dabei, Box {x} bleibt frei.', { gruppeText: gruppeText(h.gruppe), x: h.platz ?? '-' }), true);
       return;
     }
     if (pick.type !== 'berth' || art !== 'frage' || sim.selected != null) return;
@@ -241,26 +242,26 @@ export function initJugendMeldung(game) {
       return;
     }
     if (e.neu && e.phase === 'ausgefallen' && (e.grund === 'wind' || e.grund === 'sturm')) {
-      melde('Kein Jugendtraining heute', e.grund === 'sturm' ? 'Sturm: Die Optis bleiben an Land.' : 'Zu viel Wind für die Optis: Das Training fällt aus.');
+      melde(tr('Kein Jugendtraining heute'), e.grund === 'sturm' ? tr('Sturm: Die Optis bleiben an Land.') : tr('Zu viel Wind für die Optis: Das Training fällt aus.'));
       return;
     }
     if (e.phase === 'draussen') {
-      melde(`${gruppeText(e.gruppe)} laufen aus`, 'Die Gruppe braucht das Fahrwasser: Wartende Boote bleiben geduldig an der Boje, bis sie durch ist. Von Hand zuweisen geht weiter.', true);
+      melde(tr('{gruppeText} laufen aus', { gruppeText: gruppeText(e.gruppe) }), tr('Die Gruppe braucht das Fahrwasser: Wartende Boote bleiben geduldig an der Boje, bis sie durch ist. Von Hand zuweisen geht weiter.'), true);
       return;
     }
     if (e.phase === 'zurueck') {
       const n = e.zuschauer ?? 0;
-      const teil = n > 0 ? ` ${n} Gäste haben zugesehen und bewerten je +${komma(e.anker ?? 0)} Anker.` : '';
-      melde('Jugendtraining zurück', `Der Segelclub zahlt ${euro(e.beitrag ?? 0)} für die Box.${teil}`);
+      const teil = n > 0 ? tr(' {n} Gäste haben zugesehen und bewerten je +{komma} Anker.', { n, komma: komma(e.anker ?? 0) }) : '';
+      melde(tr('Jugendtraining zurück'), tr('Der Segelclub zahlt {euro} für die Box.{teil}', { euro: euro(e.beitrag ?? 0), teil }));
       if (e.beitrag > 0) setTimeout(() => game.flugtext?.(TRAINER_FLUG, `+${euro(e.beitrag)}`, true), 600);
       return;
     }
     if (e.phase === 'ausgefallen' && e.grund === 'keineBox') {
-      melde('Jugendtraining ausgefallen', 'Das Trainerboot hatte keine Box. Beim nächsten Mal vorher eine freie Box geben.');
+      melde(tr('Jugendtraining ausgefallen'), tr('Das Trainerboot hatte keine Box. Beim nächsten Mal vorher eine freie Box geben.'));
       return;
     }
     if (e.phase === 'angekuendigt' && e.vorher) {
-      melde('Box für das Trainerboot weg', `Box ${e.vorher} gibt es nach dem Umbau nicht mehr. Bitte eine neue geben.`);
+      melde(tr('Box für das Trainerboot weg'), tr('Box {vorher} gibt es nach dem Umbau nicht mehr. Bitte eine neue geben.', { vorher: e.vorher }));
       setTimeout(() => oeffnen('frage'), 4000);
     }
   });

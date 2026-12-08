@@ -17,6 +17,7 @@
 // Reines JavaScript ohne Three.js, damit Tests und Werkzeuge es in Node nutzen können.
 
 import { VORBILDER, VORBILD_WELT } from '../../data/kuesten-vorbilder.js';
+import { tr } from '../../i18n.js';
 
 export const PLAN_M = 0.62;
 /** Ganze Welt in Planeinheiten (etwa 1,6 x 1,3 km). */
@@ -649,21 +650,21 @@ const shilsholeWall = (q) => {
 };
 
 export const TYPEN = [
-  { nr: 1, name: 'Nehrung', idee: 'Lagune hinter einer gewundenen Nehrung mit Dünen, Seegatten und Salzwiesen.', bau: nehrung },
-  { nr: 2, name: 'Offene Bucht', idee: 'Weite Bucht zwischen zwei bewaldeten Landzungen mit Steilufer, Felsen vor den Spitzen.', bau: offeneBucht },
-  { nr: 3, name: 'Flussmündung', idee: 'Ein Fluss kommt in Schleifen aus dem Land und weitet sich zur Mündung, Schilfinseln, Sandbank davor.', bau: flussmuendung },
-  { nr: 4, name: 'Bodden', idee: 'Verzweigtes Boddenwasser mit Wieken, Halbinseln und Inseln, ein schmaler Durchlass zur See.', bau: bodden },
-  { nr: 5, name: 'Schären', idee: 'Felsige, zerklüftete Küste mit Dutzenden kleiner Felsinseln.', bau: schaeren },
-  { nr: 6, name: 'Steilküste', idee: 'Fast gerade Küste mit hohem Steilufer, Findlingen und einem Bachtal.', bau: steilkueste },
-  { nr: 7, name: 'Watt', idee: 'Flache Küste mit weitem Watt, Prielen und Halligen mit Warft, Deich und Marsch.', bau: watt },
-  { nr: 8, name: 'Förde', idee: 'Lange, gewundene Förde mit bewaldeten Hängen, der Hafen an ihrem inneren Ende.', bau: foerde },
-  { nr: 9, name: 'Strandhaken', idee: 'Eine Nehrung wächst um die Bucht herum und endet in einem Haken mit Leuchtturm.', bau: haken },
-  { nr: 10, name: 'Inselhafen', idee: 'Der Hafen liegt auf einer Insel, über einen Sund sieht man das Festland.', bau: inselhafen },
-  { nr: 11, name: 'Marstrand', idee: 'Echte Karte: Hafen am Sund zwischen Marstrandsön und Koön an der schwedischen Westküste, Fels ringsum.', bau: ausKarte(11, { felsufer: 34, wald: 0.15, ufer: 'fels', tiefe: 1.3 }) },
-  { nr: 12, name: 'Punat', idee: 'Echte Karte: fast geschlossene Bucht auf Krk mit der Klosterinsel Košljun, schmale Mündung zur Adria.', bau: ausKarte(12, { wald: 0.8, ufer: 'steine', tiefe: 1.3 }) },
-  { nr: 13, name: 'Shilshole Bay', idee: 'Echte Karte: gerade Küste am Puget Sound, der Hafen hinter einem langen Wellenbrecher, Hang mit Wald dahinter.', bau: ausKarte(13, { wald: 0.6, ufer: 'sand' }, shilsholeWall) },
-  { nr: 14, name: 'Bucht von Kotor', idee: 'Echte Karte: Tivat in der Bucht von Kotor, weite Becken zwischen hohen Bergen, die Enge von Verige im Norden.', bau: ausKarte(14, { wald: 1, ufer: 'steine', tiefe: 1.6 }) },
-  { nr: 15, name: 'Porto Cervo', idee: 'Echte Karte: tief eingeschnittene Felsbucht an der Costa Smeralda, die Einfahrt nach Osten.', bau: ausKarte(15, { felsufer: 34, wald: 0.3, ufer: 'fels', tiefe: 1.2 }) },
+  { nr: 1, name: tr('Nehrung'), idee: tr('Lagune hinter einer gewundenen Nehrung mit Dünen, Seegatten und Salzwiesen.'), bau: nehrung },
+  { nr: 2, name: tr('Offene Bucht'), idee: tr('Weite Bucht zwischen zwei bewaldeten Landzungen mit Steilufer, Felsen vor den Spitzen.'), bau: offeneBucht },
+  { nr: 3, name: tr('Flussmündung'), idee: tr('Ein Fluss kommt in Schleifen aus dem Land und weitet sich zur Mündung, Schilfinseln, Sandbank davor.'), bau: flussmuendung },
+  { nr: 4, name: tr('Bodden'), idee: tr('Verzweigtes Boddenwasser mit Wieken, Halbinseln und Inseln, ein schmaler Durchlass zur See.'), bau: bodden },
+  { nr: 5, name: tr('Schären'), idee: tr('Felsige, zerklüftete Küste mit Dutzenden kleiner Felsinseln.'), bau: schaeren },
+  { nr: 6, name: tr('Steilküste'), idee: tr('Fast gerade Küste mit hohem Steilufer, Findlingen und einem Bachtal.'), bau: steilkueste },
+  { nr: 7, name: tr('Watt'), idee: tr('Flache Küste mit weitem Watt, Prielen und Halligen mit Warft, Deich und Marsch.'), bau: watt },
+  { nr: 8, name: tr('Förde'), idee: tr('Lange, gewundene Förde mit bewaldeten Hängen, der Hafen an ihrem inneren Ende.'), bau: foerde },
+  { nr: 9, name: tr('Strandhaken'), idee: tr('Eine Nehrung wächst um die Bucht herum und endet in einem Haken mit Leuchtturm.'), bau: haken },
+  { nr: 10, name: tr('Inselhafen'), idee: tr('Der Hafen liegt auf einer Insel, über einen Sund sieht man das Festland.'), bau: inselhafen },
+  { nr: 11, name: tr('Marstrand'), idee: tr('Echte Karte: Hafen am Sund zwischen Marstrandsön und Koön an der schwedischen Westküste, Fels ringsum.'), bau: ausKarte(11, { felsufer: 34, wald: 0.15, ufer: 'fels', tiefe: 1.3 }) },
+  { nr: 12, name: tr('Punat'), idee: tr('Echte Karte: fast geschlossene Bucht auf Krk mit der Klosterinsel Košljun, schmale Mündung zur Adria.'), bau: ausKarte(12, { wald: 0.8, ufer: 'steine', tiefe: 1.3 }) },
+  { nr: 13, name: tr('Shilshole Bay'), idee: tr('Echte Karte: gerade Küste am Puget Sound, der Hafen hinter einem langen Wellenbrecher, Hang mit Wald dahinter.'), bau: ausKarte(13, { wald: 0.6, ufer: 'sand' }, shilsholeWall) },
+  { nr: 14, name: tr('Bucht von Kotor'), idee: tr('Echte Karte: Tivat in der Bucht von Kotor, weite Becken zwischen hohen Bergen, die Enge von Verige im Norden.'), bau: ausKarte(14, { wald: 1, ufer: 'steine', tiefe: 1.6 }) },
+  { nr: 15, name: tr('Porto Cervo'), idee: tr('Echte Karte: tief eingeschnittene Felsbucht an der Costa Smeralda, die Einfahrt nach Osten.'), bau: ausKarte(15, { felsufer: 34, wald: 0.3, ufer: 'fels', tiefe: 1.2 }) },
 ];
 
 // ------------------------------------------------------------------ Aufbau und Abfrage

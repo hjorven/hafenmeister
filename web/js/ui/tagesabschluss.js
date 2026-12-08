@@ -18,30 +18,31 @@
 
 import { SERVICE_BY_ID } from '../data/services.js';
 import { VORRANG } from './meldungen.js';
+import { tr } from '../i18n.js';
 
 const QUELLE_NAME = {
-  liegegeld: 'Liegegeld',
-  pacht: 'Pacht',
-  gastro: 'Gastronomie',
-  services: 'Services',
-  tagesziele: 'Tagesziele',
-  saisonziele: 'Saisonziele',
-  sonstiges: 'Sonstiges',
+  liegegeld: tr('Liegegeld'),
+  pacht: tr('Pacht'),
+  gastro: tr('Gastronomie'),
+  services: tr('Services'),
+  tagesziele: tr('Tagesziele'),
+  saisonziele: tr('Saisonziele'),
+  sonstiges: tr('Sonstiges'),
 };
 const QUELLE_TEXT = {
-  pacht: 'Dauerlieger und stationierte Boote',
-  gastro: 'Tagesgäste der Fahrgastschiffe',
+  pacht: tr('Dauerlieger und stationierte Boote'),
+  gastro: tr('Tagesgäste der Fahrgastschiffe'),
 };
 const REIHENFOLGE = ['liegegeld', 'pacht', 'gastro', 'services', 'tagesziele', 'sonstiges'];
 // Beim Rundgang und über Nacht zahlen Gäste nur einen Anteil (rules.uncollectedShare); Trinkgeld kommt mit P12
-const LIEGEGELD_TEXT = { kassiert: 'selbst eingestrichen', rundgang: 'beim Rundgang', nacht: 'über Nacht', strichtrinkgeld: 'Trinkgeld (Kassierstrich)', trinkgeld: 'Trinkgeld großer Boote', leinen: 'Trinkgeld (Leinen angenommen)', nebenkosten: 'Nebenkosten (Hafenbüro)', boje: 'Bojengeld über Nacht', funk: 'Bonus für frei gehaltene Boxen (Funk)' };
-const AUSGABE_NAME = { bau: 'Bauen', ausbau: 'Ausbau des Hafens', services: 'Services', pacht: 'Pacht zurückgezahlt', winter: 'Winterarbeiten', fest: 'Hafenfest vorbereiten' };
+const LIEGEGELD_TEXT = { kassiert: 'selbst eingestrichen', rundgang: 'beim Rundgang', nacht: tr('über Nacht'), strichtrinkgeld: tr('Trinkgeld (Kassierstrich)'), trinkgeld: tr('Trinkgeld großer Boote'), leinen: tr('Trinkgeld (Leinen angenommen)'), nebenkosten: tr('Nebenkosten (Hafenbüro)'), boje: tr('Bojengeld über Nacht'), funk: tr('Bonus für frei gehaltene Boxen (Funk)') };
+const AUSGABE_NAME = { bau: tr('Bauen'), ausbau: tr('Ausbau des Hafens'), services: tr('Services'), pacht: tr('Pacht zurückgezahlt'), winter: tr('Winterarbeiten'), fest: tr('Hafenfest vorbereiten') };
 // Pacht (features/dauerlieger.js): Saisonpacht im Voraus, sonst die abendliche Pacht der Fischer und Dienste
-const PACHT_TEXT = { saison: 'Saisonpacht im Voraus' };
+const PACHT_TEXT = { saison: tr('Saisonpacht im Voraus') };
 const WEG_TEXT = {
-  queueFull: 'Wartebojen voll',
-  patience: 'zu lange gewartet',
-  evening: 'abends ohne Platz',
+  queueFull: tr('Wartebojen voll'),
+  patience: tr('zu lange gewartet'),
+  evening: tr('abends ohne Platz'),
   weggeschickt: 'weggeschickt',
 };
 
@@ -69,7 +70,7 @@ function leseAuto() {
   try { return localStorage.getItem(SPEICHER) === 'an'; } catch { return false; }
 }
 function schreibeAuto(an) {
-  try { localStorage.setItem(SPEICHER, an ? 'an' : 'aus'); } catch { /* privates Fenster */ }
+  try { localStorage.setItem(SPEICHER, an ? 'an' : tr('aus')); } catch { /* privates Fenster */ }
 }
 
 /** Ein Hinweis, was morgen mehr bringt (oder null). Reihenfolge: was am meisten Geld kostet zuerst. */
@@ -80,15 +81,15 @@ export function hinweis(b, rules = {}) {
   const voll = (b.weggefahren?.queueFull || 0) + (b.weggefahren?.evening || 0);
   if (halb > 0 && share > 0 && share < 1) {
     const entgangen = Math.round(halb / share - halb);
-    return `${euro(entgangen)} Liegegeld sind liegen geblieben. Wer die Münzen am Tag selbst einstreicht, bekommt den vollen Betrag.`;
+    return tr('{euro} Liegegeld sind liegen geblieben. Wer die Münzen am Tag selbst einstreicht, bekommt den vollen Betrag.', { euro: euro(entgangen) });
   }
-  if (voll > 0) return `${voll === 1 ? 'Ein Boot ist' : `${voll} Boote sind`} weitergefahren, weil keine Box frei war. Mehr Liegeplätze bringen mehr Gäste.`;
+  if (voll > 0) return tr('{x} weitergefahren, weil keine Box frei war. Mehr Liegeplätze bringen mehr Gäste.', { x: voll === 1 ? tr('Ein Boot ist') : tr('{voll} Boote sind', { voll }) });
   if (b.weggefahren?.patience > 0) {
     const n = b.weggefahren.patience;
-    return `${n === 1 ? 'Ein Boot hat' : `${n} Boote haben`} zu lange an der Boje gewartet. Zieh wartende Boote früher in eine Box.`;
+    return tr('{x} zu lange an der Boje gewartet. Zieh wartende Boote früher in eine Box.', { x: n === 1 ? tr('Ein Boot hat') : tr('{n} Boote haben', { n }) });
   }
-  if (b.bewertung != null && b.bewertung < 3) return 'Die Gäste waren unzufrieden. Wünsche wie Strom und Wasser bringen bessere Bewertungen.';
-  if (b.ziele?.gesamt > 0 && b.ziele.erledigt === 0) return 'Dein Tagesziel links an der Tafel bringt eine Belohnung, wenn du es schaffst.';
+  if (b.bewertung != null && b.bewertung < 3) return tr('Die Gäste waren unzufrieden. Wünsche wie Strom und Wasser bringen bessere Bewertungen.');
+  if (b.ziele?.gesamt > 0 && b.ziele.erledigt === 0) return tr('Dein Tagesziel links an der Tafel bringt eine Belohnung, wenn du es schaffst.');
   return null;
 }
 
@@ -103,7 +104,7 @@ export function init(game) {
 
   const karte = el('section', { id: 'hm-tagesabschluss', class: 'hm-ta hm-px', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'hm-ta-titel', hidden: true });
   const zettel = el('button', { type: 'button', id: 'hm-ta-zettel', class: 'hm-ta-zettel hm-px', hidden: true });
-  const menueKnopf = el('button', { type: 'button', id: 'btn-tagesabschluss', class: 'hm-zeile' }, 'Tagesabschluss');
+  const menueKnopf = el('button', { type: 'button', id: 'btn-tagesabschluss', class: 'hm-zeile' }, tr('Tagesabschluss'));
   const muenzen = el('div', { class: 'hm-ta-muenzen', 'aria-hidden': 'true' });
   // Ins Menü räumt ui/oberflaeche.js den Knopf ein (Liste MENUE)
   root.append(karte, zettel, muenzen, menueKnopf);
@@ -142,9 +143,9 @@ export function init(game) {
     // Antippen öffnet die Statistik der letzten 30 Tage (ui/statistik.js, P41) mit diesem Tag
     const statistik = game.statistik?.oeffnen ? () => { const tag = b.laufend ? null : b.tag; schliesse(); game.statistik.oeffnen(tag); } : null;
     return el(statistik ? 'button' : 'div', statistik
-      ? { type: 'button', class: 'hm-ta-balken hm-ta-zur-statistik', title: 'Statistik der letzten 30 Tage', 'aria-label': `Einnahmen der letzten ${tage.length} Tage, Statistik öffnen`, onclick: statistik }
-      : { class: 'hm-ta-balken', role: 'img', 'aria-label': `Einnahmen der letzten ${tage.length} Tage` },
-      ...tage.map((x) => el('div', { class: `hm-ta-saeule${x.tag === b.tag ? ' heute' : ''}${x.tag === bestTag ? ' best' : ''}`, title: `Tag ${x.tag}: ${euro(x.summe)}` },
+      ? { type: 'button', class: tr('hm-ta-balken hm-ta-zur-statistik'), title: tr('Statistik der letzten 30 Tage'), 'aria-label': tr('Einnahmen der letzten {length} Tage, Statistik öffnen', { length: tage.length }), onclick: statistik }
+      : { class: 'hm-ta-balken', role: 'img', 'aria-label': tr('Einnahmen der letzten {length} Tage', { length: tage.length }) },
+      ...tage.map((x) => el('div', { class: `hm-ta-saeule${x.tag === b.tag ? tr(' heute') : ''}${x.tag === bestTag ? ' best' : ''}`, title: tr('Tag {tag}: {euro}', { tag: x.tag, euro: euro(x.summe) }) },
         el('i', { style: { height: `${Math.max(4, Math.round((x.summe / max) * 100))}%` } }),
         el('span', {}, String(x.tag)))));
   }
@@ -154,28 +155,28 @@ export function init(game) {
     const laufend = !!b.laufend;
     // Rekord erst, wenn es einen Tag davor zu schlagen gab
     const rekord = !laufend && b.rekord && b.besterTag?.summe > 0;
-    const titel = laufend ? `Tag ${b.tag} bis jetzt` : `Tag ${b.tag} geschafft`;
+    const titel = laufend ? tr('Tag {tag} bis jetzt', { tag: b.tag }) : tr('Tag {tag} geschafft', { tag: b.tag });
     const alle = verlauf();
     const idx = laufend ? alle.length : alle.findIndex((x) => x.tag === b.tag);
     const vor = idx > 0 ? alle[idx - 1] : null;
-    const nach = laufend ? null : idx >= 0 && idx < alle.length - 1 ? alle[idx + 1] : { tag: 'jetzt' };
+    const nach = laufend ? null : idx >= 0 && idx < alle.length - 1 ? alle[idx + 1] : { tag: tr('jetzt') };
 
     const kopf = el('header', { class: 'hm-ta-kopf' },
-      el('button', { type: 'button', class: 'hm-ta-blaettern', 'aria-label': 'Tag davor', disabled: !vor, onclick: () => zeige(vor.tag) }, el('i', { class: 'hm-sym hm-ta-links-sym', 'aria-hidden': 'true', style: '--sym: var(--px-pfeil)' })),
+      el('button', { type: 'button', class: 'hm-ta-blaettern', 'aria-label': tr('Tag davor'), disabled: !vor, onclick: () => zeige(vor.tag) }, el('i', { class: 'hm-sym hm-ta-links-sym', 'aria-hidden': 'true', style: '--sym: var(--px-pfeil)' })),
       el('div', { class: 'hm-ta-kopftext' },
         el('h2', { id: 'hm-ta-titel' }, titel),
         el('p', { class: 'hm-ta-summe' + (b.summe > 0 ? '' : ' null') },
           el('i', { class: 'hm-ta-muenze-sym', 'aria-hidden': 'true' }),
           `+ ${euro(b.summe)}`,
-          rekord ? el('span', { class: 'hm-ta-rekord' }, 'Rekord') : null)),
-      el('button', { type: 'button', class: 'hm-ta-blaettern', 'aria-label': 'Tag danach', disabled: !nach, onclick: () => zeige(nach.tag) }, el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-pfeil)' })),
-      el('button', { type: 'button', class: 'hm-zu', 'aria-label': 'Schließen', onclick: () => schliesse() }));
+          rekord ? el('span', { class: 'hm-ta-rekord' }, tr('Rekord')) : null)),
+      el('button', { type: 'button', class: 'hm-ta-blaettern', 'aria-label': tr('Tag danach'), disabled: !nach, onclick: () => zeige(nach.tag) }, el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-pfeil)' })),
+      el('button', { type: 'button', class: 'hm-zu', 'aria-label': tr('Schließen'), onclick: () => schliesse() }));
 
     // Einnahmen je Quelle
     const einnahmen = el('div', { class: 'hm-ta-block' });
     const quellen = REIHENFOLGE.filter((q) => (b.einnahmen?.[q] || 0) > 0);
     for (const q of Object.keys(b.einnahmen || {})) if (!quellen.includes(q) && b.einnahmen[q] > 0) quellen.push(q);
-    if (!quellen.length) einnahmen.append(el('p', { class: 'hm-ta-leer' }, laufend ? 'Noch nichts eingenommen.' : 'Heute kam kein Geld herein.'));
+    if (!quellen.length) einnahmen.append(el('p', { class: 'hm-ta-leer' }, laufend ? tr('Noch nichts eingenommen.') : tr('Heute kam kein Geld herein.')));
     for (const q of quellen) {
       let klein = QUELLE_TEXT[q] ?? null;
       let zusatz = null;
@@ -194,37 +195,37 @@ export function init(game) {
         if (top.length > 3) namen.push(`${top.length - 3} weitere`);
         klein = namen.join(', ');
       }
-      if (q === 'sonstiges' && d?.startgeschenk) klein = 'Geschenk fürs erste Bauwerk';
-      if (q === 'sonstiges' && d?.regatta) klein = [klein, `Startgeld der Regatta ${euro(d.regatta)}`].filter(Boolean).join(', ');   // events/vorbereiten.js
-      if (q === 'sonstiges' && d?.havarie) klein = [klein, `Schlepplohn für Havaristen ${euro(d.havarie)}`].filter(Boolean).join(', ');   // features/havarie.js (P37)
-      if (q === 'sonstiges' && d?.hansewoche) klein = [klein, `Festgeld der Hanse-Woche ${euro(d.hansewoche)}`].filter(Boolean).join(', ');
-      if (q === 'sonstiges' && d?.kutterkorso) klein = [klein, `Festgeld vom Kutterkorso ${euro(d.kutterkorso)}`].filter(Boolean).join(', ');
+      if (q === 'sonstiges' && d?.startgeschenk) klein = tr('Geschenk fürs erste Bauwerk');
+      if (q === 'sonstiges' && d?.regatta) klein = [klein, tr('Startgeld der Regatta {euro}', { euro: euro(d.regatta) })].filter(Boolean).join(', ');   // events/vorbereiten.js
+      if (q === 'sonstiges' && d?.havarie) klein = [klein, tr('Schlepplohn für Havaristen {euro}', { euro: euro(d.havarie) })].filter(Boolean).join(', ');   // features/havarie.js (P37)
+      if (q === 'sonstiges' && d?.hansewoche) klein = [klein, tr('Festgeld der Hanse-Woche {euro}', { euro: euro(d.hansewoche) })].filter(Boolean).join(', ');
+      if (q === 'sonstiges' && d?.kutterkorso) klein = [klein, tr('Festgeld vom Kutterkorso {euro}', { euro: euro(d.kutterkorso) })].filter(Boolean).join(', ');
       // features/hafenfest-regeln.js (P38): Standgeld der Marktstände, Erstattung beim Absagen
-      if (q === 'sonstiges' && d?.hafenfest) klein = [klein, `Standgeld beim Hafenfest ${euro(d.hafenfest)}`].filter(Boolean).join(', ');
-      if (q === 'sonstiges' && d?.postkarte) klein = [klein, `Honorar für Postkarten ${euro(d.postkarte)}`].filter(Boolean).join(', ');   // features/fotoauftraege.js (P43)
-      if (q === 'sonstiges' && d?.festAbgesagt) klein = [klein, `Hafenfest abgesagt, zurück ${euro(d.festAbgesagt)}`].filter(Boolean).join(', ');
-      if (q === 'sonstiges' && d?.parkplatz) klein = [klein, `Parkplatz am Ufer ${euro(d.parkplatz)}`].filter(Boolean).join(', ');   // features/naturecke.js (P52)
-      if (q === 'tagesziele' && b.ziele?.gesamt) zusatz = `${b.ziele.erledigt} von ${b.ziele.gesamt}`;
+      if (q === 'sonstiges' && d?.hafenfest) klein = [klein, tr('Standgeld beim Hafenfest {euro}', { euro: euro(d.hafenfest) })].filter(Boolean).join(', ');
+      if (q === 'sonstiges' && d?.postkarte) klein = [klein, tr('Honorar für Postkarten {euro}', { euro: euro(d.postkarte) })].filter(Boolean).join(', ');   // features/fotoauftraege.js (P43)
+      if (q === 'sonstiges' && d?.festAbgesagt) klein = [klein, tr('Hafenfest abgesagt, zurück {euro}', { euro: euro(d.festAbgesagt) })].filter(Boolean).join(', ');
+      if (q === 'sonstiges' && d?.parkplatz) klein = [klein, tr('Parkplatz am Ufer {euro}', { euro: euro(d.parkplatz) })].filter(Boolean).join(', ');   // features/naturecke.js (P52)
+      if (q === 'tagesziele' && b.ziele?.gesamt) zusatz = tr('{erledigt} von {gesamt}', { erledigt: b.ziele.erledigt, gesamt: b.ziele.gesamt });
       einnahmen.append(zeile(QUELLE_NAME[q] ?? q, euro(b.einnahmen[q]), { klein, zusatz }));
     }
     if (!(b.einnahmen?.tagesziele > 0) && b.ziele?.gesamt) {
-      einnahmen.append(zeile('Tagesziele', '0 €', { zusatz: `${b.ziele.erledigt} von ${b.ziele.gesamt}`, klasse: 'leise' }));
+      einnahmen.append(zeile(tr('Tagesziele'), '0 €', { zusatz: tr('{erledigt} von {gesamt}', { erledigt: b.ziele.erledigt, gesamt: b.ziele.gesamt }), klasse: 'leise' }));
     }
 
     // Ausgaben
     const ausgaben = b.ausgabenSumme > 0
-      ? el('div', { class: 'hm-ta-block hm-ta-aus' },
+      ? el('div', { class: tr('hm-ta-block hm-ta-aus') },
         ...Object.entries(b.ausgaben).filter(([, v]) => v > 0)
           .map(([k, v]) => zeile(AUSGABE_NAME[k] ?? k, `− ${euro(v)}`, { klasse: 'minus' })),
-        zeile('Kasse heute', `${b.summe + (b.geschenkt || 0) - b.ausgabenSumme >= 0 ? '+' : '−'} ${euro(Math.abs(b.summe + (b.geschenkt || 0) - b.ausgabenSumme))}`, { klasse: 'saldo' }))
+        zeile(tr('Kasse heute'), `${b.summe + (b.geschenkt || 0) - b.ausgabenSumme >= 0 ? '+' : '−'} ${euro(Math.abs(b.summe + (b.geschenkt || 0) - b.ausgabenSumme))}`, { klasse: 'saldo' }))
       : null;
 
     // Boote und Ruf
     const boote = [];
-    boote.push(el('span', {}, el('b', {}, String(b.angelegt)), b.angelegt === 1 ? ' Boot angelegt' : ' Boote angelegt'));
+    boote.push(el('span', {}, el('b', {}, String(b.angelegt)), b.angelegt === 1 ? tr(' Boot angelegt') : tr(' Boote angelegt')));
     if (b.abgereist || !laufend) {
-      boote.push(el('span', {}, el('b', {}, String(b.abgereist)), b.abgereist === 1 ? ' Gast abgereist' : ' Gäste abgereist',
-        b.bewertung != null ? `, ${num1(b.bewertung)} Sterne` : ''));
+      boote.push(el('span', {}, el('b', {}, String(b.abgereist)), b.abgereist === 1 ? tr(' Gast abgereist') : tr(' Gäste abgereist'),
+        b.bewertung != null ? tr(', {num1} Sterne', { num1: num1(b.bewertung) }) : ''));
     }
     if (b.weggefahrenSumme > 0) {
       const gruende = Object.entries(b.weggefahren).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${WEG_TEXT[k] ?? k}`).join(', ');
@@ -234,33 +235,33 @@ export function init(game) {
     const r1 = (x) => Math.round((x ?? 0) * 10) / 10;
     const rufDiff = Math.round((r1(b.ruf?.nachher) - r1(b.ruf?.vorher)) * 10) / 10;
     const ruf = b.ruf
-      ? el('span', { class: rufDiff > 0 ? 'auf' : rufDiff < 0 ? 'ab warn' : '' },
-        'Ruf ', el('b', {}, num1(b.ruf.vorher)), ' auf ', el('b', {}, num1(b.ruf.nachher)),
+      ? el('span', { class: rufDiff > 0 ? tr('auf') : rufDiff < 0 ? 'ab warn' : '' },
+        tr('Ruf '), el('b', {}, num1(b.ruf.vorher)), tr(' auf '), el('b', {}, num1(b.ruf.nachher)),
         rufDiff ? ` (${rufDiff > 0 ? '+' : '−'}${num1(Math.abs(rufDiff))})` : '')
       : null;
 
     // Bester Tag
     let best = null;
     if (rekord) {
-      best = `Neuer Rekord, ${euro(b.summe - b.besterTag.summe)} mehr als ${b.besterTag.tag ? `an Tag ${b.besterTag.tag}` : 'am besten Tag davor'}.`;
+      best = tr('Neuer Rekord, {euro} mehr als {x}.', { euro: euro(b.summe - b.besterTag.summe), x: b.besterTag.tag ? tr('an Tag {tag}', { tag: b.besterTag.tag }) : tr('am besten Tag davor') });
     } else if (b.rekord && !laufend) {
       best = null;
-    } else if (b.besterTag?.summe > 0) best = b.besterTag.tag ? `Bester Tag bisher: Tag ${b.besterTag.tag} mit ${euro(b.besterTag.summe)}` : `Bester Tag bisher: ${euro(b.besterTag.summe)}`;
+    } else if (b.besterTag?.summe > 0) best = b.besterTag.tag ? tr('Bester Tag bisher: Tag {tag} mit {euro}', { tag: b.besterTag.tag, euro: euro(b.besterTag.summe) }) : tr('Bester Tag bisher: {euro}', { euro: euro(b.besterTag.summe) });
 
     const tipp = laufend ? null : hinweis(b, rules);
     const auto = leseAuto();
     const fuss = el('footer', { class: 'hm-ta-fuss' },
       el('label', { class: 'hm-ta-auto' },
         el('input', { type: 'checkbox', checked: auto, onclick: (e) => { schreibeAuto(e.target.checked); } }),
-        el('span', {}, ' Abends zeigen')),
-      el('button', { type: 'button', class: 'hm-knopf hm-primaer hm-px hm-ta-weiter', onclick: () => schliesse() }, 'Weiter'));
+        el('span', {}, tr(' Abends zeigen'))),
+      el('button', { type: 'button', class: 'hm-knopf hm-primaer hm-px hm-ta-weiter', onclick: () => schliesse() }, tr('Weiter')));
 
     // Zwei Spalten (Handy quer): links das Geld, rechts Boote, Verlauf und Hinweis
     karte.replaceChildren(
       kopf,
       el('div', { class: 'hm-ta-spalten' },
         el('div', { class: 'hm-ta-links' },
-          el('h3', { class: 'hm-ta-unter' }, 'Einnahmen'),
+          el('h3', { class: 'hm-ta-unter' }, tr('Einnahmen')),
           einnahmen,
           ausgaben,
           // Bei sehr wenig Höhe steht der Hinweis links unter dem Geld (CSS .sehr-eng)
@@ -282,7 +283,7 @@ export function init(game) {
     const satz = game.logbuch?.tagesSatz?.(b.tag);
     if (!satz) return null;
     return el('button', {
-      type: 'button', class: 'hm-ta-chronik', title: 'Chronik im Logbuch öffnen',
+      type: 'button', class: 'hm-ta-chronik', title: tr('Chronik im Logbuch öffnen'),
       onclick: () => { schliesse(); game.logbuch.oeffnen('chronik'); },
     }, satz);
   }
@@ -290,7 +291,7 @@ export function init(game) {
   // ------------------------------------------------------------ Öffnen und Schließen
   // Ohne Angabe: der letzte abgeschlossene Tag, am ersten Tag der laufende
   function zeige(tag = null, { auto = false } = {}) {
-    const b = berichtFuer(tag ?? verlauf().at(-1)?.tag ?? 'jetzt') ?? berichtFuer('jetzt');
+    const b = berichtFuer(tag ?? verlauf().at(-1)?.tag ?? tr('jetzt')) ?? berichtFuer(tr('jetzt'));
     if (!b) return false;
     gezeigt = b.laufend ? null : b.tag;
     zeichne(b);
@@ -398,11 +399,11 @@ export function init(game) {
     const rekord = b.rekord && b.besterTag?.summe > 0;
     zettel.replaceChildren(...[
       el('i', { class: 'hm-ta-muenze-sym', 'aria-hidden': 'true' }),
-      el('span', { class: 'hm-ta-zettel-tag' }, `Tag ${b.tag}: `),
+      el('span', { class: 'hm-ta-zettel-tag' }, tr('Tag {tag}: ', { tag: b.tag })),
       el('span', {}, `+ ${euro(b.summe)}`),
-      rekord ? el('span', { class: 'hm-ta-rekord' }, 'Rekord') : null,
+      rekord ? el('span', { class: 'hm-ta-rekord' }, tr('Rekord')) : null,
     ].filter(Boolean));
-    zettel.setAttribute('aria-label', `Tag ${b.tag}: ${euro(b.summe)} eingenommen. Tagesabschluss öffnen`);
+    zettel.setAttribute('aria-label', tr('Tag {tag}: {euro} eingenommen. Tagesabschluss öffnen', { tag: b.tag, euro: euro(b.summe) }));
     zettel.dataset.tag = String(b.tag);
     zettel.hidden = false;
     // Meldungs-Ordnung (ui/meldungen.js): Kartenwahl und Feier gehen vor, Tipps und Dauerplatz-Meldungen warten

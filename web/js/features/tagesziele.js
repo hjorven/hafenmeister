@@ -26,22 +26,23 @@ import { regelnBereit } from './regeln-bereit.js';
 import { stufenWert } from '../data/stufen-werte.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { wort } from '../core/geraet.js';
+import { tr } from '../i18n.js';
 
 export const ZAHLEN = ECONOMY.tagesziele;
 export const SCHWEREN = ['leicht', 'mittel', 'schwer'];
-const SCHWERE_NAME = { leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' };
+const SCHWERE_NAME = { leicht: tr('Leicht'), mittel: tr('Mittel'), schwer: tr('Schwer') };
 const WUNSCH_NAME = new Proxy({}, { get: (_, k) => wunschKurz(k) });   // alle Wünsche, auch Angebote (P19)
 
 /** Deko-Stücke für den Hafen, in der Reihenfolge, in der sie verdient werden. */
 export const DEKO = [
-  { id: 'kuebel', name: 'Blumenkübel' },
-  { id: 'bank', name: 'Bank am Wasser' },
-  { id: 'laterne', name: 'Hafenlaterne' },
-  { id: 'rettungsring', name: 'Rettungsring' },
-  { id: 'anker', name: 'Alter Anker' },
-  { id: 'fischkisten', name: 'Fischkisten' },
-  { id: 'tonne', name: 'Alte Tonne' },
-  { id: 'wimpel', name: 'Wimpelmast' },
+  { id: 'kuebel', name: tr('Blumenkübel') },
+  { id: 'bank', name: tr('Bank am Wasser') },
+  { id: 'laterne', name: tr('Hafenlaterne') },
+  { id: 'rettungsring', name: tr('Rettungsring') },
+  { id: 'anker', name: tr('Alter Anker') },
+  { id: 'fischkisten', name: tr('Fischkisten') },
+  { id: 'tonne', name: tr('Alte Tonne') },
+  { id: 'wimpel', name: tr('Wimpelmast') },
 ];
 
 const runde5 = (x) => Math.max(5, Math.round(x / 5) * 5);
@@ -160,7 +161,7 @@ export const VORLAGEN = {
     machbar: (h) => h.zuweisen && h.boote >= Z.einweisen.abBooten,
     soll: (h, s) => menge(Math.max(Z.einweisen.min, h.boote * Z.einweisen.basisAnteil), s, h.boote * Z.einweisen.maxAnteil, Z.einweisen.min),
     zaehlt: ({ e }) => (e.type === 'moored' && e.hand ? 1 : 0),
-    text: (z) => `${z.soll} Boote von Hand einweisen`,
+    text: (z) => tr('{soll} Boote von Hand einweisen', { soll: z.soll }),
   },
   passgenau: {
     abStufe: 2,
@@ -168,8 +169,8 @@ export const VORLAGEN = {
     machbar: (h) => h.zuweisen && h.boote >= Z.passgenau.abBooten,
     soll: (h, s) => menge(Z.passgenau.basis, s, h.boote * Z.passgenau.maxAnteil),
     zaehlt: ({ e, boot, ctx }) => (e.type === 'moored' && e.hand && passgenau(ctx, boot, e) ? 1 : 0),
-    text: (z) => (z.soll === 1 ? 'Ein Boot passgenau einweisen' : `${z.soll} Boote passgenau einweisen`),
-    hinweis: 'Die Box ist höchstens ein Fünftel länger als das Boot.',
+    text: (z) => (z.soll === 1 ? tr('Ein Boot passgenau einweisen') : tr('{soll} Boote passgenau einweisen', { soll: z.soll })),
+    hinweis: tr('Die Box ist höchstens ein Fünftel länger als das Boot.'),
   },
   wunsch: {
     schweren: ['leicht', 'mittel', 'schwer'],
@@ -186,10 +187,10 @@ export const VORLAGEN = {
       return met.includes(ziel.extra.wunsch) ? 1 : 0;
     },
     text: (z) => {
-      const wer = z.extra.segler ? (z.soll === 1 ? 'Einen Segler' : `${z.soll} Segler`) : z.soll === 1 ? 'Einen Gast' : `${z.soll} Gäste`;
-      return `${wer} mit Wunsch ${WUNSCH_NAME[z.extra.wunsch] ?? z.extra.wunsch} versorgen`;
+      const wer = z.extra.segler ? (z.soll === 1 ? tr('Einen Segler') : tr('{soll} Segler', { soll: z.soll })) : z.soll === 1 ? tr('Einen Gast') : tr('{soll} Gäste', { soll: z.soll });
+      return tr('{wer} mit Wunsch {x} versorgen', { wer, x: WUNSCH_NAME[z.extra.wunsch] ?? z.extra.wunsch });
     },
-    hinweis: 'Von Hand an einen Platz legen, an dem der Wunsch erfüllt wird.',
+    hinweis: tr('Von Hand an einen Platz legen, an dem der Wunsch erfüllt wird.'),
   },
   seglerStrom: {
     schweren: ['mittel', 'schwer'],
@@ -200,7 +201,7 @@ export const VORLAGEN = {
       const berth = ctx.berthById[e.berthId];
       return berth && sim.berthHas(state, ctx, berth, 'power') ? 1 : 0;
     },
-    text: (z) => `${z.soll} Segelboote an Plätze mit Strom legen`,
+    text: (z) => tr('{soll} Segelboote an Plätze mit Strom legen', { soll: z.soll }),
   },
   rundum: {
     abStufe: 2,
@@ -212,8 +213,8 @@ export const VORLAGEN = {
       const met = Array.isArray(e.wishesMet) ? e.wishesMet.length : e.wishesMet;
       return boot.wishes.length >= Z.rundum.mindestWuensche && met === boot.wishes.length ? 1 : 0;
     },
-    text: (z) => (z.soll === 1 ? 'Einem Gast alle Wünsche erfüllen' : `${z.soll} Gästen alle Wünsche erfüllen`),
-    hinweis: 'Gäste mit mindestens zwei Wünschen, von Hand eingewiesen.',
+    text: (z) => (z.soll === 1 ? tr('Einem Gast alle Wünsche erfüllen') : tr('{soll} Gästen alle Wünsche erfüllen', { soll: z.soll })),
+    hinweis: tr('Gäste mit mindestens zwei Wünschen, von Hand eingewiesen.'),
   },
   gross: {
     abStufe: 3,
@@ -222,14 +223,14 @@ export const VORLAGEN = {
     extra: (h) => ({ groesse: h.gross }),
     soll: (h, s) => (s === 'schwer' ? 2 : 1),
     zaehlt: ({ e, boot, ziel }) => (e.type === 'moored' && e.hand && boot?.size === ziel.extra.groesse ? 1 : 0),
-    text: (z) => (z.soll === 1 ? `Ein ${z.extra.groesse}-Schiff einweisen` : `${z.soll} ${z.extra.groesse}-Schiffe einweisen`),
+    text: (z) => (z.soll === 1 ? tr('Ein {groesse}-Schiff einweisen', { groesse: z.extra.groesse }) : tr('{soll} {groesse}-Schiffe einweisen', { soll: z.soll, groesse: z.extra.groesse })),
   },
   stammgast: {
     schweren: ['leicht', 'mittel'],
     machbar: (h) => h.zuweisen && h.stamm,
     soll: () => 1,
     zaehlt: ({ e, boot }) => (e.type === 'moored' && e.hand && (boot?.besuche ?? 1) > 1 ? 1 : 0),
-    text: () => 'Einen Stammgast von Hand einweisen',
+    text: () => tr('Einen Stammgast von Hand einweisen'),
   },
   letzter: {
     schweren: ['schwer'],
@@ -240,15 +241,15 @@ export const VORLAGEN = {
       const frei = sim.availableBerths(state, ctx).filter((b) => sim.isFree(state, b.id) && !b.reserved);
       return frei.length ? 0 : 1;
     },
-    text: () => 'Den letzten freien Platz selbst belegen',
+    text: () => tr('Den letzten freien Platz selbst belegen'),
   },
   kassieren: {
     schweren: ['leicht', 'mittel', 'schwer'],
     machbar: (h) => h.kassieren && h.geld >= 5,
     soll: (h, s) => Math.min(runde5(h.geld * Z.kassieren.anteil * ZAHLEN.schwere[s].soll), runde5(h.geld * Z.kassieren.maxAnteil)),
     zaehlt: ({ e }) => (e.type === 'collected' && e.hand ? e.amount || 0 : 0),
-    text: (z) => `${z.soll} € Liegegeld selbst einstreichen`,
-    get hinweis() { return wort('Münzen antippen oder mit einem Strich einsammeln.', 'Münzen anklicken oder mit gedrückter Maustaste darüberfahren.'); },
+    text: (z) => tr('{soll} € Liegegeld selbst einstreichen', { soll: z.soll }),
+    get hinweis() { return wort(tr('Münzen antippen oder mit einem Strich einsammeln.'), tr('Münzen anklicken oder mit gedrückter Maustaste darüberfahren.')); },
   },
 };
 
@@ -267,13 +268,13 @@ export const WOCHE = {
     machbar: (h) => h.zuweisen && h.boote >= Z.einweisen.abBooten,
     soll: (h) => runde5(h.boote * W.tage * W.gaeste),
     zaehlt: ({ e }) => (e.type === 'moored' && e.hand ? 1 : 0),
-    text: (w) => `${w.soll} Gäste von Hand einweisen`,
+    text: (w) => tr('{soll} Gäste von Hand einweisen', { soll: w.soll }),
   },
   zufrieden: {
     machbar: (h) => h.zuweisen && h.allesVersorgt && h.boote >= Z.einweisen.abBooten,
     soll: (h) => runde5(h.boote * W.tage * W.zufrieden),
     zaehlt: ({ e, z }) => (e.type === 'departed' && z.hand[e.boatId] != null && e.rating >= 4 ? 1 : 0),
-    text: (w) => `${w.soll} Gäste mit 4 Ankern verabschieden`,
+    text: (w) => tr('{soll} Gäste mit 4 Ankern verabschieden', { soll: w.soll }),
   },
   segler: {
     abStufe: 2,
@@ -286,7 +287,7 @@ export const WOCHE = {
     machbar: (h) => h.kassieren && h.geld >= 5,
     soll: (h) => runde10(h.geld * W.tage * W.liegegeld),
     zaehlt: ({ e }) => (e.type === 'collected' && e.hand ? e.amount || 0 : 0),
-    text: (w) => `${w.soll} € Liegegeld selbst einstreichen`,
+    text: (w) => tr('{soll} € Liegegeld selbst einstreichen', { soll: w.soll }),
   },
 };
 
@@ -348,10 +349,10 @@ export function belohnungText(b) {
   if (!b) return '';
   switch (b.art) {
     case 'geld': return `${b.wert} €`;
-    case 'anker': return 'Halber Anker von allen Gästen im Hafen';
-    case 'gutschein': return `Gutschein: ${b.prozent} % zurück beim nächsten Bau`;
-    case 'gast': return `Seltener Gast morgen: ${b.name}`;
-    case 'deko': return `Für den Hafen: ${b.name}`;
+    case 'anker': return tr('Halber Anker von allen Gästen im Hafen');
+    case 'gutschein': return tr('Gutschein: {prozent} % zurück beim nächsten Bau', { prozent: b.prozent });
+    case 'gast': return tr('Seltener Gast morgen: {name}', { name: b.name });
+    case 'deko': return tr('Für den Hafen: {name}', { name: b.name });
     default: return '';
   }
 }
@@ -361,10 +362,10 @@ export function belohnungKurz(b) {
   if (!b) return '';
   switch (b.art) {
     case 'geld': return `${b.wert} €`;
-    case 'anker': return 'Halber Anker für alle';
+    case 'anker': return tr('Halber Anker für alle');
     case 'gutschein': return `${b.prozent} % Bau-Gutschein`;
-    case 'gast': return `Seltener Gast: ${b.name}`;
-    case 'deko': return `Deko: ${b.name}`;
+    case 'gast': return tr('Seltener Gast: {name}', { name: b.name });
+    case 'deko': return tr('Deko: {name}', { name: b.name });
     default: return '';
   }
 }
@@ -569,103 +570,7 @@ export function gibWochenBelohnung(state, w) {
 // Die Pixel-Oberfläche (ui/oberflaeche.js) stellt .hm-tafel in die linke Spalte und gibt
 // Knopf und Liste ihren Rahmen; hier nur der Inhalt.
 
-const CSS = `
-.hm-tafel { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); z-index: 5;
-  top: var(--hm-tafel-top, 64px); font: 600 14px system-ui, sans-serif; color: #283648; }
-.hm-tafel > button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; cursor: pointer;
-  background: rgba(255,252,246,.92); color: #283648; font: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
-.hm-tafel ul { list-style: none; margin: 6px 0 0; padding: 8px 12px; border-radius: 12px; max-width: 300px;
-  background: rgba(255,252,246,.95); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
-.hm-tafel li { padding: 4px 0; }
-.hm-tafel .tz-kopf { font-weight: 600; }
-.hm-tafel .tz-klein { display: block; font-weight: 400; font-size: max(13px, .86em); opacity: .75; margin-top: 2px; }
-.hm-tafel .tz-schwere.schwer { color: #b3472f; opacity: 1; }
-.hm-tafel .tz-schwere.mittel { color: #8a6a12; opacity: 1; }
-.hm-tafel .tz-text { font-weight: 600; }
-.hm-tafel .tz-schwere { font-size: max(11px, .78em); letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
-.hm-tafel .tz-lohn { font-weight: 400; font-size: .88em; color: #2d6f80; }
-/* Kartenwahl: drei Karten nebeneinander, jede Karte ist ein Knopf (Tipp nimmt das Ziel) */
-.hm-tafel > ul.tz-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-  box-sizing: border-box; width: min(470px, calc(100vw - 24px)); max-width: none; padding: 6px; }
-.hm-tafel > ul.tz-wahl > li { grid-column: 1 / -1; }
-.hm-tafel > ul.tz-wahl > li.tz-karte { grid-column: auto; display: flex; padding: 0; border-top: 0; }
-.hm-tafel .tz-nehmen { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; min-width: 0;
-  min-height: 0; margin: 0; padding: 6px 6px 6px; border: 0; border-radius: 6px; background: #fff; color: inherit;
-  text-align: left; cursor: pointer; font: inherit; font-weight: 400; line-height: 1.2; }
-.hm-tafel .tz-nehmen .tz-text { flex: 1 1 auto; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 8 4 4; }   /* kein "Es-sen" (Zusammenspiel 2) */
-.hm-tafel .tz-nehmen-wort { margin-top: 4px; padding: 3px 0; text-align: center; background: #23897d; color: #fff; font-weight: 600; }
-.hm-tafel .tz-woche-kurz { display: flex; gap: 8px; align-items: baseline; }
-.hm-tafel .tz-woche-kurz > .tz-woche-text { flex: 1 1 auto; min-width: 0; }
-.hm-tafel .tz-woche-kurz { margin: 0; }
-.hm-tafel .tz-woche-kurz .tz-stand { order: 2; flex: none; font-variant-numeric: tabular-nums; }
-.hm-tafel .tz-ziel .tz-stand { float: right; font-variant-numeric: tabular-nums; opacity: .8; margin-left: 8px; }
-.hm-tafel li.erledigt .tz-text { color: #3f8f55; }
-.hm-tafel .tz-balken { height: 6px; margin-top: 4px; background: rgba(36,54,74,.12); }
-.hm-tafel .tz-balken > i { display: block; height: 100%; background: #f2c14e; }
-.hm-tafel li.erledigt .tz-balken > i { background: #3f8f55; }
-.hm-tafel .tz-notiz { margin: 4px 0 0; padding: 6px 10px; max-width: 280px; background: #f2c14e; color: #283648;
-  font-weight: 600; font-size: .92em; pointer-events: none; }
-.hm-tafel.jubel > button { animation: hm-tafel-jubel .8s ease-out; }
-@keyframes hm-tafel-jubel { 0% { transform: scale(1); } 30% { transform: scale(1.15); background: #f2c14e; } 100% { transform: scale(1); } }
-.hm-neu #hm-seite .hm-tafel li.tz-klein { padding: 3px 0; margin: 0; }
-.hm-neu .hm-tafel .tz-notiz { border-image-source: var(--rahmen-gold); background: none; padding: 6px 10px; }
-.hm-neu .hm-tafel .tz-balken { height: calc(var(--hm-px, 2px) * 3); background: var(--hm-mulde); box-shadow: inset 0 0 0 var(--hm-px, 2px) rgba(36,54,74,.3); }
-.hm-neu .hm-tafel .tz-balken > i { background: var(--hm-gold); }
-.hm-neu .hm-tafel li.erledigt .tz-balken > i, .hm-neu .hm-tafel li.erledigt .tz-text { background: none; color: var(--hm-meer); }
-.hm-neu .hm-tafel li.erledigt .tz-balken > i { background: var(--hm-meer); }
-.hm-neu .hm-tafel .tz-notiz { font-family: var(--hm-pixel); }
-.hm-neu #hm-seite .hm-tafel > ul.tz-wahl { padding: 6px; font-size: calc(var(--hm-s) - 1px);
-  width: min(470px, calc(100vw - 2 * var(--hm-rand) - var(--hm-safe-left) - var(--hm-safe-right))); max-height: none; overflow: visible; }
-.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li { border-top: 0; }
-.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-klein { padding: 0 2px 2px; }
-.hm-neu .hm-tafel .tz-nehmen.hm-knopf { min-height: 0; padding: 6px 7px 7px; font-size: inherit; font-weight: 400; line-height: 1.2;
-  border-image-source: var(--rahmen-papier); color: var(--hm-tinte); }
-.hm-neu .hm-tafel .tz-nehmen.hm-knopf:hover { border-image-source: var(--rahmen-gold); }
-.hm-neu .hm-tafel .tz-nehmen .tz-text { font-weight: 600; }
-.hm-neu .hm-tafel .tz-nehmen .tz-lohn { color: var(--hm-meer); }
-.hm-neu .hm-tafel .tz-nehmen-wort { background: none; border-style: solid; border-color: transparent; border-width: var(--hm-rahmen-breite);
-  border-image: var(--rahmen-meer) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch; padding: 1px 0 2px; }
-.hm-neu .hm-tafel > button.tz-neu { border-image-source: var(--rahmen-gold); }
-.hm-tafel > button.tz-neu, .hm-neu #hm-seite .hm-tafel > button.tz-neu { position: relative; }
-/* Neue Karten liegen bereit: kleiner Pixelpunkt blinkt am Schild, bis die Wahl offen war */
-.hm-tafel > button.tz-neu::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;
-  background: #ee6454; box-shadow: 0 0 0 2px #fffaf0; animation: hm-tz-punkt 1s steps(2) infinite; }
-.hm-tafel > button.tz-neu[aria-expanded="true"]::after { display: none; }
-@keyframes hm-tz-punkt { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .hm-tafel > button.tz-neu::after { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .hm-tafel.jubel > button { animation: none; } }
-body.hm.foto .hm-tafel { display: none; }
-/* Solange die Wahl offen ist, wartet der Bau-Tipp "Als Nächstes" (sonst läge die Wahl darüber) */
-.hm-neu:has(.hm-tafel > ul.tz-wahl:not([hidden])) #bau-tipp { visibility: hidden; }
-/* Abends hat der Tagesabschluss Vorrang: die Tafel tritt zurück, bis er zu ist */
-body.ta-offen .hm-tafel { visibility: hidden; }
-/* Handy: Kopfzeile weg (der Einstieg erklärt sie), Ausbau-Schild tritt zurück, solange die Wahl offen ist */
-@media (max-width: 599px), (max-height: 499px) {
-  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }
-  .hm-neu #hm-seite:has(.hm-tafel > ul.tz-wahl:not([hidden])) > #hm-ziel { display: none !important; }
-}
-/* Handy hochkant: Wochenziel in einer Zeile (voller Text im Titel und in der Tafel nach der Wahl) */
-@media (max-width: 599px) {
-  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-woche-kurz > .tz-woche-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl { gap: 4px; padding: 4px; }
-  .hm-neu .hm-tafel .tz-nehmen.hm-knopf { padding: 4px 6px 5px; }
-  .hm-neu .hm-tafel .tz-nehmen-wort { margin-top: 2px; padding: 0 0 1px; font-size: calc(var(--hm-s) - 2px); }
-}
-/* Handy quer: Kartenwahl als Blatt rechts neben der linken Spalte,
-   die Zeitsteuerung unten links bleibt frei und sichtbar */
-@media (max-height: 499px) and (orientation: landscape) {
-  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl {
-    position: fixed; z-index: 16; width: auto; max-width: 560px;
-    left: calc(var(--hm-links) + min(280px, 40vw) + 8px);
-    right: calc(var(--hm-rand) + var(--hm-safe-right) + var(--hm-bauen) + 16px);   /* Bauen unten rechts bleibt frei */
-    top: calc(var(--hm-oben) + var(--hm-knopf) + 8px);
-    max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - var(--hm-bauen) - var(--hm-safe-bottom) - 28px);
-    align-content: start;
-  }
-  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }
-  .hm-neu:has(#hm-seite .hm-tafel > ul.tz-wahl:not([hidden])) #hm-zeit { visibility: visible; }
-}
-`;
+const CSS = tr('\n.hm-tafel { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); z-index: 5;\n  top: var(--hm-tafel-top, 64px); font: 600 14px system-ui, sans-serif; color: #283648; }\n.hm-tafel > button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; cursor: pointer;\n  background: rgba(255,252,246,.92); color: #283648; font: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.12); }\n.hm-tafel ul { list-style: none; margin: 6px 0 0; padding: 8px 12px; border-radius: 12px; max-width: 300px;\n  background: rgba(255,252,246,.95); box-shadow: 0 2px 8px rgba(0,0,0,.12); }\n.hm-tafel li { padding: 4px 0; }\n.hm-tafel .tz-kopf { font-weight: 600; }\n.hm-tafel .tz-klein { display: block; font-weight: 400; font-size: max(13px, .86em); opacity: .75; margin-top: 2px; }\n.hm-tafel .tz-schwere.schwer { color: #b3472f; opacity: 1; }\n.hm-tafel .tz-schwere.mittel { color: #8a6a12; opacity: 1; }\n.hm-tafel .tz-text { font-weight: 600; }\n.hm-tafel .tz-schwere { font-size: max(11px, .78em); letter-spacing: .04em; text-transform: uppercase; opacity: .7; }\n.hm-tafel .tz-lohn { font-weight: 400; font-size: .88em; color: #2d6f80; }\n/* Kartenwahl: drei Karten nebeneinander, jede Karte ist ein Knopf (Tipp nimmt das Ziel) */\n.hm-tafel > ul.tz-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;\n  box-sizing: border-box; width: min(470px, calc(100vw - 24px)); max-width: none; padding: 6px; }\n.hm-tafel > ul.tz-wahl > li { grid-column: 1 / -1; }\n.hm-tafel > ul.tz-wahl > li.tz-karte { grid-column: auto; display: flex; padding: 0; border-top: 0; }\n.hm-tafel .tz-nehmen { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; min-width: 0;\n  min-height: 0; margin: 0; padding: 6px 6px 6px; border: 0; border-radius: 6px; background: #fff; color: inherit;\n  text-align: left; cursor: pointer; font: inherit; font-weight: 400; line-height: 1.2; }\n.hm-tafel .tz-nehmen .tz-text { flex: 1 1 auto; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 8 4 4; }   /* kein "Es-sen" (Zusammenspiel 2) */\n.hm-tafel .tz-nehmen-wort { margin-top: 4px; padding: 3px 0; text-align: center; background: #23897d; color: #fff; font-weight: 600; }\n.hm-tafel .tz-woche-kurz { display: flex; gap: 8px; align-items: baseline; }\n.hm-tafel .tz-woche-kurz > .tz-woche-text { flex: 1 1 auto; min-width: 0; }\n.hm-tafel .tz-woche-kurz { margin: 0; }\n.hm-tafel .tz-woche-kurz .tz-stand { order: 2; flex: none; font-variant-numeric: tabular-nums; }\n.hm-tafel .tz-ziel .tz-stand { float: right; font-variant-numeric: tabular-nums; opacity: .8; margin-left: 8px; }\n.hm-tafel li.erledigt .tz-text { color: #3f8f55; }\n.hm-tafel .tz-balken { height: 6px; margin-top: 4px; background: rgba(36,54,74,.12); }\n.hm-tafel .tz-balken > i { display: block; height: 100%; background: #f2c14e; }\n.hm-tafel li.erledigt .tz-balken > i { background: #3f8f55; }\n.hm-tafel .tz-notiz { margin: 4px 0 0; padding: 6px 10px; max-width: 280px; background: #f2c14e; color: #283648;\n  font-weight: 600; font-size: .92em; pointer-events: none; }\n.hm-tafel.jubel > button { animation: hm-tafel-jubel .8s ease-out; }\n@keyframes hm-tafel-jubel { 0% { transform: scale(1); } 30% { transform: scale(1.15); background: #f2c14e; } 100% { transform: scale(1); } }\n.hm-neu #hm-seite .hm-tafel li.tz-klein { padding: 3px 0; margin: 0; }\n.hm-neu .hm-tafel .tz-notiz { border-image-source: var(--rahmen-gold); background: none; padding: 6px 10px; }\n.hm-neu .hm-tafel .tz-balken { height: calc(var(--hm-px, 2px) * 3); background: var(--hm-mulde); box-shadow: inset 0 0 0 var(--hm-px, 2px) rgba(36,54,74,.3); }\n.hm-neu .hm-tafel .tz-balken > i { background: var(--hm-gold); }\n.hm-neu .hm-tafel li.erledigt .tz-balken > i, .hm-neu .hm-tafel li.erledigt .tz-text { background: none; color: var(--hm-meer); }\n.hm-neu .hm-tafel li.erledigt .tz-balken > i { background: var(--hm-meer); }\n.hm-neu .hm-tafel .tz-notiz { font-family: var(--hm-pixel); }\n.hm-neu #hm-seite .hm-tafel > ul.tz-wahl { padding: 6px; font-size: calc(var(--hm-s) - 1px);\n  width: min(470px, calc(100vw - 2 * var(--hm-rand) - var(--hm-safe-left) - var(--hm-safe-right))); max-height: none; overflow: visible; }\n.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li { border-top: 0; }\n.hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-klein { padding: 0 2px 2px; }\n.hm-neu .hm-tafel .tz-nehmen.hm-knopf { min-height: 0; padding: 6px 7px 7px; font-size: inherit; font-weight: 400; line-height: 1.2;\n  border-image-source: var(--rahmen-papier); color: var(--hm-tinte); }\n.hm-neu .hm-tafel .tz-nehmen.hm-knopf:hover { border-image-source: var(--rahmen-gold); }\n.hm-neu .hm-tafel .tz-nehmen .tz-text { font-weight: 600; }\n.hm-neu .hm-tafel .tz-nehmen .tz-lohn { color: var(--hm-meer); }\n.hm-neu .hm-tafel .tz-nehmen-wort { background: none; border-style: solid; border-color: transparent; border-width: var(--hm-rahmen-breite);\n  border-image: var(--rahmen-meer) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch; padding: 1px 0 2px; }\n.hm-neu .hm-tafel > button.tz-neu { border-image-source: var(--rahmen-gold); }\n.hm-tafel > button.tz-neu, .hm-neu #hm-seite .hm-tafel > button.tz-neu { position: relative; }\n/* Neue Karten liegen bereit: kleiner Pixelpunkt blinkt am Schild, bis die Wahl offen war */\n.hm-tafel > button.tz-neu::after { content: \'\'; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;\n  background: #ee6454; box-shadow: 0 0 0 2px #fffaf0; animation: hm-tz-punkt 1s steps(2) infinite; }\n.hm-tafel > button.tz-neu[aria-expanded="true"]::after { display: none; }\n@keyframes hm-tz-punkt { 50% { opacity: .25; } }\n@media (prefers-reduced-motion: reduce) { .hm-tafel > button.tz-neu::after { animation: none; } }\n@media (prefers-reduced-motion: reduce) { .hm-tafel.jubel > button { animation: none; } }\nbody.hm.foto .hm-tafel { display: none; }\n/* Solange die Wahl offen ist, wartet der Bau-Tipp "Als Nächstes" (sonst läge die Wahl darüber) */\n.hm-neu:has(.hm-tafel > ul.tz-wahl:not([hidden])) #bau-tipp { visibility: hidden; }\n/* Abends hat der Tagesabschluss Vorrang: die Tafel tritt zurück, bis er zu ist */\nbody.ta-offen .hm-tafel { visibility: hidden; }\n/* Handy: Kopfzeile weg (der Einstieg erklärt sie), Ausbau-Schild tritt zurück, solange die Wahl offen ist */\n@media (max-width: 599px), (max-height: 499px) {\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }\n  .hm-neu #hm-seite:has(.hm-tafel > ul.tz-wahl:not([hidden])) > #hm-ziel { display: none !important; }\n}\n/* Handy hochkant: Wochenziel in einer Zeile (voller Text im Titel und in der Tafel nach der Wahl) */\n@media (max-width: 599px) {\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-woche-kurz > .tz-woche-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl { gap: 4px; padding: 4px; }\n  .hm-neu .hm-tafel .tz-nehmen.hm-knopf { padding: 4px 6px 5px; }\n  .hm-neu .hm-tafel .tz-nehmen-wort { margin-top: 2px; padding: 0 0 1px; font-size: calc(var(--hm-s) - 2px); }\n}\n/* Handy quer: Kartenwahl als Blatt rechts neben der linken Spalte,\n   die Zeitsteuerung unten links bleibt frei und sichtbar */\n@media (max-height: 499px) and (orientation: landscape) {\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl {\n    position: fixed; z-index: 16; width: auto; max-width: 560px;\n    left: calc(var(--hm-links) + min(280px, 40vw) + 8px);\n    right: calc(var(--hm-rand) + var(--hm-safe-right) + var(--hm-bauen) + 16px);   /* Bauen unten rechts bleibt frei */\n    top: calc(var(--hm-oben) + var(--hm-knopf) + 8px);\n    max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - var(--hm-bauen) - var(--hm-safe-bottom) - 28px);\n    align-content: start;\n  }\n  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }\n  .hm-neu:has(#hm-seite .hm-tafel > ul.tz-wahl:not([hidden])) #hm-zeit { visibility: visible; }\n}\n');
 
 function el(tag, attrs = {}, ...kinder) {
   const n = document.createElement(tag);
@@ -773,13 +678,13 @@ export async function init(game) {
     const li = el('li', { class: 'tz-karte' },
       el('button', {
         type: 'button', class: `tz-nehmen hm-knopf ${ziel.schwere}`, title: lang,
-        'aria-label': `Nehmen: ${text(ziel)}. ${SCHWERE_NAME[ziel.schwere]}, Belohnung: ${lang}`,
+        'aria-label': tr('Nehmen: {text}. {x}, Belohnung: {lang}', { text: text(ziel), x: SCHWERE_NAME[ziel.schwere], lang }),
         onclick: (ev) => { ev.stopPropagation(); nimm(i); },
       },
       el('span', { class: `tz-schwere ${ziel.schwere}`, text: SCHWERE_NAME[ziel.schwere] }),
       el('span', { class: 'tz-text', text: text(ziel) }),
       el('span', { class: 'tz-lohn', text: belohnungKurz(ziel.belohnung) }),
-      el('span', { class: 'tz-nehmen-wort', 'aria-hidden': 'true', text: 'Nehmen' })),
+      el('span', { class: 'tz-nehmen-wort', 'aria-hidden': 'true', text: tr('Nehmen') })),
     );
     return li;
   }
@@ -794,18 +699,18 @@ export async function init(game) {
     if (!etwas) return;
 
     if (!ziel && z.karten.length) {
-      knopf.textContent = 'Tagesziel wählen';
+      knopf.textContent = tr('Tagesziel wählen');
       knopf.classList.add('tz-neu');
-      knopf.setAttribute('aria-label', 'Tagesziel wählen: drei Karten liegen bereit');
+      knopf.setAttribute('aria-label', tr('Tagesziel wählen: drei Karten liegen bereit'));
     } else if (ziel) {
       knopf.classList.remove('tz-neu');
-      knopf.textContent = ziel.erledigt ? 'Tagesziel geschafft' : `Tagesziel ${stand(ziel)}`;
-      knopf.setAttribute('aria-label', `${text(ziel)}: ${ziel.erledigt ? 'geschafft' : `${ziel.ist} von ${ziel.soll}`}`);
+      knopf.textContent = ziel.erledigt ? tr('Tagesziel geschafft') : tr('Tagesziel {stand}', { stand: stand(ziel) });
+      knopf.setAttribute('aria-label', `${text(ziel)}: ${ziel.erledigt ? 'geschafft' : tr('{ist} von {soll}', { ist: ziel.ist, soll: ziel.soll })}`);
     } else {
       knopf.classList.remove('tz-neu');
       const w = z.woche;
-      knopf.textContent = winter ? 'Wochenziel ruht' : `Wochenziel ${stand(w)}`;
-      knopf.setAttribute('aria-label', `Wochenziel: ${wocheText(w)}, ${w.ist} von ${w.soll}`);
+      knopf.textContent = winter ? tr('Wochenziel ruht') : tr('Wochenziel {stand}', { stand: stand(w) });
+      knopf.setAttribute('aria-label', tr('Wochenziel: {wocheText}, {ist} von {soll}', { wocheText: wocheText(w), ist: w.ist, soll: w.soll }));
     }
     if (liste.hidden) return;
 
@@ -813,11 +718,11 @@ export async function init(game) {
     const waehlen = !ziel && z.karten.length > 0;
     if (waehlen) {
       // Kompakt, damit am Handy alles ohne Scrollen passt: Kopf, Wochenziel in einer Zeile, drei Karten
-      zeilen.push(el('li', { class: 'tz-klein tz-kopf-kurz', text: 'Nimm ein Ziel. Es zählt nur, was du selbst tust.' }));
+      zeilen.push(el('li', { class: 'tz-klein tz-kopf-kurz', text: tr('Nimm ein Ziel. Es zählt nur, was du selbst tust.') }));
       if (z.woche) {
-        zeilen.push(el('li', { class: 'tz-klein tz-woche-kurz', title: `Wochenziel: ${wocheText(z.woche)}` },
+        zeilen.push(el('li', { class: 'tz-klein tz-woche-kurz', title: tr('Wochenziel: {wocheText}', { wocheText: wocheText(z.woche) }) },
           el('span', { class: 'tz-stand', text: stand(z.woche) }),
-          el('span', { class: 'tz-woche-text', text: `Woche: ${wocheText(z.woche)}` })));
+          el('span', { class: 'tz-woche-text', text: tr('Woche: {wocheText}', { wocheText: wocheText(z.woche) }) })));
       }
       z.karten.forEach((k, i) => zeilen.push(karteLi(k, i)));
       liste.classList.add('tz-wahl');
@@ -838,17 +743,17 @@ export async function init(game) {
     if (z.woche) {
       const w = z.woche;
       const deko = w.deko ? DEKO.find((d) => d.id === w.deko) : null;
-      const rest = winter ? 'ruht im Winter' : w.erledigt ? 'geschafft' : w.tage === 1 ? 'letzter Tag' : `noch ${w.tage} Tage`;
+      const rest = winter ? tr('ruht im Winter') : w.erledigt ? 'geschafft' : w.tage === 1 ? tr('letzter Tag') : tr('noch {tage} Tage', { tage: w.tage });
       zeilen.push(el('li', { class: `tz-ziel tz-woche${w.erledigt ? ' erledigt' : ''}` },
         el('span', { class: 'tz-stand', text: stand(w) }),
-        el('span', { class: 'tz-text', text: `Wochenziel: ${wocheText(w)}` }),
-        el('span', { class: 'tz-klein', text: `${rest}. Belohnung: ${w.geld} €${deko ? ` und ${deko.name}` : ''}` }),
+        el('span', { class: 'tz-text', text: tr('Wochenziel: {wocheText}', { wocheText: wocheText(w) }) }),
+        el('span', { class: 'tz-klein', text: `${rest}. Belohnung: ${w.geld} €${deko ? tr(' und {name}', { name: deko.name }) : ''}` }),
         balken(w.ist, w.soll)));
     }
     const extras = [];
-    if (z.gutschein) extras.push(`Gutschein: ${z.gutschein.prozent} % zurück beim nächsten Bau (bis ${z.gutschein.hoechstens} €)`);
-    if (z.gast) extras.push(`Seltener Gast unterwegs: ${z.gast.name}`);
-    if (z.deko.length) extras.push(`Deko im Hafen: ${z.deko.length} von ${DEKO.length}`);
+    if (z.gutschein) extras.push(tr('Gutschein: {prozent} % zurück beim nächsten Bau (bis {hoechstens} €)', { prozent: z.gutschein.prozent, hoechstens: z.gutschein.hoechstens }));
+    if (z.gast) extras.push(tr('Seltener Gast unterwegs: {name}', { name: z.gast.name }));
+    if (z.deko.length) extras.push(tr('Deko im Hafen: {length} von {length2}', { length: z.deko.length, length2: DEKO.length }));
     if (extras.length) zeilen.push(el('li', { class: 'tz-klein' }, ...extras.map((t) => el('span', { class: 'tz-klein', text: t }))));
     liste.replaceChildren(...zeilen);
     passeHoehe();
@@ -870,7 +775,7 @@ export async function init(game) {
     if (b.art === 'deko') game.emit('ziel:deko', { id: b.id, name: b.name });
     game.emit('sound', 'fertig');
     game.emit('ziel:erreicht', { art: ziel.art, text: text(ziel), belohnung: b, belohnungText: belohnungText(b) });
-    melde(`Tagesziel geschafft: ${belohnungText(b)}`);
+    melde(tr('Tagesziel geschafft: {belohnungText}', { belohnungText: belohnungText(b) }));
     jubel();
   }
 
@@ -881,7 +786,7 @@ export async function init(game) {
     if (deko) game.emit('ziel:deko', { id: deko.id, name: deko.name });
     game.emit('sound', 'stufe');
     game.emit('wochenziel:erreicht', { art: w.art, text: wocheText(w), geld: w.geld, deko: w.deko });
-    melde(`Wochenziel geschafft: ${w.geld} €${deko ? ` und ${deko.name}` : ''}`);
+    melde(tr('Wochenziel geschafft: {geld} €{x}', { geld: w.geld, x: deko ? tr(' und {name}', { name: deko.name }) : '' }));
     jubel();
   }
 
@@ -932,7 +837,7 @@ export async function init(game) {
   game.on('sim:arrived', (e) => {
     const b = st().boats[e.boatId];
     if (!b?.selten) return;
-    melde(`Seltener Gast läuft ein: ${b.name}`);
+    melde(tr('Seltener Gast läuft ein: {name}', { name: b.name }));
     game.emit('ziel:seltenerGast', { boatId: b.id, name: b.name });
     zeichne();
   });
@@ -942,7 +847,7 @@ export async function init(game) {
     if (!betrag) return;
     api.addIncome(betrag, 'tagesziele', 'gutschein');
     game.emit('ziel:gutschein', { betrag });
-    melde(`Gutschein eingelöst: ${betrag} € zurück`);
+    melde(tr('Gutschein eingelöst: {betrag} € zurück', { betrag }));
     zeichne();
   }
   game.on('sim:built', (e) => gebaut(e?.cost));

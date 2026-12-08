@@ -18,6 +18,7 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { seasonOf } from '../events/scheduler.js';
 import { YEAR } from '../data/events.js';
+import { tr } from '../i18n.js';
 
 export const PS = ECONOMY.preisstufe ?? null;
 export const STUFEN = Object.keys(PS?.stufen ?? {});
@@ -25,9 +26,9 @@ export const START = PS?.start ?? 'normal';
 
 /** Namen und kurze Texte (ohne Zahlen, die stehen in economy.js) */
 export const TEXTE = {
-  guenstig: { name: 'Günstig', kurz: 'mehr Gäste, faire Preise', text: 'Mehr Boote, vor allem kleine. Gäste loben die Preise.' },
-  normal: { name: 'Normal', kurz: 'übliche Hafenpreise', text: 'Die üblichen Preise an der Küste.' },
-  gehoben: { name: 'Gehoben', kurz: 'mehr Geld, hohe Ansprüche', text: 'Mehr Liegegeld, mehr große Yachten. Wer viel zahlt, erwartet, dass alles da ist.' },
+  guenstig: { name: tr('Günstig'), kurz: tr('mehr Gäste, faire Preise'), text: tr('Mehr Boote, vor allem kleine. Gäste loben die Preise.') },
+  normal: { name: tr('Normal'), kurz: tr('übliche Hafenpreise'), text: tr('Die üblichen Preise an der Küste.') },
+  gehoben: { name: tr('Gehoben'), kurz: tr('mehr Geld, hohe Ansprüche'), text: tr('Mehr Liegegeld, mehr große Yachten. Wer viel zahlt, erwartet, dass alles da ist.') },
 };
 
 const MAX_VERLAUF = 40;
@@ -169,17 +170,17 @@ export function wirkungText(ctx, id) {
   const pz = (f) => `${f > 1 ? '+' : '−'}${Math.round(Math.abs(f - 1) * 100)} %`;
   const anker = (n) => `${n > 0 ? '+' : '−'}${String(Math.abs(n)).replace('.', ',')}`;
   const t = [];
-  if (l.fee !== 1) t.push(`Liegegeld ${pz(l.fee)}`);
-  if (l.arrivals !== 1) t.push(`Boote ${pz(l.arrivals)}`);
+  if (l.fee !== 1) t.push(tr('Liegegeld {pz}', { pz: pz(l.fee) }));
+  if (l.arrivals !== 1) t.push(tr('Boote {pz}', { pz: pz(l.arrivals) }));
   const gross = Object.entries(l.sizes || {}).filter(([, f]) => f > 1).map(([k]) => k);
   const klein = Object.entries(l.sizes || {}).filter(([, f]) => f < 1).map(([k]) => k);
-  if (gross.length) t.push(`mehr ${gross.map(groesse).join(' und ')}`);
-  if (klein.length) t.push(`weniger ${klein.map(groesse).join(' und ')}`);
-  if (l.rating) t.push(`Bewertung ${anker(l.rating)} Anker`);
-  if (l.demand > 0) t.push(`fehlt etwas, bis zu ${anker(-l.demand)} Anker mehr Abzug`);
-  else if (l.demand < 0) t.push(`fehlt etwas, sehen Gäste es eher nach (bis zu ${anker(-l.demand)} Anker)`);
-  if (!t.length) t.push('keine Zu- oder Abschläge');
+  if (gross.length) t.push(tr('mehr {join}', { join: gross.map(groesse).join(' und ') }));
+  if (klein.length) t.push(tr('weniger {join}', { join: klein.map(groesse).join(' und ') }));
+  if (l.rating) t.push(tr('Bewertung {anker} Anker', { anker: anker(l.rating) }));
+  if (l.demand > 0) t.push(tr('fehlt etwas, bis zu {anker} Anker mehr Abzug', { anker: anker(-l.demand) }));
+  else if (l.demand < 0) t.push(tr('fehlt etwas, sehen Gäste es eher nach (bis zu {anker} Anker)', { anker: anker(-l.demand) }));
+  if (!t.length) t.push(tr('keine Zu- oder Abschläge'));
   return t;
 }
 
-const groesse = (k) => ({ S: 'kleine Boote', M: 'mittlere Boote', L: 'große Yachten', XL: 'große Schiffe', XXL: 'Großschiffe' }[k] ?? k);
+const groesse = (k) => ({ S: tr('kleine Boote'), M: tr('mittlere Boote'), L: tr('große Yachten'), XL: tr('große Schiffe'), XXL: tr('Großschiffe') }[k] ?? k);

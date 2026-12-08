@@ -32,6 +32,7 @@
 //   hover {x, y, world, hit}  Maus bewegt sich ohne gedrückte Taste
 
 import { einFenster } from './fenster.js';
+import { tr } from '../i18n.js';
 
 const DRAG_PX = 6;
 const PAN_SPEED = 900;          // Pixel pro Sekunde bei gehaltener Taste
@@ -40,7 +41,7 @@ const PAN_KEYS = {
   KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
   KeyA: [1, 0], ArrowLeft: [1, 0], KeyD: [-1, 0], ArrowRight: [-1, 0],
 };
-const KEY_BADGES = { 'btn-pause': 'Leertaste', 'btn-build': 'B', 'btn-overview': '0', 'btn-collect': 'K' };
+const KEY_BADGES = { 'btn-pause': tr('Leertaste'), 'btn-build': 'B', 'btn-overview': '0', 'btn-collect': 'K' };
 
 export function init(game) {
   const canvas = game.canvas;
@@ -62,18 +63,18 @@ export function init(game) {
     if (!hit) return null;
     if (game.describe) { const t = game.describe(hit); if (t) return t; }
     // Überraschende Gesten (ui/hafengesten.js): Büro und Glocke verraten, was sie können
-    if (hit.type === 'building' && hit.id === 'glocke') return 'Hafenglocke: anklicken';
-    if (hit.type === 'building' && hit.id === 'hafenflagge') return 'Hafenflagge: anklicken für Name und Flagge';
+    if (hit.type === 'building' && hit.id === 'glocke') return tr('Hafenglocke: anklicken');
+    if (hit.type === 'building' && hit.id === 'hafenflagge') return tr('Hafenflagge: anklicken für Name und Flagge');
     if (hit.type === 'building' && (hit.id === 'hafenmeister' || hit.id === 'hafenbuero')) {
-      const name = hit.id === 'hafenbuero' ? 'Hafenbüro' : 'Hafenmeister';
-      return game.hafengesten?.hornErlaubt?.() ? `${name}: anklicken für das Gästebuch, gedrückt halten für das Hafenhorn (kassiert alles)` : `${name}: anklicken für das Gästebuch`;
+      const name = hit.id === 'hafenbuero' ? tr('Hafenbüro') : tr('Hafenmeister');
+      return game.hafengesten?.hornErlaubt?.() ? tr('{name}: anklicken für das Gästebuch, gedrückt halten für das Hafenhorn (kassiert alles)', { name }) : tr('{name}: anklicken für das Gästebuch', { name });
     }
     const b = (hit.type === 'boat' || hit.type === 'coin') ? boatOf(hit.id) : null;
     if (!b) return null;
     if (b.pendingFee > 0) return `${b.name}: ${Math.round(b.pendingFee)} € kassieren`;
     const head = [b.name, b.size && `(${b.size})`, meters(b.length)].filter(Boolean).join(' ');
-    if (b.status === 'waiting') return `${head}. Ziehen oder doppelklicken`;
-    if (b.status === 'moored') return `${head}, ${b.nights === 0 ? 'nur kurz da' : `noch ${b.nights} ${b.nights === 1 ? 'Nacht' : 'Nächte'}`}${game.sim?.umlegbar?.(b.id) ? '. Halten und ziehen zum Umlegen' : ''}. Doppelklick: Fernglas`;
+    if (b.status === 'waiting') return tr('{head}. Ziehen oder doppelklicken', { head });
+    if (b.status === 'moored') return `${head}, ${b.nights === 0 ? tr('nur kurz da') : tr('noch {nights} {x}', { nights: b.nights, x: b.nights === 1 ? tr('Nacht') : tr('Nächte') })}${game.sim?.umlegbar?.(b.id) ? tr('. Halten und ziehen zum Umlegen') : ''}. Doppelklick: Fernglas`;
     return head || null;
   };
   const visible = (el) => !!el && !el.hidden && !el.disabled && el.offsetParent !== null;
@@ -83,38 +84,38 @@ export function init(game) {
 
   // Hilfe: zeigt nur Kürzel, deren Funktion es gerade gibt
   const HELP = [
-    ['Wartendes Boot ziehen', 'An der Schleppleine in einen leuchtenden Platz ziehen', () => true],
-    ['Liegendes Boot gedrückt halten, dann ziehen', 'In eine andere freie Box umlegen (ab dem zweiten Mal kostet es Bewertung)', () => !!game.sim?.umlegbar],
-    ['Doppelklick auf wartendes Boot', 'Boot fährt selbst in den besten Platz', () => true],
-    ['Maustaste halten und über Münzen streichen', 'Alles in einem Zug kassieren', () => true],
-    ['Tau-Symbol am Steg anklicken', 'Leinen annehmen, die Crew gibt Trinkgeld', () => !!game.leinen],
-    ['Tempo-Knöpfe unten links', 'Pause, 1x, 3x, 8x', () => true],
-    ['<kbd>F</kbd>', '3x an und aus', () => true],
-    ['<kbd>G</kbd>', '8x an und aus', () => !!game.oberflaeche?.tempo],
-    ['<kbd>K</kbd>', 'Kassieren (abends)', () => true],
-    ['<kbd>1</kbd> bis <kbd>9</kbd>', 'Wartendes Boot wählen, bei offener Karte deren Knopf', () => true],
-    ['<kbd>Tab</kbd>, Umschalt + <kbd>Tab</kbd>', 'Nächstes, voriges wartendes Boot', () => true],
-    ['<kbd>Enter</kbd>', 'Gewähltes Boot einfahren lassen, bei offener Karte deren ersten Knopf', () => true],
-    ['<kbd>B</kbd>', 'Bauen', () => visible(byId('btn-build'))],
-    ['<kbd>N</kbd>', 'Gästebuch', () => !!game.gaestebuch],
-    ['<kbd>J</kbd>', 'Logbuch und Chronik', () => !!game.logbuch],
-    ['<kbd>T</kbd>', 'Statistik der letzten 30 Tage', () => !!game.statistik],
-    ['<kbd>Leertaste</kbd>', 'Pause', () => !!game.setPaused],
-    ['<kbd>Esc</kbd> oder Rechtsklick', 'Abbrechen', () => true],
-    ['Mausrad, <kbd>+</kbd> <kbd>-</kbd>', 'Zoomen zum Mauszeiger', () => true],
-    ['Doppelklick auf Wasser oder Land', 'Näher heran', () => true],
-    ['Doppelklick auf ein Boot im Hafen', 'Fernglas: Kamera folgt dem Boot, dazu sein Steckbrief', () => !!game.fernglas],
-    ['Hafenmeister oder Hafenbüro gedrückt halten', 'Hafenhorn: alle Münzen auf einmal kassieren', () => !!game.hafengesten?.hornErlaubt?.()],
-    ['Maustaste auf dem Wasser gedrückt halten', 'Wellenringe', () => !!game.hafengesten],
-    ['<kbd>H</kbd>', 'Möwen aufscheuchen (einzelne auch anklicken)', () => !!game.hafengesten],
-    ['Ziehen, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, Pfeiltasten', 'Karte verschieben', () => true],
-    ['Rechte Maustaste ziehen nach links oder rechts, Umschalt + Mausrad, <kbd>Q</kbd> <kbd>E</kbd>', 'Hafen drehen', () => !!cam.rotateBy],
-    ['Rechte Maustaste ziehen nach oben oder unten, Alt + Mausrad, <kbd>R</kbd> <kbd>V</kbd>, <kbd>Bild auf</kbd> <kbd>Bild ab</kbd>', 'Kamera neigen: flach über das Wasser oder steil von oben', () => !!cam.tiltFree],
-    ['<kbd>0</kbd> oder <kbd>Pos1</kbd>', 'Ganzen Hafen zeigen, Norden wieder oben', () => true],
-    ['<kbd>M</kbd>', 'Ton aus und an', () => !!game.audio],
-    ['<kbd>P</kbd>', 'Fotomodus', () => !!game.foto],
-    ['<kbd>L</kbd>', 'Spielstand sichern oder laden', () => !!game.spielstand?.oeffnen],
-    ['<kbd>?</kbd> oder <kbd>F1</kbd>', 'Diese Übersicht', () => true],
+    [tr('Wartendes Boot ziehen'), tr('An der Schleppleine in einen leuchtenden Platz ziehen'), () => true],
+    [tr('Liegendes Boot gedrückt halten, dann ziehen'), tr('In eine andere freie Box umlegen (ab dem zweiten Mal kostet es Bewertung)'), () => !!game.sim?.umlegbar],
+    [tr('Doppelklick auf wartendes Boot'), tr('Boot fährt selbst in den besten Platz'), () => true],
+    [tr('Maustaste halten und über Münzen streichen'), tr('Alles in einem Zug kassieren'), () => true],
+    [tr('Tau-Symbol am Steg anklicken'), tr('Leinen annehmen, die Crew gibt Trinkgeld'), () => !!game.leinen],
+    [tr('Tempo-Knöpfe unten links'), tr('Pause, 1x, 3x, 8x'), () => true],
+    ['<kbd>F</kbd>', tr('3x an und aus'), () => true],
+    ['<kbd>G</kbd>', tr('8x an und aus'), () => !!game.oberflaeche?.tempo],
+    ['<kbd>K</kbd>', tr('Kassieren (abends)'), () => true],
+    ['<kbd>1</kbd> bis <kbd>9</kbd>', tr('Wartendes Boot wählen, bei offener Karte deren Knopf'), () => true],
+    ['<kbd>Tab</kbd>, Umschalt + <kbd>Tab</kbd>', tr('Nächstes, voriges wartendes Boot'), () => true],
+    ['<kbd>Enter</kbd>', tr('Gewähltes Boot einfahren lassen, bei offener Karte deren ersten Knopf'), () => true],
+    ['<kbd>B</kbd>', tr('Bauen'), () => visible(byId('btn-build'))],
+    ['<kbd>N</kbd>', tr('Gästebuch'), () => !!game.gaestebuch],
+    ['<kbd>J</kbd>', tr('Logbuch und Chronik'), () => !!game.logbuch],
+    ['<kbd>T</kbd>', tr('Statistik der letzten 30 Tage'), () => !!game.statistik],
+    ['<kbd>Leertaste</kbd>', tr('Pause'), () => !!game.setPaused],
+    [tr('<kbd>Esc</kbd> oder Rechtsklick'), tr('Abbrechen'), () => true],
+    ['Mausrad, <kbd>+</kbd> <kbd>-</kbd>', tr('Zoomen zum Mauszeiger'), () => true],
+    [tr('Doppelklick auf Wasser oder Land'), tr('Näher heran'), () => true],
+    [tr('Doppelklick auf ein Boot im Hafen'), tr('Fernglas: Kamera folgt dem Boot, dazu sein Steckbrief'), () => !!game.fernglas],
+    [tr('Hafenmeister oder Hafenbüro gedrückt halten'), tr('Hafenhorn: alle Münzen auf einmal kassieren'), () => !!game.hafengesten?.hornErlaubt?.()],
+    [tr('Maustaste auf dem Wasser gedrückt halten'), tr('Wellenringe'), () => !!game.hafengesten],
+    ['<kbd>H</kbd>', tr('Möwen aufscheuchen (einzelne auch anklicken)'), () => !!game.hafengesten],
+    ['Ziehen, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, Pfeiltasten', tr('Karte verschieben'), () => true],
+    [tr('Rechte Maustaste ziehen nach links oder rechts, Umschalt + Mausrad, <kbd>Q</kbd> <kbd>E</kbd>'), tr('Hafen drehen'), () => !!cam.rotateBy],
+    [tr('Rechte Maustaste ziehen nach oben oder unten, Alt + Mausrad, <kbd>R</kbd> <kbd>V</kbd>, <kbd>Bild auf</kbd> <kbd>Bild ab</kbd>'), tr('Kamera neigen: flach über das Wasser oder steil von oben'), () => !!cam.tiltFree],
+    [tr('<kbd>0</kbd> oder <kbd>Pos1</kbd>'), tr('Ganzen Hafen zeigen, Norden wieder oben'), () => true],
+    ['<kbd>M</kbd>', tr('Ton aus und an'), () => !!game.audio],
+    ['<kbd>P</kbd>', tr('Fotomodus'), () => !!game.foto],
+    ['<kbd>L</kbd>', tr('Spielstand sichern oder laden'), () => !!game.spielstand?.oeffnen],
+    [tr('<kbd>?</kbd> oder <kbd>F1</kbd>'), tr('Diese Übersicht'), () => true],
   ];
 
   // ---------- DOM: Tooltip, Hilfe, Tastenschilder ----------
@@ -145,7 +146,7 @@ export function init(game) {
       box.setAttribute('aria-labelledby', 'pc-help-title');
       const h2 = document.createElement('h2');
       h2.id = 'pc-help-title';
-      h2.textContent = 'Maus und Tastatur';
+      h2.textContent = tr('Maus und Tastatur');
       const dl = document.createElement('dl');
       for (const [k, v] of HELP.filter((h) => h[2]())) {
         const dt = document.createElement('dt'); dt.append(...mitTasten(k));
@@ -156,7 +157,7 @@ export function init(game) {
       weiter.type = 'button';
       weiter.className = 'hud-btn';
       weiter.dataset.close = '';
-      weiter.textContent = 'Weiter';
+      weiter.textContent = tr('Weiter');
       box.append(h2, dl, weiter);
       help.replaceChildren(box);
     }
@@ -184,8 +185,8 @@ export function init(game) {
     b.id = 'btn-help';
     b.className = 'hud-btn pc-help-btn';
     b.textContent = '?';
-    b.title = 'Maus und Tastatur (?)';
-    b.setAttribute('aria-label', 'Maus und Tastatur');
+    b.title = tr('Maus und Tastatur (?)');
+    b.setAttribute('aria-label', tr('Maus und Tastatur'));
     b.addEventListener('click', () => toggleHelp());
     hudTop.appendChild(b);
   }

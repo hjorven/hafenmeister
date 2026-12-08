@@ -29,6 +29,7 @@ import { HAFEN } from '../data/harbor.js';
 import { ECONOMY } from '../data/economy.js';
 import { region as regionNach } from './landschaft/regionen.js';
 import { bildStufe } from '../data/stufen-grenzen.js';
+import { tr } from '../i18n.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 // Plätze nach id (HAFEN.plaetze wird beim Stegbild neu gesetzt, darum erst beim Aufruf lesen)
@@ -236,15 +237,15 @@ export function init(game) {
       // Testansicht (?stufe=n): alles steht, nur Doppelboxen (P59) richten sich nach den Spielregeln
       const p = HAFEN_PLATZ().get(id);
       const bl = game.sim?.state?.buildings ?? {};
-      if (p?.doppel || p?.art === 'boje') return { status: bl[p.requires] ? 'gebaut' : 'aus' };
-      return { status: p?.ohne?.some((k) => bl[k]) ? 'aus' : 'gebaut' };
+      if (p?.doppel || p?.art === 'boje') return { status: bl[p.requires] ? 'gebaut' : tr('aus') };
+      return { status: p?.ohne?.some((k) => bl[k]) ? tr('aus') : 'gebaut' };
     }
     // Zwei Boxen als Doppelbox umgebaut (P59): die Einzelboxen stehen nicht mehr
-    if (berthById.get(id)?.ohne?.some((k) => z.state.buildings[k])) return { status: 'aus' };
+    if (berthById.get(id)?.ohne?.some((k) => z.state.buildings[k])) return { status: tr('aus') };
     const req = berthById.get(id)?.requires;
     if (!req || z.state.buildings[req]) return { status: 'gebaut' };
     const pr = z.offen.get(req);
-    return pr ? { status: 'bauplatz', projekt: pr } : { status: 'aus' };
+    return pr ? { status: 'bauplatz', projekt: pr } : { status: tr('aus') };
   }
 
   // ---------------------------------------------------------------- Liegeplaetze

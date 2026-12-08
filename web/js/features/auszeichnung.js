@@ -12,28 +12,29 @@
 // (der Stand liegt in state.award und gehört den Spielregeln).
 import { regelnBereit } from './regeln-bereit.js';
 import { VORRANG } from '../ui/meldungen.js';
+import { tr } from '../i18n.js';
 
 export const FARBEN = ['#8a9aa8', '#3f8f55', '#2f6db5', '#e0a526'];   // keine, 1, 2, 3
 const WIMPEL = ['#.........', '####......', '#######...', '##########', '#######...', '####......', '#.........', '#.........', '#.........', '#.........'];
 
 const komma = (x) => x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const abende = (n) => (n === 1 ? 'einen Abend' : `${n} Abende`);
+const abende = (n) => (n === 1 ? tr('einen Abend') : tr('{n} Abende', { n }));
 
 /** Satz für das Gästebuch: wie der Hafen ausgezeichnet ist und was zur nächsten Stufe fehlt. */
 export function text(a) {
   if (!a) return '';
   const teile = [];
-  if (a.level) teile.push(`Auszeichnung: „${a.name}“, der Wimpel weht am Hafenmeisterhaus.`);
-  else teile.push('Noch keine Auszeichnung.');
+  if (a.level) teile.push(tr('Auszeichnung: „{name}“, der Wimpel weht am Hafenmeisterhaus.', { name: a.name }));
+  else teile.push(tr('Noch keine Auszeichnung.'));
   if (a.next) {
     const fehlt = Math.max(1, a.days - a.up);
     teile.push(a.up > 0
-      ? `Noch ${abende(fehlt)} mit Ruf ab ${komma(a.next.from)}, dann heißt der Hafen „${a.next.name}“.`
-      : `${abende(a.days).replace(/^e/, 'E')} in Folge mit Ruf ab ${komma(a.next.from)}, dann heißt der Hafen „${a.next.name}“.`);
+      ? tr('Noch {abende} mit Ruf ab {komma}, dann heißt der Hafen „{name}“.', { abende: abende(fehlt), komma: komma(a.next.from), name: a.next.name })
+      : tr('{replace} in Folge mit Ruf ab {komma}, dann heißt der Hafen „{name}“.', { replace: abende(a.days).replace(/^e/, 'E'), komma: komma(a.next.from), name: a.next.name }));
   } else if (a.level) {
-    teile.push('Höher geht es nicht.');
+    teile.push(tr('Höher geht es nicht.'));
   }
-  if (a.level && a.hold != null) teile.push(`Fällt der Ruf ${abende(a.days)} in Folge unter ${komma(a.hold)}, geht sie eine Stufe zurück.`);
+  if (a.level && a.hold != null) teile.push(tr('Fällt der Ruf {abende} in Folge unter {komma}, geht sie eine Stufe zurück.', { abende: abende(a.days), komma: komma(a.hold) }));
   return teile.join(' ');
 }
 
@@ -42,30 +43,16 @@ export function karte(e, days = 3) {
   if (e.type === 'awardUp') {
     return {
       titel: e.name,
-      satz: `Der Ruf lag ${abende(days)} in Folge über der Marke. ${e.first ? 'Ein neuer Wimpel weht' : 'Der Wimpel weht wieder'} am Hafenmeisterhaus.`,
+      satz: tr('Der Ruf lag {abende} in Folge über der Marke. {x} am Hafenmeisterhaus.', { abende: abende(days), x: e.first ? tr('Ein neuer Wimpel weht') : tr('Der Wimpel weht wieder') }),
     };
   }
   return {
-    titel: e.name ? `Nur noch „${e.name}“` : 'Auszeichnung verloren',
-    satz: `Der Ruf lag ${abende(days)} in Folge zu niedrig, „${e.lost}“ ist erst einmal weg. Gute Plätze und erfüllte Wünsche holen sie zurück.`,
+    titel: e.name ? tr('Nur noch „{name}“', { name: e.name }) : tr('Auszeichnung verloren'),
+    satz: tr('Der Ruf lag {abende} in Folge zu niedrig, „{lost}“ ist erst einmal weg. Gute Plätze und erfüllte Wünsche holen sie zurück.', { abende: abende(days), lost: e.lost }),
   };
 }
 
-const CSS = `
-#hm-auszeichnung { position: absolute; z-index: 30; left: 50%; top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 16px); transform: translateX(-50%);
-  display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; width: min(360px, calc(100vw - 32px)); padding: 12px 14px;
-  font-family: var(--hm-pixel); pointer-events: auto; animation: hm-az-rein .4s steps(4) both; }
-#hm-auszeichnung[hidden], body.foto #hm-auszeichnung { display: none !important; }
-#hm-auszeichnung .hm-az-wimpel { grid-row: 1 / 3; width: 40px; height: 40px; image-rendering: pixelated; }
-#hm-auszeichnung h3 { margin: 0; font-size: 17px; }
-#hm-auszeichnung p { margin: 0; font: 500 13px/1.35 var(--hm-text); }
-#hm-auszeichnung button { grid-column: 1 / -1; justify-self: end; min-height: 40px; }
-@keyframes hm-az-rein { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
-/* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */
-.hm-neu:has(#hm-auszeichnung:not([hidden])) .bau-tipp { display: none; }
-.hm-gb-auszeichnung { display: flex; gap: 8px; align-items: flex-start; }
-.hm-gb-auszeichnung .hm-az-wimpel { flex: none; width: 20px; height: 20px; image-rendering: pixelated; }
-`;
+const CSS = tr('\n#hm-auszeichnung { position: absolute; z-index: 30; left: 50%; top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 16px); transform: translateX(-50%);\n  display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; width: min(360px, calc(100vw - 32px)); padding: 12px 14px;\n  font-family: var(--hm-pixel); pointer-events: auto; animation: hm-az-rein .4s steps(4) both; }\n#hm-auszeichnung[hidden], body.foto #hm-auszeichnung { display: none !important; }\n#hm-auszeichnung .hm-az-wimpel { grid-row: 1 / 3; width: 40px; height: 40px; image-rendering: pixelated; }\n#hm-auszeichnung h3 { margin: 0; font-size: 17px; }\n#hm-auszeichnung p { margin: 0; font: 500 13px/1.35 var(--hm-text); }\n#hm-auszeichnung button { grid-column: 1 / -1; justify-self: end; min-height: 40px; }\n@keyframes hm-az-rein { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }\n/* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */\n.hm-neu:has(#hm-auszeichnung:not([hidden])) .bau-tipp { display: none; }\n.hm-gb-auszeichnung { display: flex; gap: 8px; align-items: flex-start; }\n.hm-gb-auszeichnung .hm-az-wimpel { flex: none; width: 20px; height: 20px; image-rendering: pixelated; }\n');
 
 export function wimpelSvg(level) {
   const farbe = FARBEN[Math.max(0, Math.min(3, level))];
@@ -155,7 +142,7 @@ export async function init(game) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'hm-knopf';
-    b.textContent = 'Schön';
+    b.textContent = tr('Schön');
     b.onclick = schliessen;
     node.append(bild, h, p, b);
     (document.getElementById('game') || document.body).append(node);

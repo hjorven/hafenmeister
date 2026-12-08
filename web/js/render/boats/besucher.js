@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { MODELS as DATEN } from '../../data/boats/besucher.js';
 import { hull, mast, headsail, funnel, dinghy, radar, latticeMast, windowRow, Kit, makeBoatApi } from './xl-kit.js';
+import { tr } from '../../i18n.js';
 
 const zahl = (c) => (typeof c === 'string' ? parseInt(c.slice(1), 16) : c);
 const GOLD = 0xd9b44a;
@@ -219,7 +220,7 @@ const GROESSE = { L5: 'L', XL4: 'XL' };
 /** Baut ein Besucher-Modell (id oder Eintrag). Für Tests und das Logbuch auch ohne Spiel. */
 export function buildBesucher(model, opts = {}) {
   const m = MEINE.get(typeof model === 'string' ? model : model?.id);
-  if (!m) throw new Error(`Unbekanntes Besucher-Modell: ${model?.id ?? model}`);
+  if (!m) throw new Error(tr('Unbekanntes Besucher-Modell: {x}', { x: model?.id ?? model }));
   return API[GROESSE[m.typeId]].buildBoat(m, opts);
 }
 

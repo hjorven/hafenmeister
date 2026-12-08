@@ -9,6 +9,7 @@
 //   pass.render(scene, camera);          // statt renderer.render(scene, camera)
 import { PALETTE, buildLut, LUT_SIZE } from './palette.js';
 import { RAMPE_GLSL } from './gezeichnet.js';
+import { tr } from '../../js/i18n.js';
 
 const VERT = /* glsl */`
   varying vec2 vUv;
@@ -16,111 +17,10 @@ const VERT = /* glsl */`
 `;
 
 // Schritt 1: Farbe auf Palette, Umrisse aus Tiefenspruengen
-const FRAG_PALETTE = /* glsl */`
-  precision highp float;
-  precision highp sampler3D;
-  uniform sampler2D tColor;
-  uniform sampler2D tDepth;
-  uniform sampler3D tLut;
-  uniform vec2 uSize;          // Groesse des kleinen Bildes in Pixeln
-  uniform float uNear;
-  uniform float uFar;
-  uniform float uTexel;        // Weltmeter je Pixel
-  uniform float uOutline;      // 0 = aus, 1 = an
-  uniform float uDither;       // Staerke der geordneten Rasterung
-  uniform vec2 uOrigin;        // Rasterursprung, damit die Rasterung mit der Kamera mitwandert
-  uniform float uAlpha;        // 1 = Hintergrund durchsichtig lassen (Spritebogen), 0 = immer deckend
-  uniform float uQuant;        // 1 = auf die Palette runden (Filter), 0 = Farben sind schon gezeichnet
-  varying vec2 vUv;
-
-  float lin(vec2 uv) {
-    float d = texture2D(tDepth, uv).x;
-    return uNear + d * (uFar - uNear);     // orthografisch: Tiefe ist linear
-  }
-  ${RAMPE_GLSL}
-  vec3 toSrgb(vec3 c) {
-    c = clamp(c, 0.0, 1.0);
-    return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-  }
-  float bayer4(vec2 p) {
-    vec2 q = mod(floor(p), 4.0);
-    float i = q.x + q.y * 4.0;
-    // 4x4-Bayer-Matrix, Werte 0..15
-    float m[16];
-    m[0]=0.0; m[1]=8.0; m[2]=2.0; m[3]=10.0; m[4]=12.0; m[5]=4.0; m[6]=14.0; m[7]=6.0;
-    m[8]=3.0; m[9]=11.0; m[10]=1.0; m[11]=9.0; m[12]=15.0; m[13]=7.0; m[14]=13.0; m[15]=5.0;
-    float v = 0.0;
-    for (int k = 0; k < 16; k++) if (float(k) == i) v = m[k];
-    return v / 16.0 - 0.46875;
-  }
-  void main() {
-    vec2 px = 1.0 / uSize;
-    vec4 roh = texture2D(tColor, vUv);
-    vec3 c = toSrgb(roh.rgb / max(roh.a, 0.001) * mix(roh.a, 1.0, 1.0 - uAlpha));
-    // Aufraeumen: ein Einzelpixel, dessen vier Nachbarn (mindestens drei davon gleich) anders sind,
-    // uebernimmt die Nachbarfarbe. So bleiben Flaechen ruhig wie von Hand gesetzt.
-    if (uQuant < 0.5) {
-      vec2 p1 = 1.0 / uSize;
-      vec3 n0 = toSrgb(texture2D(tColor, vUv - vec2(p1.x, 0.0)).rgb);
-      vec3 n1 = toSrgb(texture2D(tColor, vUv + vec2(p1.x, 0.0)).rgb);
-      vec3 n2 = toSrgb(texture2D(tColor, vUv - vec2(0.0, p1.y)).rgb);
-      vec3 n3 = toSrgb(texture2D(tColor, vUv + vec2(0.0, p1.y)).rgb);
-      float t = 0.01;
-      bool allein = distance(c, n0) > t && distance(c, n1) > t && distance(c, n2) > t && distance(c, n3) > t;
-      if (allein) {
-        if (distance(n0, n1) < t && (distance(n0, n2) < t || distance(n0, n3) < t)) c = n0;
-        else if (distance(n2, n3) < t && (distance(n2, n0) < t || distance(n2, n1) < t)) c = n2;
-      }
-    }
-    float d = lin(vUv);
-    float dl = lin(vUv - vec2(px.x, 0.0));
-    float dr = lin(vUv + vec2(px.x, 0.0));
-    float du = lin(vUv + vec2(0.0, px.y));
-    float dd = lin(vUv - vec2(0.0, px.y));
-    // Dieses Pixel ist Rand eines Objekts, wenn ein Nachbar deutlich weiter weg ist
-    float schwelle = uTexel * 2.6 + 0.12;
-    float weiter = max(max(dl - d, dr - d), max(du - d, dd - d));
-    float rand = step(schwelle, weiter) * uOutline;
-    // Innenkanten (Knick zwischen zwei Flaechen): zweite Ableitung der Tiefe
-    float knick = abs(dl + dr - 2.0 * d) + abs(du + dd - 2.0 * d);
-    float innen = step(uTexel * 1.6 + 0.05, knick) * (1.0 - rand) * uOutline;
-    vec3 umriss = uQuant > 0.5 ? c * 0.5 : pxSrgb(pxRampe(pxLin(c), 0));
-    c = mix(c, umriss, rand);
-    c *= mix(1.0, mix(0.9, 0.86, uQuant), innen);
-    // Himmel/Hintergrund (Tiefe = far) bekommt keinen Rand
-    c += bayer4(gl_FragCoord.xy + uOrigin) * uDither;
-    c = clamp(c, 0.0, 1.0);
-    float s = float(${LUT_SIZE});
-    vec3 l = (c * (s - 1.0) + 0.5) / s;
-    float a = mix(1.0, step(0.5, roh.a), uAlpha);
-    gl_FragColor = vec4(mix(c, texture(tLut, l).rgb, uQuant), a);
-  }
-`;
+const FRAG_PALETTE = /* glsl */tr('\n  precision highp float;\n  precision highp sampler3D;\n  uniform sampler2D tColor;\n  uniform sampler2D tDepth;\n  uniform sampler3D tLut;\n  uniform vec2 uSize;          // Groesse des kleinen Bildes in Pixeln\n  uniform float uNear;\n  uniform float uFar;\n  uniform float uTexel;        // Weltmeter je Pixel\n  uniform float uOutline;      // 0 = aus, 1 = an\n  uniform float uDither;       // Staerke der geordneten Rasterung\n  uniform vec2 uOrigin;        // Rasterursprung, damit die Rasterung mit der Kamera mitwandert\n  uniform float uAlpha;        // 1 = Hintergrund durchsichtig lassen (Spritebogen), 0 = immer deckend\n  uniform float uQuant;        // 1 = auf die Palette runden (Filter), 0 = Farben sind schon gezeichnet\n  varying vec2 vUv;\n\n  float lin(vec2 uv) {\n    float d = texture2D(tDepth, uv).x;\n    return uNear + d * (uFar - uNear);     // orthografisch: Tiefe ist linear\n  }\n  {RAMPE_GLSL}\n  vec3 toSrgb(vec3 c) {\n    c = clamp(c, 0.0, 1.0);\n    return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));\n  }\n  float bayer4(vec2 p) {\n    vec2 q = mod(floor(p), 4.0);\n    float i = q.x + q.y * 4.0;\n    // 4x4-Bayer-Matrix, Werte 0..15\n    float m[16];\n    m[0]=0.0; m[1]=8.0; m[2]=2.0; m[3]=10.0; m[4]=12.0; m[5]=4.0; m[6]=14.0; m[7]=6.0;\n    m[8]=3.0; m[9]=11.0; m[10]=1.0; m[11]=9.0; m[12]=15.0; m[13]=7.0; m[14]=13.0; m[15]=5.0;\n    float v = 0.0;\n    for (int k = 0; k < 16; k++) if (float(k) == i) v = m[k];\n    return v / 16.0 - 0.46875;\n  }\n  void main() {\n    vec2 px = 1.0 / uSize;\n    vec4 roh = texture2D(tColor, vUv);\n    vec3 c = toSrgb(roh.rgb / max(roh.a, 0.001) * mix(roh.a, 1.0, 1.0 - uAlpha));\n    // Aufraeumen: ein Einzelpixel, dessen vier Nachbarn (mindestens drei davon gleich) anders sind,\n    // uebernimmt die Nachbarfarbe. So bleiben Flaechen ruhig wie von Hand gesetzt.\n    if (uQuant < 0.5) {\n      vec2 p1 = 1.0 / uSize;\n      vec3 n0 = toSrgb(texture2D(tColor, vUv - vec2(p1.x, 0.0)).rgb);\n      vec3 n1 = toSrgb(texture2D(tColor, vUv + vec2(p1.x, 0.0)).rgb);\n      vec3 n2 = toSrgb(texture2D(tColor, vUv - vec2(0.0, p1.y)).rgb);\n      vec3 n3 = toSrgb(texture2D(tColor, vUv + vec2(0.0, p1.y)).rgb);\n      float t = 0.01;\n      bool allein = distance(c, n0) > t && distance(c, n1) > t && distance(c, n2) > t && distance(c, n3) > t;\n      if (allein) {\n        if (distance(n0, n1) < t && (distance(n0, n2) < t || distance(n0, n3) < t)) c = n0;\n        else if (distance(n2, n3) < t && (distance(n2, n0) < t || distance(n2, n1) < t)) c = n2;\n      }\n    }\n    float d = lin(vUv);\n    float dl = lin(vUv - vec2(px.x, 0.0));\n    float dr = lin(vUv + vec2(px.x, 0.0));\n    float du = lin(vUv + vec2(0.0, px.y));\n    float dd = lin(vUv - vec2(0.0, px.y));\n    // Dieses Pixel ist Rand eines Objekts, wenn ein Nachbar deutlich weiter weg ist\n    float schwelle = uTexel * 2.6 + 0.12;\n    float weiter = max(max(dl - d, dr - d), max(du - d, dd - d));\n    float rand = step(schwelle, weiter) * uOutline;\n    // Innenkanten (Knick zwischen zwei Flaechen): zweite Ableitung der Tiefe\n    float knick = abs(dl + dr - 2.0 * d) + abs(du + dd - 2.0 * d);\n    float innen = step(uTexel * 1.6 + 0.05, knick) * (1.0 - rand) * uOutline;\n    vec3 umriss = uQuant > 0.5 ? c * 0.5 : pxSrgb(pxRampe(pxLin(c), 0));\n    c = mix(c, umriss, rand);\n    c *= mix(1.0, mix(0.9, 0.86, uQuant), innen);\n    // Himmel/Hintergrund (Tiefe = far) bekommt keinen Rand\n    c += bayer4(gl_FragCoord.xy + uOrigin) * uDither;\n    c = clamp(c, 0.0, 1.0);\n    float s = float({LUT_SIZE});\n    vec3 l = (c * (s - 1.0) + 0.5) / s;\n    float a = mix(1.0, step(0.5, roh.a), uAlpha);\n    gl_FragColor = vec4(mix(c, texture(tLut, l).rgb, uQuant), a);\n  }\n', { RAMPE_GLSL, LUT_SIZE });
 
 // Schritt 2: pixelgenau hochskalieren, mit Ausgleich des Rasterversatzes
-const FRAG_UPSCALE = /* glsl */`
-  precision highp float;
-  uniform sampler2D tPix;
-  uniform sampler2D tOver;   // durchsichtige Markierungen, nicht auf die Palette gebracht
-  uniform vec2 uSize;        // kleines Bild inkl. Rand
-  uniform vec2 uScreen;      // Ausgabe in Geraetepixeln
-  uniform float uScale;      // Geraetepixel je Kunstpixel
-  uniform vec2 uShift;       // Versatz in Kunstpixeln
-  varying vec2 vUv;
-  void main() {
-    vec2 p = vec2(gl_FragCoord.x, uScreen.y - gl_FragCoord.y) / uScale;  // von oben links
-    p += vec2(1.0) + uShift;                                             // 1 Pixel Rand
-    vec2 uv = vec2(floor(p.x) + 0.5, uSize.y - floor(p.y) - 0.5) / uSize;
-    vec3 c = texture2D(tPix, uv).rgb;
-    vec4 o = texture2D(tOver, uv);
-    if (o.a > 0.002) {
-      vec3 oc = clamp(o.rgb / o.a, 0.0, 1.0);
-      oc = mix(oc * 12.92, 1.055 * pow(oc, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, oc));
-      c = mix(c, oc, clamp(o.a, 0.0, 1.0));
-    }
-    gl_FragColor = vec4(c, 1.0);
-  }
-`;
+const FRAG_UPSCALE = /* glsl */tr('\n  precision highp float;\n  uniform sampler2D tPix;\n  uniform sampler2D tOver;   // durchsichtige Markierungen, nicht auf die Palette gebracht\n  uniform vec2 uSize;        // kleines Bild inkl. Rand\n  uniform vec2 uScreen;      // Ausgabe in Geraetepixeln\n  uniform float uScale;      // Geraetepixel je Kunstpixel\n  uniform vec2 uShift;       // Versatz in Kunstpixeln\n  varying vec2 vUv;\n  void main() {\n    vec2 p = vec2(gl_FragCoord.x, uScreen.y - gl_FragCoord.y) / uScale;  // von oben links\n    p += vec2(1.0) + uShift;                                             // 1 Pixel Rand\n    vec2 uv = vec2(floor(p.x) + 0.5, uSize.y - floor(p.y) - 0.5) / uSize;\n    vec3 c = texture2D(tPix, uv).rgb;\n    vec4 o = texture2D(tOver, uv);\n    if (o.a > 0.002) {\n      vec3 oc = clamp(o.rgb / o.a, 0.0, 1.0);\n      oc = mix(oc * 12.92, 1.055 * pow(oc, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, oc));\n      c = mix(c, oc, clamp(o.a, 0.0, 1.0));\n    }\n    gl_FragColor = vec4(c, 1.0);\n  }\n');
 
 export function createPixelPass(THREE, renderer, opts = {}) {
   const state = {

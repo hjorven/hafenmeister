@@ -21,6 +21,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { tr } from '../../i18n.js';
 
 // ------------------------------------------------------------------ Materialien
 
@@ -494,7 +495,7 @@ function addStandardParts(k, root, model, p) {
 export function makeBoatApi(size, builders, kindOf) {
   function buildBoat(model, { palette = 0, sails = false, id = null } = {}) {
     const build = builders[model.id];
-    if (!build) throw new Error(`Unbekanntes ${size}-Modell: ${model.id}`);
+    if (!build) throw new Error(tr('Unbekanntes {size}-Modell: {id}', { size, id: model.id }));
     const p = model.palettes[((palette % model.palettes.length) + model.palettes.length) % model.palettes.length];
     const root = new THREE.Group();
     root.name = model.id;

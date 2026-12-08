@@ -16,6 +16,7 @@ import * as sim from '../sim.js';
 import { RULES } from '../data/rules.js';
 import { ECONOMY } from '../data/economy.js';
 import { ANGEBOT_TEXTE, VERSORGUNG_TEXTE } from '../data/wuensche-texte.js';
+import { tr } from '../i18n.js';
 
 export const GAESTEBUCH = {
   maxEintraege: 20,     // so viele Bewertungen zeigt das Gästebuch (der Ruf zählt die letzten Tage, economy.js ruf.tage)
@@ -26,29 +27,29 @@ export const GAESTEBUCH = {
 
 /** Gründe für Abzüge, mit Text fürs Gästebuch und Symbolname (ui/gaestebuch.js). */
 export const GRUND = {
-  wc:         { text: 'kein WC',                    lang: 'Kein WC in der Nähe',                        sym: 'wc' },
-  dusche:     { text: 'keine Dusche',               lang: 'Keine Dusche frei',                          sym: 'dusche' },
-  essen:      { text: 'nichts zu essen',            lang: 'Nichts zu essen im Hafen',                   sym: 'essen' },
-  strom:      { text: 'kein Strom am Platz',        lang: 'Kein Strom am Liegeplatz',                   sym: 'strom' },
-  diesel:     { text: 'kein Diesel',                lang: 'Kein Diesel zu bekommen',                    sym: 'diesel' },
-  sturm:      { text: 'ungeschützt bei Sturm',      lang: 'Platz ohne Schutz bei Sturm',               sym: 'sturm' },
-  stimmung:   { text: 'schlechte Stimmung',         lang: 'Schlechte Stimmung im Hafen',               sym: 'sturm' },
-  umbau:      { text: 'musste wegen Umbau weg',     lang: 'Musste wegen Umbau früher ablegen',         sym: 'umbau' },
-  umgelegt:   { text: 'zu oft umgelegt',            lang: 'Mehrmals in eine andere Box umgelegt',      sym: 'umbau' },
+  wc:         { text: tr('kein WC'),                    lang: tr('Kein WC in der Nähe'),                        sym: 'wc' },
+  dusche:     { text: tr('keine Dusche'),               lang: tr('Keine Dusche frei'),                          sym: 'dusche' },
+  essen:      { text: tr('nichts zu essen'),            lang: tr('Nichts zu essen im Hafen'),                   sym: 'essen' },
+  strom:      { text: tr('kein Strom am Platz'),        lang: tr('Kein Strom am Liegeplatz'),                   sym: 'strom' },
+  diesel:     { text: tr('kein Diesel'),                lang: tr('Kein Diesel zu bekommen'),                    sym: 'diesel' },
+  sturm:      { text: tr('ungeschützt bei Sturm'),      lang: tr('Platz ohne Schutz bei Sturm'),               sym: 'sturm' },
+  stimmung:   { text: 'schlechte Stimmung',         lang: tr('Schlechte Stimmung im Hafen'),               sym: 'sturm' },
+  umbau:      { text: 'musste wegen Umbau weg',     lang: tr('Musste wegen Umbau früher ablegen'),         sym: 'umbau' },
+  umgelegt:   { text: tr('zu oft umgelegt'),            lang: tr('Mehrmals in eine andere Box umgelegt'),      sym: 'umbau' },
   // Wind (P34): bei Starkwind an einem offenen Platz, großes Boot mit Wind von achtern angelegt
-  unruhig:    { text: 'unruhig im Wind gelegen',    lang: 'Starkwind stand voll auf dem offenen Platz', sym: 'sturm' },
-  rueckenwind: { text: 'Anleger mit Rückenwind',    lang: 'Bei Starkwind mit Wind von achtern angelegt', sym: 'sturm' },
+  unruhig:    { text: tr('unruhig im Wind gelegen'),    lang: tr('Starkwind stand voll auf dem offenen Platz'), sym: 'sturm' },
+  rueckenwind: { text: tr('Anleger mit Rückenwind'),    lang: tr('Bei Starkwind mit Wind von achtern angelegt'), sym: 'sturm' },
   // Baggern (P29): bei Niedrigwasser mit dem Kiel im Schlick gelegen
-  schlick:    { text: 'bei Niedrigwasser im Schlick', lang: 'Bei Niedrigwasser saß der Kiel im Schlick', sym: 'sturm' },
+  schlick:    { text: tr('bei Niedrigwasser im Schlick'), lang: tr('Bei Niedrigwasser saß der Kiel im Schlick'), sym: 'sturm' },
   // Preisstufe (P35): gehobene Preise, aber nicht alles da
-  teuer:      { text: 'zu teuer für das Gebotene',  lang: 'Hohe Preise, aber nicht alles da',          sym: 'teuer' },
-  warten:     { text: 'zu lange gewartet',          lang: 'Zu lange an der Boje gewartet',             sym: 'warten' },
-  abends:     { text: 'abends kein Platz',          lang: 'Abends noch immer ohne Liegeplatz',         sym: 'warten' },
-  weggeschickt: { text: 'weggeschickt',            lang: 'Vom Hafenmeister weggeschickt',             sym: 'warten' },
-  abgewiesen: { text: 'keinen Platz bekommen',      lang: 'Keinen Liegeplatz bekommen',                sym: 'warten' },
+  teuer:      { text: tr('zu teuer für das Gebotene'),  lang: tr('Hohe Preise, aber nicht alles da'),          sym: 'teuer' },
+  warten:     { text: tr('zu lange gewartet'),          lang: tr('Zu lange an der Boje gewartet'),             sym: 'warten' },
+  abends:     { text: tr('abends kein Platz'),          lang: tr('Abends noch immer ohne Liegeplatz'),         sym: 'warten' },
+  weggeschickt: { text: 'weggeschickt',            lang: tr('Vom Hafenmeister weggeschickt'),             sym: 'warten' },
+  abgewiesen: { text: tr('keinen Platz bekommen'),      lang: tr('Keinen Liegeplatz bekommen'),                sym: 'warten' },
   // Weiter Weg (P19 B9): der Wunsch war erfüllt, zählte aber nur halb
-  'weit:wc':     { text: 'weiter Weg zum WC',        lang: 'Weiter Weg zum WC',                          sym: 'wc' },
-  'weit:dusche': { text: 'weiter Weg zur Dusche',    lang: 'Weiter Weg zur Dusche',                      sym: 'dusche' },
+  'weit:wc':     { text: tr('weiter Weg zum WC'),        lang: tr('Weiter Weg zum WC'),                          sym: 'wc' },
+  'weit:dusche': { text: tr('weiter Weg zur Dusche'),    lang: tr('Weiter Weg zur Dusche'),                      sym: 'dusche' },
 };
 
 // Wünsche an Angebote an Land (P19 C3) und neue Wünsche (P31): Texte aus data/wuensche-texte.js, Symbol wie der Wunsch
@@ -56,21 +57,21 @@ for (const [k, t] of Object.entries({ ...VERSORGUNG_TEXTE, ...ANGEBOT_TEXTE })) 
 
 /** Was die Note hebt. */
 export const PLUS = {
-  wuensche: 'alle Wünsche erfüllt',
-  ohne:     'keine besonderen Wünsche',
-  komfort:  'bequemer Liegeplatz',
-  sonder:   'besonderer Gast',
-  passgenau: 'Box passt genau',
-  vonHand:  'vom Hafenmeister eingewiesen',
-  bonus:    'Fest im Hafen',
+  wuensche: tr('alle Wünsche erfüllt'),
+  ohne:     tr('keine besonderen Wünsche'),
+  komfort:  tr('bequemer Liegeplatz'),
+  sonder:   tr('besonderer Gast'),
+  passgenau: tr('Box passt genau'),
+  vonHand:  tr('vom Hafenmeister eingewiesen'),
+  bonus:    tr('Fest im Hafen'),
   windgeschuetzt: 'ruhig gelegen trotz Starkwind',
-  stammPlatz: 'wieder am Lieblingsplatz',
+  stammPlatz: tr('wieder am Lieblingsplatz'),
   preis:    'faire Preise',
-  jugend:   'Jugendtraining zugesehen',
+  jugend:   tr('Jugendtraining zugesehen'),
   havarie:  'in Not aufgenommen',
-  natur:    'Abend am Schilf',
-  spaet:    'nachts noch aufgenommen',
-  schoen:   'schöner Hafen',
+  natur:    tr('Abend am Schilf'),
+  spaet:    tr('nachts noch aufgenommen'),
+  schoen:   tr('schöner Hafen'),
 };
 
 const WUNSCH_KEYS = [...Object.keys(VERSORGUNG_TEXTE), ...Object.keys(ANGEBOT_TEXTE)];
@@ -219,10 +220,10 @@ export function zusammenfassung(state) {
 export function rufErklaerung(state) {
   const { days, minCount } = RULES.reputation;
   const n = sim.reputationRatings(state).length;
-  const tage = days === 1 ? 'von heute' : `der letzten ${days} Tage`;
-  return `Dein Ruf ist der Schnitt aller Bewertungen ${tage}, mindestens der letzten ${minCount} (gerade ${n}). `
-    + 'Ab 4 Sternen kommen Gäste gern wieder; wer zweimal zufrieden war, ist Stammgast und zählt beim Ruf doppelt. '
-    + 'Ein guter Ruf lockt mehr und größere Boote an.';
+  const tage = days === 1 ? tr('von heute') : tr('der letzten {days} Tage', { days });
+  return tr('Dein Ruf ist der Schnitt aller Bewertungen {tage}, mindestens der letzten {minCount} (gerade {n}). ', { tage, minCount, n })
+    + tr('Ab 4 Sternen kommen Gäste gern wieder; wer zweimal zufrieden war, ist Stammgast und zählt beim Ruf doppelt. ')
+    + tr('Ein guter Ruf lockt mehr und größere Boote an.');
 }
 
 /** Ruf-Verlauf mit dem heutigen Stand am Ende: [{ tag, ruf, heute? }]. */
@@ -243,36 +244,36 @@ function wahl(liste, eintrag, salz = 0) {
 }
 
 const SATZ = {
-  wc: ['Ein WC in der Nähe hätte uns gereicht.', 'Wo ist hier das Klo?', 'Leider kein WC gefunden.'],
-  dusche: ['Eine warme Dusche hätte gutgetan.', 'Die Dusche war immer besetzt.', 'Nach drei Tagen auf See: keine Dusche.'],
-  essen: ['Wir hatten Hunger, aber nichts zu essen.', 'Ein Fischbrötchen hätte gereicht.', 'Kein Imbiss, kein Café, schade.'],
-  strom: ['Kein Strom am Platz, das Bier wurde warm.', 'Ohne Landstrom ging der Akku leer.', 'Strom am Steg wäre schön gewesen.'],
-  diesel: ['Nirgends Diesel, wir mussten weiter.', 'Tank leer und keine Zapfsäule.', 'Diesel gab es nicht.'],
-  sturm: ['Beim Sturm lagen wir ganz ungeschützt.', 'Unruhige Nacht, das Boot hat ordentlich gerissen.', 'Draußen am Steg bei Sturm: nie wieder.'],
-  stimmung: ['Die Stimmung im Hafen war gedrückt.', 'Irgendwie war nichts los.'],
-  umbau: ['Wegen der Baustelle mussten wir früher los.', 'Baulärm, und dann hieß es: Platz räumen.'],
-  umgelegt: ['Kaum fest, schon wieder Leinen los. Zweimal umgelegt!', 'Wir wurden hin und her geschickt wie ein Paket.'],
-  unruhig: ['Der Wind stand voll auf unserem Platz, an Schlaf war nicht zu denken.', 'Die ganze Nacht Geschaukel und knarrende Leinen.', 'Draußen am Steg bei dem Wind: unruhig.'],
-  rueckenwind: ['Anlegen mit dem Wind im Rücken, das war knapp.', 'Mit Rückenwind in die Box, da schwitzt der Skipper.'],
-  schlick: ['Bei dem Westwind saßen wir morgens im Schlick fest.', 'Das Wasser lief weg, und unser Kiel steckte im Modder.', 'Zu flach hier bei Niedrigwasser, das Boot lag schief.'],
-  windgeschuetzt: ['Draußen pfiff es, wir lagen ganz ruhig.', 'Trotz Starkwind eine ruhige Nacht, toller Platz.'],
-  warten: ['Ewig an der Boje gewartet, dann sind wir weiter.', 'Niemand hat uns einen Platz gegeben.'],
-  abends: ['Abends immer noch kein Platz, wir sind weitergefahren.', 'Es wurde dunkel, und wir hingen noch an der Boje.'],
-  abgewiesen: ['Kein Platz für uns.', 'Voll. Vielleicht nächstes Mal.'],
-  weggeschickt: ['Einfach weggeschickt worden. Unfreundlich.', 'Wir durften nicht mal fragen, schon hieß es: weiter.'],
-  sehrGut: ['Rundum zufrieden, wir kommen wieder!', 'Alles da, was man braucht. Danke!', 'Schönster Hafen an der Küste.', 'Freundlich, sauber, ruhig. Perfekt.'],
-  gut: ['Netter Hafen, gerne wieder.', 'Ruhige Nacht, guter Platz.', 'Hat gepasst.', 'Schöner Liegeplatz.'],
-  mittel: ['Ganz in Ordnung.', 'Geht so.', 'Für eine Nacht reicht es.'],
-  komfort: ['Toller Liegeplatz am Fingersteg.', 'Der Platz war richtig bequem.'],
-  'weit:wc': ['Bis zum Klo war es ein halber Landgang.', 'Nachts so weit zum WC laufen, nein danke.'],
-  'weit:dusche': ['Nach der Dusche waren wir auf dem Rückweg schon wieder verschwitzt.', 'Die Dusche war am anderen Ende des Hafens.'],
-  stamm: (n) => `Schon unser ${n}. Besuch hier.`,
-  teuer: ['Für das Geld hätten wir mehr erwartet.', 'Stolze Preise für das, was geboten wird.', 'Teuer ist es hier, und dann fehlt auch noch was.'],
-  preis: ['Faire Preise, gerne wieder.', 'Günstig und nett, was will man mehr.', 'Für das Liegegeld bekommt man hier viel.'],
-  havarie: ['Ohne euch wären wir noch da draußen. Danke für den Schlepp!', 'Hilflos vor der Einfahrt getrieben, und ihr habt uns reingeholt. Danke!', 'In Not aufgenommen, das vergessen wir nicht.'],
-  spaet: ['Spät in der Nacht noch eine Box bekommen. Danke!', 'Im Dunkeln eingelaufen, und alles hat geklappt.', 'Nachts noch so freundlich aufgenommen, das merken wir uns.'],
-  schoen: ['Schön gemacht, der Hafen. Da bleibt man gern noch einen Tag.', 'Ein richtig hübscher Hafen, da macht schon der Landgang Spaß.', 'Hübsch gemacht hier, man fühlt sich gleich wohl.'],
-  stammPlatz: ['Und wieder an unserem alten Platz!', 'Unsere Box war frei, wie schön.', 'Der Hafenmeister kennt unseren Platz.'],
+  wc: [tr('Ein WC in der Nähe hätte uns gereicht.'), tr('Wo ist hier das Klo?'), tr('Leider kein WC gefunden.')],
+  dusche: [tr('Eine warme Dusche hätte gutgetan.'), tr('Die Dusche war immer besetzt.'), tr('Nach drei Tagen auf See: keine Dusche.')],
+  essen: [tr('Wir hatten Hunger, aber nichts zu essen.'), tr('Ein Fischbrötchen hätte gereicht.'), tr('Kein Imbiss, kein Café, schade.')],
+  strom: [tr('Kein Strom am Platz, das Bier wurde warm.'), tr('Ohne Landstrom ging der Akku leer.'), tr('Strom am Steg wäre schön gewesen.')],
+  diesel: [tr('Nirgends Diesel, wir mussten weiter.'), tr('Tank leer und keine Zapfsäule.'), tr('Diesel gab es nicht.')],
+  sturm: [tr('Beim Sturm lagen wir ganz ungeschützt.'), tr('Unruhige Nacht, das Boot hat ordentlich gerissen.'), tr('Draußen am Steg bei Sturm: nie wieder.')],
+  stimmung: [tr('Die Stimmung im Hafen war gedrückt.'), tr('Irgendwie war nichts los.')],
+  umbau: [tr('Wegen der Baustelle mussten wir früher los.'), tr('Baulärm, und dann hieß es: Platz räumen.')],
+  umgelegt: [tr('Kaum fest, schon wieder Leinen los. Zweimal umgelegt!'), tr('Wir wurden hin und her geschickt wie ein Paket.')],
+  unruhig: [tr('Der Wind stand voll auf unserem Platz, an Schlaf war nicht zu denken.'), tr('Die ganze Nacht Geschaukel und knarrende Leinen.'), tr('Draußen am Steg bei dem Wind: unruhig.')],
+  rueckenwind: [tr('Anlegen mit dem Wind im Rücken, das war knapp.'), tr('Mit Rückenwind in die Box, da schwitzt der Skipper.')],
+  schlick: [tr('Bei dem Westwind saßen wir morgens im Schlick fest.'), tr('Das Wasser lief weg, und unser Kiel steckte im Modder.'), tr('Zu flach hier bei Niedrigwasser, das Boot lag schief.')],
+  windgeschuetzt: [tr('Draußen pfiff es, wir lagen ganz ruhig.'), tr('Trotz Starkwind eine ruhige Nacht, toller Platz.')],
+  warten: [tr('Ewig an der Boje gewartet, dann sind wir weiter.'), tr('Niemand hat uns einen Platz gegeben.')],
+  abends: [tr('Abends immer noch kein Platz, wir sind weitergefahren.'), tr('Es wurde dunkel, und wir hingen noch an der Boje.')],
+  abgewiesen: [tr('Kein Platz für uns.'), tr('Voll. Vielleicht nächstes Mal.')],
+  weggeschickt: [tr('Einfach weggeschickt worden. Unfreundlich.'), tr('Wir durften nicht mal fragen, schon hieß es: weiter.')],
+  sehrGut: [tr('Rundum zufrieden, wir kommen wieder!'), tr('Alles da, was man braucht. Danke!'), tr('Schönster Hafen an der Küste.'), tr('Freundlich, sauber, ruhig. Perfekt.')],
+  gut: [tr('Netter Hafen, gerne wieder.'), tr('Ruhige Nacht, guter Platz.'), tr('Hat gepasst.'), tr('Schöner Liegeplatz.')],
+  mittel: [tr('Ganz in Ordnung.'), tr('Geht so.'), tr('Für eine Nacht reicht es.')],
+  komfort: [tr('Toller Liegeplatz am Fingersteg.'), tr('Der Platz war richtig bequem.')],
+  'weit:wc': [tr('Bis zum Klo war es ein halber Landgang.'), tr('Nachts so weit zum WC laufen, nein danke.')],
+  'weit:dusche': [tr('Nach der Dusche waren wir auf dem Rückweg schon wieder verschwitzt.'), tr('Die Dusche war am anderen Ende des Hafens.')],
+  stamm: (n) => tr('Schon unser {n}. Besuch hier.', { n }),
+  teuer: [tr('Für das Geld hätten wir mehr erwartet.'), tr('Stolze Preise für das, was geboten wird.'), tr('Teuer ist es hier, und dann fehlt auch noch was.')],
+  preis: [tr('Faire Preise, gerne wieder.'), tr('Günstig und nett, was will man mehr.'), tr('Für das Liegegeld bekommt man hier viel.')],
+  havarie: [tr('Ohne euch wären wir noch da draußen. Danke für den Schlepp!'), tr('Hilflos vor der Einfahrt getrieben, und ihr habt uns reingeholt. Danke!'), tr('In Not aufgenommen, das vergessen wir nicht.')],
+  spaet: [tr('Spät in der Nacht noch eine Box bekommen. Danke!'), tr('Im Dunkeln eingelaufen, und alles hat geklappt.'), tr('Nachts noch so freundlich aufgenommen, das merken wir uns.')],
+  schoen: [tr('Schön gemacht, der Hafen. Da bleibt man gern noch einen Tag.'), tr('Ein richtig hübscher Hafen, da macht schon der Landgang Spaß.'), tr('Hübsch gemacht hier, man fühlt sich gleich wohl.')],
+  stammPlatz: [tr('Und wieder an unserem alten Platz!'), tr('Unsere Box war frei, wie schön.'), tr('Der Hafenmeister kennt unseren Platz.')],
 };
 for (const [k, t] of Object.entries({ ...VERSORGUNG_TEXTE, ...ANGEBOT_TEXTE })) if (t.saetze) SATZ[k] ??= t.saetze;
 
@@ -303,8 +304,8 @@ export function satz(eintrag) {
 /** Name für die Zeile, zum Beispiel „Möwe“ aus Kappeln. */
 export function absender(eintrag) {
   const b = eintrag.boot || {};
-  if (b.bootsname) return b.heimathafen ? `„${b.bootsname}“ aus ${b.heimathafen}` : `„${b.bootsname}“`;
-  return b.name ? `Gäste mit ${b.name}` : 'Ein Gast';
+  if (b.bootsname) return b.heimathafen ? tr('„{bootsname}“ aus {heimathafen}', { bootsname: b.bootsname, heimathafen: b.heimathafen }) : `„${b.bootsname}“`;
+  return b.name ? tr('Gäste mit {name}', { name: b.name }) : tr('Ein Gast');
 }
 
 /** Kurzer Text, warum die Note so ist, zum Beispiel "kein WC (2 Nächte) · bequemer Liegeplatz +0,5". */
@@ -314,7 +315,7 @@ export function erklaerung(eintrag) {
   for (const g of eintrag.gruende) {
     const def = GRUND[g.key];
     if (!def) continue;
-    if (WUNSCH_KEYS.includes(g.key) || g.key.startsWith('weit:')) teile.push(g.n > 1 ? `${def.text} (${g.n} Nächte)` : def.text);
+    if (WUNSCH_KEYS.includes(g.key) || g.key.startsWith('weit:')) teile.push(g.n > 1 ? tr('{text} ({n} Nächte)', { text: def.text, n: g.n }) : def.text);
     else if (['sturm', 'stimmung', 'umgelegt', 'unruhig', 'rueckenwind', 'schlick', 'teuer'].includes(g.key)) teile.push(`${def.text} −${komma(g.n)}`);
     else teile.push(def.text);
   }

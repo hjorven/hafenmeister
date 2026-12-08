@@ -5,6 +5,7 @@ import { initInput } from './core/input.js';
 import { addPlaceholderWorld } from './render/placeholder.js';
 import { plaetzeInStufe, platzInWelt } from './data/harbor.js';
 import { warteplaetze } from './render/landschaft/gelaende.js';
+import { tr } from './i18n.js';
 
 // Module der anderen Threads. Jedes exportiert eine Funktion init(game) (oder default),
 // die das Spielobjekt bekommt. Fehlt eine Datei noch, wird sie still uebersprungen.
@@ -169,7 +170,7 @@ function homeRect(stufe) {
     let s = stufe;
     let pts = [];
     for (; s >= 1 && !pts.length; s--) pts = plaetzeInStufe(s).map((p) => platzInWelt(p, s));
-    if (!pts.length) throw new Error('keine Plaetze');
+    if (!pts.length) throw new Error(tr('keine Plaetze'));
     // Ab 20 Plaetzen bleiben die aeussersten 10 % je Richtung draussen (z. B. die Grossschiffpier
     // weit im Westen), sonst waere der Hafen am Handy hochkant nur ein schmaler Streifen.
     const schnitt = (werte) => {
@@ -463,7 +464,7 @@ function boot() {
   const pauseBtn = document.getElementById('btn-pause');
   pauseBtn.addEventListener('click', () => game.setPaused(!game.paused));
   // Beschriftung nur für Bildschirmleser und Maus-Hinweis: das Symbol zeichnet ui/oberflaeche.js
-  game.on('pause', (p) => { pauseBtn.setAttribute('aria-label', p ? 'Weiter' : 'Pause'); pauseBtn.title = p ? 'Weiter (Leertaste)' : 'Pause (Leertaste)'; });
+  game.on('pause', (p) => { pauseBtn.setAttribute('aria-label', p ? tr('Weiter') : tr('Pause')); pauseBtn.title = p ? tr('Weiter (Leertaste)') : tr('Pause (Leertaste)'); });
 
   game.on('tap', ({ world }) => {
     if (world) console.debug('Tipp bei', world.x.toFixed(1), world.z.toFixed(1));
@@ -477,7 +478,7 @@ try {
   // Pixelschrift vor den Modulen laden: sie zeichnen Zahlen auch in Canvas (Münzen, Beträge), die
   // sonst einmal in der Systemschrift entstehen und so bleiben. Höchstens 2,5 s warten (offline, alter Browser).
   await Promise.race([
-    Promise.all(['400', '600', '700'].map((w) => document.fonts?.load?.(`${w} 16px "Pixelify Sans"`, 'Tag 0123456789 €'))),
+    Promise.all(['400', '600', '700'].map((w) => document.fonts?.load?.(`${w} 16px "Pixelify Sans"`, tr('Tag 0123456789 €')))),
     new Promise((r) => setTimeout(r, 2500)),
   ]).catch(() => {});
   await loadModules(game);
@@ -488,6 +489,6 @@ try {
 } catch (err) {
   const el = document.getElementById('boot');
   el.classList.add('error');
-  el.textContent = 'Das Spiel konnte nicht starten. Dein Browser unterstützt vermutlich kein WebGL.';
+  el.textContent = tr('Das Spiel konnte nicht starten. Dein Browser unterstützt vermutlich kein WebGL.');
   console.error(err);
 }

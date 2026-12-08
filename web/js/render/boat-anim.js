@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { Engstellen } from './boat-channel.js';
 import { liegeGeometrie, liegeVersatz } from '../data/liegelage.js';
 import { ECONOMY } from '../data/economy.js';
+import { tr } from '../i18n.js';
 
 const U = 0.62;               // Meter je Planeinheit (wie main.js und harbor.js)
 const TAU = Math.PI * 2;
@@ -55,7 +56,7 @@ const approach = (v, target, step) => (v < target ? Math.min(v + step, target) :
 export function berthFromPlatz(platz, stufe, hafen) {
   const lagen = platz.lage ?? {};
   const lage = lagen[stufe] ?? lagen[String(stufe)] ?? Object.values(lagen).at(-1);
-  if (!lage) throw new Error(`Liegeplatz ${platz.id} hat keine Lage`);
+  if (!lage) throw new Error(tr('Liegeplatz {id} hat keine Lage', { id: platz.id }));
   const [px, py, deg] = lage;
   const heading = (deg * Math.PI) / 180;
   const berth = {

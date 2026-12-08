@@ -16,6 +16,7 @@ import { pixelBild } from '../ui/pixel-symbole.js';
 import * as P from './preisstufe-regeln.js';
 import { seasonOf } from '../events/scheduler.js';
 import { baseNightlyFee } from '../sim.js';
+import { tr } from '../i18n.js';
 
 const MELDUNG_ID = 'preisstufe';
 const MELDUNG_VORRANG = 56;            // zwischen Ankündigung (55) und Funk (57), siehe ui/meldungen.js
@@ -104,30 +105,30 @@ export async function init(game) {
       },
       bild(MUENZEN[id] ?? 'muenze', 24),
       el('b', { text: t.name }),
-      preise ? el('small', { text: `${euro(preise[id])} / Nacht` }) : null);
+      preise ? el('small', { text: tr('{euro} / Nacht', { euro: euro(preise[id]) }) }) : null);
     });
     let status;
     if (d.grund === 'buero') {
-      const name = ctx().rules.office?.names?.[ctx().rules.priceLevels.fromOffice] ?? 'Hafenmeister mit Funk';
-      status = `Kommt mit dem ${name} (Bauen).`;
+      const name = ctx().rules.office?.names?.[ctx().rules.priceLevels.fromOffice] ?? tr('Hafenmeister mit Funk');
+      status = tr('Kommt mit dem {name} (Bauen).', { name });
     } else if (d.ausbau) {
-      status = 'Neue Hafenstufe: Du darfst die Preise neu festlegen.';
+      status = tr('Neue Hafenstufe: Du darfst die Preise neu festlegen.');
     } else if (d.heuteNoch) {
-      status = `Gilt ab sofort für Saison ${d.jahr}. Heute kannst du noch umentscheiden.`;
+      status = tr('Gilt ab sofort für Saison {jahr}. Heute kannst du noch umentscheiden.', { jahr: d.jahr });
     } else if (d.ok) {
       const w = seasonOf(s.day).winter;
-      status = w ? `Wähle die Preise für Saison ${d.jahr}. Einmal je Saison.` : `Wähle die Preise für diese Saison. Danach erst wieder in Saison ${d.jahr + 1}.`;
+      status = w ? tr('Wähle die Preise für Saison {jahr}. Einmal je Saison.', { jahr: d.jahr }) : tr('Wähle die Preise für diese Saison. Danach erst wieder in Saison {x}.', { x: d.jahr + 1 });
     } else {
       const t = tageBisWahl();
-      status = `Für Saison ${d.jahr} entschieden. Nächste Wahl im Winter${t ? ` (in ${t} ${t === 1 ? 'Tag' : 'Tagen'})` : ''} oder nach dem nächsten Ausbau.`;
+      status = tr('Für Saison {jahr} entschieden. Nächste Wahl im Winter{x} oder nach dem nächsten Ausbau.', { jahr: d.jahr, x: t ? ` (in ${t} ${t === 1 ? tr('Tag') : tr('Tagen')})` : '' });
     }
     const wirkung = P.wirkungText(ctx(), jetzt);
     const teil = el('div', { class: 'hm-gb-preise', id: 'hm-preistafel' },
-      el('h3', { text: 'Preistafel' }),
-      el('div', { class: 'ps-wahl', role: 'radiogroup', 'aria-label': 'Preisstufe' }, ...knoepfe),
+      el('h3', { text: tr('Preistafel') }),
+      el('div', { class: 'ps-wahl', role: 'radiogroup', 'aria-label': tr('Preisstufe') }, ...knoepfe),
       el('p', { class: 'hm-gb-klein ps-wirkung' }, el('b', { text: `${P.TEXTE[jetzt]?.name ?? jetzt}: ` }), wirkung.join(' · ')),
       el('p', { class: 'hm-gb-klein ps-status', text: status }));
-    if (preise) teil.querySelector('.ps-wahl').setAttribute('title', `Preise für ein ${BEISPIEL_LAENGE}-m-Boot ohne Wünsche`);
+    if (preise) teil.querySelector('.ps-wahl').setAttribute('title', tr('Preise für ein {BEISPIEL_LAENGE}-m-Boot ohne Wünsche', { BEISPIEL_LAENGE }));
     return teil;
   }
 
@@ -171,7 +172,7 @@ export async function init(game) {
   function karteZeige(art, titel, text, knoepfe = []) {
     karte.replaceChildren(
       el('div', { class: 'ps-kopf' }, bild(MUENZEN[stufe()] ?? 'muenze', 24), el('div', {}, el('strong', { text: titel }), el('span', { text }))),
-      el('div', { class: 'ps-knoepfe' }, ...knoepfe, el('button', { type: 'button', class: 'hm-knopf', onclick: karteZu, text: knoepfe.length ? 'Später' : 'Gut' })));
+      el('div', { class: 'ps-knoepfe' }, ...knoepfe, el('button', { type: 'button', class: 'hm-knopf', onclick: karteZu, text: knoepfe.length ? tr('Später') : tr('Gut') })));
     clearTimeout(timer);
     timer = 0;
     rest = (STEHT_SEKUNDEN[art] ?? 8) * 1000;
@@ -211,8 +212,8 @@ export async function init(game) {
     if (d.ausbau) {
       if (m.gesehenAusbau === s.stage) return;
       m.gesehenAusbau = s.stage;
-      karteZeige('frage', 'Neue Hafenstufe, neue Preise?', `Bis jetzt: ${P.TEXTE[stufe()]?.name ?? stufe()}. Nach dem Ausbau darfst du neu wählen.`,
-        [el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => { karteZu(); oeffnen(); }, text: 'Preistafel' })]);
+      karteZeige('frage', tr('Neue Hafenstufe, neue Preise?'), tr('Bis jetzt: {x}. Nach dem Ausbau darfst du neu wählen.', { x: P.TEXTE[stufe()]?.name ?? stufe() }),
+        [el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => { karteZu(); oeffnen(); }, text: tr('Preistafel') })]);
       return;
     }
     if (m.gesehen === d.jahr) return;
@@ -220,11 +221,11 @@ export async function init(game) {
     if (!sz.winter && !erstes) return;
     m.gesehen = d.jahr;
     const name = P.TEXTE[stufe()]?.name ?? stufe();
-    karteZeige('frage', erstes ? 'Neu: Preistafel am Hafenbüro' : `Preise für Saison ${d.jahr}`,
+    karteZeige('frage', erstes ? tr('Neu: Preistafel am Hafenbüro') : tr('Preise für Saison {jahr}', { jahr: d.jahr }),
       erstes
-        ? 'Günstig lockt mehr Boote, gehoben bringt mehr Liegegeld. Du entscheidest einmal je Saison.'
-        : `Bis jetzt: ${name}. Ohne neue Wahl bleibt es dabei.`,
-      [el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => { karteZu(); oeffnen(); }, text: 'Preistafel' })]);
+        ? tr('Günstig lockt mehr Boote, gehoben bringt mehr Liegegeld. Du entscheidest einmal je Saison.')
+        : tr('Bis jetzt: {name}. Ohne neue Wahl bleibt es dabei.', { name }),
+      [el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: () => { karteZu(); oeffnen(); }, text: tr('Preistafel') })]);
   }
   game.on('sim:dayStart', () => setTimeout(vielleichtFragen, 3500));
   game.on('sim:built', (e) => { if (e?.id === 'office') setTimeout(vielleichtFragen, 2500); });

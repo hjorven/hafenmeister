@@ -13,6 +13,7 @@ import { FLAGGE_B, FLAGGE_H, flaggeZeichnen, flaggeSauber } from '../data/hafenf
 import { init as fensterInit } from '../ui/hafenflagge.js';
 import { punkt, PLAN_M } from '../render/landschaft/gelaende.js';
 import { region as regionNach } from '../render/landschaft/regionen.js';
+import { tr } from '../i18n.js';
 
 const TINTE = '#24364a';
 const HOLZ = '#9a6b43';
@@ -153,7 +154,7 @@ export async function init(game) {
       g.add(p);
     }
     const malen = () => {
-      schildMalen(canvas, { name: nameVon(game) || 'Mein Hafen', flagge, zeile });
+      schildMalen(canvas, { name: nameVon(game) || tr('Mein Hafen'), flagge, zeile });
       tex.needsUpdate = true;
     };
     return { g, malen };
@@ -167,7 +168,7 @@ export async function init(game) {
   // ------------------------------------------------------------------ Willkommensschild an der Einfahrt
   const einfahrt = new THREE.Group();
   einfahrt.name = 'hafenflagge-einfahrt';
-  const willkommen = schildObjekt(6.4, 1.8, 1.1, 'Willkommen in');
+  const willkommen = schildObjekt(6.4, 1.8, 1.1, tr('Willkommen in'));
   einfahrt.add(willkommen.g);
   // Kleiner Mast mit Flagge daneben
   const kleinMast = new THREE.Group();

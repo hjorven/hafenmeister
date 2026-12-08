@@ -19,6 +19,7 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { seasonOf } from '../events/scheduler.js';
 import { YEAR } from '../data/events.js';
+import { tr } from '../i18n.js';
 
 export const FEST = ECONOMY.ereignisse.hafenfest ?? null;
 export const EIGEN = FEST?.eigen ?? null;
@@ -28,21 +29,21 @@ export const VORLAUF = EIGEN?.vorlauf ?? 2;
 
 /** Namen und kurze Texte der Teile (ohne Zahlen, die stehen in economy.js) */
 export const TEIL_TEXTE = {
-  schmuck: { name: 'Schmuck', text: 'Wimpelketten über den Stegen. Gäste bewerten besser.' },
-  musik: { name: 'Musik', text: 'Kapelle auf einer Bühne am Hafen. Viel mehr Besucher.' },
-  markt: { name: 'Marktstände', text: 'Stände am Hafen zahlen Standgeld, Versorgung verdient mehr.' },
-  feuerwerk: { name: 'Feuerwerk', text: 'Abends Feuerwerk. Crews bleiben eine Nacht länger.' },
+  schmuck: { name: tr('Schmuck'), text: tr('Wimpelketten über den Stegen. Gäste bewerten besser.') },
+  musik: { name: tr('Musik'), text: tr('Kapelle auf einer Bühne am Hafen. Viel mehr Besucher.') },
+  markt: { name: tr('Marktstände'), text: tr('Stände am Hafen zahlen Standgeld, Versorgung verdient mehr.') },
+  feuerwerk: { name: tr('Feuerwerk'), text: tr('Abends Feuerwerk. Crews bleiben eine Nacht länger.') },
 };
 
 /** Warum ein Tag nicht geht (Gründe aus scheduler.eigenFrei) */
 export const GRUND_TEXTE = {
-  saison: 'außerhalb der Festzeit',
-  vorlauf: 'zu kurzfristig',
-  ereignis: 'zu nah an einem anderen Ereignis',
-  fest: 'zu nah an einem festen Fest',
-  gross: 'freihalten für die Hanse-Woche',
-  gesetzt: 'schon ein Fest angesetzt',
-  vorbei: 'schon vorbei',
+  saison: tr('außerhalb der Festzeit'),
+  vorlauf: tr('zu kurzfristig'),
+  ereignis: tr('zu nah an einem anderen Ereignis'),
+  fest: tr('zu nah an einem festen Fest'),
+  gross: tr('freihalten für die Hanse-Woche'),
+  gesetzt: tr('schon ein Fest angesetzt'),
+  vorbei: tr('schon vorbei'),
 };
 
 const ABENDE = 4;          // so viele normale Abende zählen für den Vergleich in der Bilanz

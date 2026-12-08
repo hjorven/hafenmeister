@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MODELS, TYPES } from '../../data/boats/m.js';
+import { tr } from '../../i18n.js';
 
 // ------------------------------------------------------------------ Materialien
 
@@ -1052,7 +1053,7 @@ const KIND = { M1: 'sail', M2: 'sail', M3: 'motor', M4: 'motor' };
  */
 export function buildBoat(model, { palette = 0, sails = false, id = null } = {}) {
   if (typeof model === 'string') model = MODELS.find((m) => m.id === model);
-  if (!model) throw new Error('Unbekanntes M-Modell');
+  if (!model) throw new Error(tr('Unbekanntes M-Modell'));
   const look = model.look;
   const n = model.palettes.length;
   const pal = model.palettes[((palette % n) + n) % n];

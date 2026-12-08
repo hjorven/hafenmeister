@@ -9,12 +9,13 @@
 import { VORRANG } from './meldungen.js';
 import { wunschName } from './vorschau.js';
 import { HAV, HELFER, GRUENDE } from '../features/havarie.js';
+import { tr } from '../i18n.js';
 
 const BESTAETIGT_S = 6;
 const NACHRICHT_S = 5;
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const meter = (m) => `${String(Math.round(m * 10) / 10).replace('.', ',')} m`;
-const liste = (l) => (l.length <= 1 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}`);
+const liste = (l) => (l.length <= 1 ? l.join('') : tr('{join} und {x}', { join: l.slice(0, -1).join(', '), x: l[l.length - 1] }));
 const GOLD = '#ffd23f';
 
 const CSS = `
@@ -46,15 +47,15 @@ body.card-open #hm-havarie { display: none !important; }
 
 /** Wer schleppt, als Satzanfang: "ein Fischer", "das Arbeitsboot", "die Seenotretter". */
 export function helferWer(art) {
-  return { fischer: 'ein Fischer', arbeitsboot: 'das Arbeitsboot', seenotretter: 'die Seenotretter' }[art] ?? 'ein Helfer';
+  return { fischer: tr('ein Fischer'), arbeitsboot: tr('das Arbeitsboot'), seenotretter: tr('die Seenotretter') }[art] ?? tr('ein Helfer');
 }
 
 /** Satz zum Havaristen, zum Beispiel "Kajütmotorboot, 7,5 m, hat Motorschaden. Möchte Strom." */
 export function havarieSatz(h) {
   const b = h.boot;
   const art = b.bootsname ? `${b.name}, ` : '';
-  const w = b.wishes?.length ? ` Möchte ${liste(b.wishes.map(wunschName))}.` : '';
-  return `${art}${meter(b.length)}, ${GRUENDE[h.grund]?.satz ?? 'hat einen Schaden'}.${w}`;
+  const w = b.wishes?.length ? tr(' Möchte {liste}.', { liste: liste(b.wishes.map(wunschName)) }) : '';
+  return `${art}${meter(b.length)}, ${GRUENDE[h.grund]?.satz ?? tr('hat einen Schaden')}.${w}`;
 }
 
 export function initHavarieMeldung(game) {
@@ -143,32 +144,32 @@ export function initHavarieMeldung(game) {
     if (art === 'nachricht' && nachricht) {
       titel.textContent = nachricht.titel;
       satz.textContent = nachricht.satz;
-      knoepfe.append(knopf('Gut', true, schliessen));
+      knoepfe.append(knopf(tr('Gut'), true, schliessen));
     } else if (art === 'bestaetigt' && h) {
-      titel.textContent = `Box ${h.platz} ist frei gehalten`;
-      const name = h.boot.bootsname ? `„${h.boot.bootsname}“` : 'den Havaristen';
+      titel.textContent = tr('Box {platz} ist frei gehalten', { platz: h.platz });
+      const name = h.boot.bootsname ? `„${h.boot.bootsname}“` : tr('den Havaristen');
       const wer = helferWer(h.helfer);
-      satz.textContent = `${wer[0].toUpperCase()}${wer.slice(1)} ${h.helfer === 'seenotretter' ? 'schleppen' : 'schleppt'} ${name} herein. Die letzten Meter verholt die Crew selbst.`;
-      knoepfe.append(knopf('Gut', true, schliessen), knopf('Zeigen', false, zeigeHavarist));
+      satz.textContent = tr('{toUpperCase}{slice} {x} {name} herein. Die letzten Meter verholt die Crew selbst.', { toUpperCase: wer[0].toUpperCase(), slice: wer.slice(1), x: h.helfer === 'seenotretter' ? 'schleppen' : 'schleppt', name });
+      knoepfe.append(knopf(tr('Gut'), true, schliessen), knopf(tr('Zeigen'), false, zeigeHavarist));
     } else if (art === 'frage' && h) {
-      const name = h.boot.bootsname ? `„${h.boot.bootsname}“` : 'Ein Boot';
-      titel.textContent = `Notruf: ${name} treibt vor der Einfahrt`;
+      const name = h.boot.bootsname ? `„${h.boot.bootsname}“` : tr('Ein Boot');
+      titel.textContent = tr('Notruf: {name} treibt vor der Einfahrt', { name });
       const helfer = hv.helfer();
       const lohn = HAV?.schlepplohn?.[h.boot.size] ?? 0;
       const werft = hv.werft?.();
       const wer = helferWer(helfer);
-      let s = `${havarieSatz(h)} ${wer[0].toUpperCase()}${wer.slice(1)} ${helfer === 'seenotretter' ? 'schleppen' : 'schleppt'} ihn in die Box, die du ihm gibst.`;
-      s += ` Bringt ${euro(lohn)} Schlepplohn${werft ? ', Arbeit für die Werft' : ''} und einen Stammgast.`;
+      let s = tr('{havarieSatz} {toUpperCase}{slice} {x} ihn in die Box, die du ihm gibst.', { havarieSatz: havarieSatz(h), toUpperCase: wer[0].toUpperCase(), slice: wer.slice(1), x: helfer === 'seenotretter' ? 'schleppen' : 'schleppt' });
+      s += tr(' Bringt {euro} Schlepplohn{x} und einen Stammgast.', { euro: euro(lohn), x: werft ? tr(', Arbeit für die Werft') : '' });
       satz.textContent = s;
       if (frei.length) {
         const i = auswahl % frei.length;
-        knoepfe.append(knopf(`Box ${frei[i]}`, true, () => waehle(frei[i])));
-        if (frei.length > 1) knoepfe.append(knopf('Andere', false, () => { auswahl = i + 1; zeigePlatz(frei[(i + 1) % frei.length]); zeichne(); }));
+        knoepfe.append(knopf(tr('Box {x}', { x: frei[i] }), true, () => waehle(frei[i])));
+        if (frei.length > 1) knoepfe.append(knopf(tr('Andere'), false, () => { auswahl = i + 1; zeigePlatz(frei[(i + 1) % frei.length]); zeichne(); }));
       } else {
-        satz.textContent += ' Gerade ist keine passende Box frei.';
-        knoepfe.append(knopf('Zeigen', true, zeigeHavarist));
+        satz.textContent += tr(' Gerade ist keine passende Box frei.');
+        knoepfe.append(knopf(tr('Zeigen'), true, zeigeHavarist));
       }
-      knoepfe.append(knopf('Ablehnen', false, ablehnen));
+      knoepfe.append(knopf(tr('Ablehnen'), false, ablehnen));
       const f = document.createElement('div');
       f.className = 'hv-frist';
       f.append(document.createElement('i'));
@@ -263,8 +264,8 @@ export function initHavarieMeldung(game) {
     fristZeichnen();
     if (art === 'frage' && sichtbar >= frist()) {
       hv.ablehnen('frist');
-      const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : 'Der Havarist';
-      melde(`${name} wird abgeschleppt`, 'Niemand hat geantwortet: Ein Helfer aus dem Nachbarhafen holt ihn. Beim nächsten Notruf schneller eine Box geben.');
+      const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : tr('Der Havarist');
+      melde(tr('{name} wird abgeschleppt', { name }), tr('Niemand hat geantwortet: Ein Helfer aus dem Nachbarhafen holt ihn. Beim nächsten Notruf schneller eine Box geben.'));
       return;
     }
     if (art === 'bestaetigt' && sichtbar >= BESTAETIGT_S) schliessen();
@@ -280,20 +281,20 @@ export function initHavarieMeldung(game) {
   // In der Box fest: Schlepplohn über dem Boot, mit Werft auch die Reparatur
   game.on('sim:havarie', (e) => {
     if (e?.phase === 'fest') {
-      const teile = [`Eingeschleppt: +${euro(e.lohn ?? 0)}`];
+      const teile = [tr('Eingeschleppt: +{euro}', { euro: euro(e.lohn ?? 0) })];
       setTimeout(() => game.flugtext?.(e.boatId, teile.join(''), true), 400);
-      if (e.werft) setTimeout(() => game.flugtext?.(e.boatId, 'Die Werft repariert ihn', true), 2600);
+      if (e.werft) setTimeout(() => game.flugtext?.(e.boatId, tr('Die Werft repariert ihn'), true), 2600);
     }
     if (e?.phase === 'weg' && e.grund === 'abend' && e.sichtbar) {
       const h = heute() ?? sim.state?.modules?.havarie?.heute;
-      const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : 'Der Havarist';
-      melde(`${name} wird abgeschleppt`, 'Am Abend holt ihn ein Helfer aus dem Nachbarhafen.');
+      const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : tr('Der Havarist');
+      melde(tr('{name} wird abgeschleppt', { name }), tr('Am Abend holt ihn ein Helfer aus dem Nachbarhafen.'));
     }
     if (e?.phase === 'treibt' && e.neu) { zuletzt = null; }
     if (e?.phase === 'weg' && e.grund === 'voll') {
       const h = heute();
-      const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : 'Der Havarist';
-      melde(`${name} findet keine Box`, 'Alle passenden Boxen sind belegt: Ein Helfer bringt ihn in einen anderen Hafen.');
+      const name = h?.boot?.bootsname ? `„${h.boot.bootsname}“` : tr('Der Havarist');
+      melde(tr('{name} findet keine Box', { name }), tr('Alle passenden Boxen sind belegt: Ein Helfer bringt ihn in einen anderen Hafen.'));
     }
   });
 

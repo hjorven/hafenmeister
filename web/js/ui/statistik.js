@@ -14,6 +14,7 @@
 import * as daten from '../features/statistik-daten.js';
 import { regelnBereit } from '../features/regeln-bereit.js';
 import { einFenster } from './fenster.js';
+import { tr } from '../i18n.js';
 
 const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
@@ -37,9 +38,9 @@ function el(tag, attrs = {}, ...kids) {
 /** Ein Satz, was die Zahlen sagen (höchstens einer, der wichtigste zuerst). */
 export function hinweis(z) {
   if (!z || z.tage < 3) return null;
-  if (z.volleNaechte >= 5) return `In ${z.volleNaechte} Nächten war jeder Platz belegt. Mehr Plätze würden sich lohnen.`;
-  if (z.weggefahren >= 5 && z.weggefahren >= z.angelegt * 0.2) return `${z.weggefahren} Boote sind weitergefahren. Wartebojen und schnelles Zuweisen halten sie im Hafen.`;
-  if (z.belegung != null && z.belegung < 0.4) return 'Viele Plätze bleiben nachts leer. Ein besserer Ruf und passende Services locken mehr Gäste.';
+  if (z.volleNaechte >= 5) return tr('In {volleNaechte} Nächten war jeder Platz belegt. Mehr Plätze würden sich lohnen.', { volleNaechte: z.volleNaechte });
+  if (z.weggefahren >= 5 && z.weggefahren >= z.angelegt * 0.2) return tr('{weggefahren} Boote sind weitergefahren. Wartebojen und schnelles Zuweisen halten sie im Hafen.', { weggefahren: z.weggefahren });
+  if (z.belegung != null && z.belegung < 0.4) return tr('Viele Plätze bleiben nachts leer. Ein besserer Ruf und passende Services locken mehr Gäste.');
   return null;
 }
 
@@ -53,7 +54,7 @@ export async function init(game) {
   const root = document.getElementById('game') || document.body;
   const karte = el('section', { id: 'hm-statistik', class: 'hm-st hm-px', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'hm-st-titel', hidden: true });
   // Ins Menü räumt ui/oberflaeche.js den Knopf ein (Liste MENUE)
-  const menueKnopf = el('button', { type: 'button', id: 'btn-statistik', class: 'hm-zeile', hidden: true, onclick: () => (offen ? schliessen() : oeffnen()) }, 'Statistik');
+  const menueKnopf = el('button', { type: 'button', id: 'btn-statistik', class: 'hm-zeile', hidden: true, onclick: () => (offen ? schliessen() : oeffnen()) }, tr('Statistik'));
   root.append(karte, menueKnopf);
 
   const api = await regelnBereit(game);
@@ -114,16 +115,16 @@ export async function init(game) {
         type: 'button',
         class: `hm-st-saeule${t.winter ? ' winter' : ''}${t.laufend ? ' laufend' : ''}${t.tag === waehle ? ' an' : ''}${t.tag === best ? ' best' : ''}${neueSaison ? ' neu' : ''}`,
         'data-tag': t.tag,
-        'aria-label': `Tag ${t.tag}: ${euro(t.summe)}${t.laufend ? ' bis jetzt' : ''}`,
+        'aria-label': tr('Tag {tag}: {euro}{x}', { tag: t.tag, euro: euro(t.summe), x: t.laufend ? tr(' bis jetzt') : '' }),
         'aria-pressed': String(t.tag === waehle),
         onclick: () => { gewaehlt = t.tag; zeichne(); },
       }, el('span', { class: 'hm-st-stapel' }, ...teile.reverse()));
     });
-    return el('div', { class: 'hm-st-diagramm hm-st-geld', role: 'group', 'aria-label': 'Einnahmen je Tag' }, ...reihen);
+    return el('div', { class: 'hm-st-diagramm hm-st-geld', role: 'group', 'aria-label': tr('Einnahmen je Tag') }, ...reihen);
   }
 
   function belegungSaeulen(tage, waehle) {
-    return el('div', { class: 'hm-st-diagramm hm-st-belegung', role: 'group', 'aria-label': 'Belegung je Nacht' },
+    return el('div', { class: 'hm-st-diagramm hm-st-belegung', role: 'group', 'aria-label': tr('Belegung je Nacht') },
       ...tage.map((t) => {
         const b = t.belegung;
         const kids = b && b.plaetze ? [
@@ -134,7 +135,7 @@ export async function init(game) {
           type: 'button', tabindex: '-1',
           class: `hm-st-saeule${t.winter ? ' winter' : ''}${t.laufend ? ' laufend' : ''}${t.tag === waehle ? ' an' : ''}${b && b.anteil >= daten.VOLL_AB ? ' voll' : ''}`,
           'data-tag': t.tag,
-          'aria-label': b ? `Nacht ${t.tag}: ${prozent(b.anteil)} belegt` : `Nacht ${t.tag}`,
+          'aria-label': b ? tr('Nacht {tag}: {prozent} belegt', { tag: t.tag, prozent: prozent(b.anteil) }) : tr('Nacht {tag}', { tag: t.tag }),
           onclick: () => { gewaehlt = t.tag; zeichne(); },
         }, el('span', { class: 'hm-st-stapel' }, ...kids));
       }));
@@ -144,10 +145,10 @@ export async function init(game) {
     const r = ctx().rules;
     const teile = daten.quellenSumme([t]).map((q) => `${q.name} ${euro(q.summe)}`);
     const b = t.belegung;
-    const bel = b ? `${t.laufend ? 'Jetzt' : 'Nachts'} ${prozent(b.anteil)} belegt (${b.gaeste + b.dauer} von ${b.plaetze} Plätzen${b.dauer ? `, ${b.dauer} Dauerlieger` : ''})` : null;
-    const wann = t.winter ? `Winter, Saison ${t.jahr}` : `Saison ${t.jahr}, Tag ${t.saisonTag} von ${r.seasonDays}`;
-    return { kopf: `Tag ${t.tag}${t.laufend ? ' bis jetzt' : ''}`, wann, geld: t.summe > 0 ? `${euro(t.summe)}: ${teile.join(', ')}` : 'Kein Geld eingenommen.', bel,
-      weg: t.weggefahren > 0 ? `${t.weggefahren} ${t.weggefahren === 1 ? 'Boot' : 'Boote'} weitergefahren` : null };
+    const bel = b ? tr('{x} {prozent} belegt ({x2} von {plaetze} Plätzen{x3})', { x: t.laufend ? tr('Jetzt') : tr('Nachts'), prozent: prozent(b.anteil), x2: b.gaeste + b.dauer, plaetze: b.plaetze, x3: b.dauer ? tr(', {dauer} Dauerlieger', { dauer: b.dauer }) : '' }) : null;
+    const wann = t.winter ? tr('Winter, Saison {jahr}', { jahr: t.jahr }) : tr('Saison {jahr}, Tag {saisonTag} von {seasonDays}', { jahr: t.jahr, saisonTag: t.saisonTag, seasonDays: r.seasonDays });
+    return { kopf: tr('Tag {tag}{x}', { tag: t.tag, x: t.laufend ? tr(' bis jetzt') : '' }), wann, geld: t.summe > 0 ? `${euro(t.summe)}: ${teile.join(', ')}` : tr('Kein Geld eingenommen.'), bel,
+      weg: t.weggefahren > 0 ? `${t.weggefahren} ${t.weggefahren === 1 ? tr('Boot') : tr('Boote')} weitergefahren` : null };
   }
 
   function kachel(wert, name, klasse = '') {
@@ -161,15 +162,15 @@ export async function init(game) {
       const vor = alle[i + 1]?.jahr === s.jahr - 1 ? alle[i + 1] : null;
       const plus = daten.vergleich(s.einnahmen, vor?.einnahmen);
       return el('tr', {},
-        el('td', {}, `Saison ${s.jahr}`),
-        el('td', {}, euro(s.einnahmen), plus != null ? el('small', { class: plus > 0 ? 'auf' : plus < 0 ? 'ab' : '' }, ` ${plus > 0 ? '+' : plus < 0 ? '−' : '±'}${Math.abs(plus)} %`) : null),
+        el('td', {}, tr('Saison {jahr}', { jahr: s.jahr })),
+        el('td', {}, euro(s.einnahmen), plus != null ? el('small', { class: plus > 0 ? tr('auf') : plus < 0 ? 'ab' : '' }, ` ${plus > 0 ? '+' : plus < 0 ? '−' : '±'}${Math.abs(plus)} %`) : null),
         el('td', {}, s.belegung != null ? prozent(s.belegung) : '–'),
         el('td', {}, s.bewertung != null ? num1(s.bewertung) : '–'));
     });
     return el('div', { class: 'hm-st-block' },
-      el('h3', {}, 'Saisons'),
+      el('h3', {}, tr('Saisons')),
       el('table', { class: 'hm-st-saisons' },
-        el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', {}, 'Einnahmen'), el('th', {}, 'Belegung'), el('th', {}, 'Anker'))),
+        el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', {}, tr('Einnahmen')), el('th', {}, tr('Belegung')), el('th', {}, tr('Anker')))),
         el('tbody', {}, ...zeilen)));
   }
 
@@ -184,29 +185,29 @@ export async function init(game) {
     const kopf = el('header', { class: 'hm-st-kopf' },
       el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-statistik)' }),
       el('div', { class: 'hm-st-kopftext' },
-        el('h2', { id: 'hm-st-titel' }, 'Statistik'),
-        el('p', {}, !tage.length ? 'Erster Tag' : tage.length === 1 ? (tage[0].laufend ? 'Heute' : `Tag ${tage[0].tag}`)
-          : `Tag ${tage[0].tag} bis ${tage.at(-1).laufend ? `heute (Tag ${tage.at(-1).tag})` : tage.at(-1).tag}`)),
-      el('button', { type: 'button', class: 'hm-zu hm-st-zu', 'aria-label': 'Statistik schließen', title: 'Schließen (Esc)', onclick: schliessen }));
+        el('h2', { id: 'hm-st-titel' }, tr('Statistik')),
+        el('p', {}, !tage.length ? tr('Erster Tag') : tage.length === 1 ? (tage[0].laufend ? tr('Heute') : tr('Tag {tag}', { tag: tage[0].tag }))
+          : tr('Tag {tag} bis {x}', { tag: tage[0].tag, x: tage.at(-1).laufend ? tr('heute (Tag {tag})', { tag: tage.at(-1).tag }) : tage.at(-1).tag }))),
+      el('button', { type: 'button', class: tr('hm-zu hm-st-zu'), 'aria-label': tr('Statistik schließen'), title: tr('Schließen (Esc)'), onclick: schliessen }));
 
     // Nur der laufende erste Tag ohne Einnahmen: statt zwei leerer Kästen ein Satz (Zusammenspiel 2)
     if (!tage.length || (tage.length === 1 && tage[0].laufend && !z.summe)) {
-      karte.replaceChildren(kopf, el('p', { class: 'hm-st-leer' }, 'Die Statistik füllt sich, sobald die ersten Boote zahlen, und zeigt ab dem ersten Abend auch die Belegung.'));
+      karte.replaceChildren(kopf, el('p', { class: 'hm-st-leer' }, tr('Die Statistik füllt sich, sobald die ersten Boote zahlen, und zeigt ab dem ersten Abend auch die Belegung.')));
       return;
     }
 
     const kacheln = el('div', { class: 'hm-st-kacheln' },
-      kachel(euro(z.summe), `in ${tage.length} ${tage.length === 1 ? 'Tag' : 'Tagen'}`),
+      kachel(euro(z.summe), `in ${tage.length} ${tage.length === 1 ? tr('Tag') : tr('Tagen')}`),
       kachel(euro(z.schnitt), 'je Saisontag'),
-      kachel(z.belegung != null ? prozent(z.belegung) : '–', z.geschaetzt ? 'belegt, geschätzt' : 'nachts belegt'));
+      kachel(z.belegung != null ? prozent(z.belegung) : '–', z.geschaetzt ? tr('belegt, geschätzt') : 'nachts belegt'));
 
     const legende = el('p', { class: 'hm-st-legende' },
       ...quellen.map((q) => el('span', { 'data-q': q.id }, el('i', { 'aria-hidden': 'true' }), `${q.name} ${euro(q.summe)}`, el('small', {}, ` ${Math.round(q.anteil * 100)} %`))));
 
     const achse = el('div', { class: 'hm-st-achse', 'aria-hidden': 'true' },
-      el('span', {}, `Tag ${tage[0].tag}`),
-      z.winterTage ? el('span', { class: 'hm-st-winter-legende' }, el('i'), 'Winter') : null,
-      el('span', {}, tage.at(-1).laufend ? 'heute' : `Tag ${tage.at(-1).tag}`));
+      el('span', {}, tr('Tag {tag}', { tag: tage[0].tag })),
+      z.winterTage ? el('span', { class: 'hm-st-winter-legende' }, el('i'), tr('Winter')) : null,
+      el('span', {}, tage.at(-1).laufend ? tr('heute') : tr('Tag {tag}', { tag: tage.at(-1).tag })));
 
     const info = t ? tagText(t) : null;
     const tagBlock = info ? el('div', { class: 'hm-st-tag', role: 'status' },
@@ -215,9 +216,9 @@ export async function init(game) {
       info.bel ? el('p', {}, info.bel) : null,
       info.weg ? el('p', { class: 'warn' }, info.weg) : null,
       !t.laufend && game.tagesabschluss?.zeige ? el('button', {
-        type: 'button', class: 'hm-knopf hm-px hm-st-zum-tag',
+        type: 'button', class: tr('hm-knopf hm-px hm-st-zum-tag'),
         onclick: () => { schliessen(); game.tagesabschluss.zeige(t.tag); },
-      }, 'Tagesabschluss dieses Tages') : null) : null;
+      }, tr('Tagesabschluss dieses Tages')) : null) : null;
 
     const satz = hinweis(z);
     // replaceChildren schreibt null als Text: leere Teile vorher weglassen
@@ -225,16 +226,16 @@ export async function init(game) {
       kopf,
       kacheln,
       el('div', { class: 'hm-st-block' },
-        el('h3', {}, 'Einnahmen nach Quelle'),
+        el('h3', {}, tr('Einnahmen nach Quelle')),
         saeulen(tage, waehle),
         legende),
       el('div', { class: 'hm-st-block' },
-        el('h3', {}, 'Belegung der Liegeplätze'),
+        el('h3', {}, tr('Belegung der Liegeplätze')),
         belegungSaeulen(tage, waehle),
         el('p', { class: 'hm-st-legende' },
-          el('span', { 'data-q': 'gast' }, el('i', { 'aria-hidden': 'true' }), 'Gäste'),
-          el('span', { 'data-q': 'dauer' }, el('i', { 'aria-hidden': 'true' }), 'Dauerlieger'),
-          z.volleNaechte ? el('span', {}, `${z.volleNaechte} ${z.volleNaechte === 1 ? 'Nacht' : 'Nächte'} voll`) : null),
+          el('span', { 'data-q': 'gast' }, el('i', { 'aria-hidden': 'true' }), tr('Gäste')),
+          el('span', { 'data-q': 'dauer' }, el('i', { 'aria-hidden': 'true' }), tr('Dauerlieger')),
+          z.volleNaechte ? el('span', {}, `${z.volleNaechte} ${z.volleNaechte === 1 ? tr('Nacht') : tr('Nächte')} voll`) : null),
         achse),
       tagBlock,
       satz ? el('p', { class: 'hm-st-hinweis' }, satz) : null,

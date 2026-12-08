@@ -28,6 +28,7 @@
 // plan ist das angekündigte oder laufende Ereignis: { id, startDay, endDay }.
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
+import { tr } from '../i18n.js';
 
 export const REGATTA = ECONOMY.ereignisse.regatta?.vorbereiten ?? { plaetze: {}, startgeld: {} };
 export const HANSE = ECONOMY.ereignisse.hansewoche?.vorbereiten ?? { plaetze: {}, festgeld: {} };
@@ -302,9 +303,9 @@ const plural = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 
 export const NAMEN = {
-  sturm: 'Sturm', regatta: 'Regatta', hansewoche: 'Hanse-Woche', mittsommer: 'Mittsommer',
-  heringstage: 'Heringstage', holzboote: 'Holzboot-Treffen', hafenfest: 'Hafenfest',
-  krabbenfest: 'Krabbenfest', matjestage: 'Matjestage', kutterkorso: 'Kutterkorso',
+  sturm: tr('Sturm'), regatta: tr('Regatta'), hansewoche: tr('Hanse-Woche'), mittsommer: tr('Mittsommer'),
+  heringstage: tr('Heringstage'), holzboote: tr('Holzboot-Treffen'), hafenfest: tr('Hafenfest'),
+  krabbenfest: tr('Krabbenfest'), matjestage: tr('Matjestage'), kutterkorso: tr('Kutterkorso'),
 };
 export const SYMBOL = { regatta: 'regatta', hansewoche: 'kogge', mittsommer: 'feuer', heringstage: 'fisch', holzboote: 'holzboot', hafenfest: 'fest',
   krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter' };
@@ -312,8 +313,8 @@ export const SYMBOL = { regatta: 'regatta', hansewoche: 'kogge', mittsommer: 'fe
 /** Was die Bauten gebracht haben, als kurzer Satz (oder '') */
 export function bauSatz(eventId, bau = {}, fehlt = [], name = (id) => id) {
   const teile = Object.entries(bau).filter(([, g]) => g > 0).sort((a, b) => b[1] - a[1]).map(([id, g]) => `${name(id)} ${euro(g)}`);
-  if (teile.length) return `Deine Bauten brachten ${teile.slice(0, 3).join(', ')}.`;
-  if (fehlt.length) return `Mit ${name(fehlt[0])} wäre mehr los gewesen.`;
+  if (teile.length) return tr('Deine Bauten brachten {join}.', { join: teile.slice(0, 3).join(', ') });
+  if (fehlt.length) return tr('Mit {name} wäre mehr los gewesen.', { name: name(fehlt[0]) });
   return '';
 }
 
@@ -323,32 +324,32 @@ export function ergebnisText(e, name = (id) => id) {
   const mit = (t) => [t, bau].filter(Boolean).join(' ');
   if (e.art === 'regatta' || GROSSE_FESTE.includes(e.art)) {
     const titel = `${NAMEN[e.art]} vorbei`;
-    const boot = e.art === 'regatta' ? ['Regattaboot lag', 'Regattaboote lagen'] : ['großes Schiff lag', 'große Schiffe lagen'];
-    const geld = e.art === 'regatta' ? 'Startgeld' : 'Festgeld';
+    const boot = e.art === 'regatta' ? [tr('Regattaboot lag'), tr('Regattaboote lagen')] : [tr('großes Schiff lag'), tr('große Schiffe lagen')];
+    const geld = e.art === 'regatta' ? tr('Startgeld') : tr('Festgeld');
     if (!e.vorbereitet) {
       // Mit Bauten reicht deren Satz (die Karte bleibt kurz), sonst der Tipp zum Freihalten
       if (bau) return { symbol: SYMBOL[e.art], titel, text: bau };
       return { symbol: SYMBOL[e.art], titel, text: (e.art === 'regatta'
-        ? 'Die Segler sind zufrieden gesegelt. Nächstes Mal Plätze freihalten: jedes Regattaboot darauf zahlt Startgeld.'
-        : 'Ein großes Fest. Nächstes Mal Plätze freihalten: jedes große Schiff darauf zahlt Festgeld.') };
+        ? tr('Die Segler sind zufrieden gesegelt. Nächstes Mal Plätze freihalten: jedes Regattaboot darauf zahlt Startgeld.')
+        : tr('Ein großes Fest. Nächstes Mal Plätze freihalten: jedes große Schiff darauf zahlt Festgeld.')) };
     }
     return {
       symbol: SYMBOL[e.art],
       titel,
       text: mit(e.teilnehmer > 0
-        ? `${plural(e.teilnehmer, boot[0], boot[1])} auf deinen ${e.plaetze} freigehaltenen Plätzen. ${geld}: ${euro(e.startgeld)}.`
-        : `Deine ${e.plaetze} freigehaltenen Plätze blieben leer. Die Schiffe fanden schon anderswo Platz.`),
+        ? tr('{plural} auf deinen {plaetze} freigehaltenen Plätzen. {geld}: {euro}.', { plural: plural(e.teilnehmer, boot[0], boot[1]), plaetze: e.plaetze, geld, euro: euro(e.startgeld) })
+        : tr('Deine {plaetze} freigehaltenen Plätze blieben leer. Die Schiffe fanden schon anderswo Platz.', { plaetze: e.plaetze })),
     };
   }
   if (e.art !== 'sturm') {
-    return { symbol: SYMBOL[e.art] ?? 'fest', titel: `${NAMEN[e.art] ?? 'Ereignis'} vorbei`, text: bau || 'Ein schöner Tag im Hafen.' };
+    return { symbol: SYMBOL[e.art] ?? 'fest', titel: `${NAMEN[e.art] ?? tr('Ereignis')} vorbei`, text: bau || tr('Ein schöner Tag im Hafen.') };
   }
-  const titel = 'Sturm überstanden';
+  const titel = tr('Sturm überstanden');
   if (e.draussen > 0) {
-    const folge = e.anker > 0 ? 'bewerten schlechter' : 'blieben gelassen: die Seenotretter hielten Wache';
-    const vorher = e.verholt > 0 ? `${plural(e.verholt, 'Gast lag', 'Gäste lagen')} sicher innen. ` : '';
-    return { symbol: 'sturm', titel, text: `${vorher}${plural(e.draussen, 'Gast lag', 'Gäste lagen')} an offenen Plätzen und ${folge}.` };
+    const folge = e.anker > 0 ? 'bewerten schlechter' : tr('blieben gelassen: die Seenotretter hielten Wache');
+    const vorher = e.verholt > 0 ? `${plural(e.verholt, tr('Gast lag'), tr('Gäste lagen'))} sicher innen. ` : '';
+    return { symbol: 'sturm', titel, text: tr('{vorher}{plural} an offenen Plätzen und {folge}.', { vorher, plural: plural(e.draussen, tr('Gast lag'), tr('Gäste lagen')), folge }) };
   }
-  if (e.verholt > 0) return { symbol: 'sturm', titel, text: `Alle Gäste lagen geschützt innen. ${plural(e.verholt, 'Boot', 'Boote')} hast du rechtzeitig verholt.` };
-  return { symbol: 'sturm', titel, text: 'Kein Gast lag an offenen Plätzen. Der Hafen hat den Sturm gut überstanden.' };
+  if (e.verholt > 0) return { symbol: 'sturm', titel, text: tr('Alle Gäste lagen geschützt innen. {plural} hast du rechtzeitig verholt.', { plural: plural(e.verholt, tr('Boot'), tr('Boote')) }) };
+  return { symbol: 'sturm', titel, text: tr('Kein Gast lag an offenen Plätzen. Der Hafen hat den Sturm gut überstanden.') };
 }

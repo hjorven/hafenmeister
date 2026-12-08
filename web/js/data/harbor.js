@@ -33,35 +33,36 @@
 // neue Felder werden nur angehaengt; format zaehlt hoch, wenn sich Bedeutungen aendern.
 
 import { stegbildAnwenden } from './stegbild.js';
+import { tr } from '../i18n.js';
 
 export const HAFEN = {
  "format": 1,
  "id": "nehrung",
- "name": "Hafen an der Nehrung",
+ "name": tr("Hafen an der Nehrung"),
  "region": "ostsee",
  "quelle": "skripte/konzeptbilder/hafen_von_oben.py",
  "einheiten": {
   "meterProEinheit": 0.62,
-  "x": "nach Osten",
-  "y": "nach Norden",
+  "x": tr("nach Osten"),
+  "y": tr("nach Norden"),
   "wasserlinie": 0,
-  "richtung": "Grad, 0 = Osten, 90 = Norden, zeigt wohin der Bug zeigt"
+  "richtung": tr("Grad, 0 = Osten, 90 = Norden, zeigt wohin der Bug zeigt")
  },
  "stege": {
-  "A": "Steg A",
-  "B": "Steg B",
-  "C": "Hauptsteg C",
-  "CS": "Stichsteg",
-  "D": "Schwimmsteg D",
-  "F": "Fischersteg",
-  "K": "Kai",
-  "FK": "Fischereikai",
-  "P": "Kreuzfahrtpier",
-  "MA": "Marineanleger",
-  "SK": "Seenotkreuzer",
-  "Y": "Yachtsteg",
-  "E": "Steg E",
-  "FA": "Fähranleger"
+  "A": tr("Steg A"),
+  "B": tr("Steg B"),
+  "C": tr("Hauptsteg C"),
+  "CS": tr("Stichsteg"),
+  "D": tr("Schwimmsteg D"),
+  "F": tr("Fischersteg"),
+  "K": tr("Kai"),
+  "FK": tr("Fischereikai"),
+  "P": tr("Kreuzfahrtpier"),
+  "MA": tr("Marineanleger"),
+  "SK": tr("Seenotkreuzer"),
+  "Y": tr("Yachtsteg"),
+  "E": tr("Steg E"),
+  "FA": tr("Fähranleger")
  },
  "plaetze": [
   {
@@ -6690,7 +6691,7 @@ export const HAFEN = {
  ],
  "stufen": {
   "1": {
-   "name": "Bootssteg am See",
+   "name": tr("Bootssteg am See"),
    "anzahl": {
     "S": 6,
     "gesamt": 6
@@ -6727,7 +6728,7 @@ export const HAFEN = {
    "dienste": []
   },
   "2": {
-   "name": "Dorfhafen am See",
+   "name": tr("Dorfhafen am See"),
    "anzahl": {
     "S": 11,
     "M": 19,
@@ -6838,7 +6839,7 @@ export const HAFEN = {
    "dienste": []
   },
   "3": {
-   "name": "Durchstich zur Ostsee",
+   "name": tr("Durchstich zur Ostsee"),
    "anzahl": {
     "S": 17,
     "M": 23,
@@ -7004,7 +7005,7 @@ export const HAFEN = {
    "dienste": []
   },
   "4": {
-   "name": "Marina",
+   "name": tr("Marina"),
    "anzahl": {
     "S": 17,
     "M": 27,
@@ -7318,7 +7319,7 @@ export const HAFEN = {
    ]
   },
   "5": {
-   "name": "Küstenmarina",
+   "name": tr("Küstenmarina"),
    "anzahl": {
     "S": 17,
     "M": 33,
@@ -7696,7 +7697,7 @@ export const HAFEN = {
    ]
   },
   "6": {
-   "name": "Seehafen",
+   "name": tr("Seehafen"),
    "anzahl": {
     "S": 17,
     "M": 33,
@@ -8126,7 +8127,7 @@ export const HAFEN = {
    ]
   },
   "7": {
-   "name": "Hafenstadt",
+   "name": tr("Hafenstadt"),
    "anzahl": {
     "S": 17,
     "M": 33,
@@ -8614,7 +8615,7 @@ export const HAFEN = {
    ]
   },
   "8": {
-   "name": "Fährhafen",
+   "name": tr("Fährhafen"),
    "anzahl": {
     "S": 17,
     "M": 33,

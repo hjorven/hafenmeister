@@ -19,6 +19,7 @@ import { flaggenSvg, flaggeFuer } from '../data/signalflaggen.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { isRaftBerth } from '../sim.js';
 import { VORRANG } from '../ui/meldungen.js';
+import { tr } from '../i18n.js';
 
 const MELDUNG_ID = 'hafenwissen';
 const MELDUNG_DAUER = 3800;
@@ -49,27 +50,7 @@ function bildUrl(e, schatten) {
   return u;
 }
 
-const CSS = `
-.hm-hw-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
-.hm-hw-raster .hm-lb-karte { min-height: 100%; align-content: start; }
-.hm-hw-bild { width: 64px; height: 64px; image-rendering: pixelated; }
-.hm-hw-bild.flagge { width: 68px; height: 48px; margin: 8px 0; }
-.hm-hw-bild.schatten { opacity: 0.4; }
-.hm-hw-bild.gross { width: 128px; height: 128px; }
-.hm-hw-bild.flagge.gross { width: 170px; height: 120px; margin: 4px 0; }
-.hm-hw-sb p { max-width: 46ch; }
-.hm-hw-sb .hm-hw-echt { padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }
-.hm-hw-sb .hm-hw-hier { padding: 6px 8px; background: #f7e3a6; }
-.hm-hw-meldung-bild { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }
-.hm-hw-meldung-bild.flagge { width: 51px; height: 36px; }
-.hm-hw-karte-flagge { display: inline-block; width: 20px; height: 14px; margin-right: 5px; vertical-align: -2px; image-rendering: pixelated; }
-@media (max-width: 599px) and (orientation: portrait) {
-  .hm-hw-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  .hm-hw-bild { width: 48px; height: 48px; }
-  .hm-hw-bild.flagge { width: 51px; height: 36px; margin: 6px 0; }
-  .hm-hw-raster .hm-lb-name { font-size: calc(var(--hm-schrift, 15px) - 2px); }
-}
-`;
+const CSS = tr('\n.hm-hw-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }\n.hm-hw-raster .hm-lb-karte { min-height: 100%; align-content: start; }\n.hm-hw-bild { width: 64px; height: 64px; image-rendering: pixelated; }\n.hm-hw-bild.flagge { width: 68px; height: 48px; margin: 8px 0; }\n.hm-hw-bild.schatten { opacity: 0.4; }\n.hm-hw-bild.gross { width: 128px; height: 128px; }\n.hm-hw-bild.flagge.gross { width: 170px; height: 120px; margin: 4px 0; }\n.hm-hw-sb p { max-width: 46ch; }\n.hm-hw-sb .hm-hw-echt { padding: 6px 8px; background: var(--hm-mulde, #e9dfca); }\n.hm-hw-sb .hm-hw-hier { padding: 6px 8px; background: #f7e3a6; }\n.hm-hw-meldung-bild { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }\n.hm-hw-meldung-bild.flagge { width: 51px; height: 36px; }\n.hm-hw-karte-flagge { display: inline-block; width: 20px; height: 14px; margin-right: 5px; vertical-align: -2px; image-rendering: pixelated; }\n@media (max-width: 599px) and (orientation: portrait) {\n  .hm-hw-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }\n  .hm-hw-bild { width: 48px; height: 48px; }\n  .hm-hw-bild.flagge { width: 51px; height: 36px; margin: 6px 0; }\n  .hm-hw-raster .hm-lb-name { font-size: calc(var(--hm-schrift, 15px) - 2px); }\n}\n');
 
 export function init(game) {
   if (typeof document === 'undefined') return;
@@ -101,7 +82,7 @@ export function init(game) {
     if (!s || !sammeln(s, id)) return false;
     const e = eintrag(id);
     game.emit?.('hafenwissen:neu', { id });
-    if (e && !e.buchstabe) game.logbuch?.merken?.({ a: 'text', art: 'wissen', text: `Hafenwissen: ${e.name}` });
+    if (e && !e.buchstabe) game.logbuch?.merken?.({ a: 'text', art: 'wissen', text: tr('Hafenwissen: {name}', { name: e.name }) });
     meldeNeu(id);
     game.logbuch?.neuZeichnen?.({ nurZahl: !lexikonOffen() });
     return true;
@@ -172,12 +153,12 @@ export function init(game) {
     if (!liste.length) return;
     liste.sort((a, b) => !!a.buchstabe - !!b.buchstabe);
     const erstes = liste[0];
-    const kopf = liste.length > 1 ? `${liste.length} neu im Hafenwissen` : erstes.buchstabe ? 'Neue Signalflagge' : 'Neu im Hafenwissen';
-    const name = liste.length > 1 ? `${erstes.name} und ${liste.length - 1} weitere` : erstes.name;
+    const kopf = liste.length > 1 ? tr('{length} neu im Hafenwissen', { length: liste.length }) : erstes.buchstabe ? tr('Neue Signalflagge') : tr('Neu im Hafenwissen');
+    const name = liste.length > 1 ? tr('{name} und {x} weitere', { name: erstes.name, x: liste.length - 1 }) : erstes.name;
     const img = el('img', { class: `hm-hw-meldung-bild${erstes.buchstabe ? ' flagge' : ''}`, alt: '', src: bildUrl(erstes, false) });
     const knopf = el('button', {
-      type: 'button', class: 'hm-lb-meldung', title: 'Hafenwissen im Logbuch öffnen',
-      'aria-label': `${kopf}: ${name}. Logbuch öffnen`,
+      type: 'button', class: 'hm-lb-meldung', title: tr('Hafenwissen im Logbuch öffnen'),
+      'aria-label': tr('{kopf}: {name}. Logbuch öffnen', { kopf, name }),
       onclick: () => { schliesse(); oeffnen(erstes.id); },
     }, img, el('span', { class: 'hm-lb-meldung-text' }, el('b', {}, kopf), el('span', {}, name)));
     leiste.replaceChildren(knopf);
@@ -231,24 +212,24 @@ export function init(game) {
     const i = reihe.findIndex((x) => x.id === e.id);
     const blaettern = (d) => { if (reihe.length > 1 && i >= 0) { steckbrief = reihe[(i + d + reihe.length) % reihe.length].id; zeichneNeu(); } };
     const teile = [el('div', { class: 'hm-lb-sb-leiste' },
-      el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichneNeu(); } }, 'Alles Hafenwissen'),
+      el('button', { type: 'button', class: 'hm-lb-zurueck', onclick: () => { steckbrief = null; zeichneNeu(); } }, tr('Alles Hafenwissen')),
       el('span', { class: 'hm-lb-klein' }, gruppe?.name ?? ''))];
     teile.push(el('div', { class: 'hm-lb-sb-bild' },
-      da && reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil links', 'aria-label': 'Voriger Eintrag', onclick: () => blaettern(-1) }, '<') : null,
+      da && reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil links', 'aria-label': tr('Voriger Eintrag'), onclick: () => blaettern(-1) }, '<') : null,
       bildEl(e, { schatten: !da, gross: true }),
-      da && reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil rechts', 'aria-label': 'Nächster Eintrag', onclick: () => blaettern(1) }, '>') : null));
+      da && reihe.length > 1 ? el('button', { type: 'button', class: 'hm-lb-pfeil rechts', 'aria-label': tr('Nächster Eintrag'), onclick: () => blaettern(1) }, '>') : null));
     teile.push(el('h3', {}, da ? e.name : '???'));
     if (!da) {
       teile.push(el('p', {}, e.wo));
     } else if (e.buchstabe) {
-      teile.push(el('p', { class: 'hm-hw-hier' }, el('b', {}, 'Im Hafen: '), e.hier));
-      teile.push(el('p', {}, el('b', {}, 'Merkhilfe: '), e.merk));
+      teile.push(el('p', { class: 'hm-hw-hier' }, el('b', {}, tr('Im Hafen: ')), e.hier));
+      teile.push(el('p', {}, el('b', {}, tr('Merkhilfe: ')), e.merk));
       teile.push(el('p', { class: 'hm-hw-echt' }, el('b', {}, 'Im Signalbuch: '), e.echt));
     } else {
       teile.push(el('p', {}, e.text));
       teile.push(el('p', { class: 'hm-lb-klein' }, e.wo));
     }
-    if (da && g?.tag != null) teile.push(el('p', { class: 'hm-lb-klein' }, `Zuerst gesehen am Tag ${g.tag}${g.stufe ? ` (Stufe ${g.stufe})` : ''}.`));
+    if (da && g?.tag != null) teile.push(el('p', { class: 'hm-lb-klein' }, tr('Zuerst gesehen am Tag {tag}{x}.', { tag: g.tag, x: g.stufe ? tr(' (Stufe {stufe})', { stufe: g.stufe }) : '' })));
     return [el('div', { class: 'hm-lb-steckbrief hm-hw-sb' }, ...teile)];
   }
 
@@ -263,8 +244,8 @@ export function init(game) {
     const m = s.modules.hafenwissen;
     const f = fortschritt(s);
     const teile = [el('div', { class: 'hm-lb-stand' },
-      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, `${f.gesehen} von ${f.gesamt}`), el('span', {}, ' Einträgen gesammelt')),
-      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(f.gesamt), 'aria-valuenow': String(f.gesehen), 'aria-label': 'Gesammeltes Hafenwissen' },
+      el('div', { class: 'hm-lb-stand-text' }, el('b', {}, tr('{gesehen} von {gesamt}', { gesehen: f.gesehen, gesamt: f.gesamt })), el('span', {}, tr(' Einträgen gesammelt'))),
+      el('div', { class: 'hm-lb-balken', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(f.gesamt), 'aria-valuenow': String(f.gesehen), 'aria-label': tr('Gesammeltes Hafenwissen') },
         el('i', { style: `width: ${Math.round((f.gesehen / f.gesamt) * 1000) / 10}%` })))];
     const angesehen = [];
     for (const g of GRUPPEN) {
@@ -274,7 +255,7 @@ export function init(game) {
         const istNeu = m.neu.includes(e.id);
         if (istNeu) angesehen.push(e.id);
         const name = da ? (e.buchstabe ? e.buchstabe : e.name) : '???';
-        const klein = da ? (e.buchstabe ? (e.wunsch ? wunschKurz(e.wunsch) : 'Auslaufen') : '') : e.buchstabe ? `ab Stufe ${e.ab}` : '';
+        const klein = da ? (e.buchstabe ? (e.wunsch ? wunschKurz(e.wunsch) : tr('Auslaufen')) : '') : e.buchstabe ? tr('ab Stufe {ab}', { ab: e.ab }) : '';
         raster.append(el('li', {}, el('button', {
           type: 'button', class: `hm-lb-karte${da ? '' : ' fehlt'}${istNeu ? ' neu' : ''}`, 'data-wissen': e.id,
           title: da ? e.name : e.wo,
@@ -287,14 +268,14 @@ export function init(game) {
       const j = f.je[g.id];
       teile.push(el('section', { class: 'hm-lb-art' }, el('h3', {}, el('span', {}, g.name), el('span', { class: 'hm-lb-zahl' }, `${j.gesehen}/${j.gesamt}`)), raster));
     }
-    teile.push(el('p', { class: 'hm-lb-klein hm-lb-fuss' }, 'Gäste setzen für jeden Wunsch eine Signalflagge an Steuerbord. Ist der Wunsch erfüllt, holen sie die Flagge ein. Vor dem Auslaufen weht der Blaue Peter, nach Sonnenuntergang kommen alle Flaggen herunter.'));
+    teile.push(el('p', { class: 'hm-lb-klein hm-lb-fuss' }, tr('Gäste setzen für jeden Wunsch eine Signalflagge an Steuerbord. Ist der Wunsch erfüllt, holen sie die Flagge ein. Vor dem Auslaufen weht der Blaue Peter, nach Sonnenuntergang kommen alle Flaggen herunter.')));
     if (angesehen.length) setTimeout(() => { m.neu = m.neu.filter((x) => !angesehen.includes(x)); game.logbuch?.neuZeichnen?.({ nurZahl: true }); }, 0);
     return teile;
   }
 
   function reiterAnmelden() {
     if (!game.logbuch?.reiter) return false;
-    game.logbuch.reiter({ id: 'wissen', name: 'Wissen', teil, zahl: () => { const s = st(); return s ? wissenState(s).neu.length : 0; } });
+    game.logbuch.reiter({ id: 'wissen', name: tr('Wissen'), teil, zahl: () => { const s = st(); return s ? wissenState(s).neu.length : 0; } });
     return true;
   }
   if (!reiterAnmelden()) game.on('ready', reiterAnmelden);
@@ -311,7 +292,7 @@ export function init(game) {
       const b = flaggeFuer(wunsch);
       if (!b) return null;
       if (!flaggenBildCache.has(b)) flaggenBildCache.set(b, svgUrl(flaggenSvg(b)));
-      return el('img', { class: 'hm-hw-karte-flagge', alt: '', src: flaggenBildCache.get(b), title: `Signalflagge ${b}` });
+      return el('img', { class: 'hm-hw-karte-flagge', alt: '', src: flaggenBildCache.get(b), title: tr('Signalflagge {b}', { b }) });
     },
   };
 }

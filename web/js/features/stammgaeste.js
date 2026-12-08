@@ -22,6 +22,7 @@ import { random } from '../random.js';
 import { BOOTSNAMEN, heimathaefen } from '../data/bootsnamen.js';
 import { ECONOMY } from '../data/economy.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
+import { tr as tr_ } from '../i18n.js';
 
 // Zahlen in data/economy.js (ECONOMY.stammgaeste)
 export const STAMM = ECONOMY.stammgaeste;
@@ -299,11 +300,11 @@ export function kannBleiben(state, boat) {
 export function beschreibung(boat) {
   if (!boat?.bootsname) return '';
   const name = `„${boat.bootsname}“`;
-  const teil = boat.heimathafen ? `${name} aus ${boat.heimathafen}` : name;
-  if (boat.dauer) return `${teil} · Dauerlieger`;
+  const teil = boat.heimathafen ? tr_('{name} aus {heimathafen}', { name, heimathafen: boat.heimathafen }) : name;
+  if (boat.dauer) return tr_('{teil} · Dauerlieger', { teil });
   if (!(boat.besuche > 1)) return teil;
   // Stammgast erst nach dem zweiten zufriedenen Besuch (PR 361); davor nur „kommt wieder“
-  return boat.stamm ? `${teil} · Stammgast, ${boat.besuche}. Besuch` : `${teil} · kommt wieder, ${boat.besuche}. Besuch`;
+  return boat.stamm ? tr_('{teil} · Stammgast, {besuche}. Besuch', { teil, besuche: boat.besuche }) : tr_('{teil} · kommt wieder, {besuche}. Besuch', { teil, besuche: boat.besuche });
 }
 
 /**
@@ -312,7 +313,7 @@ export function beschreibung(boat) {
  */
 export function hinweise(state, ctx, boat) {
   const out = [];
-  if (boat?.freundVon) out.push({ art: 'post', text: `Freunde der „${boat.freundVon.bootsname}“, die von deinem Hafen erzählt hat` });
+  if (boat?.freundVon) out.push({ art: 'post', text: tr_('Freunde der „{bootsname}“, die von deinem Hafen erzählt hat', { bootsname: boat.freundVon.bootsname }) });
   if (!boat?.stammId) return out;
   const id = boat.lieblingsplatz;
   const berth = id != null ? ctx.berthById[id] : null;
@@ -322,14 +323,14 @@ export function hinweise(state, ctx, boat) {
     const bonus = String(ctx.rules.regular?.favouriteBonus ?? 0).replace('.', ',');
     out.push({
       art: 'platz', platz: id, frei: liegt || frei,
-      text: liegt ? `Liegt an seinem Lieblingsplatz, Box ${id} (+${bonus} Anker)`
-        : frei ? `Lieblingsplatz: Box ${id} ist frei (+${bonus} Anker)` : `Lieblingsplatz: Box ${id} ist belegt`,
+      text: liegt ? tr_('Liegt an seinem Lieblingsplatz, Box {id} (+{bonus} Anker)', { id, bonus })
+        : frei ? tr_('Lieblingsplatz: Box {id} ist frei (+{bonus} Anker)', { id, bonus }) : tr_('Lieblingsplatz: Box {id} ist belegt', { id }),
     });
   }
-  if (boat.angekuendigt) out.push({ art: 'post', text: 'Hat sich mit einer Karte angekündigt' });
+  if (boat.angekuendigt) out.push({ art: 'post', text: tr_('Hat sich mit einer Karte angekündigt') });
   const g = boat.gewachsen;
-  if (g?.art === 'boot') out.push({ art: 'gewachsen', text: `Kommt diesmal mit größerem Boot (vorher ${g.vorher})` });
-  else if (g?.art === 'wunsch') out.push({ art: 'gewachsen', text: `Wünscht sich diesmal auch ${WUNSCH_TEXTE[g.wunsch]?.mit ?? g.wunsch}` });
+  if (g?.art === 'boot') out.push({ art: 'gewachsen', text: tr_('Kommt diesmal mit größerem Boot (vorher {vorher})', { vorher: g.vorher }) });
+  else if (g?.art === 'wunsch') out.push({ art: 'gewachsen', text: tr_('Wünscht sich diesmal auch {x}', { x: WUNSCH_TEXTE[g.wunsch]?.mit ?? g.wunsch }) });
   return out;
 }
 

@@ -19,6 +19,7 @@ import { wimpelAn } from './wimpel-regel.js';
 import { seebrueckeStrecke } from './landschaft/strand.js';
 import { molen, SCHWIMMWELLENBRECHER } from './landschaft/gelaende.js';
 import { baueKarte, route, hindernisseAusHafen, bootMass, erreichbar, befahrbar, sichtlinie, zellMitte, freiBei, einfahrtAlsEinbahn } from '../world/fahrwasser.js';
+import { tr } from '../i18n.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 
@@ -1703,7 +1704,7 @@ export function init(game) {
     let teile, unten = null;
     if (d.round) {
       teile = [{ text: eur(d.amount), farbe: '#cfd8e0' }, { text: ` statt ${eur(d.full ?? d.amount)}`, farbe: '#9fb0bf' }];
-      unten = 'Hafenmeister';
+      unten = tr('Hafenmeister');
     } else {
       // Zuschläge des Hafenbüros (P02): Trinkgeld beim persönlichen Abholen, Nebenkosten; amount enthält sie
       const tip = d.tip || 0, extras = d.extras || 0;
@@ -1713,7 +1714,7 @@ export function init(game) {
         ? [{ text: eur(w.base), farbe: '#ffd75e' }, { text: ` + ${eur(w.bonus)}`, farbe: '#8fe07a' }]
         : [{ text: eur(kern), farbe: '#ffd75e' }];
       const zeile = [];
-      if (passt && w.nights > 1) zeile.push(`${w.nights} Nächte`);
+      if (passt && w.nights > 1) zeile.push(tr('{nights} Nächte', { nights: w.nights }));
       if (tip > 0) zeile.push(`+${eur(tip)} Trinkgeld`);
       if (extras > 0) zeile.push(`+${eur(extras)} Nebenkosten`);
       if (zeile.length) unten = zeile.join(' · ');
@@ -2016,10 +2017,10 @@ export function init(game) {
     const rest = b.teilnehmer.filter((id) => !ziel.includes(id) && st.boats[id]);
     const folge = [...ziel, ...rest];
     if (!folge.length) return;
-    const name = (id) => { const x = st.boats[id]; return x?.bootsname ? `„${x.bootsname}“` : `die ${x?.name ?? 'Yacht'}`; };
+    const name = (id) => { const x = st.boats[id]; return x?.bootsname ? `„${x.bootsname}“` : tr('die {x}', { x: x?.name ?? tr('Yacht') }); };
     const text = folge.length === 1
-      ? `Regatta: ${name(folge[0])} segelt allein die Bahn ab`
-      : `Regatta mit ${folge.length} Booten: ${name(folge[0])} gewinnt vor ${name(folge[1])}`;
+      ? tr('Regatta: {name} segelt allein die Bahn ab', { name: name(folge[0]) })
+      : tr('Regatta mit {length} Booten: {name} gewinnt vor {name2}', { length: folge.length, name: name(folge[0]), name2: name(folge[1]) });
     game.logbuch?.merken?.({ a: 'text', text: text.charAt(0).toUpperCase() + text.slice(1) });
     game.emit('regatta:ergebnis', { reihenfolge: folge, tag: st.day });
     // Siegerehrung: am Segelclub, sonst vor dem Hafenmeister; Crews der Teilnehmer und Leute aus dem Ort
