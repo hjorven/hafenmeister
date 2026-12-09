@@ -1,0 +1,13 @@
+{
+  "name": "jorven-hafenmeister",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./_site"
+  },
+  "routes": [
+    {
+      "pattern": "hafenmeister.jorven.de",
+      "custom_domain": true
+    }
+  ]
+}
