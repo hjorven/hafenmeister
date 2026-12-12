@@ -5,6 +5,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jorven-hafenmeister",
   "compatibility_date": "2026-11-29",
+  // Baut _site/ vor jedem Deploy und jeder Vorschau, auch wenn Cloudflare keinen eigenen Build-Befehl hat.
+  "build": {
+    "command": "bash tools/build-pages.sh"
+  },
   "assets": {
     "directory": "./_site"
   },
