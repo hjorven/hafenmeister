@@ -234,7 +234,10 @@ export function init(game) {
   };
   game.on('stufe', onStage);   // Name laut docs/grundgeruest.md
   // Neuer Hafen in einem anderen Revier (P89): Ankündigungen des alten Reviers fallen weg
-  game.on('region', () => { if (scheduler.setRevier(revierJetzt())) store(); });
+  // Nur in den Spielstand schreiben, wenn der Planer schon diesen Spielstand führt: Beim Laden eines
+  // Nordsee-Spielstands kommt 'region' vor der Übernahme im Takt (restore), und der noch leere Planer
+  // überschrieb sonst das gespeicherte Ereignis des Tages (Zeitraffer: Nordsee-Ereignis nach dem Laden weg).
+  game.on('region', () => { if (scheduler.setRevier(revierJetzt()) && knownState === game.state) store(); });
   game.on('stage', onStage);
   game.on('build', (d) => {
     if (d?.id) { buildings[d.id] = d.level ?? 1; scheduler.setBuilding(d.id, buildings[d.id]); }
