@@ -1,0 +1,19 @@
+// Cloudflare Worker für hafenmeister.jorven.de.
+// Workers Builds baut bei jedem Push auf main: Build "bash tools/build-pages.sh" legt _site/ an,
+// Deploy "npx wrangler deploy" lädt _site/ als statische Dateien hoch.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jorven-hafenmeister",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./_site"
+  },
+  "routes": [
+    { "pattern": "hafenmeister.jorven.de", "custom_domain": true }
+  ],
+  // Nur die eigene Domain, keine *.workers.dev-Adresse und keine Vorschau-URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Ohne diesen Block bricht "wrangler preview" bei Builds auf anderen Branches ab.
+  "previews": {}
+}
