@@ -47,6 +47,12 @@ if [ -f _site/index.html ] && [ -d _site/js ] && command -v node >/dev/null 2>&1
   node tools/offline-liste.mjs _site
 fi
 
+# Sicherheits-Header (CSP mit Hash je Inline-Skript) für hafenmeister.jorven.de (Cloudflare liest
+# _headers) und den Testserver. Nach der Offline-Liste, damit _headers nicht darin landet.
+if [ -f _site/index.html ] && command -v node >/dev/null 2>&1; then
+  node tools/sicherheits-header.mjs _site
+fi
+
 # Kein Jekyll: Dateien und Ordner mit Unterstrich bleiben erhalten.
 touch _site/.nojekyll
 
