@@ -62,6 +62,9 @@ export const ANGEBOT_TEXTE = {
   // P71: Im Fährhafen wollen Crews einen Tag mit der Fähre zur Insel, das Boot bleibt im Hafen
   insel: { service: 'faehre', kurz: 'Inselfähre', mit: 'einen Inselausflug mit der Fähre', fehlt: 'keine Fähre zur Insel', lang: 'Keine Fähre für einen Inselausflug',
     saetze: ['Wir wollten mit der Fähre rüber zur Insel.', 'Ein Tag auf der Insel, das Boot bleibt hier. Ging leider nicht.'] },
+  // P72: Im Werfthafen wollen Crews den großen Schiffen im Dock und im Winterlager zusehen
+  werftblick: { service: 'werft', kurz: 'Werftblick', mit: 'einen Blick in die Werft', fehlt: 'keine Werft zum Zusehen', lang: 'Keine Werft, in der man großen Schiffen zusehen kann',
+    saetze: ['Wir wollten sehen, wie ein Großsegler aus dem Wasser gehoben wird.', 'Eine Werft hätten wir uns gern angesehen.'] },
 };
 
 /** Alle Wunschtexte (Versorgung, Strom und Angebote). */

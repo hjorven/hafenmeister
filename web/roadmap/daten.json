@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "8e5f7c5"
+  "commit": "bd5d0b3"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1286,7 +1286,7 @@
   {
    "id": "P58",
    "titel": "Online mit Supabase",
-   "inhalt": "Hafenname, Bestenliste, Gastboote; erst wenn alles lokal fertig ist",
+   "inhalt": "Hafenname und Bestenliste für den Wochenhafen (Spielidee 14.12.2026: kleinster Teil mit echtem Mehrwert, Gastboote anderer Spieler nicht in 1.0); erst wenn alles lokal fertig ist, vorher Audit C08",
    "thread": "neu, zuletzt",
    "welle": 5,
    "prs": [],
@@ -1574,19 +1574,26 @@
   {
    "id": "P72",
    "titel": "Stufe 9 Werfthafen",
-   "inhalt": "Werft mit Schiffslift, großes Winterlager",
-   "thread": "neu",
+   "inhalt": "Werft mit Schiffslift, großes Winterlager; Entscheidung der Stufe: welche Schiffe im Winter in die Werft",
+   "thread": "erledigt (PR 517, 14.12.: Werftgelände mit Schiffslift 260.000 €, Ziel Stufe 8 mit 40 Fährabfahrten, Überholungen im Lift, Winterlager, Frühjahrsabfahrt, vier Werftstufen, Gästewunsch Werftblick; werfthafen.md. Die Entweder-oder-Wahl der Stufe (Großyachten oder Traditionssegler) baut P93)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    14,
+    517
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    139,
+    140,
+    141
+   ]
   },
   {
    "id": "P73",
-   "titel": "Stufe 10 Hafenverbund und Hafenkarten",
-   "inhalt": "modules.verbund, SAVE_VERSION 4 mit Migration (3 ist seit P21 das Logbuch), Übernahme alter Häfen, Kurzrechnung mit Abgleichstest, Standortwechsel",
+   "titel": "Stufe 10 Zweiter Hafen",
+   "inhalt": "Übernahme aus drei Postkarten (Küste, Meer, Startstufe 3 oder 4), Hafenkarten zum Wechseln, eine Kasse; modules.verbund mit SAVE_VERSION 5 und Migration (4 ist seit P44 die Hafenflagge), höchstens drei Häfen; ruhende Häfen bringen je Spieltag einen festen Ertrag (Hälfte ihres Schnitts der letzten fünf Tage, nie bei geschlossenem Spiel), Test: Ertrag nie über dem Schnitt des aktiven Spiels; Speichern an der Nordsee ohne Abweichung nachgewiesen",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1597,8 +1604,8 @@
   },
   {
    "id": "P74",
-   "titel": "Stufe 11 Gästeweitergabe und Törngäste",
-   "inhalt": "volle Häfen schicken weiter, Törngäste von Hafen zu Hafen",
+   "titel": "Stufe 11 Hafenprofil und Törngäste",
+   "inhalt": "Profil für den zweiten Hafen: Yacht-, Traditions-, Fischerei- oder Familienhafen (im Winter einmal änderbar); Törngäste mit Törnkarte und Bonus, wenn beide Häfen zu ihren Wünschen passen; volle Häfen schicken Abgewiesene ohne Rufabzug in den Schwesterhafen",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1609,8 +1616,8 @@
   },
   {
    "id": "P75",
-   "titel": "Stufe 12 Hafenprofile",
-   "inhalt": "Yacht-, Traditions-, Fischerei-, Familienhafen",
+   "titel": "Stufe 12 Zweiter Hafen wächst",
+   "inhalt": "Ausbaustufe 5 mit dem Gebäude des Profils (Regattazentrum, Museumskai, Fischmarkt, Strandbad)",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1621,20 +1628,20 @@
   },
   {
    "id": "P76",
-   "titel": "Stufe 13 Regattawoche",
-   "inhalt": "Regattawoche über den Verbund",
+   "titel": "Stufe 13 Großes Fest",
+   "inhalt": "Großereignis des Profils einmal je Saison (Regattawoche, Holzbootwoche, Kutterkorso, Hafenfest), aus den Ereignissen von P24, P38 und P89 gebaut; Plätze freihalten, Gäste lenken",
    "thread": "neu",
    "welle": 6,
    "prs": [],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
    "id": "P77",
-   "titel": "Stufe 14 Nordseehafen",
-   "inhalt": "Nordsee-Standort mit Tide aus P57",
+   "titel": "Stufe 14 Dritter Hafen",
+   "inhalt": "Übernahme am anderen Meer als der zweite Hafen (Nordsee mit Tide aus P57 oder Ostsee), eigenes Profil",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1645,8 +1652,8 @@
   },
   {
    "id": "P78",
-   "titel": "Stufe 15 Offshore-Hafen",
-   "inhalt": "Windpark, Crew-Transfer-Katamarane, Serviceschiff",
+   "titel": "Stufe 15 Offshore-Basis und Großschiff-Kalender",
+   "inhalt": "Crew-Transfer-Katamarane morgens hinaus, abends zurück; Großschiff-Kalender (Pierzeiten verteilen) auf den festen Plätzen pier, marine und game.boatAnim.hindernis",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1657,8 +1664,8 @@
   },
   {
    "id": "P79",
-   "titel": "Stufe 16 Kreuzfahrthafen",
-   "inhalt": "zweite Pier, Wechselhafen",
+   "titel": "Stufe 16 Kreuzfahrt-Wechselhafen",
+   "inhalt": "zweite Kreuzfahrtpier, Schiff bleibt bis abends, Gäste reisen an; Entscheidung: Kreuzfahrer gegen Offshore an der Pier",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1669,8 +1676,8 @@
   },
   {
    "id": "P80",
-   "titel": "Stufe 17 und 18 Marinehafen und Großseglertreffen",
-   "inhalt": "Marinestützpunkt groß, jährliches Großseglertreffen",
+   "titel": "Stufe 17 und 18 Marinestützpunkt und Großseglertreffen",
+   "inhalt": "Flottenbesuche, Segelschulschiffe, Tag der offenen Tür (17); jährliche Einlaufparade unter Segeln über alle drei Häfen mit Feuerwerk (18)",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1681,13 +1688,11 @@
   },
   {
    "id": "P81",
-   "titel": "Stufe 19 Kanalhafen",
-   "inhalt": "Küstentyp 16 Kanal (11 bis 15 sind seit PR 300 echte Küsten), Schleuse, Kanalverkehr",
+   "titel": "Stufe 19 Revierzentrale",
+   "inhalt": "ein Kalender und ein Hafensignal für alle drei Häfen; Lotsenboot und Schlepper begleiten Großschiffe (Modelle aus dem alten Kanalplan); der Kanalhafen mit Küstentyp 16 kommt erst nach 1.0",
    "thread": "neu",
    "welle": 6,
-   "prs": [
-    300
-   ],
+   "prs": [],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
    "status": "offen",
@@ -1696,7 +1701,7 @@
   {
    "id": "P82",
    "titel": "Stufe 20 Hafenimperium",
-   "inhalt": "Abschlussfeier, Endlosspiel über den Verbund, Schlussabgleich tools/balance.mjs --bis 20",
+   "inhalt": "Abschlussfeier mit Kamerafahrt durch alle drei Häfen, Endlosspiel über den Verbund, Schlussabgleich tools/balance.mjs --bis 20",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1830,6 +1835,229 @@
     132,
     133
    ]
+  },
+  {
+   "id": "P90",
+   "titel": "Verkehrsabnahme nachmessen",
+   "inhalt": "Zeitraffer-Serie auf aktuellem main (nach PR 523) per zeitraffer.yml; Grenzen je Lauf und Stufengruppe einziehen: hängt höchstens 5, fest höchstens 5, über Land und durch Steg 0 dauerhaft und höchstens 2 kurz, Speichern abweichend 0; Liste der Küsten über der Grenze. Küsten, auf denen Boote nach zwei Reparaturversuchen dauerhaft über Land oder durch Stege fahren, werden für neue Spiele vorübergehend nicht angeboten (Spielstände laufen weiter)",
+   "thread": "erledigt 14.12. (PR 536): tools/zeitraffer/grenzen.cjs, Sperrliste data/kuesten-sperre.js (leer), Serie fe4cfaa 40/40 bis Stufe 8, 10/40 in allen Grenzen; durch Steg dauerhaft 0, über Land dauerhaft 4 Boote in 3 Läufen (Pulk an der Einfahrt Stufe 5, Aufgabe von P91); Küste 9 über Land und Nordsee-Steg-Messfehler behoben (zeitraffer.md)",
+   "welle": 7,
+   "prs": [
+    523,
+    536
+   ],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": []
+  },
+  {
+   "id": "P91",
+   "titel": "Hafensignal und Reede",
+   "inhalt": "ab Stufe 5 Signalmast an der Molenspitze (rot: nicht einlaufen, grün: frei), schaltet selbst; Ankommende warten an Wartebojen oder auf der Reede ohne Geduldsverlust, solange Rot steht; in der Einfahrt nur eine Richtung (schmal) oder je Bahn ein Boot nach dem anderen; Geste \"Vorrang\" für ein Boot; baut auf P66, P88 und der Abfahrtsgrenze (PR 461)",
+   "thread": "neu",
+   "welle": 7,
+   "prs": [
+    461
+   ],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P92",
+   "titel": "Zielbrett mit drei Plätzen",
+   "inhalt": "Ziel-Schild links als einziger Ort für Ziele: 1 Hafenziel (Stufenziel, im Endlosspiel Saisonziele), 2 Heute (Tagesziel aus drei Karten, das Wochenziel wird ein Stern auf diesem Platz), 3 Auftrag (höchstens einer: Fotoauftrag, Ereignis vorbereiten, seltener Besucher); Erfolge bleiben im Logbuch",
+   "thread": "erledigt (PR 535)",
+   "welle": 7,
+   "prs": [
+    535
+   ],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": []
+  },
+  {
+   "id": "P93",
+   "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
+   "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
+   "thread": "neu",
+   "welle": 7,
+   "prs": [],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P94",
+   "titel": "Meldungsbudget und Abendzeile",
+   "inhalt": "Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit tools/pruefwelle/ueberladung.cjs); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche",
+   "thread": "neu",
+   "welle": 7,
+   "prs": [],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P95",
+   "titel": "Handy-Bild freiräumen",
+   "inhalt": "V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P96",
+   "titel": "Anlegen, das sich gut anfühlt",
+   "inhalt": "V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang \"Passt!\" bei knapper Box, längeres Kielwasser, Einstellung \"Nah beim Anlegen\", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P97",
+   "titel": "Kasse zum Anfassen",
+   "inhalt": "V12 bis V15: Münzen fliegen zur Kasse am Hafenbüro, Kasse als Ding im Hafen (Blechdose, Geldkassette, Tresor), Münzen fliegen zur Baustelle, Gäste als Figuren am Hafenbüro",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P98",
+   "titel": "Ganz klein anfangen (Stufe 0)",
+   "inhalt": "V21 bis V30, V81, V84, V90: neue Stufe 0 \"Ein Poller am Strand\" mit Ruderboot-Verleih und Blechdose, Kanus und Jollen am Strand, erster Steg Planke für Planke, Boxen einzeln kaufen, Hafenbüro vom Bollerwagen bis zum Haus, heutige Stufe 1 als Ziel von Stufe 0, Startgeld 0 €, alte Spielstände unverändert, balance.mjs mit Stufe 0",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P99",
+   "titel": "Werkzeug-Bogen des Hafenmeisters",
+   "inhalt": "V31 bis V41, V89: Hände, Bootshaken, Schubkarre, Fahrrad, Schlauchboot, Funkgerät mit Kanal, Lotsenboot; je Werkzeug zwei kleine Verbesserungen, Werkzeugbrett am Hafenbüro, Vorher-Nachher beim Kauf; ab Stufe 7 wird die Hand zur Planung; erste 30 Minuten am iPhone prüfen",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P100",
+   "titel": "Echter Hafenton",
+   "inhalt": "V42 bis V46, V52, V87: Atmosphäre aus echten Aufnahmen (CC0 oder selbst aufgenommen, höchstens 1 MB), Ostsee und Nordsee klingen verschieden, nah und fern, Regen, Sturm, Nebelhorn, häufige Klänge leiser mit Streuung",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P101",
+   "titel": "Musik mit Themen",
+   "inhalt": "V47 bis V51, V53, V86: komponierte Themen je Tageszeit, Klangfarbe je Meer, jede Stufe ein Instrument mehr, Musik an die Lage gekoppelt, Pausen nur mit Hafen, Media Session bei Hafen schauen",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P102",
+   "titel": "Nahbild und Details",
+   "inhalt": "V54 bis V62: Spiegelung und Glitzern im Wasser, Schaum an Rumpf und Pfählen, Steg aus Planken mit Kleinkram, Häuser am Wasser mit Fenstern und Abendlicht, weiche Schatten, Boote mit Reling und Leuten, Stufe 0 und 1 füllen, Startkamera näher, Wiese und Sand mit Struktur",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P103",
+   "titel": "Grafik-Stufen und Akku",
+   "inhalt": "V16 bis V19: Einstellungen \"Akku sparen\", \"Ausgewogen\", \"Schön\", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P104",
+   "titel": "Momente feiern und teilen",
+   "inhalt": "V63 bis V67, V80: Momente erkennen (Stirnplatz frei gehalten, Regatta im Päckchen, Hafen voll), Serien-Akkord, Clip im Fotomodus, Tages-Zeitraffer als Clip, Vorher-Nachher beim Aufstieg, seltene Boote ab Ruf 4,5",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P105",
+   "titel": "Echtes Hafenleben",
+   "inhalt": "V68 bis V74: Zechpreller mit cozy Auflösung, Kranen im Frühjahr und Herbst mit Zeitfenstern, Duschmünzen, Kontrollfahrt am Morgen, Stegräumung vor der Regatta, Schaulustige, Auf und Ab mit Flaute und Hochsaison",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P106",
+   "titel": "Englisch",
+   "inhalt": "V75, V76: alle Texte je Sprache in einer Datei, Sprache nach Browser vorgewählt und umschaltbar",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P107",
+   "titel": "Hafen besuchen und Abweichen belohnen",
+   "inhalt": "V78, V79: Hafen eines Freundes über Hafen als Code ansehen und ein Boot vorbeischicken, eigene Dinge für ungewöhnliche Spielweisen",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
   }
  ],
  "punkte": [
@@ -4255,8 +4483,8 @@
   {
    "code": "Bed P9",
    "text": "Stil im Plan festhalten; Rolle der Pixel-Fassung klären",
-   "status": "frage",
-   "statusText": "Frage 9; Ist-Stand im Plan festgehalten (PR 177), Entscheidung offen",
+   "status": "erledigt",
+   "statusText": "erledigt: Ist-Stand im Plan (PR 177); Frage 9 am 14.12.2026 entschieden, die Pixel-Fassung bleibt Spielerei ohne Weiterarbeit (spielidee.md Abschnitt 6)",
    "pakete": [
     "P08"
    ],
@@ -4394,8 +4622,8 @@
   {
    "code": "Q10",
    "text": "Entscheidungsliste pflegen (Tretboote, Tempo, Stil)",
-   "status": "teilweise",
-   "statusText": "Tretboote und Tempo erledigt (PR 144), weitere Entscheidungen nachgetragen (PR 177), Stil offen (Frage 9)",
+   "status": "erledigt",
+   "statusText": "erledigt: Tretboote und Tempo (PR 144), weitere Entscheidungen (PR 177), Stil und Pixel-Fassung am 14.12.2026 (plan.md Abschnitt 14)",
    "pakete": [
     "P08"
    ],
@@ -4832,30 +5060,78 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 5,
+    "erledigt": 7,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 11,
+    "offen": 9,
     "entfaellt": 0,
     "alle": 16
+   }
+  },
+  {
+   "nr": 7,
+   "titel": "Spielidee vom 14.12.2026",
+   "pakete": [
+    "P90",
+    "P91",
+    "P92",
+    "P93",
+    "P94"
+   ],
+   "zaehler": {
+    "erledigt": 2,
+    "teilweise": 0,
+    "arbeit": 0,
+    "frage": 0,
+    "offen": 3,
+    "entfaellt": 0,
+    "alle": 5
+   }
+  },
+  {
+   "nr": 8,
+   "titel": "Ganz klein anfangen und Spielgefühl",
+   "pakete": [
+    "P95",
+    "P96",
+    "P97",
+    "P98",
+    "P99",
+    "P100",
+    "P101",
+    "P102",
+    "P103",
+    "P104",
+    "P105",
+    "P106",
+    "P107"
+   ],
+   "zaehler": {
+    "erledigt": 0,
+    "teilweise": 0,
+    "arbeit": 0,
+    "frage": 0,
+    "offen": 13,
+    "entfaellt": 0,
+    "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 75,
+  "erledigt": 79,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 12,
+  "offen": 26,
   "entfaellt": 1,
-  "alle": 88
+  "alle": 106
  },
  "punkteGesamt": {
-  "erledigt": 209,
-  "teilweise": 5,
+  "erledigt": 211,
+  "teilweise": 4,
   "arbeit": 0,
-  "frage": 1,
+  "frage": 0,
   "offen": 3,
   "entfaellt": 1,
   "alle": 219
@@ -6528,9 +6804,46 @@
    "datum": "2026-11-29",
    "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png",
    "nr": 138
+  },
+  {
+   "datei": "p72-pr517-pc-lift-gehoben.jpg",
+   "pakete": [
+    "P72"
+   ],
+   "titel": "Schiffslift hebt die Werftkundin aus dem Wasser",
+   "pr": 517,
+   "geraet": "pc",
+   "datum": "2026-11-30",
+   "quelle": "ausbau-p72/pc-lift-gehoben.png",
+   "nr": 139
+  },
+  {
+   "datei": "p72-pr517-handy-lift-gehoben.jpg",
+   "pakete": [
+    "P72"
+   ],
+   "titel": "Werfthafen am Handy",
+   "pr": 517,
+   "geraet": "handy",
+   "datum": "2026-11-30",
+   "quelle": "ausbau-p72/handy-lift-gehoben.png",
+   "nr": 140
+  },
+  {
+   "datei": "p72-pr517-pc-winterlager.jpg",
+   "pakete": [
+    "P72"
+   ],
+   "titel": "Winterlager auf dem Werftgelände",
+   "pr": 517,
+   "geraet": "pc",
+   "datum": "2026-11-30",
+   "quelle": "ausbau-p72/pc-winterlager.png",
+   "nr": 141
   }
  ],
  "neueBilder": [
+  141,
   138,
   136,
   133,
@@ -6538,10 +6851,33 @@
   129,
   126,
   125,
-  124,
-  122
+  124
  ],
  "merges": [
+  {
+   "datum": "2026-12-14",
+   "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
+   "pr": 532,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
+   "pr": 531,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "README.de.md kurz, eine Spieladresse, Roadmap-Bilder begrenzt, Repo aufgeräumt",
+   "pr": 530,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Linter: ESLint für Spiel, Werkzeuge und Tests, Funde behoben",
+   "pr": 529,
+   "pakete": []
+  },
   {
    "datum": "2026-12-14",
    "titel": "English README and architecture docs",
@@ -6552,7 +6888,9 @@
    "datum": "2026-12-14",
    "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
    "pr": 523,
-   "pakete": []
+   "pakete": [
+    "P90"
+   ]
   },
   {
    "datum": "2026-11-30",
@@ -6588,32 +6926,6 @@
    "datum": "2026-11-30",
    "titel": "Steg E: Wellenbrecher läuft nicht mehr durch den Yachthafen Ost",
    "pr": 515,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Kartenprüfung Küste 4 bis 6: Reede im Bodden ohne Rechteck, Draufsicht-Werkzeug, Bericht",
-   "pr": 505,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Kartenprüfung 13 bis 15: Bericht und Bildwerkzeug je Küste und Stufe",
-   "pr": 504,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: Bilder für P84 Großschiffwege (PR 513)",
-   "pr": 514,
-   "pakete": [
-    "P84"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Kreuzfahrtschiff verholt ohne Pierberührung (alle 15 Küsten, Stufe 7 und 8)",
-   "pr": 513,
    "pakete": []
   }
  ]

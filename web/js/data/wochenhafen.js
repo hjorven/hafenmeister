@@ -12,6 +12,7 @@ import { REVIERE } from './regions.js';
 import { STEGBILDER } from './stegbilder.js';
 import { FORMEN } from '../render/landschaft/formen.js';
 import { flaggeAusSeed } from './hafenflagge.js';
+import { kuesteAngeboten } from './kuesten-sperre.js';
 
 /** Spieltage eines Wochenhafens. */
 export const WOCHE_TAGE = 30;
@@ -51,7 +52,11 @@ export function wochenWelt(jahr, woche) {
   const z = zufallAus(Math.imul(jahr, 7919) + woche * 104729 + 0x48616665);
   const seed = Math.floor(z() * 2 ** 32) >>> 0;
   const kuesten = REVIERE.ostsee?.kuesten ?? FORMEN.map((f) => f.nr);
-  const form = kuesten[Math.floor(z() * kuesten.length)];
+  // Vorübergehend gesperrte Küste (P90, data/kuesten-sperre.js): die nächste freie in der Liste. Die Zahl der
+  // Zufallszüge bleibt gleich, Seed, Stegbild und Flagge der Woche ändern sich dadurch nicht
+  const ia = Math.floor(z() * kuesten.length);
+  let form = kuesten[ia];
+  for (let i = 1; i < kuesten.length && !kuesteAngeboten('ostsee', form); i++) form = kuesten[(ia + i) % kuesten.length];
   const gseed = 1 + Math.floor(z() * 99999);
   const stegbild = 1 + Math.floor(z() * STEGBILDER.varianten.length);
   return { jahr, woche, seed, revier: 'ostsee', form, gseed, stegbild, flagge: flaggeAusSeed(seed), regeln: [...WOCHEN_REGELN[woche % WOCHEN_REGELN.length]] };

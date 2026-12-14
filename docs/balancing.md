@@ -349,6 +349,19 @@ Messung `node tools/balance.mjs --langzeit 4` (12 Läufe je Spielertyp, nach dem
 
 Zwischen Stufe 7 und 8 liegen rund 22 bis 24 Spieltage (Plan: 10 bis 20 je Stufe; das Gästeziel 600 bremst, nicht das Geld). Die Ausbauten der Fährlinie kosten zusammen rund 4,5 Tageseinnahmen der Stufe 8. Die Saisonziele bleiben wie mit P70 erreichbar. Danach ist wieder zu viel Geld da (rund 1 Mio. € am Ende); das löst P72 (Stufe 9) mit seinem Ausbau und der Werft.
 
+## Langzeitspiel: Stufe 9 Werfthafen (30.11.2026)
+
+Messung `node tools/balance.mjs --langzeit 6 --laeufe 6` (6 Läufe je Spielertyp, nach dem Abschluss 6 Saisons), mit P72: Werftgelände 260.000 € (Ziel 700 Gäste in Stufe 8, Ruf 4,5, 40 Abfahrten der Inselfähre), Werft geschenkt, Ausbauten 35.000 + 45.000 + 55.000 €. Der Bot zählt die Abfahrten wie das Spiel (`sim.addStageFerries`).
+
+| | geschickt | gemütlich |
+|---|---|---|
+| Stufe 7 / 8 / 9 nach dem Abschluss | 3 / 25 / 50 Tage | 7 / 30 / 56 Tage |
+| Einnahmen je Tag Stufe 8 / 9 | 25.818 / 32.621 € | 24.717 / 31.067 € |
+| letzter Kauf nach dem Abschluss | 98 Tage | 100 Tage |
+| Saisontage ohne Kauf | 80 von 96 | 74 von 96 |
+
+Zwischen Stufe 8 und 9 liegen 25 bis 26 Spieltage (Plan: 10 bis 20 je Stufe). Gästeziel und Fährabfahrten bremsen etwa gleich stark; das Geld (260.000 € = rund 10 Tageseinnahmen) ist da, bevor das Ziel steht. Die Werftausbauten kosten zusammen rund 4 Tageseinnahmen der Stufe 9. Danach ist wieder viel Geld da (1,8 bis 2,1 Mio. € nach 6 Saisons); Stufe 10 (P73) bringt den nächsten großen Posten.
+
 ## Was noch auffällt
 
 - **Sparphasen am Ende jeder Stufe:** Die längste Zeit ohne Kauf liegt bei 12 bis 23 Spieltagen, jeweils während man auf das große Bauprojekt spart. Ereignisse füllen diese Zeit, trotzdem empfehle ich für die Oberfläche einen Sparbalken am Bauprojekt, der sich sichtbar füllt. Dann fühlt sich Sparen wie Fortschritt an.

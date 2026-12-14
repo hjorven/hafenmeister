@@ -427,7 +427,7 @@ export function init(game) {
       stageLine = el(
         'p',
         {},
-        `Nächste Ausbaustufe: Gäste ${adv.guests}, nötig ${adv.goal.guests} · Ruf ${num1(adv.reputation)}, nötig ${num1(adv.goal.reputation)} · Kosten ${euro(adv.goal.cost)}`,
+        `Nächste Ausbaustufe: Gäste ${adv.guests}, nötig ${adv.goal.guests} · Ruf ${num1(adv.reputation)}, nötig ${num1(adv.goal.reputation)}${adv.goal.ferries ? ` · Fährabfahrten ${adv.ferries ?? 0}, nötig ${adv.goal.ferries}` : ''} · Kosten ${euro(adv.goal.cost)}`,
       );
       // Hinweis: Beim Umbau fallen Plätze weg, Gäste dort reisen ab, feste Boote ziehen um
       const umbau = sim.stageUpPreview?.();

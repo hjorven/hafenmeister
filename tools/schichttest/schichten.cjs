@@ -357,7 +357,7 @@ const BOOTSLAGE = () => {
     return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => [b.x + c * l * i - s * w * j, b.z + s * l * i + c * w * j]); };
   const sat = (A, B) => { for (const P of [A, B]) for (let i = 0; i < 4; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4]; const nx = y2 - y1, ny = x1 - x2; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [x, y] of A) { const d = x * nx + y * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const [x, y] of B) { const d = x * nx + y * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } if (a1 < b0 || b1 < a0) return false; } return true; };
   const wasser = (x, z) => (G.landschaft?.istWasser ? G.landschaft.istWasser(x, z) : true);
-  const ziele = []; G.stege?.group?.traverse((o) => { if (o.isMesh && o.visible && !(o.material?.transparent && (o.material.opacity ?? 1) < 0.5)) ziele.push(o); });
+  const ziele = []; G.stege?.group?.traverse((o) => { if (o.isMesh && o.visible && !o.material?.transparent) ziele.push(o); });
   const ray = new T.Raycaster();
   const steg = (x, z) => { ray.set(new T.Vector3(x, 20, z), new T.Vector3(0, -1, 0)); return ray.intersectObjects(ziele, false).some((h) => h.point.y > 0.15); };
   const out = { n: bs.length, land: [], steg: [], ueber: [], ueberOrt: [] };

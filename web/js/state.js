@@ -29,6 +29,7 @@ export function createState({ seed, rules = RULES } = {}) {
     money: rules.startMoney ?? 0, // Startgeld aus economy.js (start.geld)
     guests: 0, // abgereiste Gäste insgesamt
     stageGuests: 0, // abgereiste Gäste in der aktuellen Ausbaustufe
+    stageFerries: 0, // Abfahrten der Inselfähre in der aktuellen Ausbaustufe (P72, Ziel der Stufe 8)
     ratings: Array(rep.startSamples).fill(rep.start), // letzte Bewertungen, neueste hinten
     award: { level: 0, up: 0, down: 0, best: 0 }, // Auszeichnung des Hafens (P19 C5)
     facilities: Object.fromEntries(Object.keys(rules.facilities).map((k) => [k, 0])),

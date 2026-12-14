@@ -1,10 +1,12 @@
 # Hafenmeister: Roadmap
 
-Stand: 15.11.2026 vormittags, Status aller Pakete am Code geprüft und abgeglichen mit `main` bei Commit `c0d1d93` (PR 332). Der Status der Pakete wird laufend von den Threads und stündlich vom Thread "Roadmap interaktiv im Repo zeigen" nachgetragen. Erste Fassung vom 12.11.2026 abgeglichen bei `95aee94` (PR 138). Quelle: Jorvens Überblick "Hafenmeister: Spiel-Review und Vorschläge" vom 12.11.2026 (eigene Funde, Funde einer anderen KI, Vorschläge; Grundlage dort war Commit `1d37b64`, PR 132).
+Stand: 14.12.2026, Spielidee vom 14.12.2026 übernommen (Welle 6 ab Stufe 10 neu zugeschnitten, Welle 7 neu), abgeglichen mit `main` bei `12262c3` (PR 532). Davor: 15.11.2026 vormittags, Status aller Pakete am Code geprüft und abgeglichen mit `main` bei Commit `c0d1d93` (PR 332). Der Status der Pakete wird laufend von den Threads und stündlich vom Thread "Roadmap interaktiv im Repo zeigen" nachgetragen. Erste Fassung vom 12.11.2026 abgeglichen bei `95aee94` (PR 138). Quelle: Jorvens Überblick "Hafenmeister: Spiel-Review und Vorschläge" vom 12.11.2026 (eigene Funde, Funde einer anderen KI, Vorschläge; Grundlage dort war Commit `1d37b64`, PR 132).
 
 **Verhältnis zu [plan.md](plan.md):** `plan.md` bleibt der einzige gültige Plan für Vision, Regeln und Entscheidungen. Diese Roadmap ist die **Arbeitsliste**: Sie sagt, was noch fehlt, was falsch ist, was weg soll, und welches Paket (welcher Thread) es erledigt. Wo die Roadmap eine Entscheidung aus `plan.md` ändern würde, steht das unter [Offene Fragen an Jorven](#offene-fragen-an-jorven) und gilt erst nach seiner Antwort; danach wird `plan.md` im selben PR angepasst.
 
 **Was gerade läuft und was als Nächstes startet:** [arbeitsplan.md](arbeitsplan.md) (laufend nachgeführt).
+
+**Spielidee vom 14.12.2026:** [spielidee.md](spielidee.md) ist von Jorven freigegeben ("Ja, hört sich gut an", alle Empfehlungen aus ihrem Abschnitt 12 angenommen). Diese Roadmap hat sie übernommen: neue Pakete P90 bis P94 ([Welle 7](#welle-7-spielidee-vom-14122026-vor-stufe-10)), Welle 6 ab Stufe 10 neu zugeschnitten (P73 bis P82), Kanalhafen nach 1.0, Frage 9 beantwortet. Jedes Paket läuft einzeln, wird für sich spielbar gemacht und mit dem Bestehenden zusammen geprüft.
 
 **Regeln für alle Pakete**
 
@@ -26,12 +28,13 @@ bash tests/pruefen.sh --schnell
 3. **Kernschleife und Sichtbarkeit:** Welle 2.
 4. **Extras:** Welle 3 bis 5 (neue Features, Nordsee, Online).
 5. **Ausbau Stufe 7 bis 20:** Welle 6 nach Welle 4 und P57, geplant in [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md); Online bleibt zuletzt.
+6. **Spielidee vom 14.12.2026 (Welle 7):** Verkehr nachmessen (P90) und Hafensignal (P91) vor Stufe 10; Zielbrett (P92), Belegungsplan ab Stufe 4 mit Entweder-oder-Ausbauten (P93) und Meldungsbudget (P94) parallel. Leitregel: Keine neue Stufe, solange auf einer angebotenen Küste Boote dauerhaft über Land oder durch Stege fahren ([spielidee.md](spielidee.md) Abschnitt 9).
 
 **Selbstprüfung vor jedem Weiterbauen (Jorven, 12.11.2026):** Bevor ein Thread weiterbaut oder merged, prüft er sein eigenes Feature sehr oft im laufenden Spiel (Handy und PC, alle Stufen, mehrere Stegbilder, alle Wetter, Tag und Nacht, Vorspulen 8x) und mit Randfällen (voller Hafen, leere Bojen, Stufenwechsel mitten im Manöver, Laden eines alten Spielstands). Er schreibt in seinen PR unter **"Randfälle und Berührungspunkte"**, was er geprüft hat und wo sein Feature mit anderen kollidieren kann (Beispiel: neues Stegbild gegen Bootswege, Marinebasis gegen Einfahrt). Berührungspunkte trägt er zusätzlich in die Tabelle in Abschnitt 14 ein.
 
 **Status:** `offen` · `in Arbeit (PR n)` · `erledigt (PR n)` · `Frage` (wartet auf Jorven) · `entfällt`
 
-**Kürzel:** Ü1 bis Ü25 = "25 Vorschläge zur Überarbeitung", F1 bis F42 = "Vorschläge für neue Features" aus dem Überblick. P01 bis P82 = Pakete dieser Roadmap (siehe [Pakete und Reihenfolge](#pakete-und-reihenfolge)). A1 bis Q10 = Detailpunkte aus den Tabs "Mechaniken im Detail" und "Technik und Bedienung" des vollständigen Reviews (Abschnitt 13).
+**Kürzel:** Ü1 bis Ü25 = "25 Vorschläge zur Überarbeitung", F1 bis F42 = "Vorschläge für neue Features" aus dem Überblick. P01 bis P94 = Pakete dieser Roadmap (siehe [Pakete und Reihenfolge](#pakete-und-reihenfolge)). A1 bis Q10 = Detailpunkte aus den Tabs "Mechaniken im Detail" und "Technik und Bedienung" des vollständigen Reviews (Abschnitt 13).
 
 ---
 
@@ -544,7 +547,7 @@ Aus dem vollständigen Review (`Hafenmeister-Review-komplett.pdf`, 12.11.2026). 
 | Bed P6 | Farbe nie allein: Form zu Grün-Rot und Gold | erledigt mit Einstellung "Schilder mit Form" (Balken, Stern, Ausrufezeichen) | P50 |
 | Bed P7 | Letzten Kauf zehn Sekunden lang zurücknehmen | erledigt (PR 232) | P18 |
 | Bed P8 | PC-Tasten für Kassieren und drei Tempostufen, Hilfe zeigt genau die echten Tasten | erledigt (K, F, G, Leertaste; Hilfe angepasst) | P07 |
-| Bed P9 | Stil im Plan festhalten; Rolle der Pixel-Fassung klären | Frage 9; Ist-Stand im Plan festgehalten (PR 177), Entscheidung offen | P08 |
+| Bed P9 | Stil im Plan festhalten; Rolle der Pixel-Fassung klären | erledigt: Ist-Stand im Plan (PR 177); Frage 9 am 14.12.2026 entschieden, die Pixel-Fassung bleibt Spielerei ohne Weiterarbeit ([spielidee.md](spielidee.md) Abschnitt 6) | P08 |
 | Bed P10 | Zeichen am Rand für "hier ist etwas zu tun" | erledigt für wartende Boote (P55); Münzen und Dauerlieger bewusst ohne Randzeichen | P55 |
 
 ### Q Doku
@@ -560,7 +563,7 @@ Aus dem vollständigen Review (`Hafenmeister-Review-komplett.pdf`, 12.11.2026). 
 | Q7 | Geräte-Dokumente in oberflaeche.md zusammenlegen | erledigt (PR 177) | P08 |
 | Q8 | Ein Dokument für Testmodus und Adresszusätze | erledigt (PR 177) | P08 |
 | Q9 | Änderungsprotokoll für Spieler | erledigt (PR 177) | P08 |
-| Q10 | Entscheidungsliste pflegen (Tretboote, Tempo, Stil) | Tretboote und Tempo erledigt (PR 144), weitere Entscheidungen nachgetragen (PR 177), Stil offen (Frage 9) | P08 |
+| Q10 | Entscheidungsliste pflegen (Tretboote, Tempo, Stil) | erledigt: Tretboote und Tempo (PR 144), weitere Entscheidungen (PR 177), Stil und Pixel-Fassung am 14.12.2026 (plan.md Abschnitt 14) | P08 |
 
 ---
 
@@ -735,11 +738,13 @@ Viele Pakete ändern `web/js/sim.js`. Regel: kleine, getrennte Änderungen, vor 
 | Paket | Titel (Thread) | Inhalt | Thread |
 |---|---|---|---|
 | P57 | Nordsee mit Gezeiten spielbar machen | Revierfaktoren, Gezeiten, Schleuse, Trockenfallplätze, `docs/regionen.md` | erledigt: Teil 1 Gezeiten in den Regeln (PR 448), Teil 2 Tide sichtbar und Teil 3 Trockenfallplätze (PR 450), Teil 4 Schleuse (PR 452), Teil 5 Freischalten, Seekarte, Startgeld (PR 453), Teil 6 Nordsee-Küsten (PR 455); docs/nordsee.md |
-| P58 | Online mit Supabase | Hafenname, Bestenliste, Gastboote; erst wenn alles lokal fertig ist | neu, zuletzt |
+| P58 | Online mit Supabase | Hafenname und Bestenliste für den Wochenhafen (Spielidee 14.12.2026: kleinster Teil mit echtem Mehrwert, Gastboote anderer Spieler nicht in 1.0); erst wenn alles lokal fertig ist, vorher Audit C08 | neu, zuletzt |
 
 ### Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)
 
-Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) (13.11.2026). Der Heimathafen wächst bis Ausbaustufe 9, danach übernimmt der Spieler weitere Häfen und baut einen Hafenverbund bis Stufe 20 auf. Nur Planung: Keine dieser Stufen erscheint in Spiel, Einstieg oder Doku für Spieler, bevor ihr Paket gemergt und am Handy und PC spielbar ist. Online (P58) bleibt trotzdem der letzte Schritt.
+Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) (13.11.2026, am 14.12.2026 nach [spielidee.md](spielidee.md) Abschnitt 8 neu geordnet). Der Heimathafen wächst bis Ausbaustufe 9, danach kommen höchstens zwei weitere Häfen dazu (Stufe 10 und 14), jeder ganz in 3D gespielt; verlassene Häfen ruhen mit festem Ertrag. Stufe 10 bis 14 sind das Kapitel "Neue Häfen", Stufe 15 bis 19 das Kapitel "Große Schiffe". Der Kanalhafen mit Küstentyp 16 kommt erst nach 1.0 (vielleicht). Nur Planung: Keine dieser Stufen erscheint in Spiel, Einstieg oder Doku für Spieler, bevor ihr Paket gemergt und am Handy und PC spielbar ist. Online (P58) bleibt trotzdem der letzte Schritt.
+
+**Regeln für jede neue Stufe (Spielidee 14.12.2026):** eine Stufe, eine neue Entscheidung; ab Stufe 7 mindestens eine Entweder-oder-Wahl; jede Stufe endet mit dem Erstanlauf ihres Leitschiffs; vor dem Merge die Verkehrsabnahme (P90) und `node tools/balance.mjs --langzeit 4`.
 
 | Paket | Titel (Thread) | Inhalt | Startet nach | Thread |
 |---|---|---|---|---|
@@ -748,17 +753,49 @@ Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) (13.11.2026). Der Heimathafen
 | P69 | Bedienung großer Häfen | Zeiger zu wartenden Booten, Sprung zu Stegen | P55, P67 | erledigt (PR 470, Handy-Nachbesserung PR 488): Rundgang über die Zeiger (zweites Tippen zum nächsten Boot), Stegschilder mit freien Plätzen, Tippen fährt hin, zweimal ganzer Steg; [hafenzeichen.md](hafenzeichen.md) Abschnitt 3a und 3b |
 | P70 | Stufe 7 Hafenstadt | Yachthafen Ost (Steg E), Promenade, Belegungsplan je Steg; `harbor.js` Stufe 7, Gelände und Seeds geprüft | P67, P68, P69, P83 | erledigt (PR 477, 29.11.: Steg E mit 28 Plätzen, Läden an der Promenade, Belegungsplan, Ausbau 54.000 € nach der Regionsfeier, [hafenstadt.md](hafenstadt.md)) |
 | P71 | Stufe 8 Fährhafen | Fähranleger, Inselfähre nach Fahrplan | P70, P66 | erledigt (PR 497, 29.11.: Fähranleger an der Kreuzfahrtpier 230.000 €, Inselfähre nach Fahrplan mit drei Ausbauten, Gästewunsch Inselausflug, [faehrhafen.md](faehrhafen.md)) |
-| P72 | Stufe 9 Werfthafen | Werft mit Schiffslift, großes Winterlager | P71, P20 | neu |
-| P73 | Stufe 10 Hafenverbund und Hafenkarten | `modules.verbund`, `SAVE_VERSION` 4 mit Migration (3 ist seit P21 das Logbuch), Übernahme alter Häfen, Kurzrechnung mit Abgleichstest, Standortwechsel | P72, P09 | neu |
-| P74 | Stufe 11 Gästeweitergabe und Törngäste | volle Häfen schicken weiter, Törngäste von Hafen zu Hafen | P73, P32 | neu |
-| P75 | Stufe 12 Hafenprofile | Yacht-, Traditions-, Fischerei-, Familienhafen | P73 | neu |
-| P76 | Stufe 13 Regattawoche | Regattawoche über den Verbund | P75, P24, P39 | neu |
-| P77 | Stufe 14 Nordseehafen | Nordsee-Standort mit Tide aus P57 | P73, P57 | neu |
-| P78 | Stufe 15 Offshore-Hafen | Windpark, Crew-Transfer-Katamarane, Serviceschiff | P77 | neu |
-| P79 | Stufe 16 Kreuzfahrthafen | zweite Pier, Wechselhafen | P73 | neu |
-| P80 | Stufe 17 und 18 Marinehafen und Großseglertreffen | Marinestützpunkt groß, jährliches Großseglertreffen | P79, P75 | neu |
-| P81 | Stufe 19 Kanalhafen | Küstentyp 16 Kanal (11 bis 15 sind seit PR 300 echte Küsten), Schleuse, Kanalverkehr | P77, P80 | neu |
-| P82 | Stufe 20 Hafenimperium | Abschlussfeier, Endlosspiel über den Verbund, Schlussabgleich `tools/balance.mjs --bis 20` | P81 | neu |
+| P72 | Stufe 9 Werfthafen | Werft mit Schiffslift, großes Winterlager; Entscheidung der Stufe: welche Schiffe im Winter in die Werft | P71, P20, P90 | erledigt (PR 517, 14.12.: Werftgelände mit Schiffslift 260.000 €, Ziel Stufe 8 mit 40 Fährabfahrten, Überholungen im Lift, Winterlager, Frühjahrsabfahrt, vier Werftstufen, Gästewunsch Werftblick; [werfthafen.md](werfthafen.md). Die Entweder-oder-Wahl der Stufe (Großyachten oder Traditionssegler) baut P93) |
+| P73 | Stufe 10 Zweiter Hafen | Übernahme aus drei Postkarten (Küste, Meer, Startstufe 3 oder 4), Hafenkarten zum Wechseln, eine Kasse; `modules.verbund` mit `SAVE_VERSION` 5 und Migration (4 ist seit P44 die Hafenflagge), höchstens drei Häfen; ruhende Häfen bringen je Spieltag einen festen Ertrag (Hälfte ihres Schnitts der letzten fünf Tage, nie bei geschlossenem Spiel), Test: Ertrag nie über dem Schnitt des aktiven Spiels; Speichern an der Nordsee ohne Abweichung nachgewiesen | P72, P90, P91, P09 | neu |
+| P74 | Stufe 11 Hafenprofil und Törngäste | Profil für den zweiten Hafen: Yacht-, Traditions-, Fischerei- oder Familienhafen (im Winter einmal änderbar); Törngäste mit Törnkarte und Bonus, wenn beide Häfen zu ihren Wünschen passen; volle Häfen schicken Abgewiesene ohne Rufabzug in den Schwesterhafen | P73, P32 | neu |
+| P75 | Stufe 12 Zweiter Hafen wächst | Ausbaustufe 5 mit dem Gebäude des Profils (Regattazentrum, Museumskai, Fischmarkt, Strandbad) | P74 | neu |
+| P76 | Stufe 13 Großes Fest | Großereignis des Profils einmal je Saison (Regattawoche, Holzbootwoche, Kutterkorso, Hafenfest), aus den Ereignissen von P24, P38 und P89 gebaut; Plätze freihalten, Gäste lenken | P75, P24, P38, P39 | neu |
+| P77 | Stufe 14 Dritter Hafen | Übernahme am anderen Meer als der zweite Hafen (Nordsee mit Tide aus P57 oder Ostsee), eigenes Profil | P76, P57 | neu |
+| P78 | Stufe 15 Offshore-Basis und Großschiff-Kalender | Crew-Transfer-Katamarane morgens hinaus, abends zurück; Großschiff-Kalender (Pierzeiten verteilen) auf den festen Plätzen `pier`, `marine` und `game.boatAnim.hindernis` | P77, P91 | neu |
+| P79 | Stufe 16 Kreuzfahrt-Wechselhafen | zweite Kreuzfahrtpier, Schiff bleibt bis abends, Gäste reisen an; Entscheidung: Kreuzfahrer gegen Offshore an der Pier | P78 | neu |
+| P80 | Stufe 17 und 18 Marinestützpunkt und Großseglertreffen | Flottenbesuche, Segelschulschiffe, Tag der offenen Tür (17); jährliche Einlaufparade unter Segeln über alle drei Häfen mit Feuerwerk (18) | P79 | neu |
+| P81 | Stufe 19 Revierzentrale | ein Kalender und ein Hafensignal für alle drei Häfen; Lotsenboot und Schlepper begleiten Großschiffe (Modelle aus dem alten Kanalplan); der Kanalhafen mit Küstentyp 16 kommt erst nach 1.0 | P80, P91 | neu |
+| P82 | Stufe 20 Hafenimperium | Abschlussfeier mit Kamerafahrt durch alle drei Häfen, Endlosspiel über den Verbund, Schlussabgleich `tools/balance.mjs --bis 20` | P81 | neu |
+
+### Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)
+
+Neue Pakete aus [spielidee.md](spielidee.md) Abschnitt 11. Jedes läuft als eigener Thread (oder mehrere zusammen), muss aber für sich spielbar sein und wird mit dem Bestehenden zusammen geprüft. "Ruhen" heißt in Abschnitt 6 der Spielidee: bleibt im Spiel, wie es ist, wird nicht weiter ausgebaut, bekommt keine neuen Meldungen; gelöscht wird nichts.
+
+| Paket | Titel (Thread) | Inhalt | Startet nach | Thread |
+|---|---|---|---|---|
+| P90 | Verkehrsabnahme nachmessen | Zeitraffer-Serie auf aktuellem `main` (nach PR 523) per `zeitraffer.yml`; Grenzen je Lauf und Stufengruppe einziehen: hängt höchstens 5, fest höchstens 5, über Land und durch Steg 0 dauerhaft und höchstens 2 kurz, Speichern abweichend 0; Liste der Küsten über der Grenze. Küsten, auf denen Boote nach zwei Reparaturversuchen dauerhaft über Land oder durch Stege fahren, werden für neue Spiele vorübergehend nicht angeboten (Spielstände laufen weiter) | - | erledigt 14.12. (PR 536): `tools/zeitraffer/grenzen.cjs`, Sperrliste `data/kuesten-sperre.js` (leer), Serie fe4cfaa 40/40 bis Stufe 8, 10/40 in allen Grenzen; durch Steg dauerhaft 0, über Land dauerhaft 4 Boote in 3 Läufen (Pulk an der Einfahrt Stufe 5, Aufgabe von P91); Küste 9 über Land und Nordsee-Steg-Messfehler behoben ([zeitraffer.md](zeitraffer.md#grenzen-der-abnahme-p90)) |
+| P91 | Hafensignal und Reede | ab Stufe 5 Signalmast an der Molenspitze (rot: nicht einlaufen, grün: frei), schaltet selbst; Ankommende warten an Wartebojen oder auf der Reede ohne Geduldsverlust, solange Rot steht; in der Einfahrt nur eine Richtung (schmal) oder je Bahn ein Boot nach dem anderen; Geste "Vorrang" für ein Boot; baut auf P66, P88 und der Abfahrtsgrenze (PR 461) | P90 | neu |
+| P92 | Zielbrett mit drei Plätzen | Ziel-Schild links als einziger Ort für Ziele: 1 Hafenziel (Stufenziel, im Endlosspiel Saisonziele), 2 Heute (Tagesziel aus drei Karten, das Wochenziel wird ein Stern auf diesem Platz), 3 Auftrag (höchstens einer: Fotoauftrag, Ereignis vorbereiten, seltener Besucher); Erfolge bleiben im Logbuch | - | erledigt (PR 535) |
+| P93 | Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten | Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler) | P72 (`economy.js`) | neu |
+| P94 | Meldungsbudget und Abendzeile | Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit `tools/pruefwelle/ueberladung.cjs`); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche | P92 | neu |
+
+### Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)
+
+Aus der Recherche vom 14.12.2026 ([verbesserungen.md](verbesserungen.md), 90 Punkte V01 bis V90 nach Wirkung je Aufwand). Jorven, 14.12.2026: alle Punkte nach Effektivität einbauen, ganz klein als Hafenmeister anfangen, alte Teile dürfen gelöscht werden. Welle 8 hat Vorrang vor P73 und den weiteren Stufen.
+
+| Paket | Titel (Thread) | Inhalt | Startet nach | Thread |
+|---|---|---|---|---|
+| P95 | Handy-Bild freiräumen | V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag | P92 | neu |
+| P96 | Anlegen, das sich gut anfühlt | V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang "Passt!" bei knapper Box, längeres Kielwasser, Einstellung "Nah beim Anlegen", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration | - | neu |
+| P97 | Kasse zum Anfassen | V12 bis V15: Münzen fliegen zur Kasse am Hafenbüro, Kasse als Ding im Hafen (Blechdose, Geldkassette, Tresor), Münzen fliegen zur Baustelle, Gäste als Figuren am Hafenbüro | - | neu |
+| P98 | Ganz klein anfangen (Stufe 0) | V21 bis V30, V81, V84, V90: neue Stufe 0 "Ein Poller am Strand" mit Ruderboot-Verleih und Blechdose, Kanus und Jollen am Strand, erster Steg Planke für Planke, Boxen einzeln kaufen, Hafenbüro vom Bollerwagen bis zum Haus, heutige Stufe 1 als Ziel von Stufe 0, Startgeld 0 €, alte Spielstände unverändert, `balance.mjs` mit Stufe 0 | P93 | neu |
+| P99 | Werkzeug-Bogen des Hafenmeisters | V31 bis V41, V89: Hände, Bootshaken, Schubkarre, Fahrrad, Schlauchboot, Funkgerät mit Kanal, Lotsenboot; je Werkzeug zwei kleine Verbesserungen, Werkzeugbrett am Hafenbüro, Vorher-Nachher beim Kauf; ab Stufe 7 wird die Hand zur Planung; erste 30 Minuten am iPhone prüfen | P98 | neu |
+| P100 | Echter Hafenton | V42 bis V46, V52, V87: Atmosphäre aus echten Aufnahmen (CC0 oder selbst aufgenommen, höchstens 1 MB), Ostsee und Nordsee klingen verschieden, nah und fern, Regen, Sturm, Nebelhorn, häufige Klänge leiser mit Streuung | - | neu |
+| P101 | Musik mit Themen | V47 bis V51, V53, V86: komponierte Themen je Tageszeit, Klangfarbe je Meer, jede Stufe ein Instrument mehr, Musik an die Lage gekoppelt, Pausen nur mit Hafen, Media Session bei Hafen schauen | P100 | neu |
+| P102 | Nahbild und Details | V54 bis V62: Spiegelung und Glitzern im Wasser, Schaum an Rumpf und Pfählen, Steg aus Planken mit Kleinkram, Häuser am Wasser mit Fenstern und Abendlicht, weiche Schatten, Boote mit Reling und Leuten, Stufe 0 und 1 füllen, Startkamera näher, Wiese und Sand mit Struktur | P103 | neu |
+| P103 | Grafik-Stufen und Akku | V16 bis V19: Einstellungen "Akku sparen", "Ausgewogen", "Schön", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone | - | neu |
+| P104 | Momente feiern und teilen | V63 bis V67, V80: Momente erkennen (Stirnplatz frei gehalten, Regatta im Päckchen, Hafen voll), Serien-Akkord, Clip im Fotomodus, Tages-Zeitraffer als Clip, Vorher-Nachher beim Aufstieg, seltene Boote ab Ruf 4,5 | P96 | neu |
+| P105 | Echtes Hafenleben | V68 bis V74: Zechpreller mit cozy Auflösung, Kranen im Frühjahr und Herbst mit Zeitfenstern, Duschmünzen, Kontrollfahrt am Morgen, Stegräumung vor der Regatta, Schaulustige, Auf und Ab mit Flaute und Hochsaison | P99 | neu |
+| P106 | Englisch | V75, V76: alle Texte je Sprache in einer Datei, Sprache nach Browser vorgewählt und umschaltbar | P99 | neu |
+| P107 | Hafen besuchen und Abweichen belohnen | V78, V79: Hafen eines Freundes über Hafen als Code ansehen und ein Boot vorbeischicken, eigene Dinge für ungewöhnliche Spielweisen | P42, vor P58 | neu |
 
 ### Zusätzliche Pakete aus den Detailpunkten
 
@@ -818,6 +855,28 @@ Achtung: Im Überblick heißen manche Tab-Kürzel ebenfalls F2, F3. Wo in dieser
 
 Neu gemeldet: Ausfahrende Boote kollidieren mit Booten an der Warteboje und zittern (P54).
 
+## Entscheidungen Jorvens zur Spielidee (14.12.2026)
+
+Jorven hat [spielidee.md](spielidee.md) freigegeben ("Ja, hört sich gut an"); die Empfehlungen aus ihrem Abschnitt 12 gelten:
+
+1. Hafensignal mit Reede ab Stufe 5 als Spielregel (P91).
+2. Ein Zielbrett mit drei Plätzen, das Wochenziel geht im Tagesziel auf (P92).
+3. Stufe 10 bis 20 mit höchstens drei Häfen, ruhende Häfen mit festem Ertrag statt Kurzrechnung (P73 bis P82).
+4. Kanalhafen nach 1.0.
+5. Küsten, die die Verkehrsabnahme dauerhaft nicht schaffen, werden vorübergehend nicht für neue Spiele angeboten (P90).
+6. Die Pixel-Fassung bleibt Spielerei ohne Weiterarbeit (beantwortet Frage 9).
+7. Die Extras aus Abschnitt 6 der Spielidee ruhen, obwohl am 12.11. "jedes Feature wird komplett ausgebaut" galt; das gilt nur für diese Liste (P94).
+
+Jedes Feature läuft einzeln, wird ins Bestehende eingearbeitet und mit ihm zusammen geprüft (Jorven, 14.12.2026).
+
+## Entscheidungen Jorvens zur Welle 8 (14.12.2026)
+
+Jorven hat die Punkte der Recherche ([verbesserungen.md](verbesserungen.md)) angenommen: "Die Punkte sind schon sehr gut. Behalte die im Plan." Dazu:
+
+1. 50 bis 100 konkrete Punkte, alle nach Effektivität umsetzen (V01 bis V90, Pakete P95 bis P107).
+2. Der Spieler fängt als Hafenmeister ganz klein an und wird erst mit der Zeit größer (P98, P99).
+3. Alte Teile dürfen gelöscht, überarbeitet und verändert werden, damit es ein richtig gutes Spiel wird; gelöscht wird erst, wenn das Neue im Spiel wirkt.
+
 ## Offene Fragen an Jorven
 
-9. Stil und Pixel-Fassung (Bed P9): Die Oberfläche ist im Pixel-Stil, die Welt in Flat Vector, dazu gibt es die eigene Pixel-Seite. Vorschlag: Pixel-Oberfläche über 3D-Welt wird im Plan festgehalten; die Pixel-Seite bleibt als eigene Fassung, bis du entscheidest, ob sie Hauptspiel wird.
+Keine. Frage 9 (Stil und Pixel-Fassung, Bed P9) ist am 14.12.2026 beantwortet: Welt in Flat Vector 3D, Oberfläche im Pixel-Stil, die Pixel-Seite `pixel/` bleibt Spielerei ohne Weiterarbeit.

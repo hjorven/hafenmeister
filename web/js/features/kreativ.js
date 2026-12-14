@@ -40,7 +40,7 @@ export const STUECKE = [
 export const stueckDef = (art) => STUECKE.find((s) => s.id === art) ?? null;
 
 /** Startstufen, die das Fenster "Neues Spiel" anbietet. */
-export const START_STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];   // Stufe 7 Hafenstadt seit P70, Stufe 8 Fährhafen seit P71
+export const START_STUFEN = [1, 2, 3, 4, 5, 6, 7, 8, 9];   // Stufe 7 Hafenstadt seit P70, Stufe 8 Fährhafen seit P71, Stufe 9 Werfthafen seit P72
 
 /** Ist dieser Spielstand ein Kreativ-Hafen? */
 export const istKreativ = (state) => state?.modules?.kreativ?.an === true;
