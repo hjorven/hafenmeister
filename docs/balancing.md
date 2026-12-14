@@ -167,7 +167,7 @@ Ein Tag dauert seit PR 319 rund 5 statt 2 Minuten, es kommen 2,5-mal so viele Bo
 | Besuche großer Schiffe (`besuch.alleTage`) | x16/30 | gleich viele Besuche je Saison |
 | Ruf | über 2 statt 3 Tage, Auszeichnung nach 2 Abenden | ein Tag ist länger, der Ruf reagiert weiter spürbar |
 | Versorgung (`versorgt`) | x2 | mehr Gäste am Tag |
-| Wochenziele | 4 Tage, Gäste 0,6, zufrieden 0,35, Segler 0,2 | nicht in zwei Tagen zu schaffen |
+| Stern der Woche (P92, vorher Wochenziele) | 5 Tagesziele in 7 Saisontagen, Belohnung wie vorher | höchstens ein Tagesziel am Tag: nie in zwei Tagen, zwei Tage Luft |
 | Dauerlieger | Bewerber warten 5 Tage, Törns 1 bis 2 Tage | Saison kürzer |
 | Endlosspiel | Gästeziel 450 (+30, höchstens 650), Belohnung 2.300 / 4.500 €, mindestens 4 Resttage | 16-Tage-Saison, Kosten x0,45 |
 | Gästeziele der Stufen | unverändert 20 / 90 / 360 / 560 / 840 (seit 20.11.: 20 / 90 / 340 / 530 / 740, siehe Bauabschnitte unten) | Die Stufen dauern jetzt etwa so lange wie geplant; mehr Gäste am Tag gleichen die kürzere Stufe aus |

@@ -51,7 +51,7 @@ export const ERFOLGE = [
     stand: (s) => !!z(s).ausgebucht },
   { id: 'tagesziele', gruppe: 'hafen', ding: 'wimpel', titel: 'Zuverlässig', text: `${Z.tagesziele} Tagesziele geschafft.`,
     stand: (s) => zahl(z(s).ziele, Z.tagesziele) },
-  { id: 'wochenziel', gruppe: 'hafen', ding: 'wimpel', titel: 'Gute Woche', text: Z.wochenziele > 1 ? `${Z.wochenziele} Wochenziele geschafft.` : 'Ein Wochenziel geschafft.',
+  { id: 'wochenziel', gruppe: 'hafen', ding: 'wimpel', titel: 'Gute Woche', text: Z.wochenziele > 1 ? `${Z.wochenziele}-mal den Stern der Woche gefüllt.` : 'Den Stern der Woche gefüllt: fünf Tagesziele in einer Woche.',
     stand: (s) => zahl(z(s).wochen, Z.wochenziele) },
   // ---------------------------------------------------------------- Gäste und Ruf
   { id: 'gaeste-1', gruppe: 'gaeste', ding: 'wimpel', titel: 'Volles Gästebuch', text: `${tsd(Z.gaeste[0])} Gäste sind abgereist.`,

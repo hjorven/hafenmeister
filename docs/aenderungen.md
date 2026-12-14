@@ -4,6 +4,11 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 14.12.2026
+
+- Zielbrett: Links unter dem Wetter stehen alle Ziele auf einem Brett mit drei festen Plätzen, immer in derselben Reihenfolge: das Hafenziel (nächster Ausbau oder Saisonziele), „Heute“ (dein Tagesziel) und der Auftrag. Der Auftrag zeigt immer nur den wichtigsten: einen Sturm, eine Regatta oder ein Fest vorbereiten, einen seltenen Besucher einweisen oder einen Fotoauftrag, jeweils mit dem passenden Knopf. Weitere Aufträge stehen als „+1“ dahinter.
+- Das Wochenziel ist jetzt der Stern der Woche: Hinter „Heute“ stehen fünf kleine Sterne, jedes geschaffte Tagesziel füllt einen. Fünf in sieben Saisontagen bringen Geld und ein Deko-Stück wie vorher. Alte Spielstände laden weiter; die laufende Woche beginnt dort neu, Deko und Gutscheine bleiben.
+
 ## 07.12.2026
 
 - Nordsee: Nach dem Laden eines Spielstands läuft wieder dasselbe Ereignis des Tages (Sommertag, Nebel, Sturm). Vorher ging es an der Nordsee manchmal verloren oder sprang auf ein anderes.

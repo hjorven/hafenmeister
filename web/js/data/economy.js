@@ -407,7 +407,8 @@ export const ECONOMY = {
   // geld = geld[stufe] mal Faktor. ziele: Grundmenge (basis oder basisAnteil der Boote, die der
   // Spieler heute selbst einweist), Obergrenze maxAnteil dieser Boote, angeboten ab abBooten am Tag.
   // kassieren: Anteil des Liegegelds, das der Spieler heute selbst einstreichen kann (mit allen Nächten).
-  // wochenziele: Anteil von sieben Tagen Booten bzw. Liegegeld. gutschein.hoechstens mal geld[stufe].
+  // woche (Zielbrett, P92): Stern der Woche auf dem Platz "Heute": sterne erfüllte Tagesziele in tage
+  // Saisontagen (Winter zählt nicht), Belohnung geld mal geld[stufe] plus Deko. gutschein.hoechstens mal geld[stufe].
   tagesziele: {
     geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150, 7: 180 },
     schwere: {
@@ -427,7 +428,7 @@ export const ECONOMY = {
     grossAb: { 3: 'L', 5: 'XL' },                 // "ein großes Schiff einweisen": Klasse ab Stufe
     halberAnker: 0.5,                             // so viel besser bewerten alle Gäste, die gerade liegen
     gutschein: { prozent: 10, hoechstens: 15 },
-    woche: { tage: 4, geld: 12, gaeste: 0.6, zufrieden: 0.35, segler: 0.2, liegegeld: 0.7 },   // Anteil der Woche (4 lange Tage): nicht in zwei Tagen zu schaffen
+    woche: { tage: 7, sterne: 5, geld: 12 },     // fünf Tagesziele in sieben Saisontagen: zwei Tage Luft
   },
   // Erfolge (features/erfolge-daten.js, docs/erfolge.md): Schwellen. Listen haben zwei oder drei Stufen
   // (Wimpel, dann Pokal). ausgebuchtAb: so viele Gastboxen muss der Hafen mindestens haben, damit
