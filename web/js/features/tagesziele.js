@@ -1,4 +1,6 @@
-// Tagesziele: morgens drei Karten (leicht, mittel, schwer), der Spieler nimmt eine. Dazu ein Wochenziel.
+// Tagesziele: morgens drei Karten (leicht, mittel, schwer), der Spieler nimmt eine. Platz 2 "Heute" des
+// Zielbretts (ui/zielbrett.js, P92, docs/zielbrett.md). Das Wochenziel ist seit P92 kein eigenes Ziel mehr,
+// sondern der Stern der Woche: fünf erfüllte Tagesziele in sieben Saisontagen (ECONOMY.tagesziele.woche).
 // Beschreibung in docs/neue-features.md, Abschnitt 6. Zahlen in data/economy.js (ECONOMY.tagesziele).
 //
 // - Es zählen nur eigene Handlungen: Boote, die der Spieler selbst an einen Platz gelegt hat
@@ -8,12 +10,14 @@
 //   werden gar nicht erst angeboten. Was abends nicht geschafft ist, verfällt still.
 // - Belohnungen gemischt: Geld, ein halber Anker von allen Gästen im Hafen, ein seltener Gast am
 //   nächsten Tag, ein Gutschein auf den nächsten Bau, ein Deko-Stück für den Hafen (features/ziel-deko.js).
-// - Wochenziel über sieben Saisontage, ruht im Winter.
+// - Stern der Woche über sieben Saisontage, ruht im Winter.
 // - Die Logik (ohne init) läuft ohne Browser (tests/tagesziele.test.mjs).
 //
-// Spielstand: state.modules.ziele = { version: 2, tag, karten: [ziel], gewaehlt, frisch: [bootId],
+// Spielstand: state.modules.ziele = { version: 3, tag, karten: [ziel], gewaehlt, frisch: [bootId],
 //   hand: { bootId: tag }, woche, gutschein, gast, deko: [dekoId], geschafft }
 //   ziel = { art, schwere, soll, ist, erledigt, belohnung, extra }
+//   woche = { ist (erfüllte Tagesziele), soll, tage (übrige Saisontage), erledigt, geld, deko }
+//   Version 2 (Wochenziel mit eigener Aufgabe) wird beim Laden umgebaut: migriereZiele().
 // Ereignisse: 'ziel:gewaehlt' { art, text }, 'ziel:erreicht' { art, text, belohnung, belohnungText },
 //   'wochenziel:erreicht' { art, text, geld, deko }, 'ziel:seltenerGast' { boatId, name },
 //   'ziel:gutschein' { betrag }, 'ziel:deko' { id, name }.
@@ -45,11 +49,9 @@ export const DEKO = [
 ];
 
 const runde5 = (x) => Math.max(5, Math.round(x / 5) * 5);
-const runde10 = (x) => Math.max(10, Math.round(x / 10) * 10);
 const istSegler = (ctx, typeId) => !!ctx.typeById[typeId]?.sail;
 const geldFuer = (state) => stufenWert(ZAHLEN.geld, state.stage, ZAHLEN.geld[1]);
 const Z = ZAHLEN.ziele;
-const W = ZAHLEN.woche;
 const GROESSE_RANG = { S: 1, M: 2, L: 3, XL: 4, XXL: 5 };
 
 /** Mittlere Nächte einer Bootsklasse (alle Nächte zahlen, beim Anlegen oder jeden Morgen). */
@@ -64,16 +66,46 @@ function menge(basis, schwere, cap, min = 1) {
   return Math.max(min, Math.min(Math.round(basis * f), Math.max(min, Math.floor(cap))));
 }
 
+const leererStand = () => ({
+  version: 3, tag: 0, karten: [], gewaehlt: null, frisch: [], hand: {}, woche: null,
+  gutschein: null, gast: null, deko: [], geschafft: 0,
+});
+
+/**
+ * Alte Spielstände umbauen (ohne Browser testbar). Version 2 hatte ein Wochenziel mit eigener Aufgabe
+ * ({ art, soll, ist, tage, geld, deko }); daraus wird der Stern der Woche. Was schon verdient ist (Deko,
+ * Gutschein, seltener Gast, geschaffte Tagesziele, die heutige Wahl) bleibt. Die laufende Woche beginnt
+ * neu: die alte Aufgabe zählte andere Dinge, ein halber Stand wäre geraten. War sie schon geschafft,
+ * läuft sie als geschaffte Woche zu Ende (die Belohnung ist schon gebucht). Version 1 (drei feste Ziele
+ * in z.liste) und Unsinn starten leer.
+ */
+export function migriereZiele(alt) {
+  if (!alt || typeof alt !== 'object') return leererStand();
+  if (alt.version === 3) return alt;
+  if (alt.version !== 2) return leererStand();
+  const z = { ...leererStand(), ...alt, version: 3 };
+  if (!Array.isArray(z.karten)) z.karten = [];
+  if (!Array.isArray(z.frisch)) z.frisch = [];
+  if (!Array.isArray(z.deko)) z.deko = [];
+  if (!z.hand || typeof z.hand !== 'object') z.hand = {};
+  const w = alt.woche;
+  if (w && typeof w === 'object') {
+    const tage = Number.isInteger(w.tage) && w.tage > 0 ? Math.min(w.tage, ZAHLEN.woche.tage) : 0;
+    z.woche = w.erledigt && tage > 0
+      ? { ist: ZAHLEN.woche.sterne, soll: ZAHLEN.woche.sterne, tage, erledigt: true, geld: Number(w.geld) || 0, deko: null }
+      : null;   // neue Woche beim nächsten Tageswechsel (neueWoche)
+    // Deko, die die alte Woche versprochen hatte, bleibt das nächste Stück in der Reihe (DEKO-Reihenfolge)
+  } else {
+    z.woche = null;
+  }
+  if (!z.woche) z.wocheNeu = true;
+  return z;
+}
+
 export function zielState(state) {
   state.modules ||= {};
   let z = state.modules.ziele;
-  // Alte Spielstände (drei feste Ziele in z.liste) starten mit neuen Karten
-  if (!z || z.version !== 2) {
-    z = state.modules.ziele = {
-      version: 2, tag: 0, karten: [], gewaehlt: null, frisch: [], hand: {}, woche: null,
-      gutschein: null, gast: null, deko: [], geschafft: 0,
-    };
-  }
+  if (!z || z.version !== 3) z = state.modules.ziele = migriereZiele(z);
   return z;
 }
 
@@ -259,40 +291,9 @@ export function passgenau(ctx, boot, e) {
   return !!(boot && berth && berth.maxLength <= boot.length * Z.passgenau.spielraum);
 }
 
-// ---------------------------------------------------------------------------
-// Vorlagen der Wochenziele
-
-export const WOCHE = {
-  gaeste: {
-    machbar: (h) => h.zuweisen && h.boote >= Z.einweisen.abBooten,
-    soll: (h) => runde5(h.boote * W.tage * W.gaeste),
-    zaehlt: ({ e }) => (e.type === 'moored' && e.hand ? 1 : 0),
-    text: (w) => `${w.soll} Gäste von Hand einweisen`,
-  },
-  zufrieden: {
-    machbar: (h) => h.zuweisen && h.allesVersorgt && h.boote >= Z.einweisen.abBooten,
-    soll: (h) => runde5(h.boote * W.tage * W.zufrieden),
-    zaehlt: ({ e, z }) => (e.type === 'departed' && z.hand[e.boatId] != null && e.rating >= 4 ? 1 : 0),
-    text: (w) => `${w.soll} Gäste mit 4 Ankern verabschieden`,
-  },
-  segler: {
-    abStufe: 2,
-    machbar: (h) => h.zuweisen && h.segler && h.allesVersorgt && h.boote >= Z.seglerStrom.abBooten,
-    soll: (h) => runde5(h.boote * W.tage * W.segler),
-    zaehlt: ({ e, z, ctx }) => (e.type === 'departed' && z.hand[e.boatId] != null && e.rating >= 4 && istSegler(ctx, e.typeId) ? 1 : 0),
-    text: (w) => `${w.soll} zufriedene Segler verabschieden`,
-  },
-  geld: {
-    machbar: (h) => h.kassieren && h.geld >= 5,
-    soll: (h) => runde10(h.geld * W.tage * W.liegegeld),
-    zaehlt: ({ e }) => (e.type === 'collected' && e.hand ? e.amount || 0 : 0),
-    text: (w) => `${w.soll} € Liegegeld selbst einstreichen`,
-  },
-};
-
 /** Kurzer Text für Karte und Tafel. */
 export function text(ziel) {
-  const v = VORLAGEN[ziel.art] ?? WOCHE[ziel.art];
+  const v = VORLAGEN[ziel.art];
   return v ? v.text(ziel) : ziel.art;
 }
 
@@ -300,8 +301,9 @@ export function hinweis(ziel) {
   return VORLAGEN[ziel.art]?.hinweis ?? '';
 }
 
+/** "5 Tagesziele in einer Woche" (Stern der Woche). */
 export function wocheText(w) {
-  return WOCHE[w.art] ? WOCHE[w.art].text(w) : w.art;
+  return `${w?.soll ?? ZAHLEN.woche.sterne} Tagesziele in einer Woche`;
 }
 
 // ---------------------------------------------------------------------------
@@ -486,17 +488,19 @@ export function waehle(state, index) {
   return true;
 }
 
+/**
+ * Neue Woche für den Stern: soll Tagesziele in ZAHLEN.woche.tage Saisontagen. Nur, wenn es heute
+ * Tageskarten gibt (sonst wäre der Stern nicht zu schaffen: Winter, Hafen ohne eigene Handgriffe).
+ */
 export function neueWoche(state, ctx) {
   const z = zielState(state);
   z.woche = null;
+  delete z.wocheNeu;
   if (sim.season(state, ctx).winter) return null;
-  const h = lage(state, ctx);
-  const arten = Object.entries(WOCHE).filter(([, v]) => (v.abStufe ?? 1) <= state.stage && v.machbar(h)).map(([k]) => k);
-  if (!arten.length) return null;
-  const art = arten[Math.floor(random(state) * arten.length)];
+  if (!z.karten.length) return null;
   const deko = DEKO.find((d) => !z.deko.includes(d.id));
   z.woche = {
-    art, soll: WOCHE[art].soll(h), ist: 0, erledigt: false, tage: ZAHLEN.woche.tage,
+    ist: 0, soll: ZAHLEN.woche.sterne, tage: ZAHLEN.woche.tage, erledigt: false,
     geld: geldFuer(state) * ZAHLEN.woche.geld, deko: deko ? deko.id : null,
   };
   return z.woche;
@@ -508,7 +512,11 @@ export function neueWoche(state, ctx) {
  */
 export function tageswechsel(state, ctx) {
   const z = zielState(state);
-  if (z.tag === state.day) return false;
+  if (z.tag === state.day) {
+    // Umgebauter alter Spielstand (migriereZiele): die Woche beginnt gleich, nicht erst morgen
+    if (z.wocheNeu && !z.woche) return !!neueWoche(state, ctx);
+    return false;
+  }
   const vorherSaison = z.tag > 0 && z.tag < state.day && !sim.season({ ...state, day: z.tag }, ctx).winter;
   if (z.woche && vorherSaison) z.woche.tage -= Math.min(state.day - z.tag, z.woche.tage);
   if (z.woche && z.woche.tage <= 0) z.woche = null;
@@ -541,13 +549,11 @@ export function werteAus(state, ctx, e) {
       if (ziel.ist >= ziel.soll) { ziel.erledigt = true; z.geschafft = (z.geschafft || 0) + 1; out.tag = ziel; }
     }
   }
+  // Stern der Woche: jedes geschaffte Tagesziel ist ein Stern
   const w = z.woche;
-  if (w && !w.erledigt && !sim.season(state, ctx).winter) {
-    const plus = WOCHE[w.art]?.zaehlt({ ...info, ziel: w }) || 0;
-    if (plus) {
-      w.ist = Math.min(w.soll, w.ist + plus);
-      if (w.ist >= w.soll) { w.erledigt = true; out.woche = w; }
-    }
+  if (out.tag && w && !w.erledigt && !sim.season(state, ctx).winter) {
+    w.ist = Math.min(w.soll, w.ist + 1);
+    if (w.ist >= w.soll) { w.erledigt = true; out.woche = w; }
   }
   // Die Münze beim Anlegen gehört zum frisch eingewiesenen Boot, danach zählt es nicht mehr als frisch
   if (e.type === 'feeReady' && boot) z.frisch = z.frisch.filter((id) => id !== boot.id);
@@ -598,6 +604,16 @@ const CSS = `
 .hm-tafel .tz-woche-kurz > .tz-woche-text { flex: 1 1 auto; min-width: 0; }
 .hm-tafel .tz-woche-kurz { margin: 0; }
 .hm-tafel .tz-woche-kurz .tz-stand { order: 2; flex: none; font-variant-numeric: tabular-nums; }
+/* Stern der Woche (Zielbrett, P92): je erfülltes Tagesziel ein goldener Pixelstern */
+.hm-tafel .tz-sterne { display: inline-flex; gap: 1px; flex: none; align-items: center; vertical-align: middle; }
+.hm-tafel .tz-sterne > i { display: block; width: 12px; height: 12px; background: rgba(36,54,74,.4);
+  -webkit-mask: var(--px-stern) center / contain no-repeat; mask: var(--px-stern) center / contain no-repeat; }
+.hm-tafel .tz-sterne > i.an { background: #e8a317; }
+.hm-tafel .tz-stern-kurz { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: .9em; font-variant-numeric: tabular-nums; }
+.hm-tafel .tz-stern-kurz > i { display: block; width: 14px; height: 14px; background: rgba(36,54,74,.4);
+  -webkit-mask: var(--px-stern) center / contain no-repeat; mask: var(--px-stern) center / contain no-repeat; }
+.hm-tafel .tz-stern-kurz > i.an, .hm-tafel > button.tz-woche-voll .tz-stern-kurz > i { background: #e8a317; }
+.hm-tafel > button[aria-expanded="true"] .tz-stern-kurz > i:not(.an) { background: rgba(255,250,240,.5); }
 .hm-tafel .tz-ziel .tz-stand { float: right; font-variant-numeric: tabular-nums; opacity: .8; margin-left: 8px; }
 .hm-tafel li.erledigt .tz-text { color: #3f8f55; }
 .hm-tafel .tz-balken { height: 6px; margin-top: 4px; background: rgba(36,54,74,.12); }
@@ -642,7 +658,7 @@ body.ta-offen .hm-tafel { visibility: hidden; }
 /* Handy: Kopfzeile weg (der Einstieg erklärt sie), Ausbau-Schild tritt zurück, solange die Wahl offen ist */
 @media (max-width: 599px), (max-height: 499px) {
   .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }
-  .hm-neu #hm-seite:has(.hm-tafel > ul.tz-wahl:not([hidden])) > #hm-ziel { display: none !important; }
+  .hm-neu #hm-seite:has(.hm-tafel > ul.tz-wahl:not([hidden])) #hm-zielbrett > :is(#hm-ziel, #hm-auftrag) { display: none !important; }
 }
 /* Handy hochkant: Wochenziel in einer Zeile (voller Text im Titel und in der Tafel nach der Wahl) */
 @media (max-width: 599px) {
@@ -688,7 +704,19 @@ function balken(ist, soll) {
   return b;
 }
 
-const stand = (z) => (z.art === 'kassieren' || z.art === 'geld' ? `${z.ist}/${z.soll} €` : `${z.ist}/${z.soll}`);
+const stand = (z) => (z.art === 'kassieren' ? `${z.ist}/${z.soll} €` : `${z.ist}/${z.soll}`);
+
+/** Sterne der Woche als kleine Pixelsterne (gold = erfüllt), für die Tafel. */
+function sterne(w, klasse = 'tz-sterne') {
+  const n = el('span', { class: klasse, 'aria-hidden': 'true' });
+  for (let i = 0; i < w.soll; i++) n.append(el('i', { class: i < w.ist ? 'an' : '' }));
+  return n;
+}
+
+/** Kurzform am Schild: ein Stern und "2/5", damit das Schild schmal bleibt (Handy quer). */
+function sternKurz(w) {
+  return el('span', { class: 'tz-stern-kurz', 'aria-hidden': 'true' }, el('i', { class: w.ist > 0 ? 'an' : '' }), el('span', { text: `${w.ist}/${w.soll}` }));
+}
 
 export async function init(game) {
   const api = await regelnBereit(game);
@@ -708,7 +736,7 @@ export async function init(game) {
 
   // Ohne Pixel-Oberfläche: unter die obere Leiste und unter den Wetter-Knopf
   function lageAlt() {
-    if (tafel.parentNode?.id === 'hm-seite') return;
+    if (tafel.closest('#hm-seite')) return;
     let unten = document.getElementById('hud-top')?.getBoundingClientRect().bottom ?? 56;
     const wetter = document.getElementById('weather-chip');
     if (wetter && !wetter.hidden) {
@@ -793,20 +821,23 @@ export async function init(game) {
     tafel.hidden = !etwas;
     if (!etwas) return;
 
+    // Schild: "Heute" mit Stand des Tagesziels, dahinter die Sterne der Woche (Zielbrett Platz 2)
+    const w = z.woche;
+    const wocheLabel = w ? ` Woche: ${w.ist} von ${w.soll} Sternen.` : '';
+    const zahl = (t) => el('span', { class: 'hm-chip-zahl' }, t);
+    knopf.classList.toggle('tz-neu', !ziel && z.karten.length > 0);
     if (!ziel && z.karten.length) {
-      knopf.textContent = 'Tagesziel wählen';
-      knopf.classList.add('tz-neu');
-      knopf.setAttribute('aria-label', 'Tagesziel wählen: drei Karten liegen bereit');
+      // Beim Wählen ohne Sterne: das Schild ist schon lang, die Wahl zeigt die Woche
+      knopf.replaceChildren(el('span', { class: 'hm-chip-text', text: 'Tagesziel wählen' }));
+      knopf.setAttribute('aria-label', `Tagesziel wählen: drei Karten liegen bereit.${wocheLabel}`);
     } else if (ziel) {
-      knopf.classList.remove('tz-neu');
-      knopf.textContent = ziel.erledigt ? 'Tagesziel geschafft' : `Tagesziel ${stand(ziel)}`;
-      knopf.setAttribute('aria-label', `${text(ziel)}: ${ziel.erledigt ? 'geschafft' : `${ziel.ist} von ${ziel.soll}`}`);
+      knopf.replaceChildren(...[el('span', { class: 'hm-chip-text', text: 'Heute' }), zahl(ziel.erledigt ? 'geschafft' : stand(ziel)), w ? sternKurz(w) : null].filter(Boolean));
+      knopf.setAttribute('aria-label', `Tagesziel: ${text(ziel)}, ${ziel.erledigt ? 'geschafft' : `${ziel.ist} von ${ziel.soll}`}.${wocheLabel}`);
     } else {
-      knopf.classList.remove('tz-neu');
-      const w = z.woche;
-      knopf.textContent = winter ? 'Wochenziel ruht' : `Wochenziel ${stand(w)}`;
-      knopf.setAttribute('aria-label', `Wochenziel: ${wocheText(w)}, ${w.ist} von ${w.soll}`);
+      knopf.replaceChildren(...[el('span', { class: 'hm-chip-text', text: winter ? 'Tagesziel ruht' : 'Heute' }), w ? sternKurz(w) : null].filter(Boolean));
+      knopf.setAttribute('aria-label', `${winter ? 'Tagesziele ruhen im Winter.' : 'Heute kein Tagesziel.'}${wocheLabel}`);
     }
+    knopf.classList.toggle('tz-woche-voll', !!w?.erledigt);
     if (liste.hidden) return;
 
     const zeilen = [];
@@ -815,9 +846,9 @@ export async function init(game) {
       // Kompakt, damit am Handy alles ohne Scrollen passt: Kopf, Wochenziel in einer Zeile, drei Karten
       zeilen.push(el('li', { class: 'tz-klein tz-kopf-kurz', text: 'Nimm ein Ziel. Es zählt nur, was du selbst tust.' }));
       if (z.woche) {
-        zeilen.push(el('li', { class: 'tz-klein tz-woche-kurz', title: `Wochenziel: ${wocheText(z.woche)}` },
-          el('span', { class: 'tz-stand', text: stand(z.woche) }),
-          el('span', { class: 'tz-woche-text', text: `Woche: ${wocheText(z.woche)}` })));
+        zeilen.push(el('li', { class: 'tz-klein tz-woche-kurz', title: `Stern der Woche: ${wocheText(z.woche)}` },
+          sterne(z.woche, 'tz-sterne tz-stand'),
+          el('span', { class: 'tz-woche-text', text: `Woche: ${z.woche.ist} von ${z.woche.soll} Tageszielen` })));
       }
       z.karten.forEach((k, i) => zeilen.push(karteLi(k, i)));
       liste.classList.add('tz-wahl');
@@ -840,10 +871,9 @@ export async function init(game) {
       const deko = w.deko ? DEKO.find((d) => d.id === w.deko) : null;
       const rest = winter ? 'ruht im Winter' : w.erledigt ? 'geschafft' : w.tage === 1 ? 'letzter Tag' : `noch ${w.tage} Tage`;
       zeilen.push(el('li', { class: `tz-ziel tz-woche${w.erledigt ? ' erledigt' : ''}` },
-        el('span', { class: 'tz-stand', text: stand(w) }),
-        el('span', { class: 'tz-text', text: `Wochenziel: ${wocheText(w)}` }),
-        el('span', { class: 'tz-klein', text: `${rest}. Belohnung: ${w.geld} €${deko ? ` und ${deko.name}` : ''}` }),
-        balken(w.ist, w.soll)));
+        sterne(w, 'tz-sterne tz-stand'),
+        el('span', { class: 'tz-text', text: `Stern der Woche` }),
+        el('span', { class: 'tz-klein', text: `${wocheText(w)}, ${rest}. Belohnung: ${w.geld} €${deko ? ` und ${deko.name}` : ''}` })));
     }
     const extras = [];
     if (z.gutschein) extras.push(`Gutschein: ${z.gutschein.prozent} % zurück beim nächsten Bau (bis ${z.gutschein.hoechstens} €)`);
@@ -870,7 +900,9 @@ export async function init(game) {
     if (b.art === 'deko') game.emit('ziel:deko', { id: b.id, name: b.name });
     game.emit('sound', 'fertig');
     game.emit('ziel:erreicht', { art: ziel.art, text: text(ziel), belohnung: b, belohnungText: belohnungText(b) });
-    melde(`Tagesziel geschafft: ${belohnungText(b)}`);
+    // Wird damit der Stern der Woche voll, ersetzt belohneWoche() diese Notiz gleich danach
+    const w = zielState(st()).woche;
+    melde(`Tagesziel geschafft: ${belohnungText(b)}${w && !w.erledigt ? ` · Woche ${w.ist} von ${w.soll}` : ''}`);
     jubel();
   }
 
@@ -880,8 +912,8 @@ export async function init(game) {
     const deko = w.deko ? DEKO.find((d) => d.id === w.deko) : null;
     if (deko) game.emit('ziel:deko', { id: deko.id, name: deko.name });
     game.emit('sound', 'stufe');
-    game.emit('wochenziel:erreicht', { art: w.art, text: wocheText(w), geld: w.geld, deko: w.deko });
-    melde(`Wochenziel geschafft: ${w.geld} €${deko ? ` und ${deko.name}` : ''}`);
+    game.emit('wochenziel:erreicht', { art: 'sterne', text: wocheText(w), geld: w.geld, deko: w.deko });
+    melde(`Stern der Woche: ${w.geld} €${deko ? ` und ${deko.name}` : ''}`);
     jubel();
   }
 
