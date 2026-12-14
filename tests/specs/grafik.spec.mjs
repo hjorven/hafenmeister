@@ -5,17 +5,24 @@ import { test, expect, ohneEinstieg } from '../helpers.mjs';
 
 test.skip(({ projekt }) => projekt.startsWith('tablet') || projekt === 'handy-quer', 'Handy und PC reichen');
 
-// Kürzester Abstand zwischen zwei gezeichneten Bildern über rund 1,5 s (ms)
+// Kürzester Abstand zwischen zwei gezeichneten Bildern (ms). Sammelt mindestens 1,5 s und mindestens
+// 4 Bilder (höchstens 20 s): Software-Grafik in der CI schafft nach einem Geländeneubau anfangs kaum 1 Bild je Sekunde.
 async function kuerzesterAbstand(page) {
   return page.evaluate(() => new Promise((fertig) => {
     const zeiten = [];
-    const weg = window.hafenmeister.nachJedemBild((t) => zeiten.push(t));
-    setTimeout(() => {
+    const t0 = performance.now();
+    let weg = null;
+    const ende = () => {
       weg();
       let min = Infinity;
       for (let i = 1; i < zeiten.length; i++) min = Math.min(min, zeiten[i] - zeiten[i - 1]);
       fertig({ min, bilder: zeiten.length });
-    }, 1500);
+    };
+    weg = window.hafenmeister.nachJedemBild((t) => {
+      zeiten.push(t);
+      if ((zeiten.length >= 4 && t - t0 >= 1500) || t - t0 > 20000) ende();
+    });
+    setTimeout(() => { if (zeiten.length < 4) ende(); }, 25000);
   }));
 }
 
