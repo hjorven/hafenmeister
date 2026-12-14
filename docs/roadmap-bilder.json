@@ -1584,6 +1584,28 @@
    "geraet": "handy",
    "datum": "2026-12-14",
    "quelle": "p93/handy-belegungsplan-stufe4.png"
+  },
+  {
+   "datei": "p92-pr535-pc-heute-stern-der-woche.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Heute mit Stern der Woche",
+   "pr": 535,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/pc-3-heute-stern-der-woche.png"
+  },
+  {
+   "datei": "p92-pr535-handy-auftrag-besucher.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Auftrag Königsyacht am Handy",
+   "pr": 535,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/handy-3-auftrag-besucher.png"
   }
  ]
 }
