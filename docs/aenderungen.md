@@ -4,6 +4,11 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 14.12.2026
+
+- Strandhaken (Küste 9): Boote, die von Westen kommen, fahren nicht mehr quer über den Strandhaken zum Hafen, sondern außen herum durch die Einfahrt.
+- Ausbau zum Außenhafen: Liegt beim Aufstieg ein Boot genau dort, wo die neue Mole entsteht, rückt es ins nächste freie Wasser, statt über die Mole weiterzufahren.
+
 ## 07.12.2026
 
 - Nordsee: Nach dem Laden eines Spielstands läuft wieder dasselbe Ereignis des Tages (Sommertag, Nebel, Sturm). Vorher ging es an der Nordsee manchmal verloren oder sprang auf ein anderes.
