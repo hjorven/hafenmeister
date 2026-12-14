@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
+- Ab der Hafenstadt hat jede Stufe eine Entweder-oder-Wahl: In Stufe 7 Markthalle oder Hafenbad an der Promenade, in Stufe 8 Autodeck oder Ausflugsfahrten der Inselfähre (eine vierte Tour zu den Seehundsbänken), in Stufe 9 Refit für Großyachten oder eine Traditionswerft, dann hebt der Schiffslift nur noch Traditionssegler. Umentscheiden geht erst im nächsten Winter und kostet die Hälfte.
 - Belegungsplan schon ab Stufe 4: Sobald die Hafenleitstelle steht, legst du im Baumenü (Reiter Hafen) je Steg fest, wer dort liegt (Alle, Segler, Motor, L/XL, Dauer). Bisher ging das erst in der Hafenstadt. Darunter steht, wie viele Boote du heute selbst eingewiesen hast und wie viele die Leitstelle.
 - Hat die Leitstelle einen Gast nach dem Plan gelegt, obwohl an einem anderen freien Platz sein Wunsch (zum Beispiel Strom) erfüllt gewesen wäre, steht beim Festmachen ein kleines lila Klemmbrett hinter seinen Wünschen. Legst du ihn um, ist es weg.
 - Neue Stufe 9 Werfthafen: Im Fährhafen braucht der nächste Ausbau jetzt auch 40 Abfahrten der Inselfähre. Dann entsteht östlich des Yachthafens ein Werftgelände mit Schiffslift. Alle paar Tage läuft ein Traditionssegler oder eine Großyacht zur Überholung ein, der Lift hebt sie aus dem Wasser, und im Winter liegen große Schiffe auf Böcken an Land. Dazu drei Werftausbauten, ein neuer Gästewunsch (Werftblick, Flagge X) und ein Messingschild.
