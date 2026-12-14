@@ -387,7 +387,7 @@ export function saetze(z) {
   const stamm = nach('stamm').map((x) => `„${x.name}“`);
   if (stamm.length === 1) out.push(`${stamm[0]} kommt jetzt als Stammgast.`);
   else if (stamm.length > 1) out.push(`Neue Stammgäste: ${aufzaehlen(stamm)}.`);
-  if (nach('woche').length) out.push('Wochenziel geschafft.');
+  if (nach('woche').length) out.push('Stern der Woche voll.');
   else if (nach('ziel').length) out.push('Tagesziel geschafft.');
   if (z.rekord) out.push('Bester Tag bisher.');
   if (!out.length) {

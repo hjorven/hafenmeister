@@ -914,6 +914,7 @@ async function start(game) {
     stunde,
     meldung: () => (aktuell ? { typ: aktuell.typ, motiv: aktuell.motiv } : null),
     sichern,
+    zumFoto,   // Zielbrett (ui/zielbrett.js, P92): Knopf "Zum Foto" am Platz "Auftrag"
   };
 
   const wunsch = new URLSearchParams(location.search).get('fotoauftrag');

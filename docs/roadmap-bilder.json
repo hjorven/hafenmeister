@@ -1562,6 +1562,28 @@
    "geraet": "pc",
    "datum": "2026-11-30",
    "quelle": "ausbau-p72/pc-winterlager.png"
+  },
+  {
+   "datei": "p93-pr539-pc-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan schon ab Stufe 4",
+   "pr": 539,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "p93/pc-belegungsplan-stufe4.png"
+  },
+  {
+   "datei": "p93-pr539-handy-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan und Zählung am Handy",
+   "pr": 539,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "p93/handy-belegungsplan-stufe4.png"
   }
  ]
 }
