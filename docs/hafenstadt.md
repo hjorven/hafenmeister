@@ -11,13 +11,14 @@ Nach der Regionsfeier („Hafenmeister der Ostsee“ oder „der Nordsee“) geh
 - **Mehr große Gäste:** Etwa 36 Boote am Tag statt 31, fast die Hälfte der Größe L, jedes zehnte XL.
 - **Hafenpromenade mit Läden:** Zwischen Becken und Hafenort liegt eine gepflasterte Promenade. Dort lassen sich **Läden an der Promenade** bauen (Ladenzeile 14.000 €, später Ladenzeile mit Markthalle 32.000 €, ab Ruf 4,4). Crews und Tagesgäste bummeln und kaufen ein (Einnahmen im Tagesabschluss, bei Regen und Sturm weniger), die Markthalle zieht mehr Tagesgäste an und arbeitet mit der Fischhalle zusammen. Neuer Gästewunsch **Bummeln** (Signalflagge U) für Gäste der Größen M bis XL.
 - **Hafenort wächst:** Häuser im Hafenort und im Dorf bekommen mehr Geschosse (die halbe Häuserzeile am Hafen ist dreigeschossig).
-- **Belegungsplan je Steg:** Mit der Hafenleitstelle steht im Baumenü (Reiter Hafen) unter „Leitstelle weist zu“ der Belegungsplan. Jedes Steg-Schild wechselt beim Antippen: Alle, Segler, Motor, L/XL, Dauer.
+- **Belegungsplan je Steg (seit P93, 14.12.2026, schon ab Stufe 4):** Mit der Hafenleitstelle steht im Baumenü (Reiter Hafen) unter „Leitstelle weist zu“ der Belegungsplan. Jedes Steg-Schild wechselt beim Antippen: Alle, Segler, Motor, L/XL, Dauer.
   - Leitstelle, Vorschläge des Büros, „Einfahren lassen“ und Boote, die selbst einfahren, nehmen einen passenden Steg lieber und einen Steg mit anderem Plan nur, wenn sonst nichts frei ist.
   - Du selbst darfst jedes Boot überall hinlegen.
   - Gäste an einem Steg, dessen Plan zu ihnen passt, liegen unter Gleichgesinnten und geben 0,25 Anker mehr (nicht bei „Alle“ und „Dauer“).
   - „Dauer“: An diesem Steg liegen keine Gäste (außer als letzte Wahl); Dauerlieger behalten ihren Platz bei jedem Plan.
   - Der Plan gilt für jeden Platz des Stegs, auch für Doppelboxen (P59) und Päckchen. Bojenfeld, Pieren für XXL und feste Plätze (Marine, Seenotkreuzer, Fischer) bekommen keinen Plan.
-  - Das Baumenü zeigt, wie viele Boote gerade gegen den Plan liegen.
+  - Das Baumenü zeigt, wie viele Boote gerade gegen den Plan liegen, und wer heute eingewiesen hat (du oder die Leitstelle).
+  - Klemmbrett (P93): Legt die Leitstelle einen Gast an einen Platz, an dem weniger seiner Platz-Wünsche erfüllt sind als an einem anderen freien passenden Platz (weil der Plan oder freigehaltene Plätze ihn dorthin schieben), steht in seiner Wunschreihe beim Festmachen ein lila Klemmbrett. Kein Abzug; Umlegen nimmt es weg. Zählung je Tag in `state.stats.heute.zuweisung` (`spieler`, `leitstelle`, `selbst`, `statt`), im Tagesbericht als `zuweisung`.
 - **Erfolg:** Messingschild „Hafenstadt“ an der Ehrentafel (jetzt sechs Plätze).
 - **Kreativmodus:** Startstufe 1 bis 7. Im Kreativmodus gilt die Regionssperre nicht, der Ausbau zur Hafenstadt geht sofort.
 
