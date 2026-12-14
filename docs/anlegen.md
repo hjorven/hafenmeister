@@ -20,7 +20,7 @@ Den Holzklopfer beim Zuweisen (Ziehen, "Einfahren") spielt jetzt `platz`; der Fe
 
 ## Nah beim Anlegen (V11)
 
-Einstellung **Nah beim Anlegen**: Große Schiffe (Grundwert), Alle, Aus. Legt ein passendes Boot im Bild an und ist es nur noch kurz vor seinem Platz, fährt die Kamera weich heran (Boot und Platz im Bild), bleibt bis 1,6 s nach dem Festmachen und fährt an die alte Stelle zurück.
+Einstellung **Nah beim Anlegen**: Schiffe (nur große Schiffe XL und XXL, Grundwert), Alle, Aus. Legt ein passendes Boot im Bild an und ist es nur noch kurz vor seinem Platz, fährt die Kamera weich heran (Boot und Platz im Bild), bleibt bis 1,6 s nach dem Festmachen und fährt an die alte Stelle zurück.
 
 Nur wenn: Tempo 1x, keine Pause, 4 s nichts angefasst, kein Boot gewählt, nichts offen (Bauen, Karte, Foto, Einstieg, Hafen schauen), keine andere Kamerafahrt (P47), nicht "Weniger Bewegung", höchstens eine Fahrt je 40 s. Jede Berührung, jedes Mausrad und jede Taste beenden die Fahrt sofort; die Kamera bleibt dann, wo der Spieler sie hinschiebt.
 
