@@ -777,6 +777,26 @@ Neue Pakete aus [spielidee.md](spielidee.md) Abschnitt 11. Jedes läuft als eige
 | P93 | Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten | Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler) | P72 (`economy.js`) | neu |
 | P94 | Meldungsbudget und Abendzeile | Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit `tools/pruefwelle/ueberladung.cjs`); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche | P92 | neu |
 
+### Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)
+
+Aus der Recherche vom 14.12.2026 ([verbesserungen.md](verbesserungen.md), 90 Punkte V01 bis V90 nach Wirkung je Aufwand). Jorven, 14.12.2026: alle Punkte nach Effektivität einbauen, ganz klein als Hafenmeister anfangen, alte Teile dürfen gelöscht werden. Welle 8 hat Vorrang vor P73 und den weiteren Stufen.
+
+| Paket | Titel (Thread) | Inhalt | Startet nach | Thread |
+|---|---|---|---|---|
+| P95 | Handy-Bild freiräumen | V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag | P92 | neu |
+| P96 | Anlegen, das sich gut anfühlt | V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang "Passt!" bei knapper Box, längeres Kielwasser, Einstellung "Nah beim Anlegen", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration | - | neu |
+| P97 | Kasse zum Anfassen | V12 bis V15: Münzen fliegen zur Kasse am Hafenbüro, Kasse als Ding im Hafen (Blechdose, Geldkassette, Tresor), Münzen fliegen zur Baustelle, Gäste als Figuren am Hafenbüro | - | neu |
+| P98 | Ganz klein anfangen (Stufe 0) | V21 bis V30, V81, V84, V90: neue Stufe 0 "Ein Poller am Strand" mit Ruderboot-Verleih und Blechdose, Kanus und Jollen am Strand, erster Steg Planke für Planke, Boxen einzeln kaufen, Hafenbüro vom Bollerwagen bis zum Haus, heutige Stufe 1 als Ziel von Stufe 0, Startgeld 0 €, alte Spielstände unverändert, `balance.mjs` mit Stufe 0 | P93 | neu |
+| P99 | Werkzeug-Bogen des Hafenmeisters | V31 bis V41, V89: Hände, Bootshaken, Schubkarre, Fahrrad, Schlauchboot, Funkgerät mit Kanal, Lotsenboot; je Werkzeug zwei kleine Verbesserungen, Werkzeugbrett am Hafenbüro, Vorher-Nachher beim Kauf; ab Stufe 7 wird die Hand zur Planung; erste 30 Minuten am iPhone prüfen | P98 | neu |
+| P100 | Echter Hafenton | V42 bis V46, V52, V87: Atmosphäre aus echten Aufnahmen (CC0 oder selbst aufgenommen, höchstens 1 MB), Ostsee und Nordsee klingen verschieden, nah und fern, Regen, Sturm, Nebelhorn, häufige Klänge leiser mit Streuung | - | neu |
+| P101 | Musik mit Themen | V47 bis V51, V53, V86: komponierte Themen je Tageszeit, Klangfarbe je Meer, jede Stufe ein Instrument mehr, Musik an die Lage gekoppelt, Pausen nur mit Hafen, Media Session bei Hafen schauen | P100 | neu |
+| P102 | Nahbild und Details | V54 bis V62: Spiegelung und Glitzern im Wasser, Schaum an Rumpf und Pfählen, Steg aus Planken mit Kleinkram, Häuser am Wasser mit Fenstern und Abendlicht, weiche Schatten, Boote mit Reling und Leuten, Stufe 0 und 1 füllen, Startkamera näher, Wiese und Sand mit Struktur | P103 | neu |
+| P103 | Grafik-Stufen und Akku | V16 bis V19: Einstellungen "Akku sparen", "Ausgewogen", "Schön", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone | - | neu |
+| P104 | Momente feiern und teilen | V63 bis V67, V80: Momente erkennen (Stirnplatz frei gehalten, Regatta im Päckchen, Hafen voll), Serien-Akkord, Clip im Fotomodus, Tages-Zeitraffer als Clip, Vorher-Nachher beim Aufstieg, seltene Boote ab Ruf 4,5 | P96 | neu |
+| P105 | Echtes Hafenleben | V68 bis V74: Zechpreller mit cozy Auflösung, Kranen im Frühjahr und Herbst mit Zeitfenstern, Duschmünzen, Kontrollfahrt am Morgen, Stegräumung vor der Regatta, Schaulustige, Auf und Ab mit Flaute und Hochsaison | P99 | neu |
+| P106 | Englisch | V75, V76: alle Texte je Sprache in einer Datei, Sprache nach Browser vorgewählt und umschaltbar | P99 | neu |
+| P107 | Hafen besuchen und Abweichen belohnen | V78, V79: Hafen eines Freundes über Hafen als Code ansehen und ein Boot vorbeischicken, eigene Dinge für ungewöhnliche Spielweisen | P42, vor P58 | neu |
+
 ### Zusätzliche Pakete aus den Detailpunkten
 
 | Paket | Titel (Thread) | Inhalt | Welle | Thread |
@@ -848,6 +868,14 @@ Jorven hat [spielidee.md](spielidee.md) freigegeben ("Ja, hört sich gut an"); d
 7. Die Extras aus Abschnitt 6 der Spielidee ruhen, obwohl am 12.11. "jedes Feature wird komplett ausgebaut" galt; das gilt nur für diese Liste (P94).
 
 Jedes Feature läuft einzeln, wird ins Bestehende eingearbeitet und mit ihm zusammen geprüft (Jorven, 14.12.2026).
+
+## Entscheidungen Jorvens zur Welle 8 (14.12.2026)
+
+Jorven hat die Punkte der Recherche ([verbesserungen.md](verbesserungen.md)) angenommen: "Die Punkte sind schon sehr gut. Behalte die im Plan." Dazu:
+
+1. 50 bis 100 konkrete Punkte, alle nach Effektivität umsetzen (V01 bis V90, Pakete P95 bis P107).
+2. Der Spieler fängt als Hafenmeister ganz klein an und wird erst mit der Zeit größer (P98, P99).
+3. Alte Teile dürfen gelöscht, überarbeitet und verändert werden, damit es ein richtig gutes Spiel wird; gelöscht wird erst, wenn das Neue im Spiel wirkt.
 
 ## Offene Fragen an Jorven
 

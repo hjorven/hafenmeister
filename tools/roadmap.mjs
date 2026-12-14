@@ -83,7 +83,7 @@ function prs(text) {
 function paketRefs(text) {
   // Nur Verweise außerhalb von Klammern zählen als Zuordnung: "P02 (verknüpft P28)" -> P02
   const ohneKlammern = (text || '').replace(/\([^)]*\)/g, '');
-  const refs = [...ohneKlammern.matchAll(/\bP(\d{2})\b/g)].map((m) => 'P' + m[1]);
+  const refs = [...ohneKlammern.matchAll(/\bP(\d{2,3})\b/g)].map((m) => 'P' + m[1]);
   return [...new Set(refs)];
 }
 
@@ -135,12 +135,12 @@ export function lese(md) {
     if (welle && welle.titel && !wellenTitel.has(welle.nr)) wellenTitel.set(welle.nr, welle.titel);
 
     const iTitel = kopf.findIndex((k) => k.startsWith('titel'));
-    if (kopf[0] === 'paket' && iTitel > 0 && reihen.some((r) => /^P\d{2}$/.test(r[0]))) {
+    if (kopf[0] === 'paket' && iTitel > 0 && reihen.some((r) => /^P\d{2,3}$/.test(r[0]))) {
       const iInhalt = kopf.indexOf('inhalt');
       const iWelle = kopf.indexOf('welle');
       const iThread = kopf.indexOf('thread');
       for (const r of reihen) {
-        if (!/^P\d{2}$/.test(r[0])) continue;
+        if (!/^P\d{2,3}$/.test(r[0])) continue;
         const nr = iWelle >= 0 ? Number(r[iWelle]) : welle ? welle.nr : null;
         const titel = klartext(r[iTitel] || '');
         const inhalt = klartext(r[iInhalt] || '');
@@ -202,7 +202,7 @@ export function lese(md) {
 
   // Wellen zusammenstellen
   const wellen = new Map();
-  for (const p of [...pakete.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+  for (const p of [...pakete.values()].sort((a, b) => a.id.localeCompare(b.id, 'de', { numeric: true }))) {
     const nr = p.welle ?? 99;
     if (!wellen.has(nr)) wellen.set(nr, { nr, titel: wellenTitel.get(nr) || (nr === 99 ? 'Ohne Welle' : ''), pakete: [] });
     wellen.get(nr).pakete.push(p.id);
@@ -211,7 +211,7 @@ export function lese(md) {
   for (const w of wellenListe) w.zaehler = zaehle(w.pakete.map((id) => pakete.get(id)));
 
   return {
-    pakete: [...pakete.values()].sort((a, b) => a.id.localeCompare(b.id)),
+    pakete: [...pakete.values()].sort((a, b) => a.id.localeCompare(b.id, 'de', { numeric: true })),
     punkte,
     wellen: wellenListe,
     gesamt: zaehle([...pakete.values()]),
@@ -314,7 +314,7 @@ export function erzeuge(md, st = { datum: '', commit: '' }, bilder = [], merges 
     .slice(0, 9).map((b) => b.nr);
   // Merges: Pakete aus "Pnn" im Titel oder über die PR-Nummer
   const mg = merges.map((m) => {
-    const imTitel = [...m.titel.matchAll(/\bP(\d{2})\b/g)].map((x) => 'P' + x[1]).filter((id) => ids.has(id));
+    const imTitel = [...m.titel.matchAll(/\bP(\d{2,3})\b/g)].map((x) => 'P' + x[1]).filter((id) => ids.has(id));
     const perPr = d.pakete.filter((p) => p.prs.includes(m.pr)).map((p) => p.id);
     return { ...m, pakete: [...new Set([...imTitel, ...perPr])] };
   });
