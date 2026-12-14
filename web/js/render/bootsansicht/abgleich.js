@@ -47,7 +47,9 @@ export function abgleichen(v) {
       if (!b) continue;
       // Stufenausbau (nicht Laden): liegt das Boot sichtbar woanders, faehrt es hin statt zu springen
       const weit = Math.hypot((b.x ?? e.anim.x) - e.anim.x, (b.z ?? e.anim.z) - e.anim.z) > 1.5;
-      if (!laden && weit && e.anim.model.visible !== false && (e.anim.moored || e.anim.state === 'moored')) e.anim.dock(b, { route: true });
+      // Wartet es fest an Boje oder Anker auf seine Box (Hafensignal, P91), laeuft es wie jedes Gastboot von dort ein
+      if (!laden && weit && e.anim.model.visible !== false && info.platz && e.anim.moored && e.anim.berth?.kind === 'buoy') v.fahreZu(e, info.platz, b);
+      else if (!laden && weit && e.anim.model.visible !== false && (e.anim.moored || e.anim.state === 'moored')) e.anim.dock(b, { route: true });
       else {
         e.anim.moorAt(b);
         // moorAt bricht die Anfahrt ab, 'boat:moored' kommt dann nicht mehr: Antippen hier zurückgeben

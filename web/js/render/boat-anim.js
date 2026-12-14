@@ -479,6 +479,8 @@ function manager(game) {
       // Nur fuer Tests: Boote ohne Bild um dt Sekunden weiterbewegen
       vorspulen: (dt) => m.tick(dt),
       get engstellen() { return m.engstellen; },
+      // Fremde Schiffe, die gerade sichtbar im Wasser sind ({ x, z, heading, speed, info }), z. B. fuer das Hafensignal
+      get hindernisse() { return [...m.hindernisse].filter((h) => h.aktuell()); },
       get boats() { return [...m.boats]; },
       get sea() { return m.sea; },
       get wind() { return { fromDeg: (m.wind.from * 180) / Math.PI, strength: m.wind.strength }; },
@@ -665,7 +667,10 @@ class PathTask {
       const vorlauf = e.einfahrt ? 30 : 6;
       if (bis > L * 2 + 4 + vorlauf) continue;             // noch weit weg: nicht anfragen
       const dir = e.richtung > 0 ? 'plus' : 'minus';
-      if (mgr.request(e.nr, b, dir, b.mgr.frame, b.state === 'leaving')) { e.frei = true; b.wartetVorEngstelle = false; continue; }
+      // Vorrang: Auslaufende (Hafenregel) und in der Hafeneinfahrt, wen das Hafensignal hereingelassen hat (P91):
+      // es kommt von der Reede, wartet nicht im Fahrwasser auf das Ende des Auslaufens
+      const vorrang = b.state === 'leaving' || (e.einfahrt && !!b.signalVorrang);
+      if (mgr.request(e.nr, b, dir, b.mgr.frame, vorrang)) { e.frei = true; b.wartetVorEngstelle = false; continue; }
       // nach 120 s Warten trotzdem fahren (Fehlerfall); dann auch nicht mehr in der Schlange stehen.
       // Abends stehen bis zu 25 Boote an, die Schlange laeuft in Dreier-Konvois je Richtung; frueher
       // (45 s) fuhren Wartende dem Gegenverkehr in die Engstelle und steckten dort Bug an Bug fest.
@@ -1202,7 +1207,9 @@ class BoatAnim {
       const p = opts.vorruecken(bt);
       if (p && Number.isFinite(p.x)) { bt.x = p.x; bt.z = p.z; if (Number.isFinite(p.h)) bt.heading = p.h; }
     }));
-    if (this.moored) this.pushUndock({ takt: opts.takt, warte: opts.warte });
+    // opts.signal: (boot) => true, sobald das Hafensignal das Boot einlaufen laesst (P91); es wartet fest an Boje
+    // oder Anker auf der Reede, nicht im Fahrwasser vor der Einfahrt
+    if (this.moored) this.pushUndock({ takt: opts.takt, warte: opts.warte, signal: opts.signal });
     let b = normBerth(berth);
     if (b.kind === 'buoy') b = { ...b, heading: this.bojenKurs(b) };
     const big = this.info.size === 'XL' || this.info.size === 'XXL';
@@ -1391,6 +1398,9 @@ class BoatAnim {
     if (opts.takt) this.push(new UntilTask((bt) => opts.takt(bt), 180));
     // opts.warte: (boot) => true, sobald das Boot frei ist (Paeckchen: das aeussere Boot ist fort)
     if (opts.warte) this.push(new UntilTask((bt) => opts.warte(bt), 240));
+    // opts.signal: (boot) => true, sobald das Hafensignal es einlaufen laesst (P91, features/hafensignal.js).
+    // Zuletzt gefragt: wer frei ist, wirft gleich die Leinen los und zaehlt ab jetzt als unterwegs.
+    if (opts.signal) this.push(new UntilTask((bt) => opts.signal(bt), 1200));
     this.push(new CallTask((bt) => {
       bt.state = 'casting-off';
       bt.emit('boat:cast-off', { berth: b?.id });

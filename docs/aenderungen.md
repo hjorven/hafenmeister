@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
+- Hafensignal ab Stufe 5: Ein Signalmast auf der Westmole zeigt Rot oder Grün. Bei Rot (Boote laufen aus, die Einfahrt ist voll oder ein großes Schiff fährt vorbei) warten ankommende Boote draußen an Boje oder Anker, ohne Geduld zu verlieren, und laufen bei Grün nacheinander ein. Mast oder wartendes Boot antippen zeigt die Tafel; dort bekommt ein Boot mit "Vorrang" als Nächstes freie Fahrt. Die Pulks vor der Einfahrt sind damit weg.
 - Strandhaken (Küste 9): Boote, die von Westen kommen, fahren nicht mehr quer über den Strandhaken zum Hafen, sondern außen herum durch die Einfahrt.
 - Ausbau zum Außenhafen: Liegt beim Aufstieg ein Boot genau dort, wo die neue Mole entsteht, rückt es ins nächste freie Wasser, statt über die Mole weiterzufahren.
 

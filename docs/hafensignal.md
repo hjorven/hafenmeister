@@ -1,0 +1,77 @@
+# Hafensignal mit Reede (P91)
+
+Ab Stufe 5 regelt ein Lichtsignal an der Westmole, wer durch die Hafeneinfahrt einläuft, wie in echten größeren Häfen. Ziel: Die Pulks vor der Einfahrt ab Stufe 5 entstehen gar nicht erst. Begründung in [spielidee.md](spielidee.md) Abschnitt 7.1.
+
+## Was man sieht
+
+- Auf der Westmole, kurz vor dem grünen Molenfeuer, steht ein Signalmast mit drei Lichtern übereinander. Rot heißt "nicht einlaufen", Grün heißt "frei". Die Lichter leuchten zur See und in den Hafen.
+- Bei Rot laufen ankommende Boote nicht ins Fahrwasser vor der Einfahrt, sondern machen draußen an einer Warteboje oder am Anker fest (der Reede) und warten dort. Bei Grün legen sie ab und laufen nacheinander ein.
+- Antippen des Masts (oder eines Boots, das auf der Reede wartet) öffnet die Tafel "Hafensignal" am Meldeplatz: Farbe, warum, und wer draußen wartet (am PC höchstens vier, am Handy drei, mit Wartezeit).
+- Beim ersten Rot mit wartenden Booten öffnet sich die Tafel einmal von selbst (je Gerät), und im Hafenwissen kommt der Eintrag "Hafensignal" dazu (Feuer und Lichter).
+
+## Die eine Entscheidung
+
+In der Tafel steht neben jedem wartenden Boot "Vorrang". Das Boot läuft als Nächstes ein, auch wenn gerade Boote auslaufen. Es gibt immer nur ein Boot mit Vorrang. Sonst schaltet das Signal selbst.
+
+## Regeln
+
+Zahlen in `ECONOMY.hafensignal` ([economy.js](../web/js/data/economy.js), Übersicht in [zahlen.md](zahlen.md)).
+
+| Regel | Wert |
+|---|---|
+| ab Stufe | 5 (vorher gibt es keine Molen mit Signal, die Einfahrt bleibt Einbahn mit Konvois wie bisher) |
+| Rot, solange Boote auslaufen | ablegende Boote, die noch durch die Einfahrt müssen und näher als 120 m sind, und alle Auslaufenden in 60 m um die Einfahrt |
+| Rot, solange ein Großschiff in der Nähe fährt | Besuchsschiffe der Services (Kreuzfahrt, Marine, Fähre) in Fahrt, näher als 220 m plus halbe Länge |
+| Grün: wie viele zugleich | höchstens 6 Boote zwischen Reede und Einfahrt (`konvoi`), ein XL oder XXL nur allein, niemand überholt es; wer nach 240 s noch nicht durch ist, zählt nicht mehr |
+| Niemand wartet ewig | wartet das älteste Boot 30 Spielsekunden (oder hat es Vorrang), gilt 30 s lang "Einlaufen", auch wenn Boote auslaufen; danach hat das Auslaufen mindestens 20 s |
+| In der Einfahrt | wer hereingelassen ist, hat Vorrang vor Auslaufenden in der Einbahn-Engstelle (sonst stünde es doch wartend im Fahrwasser) |
+| Tafel sagt warum | Boote laufen aus; Einfahrt voll; großes Schiff fährt vor der Einfahrt; großes Schiff ist als Nächstes dran |
+| Geduld | Wer auf das Signal wartet, hat seinen Platz schon (die Spielregeln führen es als fest). Warten auf der Reede kostet keine Geduld und kein Geld. |
+
+Wer nicht durch die Einfahrt muss (Umlegen im Hafen, Boote zu Bojen und Ankerplätzen draußen, Großschiffe der Services), merkt vom Signal nichts.
+
+## Technik
+
+| Teil | Datei |
+|---|---|
+| Regeln ohne Bild (Reihe, Konvoi, Einlauf-Phase, Vorrang) | [features/hafensignal-regeln.js](../web/js/features/hafensignal-regeln.js), Test [tests/hafensignal.test.mjs](../tests/hafensignal.test.mjs) |
+| Lage an der Einfahrt messen, Mast, Tafel, `game.hafensignal` | [features/hafensignal.js](../web/js/features/hafensignal.js) |
+| Boote warten an Boje oder Anker statt im Fahrwasser | [bootsansicht/fahrten.js](../web/js/render/bootsansicht/fahrten.js) `fahreZu`, `einlaufSignal`, `zurReede`; Dauerlieger vom Törn in [toerns.js](../web/js/render/bootsansicht/toerns.js); Stufenwechsel in [abgleich.js](../web/js/render/bootsansicht/abgleich.js) |
+| Warten vor dem Ablegen von der Boje | [boat-anim.js](../web/js/render/boat-anim.js) `dock(..., { signal })`, zuletzt vor dem Leinenloswerfen |
+| Vorrang in der Einfahrt | `boat-anim.js` PathTask `engstelle`: `b.signalVorrang` zählt nur in der Hafeneinfahrt |
+| Einfahrt und "muss das Boot hindurch?" | [bootsansicht/fahrwasser-karte.js](../web/js/render/bootsansicht/fahrwasser-karte.js) `game.fahrwasser.einfahrt`, `game.fahrwasser.durchEinfahrt(boot, ziel)` |
+
+Schnittstelle `game.hafensignal`: `aktiv()`, `einlaufen(boot, ziel)`, `zustand`, `farbe`, `vorrang(id)`, `abmelden(boot)`, `oeffnen()`, `schliessen()`. Ereignis `'hafensignal:farbe' { farbe, grund }` bei jedem Wechsel.
+
+Ablauf für ein Boot, das unterwegs eine Box bekommt (Selbst-Einfahren, Hafenbüro, Spieler): `fahreZu` fragt das Signal. Ist es frei, fährt das Boot gleich in die Box und zählt bis zur Einfahrt als unterwegs. Sonst fährt es weiter zu seiner Boje (oder bekommt einen Warteplatz) und merkt sich die Box (`e.spaeter`). Ist es dort fest, legt es ab, sobald das Signal es lässt (`dock(..., { signal })`).
+
+## Zusammenspiel
+
+- Wartebojen und Ankerfeld (P36, P88, PR 280): die Reede sind die vorhandenen Warteplätze vor der Einfahrt, auch das Ankerfeld für XL. Neue Wartepunkte gibt es nicht.
+- Einbahn in der Einfahrt (PR 351) bleibt. Das Signal begrenzt nur, wie viele Einlaufende überhaupt dorthin fahren.
+- Ablegetakt (`ablegeTakt`) gilt für Ablegen von der Boje weiter; das Signal wird danach gefragt.
+- Großschiffwege (P84): Besuchsschiffe fahren nach Fahrplan und warten nicht auf das Signal; sie machen es rot.
+- Dauerlieger vom mehrtägigen Törn: bei Rot erst an Boje oder Anker, dann wie ein Gast.
+- Meldeplatz: Tafel mit Vorrang 54 (zwischen großer Ankunft und Ankündigung).
+
+## Prüfen
+
+```bash
+node --test tests/hafensignal.test.mjs
+node tools/zeitraffer/lauf.cjs --geraet handy --gelaende 6 --seed 22 --stufe 5 --bis 6 --minuten 40 --out /tmp/zr/ostsee-6-handy
+```
+
+## Messung
+
+Lokal, Stufe 5 bis 6, gleiche Seeds, Funde nur Stufe 5 und 6 (`lauf.cjs`, Grenzen wie in `grenzen.cjs`: hängt und fest höchstens 5):
+
+| Lauf | hängt | fest | über Land | durch Steg | lange unterwegs | Stufe 6 an Tag |
+|---|---|---|---|---|---|---|
+| Ostsee 6 Handy, vorher | 57 | 10 | 0 | 2 | 349 | 31 |
+| Ostsee 6 Handy, mit Signal | 2 | 0 | 0 | 0 | 84 | 32 |
+| Ostsee 10 Handy, vorher | 54 | 16 | 3 | 1 | 522 | 32 |
+| Ostsee 10 Handy, mit Signal | 0 | 0 | 0 | 1 | 67 | 31 |
+
+Der Aufstieg dauert nicht länger. Die Sim-Meldung "erreicht Boje nicht" (Boot ist nach 9 Spielminuten noch nicht am Warteplatz) kommt auf Küste 6 öfter vor (12 auf 24), auf Küste 10 seltener (16 auf 13): Die Reede ist voller, neue Gäste fahren weiter hinaus.
+
+Die Zeitraffer-Serie auf GitHub (40 Läufe bis Stufe 8) steht im PR.

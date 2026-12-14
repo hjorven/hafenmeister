@@ -123,6 +123,8 @@ export function init(game) {
     else neu('klampenschlag');
   });
   game.on('havarie:leine', () => neu('rundtoern'));
+  // Hafensignal (P91): beim ersten Rot mit Booten auf der Reede
+  game.on('hafensignal:farbe', (d) => { if (d?.farbe === 'rot' && d.grund !== 'voll') neu('hafensignal'); });
 
   function prickenDa() {
     const p = game.scene?.getObjectByName?.('pricken');
