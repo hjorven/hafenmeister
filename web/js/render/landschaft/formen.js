@@ -20,6 +20,7 @@ import { TYPEN, bauen, WELT, BEREICH } from './natur.js';
 import { zonenRaster, seezugaenge, fahrrinneWelt, ZONE, ZONE_NAME } from './zonen.js';
 import { HAFEN } from '../../data/harbor.js';
 import { engpassQuelle, kuesteQuelle } from '../../data/kuestennamen.js';
+import { ohneGesperrte } from '../../data/kuesten-sperre.js';
 
 export const FORMEN = TYPEN.map(({ nr, name, idee }) => ({ nr, name, idee }));
 /** Höchster Seed, den das Spiel auswürfelt (jeder ganzzahlige Seed ab 1 ist gültig). */
@@ -147,7 +148,9 @@ export function formWaehlen({ url = globalThis.location?.search ?? '', s = speic
   if (eigen && gueltig(eigen.nr) && (!stand || eigen.seed == null || eigen.seed === stand.seed)) return { nr: eigen.nr, seed: seedGueltig(eigen.gseed) ? eigen.gseed : 1, quelle: 'browser' };
   if (stand) return { nr: 1, seed: 1, quelle: 'alter-spielstand' };
   if (webdriver) return { nr: 1, seed: 1, quelle: 'test' };
-  const nr = FORMEN[Math.floor(zufall() * FORMEN.length)].nr, gseed = neuerSeed(zufall, nr);
+  // Erster Besuch ohne Spielstand (Ostsee): nur Küsten, die nicht vorübergehend gesperrt sind (P90)
+  const frei = ohneGesperrte('ostsee', FORMEN);
+  const nr = frei[Math.floor(zufall() * frei.length)].nr, gseed = neuerSeed(zufall, nr);
   try { s?.setItem(KEY, JSON.stringify({ nr, gseed, seed: null })); } catch { /* privat: nur für diese Sitzung */ }
   return { nr, seed: gseed, quelle: 'neu' };
 }

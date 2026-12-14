@@ -18,12 +18,18 @@ import { HAFEN } from '../data/harbor.js';
 import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { FORMEN } from '../render/landschaft/formen.js';
 import { REVIERE } from '../data/regions.js';
+import { ohneGesperrte } from '../data/kuesten-sperre.js';
 import { REGELN, REGEL_BY_ID, regelnSauber, regelnText } from '../data/herausforderungen.js';
 
 /** Küstenformen, die es im Revier gibt (P57 Teil 6: die Nordsee hat ihre eigene Auswahl). */
 export function formenFuer(revier) {
   const nr = REVIERE[revier]?.kuesten;
   return nr ? FORMEN.filter((f) => nr.includes(f.nr)) : FORMEN;
+}
+
+/** Küsten, die ein neues Spiel im Revier bekommen kann (ohne vorübergehend gesperrte, data/kuesten-sperre.js). */
+export function formenFuerNeu(revier) {
+  return ohneGesperrte(revier, formenFuer(revier));
 }
 import { flaggenBaukasten } from '../ui/hafenflagge.js';
 import { CODE_MAX, codeAus, codeBeschreibung } from '../data/hafencode.js';
@@ -840,7 +846,7 @@ export function openSavePanel(opts) {
     // Küste (Geländeform), je Revier eigene Auswahl; wechselt das Revier, wird die Reihe neu gezeichnet
     const kuesteBox = el('div', { id: 'hm-neu-kuesten' });
     const zeichneKueste = () => {
-      const formen = formenFuer(neuRevier);
+      const formen = formenFuerNeu(neuRevier);
       if (neuGelaende && !formen.some((f) => f.nr === neuGelaende)) neuGelaende = 0;
       kuesteBox.replaceChildren();
       if (formen.length <= 1) return;
@@ -886,7 +892,7 @@ export function openSavePanel(opts) {
     const los = knopf('Hafen gründen', sicher(() => {
       const anz = Math.max(1, anzahl);
       const nr = neuStegbild || (anzahl ? 1 + Math.floor(Math.random() * anz) : 0);
-      const auswahl = formenFuer(neuRevier);
+      const auswahl = formenFuerNeu(neuRevier);
       const form = neuGelaende || auswahl[Math.floor(Math.random() * auswahl.length)]?.nr || 1;
       opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, flagge: neuFlagge, revier: neuRevier,
         ...(neuKreativ ? { kreativ: true, startStufe: neuStartStufe } : {}), ...(neuCode ? { code: neuCode.code } : {}), regeln: neuKreativ ? [] : neuRegeln,
