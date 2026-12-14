@@ -1,8 +1,8 @@
 # Arbeitsplan
 
-Stand: 29.11.2026, 15:30 UTC, abgeglichen mit `main` bei `1fcd091` (PR 502), Statusangaben am Code geprüft. Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
+Stand: 14.12.2026, 16:30 UTC, abgeglichen mit `main` bei `12262c3` (PR 532); Spielidee vom 14.12.2026 übernommen (Abschnitte 1, 3, 4, 5E, 5G). Davor 29.11.2026 bei `1fcd091` (PR 502). Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
-**Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P82). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln.
+**Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P94). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln; [spielidee.md](spielidee.md) (14.12.2026, von Jorven freigegeben) begründet die Leitregeln und die Reihenfolge ab Abschnitt 3.
 
 **Regeln (Jorven):**
 
@@ -30,25 +30,18 @@ Die Sperre für neue Pakete aus Welle 3 und später ist aufgehoben. Die Reihenfo
 
 ## 1. Was gerade überarbeitet wird
 
-Stand 29.11.2026, 15:30 UTC. Die Prüfwelle ist gemergt (Balancing PR 489, 491, Nordsee-Prüfung PR 485, Ton PR 483, Handy PR 488, PC und Tablet PR 487, Einstieg PR 484, Kartenprüfung PR 502, 503). Dazu Geldrahmen ab Stufe 7 (PR 495), P71 Stufe 8 Fährhafen (PR 497), P89 Eigenes Hafenleben Nordsee (PR 496).
+Stand 14.12.2026, 16:30 UTC. Seit dem 29.11. gemergt: Nordsee-Boote nicht mehr über Land (PR 511), Nordsee an die Ostsee angeglichen (PR 510, nachgemessen PR 516), Abnahme vor Stufe 9 mit Zeitraffer auf GitHub und Härtetest bis Stufe 8 (PR 518), Meldungen beim Vorspulen kürzer (PR 520), Nordsee-Ereignis übersteht Speichern (PR 523), Linter (PR 529), Sicherheits-Header (PR 531), `boat-view.js` in 13 Teilen (PR 532), Spiel unter https://hafenmeister.jorven.de/ (Cloudflare).
 
-Zeitraffer-Abnahme auf `0ae327e8` (vor P71, P89 und der Kartenprüfung), 40 Läufe, alle am Ziel. Bericht `zeitraffer/2026-11-29-0ae327e8/bericht.md` im Projektordner. Stufe 1-4 / 5-6, summiert über 15 Küsten:
+Jorven hat am 14.12.2026 die überarbeitete [Spielidee](spielidee.md) freigegeben ("Ja, hört sich gut an"). Ihre Pakete laufen je als eigener Thread oder zusammen; jedes Feature muss einzeln laufen und ins Bestehende eingearbeitet werden.
 
-| Serie | durch Steg | über Land | fest | hängt | Ziel-Tag (Mittel) |
-|---|---|---|---|---|---|
-| Ostsee PC | 78 / 95 | 3 / 8 | 2 / 12 | 5 / 3 | 110,7 |
-| Ostsee Handy | 36 / 64 | 7 / 5 | 0 / 39 | 6 / 40 | 111,4 |
-| Nordsee PC | 22 / 45 | 22 / 21 | 0 / 7 | 0 / 18 | 102,2 |
-| Nordsee Handy | 31 / 29 | 13 / 26 | 0 / 0 | 0 / 0 | 107,0 |
+Letzte Zeitraffer-Abnahme `b56c868` (30.11., 40 Läufe bis Stufe 8, Bericht `zeitraffer/2026-11-30-b56c868/abnahme.md` im Projektordner): Pulks bis 70 hängende Boote (Ostsee Handy Küste 10, Stufe 5-6), über Land Küste 9 am PC und Küste 1 in Stufe 1-4, an der Nordsee durch Stege in fast jeder Stufengruppe, Speichern an der Nordsee in 4 bis 9 von 16 oder 17 Prüfungen abweichend (Ursache mit PR 523 behoben, noch nicht nachgemessen). Diese Zahlen sind der Ausgangspunkt für P90 und P91.
 
-Abgewiesen: Ostsee 24 %, Nordsee 18 bis 22 %.
-
-| Thema | Thread | Stand |
+| Thema | Paket | Stand |
 |---|---|---|
-| Boote fahren an der Nordsee über Land, gehäuft an Sturmtagen | "Boote an der Nordsee nicht über Land" | läuft |
-| Nordsee 5 bis 9 Tage schneller als die Ostsee | "Nordsee-Schwierigkeit an Ostsee angleichen" | läuft, hält `economy.js` |
-| Nachlauf Stufe 8 | "Stufe 8 Fährhafen bauen" | P71 gemergt (PR 497), Nacharbeit läuft |
-| Serien | Zeitraffer | Abnahme `0ae327e8` fertig |
+| Verkehrsabnahme nachmessen | P90 | läuft seit 14.12. |
+| Zielbrett mit drei Plätzen | P92 | läuft seit 14.12. |
+| Spielidee in die Pläne übernehmen | Paket 6 der Spielidee | dieser PR |
+| Stufe 9 Werfthafen | P72 | PR 517 offen, Merge nach P90 |
 
 ---
 
@@ -94,18 +87,21 @@ Abgleich des laufenden Spiels (Stufe 1, 3, 6, 7, Ost- und Nordsee, PC und Handy,
 
 ## 3. Die nächsten Pakete, in dieser Reihenfolge
 
-Stand 29.11.2026, 15:30 UTC. Stufe 7 und 8 sind gebaut, die Nordsee hat ihr eigenes Hafenleben. Zuerst werden die Nordsee-Funde der Abnahme behoben, dann geht der Ausbau mit Stufe 9 weiter.
+Stand 14.12.2026, nach [spielidee.md](spielidee.md) Abschnitt 11 (von Jorven freigegeben). Leitregel: **Verkehr vor Inhalt.** Keine neue Stufe, solange auf einer angebotenen Küste Boote dauerhaft über Land oder durch Stege fahren.
 
 | Nr | Paket | Warum jetzt | Hängt ab von | Kann kollidieren mit |
 |---|---|---|---|---|
-| 1 | **Nordsee: Boote nie über Land** (Prio A) | über Land 22/21 (PC) und 13/26 (Handy) gegen 3/8 an der Ostsee, gehäuft an Sturmtagen (Tide, Windstau, Watt) | - | Wasserstand, `istWasser`, Wegsuche (`boat-view.js`, `boat-anim.js`) |
-| 2 | **Nordsee-Schwierigkeit an Ostsee angleichen** (Prio B) | Ziel 5 bis 9 Tage früher als an der Ostsee | - | `economy.js` (hält die Datei) |
-| 3 | **Zeitraffer-Stichprobe** auf aktuellem `main` über 5 Ostsee- und 5 Nordsee-Küsten | P71, P89, Kartenprüfung und 1, 2 kamen nach `0ae327e8`; Ziel bis Stufe 8 messen | 1, 2 | - |
-| 4 | **P72 Stufe 9 Werfthafen** | Werft mit Schiffslift, großes Winterlager; Kosten aus dem Geldrahmen (PR 495) | P71-Nachlauf, 2 (`economy.js`) | `harbor.js`, `economy.js`, Gelände, Winterlager (P20), Werft-Service |
-| 5 | **P73 Stufe 10 Hafenverbund** | zweiter Standort mit Hafenkarten, `SAVE_VERSION` 4 mit Migration, Kurzrechnung | 4 | Speichern, Karte, Kamera |
-| 6 | **Kleinkram aus 2a**, sofern noch offen | Rüttelrückmeldung, seltene XL-Modelle ab Ruf 4,5 | - | `ui/`, `economy.js` |
+| 1 | **P90 Verkehrsabnahme nachmessen** | Zeitraffer-Serie auf aktuellem `main` (nach PR 523) mit den Grenzen aus spielidee.md 7.2; Liste der Küsten über der Grenze, dauerhaft schlechte Küsten vorübergehend nicht für neue Spiele | - | Küstenauswahl im Fenster Neues Spiel, `zeitraffer.yml` |
+| 2 | **P91 Hafensignal und Reede** | Pulks durch eine sichtbare Regel lösen; Voraussetzung für Stufe 10 und den Großschiff-Kalender | 1 | Wegsuche (`render/bootsansicht/`, `boat-anim.js`), Bahnen P88, Abfahrtsgrenze, Warteplätze, Geduld in `sim.js` |
+| 3 | **P92 Zielbrett** | sechs Zielsysteme auf drei Plätze; Grundlage für das Meldungsbudget | - (parallel zu 2) | Tagesziele, Fotoaufträge, Aufstieg, Besucher, Ereignis-Vorbereitung, Einstieg-Hinweise, Erfolge "Gute Woche" |
+| 4 | **P72 Stufe 9 mergen** | PR 517 nach der Abnahme | 1 | `harbor.js`, `economy.js`, Gelände, Winterlager |
+| 5 | **P93 Belegungsplan ab Stufe 4, Entweder-oder in Stufe 7 bis 9** | Entscheidung bleibt mit der Leitstelle beim Spieler; Geld bleibt nach dem Regionsabschluss eine Wahl | 4 (hält `economy.js`) | Hafenbüro, Belegungsplan (P70), Bauen-Menü, Balancing |
+| 6 | **P94 Meldungsbudget und Abendzeile** | Meldeplatz bei 3x zu 92 % belegt | 3 | Meldeplatz, Tagesabschluss, Dauerlieger, Stammgäste |
+| 7 | **P73 Stufe 10 Zweiter Hafen** | erstes Paket des Kapitels "Neue Häfen", `SAVE_VERSION` 5 | 1, 2, 4 und dieser Plan | Speichern, Karte, Kamera, Hafenkarten |
 
-**Startregel:** 1 und 2 laufen. 3 nach 1 und 2. 4 startet, sobald 2 `economy.js` freigibt und der P71-Nachlauf gemergt ist; 5 danach. Jede neue Stufe misst vor dem Merge am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans) und die Spieltage je Stufe mit `node tools/balance.mjs --langzeit 4`. Online (P58) bleibt zuletzt, vorher Audit C08.
+**Startregel:** 1 und 3 laufen (14.12.). 2 und 4 nach 1. 5 nach 4, weil beide `economy.js` brauchen. 6 nach 3. 7 nach 1, 2 und 4. Jede neue Stufe misst vor dem Merge die Verkehrsabnahme, am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans) und die Spieltage je Stufe mit `node tools/balance.mjs --langzeit 4`. Online (P58) bleibt zuletzt, vorher Audit C08.
+
+Offen aus Abschnitt 2a: Rüttelrückmeldung (Prio C) und seltene XL-Modelle ab Ruf 4,5 (Spielidee Abschnitt 4: bleibt).
 
 ---
 
@@ -141,7 +137,9 @@ Der Planungs-Thread meldet dem Koordinator, sobald alle drei Punkte erfüllt sin
 - `web/js/sim.js`: kleine, getrennte Änderungen, vorher auf `main` rebasen, neue Regel mit eigenem Test.
 - Meldungs-Ordnung (höchstens eine schwebende Meldung, Tipps nie über Zeit und Bauen): P55, P22, P24 melden sich dort an, statt eigene Ebenen zu bauen.
 - `web/index.html`, `web/js/main.js`: nur eine `MODULES`-Zeile je neuem Modul; P61 ändert die Importmap und stimmt das im PR ab.
-- Speichern: neue Felder mit `SAVE_VERSION` und Migration; P21 hat Version 3 genommen (Logbuch), Welle 6 plant Version 4 (P73).
+- Speichern: neue Felder mit `SAVE_VERSION` und Migration; P21 hat Version 3 genommen (Logbuch), P44 Version 4 (Hafenflagge), P73 plant Version 5 für den Verbund.
+- Meldungen: seit 14.12.2026 gilt das Meldungsbudget; ein Paket, das eine neue Meldungsart braucht, legt dafür eine alte zusammen. Ziele kommen nur noch auf das Zielbrett (P92).
+- Hafeneinfahrt: P91 (Hafensignal) besitzt die Regel, wer gerade in die Einfahrt darf; Stufenpakete mit großen Schiffen melden sich dort an.
 - Liegeplätze: neue Plätze bekommen eine Lage in `data/liegelage.js` und müssen `node tools/liegeplaetze/pruefen.mjs` ohne Fund bestehen.
 - Nach großen Änderungen den Härtetest laufen lassen ([extremtest.md](extremtest.md)).
 - Nach jedem Merge, der Boote oder Gelände berührt: Zeitraffer-Serie und Messlatte erneut.
@@ -212,18 +210,19 @@ Reihenfolge nach Wirkung auf die Kernschleife: erst was jede Ankunft und jedes Z
 
 ### Abschnitt E: Ausbau Stufe 7 bis 20 (Welle 6)
 
-Nach Abschnitt C und P57. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Nichts davon erscheint im Spiel, bevor die Stufe spielbar ist.
+Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md), am 14.12.2026 nach der Spielidee neu geordnet (höchstens drei Häfen, ruhende Häfen mit festem Ertrag, Kanalhafen nach 1.0). Nichts davon erscheint im Spiel, bevor die Stufe spielbar ist.
 
 | Reihenfolge | Paket | Inhalt |
 |---|---|---|
 | 1 | P67 | erledigt (PR 463, 467) |
-| 2 | P68, P69 | erledigt (PR 473, 470); P68 Teil 2 Gebäude und Anlagen läuft |
-| 3 | P70, P71, P72 | Stufe 7 (PR 477) und 8 (PR 497) erledigt, 9 Werfthafen als Nächstes |
-| 4 | P73 | Stufe 10 Hafenverbund mit Hafenkarten |
-| 5 | P74, P75, P76 | Stufe 11 Gästeweitergabe, 12 Hafenprofile, 13 Regattawoche |
-| 6 | P77, P78 | Stufe 14 Nordseehafen, 15 Offshore-Hafen |
-| 7 | P79, P80 | Stufe 16 Kreuzfahrthafen, 17 und 18 Marinehafen und Großseglertreffen |
-| 8 | P81, P82 | Stufe 19 Kanalhafen, 20 Hafenimperium |
+| 2 | P68, P69 | erledigt (PR 473, 478, 479, 470) |
+| 3 | P70, P71, P72 | Stufe 7 (PR 477) und 8 (PR 497) erledigt, 9 Werfthafen in PR 517 |
+| 4 | P73 | Stufe 10 Zweiter Hafen mit Hafenkarten, `SAVE_VERSION` 5, ruhende Häfen |
+| 5 | P74, P75, P76, P77 | Stufe 11 Hafenprofil und Törngäste, 12 Zweiter Hafen wächst, 13 Großes Fest, 14 Dritter Hafen am anderen Meer |
+| 6 | P78, P79 | Stufe 15 Offshore-Basis mit Großschiff-Kalender, 16 Kreuzfahrt-Wechselhafen |
+| 7 | P80, P81, P82 | Stufe 17 und 18 Marinestützpunkt und Großseglertreffen, 19 Revierzentrale, 20 Hafenimperium |
+
+Der Kanalhafen (früher Stufe 19) kommt erst nach 1.0, vielleicht.
 
 ### Abschnitt F: Online (zuletzt)
 
@@ -233,12 +232,25 @@ Nach Abschnitt C und P57. Plan: [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md). Ni
 
 Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 
+### Abschnitt G: Spielidee vom 14.12.2026 (Welle 7)
+
+| Paket | Inhalt |
+|---|---|
+| P90 | Verkehrsabnahme nachmessen, Grenzen einziehen (läuft) |
+| P91 | Hafensignal und Reede ab Stufe 5 |
+| P92 | Zielbrett mit drei Plätzen (läuft) |
+| P93 | Belegungsplan ab Stufe 4, Entweder-oder-Ausbauten in Stufe 7 bis 9 |
+| P94 | Meldungsbudget, Abendzeile im Tagesabschluss |
+
+**Ruhen** (bleibt im Spiel, kein Ausbau, keine neuen Meldungen): Wochenziel als eigenes Ziel (geht in P92 auf), weitere Gästewünsche, Pixel-Fassung. P58 Online nur mit Hafenname und Bestenliste für den Wochenhafen.
+
 ---
 
 ## 6. Verlauf
 
 | Datum | Änderung |
 |---|---|
+| 14.12.2026, 16:30 Uhr | Spielidee übernommen: neue Pakete P90 bis P94 (Welle 7), Welle 6 ab Stufe 10 neu zugeschnitten, Kanalhafen nach 1.0, `SAVE_VERSION` 5 für den Verbund. Laufen: P90, P92; P72 (PR 517) nach P90. |
 | 29.11.2026, 15:30 Uhr | Prüfwelle, Geldrahmen, P71 und P89 gemergt; Abnahme `0ae327e8` (40 Läufe am Ziel). Nordsee über Land (Prio A) und Nordsee-Tempo laufen; danach P72. |
 | 29.11.2026, 09:40 Uhr | Neu vor P71: Geldrahmen ab Stufe 7 (Einkommen 16.000 bis 23.000 € am Tag nach dem Regionsabschluss, PR 489). |
 | 29.11.2026, 09:30 Uhr | P68 Teil 2, P70 Stufe 7 gemergt; Prüfwelle läuft. Neu P89 Eigenes Hafenleben Nordsee. Danach P71 und P89 parallel. |
