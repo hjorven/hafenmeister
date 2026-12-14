@@ -10,6 +10,7 @@ Stand: 15.11.2026, Version 4; ganzes Dokument abgeglichen mit `main` bei `c0d1d9
 |---|---|
 | [roadmap.md](roadmap.md) | Arbeitsliste: was fehlt, was falsch ist, was weg soll, welches Paket es erledigt (laufend gepflegt, interaktiv unter https://hafenmeister.jorven.de/roadmap/) |
 | [arbeitsplan.md](arbeitsplan.md) | Was gerade läuft, bekannte Fehler, welche Pakete als Nächstes starten |
+| [spielidee.md](spielidee.md) | Vorschlag vom 14.12.2026: geschärfte Spielidee, Kernschleife, Stufe 10 bis 20 neu geordnet (von Jorven freigegeben 14.12.2026; gilt bei Widerspruch, bis plan.md angepasst ist) |
 | [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) | Planung: Stufe 7 bis 20, vom Seehafen zum Hafenverbund (Stufe 7 und 8 sind im Spiel, ab Stufe 9 geplant) |
 | [aenderungen.md](aenderungen.md) | Was ist neu im Spiel, für Spieler |
 | [ui/oberflaeche.md](ui/oberflaeche.md) | Oberfläche und Bedienung auf allen Geräten |
