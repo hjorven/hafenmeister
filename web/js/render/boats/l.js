@@ -576,7 +576,7 @@ function bridge(k, c, xa, xb, y0, y1, w) {
 }
 
 B['L2-1'] = (k, m, p) => {
-  const [hp, hs] = catHulls(k, p, { L: 12, bh: 1.5, zc: 2.65, fb: 1.35 });
+  const [hp] = catHulls(k, p, { L: 12, bh: 1.5, zc: 2.65, fb: 1.35 });
   bridge(k, p.house, -5.6, 2.2, 0.95, 1.4, 2.6);
   box(k, FIX.teak, 2.9, 0.05, 4.6, -4.1, 1.42, 0);
   const q = cabin(k, p.house, { x0: -2.6, x1: 2.1, xt0: -2.3, xt1: 0.9, y0: 1.4, y1: 3.0, wb: 2.55, wt: 2.35 });
@@ -720,7 +720,7 @@ B['L3-1'] = (k, m, p) => {
   for (const s of [-1, 1]) rod(k, FIX.steel, V(-6.0, h.yAt(-6), s * 1.6), V(-6.0, d + 1.3, s * 1.6), 0.04, 4);
   const fy = d + 1.35;
   cabin(k, p.house, { x0: 0.0, x1: 1.4, xt0: 0.1, xt1: 0.9, y0: fy, y1: fy + 0.6, wb: 1.5, wt: 1.4 });
-  const ws = cabin(k, FIX.glass, { x0: 0.9, x1: 1.2, xt0: 0.7, xt1: 0.8, y0: fy + 0.55, y1: fy + 0.9, wb: 1.45, wt: 1.4 });
+  cabin(k, FIX.glass, { x0: 0.9, x1: 1.2, xt0: 0.7, xt1: 0.8, y0: fy + 0.55, y1: fy + 0.9, wb: 1.45, wt: 1.4 });
   wheel(k, -0.3, fy, -0.6, 0.3);
   box(k, FIX.cushion, 1.0, 0.25, 2.6, -2.0, fy + 0.15, 0);
   box(k, FIX.cushion, 1.6, 0.25, 0.5, -3.6, fy + 0.15, 1.3);
@@ -757,7 +757,7 @@ B['L3-3'] = (k, m, p) => {
   const h = hull(k, { L: 13, B: 3.9, fb: 1.05, sheer: 0.28, sternW: 0.9, bowRake: 0.07, sternRake: 0, tMax: 0.55, bowP: 1.4, depth: 0.45, stripe: 0.3, hull: p.hull, trim: p.trim, deck: p.deck });
   const d = h.yAt(0);
   cabin(k, p.house, { x0: 0.6, x1: 5.0, xt0: 0.8, xt1: 4.2, y0: d - 0.05, y1: d + 0.32, wb: 1.6, wt: 1.3 });
-  const ws = cabin(k, FIX.glass, { x0: 0.0, x1: 0.9, xt0: -0.5, xt1: -0.2, y0: d + 0.25, y1: d + 1.05, wb: 1.75, wt: 1.6 });
+  cabin(k, FIX.glass, { x0: 0.0, x1: 0.9, xt0: -0.5, xt1: -0.2, y0: d + 0.25, y1: d + 1.05, wb: 1.75, wt: 1.6 });
   // Hardtop mit Schiebedach
   for (const s of [-1, 1]) {
     rod(k, p.house, V(-0.3, d + 1.0, s * 1.55), V(-0.6, d + 1.65, s * 1.5), 0.08, 5);

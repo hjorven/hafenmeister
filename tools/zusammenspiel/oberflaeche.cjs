@@ -122,7 +122,6 @@ async function drueck(page, k) {
     merke([], basis);
     const schlange = basis.el.filter((x) => !x.verboten).map((x) => [x.k]);
     const besucht = new Set(schlange.map((p) => p.join(' > ')));
-    const vorher = new Set(basis.el.map((x) => x.k));
     let n = 0;
     const basisSchl = () => basis.el.map((x) => x.k).sort().join('\n');
     // Zurück zum Grundzustand: Esc, Schließen-Knöpfe; nur wenn das nicht reicht, neu laden.

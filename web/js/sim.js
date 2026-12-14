@@ -125,7 +125,6 @@ function normalizeType(raw) {
   if (!t.id || !t.size) throw new Error(`Bootsart ohne id oder size: ${JSON.stringify(raw)}`);
   const minStage = t.minStage ?? 1;
   return {
-    weight: 1,
     motor: false,
     special: false,
     dayVisitors: 0,

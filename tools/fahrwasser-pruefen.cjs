@@ -53,7 +53,6 @@ function pruefer() {
   const G = window.hafenmeister;
   const U = 0.62;
   const st = String(G.state?.stage ?? 1);
-  const H = G.stegeDaten ?? null;
   const out = { land: 0, steg: 0, boot: 0, vorbei: 0, durchlass: 0, arten: {}, beispiele: [], bilder: 0, maxBoote: 0, proben: 0 };
   const laufend = new Map();
   const segAb = (px, pz, ax, az, bx, bz) => {

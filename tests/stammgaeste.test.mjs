@@ -5,7 +5,7 @@ import * as sim from '../web/js/sim.js';
 import { createState } from '../web/js/state.js';
 import { HAFEN } from '../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
-import { STAMM, haengeEin, stammState, stammZahl, beschreibung, nachtHook, namenNachtragen, freierName, ankunftHook, wachsen, treuewimpel, hinweise, platzHook } from '../web/js/features/stammgaeste.js';
+import { STAMM, haengeEin, stammState, stammZahl, beschreibung, nachtHook, namenNachtragen, freierName, wachsen, treuewimpel, hinweise, platzHook } from '../web/js/features/stammgaeste.js';
 import { BOOTSNAMEN } from '../web/js/data/bootsnamen.js';
 import * as dauer from '../web/js/features/dauerlieger.js';
 

@@ -422,7 +422,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     }
     // Galerieholländer-Windmühle am Dorfrand, die Flügel drehen sich
     const m = plan.muehle;
-    if (!nordsee || true) {
+    {
       const lage = frei(m.px, m.py, 7) ? steht(m.px, m.py, 5, 5, 0) : null;
       if (lage) {
         belegt.push([m.px, m.py, 7]);

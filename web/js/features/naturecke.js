@@ -28,7 +28,6 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { naturLage, naturLageSpaeter, imSchilf as imSchilfLage, inWelt } from '../render/landschaft/naturecke-lage.js';
 import { gelaendeform } from '../render/landschaft/formen.js';

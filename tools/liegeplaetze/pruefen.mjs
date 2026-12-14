@@ -14,7 +14,7 @@ import { BOAT_CATALOG } from '../../web/js/data/boat-catalog.js';
 import { RULES } from '../../web/js/data/rules.js';
 import { BILD_MAX_STUFE } from '../../web/js/data/stufen-grenzen.js';
 import { berthsFromHarbor, whyNotFit } from '../../web/js/sim.js';
-import { liegeGeometrie, liegeRumpf, liegeVersatz, stegTeile, schneiden, strecke, zugleich, ABSTAND_M, U } from '../../web/js/data/liegelage.js';
+import { liegeGeometrie, liegeRumpf, liegeVersatz, stegTeile, schneiden, strecke, zugleich, U } from '../../web/js/data/liegelage.js';
 
 const KLASSEN = ['S', 'M', 'L', 'XL'];
 // Alle Modelle, die als Gast oder fester Lieger kommen können (XXL gehört zu den Services)

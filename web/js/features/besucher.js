@@ -15,7 +15,7 @@
 
 import * as R from './besucher-regeln.js';
 import { regelnBereit } from './regeln-bereit.js';
-import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, HAFENTIER_TEXTE, HAFENTIERE, istTier, istHafentier, texteVon, motiveIm } from '../data/besucher.js';
+import { SCHIFF_TEXTE, TIER_TEXTE, HAFENTIER_TEXTE, HAFENTIERE, istTier, istHafentier, texteVon, motiveIm } from '../data/besucher.js';
 import { MODELL_VON, TYPES } from '../data/boats/besucher.js';
 import { init as modelleInit } from '../render/boats/besucher.js';
 import { init as tiereInit } from '../render/besucher-tiere.js';
@@ -216,7 +216,6 @@ async function start(game) {
   const st = () => sim.state;
   const ctx = () => sim.ctx;
   const rules = () => sim.ctx.rules;
-  const bes = () => R.besState(st());
   if (st()) R.saeubern(st());
   game.on('sim:change', (d) => { if ((d?.reason === 'load' || d?.reason === 'new') && st()) { R.saeubern(st()); gezeigt.clear(); } });
 
@@ -399,7 +398,6 @@ async function start(game) {
     requestAnimationFrame(() => requestAnimationFrame(() => blitz.classList.remove('an')));
     if (navigator.vibrate) navigator.vibrate(15);
     game.audio?.sfx?.(erstes ? 'erfolg' : 'klick');
-    const t = texteVon(m.art);
     if (erstes) game.logbuch?.merken?.({ a: 'text', art: 'besucher', text: `Foto fürs Logbuch: ${gross(nennung(m.art, m.name))}` });
     if (fotoKnopf) {
       fotoKnopf.classList.remove('bereit');

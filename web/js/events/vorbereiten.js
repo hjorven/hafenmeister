@@ -44,7 +44,6 @@ export function vState(state) {
 }
 
 const offen = (ctx, berthId) => !!ctx.berthById[berthId]?.exposed;
-const istSegler = (ctx, boat) => !!ctx.typeById[boat?.typeId]?.sail;
 const GROSS = new Set(['L', 'XL']);
 
 // Plätze freihalten: Regatta (Segelboote, Startgeld) und Hanse-Woche (große Schiffe, Festgeld).

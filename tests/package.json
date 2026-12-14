@@ -11,7 +11,10 @@
     "bericht": "playwright show-report bericht"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
     "pngjs": "7.0.0",
     "three": "0.187.0"
   }

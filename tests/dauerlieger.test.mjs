@@ -430,7 +430,7 @@ test('Stufenausbau: Gäste auf wegfallenden Plätzen legen um, Dauerlieger ziehe
     return b;
   };
   const g1 = gast(9001, 'B17');
-  const g2 = gast(9002, 'A03');
+  gast(9002, 'A03');
   assert.ok(g1.pendingFee > 0);
   const offen = g1.pendingFee;
   state.money = 1e6; state.guests = 1e4; state.stageGuests = 1e4; state.ratings = Array(20).fill(5);

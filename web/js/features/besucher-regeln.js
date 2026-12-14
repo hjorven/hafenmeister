@@ -22,7 +22,7 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { stufenWert } from '../data/stufen-werte.js';
 import { MODELL_VON } from '../data/boats/besucher.js';
-import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, ALLE_MOTIVE, HAFENTIERE, istTier, imRevier, motiveIm } from '../data/besucher.js';
+import { SCHIFF_TEXTE, TIER_TEXTE, ALLE_MOTIVE, HAFENTIERE, istTier, imRevier, motiveIm } from '../data/besucher.js';
 
 export const BES = ECONOMY.seltenerBesuch;
 export const EHRENPLATZ = 'ehrenplatz';

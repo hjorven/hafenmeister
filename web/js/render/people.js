@@ -93,7 +93,6 @@ export function init(game) {
   muetze.visible = false;
   group.add(muetze);
 
-  const farbe = new THREE.Color();
   const mat = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
   const achse = new THREE.Vector3(0, 1, 0);
