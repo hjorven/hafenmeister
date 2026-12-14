@@ -37,6 +37,7 @@ export const test = base.extend({
   echteDichte: [1, { option: true }],
   // Name des Projekts (handy, tablet, ...). Damit kann test.skip(({ projekt }) => ...) auf Ebene
   // von Datei oder describe überspringen, bevor die Fixture game das Spiel lädt.
+  // eslint-disable-next-line no-empty-pattern -- Playwright verlangt hier die Objekt-Schreibweise
   projekt: async ({}, use, testInfo) => { await use(testInfo.project.name); },
   problems: async ({ page }, use) => {
     const problems = [];

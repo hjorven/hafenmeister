@@ -14,7 +14,7 @@
 
 import { addBoat } from '../boat-anim.js';
 
-import { U, welt, SEE_X, SEE, SEE_RUNDE, FLOTTE, ANZAHL, aufBahn, seeBahnen, seeRunde as rundeGrund, rundeImWasser, bisStufe, uferStrecke, versetzt, VERSATZ_MAX, GROSSSCHIFF } from '../../data/verkehr.js';
+import { U, welt, FLOTTE, ANZAHL, aufBahn, seeBahnen, seeRunde as rundeGrund, rundeImWasser, bisStufe, uferStrecke, versetzt, VERSATZ_MAX, GROSSSCHIFF } from '../../data/verkehr.js';
 
 // Reisegeschwindigkeit in m/s, gemütlich
 function tempo(info, id) {

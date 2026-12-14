@@ -8,8 +8,7 @@
 // Falls der Schiffs-Thread spaeter eigene XXL-Modelle anbietet (game.boatTypes.xxl), werden
 // diese genommen; bis dahin zeichnet dieses Modul schlichte Flat-Modelle.
 import * as THREE from 'three';
-import { FARBE, box, zyl, flagge, rumpf, mat, barkasseBoot, inselfaehre } from './services-models.js';
-import { HAFEN } from '../data/harbor.js';
+import { FARBE, box, zyl, flagge, rumpf, barkasseBoot, inselfaehre } from './services-models.js';
 import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL, faehrplan } from '../data/besuchswege.js';
 
 const U = 0.62;
@@ -876,7 +875,7 @@ export function initBesuche(game, services) {
       W._m = lang[lang.length - 1];
     }
     if (w.segment < W._wenden[0] || s.t < 0.002) { s.kurs = s.liegeKurs; return w.p; }
-    const [m1, m2] = W._mw;
+    const [, m2] = W._mw;
     const [m1e] = W._mwe;
     const achteraus = W._wenden.length > 1;
     const PI = Math.PI;

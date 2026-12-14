@@ -6,7 +6,7 @@
 // Planeinheiten wie web/js/data/harbor.js (1 = 0,62 m, x Osten, y Norden).
 // Welt: x = px * 0,62, z = -py * 0,62.
 import {
-  punkt, PLAN_M, BEREICH, KERN, ENGPASS_X, DURCHSTICH, DURCHSTICH_TIEFE, SEEGATT_TIEFE,
+  punkt, PLAN_M, KERN, ENGPASS_X, DURCHSTICH, DURCHSTICH_TIEFE, SEEGATT_TIEFE,
   seegattAchse, seegattHalb, seeNord, meerSued, molen, HAFENFLAECHE,
 } from './gelaende.js';
 import { region as regionNach } from './regionen.js';

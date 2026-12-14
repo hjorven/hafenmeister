@@ -85,7 +85,6 @@ for (const [p, t, k, nur] of REGELN) {
     const n = z(r, k);
     const erwartet = nur !== 'selten' && (nur !== 'aktiv' || r.spieler === 'aktiv');
     if (!n && erwartet) funde.push(`${t} (\`${k}\`) in ${name}`);
-    const e = r.erst[k.split(/[.=]/)[0]] ;
     return n ? `${n}` : erwartet ? '**0**' : '0';
   });
   L.push(`| ${p} | ${t}${nur ? ` (${nur})` : ''} | \`${k}\` | ${zellen.join(' | ')} |`);

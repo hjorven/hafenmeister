@@ -11,7 +11,7 @@
 // Ereignis: 'gaestebuch:bewertung' { id, note, grund, zufrieden } sobald eine Blase erscheint.
 
 import {
-  GAESTEBUCH, GRUND, buchState, eintragen, hauptgrund, topGruende, zusammenfassung, verlauf, satz, absender,
+  GRUND, buchState, eintragen, hauptgrund, topGruende, zusammenfassung, verlauf, satz, absender,
   erklaerung, zufrieden, rufErklaerung,
 } from './gaestebuch-daten.js';
 import { VORRANG } from './meldungen.js';

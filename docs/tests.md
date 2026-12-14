@@ -8,7 +8,7 @@ Im Hauptordner des Repos:
 bash tests/pruefen.sh --schnell
 ```
 
-Er prüft nacheinander die Pfade für GitHub Pages, die Tests ohne Browser ohne die langen Simulationen (`tests/node-tests.sh --ohne-langsame`) und die Browser-Tests auf dem Handy hochkant. Am Ende steht `Alles grün.`, sonst bricht er mit dem Fehler ab. Beim ersten Lauf installiert er die Abhängigkeiten in `tests/` selbst. Dauer rund 6 Minuten. Alle fünf Geräte und die langen Simulationen prüft danach der PR-Check auf GitHub parallel; beides zusammen ist seit 14.11.2026 die Regel vor dem Merge.
+Er prüft nacheinander die Pfade für GitHub Pages, den Linter (`bash tools/lint.sh`, [lint.md](lint.md)), die Tests ohne Browser ohne die langen Simulationen (`tests/node-tests.sh --ohne-langsame`) und die Browser-Tests auf dem Handy hochkant. Am Ende steht `Alles grün.`, sonst bricht er mit dem Fehler ab. Beim ersten Lauf installiert er die Abhängigkeiten in `tests/` selbst. Dauer rund 6 Minuten. Alle fünf Geräte und die langen Simulationen prüft danach der PR-Check auf GitHub parallel; beides zusammen ist seit 14.11.2026 die Regel vor dem Merge.
 
 Alles lokal (rund 20 Minuten im Agent-Container, z. B. wenn GitHub Actions nicht läuft):
 
@@ -47,7 +47,7 @@ Stand: 14.11.2026. Der Workflow **Tests** (`.github/workflows/tests.yml`) läuft
 | Job | Was | Dauer (gemessen) |
 |---|---|---|
 | Was hat sich geändert | `tools/ci-bereiche.sh`: nur Doku? | wenige Sekunden |
-| Pfade und Tests ohne Browser | `tools/check-pages.sh web`, `tests/node-tests.sh` (bei reiner Doku `--ohne-langsame`) | rund 4,5 Minuten, Doku rund 1 Minute |
+| Pfade, Linter und Tests ohne Browser | `tools/check-pages.sh web`, `tools/lint.sh`, `tests/node-tests.sh` (bei reiner Doku `--ohne-langsame`) | rund 4,5 Minuten, Doku rund 1 Minute |
 | Spiel testen (Gerät Teil/Teile) | Playwright je Gerät, `pc` in drei und `tablet` in zwei Teilen (`--shard`); bei reiner Doku übersprungen | je Job höchstens rund 7 Minuten |
 | Spiel testen (Handy, Tablet, PC) | Sammel-Check, grün wenn alles grün ist oder die Browser-Tests bei reiner Doku übersprungen wurden | Sekunden |
 

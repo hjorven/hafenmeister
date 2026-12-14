@@ -536,9 +536,7 @@ export function init(game) {
   }
   // Goldene Raute über der vorgeschlagenen Box, solange das Boot ausgewählt ist
   let vorschlagMarke = null;
-  let vorschlagPlatz = null;
   function vorschlagZeigen(platzId) {
-    vorschlagPlatz = platzId;
     if (!platzId) { if (vorschlagMarke) vorschlagMarke.visible = false; return; }
     if (!game.THREE || !game.scene) return;
     if (!vorschlagMarke) {
