@@ -320,8 +320,24 @@ export function init(game) {
       wahlKnoepfe.push([w.name, id, k]);
       gruppe.append(k);
     }
-    einstTafel.append(el('div', { class: 'hm-wahl' }, el('span', { class: 'hm-schalter-text' }, el('strong', {}, w.titel), el('span', {}, w.text)), gruppe));
+    const textTeile = [el('strong', {}, w.titel), el('span', {}, w.text)];
+    // P103: unter der Grafik-Wahl steht, wie viele Bilder das Gerät gerade schafft (für Messungen am echten Handy)
+    if (w.name === 'grafik') textTeile.push(el('span', { id: 'hm-grafik-info', class: 'hm-grafik-info' }));
+    einstTafel.append(el('div', { class: 'hm-wahl' }, el('span', { class: 'hm-schalter-text' }, ...textTeile), gruppe));
   }
+  function grafikInfo() {
+    const info = $('hm-grafik-info');
+    const g = game.grafik;
+    if (!info || !g) return;
+    const teile = [];
+    if (!g.gewaehlt) teile.push('Vom Spiel nach deinem Gerät gewählt.');
+    if (g.gedrosselt) teile.push('Das Gerät wurde warm: jetzt 30 Bilder je Sekunde, bis zum nächsten Start.');
+    const rate = g.bildrate();
+    if (rate > 0) teile.push(`Gerade ${rate} Bilder je Sekunde.`);
+    info.textContent = teile.join(' ');
+  }
+  let grafikUhr = null;
+  game.on('grafik', grafikInfo);
   // Ton und Musik haben eigene Regler im Ton-Fenster (audio.js): von hier aus dorthin
   const tonKnopf = el('button', { type: 'button', class: 'hud-btn hm-knopf', onclick: (e) => { e.stopPropagation(); einstAuf(false); $('btn-sound')?.click(); } }, 'Ton und Musik einstellen');
   // Gleich unter die Überschrift: am Handy hochkant passt die Tafel nicht ganz auf den Bildschirm, der Knopf läge sonst unter dem Rand
@@ -330,9 +346,13 @@ export function init(game) {
   game.on('einstellungen', () => {
     for (const [n, k] of Object.entries(schalterKnopf)) k.setAttribute('aria-checked', String(einst.wert(n)));
     for (const [n, id, k] of wahlKnoepfe) k.setAttribute('aria-checked', String(einst.wert(n) === id));
+    grafikInfo();
   });
   function einstAuf(auf) {
     einstTafel.hidden = !auf;
+    clearInterval(grafikUhr);
+    grafikUhr = null;
+    if (auf) { grafikInfo(); grafikUhr = setInterval(grafikInfo, 1000); }
     einstBtn.setAttribute('aria-expanded', String(auf));
     if (auf) einstTafel.querySelector('.hm-schalter')?.focus({ preventScroll: true });
   }

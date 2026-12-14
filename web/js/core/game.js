@@ -23,6 +23,7 @@ export function createGame({ canvas, bounds, home }) {
 
   const ereignisse = createEmitter();
   const tickers = new Set();
+  const nachBild = new Set();
 
   const game = {
     THREE,
@@ -46,6 +47,13 @@ export function createGame({ canvas, bounds, home }) {
     // Liefert { type, id, object, point } oder null. tolerance in CSS-Pixeln fuer Finger.
     pick(x, y, { tolerance = 22, types = null } = {}) {
       return pickAt(game, x, y, tolerance, types);
+    },
+    // Höchstens so viele Bilder je Sekunde (0 = so viele, wie der Bildschirm zeigt). Grafik-Stufen, P103 (render/grafik.js)
+    bildGrenze: 0,
+    // fn(zeitMs) nach jedem gezeichneten Bild, z. B. zum Messen der Bildrate (render/grafik.js)
+    nachJedemBild(fn) {
+      nachBild.add(fn);
+      return () => nachBild.delete(fn);
     },
     setPaused(p) {
       game.paused = p;
@@ -93,6 +101,9 @@ export function createGame({ canvas, bounds, home }) {
   let zuletzt = null;
   renderer.setAnimationLoop((zeit) => {
     const jetzt = Number.isFinite(zeit) ? zeit : performance.now();
+    // Bildgrenze (Akku sparen): Bilder auslassen, bis genug Zeit vergangen ist. 3 ms Spielraum, damit bei
+    // 60 Hz jedes zweite Bild kommt und nicht jedes dritte. Die Spielzeit läuft im nächsten Bild voll nach.
+    if (game.bildGrenze > 0 && zuletzt !== null && jetzt - zuletzt < 1000 / game.bildGrenze - 3) return;
     const delta = zuletzt === null ? 0 : Math.max(0, (jetzt - zuletzt) / 1000);
     zuletzt = jetzt;
     if (testTempo > 0) {
@@ -108,6 +119,7 @@ export function createGame({ canvas, bounds, home }) {
       rig.update(Math.min(echt, 0.1));
       dunst(scene, rig);
       renderer.render(scene, rig.camera);
+      for (const fn of nachBild) fn(jetzt);
       return;
     }
     // Langsame Geräte (unter 10 Bildern/s): die Spielzeit läuft trotzdem richtig, in Teilschritten
@@ -126,6 +138,7 @@ export function createGame({ canvas, bounds, home }) {
     rig.nebel += (nebelZiel - rig.nebel) * Math.min(1, raw * 0.8);
     dunst(scene, rig);
     renderer.render(scene, rig.camera);
+    for (const fn of nachBild) fn(jetzt);
   });
 
   return game;
