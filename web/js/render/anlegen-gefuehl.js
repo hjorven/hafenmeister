@@ -223,7 +223,7 @@ export function init(game) {
     } catch { frei = null; }
     const letzte = frei === 0;
     const text = letzte ? 'Passt! Letzte Box' : `Passt! ${Math.max(1, Math.round(cm / 2))} cm je Seite`;
-    game.gesten?.textAmBoot?.(d.id, text, '#ffd76a');
+    game.gesten?.textAmBoot?.(d.id, text, '#ffd76a', { gross: true });
     const l = lageImBild(b.x, b.z);
     sfx('passt', { pan: l?.pan ?? 0, volume: letzte ? 0.9 : 0.7, letzte });
     game.emit('anlegen:passt', { boot: d.id, platz: d.berth, cm, letzte });

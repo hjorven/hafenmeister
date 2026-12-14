@@ -665,7 +665,7 @@ export function init(game) {
   // Rückmeldung der Spielregeln an der Stelle des Boots: passgenau angelegt, verärgert abgefahren
   // nurImBild: Liegt das Boot außerhalb des Bildes (oder unter den Leisten), keinen Text zeigen,
   // statt ihn an den Rand zu kleben (Bojengeld: der Betrag steht ohnehin im Tagesabschluss)
-  const textAmBoot = (id, text, farbe, { nurImBild = false } = {}) => {
+  const textAmBoot = (id, text, farbe, { nurImBild = false, gross = false } = {}) => {
     const a = game.boatView?.boot?.(id);
     if (!a?.model) return;
     const s = toScreen(a.model.getWorldPosition(new THREE.Vector3()));
@@ -673,7 +673,7 @@ export function init(game) {
       const w = game.camera.screenW, h = game.camera.screenH;
       if (_v.z > 1 || s.x < 0 || s.x > w || s.y - 30 < 70 || s.y - 30 > h - 110) return;
     }
-    texte.push({ text, x: s.x, y: s.y - 30, t: 0, dauer: 1.8, klein: true, farbe });
+    texte.push({ text, x: s.x, y: s.y - 30, t: 0, dauer: gross ? 2.2 : 1.8, klein: !gross, farbe });
   };
   game.on('sim:moored', (e) => { if (e?.passgenau && e.hand) textAmBoot(e.boatId, 'Passgenau +¼ Anker', '#ffd76a'); });
   // Päckchen (P27): kurz sagen, was das bedeutet
