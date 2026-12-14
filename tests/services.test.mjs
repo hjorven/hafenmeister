@@ -13,7 +13,7 @@ test('Katalog ist vollstaendig und eindeutig', () => {
   for (const s of SERVICES) {
     assert.ok(!ids.has(s.id), `doppelte id ${s.id}`);
     ids.add(s.id);
-    assert.ok(s.abStufe >= 1 && s.abStufe <= 8, s.id);   // Stufe 7: Läden an der Promenade (P70), Stufe 8: Fährlinie (P71)
+    assert.ok(s.abStufe >= 1 && s.abStufe <= 9, s.id);   // Stufe 7: Läden (P70), 8: Fährlinie (P71), 9: Werft (P72)
     assert.ok(s.stufen.length >= 1, s.id);
     assert.ok(Number.isFinite(s.lage.x) && Number.isFinite(s.lage.y), s.id);
     for (const [i, st] of s.stufen.entries()) {
@@ -51,7 +51,8 @@ test('Liste zeigt nur Services der erreichten Hafenstufe', () => {
   assert.deepEqual(ids, ['bootsverleih', 'baecker']);
   assert.ok(R.liste(neuerZustand(), { stufe: 6 }).length === SERVICES.filter((s) => s.abStufe <= 6).length);
   assert.ok(R.liste(neuerZustand(), { stufe: 7 }).length === SERVICES.filter((s) => s.abStufe <= 7).length);
-  assert.ok(R.liste(neuerZustand(), { stufe: 8 }).length === SERVICES.length);
+  assert.ok(R.liste(neuerZustand(), { stufe: 8 }).length === SERVICES.filter((s) => s.abStufe <= 8).length);
+  assert.ok(R.liste(neuerZustand(), { stufe: 9 }).length === SERVICES.length);
 });
 
 test('Einnahmen: Tagesgeschaeft mit Wetter, Kunden mit Filter, keine laufenden Kosten', () => {

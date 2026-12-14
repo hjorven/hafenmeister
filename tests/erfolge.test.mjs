@@ -38,12 +38,12 @@ function partie(seed) {
 // Diese Erfolge kommen aus Modulen der Oberfläche (Tagesziele, Stammgäste, Ereignisse) oder erst im
 // Endlosspiel nach dem Abschluss; sie werden unten einzeln geprüft.
 // Seltene Besucher (P40) kommen aus features/besucher.js (Hooks und Fotomodus), eigener Test in tests/besucher.test.mjs.
-// stufe-7, stufe-8: Die Partie endet mit dem Regionsabschluss, Stufe 7 (Hafenstadt, P70) und 8 (Fährhafen, P71)
-// kommen erst danach (eigener Test unten).
-const NICHT_IN_PARTIE = ['stufe-7', 'stufe-8', 'tagesziele', 'wochenziel', 'stammgast', 'stammgaeste', 'sturm', 'gesamt-2', 'region', 'fuenf-anker',
+// stufe-7 bis stufe-9: Die Partie endet mit dem Regionsabschluss, Stufe 7 (Hafenstadt, P70), 8 (Fährhafen, P71)
+// und 9 (Werfthafen, P72) kommen erst danach (eigener Test unten).
+const NICHT_IN_PARTIE = ['stufe-7', 'stufe-8', 'stufe-9', 'tagesziele', 'wochenziel', 'stammgast', 'stammgaeste', 'sturm', 'gesamt-2', 'region', 'fuenf-anker',
   'hoher-besuch', 'seltene-schiffe', 'tierfreund', 'fotoalbum', 'postkarten', 'hafenfreunde'];
 
-test('Liste: eindeutige ids, gültige Gruppen und Dinge, Schilder für Stufe 2 bis 8', () => {
+test('Liste: eindeutige ids, gültige Gruppen und Dinge, Schilder für Stufe 2 bis 9', () => {
   const ids = E.ERFOLGE.map((e) => e.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const e of E.ERFOLGE) {
@@ -51,7 +51,7 @@ test('Liste: eindeutige ids, gültige Gruppen und Dinge, Schilder für Stufe 2 b
     assert.ok(['wimpel', 'pokal', 'schild'].includes(e.ding), `${e.id}: Ding`);
     assert.ok(e.titel && e.text, `${e.id}: Texte`);
   }
-  assert.deepEqual(E.ERFOLGE.filter((e) => e.ding === 'schild').map((e) => e.stufeSchild), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(E.ERFOLGE.filter((e) => e.ding === 'schild').map((e) => e.stufeSchild), [2, 3, 4, 5, 6, 7, 8, 9]);
   assert.ok(E.ERFOLGE.filter((e) => e.ding === 'pokal').length <= 7, 'Pokaltreppe hat 7 Plätze');
   assert.ok(E.ERFOLGE.filter((e) => e.ding === 'wimpel').length <= 24, 'Erfolgsmast hat 24 Plätze');
 });
@@ -121,6 +121,17 @@ test('Schild des Fährhafens (Stufe 8, P71): mit dem Fähranleger', () => {
   const neu = E.pruefen(state, h).find((e) => e.id === 'stufe-8');
   assert.ok(neu, 'Schild Stufe 8');
   assert.equal(neu.titel, 'Fährhafen');
+});
+
+test('Schild des Werfthafens (Stufe 9, P72): mit dem Werftgelände', () => {
+  const state = createState({ seed: 1 });
+  const h = { fortschritt: null, ruf: 4.6 };
+  state.stage = 8;
+  assert.ok(!E.pruefen(state, h).some((e) => e.id === 'stufe-9'));
+  state.stage = 9;
+  const neu = E.pruefen(state, h).find((e) => e.id === 'stufe-9');
+  assert.ok(neu, 'Schild Stufe 9');
+  assert.equal(neu.titel, 'Werfthafen');
 });
 
 test('5 Sterne und Woche nur Lob zählen die schlechteste Bewertung des Abends', () => {

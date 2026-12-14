@@ -65,9 +65,9 @@ function spiele(state, ctx, tage) {
 
 // ---------------------------------------------------------------- Echte Daten: nichts ändert sich
 
-test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 8 (P71 Fährhafen), Bildgrenze 8', () => {
+test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 9 (P72 Werfthafen), Bildgrenze 9', () => {
   const r = sim.rulesFromEconomy(ECONOMY);
-  assert.equal(r.maxStage, 8);
+  assert.equal(r.maxStage, 9);
   assert.equal(r.regionStage, 6);
   assert.equal(ECONOMY.verbund?.abschlussStufe, 6, 'economy.js nennt die Abschlussstufe selbst');
   assert.deepEqual(r.regionGoal, { bigVisits: 6, reputation: 4.5, allBerths: true });
@@ -75,11 +75,14 @@ test('Echte Daten: Abschlussstufe ist 6, letzte Stufe ist 8 (P71 Fährhafen), Bi
   assert.equal(r.stageGoals[6].guests, 0, 'kein Gästeziel für den Ausbau');
   assert.equal(r.stageGoals[7].project, 'faehranleger', 'Stufe 7 baut den Fähranleger (P71)');
   assert.equal(r.stageGoals[7].guests, 600, 'Gästeziel der Hafenstadt');
-  assert.equal(r.stageGoals[8], undefined, 'Stufe 8 hat noch kein Ausbauziel');
-  assert.equal(BILD_MAX_STUFE, 8);
+  assert.equal(r.stageGoals[8].project, 'werft', 'Stufe 8 baut das Werftgelände (P72)');
+  assert.equal(r.stageGoals[8].guests, 700, 'Gästeziel des Fährhafens');
+  assert.equal(r.stageGoals[8].ferries, 40, 'Fährabfahrten als Ziel des Fährhafens');
+  assert.equal(r.stageGoals[9], undefined, 'Stufe 9 hat noch kein Ausbauziel');
+  assert.equal(BILD_MAX_STUFE, 9);
 });
 
-test('Echte Daten: Stufe 6 erst Regionsabschluss, dann Ausbau zur Hafenstadt; ?stufe=99 endet bei 8', () => {
+test('Echte Daten: Stufe 6 erst Regionsabschluss, dann Ausbau zur Hafenstadt; ?stufe=99 endet bei 9', () => {
   const { ctx, state } = neu();
   sim.applyTestStage(state, ctx, 6);
   assert.equal(state.regionDone, undefined, 'Testmodus Stufe 6 hat die Region noch nicht geschafft');
@@ -88,14 +91,14 @@ test('Echte Daten: Stufe 6 erst Regionsabschluss, dann Ausbau zur Hafenstadt; ?s
   state.regionDone = true;
   assert.ok(!sim.canAdvanceStage(state, ctx).missing.includes('guests'), 'kein Gästeziel nach der Regionsfeier');
   sim.applyTestStage(state, ctx, 99);
-  assert.equal(state.stage, 8, '?stufe=99 endet bei der letzten Stufe');
+  assert.equal(state.stage, 9, '?stufe=99 endet bei der letzten Stufe');
   assert.equal(state.regionDone, true, 'über der Abschlussstufe ist die Region geschafft');
   assert.deepEqual(sim.canAdvanceStage(state, ctx).missing, ['max']);
 });
 
 test('bildStufe: ganze Zahl von 1 bis zur höchsten gezeichneten Stufe', () => {
-  assert.equal(bildStufe(8), 8);
-  assert.equal(bildStufe(20), 8);
+  assert.equal(bildStufe(9), 9);
+  assert.equal(bildStufe(20), 9);
   assert.equal(bildStufe(0), 1);
   assert.equal(bildStufe(-3), 1);
   assert.equal(bildStufe(null), 1);
@@ -106,7 +109,7 @@ test('bildStufe: ganze Zahl von 1 bis zur höchsten gezeichneten Stufe', () => {
   assert.equal(bildStufe(3.4), 3);
   assert.equal(bildStufe(5, 4), 4, 'Tabelle mit weniger Stufen begrenzt');
   assert.equal(bildStufe(5, 9), 5, 'Tabelle mit mehr Stufen als harbor.js begrenzt nicht darüber');
-  assert.equal(bildStufe(9, 9), 8, 'nie über die gezeichneten Stufen');
+  assert.equal(bildStufe(10, 10), 9, 'nie über die gezeichneten Stufen');
 });
 
 test('stufenWert: fehlende Stufe nimmt die höchste darunter, nie undefined', () => {

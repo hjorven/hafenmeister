@@ -4,7 +4,7 @@
 //
 // - Erfolgsmast: ein Mast mit Flaggenleinen, je erreichtem Wimpel-Erfolg ein Wimpel in der Farbe seiner Gruppe.
 // - Pokaltreppe: ein Holzpodest mit drei Stufen, je Pokal-Erfolg ein goldener Pokal.
-// - Ehrentafel: eine Tafel mit sieben Plätzen, je erreichter Ausbaustufe (2 bis 8) ein Messingschild.
+// - Ehrentafel: eine Tafel mit acht Plätzen, je erreichter Ausbaustufe (2 bis 9) ein Messingschild.
 //
 // Jedes Stück erscheint erst mit seinem ersten Ding. Ein neuer Erfolg lässt sein Ding hüpfen.
 import * as THREE from 'three';
@@ -87,8 +87,8 @@ export function init(game, { dinge }) {
   tafel.add(box(2.1, 1.1, 0.1, HOLZ_HELL, 0, 1.3, 0));
   tafel.add(box(2.2, 0.1, 0.18, HOLZ, 0, 1.9, 0));
   const schildMesh = new Map();
-  // Stufe 2 bis 8 (P71 Fährhafen): zwei Reihen zu vier Plätzen, der letzte bleibt frei
-  const SCHILD_MAX = 8;
+  // Stufe 2 bis 9 (P71 Fährhafen, P72 Werfthafen): zwei Reihen zu vier Plätzen, jetzt alle belegt
+  const SCHILD_MAX = 9;
   const SCHILD_PLATZ = (n) => { const i = n - 2; return [-0.72 + (i % 4) * 0.48, i < 4 ? 1.55 : 1.05, -0.06]; };
   for (let n = 2; n <= SCHILD_MAX; n++) {
     const [x, y, z] = SCHILD_PLATZ(n);

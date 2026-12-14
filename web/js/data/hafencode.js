@@ -40,7 +40,7 @@ export const VERSORGUNG_V1 = ['wc', 'dusche', 'essen', 'diesel', 'wlan', 'waesch
 export const SERVICES_V1 = ['bootsverleih', 'slip', 'raeucherei', 'fischhalle', 'baecker', 'hafencafe', 'grillplatz',
   'fahrradverleih', 'eisdiele', 'segelclub', 'mastenkran', 'ausruester', 'travellift', 'winterlager', 'segelmacher',
   'seenotretter', 'fahrgastanleger', 'museumshafen', 'barkasse', 'kreuzfahrtterminal', 'marineanleger', 'laeden',
-  'faehre'];
+  'faehre', 'werft'];
 /** Deko-Stücke des Kreativmodus (features/kreativ.js STUECKE). */
 export const DEKO_V1 = ['baenke', 'baeume', 'kuebel', 'laternen', 'rettungsring', 'anker', 'fischkisten', 'tonne'];
 export const DEKO_MAX = ECONOMY.kreativ?.maxStuecke ?? 150;
