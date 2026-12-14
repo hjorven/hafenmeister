@@ -116,3 +116,26 @@ test('Speichern: jede Abweichung reißt die Grenze', () => {
   const r = pruefeLauf(lauf({}, { land: {}, steg: {} }, [{ abweichungen: [] }, { abweichungen: ['Geld'] }]));
   assert.deepEqual(r.verstoesse, [{ gruppe: 'alle', wert: 'speichern', ist: 1, grenze: 0 }]);
 });
+
+// ---- Seezugang übergibt nur in Wasser, das mit dem Hafen zusammenhängt (P90, Küste 9 Seed 11)
+// 'three' aus web/vendor wie in bootsansicht.test.mjs (der Stub meldet den Auflöser an)
+test('Seeweg übergibt nicht in einer abgetrennten Bucht, sondern im Wasser des Hafens', async () => {
+  await import('./bootsansicht-stub.mjs');
+  const { seezugaenge } = await import('../web/js/render/bootsansicht/seezugaenge.js');
+  const { baueKarte, erreichbar, zelleBei } = await import('../web/js/world/fahrwasser.js');
+  // Karte 0..200 x 0..100 m: eine Landzunge x 90..110 trennt die Westbucht vom Hafenbecken im Osten;
+  // verbunden sind beide nur ausserhalb der Karte (wie Küste 9 hinter dem Strandhaken)
+  const k = baueKarte({ tiefe: (x) => (x > 90 && x < 110 ? -2 : 6), bereich: { x0: 0, x1: 200, z0: 0, z1: 100 }, engRadius: 3 });
+  const zugang = { x: -300, z: 50, grad: 270, weg: [{ x: -300, z: 50 }, { x: 40, z: 50 }, { x: 40, z: -200 }, { x: 180, z: -200 }, { x: 180, z: 50 }] };
+  const v = {
+    game: { time: 0, landscape: { warteplaetze: {} }, boatAnim: { boats: [] }, gelaende: { seezugaenge: () => [zugang] } },
+    stufe: () => 3, karteJetzt: () => k, tiefePlan: () => 10,
+  };
+  seezugaenge(v);
+  const { see, uebergabe } = v.seeTeil(zugang);
+  const hafen = erreichbar(k, 180, 50, 4, 2);
+  assert.equal(hafen[zelleBei(k, uebergabe.x, uebergabe.z)], 1, `Übergabe ${uebergabe.x.toFixed(0)}/${uebergabe.z.toFixed(0)} liegt nicht im Hafenwasser`);
+  assert.ok(uebergabe.x > 110, 'Übergabe östlich der Landzunge');
+  // Der Seeweg selbst führt aussen herum (nie über die Landzunge innerhalb der Karte)
+  for (const p of see) assert.ok(!(p.x > 90 && p.x < 110 && p.z > 0 && p.z < 100), `Seeweg über Land bei ${p.x}/${p.z}`);
+});

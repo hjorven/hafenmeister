@@ -64,6 +64,34 @@ node tools/zeitraffer/abnahme.cjs /pfad/zum/ordner
 
 schreibt `abnahme.md` mit einer Zeile je Lauf (Aufstiegstage, Funde je Stufengruppe 1-4 / 5-6 / 7-8, Konsolenfehler, Speicherprüfung, Abgewiesen-Quote).
 
+Ohne Download (der Speicher der Artefakte liegt auf wechselnden Adressen, die in der Cloud-Umgebung nicht immer freigegeben sind): Jeder Lauf schreibt am Ende eine Kurzfassung ins Protokoll (`kurzfassung.cjs`, gzip und base64 in Zeilen `ZR-KURZ`). Die holt
+
+```bash
+node tools/zeitraffer/aus-logs.cjs <run-id> /tmp/zr-serie
+node tools/zeitraffer/abnahme.cjs /tmp/zr-serie
+node tools/zeitraffer/grenzen.cjs /tmp/zr-serie
+```
+
+(`<run-id>` steht in der Adresse des Laufs unter Actions). Die Kurzfassung enthält alles, was `abnahme.cjs` und `grenzen.cjs` brauchen, aber keine Bilder.
+
+## Grenzen der Abnahme (P90)
+
+Vor dem Merge einer neuen Stufe läuft die Serie auf GitHub, danach `grenzen.cjs` (Werte aus [spielidee.md](spielidee.md) Abschnitt 7.2). Es schreibt `grenzen.md` und `grenzen.json` in den Ordner und endet mit Code 1, wenn ein Lauf eine Grenze reißt (`--nur-bericht`: immer Code 0). Grenzen je Lauf und Stufengruppe (1-4, 5-6, 7-8, 9-10, 11-20):
+
+| Wert | Grenze |
+|---|---|
+| hängt (verschiedene Boote) | höchstens 5 |
+| fest (verschiedene Paare) | höchstens 5 |
+| über Land | 0 dauerhaft, höchstens 2 kurz |
+| durch Steg | 0 dauerhaft, höchstens 2 kurz |
+| Speichern abweichend | 0 je Lauf |
+
+**Kurz und dauerhaft:** Der Lauf prüft alle 2 s Echtzeit, bei Tempo 150 bis 400 also alle 5 bis 13 Spielminuten. `lauf.cjs` führt seit P90 für Land und Steg je Boot (`R.jeBoot`) mit, in wie vielen Proben nacheinander es dort war (`folge`). Dauerhaft heißt: dasselbe Boot in 2 Proben nacheinander, also mindestens einige Spielminuten über Land oder im Steg. Kurz heißt: nur in einzelnen Proben, etwa beim Drehen an der Molenspitze. Ältere Läufe ohne `jeBoot` zählen die Proben je Boot insgesamt; das steht dann im Bericht.
+
+**Sperre:** Fährt auf einer Küste ein Boot dauerhaft über Land oder durch Stege und bleibt das nach zwei Reparaturversuchen so, kommt die Küste mit Grund in `web/js/data/kuesten-sperre.js`. Neue Spiele (Zufall beim ersten Besuch und im Fenster "Neuer Hafen", Wochenhafen) bekommen sie dann nicht mehr; bestehende Spielstände, Hafen-Codes und `?gelaende=` laufen weiter. Nach einer Reparatur und einer sauberen Serie den Eintrag löschen.
+
+**Durchsichtige Flächen zählen nicht als Steg** (seit P90, auch in `anlegen-pruefen.cjs`, `schichttest/schichten.cjs`, `tests/extrem/pruefungen.cjs`): Die eingefärbte Platzfläche schwimmt an der Nordsee mit dem Pegel und lag bei Flut über 0,15 m, darum zählte vorher fast jedes liegende Boot an der Nordsee "durch Steg".
+
 ## Der Testschalter `?testtempo=`
 
 `web/js/core/game.js` liest `?testtempo=n` aus der Adresse. Ohne den Parameter ändert sich am Spiel nichts, im Spiel gibt es dafür keinen Knopf. Mit dem Parameter läuft die Spielzeit n-mal so schnell wie bei 1x. Die Spielzeit eines Bildes wird in Schritte von höchstens 0,8 s geteilt (so viel wie ein Bild bei 8x), damit Boote, Menschen und Regeln dieselben Schritte sehen wie im normalen Spiel. Höchstens 120 Schritte je Bild, damit die Seite bedienbar bleibt. Reicht die Rechenzeit nicht, läuft das Spiel langsamer als verlangt. Im Container mit Software-Grafik erreicht 500 etwa 400-fach in Stufe 1 und 150-fach in Stufe 6; ein ganzes Spiel dauert seit dem 5-Minuten-Tag (PR 331: Tag 270 s plus 30 s Abend, Saison 16 + 2 Tage, etwa 100 Spieltage bis zum Ende der Region) rund 115 Minuten an einem Gerät, weil je Spieltag 2,5-mal so viele Boote kommen wie vorher. Bildschirmfotos halten das Spiel kurz an; bleibt eines 90 s hängen, steht das als Fehler im Bericht, der Lauf geht weiter.
