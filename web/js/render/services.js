@@ -55,7 +55,9 @@ export function init(game) {
   let winter = false;
   let stufe = testStufe || game.state?.stufe || 1;
   const kontext = () => ({ stufe, ruf: testStufe ? 5 : game.sim?.reputation?.() ?? game.state?.ruf ?? 3, geld: !testStufe && Number.isFinite(game.state?.geld) ? game.state.geld : undefined,
-    tag: game.state?.tag ?? 1 });
+    tag: game.state?.tag ?? 1,
+    // Wahl ab Stufe 7 (P93): Wechsel nur im Winter; im Kreativmodus und Testmodus jederzeit
+    winter: winter || !!game.sim?.season?.()?.winter, immer: !!testStufe || !!game.kreativ?.an?.() });
   const sichtbar = () => true;
 
   const gruppe = new THREE.Group();
@@ -276,6 +278,8 @@ export function init(game) {
           k2.type = 'button';
           k2.dataset.id = o.id;
           k2.disabled = !!q.geldFehlt;
+        } else if (q.fehlt.length === 1 && q.umbau?.winter && !kontext().winter) {
+          zeile('p', 'svc-hinweis', `Umbau zu ${q.def.name} geht erst im Winter, für ${euro(q.kosten)}.`);
         } else zeile('p', 'svc-hinweis', `Umbau zu ${q.def.name} braucht: ${q.fehlt.join(', ')}`);
       }
     }
