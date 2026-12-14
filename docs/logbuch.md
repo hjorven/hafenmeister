@@ -59,5 +59,5 @@ Zu welchem Tag ein Ereignis gehört: Die Spielregeln melden die Ereignisse eines
 - **Fischkutter**: Fischerplätze bekommen zuerst einen Kutter, der noch nicht im Logbuch steht, und zu Beginn jeder neuen Saison wechseln die Kutter (`sim.js`, `fillReservedBerths`, `rotateStationed`). Vorher lag immer M4-1, M4-2 bis M4-5 kamen nie.
 - **Meldeplatz** (ui/meldungen.js): Gästebuch (20), Logbuch (22) und Erfolge (30) stehen an derselben Stelle, die Meldungs-Ordnung zeigt immer nur eine.
 - **Tasten**: `J` Logbuch, `N` Gästebuch (vorher `G`, das aber auch 8x schaltet; beides zugleich war ein Fehler).
-- **Speicherversion**: Welle 6 (P73) plant jetzt Version 4 statt 3.
+- **Speicherversion**: Version 4 hat seit P44 die Hafenflagge; der Verbund (P73) plant Version 5.
 - `sim.runDay()` gibt jetzt auch die Ereignisse des Tagesbeginns zurück (fest liegende Boote, Logbuch); vorher fielen sie in Tests unter den Tisch.
