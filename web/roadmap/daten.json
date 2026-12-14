@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "17e7612"
+  "commit": "242daf6"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1869,14 +1869,14 @@
    "id": "P92",
    "titel": "Zielbrett mit drei Plätzen",
    "inhalt": "Ziel-Schild links als einziger Ort für Ziele: 1 Hafenziel (Stufenziel, im Endlosspiel Saisonziele), 2 Heute (Tagesziel aus drei Karten, das Wochenziel wird ein Stern auf diesem Platz), 3 Auftrag (höchstens einer: Fotoauftrag, Ereignis vorbereiten, seltener Besucher); Erfolge bleiben im Logbuch",
-   "thread": "in Arbeit (PR 535)",
+   "thread": "erledigt (PR 535)",
    "welle": 7,
    "prs": [
     535
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "arbeit",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5086,9 +5086,9 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 2,
+    "erledigt": 3,
     "teilweise": 0,
-    "arbeit": 1,
+    "arbeit": 0,
     "frage": 0,
     "offen": 2,
     "entfaellt": 0,
@@ -5125,9 +5125,9 @@
   }
  ],
  "gesamt": {
-  "erledigt": 79,
+  "erledigt": 80,
   "teilweise": 0,
-  "arbeit": 1,
+  "arbeit": 0,
   "frage": 0,
   "offen": 25,
   "entfaellt": 1,
