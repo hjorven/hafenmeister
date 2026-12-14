@@ -1529,6 +1529,39 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png"
+  },
+  {
+   "datei": "p72-pr517-pc-lift-gehoben.jpg",
+   "pakete": [
+    "P72"
+   ],
+   "titel": "Schiffslift hebt die Werftkundin aus dem Wasser",
+   "pr": 517,
+   "geraet": "pc",
+   "datum": "2026-11-30",
+   "quelle": "ausbau-p72/pc-lift-gehoben.png"
+  },
+  {
+   "datei": "p72-pr517-handy-lift-gehoben.jpg",
+   "pakete": [
+    "P72"
+   ],
+   "titel": "Werfthafen am Handy",
+   "pr": 517,
+   "geraet": "handy",
+   "datum": "2026-11-30",
+   "quelle": "ausbau-p72/handy-lift-gehoben.png"
+  },
+  {
+   "datei": "p72-pr517-pc-winterlager.jpg",
+   "pakete": [
+    "P72"
+   ],
+   "titel": "Winterlager auf dem Werftgelände",
+   "pr": 517,
+   "geraet": "pc",
+   "datum": "2026-11-30",
+   "quelle": "ausbau-p72/pc-winterlager.png"
   }
  ]
 }
