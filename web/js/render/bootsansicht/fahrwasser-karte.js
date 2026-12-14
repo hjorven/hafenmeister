@@ -94,9 +94,33 @@ export function fahrwasserKarte(v) {
     karteAlt = false;
     flaechen.clear();
     game.boatAnim.engstellenNeu?.();
+    ausDemLandHeben(karte);
     if (einfahrtNr >= 0) game.boatAnim.engstellen?.konvoi?.set(einfahrtNr, EINFAHRT_KONVOI);
     game.emit('fahrwasser:karte', { stufe: st, engstellen: karte.eng.liste.length });
     return karte;
+  }
+  // Neue Stufe: Molen, Kai und Damm entstehen auf einen Schlag. Ein Boot, das genau dort faehrt oder wartet,
+  // stand danach im neuen Land und fuhr ueber die Mole weiter (Zeitraffer P90: am Morgen des Aufstiegs auf
+  // Stufe 5 bis zu neun Boote zugleich auf der neuen Mole an der Einfahrt). Solche Boote ruecken unauffaellig ins
+  // naechste freie Wasser; ihre Fahrt plant danach ohnehin neu (neue Karte, engstellenNeu).
+  function ausDemLandHeben(k) {
+    const wasser = game.landschaft?.istWasser;
+    if (typeof wasser !== 'function') return;
+    for (const a of game.boatAnim?.boats ?? []) {
+      if (!a.info || a.moored || a.model?.visible === false || !a.model?.parent) continue;
+      if (wasser(a.x, a.z)) continue;
+      const r = (a.info.beam ?? a.info.length * 0.33) / 2 + 0.5;
+      let ziel = null;
+      for (let d = 2; d <= 40 && !ziel; d += 2) {
+        for (let w = 0; w < 16; w++) {
+          const x = a.x + Math.cos((w / 16) * Math.PI * 2) * d, z = a.z + Math.sin((w / 16) * Math.PI * 2) * d;
+          if (wasser(x, z) && befahrbar(k, x, z, r, 0.3)) { ziel = { x, z }; break; }
+        }
+      }
+      if (!ziel) continue;
+      a.x = ziel.x; a.z = ziel.z;
+      a.model.position.x = ziel.x; a.model.position.z = ziel.z;
+    }
   }
   // Sofort neu bauen (nicht erst bei der naechsten Fahrt): laufende Fahrten planen dann neu
   let neuBauen = null;
