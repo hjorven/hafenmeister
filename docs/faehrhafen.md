@@ -19,7 +19,7 @@ Aus der Hafenstadt wird der **Fährhafen**: Eine Inselfähre legt an der Kreuzfa
 - **Hafenort wächst:** Im Hafenort sind sieben von zehn Häusern dreigeschossig, im Dorf stehen mehr hohe Häuser.
 - **Erfolg:** Messingschild „Fährhafen“ an der Ehrentafel (jetzt zwei Reihen zu vier Plätzen).
 - **Kreativmodus:** Startstufe 1 bis 8.
-- **Stufe 8 ist die letzte Stufe**, bis P72 (Stufe 9) ein Ausbauziel einträgt. Danach laufen die Saisonziele.
+- **Weiter zu Stufe 9:** Seit P72 hat der Fährhafen ein Ausbauziel: 700 Gäste, Ruf 4,5 und 40 Abfahrten der Inselfähre, dann das Werftgelände mit Schiffslift für 260.000 € ([werfthafen.md](werfthafen.md)).
 
 ## Zahlen
 

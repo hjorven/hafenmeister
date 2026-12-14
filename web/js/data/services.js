@@ -311,6 +311,21 @@ const TEXTE = [
       { name: 'Autodeck mit Vorstau', besuchText: 'Inselfähre mit Autos' },
     ],
   },
+
+  // ------------------------------------------------------------------ Stufe 9: Werfthafen (P72)
+  {
+    id: 'werft', name: 'Werft', gruppe: 'handwerk',
+    kurz: 'Traditionssegler und Großyachten kommen zum Überholen: Der Schiffslift hebt sie aus dem Wasser, frisch gestrichen laufen sie wieder aus. Im Winter liegen große Schiffe hier an Land.',
+    // Werftgelände östlich des Yachthafens Ost (render/landschaft/gelaende.js WERFT9), Schiffslift als Dock vom
+    // Becken her (LIFT9); Modell render/services-models.js werft, Schiff und Lift render/services-besuch.js
+    lage: { x: 410, y: 110, dreh: 0 }, radius: 40,
+    stufen: [
+      { name: 'Schiffslift', besuchText: 'Überholung in der Werft' },
+      { name: 'Großes Winterlager', besuchText: 'Überholung in der Werft' },
+      { name: 'Lackier- und Takelhalle', besuchText: 'Überholung mit neuem Anstrich' },
+      { name: 'Refit für Großyachten', besuchText: 'Refit in der Werft' },
+    ],
+  },
 ];
 
 /**

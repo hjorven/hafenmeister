@@ -274,7 +274,7 @@ export const ECONOMY = {
   // er wie eine Dusche. anteil: so viele Boote haben je Stufe einen solchen Wunsch zusätzlich.
   // Je Wunsch: Service, ab Stufe (gewünscht wird es erst, wenn man es bauen kann), Klassen, nurSegel.
   angebotWunsch: {
-    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5, 7: 0.55, 8: 0.55 },
+    anteil: { 1: 0.1, 2: 0.2, 3: 0.35, 4: 0.45, 5: 0.5, 6: 0.5, 7: 0.55, 8: 0.55, 9: 0.55 },
     wuensche: {
       broetchen:   { service: 'baecker',        abStufe: 1, klassen: ['S', 'M', 'L', 'XL'] },
       cafe:        { service: 'hafencafe',      abStufe: 2, klassen: ['S', 'M', 'L', 'XL'] },
@@ -290,6 +290,7 @@ export const ECONOMY = {
       barkasse:    { service: 'barkasse',       abStufe: 6, klassen: ['M', 'L', 'XL'] },   // P31: Hafenrundfahrt im Seehafen
       bummeln:     { service: 'laeden',         abStufe: 7, klassen: ['M', 'L', 'XL'] },   // P70: Läden an der Promenade
       insel:       { service: 'faehre',         abStufe: 8, klassen: ['M', 'L', 'XL'] },   // P71: mit der Fähre zur Insel
+      werftblick:  { service: 'werft',          abStufe: 9, klassen: ['M', 'L', 'XL'] },   // P72: die großen Schiffe im Dock ansehen
     },
   },
 
@@ -496,8 +497,17 @@ export const ECONOMY = {
       ausbau: { id: 'faehranleger', name: 'Fähranleger', kosten: 230000, bautage: 3, plaetze: ['FA01'] } },
     // Stufe 8 Fährhafen (P71, docs/faehrhafen.md): Inselfähre nach Fahrplan, Fahrgäste gehen in den Ort.
     // Gleich viele Boote wie Stufe 7: das Wachstum kommt über die Fähre und ihre Ausbauten (services.faehre).
-    // Letzte Stufe, bis Stufe 9 (P72) gebaut ist: danach geht es mit den Saisonzielen weiter.
+    // P72: Ziel 700 Gäste in Stufe 8, Ruf 4,5 und 40 Abfahrten der Inselfähre (faehrfahrten, zählt
+    // state.stageFerries), dann das Werftgelände mit Schiffslift (260.000 €, rund 10 Tage Einnahmen der Stufe 8).
+    // Es bringt keine Liegeplätze: Der Schiffslift ist ein Service (services.werft Stufe 1, geschenkt).
     { stufe: 8, name: 'Fährhafen', ankuenfte: 36, mix: { S: 0.15, M: 0.29, L: 0.46, XL: 0.10 },
+      ziel: { gaeste: 700, ruf: 4.5, faehrfahrten: 40 },
+      ausbau: { id: 'werft', name: 'Werftgelände mit Schiffslift', kosten: 260000, bautage: 3, plaetze: [] } },
+    // Stufe 9 Werfthafen (P72, docs/werfthafen.md): Werft mit Schiffslift östlich des Yachthafens Ost.
+    // Traditionssegler und Großyachten kommen zum Überholen, im Winter liegen sie im Winterlager der Werft.
+    // Etwas mehr Boote und mehr XL: die Werft spricht sich bei den Eignern großer Schiffe herum.
+    // Letzte Stufe des Heimathafens (Stufe 10 ist der Hafenverbund, P73): danach laufen die Saisonziele weiter.
+    { stufe: 9, name: 'Werfthafen', ankuenfte: 38, mix: { S: 0.14, M: 0.28, L: 0.46, XL: 0.12 },
       ausbau: null },
   ],
   // Hafenverbund (Welle 6, docs/ausbau-stufe-7-20.md): abschlussStufe = Stufe, in der das Abschlussziel
@@ -673,7 +683,7 @@ export const ECONOMY = {
   // Jede Art wird in Abschnitten gebaut (stueck je Abschnitt, ab Ausbaustufe, kosten). Die Stücke suchen
   // sich selbst einen Platz an Land (Bänke am Wasser, Laternen und Bäume an den Wegen, Kübel bei den Häusern).
   // anker: so viel besser bewertet jeder Gast den Hafen je gebautem Abschnitt (alle Arten zusammen).
-  // anstrich: Hafenhäuser in einer Farbe streichen, einmal je Saison (kosten je Ausbaustufe 1 bis 8);
+  // anstrich: Hafenhäuser in einer Farbe streichen, einmal je Saison (kosten je Ausbaustufe 1 bis 9);
   // der erste Anstrich hebt die Bewertung um anker, ein neuer Anstrich ändert nur die Farbe.
   verschoenern: {
     anker: 0.03,
@@ -685,7 +695,7 @@ export const ECONOMY = {
     },
     // Bäume wachsen nach dem Pflanzen so viele Spieltage, bis sie ausgewachsen sind
     baumWachsTage: 3,
-    anstrich: { abStufe: 2, anker: 0.04, kosten: [60, 90, 600, 1500, 3000, 4500, 9000, 13500] },
+    anstrich: { abStufe: 2, anker: 0.04, kosten: [60, 90, 600, 1500, 3000, 4500, 9000, 13500, 16000] },
   },
 
   // ---------------------------------------------------------------- Kreativmodus (P45, F24)
@@ -1009,6 +1019,21 @@ export const ECONOMY = {
       { kosten: 40000, ruf: 4.6, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.05, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 850, gaeste: 190 } } },
       // Autodeck mit Vorstau
       { kosten: 45000, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.1, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 1200, gaeste: 220 } } },
+    ] },
+    // P72, Stufe 9: Werft mit Schiffslift. Stufe 1 (Schiffslift) kommt kostenlos mit dem Ausbau Werftgelände
+    // (geschenkt), die weiteren sind die Ausbauten der Stufe 9 (zusammen rund 4,5 Tage Einnahmen). besuch: ein
+    // Traditionssegler oder eine Großyacht läuft ein, der Lift hebt sie aus dem Wasser, nach dauer Tagen läuft sie
+    // frisch überholt wieder aus; einnahme je Überholung. winter.proTag: große Schiffe im Winterlager der Werft.
+    // Bei Sturm kommt niemand (rules.js: Besuch einen Tag später).
+    werft: { abStufe: 9, geschenkt: true, stufen: [   // Werft
+      // Schiffslift
+      { kosten: 0, wirkung: { ruf: 0.05, gaeste: { XL: 1.1 }, winter: { proTag: 6000 }, besuch: { art: 'ueberholung', alleTage: 4, ersterNach: 1, dauer: 3, einnahme: 6000 } } },
+      // Großes Winterlager
+      { kosten: 35000, wirkung: { ruf: 0.08, gaeste: { XL: 1.15 }, winter: { proTag: 16000 }, besuch: { art: 'ueberholung', alleTage: 4, ersterNach: 1, dauer: 3, einnahme: 6500 } } },
+      // Lackier- und Takelhalle
+      { kosten: 45000, ruf: 4.6, wirkung: { ruf: 0.12, gaeste: { XL: 1.15 }, winter: { proTag: 16000 }, besuch: { art: 'ueberholung', alleTage: 3, ersterNach: 1, dauer: 2, einnahme: 8500, ruf: 0.02 } } },
+      // Refit für Großyachten
+      { kosten: 55000, ruf: 4.7, wirkung: { ruf: 0.16, gaeste: { XL: 1.25 }, winter: { proTag: 20000 }, besuch: { art: 'ueberholung', alleTage: 3, ersterNach: 1, dauer: 2, einnahme: 12000, ruf: 0.03 } } },
     ] },
     kreuzfahrtterminal: { abStufe: 6, stufen: [   // Kreuzfahrtterminal
       // Kreuzfahrtpier

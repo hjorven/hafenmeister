@@ -39,7 +39,7 @@ for (const [k, seed] of KUESTEN) {
     test.setTimeout(150_000);
     void problems;
     await page.goto(`./?stufe=6&services=alle&gelaende=${k}&seed=${seed}`);
-    await page.waitForFunction(() => window.hafenmeister?.besuchsPosen && window.hafenmeister?.fahrwasser?.karte
+    await page.waitForFunction(() => window.hafenmeister?.besuchsPosen && window.hafenmeister?.state?.stage === 6 && window.hafenmeister?.fahrwasser?.karte
       && window.hafenmeister?.landschaft?.istWasser && window.hafenmeister.time > 0.1, null, { timeout: 60_000 });
     await page.evaluate(() => window.hafenmeister.setPaused?.(true));
     const funde = await page.evaluate(rumpfPruefen);
