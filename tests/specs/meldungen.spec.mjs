@@ -24,7 +24,7 @@ test('Meldungen: höchstens eine zugleich, der Tipp wartet auf Zettel und Karten
     g.einstieg.beenden();
     // Kartenwahl des ersten Tages erledigen, sonst wartet der Tipp (richtig) auf sie
     g.tagesziele?.waehle?.(0);
-    g.emit('stammgast:neu', { boatId: 1 });
+    g.emit('hafenzeichen:voll', {});
   });
   await expect.poll(() => page.evaluate(() => [document.querySelector('.hm-tipp').hidden ? 'verborgen' : 'sichtbar', JSON.stringify(window.hafenmeister.meldungen.stand()), window.hafenmeister.einstieg.schritt()].join(' ')), { timeout: 30_000, intervals: [100] }).toMatch(/^sichtbar/);
 
@@ -42,7 +42,7 @@ test('Meldungen: höchstens eine zugleich, der Tipp wartet auf Zettel und Karten
     await page.waitForTimeout(250);
   }
   // Der Tipp ist nicht verloren: Er steht noch an und kommt, sobald nichts anderes mehr steht
-  expect(await page.evaluate(() => window.hafenmeister.einstieg.schritt())).toBe('hinweis:stammgast');
+  expect(await page.evaluate(() => window.hafenmeister.einstieg.schritt())).toBe('hinweis:versorgung');
   await page.evaluate(() => { window.hafenmeister.tagesabschluss.schliesse(); window.hafenmeister.tagesziele?.waehle?.(0); });
   await expect.poll(() => sichtbare(page), { timeout: 30_000, intervals: [100] }).toEqual(['.hm-tipp']);
 });
@@ -75,7 +75,7 @@ test('Meldungen: ein Tipp liegt nie über Zeit, Bauen oder Kassieren, auch bei a
   // Tafel aufklappen, dann kommt ein Tipp
   await page.locator('.hm-tafel > button').first().click();
   await expect(page.locator('.hm-tafel > ul')).toBeVisible();
-  await page.evaluate(() => window.hafenmeister.emit('stammgast:neu', { boatId: 1 }));
+  await page.evaluate(() => window.hafenmeister.emit('hafenzeichen:voll', {}));
   const ueberKnopf = () => page.evaluate(() => {
     const t = document.querySelector('.hm-tipp');
     if (!t || t.hidden || getComputedStyle(t).display === 'none') return 'verborgen';
@@ -95,5 +95,5 @@ test('Meldungen: ein Tipp liegt nie über Zeit, Bauen oder Kassieren, auch bei a
   // Tafel zu: spätestens jetzt steht der Tipp, frei von den Knöpfen
   await page.locator('.hm-tafel > button').first().click();
   await expect.poll(ueberKnopf, { timeout: 30_000, intervals: [100] }).toBe('frei');
-  expect(await page.evaluate(() => window.hafenmeister.einstieg.schritt())).toBe('hinweis:stammgast');
+  expect(await page.evaluate(() => window.hafenmeister.einstieg.schritt())).toBe('hinweis:versorgung');
 });

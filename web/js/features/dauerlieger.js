@@ -998,25 +998,19 @@ export async function init(game) {
     }
     game.emit('sim:berthState', { plaetze: sim.berthStates(api.state, api.ctx) });
   });
-  game.on('sim:dauerPacht', (e) => {
-    if (e.saison) zeigeHinweis('Neue Saison: Pacht bezahlt', `${e.anzahl} ${e.anzahl === 1 ? 'Dauerlieger zahlt' : 'Dauerlieger zahlen'} ${euro(e.amount)} im Voraus.`, 7, 'muenze');
-  });
+  // Meldungsbudget (P94, ui/abendzeile.js): Saisonpacht steht in den Einnahmen des Tagesabschlusses; neue Anfragen,
+  // Kündigungen und Abschiede stehen abends in der Abendzeile. Eine Meldung bleiben nur die erste Anfrage beim
+  // Freischalten (erklärt den Dauerplatz), "früher zurück" mit Frist und die Antwort auf eine Handlung ("Das ging nicht").
   game.on('sim:dauerBewerber', (e) => {
-    if (sim.season(api.state, api.ctx).winter) return;
-    const name = e.bootsname ? `„${e.bootsname}“ (${e.name})` : e.name;
-    zeigeHinweis(e.start ? 'Anfragen für Dauerplätze' : 'Neue Anfrage für einen Dauerplatz',
-      e.start ? `Einheimische fragen nach festen Plätzen. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie als Dauerplatz zu vermieten.`
-        : `${name} sucht einen festen Platz. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie zu vermieten.`, e.start ? 10 : 6);
+    if (!e.start || sim.season(api.state, api.ctx).winter) return;
+    zeigeHinweis('Anfragen für Dauerplätze',
+      `Einheimische fragen nach festen Plätzen. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie als Dauerplatz zu vermieten.`, 10);
   });
   game.on('sim:dauerKuendigung', (e) => {
     if (e.von !== 'lieger') return;
-    hinweisArt = null;
-    zeigeHinweis('Dauerlieger verärgert', `Der Gast auf Platz ${e.berthId} wurde nicht umgelegt. Der Dauerlieger kündigt zum Saisonende.`, 9, 'warnung');
+    // Der Hinweis "früher zurück" ist erledigt (Frist vorbei): weiter mit dem Nächsten, die Kündigung steht abends in der Abendzeile
+    if (hinweisArt === 'wartet') { hinweisArt = null; naechster(); }
     setTimeout(zeigeWartende, 0);
-  });
-  game.on('sim:dauerAufgehoben', (e) => {
-    if (e.grund === 'umbau') zeigeHinweis('Umbau', `Für den Dauerlieger von Platz ${e.berthId} war beim Ausbau kein passender Platz frei. Er verlässt den Hafen.`);
-    else if (e.grund) zeigeHinweis('Saisonende', `Der Dauerlieger von Platz ${e.berthId} verlässt den Hafen. Der Platz ist wieder ein Gastplatz.`);
   });
 
   const card = document.getElementById('card');

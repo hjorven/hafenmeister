@@ -37,7 +37,7 @@ test('wunsch, darf, fertig: der Tipp wartet, bis der Zettel weg ist', () => {
 
 test('Kleine Neuigkeiten: nach einer, die gestanden hat, Atempause; wichtigere Meldungen kommen sofort', async () => {
   const { RUHE_MS, ruhig } = await import('../web/js/ui/meldungen.js');
-  assert.ok(ruhig({ vorrang: VORRANG.logbuch }) && ruhig({ vorrang: VORRANG.wissen }) && ruhig({ vorrang: VORRANG.post }) && ruhig({ vorrang: VORRANG.gaestebuch }));
+  assert.ok(ruhig({ vorrang: VORRANG.logbuch }) && ruhig({ vorrang: VORRANG.wissen }) && ruhig({ vorrang: VORRANG.gaestebuch }));
   assert.ok(!ruhig({ vorrang: VORRANG.fotoauftrag }) && !ruhig({ vorrang: VORRANG.erfolg }) && !ruhig({ vorrang: VORRANG.funk }));
   const game = {};
   init(game);
@@ -59,8 +59,8 @@ test('Kleine Neuigkeiten: nach einer, die gestanden hat, Atempause; wichtigere M
   const g2 = {};
   init(g2);
   g2.meldungen.wunsch('zettel', VORRANG.zettel);
-  g2.meldungen.wunsch('post', VORRANG.post);
-  g2.meldungen.fertig('post');
+  g2.meldungen.wunsch('gaestebuch', VORRANG.gaestebuch);
+  g2.meldungen.fertig('gaestebuch');
   g2.meldungen.wunsch('logbuch', VORRANG.logbuch);
   g2.meldungen.fertig('zettel');
   assert.equal(g2.meldungen.darf('logbuch'), true);
@@ -82,4 +82,45 @@ test('Anzeigezeit beim Vorspulen: 1x unverändert, 3x und 8x kürzer, nie unter 
   init(game);
   assert.ok(Math.abs(game.meldungen.dauer(12) - LESEN_S) < 1e-9);
   assert.equal(game.meldungen.uhr(1, 4), 1);
+});
+
+// ------------------------------------------------------------ Meldungsbudget (P94)
+test('Meldungsbudget: jede Meldungs-id im Code steht in MELDUNGSARTEN, und es werden nicht mehr', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { MELDUNGSARTEN, BUDGET_ARTEN, FENSTER, PLATZ } = await import('../web/js/ui/meldungen.js');
+  const gefunden = new Map();   // id -> Dateien
+  const merke = (id, datei) => gefunden.set(id, [...(gefunden.get(id) ?? []), datei]);
+  const wurzel = new URL('../web/js/', import.meta.url).pathname;
+  const lauf = (dir) => {
+    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, f.name);
+      if (f.isDirectory()) lauf(p);
+      else if (p.endsWith('.js')) {
+        const s = fs.readFileSync(p, 'utf8');
+        const kon = Object.fromEntries([...s.matchAll(/const\s+([A-Z_]+)\s*=\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
+        const datei = path.relative(wurzel, p);
+        for (const m of s.matchAll(/meldungen\??\.wunsch\??\.?\(\s*(?:'([^']+)'|([A-Za-z_]+))/g)) {
+          const id = m[1] ?? kon[m[2]];
+          if (id) merke(id, datei);
+          else if (!['id', 'p'].includes(m[2])) assert.fail(`${datei}: Meldungs-id ${m[2]} nicht lesbar, bitte als Text oder const ... = '...' schreiben`);
+        }
+        for (const m of s.matchAll(/meldungen\??\.anmelden\??\.?\(\s*'[^']*'\s*,\s*(?:'([^']+)'|([A-Z_]+))/g)) {
+          const id = m[1] ?? kon[m[2]];
+          assert.ok(id, `${datei}: Meldungs-id ${m[2]} nicht lesbar`);
+          merke(id, datei);
+        }
+      }
+    }
+  };
+  lauf(wurzel);
+  for (const f of FENSTER) merke(f.id, 'ui/meldungen.js FENSTER');
+  for (const p of PLATZ) merke(p.id, 'ui/meldungen.js PLATZ');
+  const fremd = [...gefunden.keys()].filter((id) => !MELDUNGSARTEN.includes(id));
+  assert.deepEqual(fremd, [], `Neue Meldungsart ${fremd.map((id) => `${id} (${gefunden.get(id).join(', ')})`).join('; ')}: nur gegen eine alte, die zusammengelegt wird (docs/meldungen.md, Meldungsbudget)`);
+  const tot = MELDUNGSARTEN.filter((id) => !gefunden.has(id));
+  assert.deepEqual(tot, [], 'Arten in MELDUNGSARTEN, die kein Modul mehr nutzt: aus der Liste nehmen und BUDGET_ARTEN senken');
+  assert.equal(new Set(MELDUNGSARTEN).size, MELDUNGSARTEN.length);
+  assert.ok(MELDUNGSARTEN.length <= BUDGET_ARTEN, `${MELDUNGSARTEN.length} Arten, Budget ${BUDGET_ARTEN}`);
+  assert.ok(BUDGET_ARTEN <= 27, 'Budget nicht erhöhen (Stand P94: 27)');
 });

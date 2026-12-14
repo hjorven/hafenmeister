@@ -173,18 +173,13 @@ export const HINWEISE = {
     // Am Meldeplatz unten steht nur kurz: Es muss allein erklären, was der Ruf ist und wie er entsteht
     kurz: `Jeder Gast bewertet beim Ablegen, bis 5 für erfüllte Wünsche und einen guten Platz. Dein Ruf oben ist der Schnitt ${RUF_TAGE}.`,
   },
-  stammgast: {
-    titel: 'Ein neuer Stammgast',
-    text: 'Ein Gast war sehr zufrieden und kommt wieder: gleiches Boot, gleicher Name, gleiche Wünsche. Ab dem fünften Besuch kannst du ihn als Dauerlieger behalten.',
-    kurz: 'Ein zufriedener Gast kommt wieder. Ab dem fünften Besuch kann er Dauerlieger werden.',
-  },
 };
 
 /** Ereignis aus der Simulation -> Hinweis (oder null). */
 export function hinweisFuer(name, d = {}) {
   if (name === 'sim:turnedAway') return d.reason === 'patience' ? 'geduld' : d.reason === 'queueFull' ? 'voll' : null;
   if (name === 'sim:stageReady') return 'stufe';
-  if (name === 'stammgast:neu') return 'stammgast';
+  // Neuer Stammgast: steht seit P94 abends in der Abendzeile des Tagesabschlusses (ui/abendzeile.js), kein Tipp mehr
   if (name === 'hafenzeichen:voll') return 'versorgung';
   if (name === 'paeckchen:moeglich') return 'paeckchen';
   if (name === 'gaestebuch:bewertung') return 'ruf';
@@ -713,7 +708,7 @@ export async function init(game) {
   // und höchstens 250 ms je Takt: Ruckelt das Bild (schwaches Gerät, Tab im Hintergrund), verfällt er nicht ungesehen.
   let hinweisRest = 0;
   let hinweisTaktZuletzt = 0;
-  for (const name of ['sim:turnedAway', 'sim:stageReady', 'stammgast:neu', 'hafenzeichen:voll', 'paeckchen:moeglich']) {
+  for (const name of ['sim:turnedAway', 'sim:stageReady', 'hafenzeichen:voll', 'paeckchen:moeglich']) {
     game.on(name, (d) => { const e = st() && einstiegState(st()); if (e) merkeHinweis(e, hinweisFuer(name, d), offeneHinweise); });
   }
   // Ruf (J5): erst eine Bewertung nach dem Einstieg zählt. Der Tipp steht dann, während die Blase über

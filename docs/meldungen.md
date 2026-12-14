@@ -23,16 +23,62 @@ warten ausgeblendet, ihre Zeit läuft solange nicht ab, und sie kommen danach. D
 | 52 | Spätankömmling läuft im Dunkeln ein (`#hm-spaet`) | `features/spaetankoemmling.js` |
 | 50 | Schritte des Einstiegs | `features/einstieg.js` |
 | 45 | Tipps beim ersten Mal | `features/einstieg.js` |
-| 40 | Andere Dauerplatz-Meldungen | `features/dauerlieger.js` |
-| 24 | Post von einem Stammgast (`#hm-post-meldung`), antippen öffnet die Pinnwand im Gästebuch | `ui/gaestepost.js` |
+| 40 | Andere Dauerplatz-Meldungen: erste Anfragen beim Freischalten, „Das ging nicht“ (der Rest steht seit P94 in der Abendzeile) | `features/dauerlieger.js` |
 | 21 | Neu im Hafenwissen (`#hm-hw-meldung`): Signalflagge, Seezeichen, Licht oder Knoten, antippen öffnet den Eintrag | `features/hafenwissen.js` |
 | 20 | Bewertung eines Boots außerhalb des Bildes (`#hm-gb-meldungen`, die Blasen über Booten im Bild zählen nicht) | `ui/gaestebuch.js` |
 
 Bei gleichem Vorrang bleibt, wer zuerst da war.
 
+## Meldungsbudget und Abendzeile (P94)
+
+Stand: 14.12.2026 ([spielidee.md](spielidee.md) Abschnitt 6). Zwei Regeln:
+
+1. **Keine neue Meldungsart ohne eine, die geht.** Alle Arten stehen in `MELDUNGSARTEN` in `web/js/ui/meldungen.js`
+   (27 Stück, `BUDGET_ARTEN`). `tests/meldungen.test.mjs` sucht im ganzen `web/js` jede id in
+   `game.meldungen.wunsch(id, ...)` und `game.meldungen.anmelden(sel, id)` und wird rot, wenn eine id fehlt, eine
+   Art nicht mehr genutzt wird oder die Liste länger wird als das Budget. Wer eine neue Meldung braucht, hängt sie an
+   eine vorhandene Art (zum Beispiel einen Tipp beim ersten Mal unter `einstieg`) oder legt dafür eine alte zusammen.
+2. **Je Spieltag bei 1x nicht mehr Meldungen als am 14.12.2026.** Gemessen wird mit dem Überladungs-Werkzeug,
+   verglichen mit `tools/pruefwelle/budget.cjs` (Fehlercode 1, wenn nachher im Mittel mehr Meldungen je ganzem
+   Spieltag kommen):
+
+```bash
+node tools/pruefwelle/ueberladung.cjs --geraet handy --stufe 6 --seed 11 --tempo 1 --spieltempo 1 --minuten 25 --out /tmp/ul/nachher
+node tools/pruefwelle/budget.cjs /tmp/ul/vorher/ergebnis.json /tmp/ul/nachher/ergebnis.json
+```
+
+**Abendzeile.** Dauerlieger-, Stammgast- und Gästepost-Hinweise waren dieselbe Art Nachricht auf drei Wegen. Sie
+brauchen keine Entscheidung sofort und stehen jetzt abends als eine Zeile im Tagesabschluss (`ui/abendzeile.js`,
+gesammelt in `ui/tagesabschluss.js`): auf dem Zettel als zweite Zeile („2 Briefe, neuer Stammgast“), auf der Karte
+als Kasten „Im Hafenbüro“ mit einer kurzen Zeile je Art. Antippen öffnet die Pinnwand. Weggefallen sind dafür:
+
+| Früher | Jetzt |
+|---|---|
+| Meldung „Post von …“ (Art `post`, Vorrang 24) | Abendzeile; der Brief am Ruf bleibt |
+| Tipp „Ein neuer Stammgast“ (einmal je Spielstand) | Abendzeile bei jedem neuen Stammgast |
+| Dauerlieger: „Neue Anfrage für einen Dauerplatz“, „Dauerlieger verärgert“, „Saisonende“, „Umbau“ | Abendzeile |
+| Dauerlieger: „Neue Saison: Pacht bezahlt“ | stand schon in den Einnahmen („Saisonpacht im Voraus“) |
+
+Eine Meldung bleiben: Dauerlieger früher zurück (Frist bis zum Abend), die ersten Anfragen beim Freischalten der
+Dauerplätze (erklären sie) und „Das ging nicht“ (Antwort auf eine Handlung). Die Einträge hängen als `bericht.abend`
+am Tagesbericht und werden mit dem Verlauf gespeichert. Was am laufenden Tag gesammelt ist, geht beim Neuladen
+verloren (Post und Stammgäste stehen weiter an der Pinnwand). Wird der Winter übersprungen, wartet die Zeile bis zum
+nächsten gezeigten Abend.
+
+Messung 14.12.2026 (Handy, Stufe 6, Seed 11, je ein Lauf vorher auf `main` eeb912b und nachher, ganze Spieltage):
+
+| Lauf | Meldungen je Tag vorher | nachher |
+|---|---|---|
+| 3x, 14 min, 6 Tage | 10,2 | 10,0 |
+MESSUNG_1X
+
+Die Zahl je Tag schwankt mit dem Zufall der Ereignisse (im 3x-Lauf nachher kamen ein Havarist, ein seltener Besuch
+und ein Ereignis mehr). Post, Stammgäste und Anfragen kamen in beiden Läufen am Tag nur ein- bis zweimal; die
+Abendzeile trug nachher 2 Anfragen und 5 neue Stammgäste, die vorher eine Meldung oder ein Tipp gewesen wären.
+
 ## Atempause für kleine Neuigkeiten
 
-Stand: 29.11.2026 (Prüfwelle Überladung). Neu im Logbuch, Neu im Hafenwissen, Post eines Stammgasts und Bewertungen
+Stand: 29.11.2026 (Prüfwelle Überladung). Neu im Logbuch, Neu im Hafenwissen und Bewertungen
 außerhalb des Bildes (Vorrang bis 24, `RUHE_BIS_VORRANG`) kamen im laufenden Spiel bis zu 15-mal an einem Spieltag
 und lösten einander im Sekundentakt ab, jede mit Hinweiston. Hat eine von ihnen gestanden, ist jetzt 20 Sekunden
 Atempause (`RUHE_MS`, echte Zeit); was in der Zeit dazukommt, wartet und wird im Modul zusammengezählt

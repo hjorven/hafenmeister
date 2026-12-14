@@ -86,41 +86,6 @@
 .hm-post-zahl-menue[hidden] { display: none; }
 @keyframes hm-post-wippen { 50% { transform: translateY(-2px); } }
 
-/* ------------------------------------------------------------ Meldung „Post von ...“
- * Steht im gemeinsamen Meldeplatz (ui/meldungen.js); die Lage hier gilt nur ohne Meldeplatz. */
-#hm-post-meldung {
-  position: absolute;
-  z-index: 19;
-  top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 8px);
-  right: var(--hm-rechts, 12px);
-  pointer-events: none;
-}
-#hm-post-meldung[hidden], body.foto #hm-post-meldung, body.hm-gb-offen #hm-post-meldung, body.hm-feier-an #hm-post-meldung { display: none; }
-.hm-neu .hm-post-meldung {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: min(320px, 76vw);
-  padding: 2px 10px 2px 6px;
-  border-style: solid;
-  border-color: transparent;
-  border-width: var(--hm-rahmen-breite, 6px 6px 8px);
-  border-image-source: var(--rahmen-papier, var(--rahmen-gold));
-  border-image-slice: 3 3 4 3 fill;
-  border-image-width: var(--hm-rahmen-breite, 6px 6px 8px);
-  background: none;
-  color: var(--hm-tinte, #24364a);
-  font-family: var(--hm-pixel, system-ui);
-  text-align: left;
-  cursor: pointer;
-}
-.hm-post-meldung .hm-post-sym.gross { width: 30px; height: 30px; color: #23395d; }
-.hm-post-meldung-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-.hm-post-meldung-text b { font-size: calc(var(--hm-schrift, 15px) - 1px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hm-post-meldung-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--hm-schrift, 15px) - 2px); color: var(--hm-tinte-2, #5a6a7c); }
-.hm-neu #hm-meldeplatz .hm-post-meldung { max-width: 100%; animation: hm-mp-rein 0.24s steps(4, end); }
-
 /* Karte eines Stammgasts: Lieblingsplatz und was neu ist (ui/hud.js, features/stammgaeste.js hinweise) */
 .hm-neu .card-stamm { color: #23395d; }
 .hm-neu .card-stamm.belegt { color: var(--hm-tinte-2, #5a6a7c); }

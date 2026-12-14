@@ -42,12 +42,31 @@ export const VORRANG = {
   dauer: 40,           // features/dauerlieger.js, andere Meldungen
   erfolg: 30,          // features/erfolge.js, neuer Erfolg (kurz)
   fotoauftrag: 26,     // features/fotoauftraege.js, Fotoauftrag des Postkartenverlags, Erinnerung bei passendem Licht (P43)
-  post: 24,            // ui/gaestepost.js, Post von einem Stammgast an der Pinnwand (kurz)
   logbuch: 22,         // ui/logbuch.js, neues Bootsmodell im Logbuch (kurz)
   wissen: 21,          // features/hafenwissen.js, neu im Hafenwissen: Signalflagge, Seezeichen, Licht, Knoten (kurz, P49)
   gaestebuch: 20,      // ui/gaestebuch.js, Bewertung eines Boots außerhalb des Bildes (kurz)
   bautipp: 10,         // ui/bauen.js, "Als Nächstes" (hält dieses Modul selbst, solange #bau-tipp nicht hidden ist)
 };
+
+/**
+ * Meldungsbudget (P94, Spielidee Abschnitt 6, docs/meldungen.md): Alle Arten von Meldungen, die es gibt, je mit der
+ * id, unter der sie bei der Ordnung anfragen (wunsch, anmelden, FENSTER, PLATZ). Eine neue Art kommt nur dazu, wenn
+ * eine alte dafür zusammengelegt wird: tests/meldungen.test.mjs sucht alle ids im Code und prüft sie gegen diese
+ * Liste und ihre Länge gegen BUDGET_ARTEN. Dauerlieger-, Stammgast- und Gästepost-Hinweise stehen seit P94 abends
+ * in der Abendzeile des Tagesabschlusses (ui/abendzeile.js), die Art 'post' ist dafür weggefallen.
+ */
+export const MELDUNGSARTEN = [
+  // Fenster
+  'feier', 'kartenwahl', 'statistik', 'abschluss', 'winter', 'auszeichnung', 'preisstufe', 'hafenfest',
+  // Entscheidungen mit Frist oder Antwort
+  'dauer', 'ereignis', 'havarie', 'funk', 'jugend', 'besucher', 'fernglas',
+  // Ankündigungen und Einstieg
+  'zettel', 'ankunft', 'spaet', 'ankuendigung', 'einstieg', 'bautipp',
+  // kleine Neuigkeiten
+  'erfolg', 'fotoauftrag', 'logbuch', 'hafenwissen', 'moewen-tipp', 'gaestebuch',
+];
+/** Höchstens so viele Arten (14.12.2026: 28 vor P94, 27 danach). Nicht erhöhen: neue Art nur gegen eine alte. */
+export const BUDGET_ARTEN = 27;
 
 /** Fenster anderer Module, die als Meldung zählen, solange sie sichtbar sind. */
 export const FENSTER = [
@@ -70,12 +89,12 @@ export const PLATZ = [
 ];
 
 /**
- * Kleine Neuigkeiten (Prüfwelle Überladung, 29.11.2026): Neu im Logbuch, Neu im Hafenwissen, Post eines Stammgasts,
- * Bewertungen außerhalb des Bildes. Sie kamen im laufenden Spiel bis zu 15-mal am Tag und lösten einander im
+ * Kleine Neuigkeiten (Prüfwelle Überladung, 29.11.2026): Neu im Logbuch, Neu im Hafenwissen, Bewertungen außerhalb
+ * des Bildes (Post eines Stammgasts steht seit P94 in der Abendzeile). Sie kamen im laufenden Spiel bis zu 15-mal am Tag und lösten einander im
  * Sekundentakt ab. Nach jeder, die gestanden hat, ist eine Atempause von RUHE_MS; was in der Zeit dazukommt, wartet
  * und wird in der Meldung des Moduls zusammengezählt ("3 neu im Logbuch"). Wichtigere Meldungen sind nicht betroffen.
  */
-export const RUHE_BIS_VORRANG = 24;   // Vorrang bis einschließlich: post, logbuch, wissen, gaestebuch
+export const RUHE_BIS_VORRANG = 24;   // Vorrang bis einschließlich: logbuch, wissen, gaestebuch (Post: Abendzeile, P94)
 export const RUHE_MS = 20000;
 export const ruhig = (w) => w.vorrang > 0 && w.vorrang <= RUHE_BIS_VORRANG;
 

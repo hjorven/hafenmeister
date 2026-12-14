@@ -247,7 +247,7 @@ Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 | P91 | Hafensignal und Reede ab Stufe 5 |
 | P92 | Zielbrett mit drei Plätzen (läuft) |
 | P93 | Belegungsplan ab Stufe 4, Entweder-oder-Ausbauten in Stufe 7 bis 9 |
-| P94 | Meldungsbudget, Abendzeile im Tagesabschluss |
+| P94 | Meldungsbudget, Abendzeile im Tagesabschluss (erledigt, PR PRNUM) |
 
 **Ruhen** (bleibt im Spiel, kein Ausbau, keine neuen Meldungen): Wochenziel als eigenes Ziel (geht in P92 auf), weitere Gästewünsche, Pixel-Fassung. P58 Online nur mit Hafenname und Bestenliste für den Wochenhafen.
 
