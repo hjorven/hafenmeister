@@ -99,6 +99,7 @@ export function init(game) {
   game.scene.add(punkte);
   let naechster = 0;
   let aktiv = 0;
+  let naechsterSpritzer = false;     // neue Tropfen seit dem letzten Bild: Puffer neu hochladen
   function spritzer(x, y, z, vx, vy, vz, t = 0.7) {
     // freien Platz suchen, sonst den ältesten überschreiben (Ring)
     let i = naechster;
@@ -107,6 +108,7 @@ export function init(game) {
     pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
     vel[i * 3] = vx; vel[i * 3 + 1] = vy; vel[i * 3 + 2] = vz;
     leben[i] = dauer[i] = t;
+    naechsterSpritzer = true;
   }
   // Zufall nur fürs Bild (keine Spielregel)
   const zz = (a, b) => a + Math.random() * (b - a);
@@ -339,8 +341,10 @@ export function init(game) {
     if (dt > 0) game.boatAnim?.jedesBoot?.((b) => bugGischt(b, dt, echt));
     // Teilchen fliegen und fallen zurück ins Wasser
     const g = 9.8, wy = wasserY() - 0.02;
+    const vorherAktiv = aktiv;
     aktiv = 0;
-    if (echt > 0 || punkte.visible) {
+    if (vorherAktiv > 0 || naechsterSpritzer) {
+      naechsterSpritzer = false;
       for (let i = 0; i < N; i++) {
         if (leben[i] <= 0) { farbe[i * 4 + 3] = 0; continue; }
         leben[i] -= echt;

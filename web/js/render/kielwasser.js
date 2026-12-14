@@ -82,7 +82,8 @@ export function init(game) {
       if (d > Math.max(SPRUNG_M, schritt * 3)) { sp.n = 0; sp.kopf = -1; punkt(sp, hx, hz, t); return; }
       if (d >= schritt) punkt(sp, hx, hz, t);
     });
-    // Netz füllen
+    // Netz füllen (ohne Spuren nichts hochladen)
+    if (!spuren.size && !netz.visible) return;
     const y = (game.landscape?.pegel ?? 0) + 0.025;
     for (const [b, sp] of spuren) {
       const base = sp.slot * P * 2;
