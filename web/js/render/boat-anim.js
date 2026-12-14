@@ -1391,6 +1391,10 @@ class BoatAnim {
     const b = this.berth;
     // Leute vom Steg erst wieder an Bord lassen (Modul render/people.js), dann Leinen los
     if (b && b.kind !== 'buoy') this.push(new AwaitTask((bt) => bt.game.people?.anBord?.(bt.id), 20));
+    // opts.signal: (boot) => true, sobald das Hafensignal es einlaufen laesst (P91, features/hafensignal.js).
+    // Zuerst gefragt: Bei Gruen duerfen mehrere Wartende zugleich los; Nachbar-Pruefung und Ablegetakt
+    // danach verteilen sie, sonst legten alle Boote eines Bojenfelds im selben Augenblick ab.
+    if (opts.signal) this.push(new UntilTask((bt) => opts.signal(bt), 1200));
     // erst ablegen, wenn kein anderes Boot direkt daneben unterwegs ist (wie im echten Hafen)
     this.push(new UntilTask((bt) => !bt.nachbarUnterwegs(), 25));
     // opts.takt: (boot) => true, sobald dieses Boot an der Reihe ist (gemeinsamer Ablegetakt aller
@@ -1398,9 +1402,6 @@ class BoatAnim {
     if (opts.takt) this.push(new UntilTask((bt) => opts.takt(bt), 180));
     // opts.warte: (boot) => true, sobald das Boot frei ist (Paeckchen: das aeussere Boot ist fort)
     if (opts.warte) this.push(new UntilTask((bt) => opts.warte(bt), 240));
-    // opts.signal: (boot) => true, sobald das Hafensignal es einlaufen laesst (P91, features/hafensignal.js).
-    // Zuletzt gefragt: wer frei ist, wirft gleich die Leinen los und zaehlt ab jetzt als unterwegs.
-    if (opts.signal) this.push(new UntilTask((bt) => opts.signal(bt), 1200));
     this.push(new CallTask((bt) => {
       bt.state = 'casting-off';
       bt.emit('boat:cast-off', { berth: b?.id });
