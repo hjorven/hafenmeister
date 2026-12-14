@@ -1,5 +1,5 @@
 # Hält die Roadmap-Übersicht aktuell: Alle 30 Minuten erzeugt tools/roadmap.mjs den
-# README-Abschnitt, das Fortschrittsbild und die Daten der Seite /roadmap/ aus docs/roadmap.md
+# Abschnitt in README.de.md, das Fortschrittsbild und die Daten der Seite /roadmap/ aus docs/roadmap.md
 # neu und committet sie, aber nur, wenn sich etwas geändert hat. Gebündelt statt nach jedem
 # Merge, damit viele Merges hintereinander nur einen Commit ergeben.
 # Die Pages-Seite selbst baut tools/build-pages.sh ohnehin frisch aus docs/roadmap.md.
@@ -38,18 +38,18 @@ jobs:
 
       - name: Committen, falls etwas veraltet war
         run: |
-          if git diff --quiet -- README.md docs/roadmap-fortschritt.svg web/roadmap/daten.json; then
+          if git diff --quiet -- README.de.md docs/roadmap-fortschritt.svg web/roadmap/daten.json; then
             echo "Übersicht ist aktuell."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md docs/roadmap-fortschritt.svg web/roadmap/daten.json
+          git add README.de.md docs/roadmap-fortschritt.svg web/roadmap/daten.json
           git commit -m "Roadmap-Übersicht aus docs/roadmap.md aktualisiert"
           for versuch in 1 2 3 4; do
             if git push origin HEAD:main; then exit 0; fi
             echo "Push abgelehnt, hole neuen Stand (Versuch $versuch)."
             sleep $((versuch * 5))
-            git pull --rebase origin main || { git rebase --abort; git reset --hard origin/main; node tools/roadmap.mjs; git add README.md docs/roadmap-fortschritt.svg web/roadmap/daten.json; git commit -m "Roadmap-Übersicht aus docs/roadmap.md aktualisiert" || exit 0; }
+            git pull --rebase origin main || { git rebase --abort; git reset --hard origin/main; node tools/roadmap.mjs; git add README.de.md docs/roadmap-fortschritt.svg web/roadmap/daten.json; git commit -m "Roadmap-Übersicht aus docs/roadmap.md aktualisiert" || exit 0; }
           done
           exit 1

@@ -636,7 +636,7 @@ Nicht aus Jorvens Review, sondern aus späteren Aufträgen und Spieltests. Alles
 
 | Was | Auftrag | Im Spiel | Rest |
 |---|---|---|---|
-| Längere Tage (5 statt 2 Minuten), Kurzhalter, 65 Bootsgeschichten, Regatta mit Bahn draußen | Jorven 14.11. | PR 312 (Plan), 319, 332 (Kurzhalter legen erst nach sichtbarem Festmachen ab, nach "spätestens" keine Einfahrt), [bootsgeschichten.md](bootsgeschichten.md) | P86 |
+| Längere Tage (5 statt 2 Minuten), Kurzhalter, 65 Bootsgeschichten (heute 68), Regatta mit Bahn draußen | Jorven 14.11. | PR 312 (Plan), 319, 332 (Kurzhalter legen erst nach sichtbarem Festmachen ab, nach "spätestens" keine Einfahrt), [bootsgeschichten.md](bootsgeschichten.md) | P86 |
 | Neuer Takt: Saison 16 plus 2 Wintertage, Bauen etwa halb so teuer, rund 100 Spieltage bis zum Abschluss der Ostsee | Folge der langen Tage | PR 331, [balancing.md](balancing.md), [zahlen.md](zahlen.md) | - |
 | Hafen wächst sichtbar je Stufe (Gebäude, Dorf, Häuserzeile) | Jorven 14.11. | PR 303, [wachstum.md](wachstum.md) | - |
 | Menschen laufen auf dem echten Gelände jeder Küste | Fund Gelände-Thread | PR 316, [menschen-wege.md](menschen-wege.md) | - |
