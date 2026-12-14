@@ -30,6 +30,7 @@ const MODULES = [
   './render/paeckchen.js',             // P27: Päckchen, Boote längsseits an anderen Booten
   './render/stammgast-zeichen.js',     // P25: Treuewimpel am Heck, Lieblingsplatz eines Stammgasts
   './render/people.js',
+  './render/kasse.js',                // P97: Kasse zum Anfassen, Münzen fliegen in die Kasse (docs/kasse.md)
   './ui/input-pc.js',
   './ui/input-touch.js',
   './ui/gesten.js',

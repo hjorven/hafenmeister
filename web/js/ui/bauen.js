@@ -1378,7 +1378,8 @@ export function init(game) {
       game.audio?.sfx?.('bauen');
       const o = baustellenOrt(ausbauStand());
       if (o) { welle(o.x, o.z, o.y); fliege('Baustelle eingerichtet', o.x, o.y, o.z); zeigeOrt({ x: o.x, z: o.z, breite: 30 }); }
-      game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten });
+      // ort: dorthin fliegen die Münzen aus der Kasse (P97, render/kasse.js)
+      game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten, ort: o ? { x: o.x, y: o.y ?? 0, z: o.z } : null });
       aktiv = null;
       fertig = { titel: `${e.name} beauftragt`, text: r.abschnitt < r.von
         ? 'Die Baustelle steht. Über Nacht wird gebaut, morgen früh kannst du den nächsten Abschnitt bezahlen.'
@@ -1398,7 +1399,7 @@ export function init(game) {
         if (it?.mesh.parent) { it.mesh.scale.set(1, 0.01, 1); wachsen.push({ m: it.mesh, t: 0 }); }
       }
     }
-    game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten });
+    game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten, ort: ort ? { x: ort.x, y: ort.y ?? 0, z: ort.z } : null });
     // Kleine Karte bleibt stehen, damit das neue Bauwerk sichtbar bleibt
     aktiv = null;
     fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? `${e.plaetzeNeu} Muringbojen liegen ${gewaesserIm()}. Kleine Boote können dort festmachen, ohne Strom und Wasser.` : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? 'Ein neuer Liegeplatz ist' : `${e.plaetzeNeu} neue Liegeplätze sind`} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };

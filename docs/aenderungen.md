@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
+- Kasse zum Anfassen: Das Geld liegt jetzt sichtbar im Hafen, erst in einer Blechdose an den Stegen, dann in einer Geldkassette beim Hafenmeister und im Tresor am Hafenbüro. Sie wird mit dem Geld voller und läuft über. Beim Kassieren fliegen Münzen vom Boot in die Kasse, beim Bauen fliegen sie zur Baustelle. Vor der Kasse stehen kleine Figuren für die Gäste des Tages (eine je fünf), nachts gehen sie heim. Antippen lässt die Kasse klimpern.
 - Neue Stufe 9 Werfthafen: Im Fährhafen braucht der nächste Ausbau jetzt auch 40 Abfahrten der Inselfähre. Dann entsteht östlich des Yachthafens ein Werftgelände mit Schiffslift. Alle paar Tage läuft ein Traditionssegler oder eine Großyacht zur Überholung ein, der Lift hebt sie aus dem Wasser, und im Winter liegen große Schiffe auf Böcken an Land. Dazu drei Werftausbauten, ein neuer Gästewunsch (Werftblick, Flagge X) und ein Messingschild.
 - Strandhaken (Küste 9): Boote, die von Westen kommen, fahren nicht mehr quer über den Strandhaken zum Hafen, sondern außen herum durch die Einfahrt.
 - Ausbau zum Außenhafen: Liegt beim Aufstieg ein Boot genau dort, wo die neue Mole entsteht, rückt es ins nächste freie Wasser, statt über die Mole weiterzufahren.
