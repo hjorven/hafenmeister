@@ -6,6 +6,11 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
+- Anlegen fühlt sich besser an: Beim Abbremsen spritzt Gischt am Bug, am Steg federt das Boot vom Fender zurück, die Fender drücken sich ein, und Wasser schwappt mit einem dumpfen Stoß. Die Leinen fliegen mit einem Wurfknoten im Bogen an Land, hängen kurz lose und werden dichtgeholt; eine Leine aus dem Wasser tropft. Nach einem kurzen Halt springt die Münze mit leisem Klang auf.
+- "Passt!": Legst du ein Boot in eine Box, in die es auf wenige Zentimeter passt, gibt es ein eigenes Schild und einen eigenen Klang, in der letzten freien Box sogar "Passt! Letzte Box".
+- Langes Kielwasser: Hinter fahrenden Booten bleibt eine helle Spur im Wasser, so sieht man von oben, wer wohin gefahren ist.
+- Neue Einstellung "Nah beim Anlegen" (Große Schiffe, Alle, Aus): Wenn du gerade nichts tust, fährt die Kamera kurz an ein Boot heran, das gleich festmacht, und danach zurück.
+- Am iPhone (das im Browser nicht vibrieren kann) hat jetzt jede Rückmeldung einen Klang oder ein Bild. Beim Zuweisen eines Platzes klopft es auf Holz, der Fenderstoß kommt erst, wenn das Boot wirklich am Steg ist.
 - Neue Stufe 9 Werfthafen: Im Fährhafen braucht der nächste Ausbau jetzt auch 40 Abfahrten der Inselfähre. Dann entsteht östlich des Yachthafens ein Werftgelände mit Schiffslift. Alle paar Tage läuft ein Traditionssegler oder eine Großyacht zur Überholung ein, der Lift hebt sie aus dem Wasser, und im Winter liegen große Schiffe auf Böcken an Land. Dazu drei Werftausbauten, ein neuer Gästewunsch (Werftblick, Flagge X) und ein Messingschild.
 - Strandhaken (Küste 9): Boote, die von Westen kommen, fahren nicht mehr quer über den Strandhaken zum Hafen, sondern außen herum durch die Einfahrt.
 - Ausbau zum Außenhafen: Liegt beim Aufstieg ein Boot genau dort, wo die neue Mole entsteht, rückt es ins nächste freie Wasser, statt über die Mole weiterzufahren.

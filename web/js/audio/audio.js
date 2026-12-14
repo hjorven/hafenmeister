@@ -166,6 +166,7 @@ export const SOUNDS = {
   abbrechen: { label: 'Abbrechen', wet: 0, gap: 0.05 },
   platz: { label: 'Platz zugewiesen', wet: 0.1, gap: 0.05 },
   anlegen: { label: 'Boot legt an', wet: 0.15, gap: 0.08 },
+  passt: { label: 'Passt! Boot auf Zentimeter in der Box (P96)', wet: 0.3, gap: 0.4 },
   ablegen: { label: 'Boot legt ab (Motor)', wet: 0.15, gap: 0.2 },
   platsch: { label: 'Platschen', wet: 0.1, gap: 0.05 },
   muenze: { label: 'Münze kassieren', wet: 0.15, gap: 0.03, queue: true },
@@ -1142,6 +1143,20 @@ HafenAudio.prototype._sfx = {
     const o = this._osc(bp, 'sawtooth', 48, t + 0.18, t + 0.7);
     o.frequency.linearRampToValueAtTime(31, t + 0.6);
     return 0.8;
+  },
+
+  passt(t, out, o) {
+    // P96 (V10): Boot liegt auf wenige Zentimeter in der Box. Zwei trockene Holzklopfer ("tock-tock"),
+    // dann ein heller Doppelton nach oben; in der letzten freien Box eine Stufe höher und mit Quinte.
+    this._burst(out, { t, d: 0.04, peak: 0.28, f: 1100, q: 4 });
+    this._tone(out, { f: 330, glide: 220, t, a: 0.002, d: 0.08, peak: 0.2 });
+    this._burst(out, { t: t + 0.11, d: 0.04, peak: 0.3, f: 1300, q: 4 });
+    this._tone(out, { f: 392, glide: 262, t: t + 0.11, a: 0.002, d: 0.08, peak: 0.22 });
+    const hoch = o && o.letzte ? 2 : 0;
+    this._tone(out, { type: 'triangle', f: mtof(79 + hoch), t: t + 0.24, a: 0.004, d: 0.35, peak: 0.12 });
+    this._tone(out, { type: 'triangle', f: mtof(84 + hoch), t: t + 0.33, a: 0.004, d: 0.6, peak: 0.13 });
+    if (hoch) this._tone(out, { type: 'sine', f: mtof(91), t: t + 0.42, a: 0.01, d: 0.7, peak: 0.06 });
+    return 1.1;
   },
 
   ablegen(t, out) {

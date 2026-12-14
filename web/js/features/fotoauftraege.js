@@ -26,6 +26,7 @@ import { hafenNameSauber, flaggeSauber, flaggeZeichnen, FLAGGE_B, FLAGGE_H } fro
 import { VORRANG } from '../ui/meldungen.js';
 import { uhrzeitAusUhr } from '../render/landschaft/zeit.js';
 import { pixelBild, pixelSvg, PIXEL } from '../ui/pixel-symbole.js';
+import { haptic } from '../ui/touch-view.js';
 
 const MELDUNG_ID = 'fotoauftrag';
 const SICHTBAR_S = 14;
@@ -546,7 +547,7 @@ async function start(game) {
     game.sim?.addIncome?.(r.honorar, 'sonstiges', 'postkarte');
     blitz.classList.add('an');
     requestAnimationFrame(() => requestAnimationFrame(() => blitz.classList.remove('an')));
-    if (navigator.vibrate) navigator.vibrate(15);
+    haptic(15);
     game.emit('foto:bild');
     game.audio?.sfx?.('muenze', { volume: 0.6 });
     if (r.erstes) game.audio?.sfx?.('erfolg');
