@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "2d2381f"
+  "commit": "d19c150"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1869,27 +1869,33 @@
    "id": "P92",
    "titel": "Zielbrett mit drei Plätzen",
    "inhalt": "Ziel-Schild links als einziger Ort für Ziele: 1 Hafenziel (Stufenziel, im Endlosspiel Saisonziele), 2 Heute (Tagesziel aus drei Karten, das Wochenziel wird ein Stern auf diesem Platz), 3 Auftrag (höchstens einer: Fotoauftrag, Ereignis vorbereiten, seltener Besucher); Erfolge bleiben im Logbuch",
-   "thread": "in Arbeit (PR 535)",
+   "thread": "erledigt (PR 535)",
    "welle": 7,
    "prs": [
     535
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "arbeit",
+   "status": "erledigt",
    "bilder": []
   },
   {
    "id": "P93",
    "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
    "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
-   "thread": "neu",
+   "thread": "teilweise (PR 539, 14.12.): Teil 1 erledigt mit Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett der Leitstelle; Entweder-oder-Ausbauten ab Stufe 7 offen",
    "welle": 7,
-   "prs": [],
+   "prs": [
+    14,
+    539
+   ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "teilweise",
+   "bilder": [
+    142,
+    143
+   ]
   },
   {
    "id": "P94",
@@ -5080,11 +5086,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 1,
-    "teilweise": 0,
-    "arbeit": 1,
+    "erledigt": 2,
+    "teilweise": 1,
+    "arbeit": 0,
     "frage": 0,
-    "offen": 3,
+    "offen": 2,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5119,11 +5125,11 @@
   }
  ],
  "gesamt": {
-  "erledigt": 78,
-  "teilweise": 0,
-  "arbeit": 1,
+  "erledigt": 79,
+  "teilweise": 1,
+  "arbeit": 0,
   "frage": 0,
-  "offen": 26,
+  "offen": 25,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6840,9 +6846,34 @@
    "datum": "2026-11-30",
    "quelle": "ausbau-p72/pc-winterlager.png",
    "nr": 141
+  },
+  {
+   "datei": "p93-pr539-pc-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan schon ab Stufe 4",
+   "pr": 539,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "p93/pc-belegungsplan-stufe4.png",
+   "nr": 142
+  },
+  {
+   "datei": "p93-pr539-handy-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan und Zählung am Handy",
+   "pr": 539,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "p93/handy-belegungsplan-stufe4.png",
+   "nr": 143
   }
  ],
  "neueBilder": [
+  143,
   141,
   138,
   136,
@@ -6850,46 +6881,9 @@
   130,
   129,
   126,
-  125,
-  124
+  125
  ],
  "merges": [
-  {
-   "datum": "2026-12-14",
-   "titel": "Roadmap: drei Bilder für P72 Werfthafen (PR 517)",
-   "pr": 537,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Stufe 9 Werfthafen (P72): Werft mit Schiffslift und Winterlager",
-   "pr": 517,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "P90 Verkehrsabnahme: Grenzen-Prüfung, Küstensperre, Küste 9, Nordsee-Messfehler, Mole beim Aufstieg",
-   "pr": 536,
-   "pakete": [
-    "P90"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Spielidee in Plan, Ausbauplan, Roadmap und Arbeitsplan übernehmen",
-   "pr": 534,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
-   "pr": 533,
-   "pakete": []
-  },
   {
    "datum": "2026-12-14",
    "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
@@ -6932,6 +6926,36 @@
    "datum": "2026-11-30",
    "titel": "Meldungen beim Vorspulen kürzer, nie unter 6 Sekunden",
    "pr": 520,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Abnahme vor Stufe 9: Funde behoben, Zeitraffer auf GitHub, Härtetest bis Stufe 8",
+   "pr": 518,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Nordsee Küste 4 und Kutter am Fischkai ohne Berührung",
+   "pr": 519,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Nordsee-Angleich nach PR 511 nachgemessen",
+   "pr": 516,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Nordsee: Boote fahren nicht mehr über Land (Wege bei Niedrigwasser, Prüfung bei Sturmflut), enthält PR 492",
+   "pr": 511,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Steg E: Wellenbrecher läuft nicht mehr durch den Yachthafen Ost",
+   "pr": 515,
    "pakete": []
   }
  ]
