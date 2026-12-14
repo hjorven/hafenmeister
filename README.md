@@ -12,17 +12,17 @@ Works on phone, tablet and desktop, in portrait and landscape, in any browser wi
 
 ## What is in the game
 
-- **8 playable stages.** From a jetty with 6 berths to *Seehafen* (the seaport, stage 6, which ends the campaign), then *Hafenstadt* and *Fährhafen* as stages 7 and 8. The early stage names change with the coast. After the campaign goal you can keep playing in endless mode.
+- **9 playable stages.** From a jetty with 6 berths to *Seehafen* (the seaport, stage 6, which ends the campaign), then *Hafenstadt*, *Fährhafen* and *Werfthafen* (the shipyard harbour) as stages 7 to 9. The early stage names change with the coast. After the campaign goal you can keep playing in endless mode.
 - **15 coasts.** Ten are generated from Baltic and North Sea landscape types (lagoon, bay, river mouth, skerries, fjord, mudflats and others), five are traced from real maps (Marstrand, Punat, Shilshole Bay, Tivat in the Bay of Kotor, Porto Cervo). Each map has its own route out to sea.
 - **Two seas.** The Baltic, and after it the North Sea, with tides and its own festivals.
 - **21 boat models in five size classes**, from dinghies to cruise ships, and 68 short boat stories that play out while a boat is in port.
-- **23 services on land** (slipway, mast crane, repairs, bike tours and more), each with its own effect on guests and income.
-- **A 5-minute game day**, winter breaks, weather, twelve events across both seas to prepare for (storm, regatta, midsummer, herring days and others), a logbook and 38 achievements that show up as pennants, trophies and plaques in the harbour.
+- **24 services on land** (slipway, mast crane, repairs, bike tours, a shipyard and more), each with its own effect on guests and income.
+- **A 5-minute game day**, winter breaks, weather, twelve events across both seas to prepare for (storm, regatta, midsummer, herring days and others), a logbook and 39 achievements that show up as pennants, trophies and plaques in the harbour.
 - **Offline play.** Installs as a web app, keeps up to 8 save slots and can export a save as a file.
 
 Balancing runs put the Baltic campaign at 99 to 113 game days, about 8 to 9.5 hours at normal speed.
 
-The game is in active development. Stages 9 to 20 and a small online part are planned; see the [roadmap](https://hafenmeister.jorven.de/roadmap/).
+The game is in active development. Stages 10 to 20 and a small online part are planned; see the [roadmap](https://hafenmeister.jorven.de/roadmap/).
 
 ## The hard part: rendering
 

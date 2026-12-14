@@ -55,6 +55,13 @@ export const STAMM_ZEICHEN = {
   raster: ['............', '.#..........', '.#######....', '.#########..', '.##########.', '.########...', '.#######....', '.##########.', '.#########..', '.#######....', '.#..........', '.#..........'],
 };
 
+// Leitstelle hat sich an den Belegungsplan gehalten, ein Wunsch wäre woanders frei gewesen (P93, sim.js
+// leitstelleMoor): Klemmbrett mit Liste, steht am Ende der Ergebnisreihe
+export const PLAN_ZEICHEN = {
+  farbe: '#6b5a8e',
+  raster: ['....####....', '..##....##..', '..########..', '..#......#..', '..#.####.#..', '..#......#..', '..#.####.#..', '..#......#..', '..#.###..#..', '..#......#..', '..########..', '............'],
+};
+
 export const wunschBild = (key) => WUNSCH[key] ?? UNBEKANNT;
 export const wunschName = (key) => WUNSCH[key]?.name ?? String(key);
 
@@ -341,6 +348,7 @@ export function init(game) {
   style.textContent = CSS + Object.entries(WUNSCH).map(([k, w]) => `.hm-wunsch[data-w="${k}"] { --f: ${w.farbe}; --g: ${svgUrl(rasterSvg(w.raster))}; }`).join('\n') +
     `\n.hm-wunsch { --f: ${UNBEKANNT.farbe}; --g: ${svgUrl(rasterSvg(UNBEKANNT.raster))}; }` +
     `\n.hm-wunsch.hm-stamm { --f: ${STAMM_ZEICHEN.farbe}; --g: ${svgUrl(rasterSvg(STAMM_ZEICHEN.raster))}; }` +
+    `\n.hm-wunsch.hm-plan { --f: ${PLAN_ZEICHEN.farbe}; --g: ${svgUrl(rasterSvg(PLAN_ZEICHEN.raster))}; }` +
     `\n:root { --haken: ${svgUrl(rasterSvg(HAKEN))}; --px-funk: ${svgUrl(rasterSvg(FUNK_RASTER, '#000'))}; }`;
   document.head.append(style);
 
@@ -386,6 +394,15 @@ export function init(game) {
       s.title = erfuellt ? `${wunschName(w)}: ${erfuellt.has(w) ? 'erfüllt' : 'nicht erfüllt'}` : `Wunsch: ${wunschName(w)}`;
       node.append(s);
     });
+    // P93: Die Leitstelle hat sich an den Belegungsplan gehalten, an einem anderen freien Platz wäre ein Wunsch
+    // erfüllt gewesen. Kleines Zeichen statt Meldung; Umlegen (Halten und Ziehen) nimmt es weg.
+    const statt = erfuellt ? st()?.boats?.[id]?.leitstelleStatt : null;
+    if (statt?.platz) {
+      const z = el('i', 'hm-wunsch hm-plan');
+      z.dataset.w = 'plan';
+      z.title = `Leitstelle: An ${statt.platz} wäre ${statt.wuensche > 1 ? `${statt.wuensche} Wünsche mehr` : 'ein Wunsch mehr'} erfüllt gewesen, sie hielt sich an den Belegungsplan oder freigehaltene Plätze. Umlegen geht mit Halten und Ziehen.`;
+      node.append(z);
+    }
     ebene.append(node);
     return node;
   }
