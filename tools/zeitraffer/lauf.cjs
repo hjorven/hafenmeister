@@ -359,7 +359,7 @@ if (require.main !== module) return;
 
   const query = `?testtempo=${TEMPO}${START > 1 ? `&stufe=${START}` : ''}${EXTRA}`;
   R = { geraet: GERAET, tempo: TEMPO, query, start: new Date().toISOString(), commit: null,
-    verlauf: [], kaeufe: [], stufen: [], bilder: [], logbuch: {}, treffer: { land: {}, steg: {}, fest: {}, ueberlapp: {}, haengt: {}, pulk: {}, lange: {}, sim: {} },
+    verlauf: [], kaeufe: [], stufen: [], bilder: [], logbuch: {}, treffer: { land: {}, steg: {}, fest: {}, ueberlapp: {}, haengt: {}, pulk: {}, lange: {}, sim: {} }, jeBoot: { land: {}, steg: {} },
     nahbilder: [], speichern: [], wetter: {}, leistung: [], ende: null };
   try { R.commit = fs.readFileSync(path.join(WEB, 'version.txt'), 'utf8').trim(); } catch { /* lokal */ }
 
