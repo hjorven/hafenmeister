@@ -83,5 +83,5 @@ node --test tests/stegbilder.test.mjs
 Eine Variante im Spiel ansehen, zum Beispiel Variante 4 in Stufe 5:
 
 ```
-https://hjorven.github.io/hafenmeister/?stegbild=4&stufe=5
+https://hafenmeister.jorven.de/?stegbild=4&stufe=5
 ```

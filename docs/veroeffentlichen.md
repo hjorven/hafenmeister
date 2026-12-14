@@ -1,12 +1,16 @@
-# Veröffentlichen über GitHub Pages
+# Veröffentlichen
 
-Stand: 14.11.2026. Status: gebaut, läuft, gebündelt. Der veröffentlichte Stand steht unter https://hjorven.github.io/hafenmeister/version.txt .
+Stand: 14.12.2026.
 
-Das Spiel liegt im Ordner `web/` und wird gebündelt veröffentlicht, nicht nach jedem Merge: Nach einem Merge, der die Seite betrifft, wartet der Workflow 10 Minuten. Kommt in der Zeit ein weiterer Merge, beginnt die Pause neu. Viele Merges hintereinander ergeben so einen Bau, rund 11 Minuten nach dem letzten. Zusätzlich schaut ein Zeitplan alle 30 Minuten nach, falls ständig gemergt wird (GitHub startet Zeitpläne nur nach Kräften, am 14.11. kam der erste erst nach knapp 4 Stunden). Gebaut wird nur, wenn sich seit der veröffentlichten Fassung wirklich etwas an der Seite geändert hat. Adresse:
+**Hauptadresse: https://hafenmeister.jorven.de/** (Stand: https://hafenmeister.jorven.de/version.txt). Diese Adresse steht in beiden READMEs und in allen Dokumenten.
 
-**https://hjorven.github.io/hafenmeister/**
+Ein Cloudflare Worker liefert die Seite aus ([`wrangler.jsonc`](../wrangler.jsonc)): Bei jedem Push auf `main` baut Workers Builds mit `bash tools/build-pages.sh` den Ordner `_site/` und lädt ihn hoch.
 
-Solange es `web/index.html` noch nicht gibt, erscheint dort eine Platzhalterseite.
+## Spiegel auf GitHub Pages
+
+Der ältere Weg über GitHub Pages läuft weiter und veröffentlicht denselben Ordner als Spiegel unter https://hjorven.github.io/hafenmeister/ (Stand: https://hjorven.github.io/hafenmeister/version.txt). `tools/pages-geaendert.sh` vergleicht mit dieser version.txt. Der Rest dieses Dokuments beschreibt den Spiegel.
+
+Das Spiel liegt im Ordner `web/` und wird gebündelt veröffentlicht, nicht nach jedem Merge: Nach einem Merge, der die Seite betrifft, wartet der Workflow 10 Minuten. Kommt in der Zeit ein weiterer Merge, beginnt die Pause neu. Viele Merges hintereinander ergeben so einen Bau, rund 11 Minuten nach dem letzten. Zusätzlich schaut ein Zeitplan alle 30 Minuten nach, falls ständig gemergt wird (GitHub startet Zeitpläne nur nach Kräften, am 14.11. kam der erste erst nach knapp 4 Stunden). Gebaut wird nur, wenn sich seit der veröffentlichten Fassung wirklich etwas an der Seite geändert hat.
 
 ## Einmalig in GitHub einstellen
 

@@ -29,7 +29,7 @@ Stand: 28.11.2026. Status: gebaut. Freies Bauen und Gestalten ohne Geld- und Zei
 ## Zum Ausprobieren
 
 - Echt: Menü, "Neues Spiel", Spielart Kreativ, Startstufe wählen.
-- Schnell ohne Speichern: `?kreativ=1` zusammen mit einer Teststufe, zum Beispiel https://hjorven.github.io/hafenmeister/?stufe=4&kreativ=1
+- Schnell ohne Speichern: `?kreativ=1` zusammen mit einer Teststufe, zum Beispiel https://hafenmeister.jorven.de/?stufe=4&kreativ=1
 
 ## Entscheidungen (Thread P45, selbst getroffen)
 

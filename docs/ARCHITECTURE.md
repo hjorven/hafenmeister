@@ -85,4 +85,4 @@ A Cloudflare Worker serves the site at [hafenmeister.jorven.de](https://hafenmei
 
 ## Roadmap tooling
 
-[`docs/roadmap.md`](roadmap.md) is the only source for work packages. [`tools/roadmap.mjs`](../tools/roadmap.mjs) turns it into the data for the [roadmap page](https://hafenmeister.jorven.de/roadmap/), the progress image and the roadmap section of [`README.de.md`](../README.de.md). A scheduled workflow runs it every 30 minutes and commits only when something changed.
+[`docs/roadmap.md`](roadmap.md) is the only source for work packages. [`tools/roadmap.mjs`](../tools/roadmap.mjs) turns it into the data for the [roadmap page](https://hafenmeister.jorven.de/roadmap/) and the progress image shown in [`README.de.md`](../README.de.md); the READMEs only link to the page. Screenshots for the page are kept small with [`tools/roadmap-bild.sh`](../tools/roadmap-bild.sh) (800 px, at most three per package). A scheduled workflow runs it every 30 minutes and commits only when something changed.
