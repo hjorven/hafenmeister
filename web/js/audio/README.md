@@ -1,11 +1,12 @@
 # Ton und Musik
 
-Alles in diesem Ordner gehört zum Ton-Modul. Alle Klänge werden zur Laufzeit mit der Web Audio API im Browser erzeugt. Es gibt **keine Audiodateien**, also keine Lizenzfragen, nichts zu laden und fast keine Dateigröße.
+Alles in diesem Ordner gehört zum Ton-Modul. Der Hafen (Wellen, Brandung, Möwen, Wind, Regen, ferner Diesel) klingt seit P100 (14.12.2026) aus **echten Aufnahmen mit CC0-Lizenz** im Ordner `klaenge/` (665 KB, Herkunft in [klaenge/QUELLEN.md](klaenge/QUELLEN.md)). Alle anderen Klänge (Oberfläche, Münzen, Hörner, Glocken, Musik) werden zur Laufzeit mit der Web Audio API erzeugt.
 
 | Datei | Inhalt |
 |---|---|
 | `audio.js` | Modul: Atmosphäre, Musik, Effekte, Lautstärke, Stummschalten |
 | `audio.css` | Aussehen von Knopf und Regler-Feld (UI-Threads dürfen überschreiben) |
+| `klaenge/` | Aufnahmen (MP3) und `QUELLEN.md` mit Urheber, Quelle und Lizenz je Datei |
 | `test.html` | Tonprobe: jeden Klang einzeln anhören, Tageszeit und Wetter umschalten |
 
 Tonprobe lokal:
@@ -18,7 +19,10 @@ Danach `http://localhost:8000/js/audio/test.html` öffnen. Nach dem Deploy liegt
 
 ## Was man hört
 
-- **Hafen (Atmosphäre):** Wellen, Plätschern an Stegen, Wind, Möwen (tagsüber, abends seltener, nachts keine), klappernde Fallen an den Masten (mehr Boote = öfter), ab Stufe 4 ein fernes Schiffshorn, ab Stufe 5 die Glockentonne an der Ansteuerung, bei Sturm Regen und ferner Donner.
+- **Hafen (Atmosphäre):** Wellenteppich, der an- und abschwillt, einzelne Wellenschläge am Steg, Wind, Möwen (tagsüber, abends seltener, nachts und im Nebel kaum), alles aus Aufnahmen. Dazu erzeugt: knarrende Festmacher, klappernde Fallen an den Masten (mehr Boote = öfter), ab Stufe 3 ein ferner Schiffsdiesel (Aufnahme, sehr leise), ab Stufe 4 ein fernes Schiffshorn, ab Stufe 5 die Glockentonne an der Ansteuerung.
+- **Wetter:** Wind wird mit dem Wetter lauter; bei Sturm heult er in den Wanten (schmales, wanderndes Band der Windaufnahme), Regen fällt auf die Persenning (Aufnahme, auch an Regentagen ohne Sturm), ferner Donner. Bei Nebel ruft alle 22 bis 40 s ein tiefes, dumpfes Nebelhorn und die Möwen werden still.
+- **Ostsee und Nordsee:** An der Nordsee laufen die Wellen tiefer und langsamer, Brandung rollt vom Strand, es weht mehr Wind, das Watt gluckert, und Austernfischer rufen statt eines Teils der Möwen.
+- **Nah und fern:** Weit herausgezoomt klingt der Hafen dumpfer (Tiefpass etwa 3 bis 18 kHz nach dem sichtbaren Ausschnitt), Wellenschläge und Knarren sind nah lauter. Schiffshorn und Außenborder beim Ablegen werden mit dem Abstand dumpfer (`fern`).
 - **Musik:** ruhige, immer neu erzeugte Melodie im 6/8-Takt (Seemannslied-Stimmung) mit Flöte, gezupfter Begleitung, Fläche und Bass. Abends langsamer, nachts sparsam, bei Sturm in Moll. Nach 8 Takten Melodie folgen 8 Takte nur Begleitung, damit sie nicht nervt.
 - **Effekte:** siehe Liste unten.
 
@@ -36,7 +40,11 @@ game.emit('weather', 'sturm');                       // 'ruhig', 'wind', 'sturm'
 game.emit('harbor', { stufe: 3, boote: 14 });         // wie belebt es klingt
 ```
 
-Optionen für jeden Effekt: `pan` (-1 links bis 1 rechts), `volume` (0 bis 1,5), `delay` (Sekunden).
+Optionen für jeden Effekt: `pan` (-1 links bis 1 rechts), `volume` (0 bis 1,5), `delay` (Sekunden), `fern` (0 nah bis 1 weit weg: Tiefpass und etwas mehr Hall).
+
+**Häufig und selten (V52):** Häufige Klänge (`klick`, `auswahl`, `abbrechen`, `platz`, `muenze`, `leine-greifen`, `leine-einrasten`, `anlegen`, `eintrag`, `bewertung`, `platsch`) spielen mit 75 % Lautstärke und jedes Mal leicht verstimmt (Münze ±12 Cent, damit der Strich steigt, andere bis ±40 Cent). Seltene (`stufe`, `erfolg`, `stufenziel`, `stammgast`, `fertig`) etwas lauter. Tabellen `HAEUFIG` und `SELTEN` in `audio.js`.
+
+**Weitere Einstellungen:** `audio.setWetterDetails({ nebel, regen })` (0 bis 1, `init` liest sie aus `weather` `fog` und `rain`), `audio.setNaehe(0..1)` (`init` liest die Nähe zweimal je Sekunde aus `game.camera.viewWidth`).
 
 **Darauf hört das Modul von selbst**
 

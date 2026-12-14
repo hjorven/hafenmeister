@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "242daf6"
+  "commit": "d6e31c5"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1973,12 +1973,14 @@
    "id": "P100",
    "titel": "Echter Hafenton",
    "inhalt": "V42 bis V46, V52, V87: Atmosphäre aus echten Aufnahmen (CC0 oder selbst aufgenommen, höchstens 1 MB), Ostsee und Nordsee klingen verschieden, nah und fern, Regen, Sturm, Nebelhorn, häufige Klänge leiser mit Streuung",
-   "thread": "neu",
+   "thread": "erledigt (PR 543)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    543
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5114,22 +5116,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 0,
+    "erledigt": 1,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 13,
+    "offen": 12,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 80,
+  "erledigt": 81,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 25,
+  "offen": 24,
   "entfaellt": 1,
   "alle": 106
  },
