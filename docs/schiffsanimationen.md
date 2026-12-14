@@ -5,7 +5,7 @@ Stand: 12.11.2026. Status: gebaut; offen sind C4 bis C6 aus [echter-hafen.md](ec
 | Datei | Aufgabe |
 |---|---|
 | `web/js/render/boat-anim.js` | gemeinsame Bewegung für alle Größen: Schaukeln, Kurs fahren, Segel bergen und setzen, Fender, Leinen werfen, Ablegen, Kielwasser, Warten an der Boje |
-| `web/js/render/boat-view.js` | Brücke zu den Spielregeln: baut die Boote aus `game.boatTypes`, zeigt die Wartebojen, lässt die Boote einlaufen, anlegen und abfahren, zeigt abends die Münzen |
+| `web/js/render/boat-view.js` | Brücke zu den Spielregeln: baut die Boote aus `game.boatTypes`, zeigt die Wartebojen, lässt die Boote einlaufen, anlegen und abfahren, zeigt abends die Münzen (Teile unter `render/bootsansicht/`, Aufbau in [bootsansicht.md](bootsansicht.md)) |
 | `web/js/render/boat-anim-demo.js` | Vorführung mit `index.html?demo=boote`, wird nur dann geladen |
 
 ## Was man im Spiel sieht
