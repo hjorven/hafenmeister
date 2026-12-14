@@ -112,7 +112,7 @@ test('Runden auf dem Binnensee und Paddler am Ufer, Stufe 1 und 2, alle Stegbild
 test('Seebahnen beginnen und enden weit außerhalb jeder Ansicht', () => {
   // Kamera reicht höchstens bis y 352 (main.js WORLD) plus Blick nach oben; 700 liegt sicher draußen
   for (const st of [1, 2, 3, 4, 5, 6]) {
-    const g = gelaendeAbfrage(st, R);
+    gelaendeAbfrage(st, R);
     bahnenVon(st).forEach((b, i) => {
       for (const [px, py] of [b.pts[0], b.pts.at(-1)]) {
         assert.ok(py >= 700, `Stufe ${st} Bahn ${i}: Ende (${px}, ${py}) liegt im Sichtbereich`);

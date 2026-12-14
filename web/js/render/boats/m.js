@@ -158,7 +158,6 @@ class Parts {
 // ------------------------------------------------------------------ Rumpf
 
 const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (t) => Math.max(0, Math.min(1, t));
 
 // Halbe Breite (Anteil 0..1) entlang der Länge, t = 0 Heck, t = 1 Bug
 function planform(t, h) {

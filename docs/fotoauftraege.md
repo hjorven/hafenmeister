@@ -103,7 +103,7 @@ Das Honorar steht im Tagesabschluss unter „Sonstiges“ als „Honorar für Po
 `grossschiff`, `nebel`, `sommertag`, `regatta`, `fest`) setzt den Auftrag sofort. Das Motiv selbst muss im Spiel da
 sein, zum Beispiel:
 
-- `https://hjorven.github.io/hafenmeister/?stufe=2&fotoauftrag=abendrot`: auf 8x stellen, bis abends Boote liegen, dann P.
+- `https://hafenmeister.jorven.de/?stufe=2&fotoauftrag=abendrot`: auf 8x stellen, bis abends Boote liegen, dann P.
 - `?stufe=5&besucher=koenigsyacht&fotoauftrag=besucher`
 - `?stufe=6&services=alle&ankunft=kreuzfahrt&fotoauftrag=grossschiff`
 

@@ -388,7 +388,6 @@ export function dorfPlan() {
   // Querstraße durch die Mitte
   const quer = [[cx - dy * R * 0.8, cy + dx * R * 0.8], [cx + dy * R * 0.8, cy - dx * R * 0.8]];
   const strassen = [[start, ende], quer];
-  const winkel = Math.atan2(dx, dy);   // Richtung der Dorfstraße
   const haeuser = [];
   const arten = ['reet', 'reet', 'backstein', 'weiss', 'backstein', 'weiss'];
   // Häuser entlang beider Straßen, mit Abstand und etwas Unordnung

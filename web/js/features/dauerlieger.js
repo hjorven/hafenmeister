@@ -130,16 +130,6 @@ export function tageBisSaisonende(state, ctx) {
   return sea.winter ? 0 : ctx.rules.seasonDays - sea.day;
 }
 
-// Zufall, der den Spielverlauf nicht verändert: fest je Spiel, Platz und Saison
-function hash01(...teile) {
-  let h = 2166136261 >>> 0;
-  for (const c of teile.join('|')) {
-    h ^= c.charCodeAt(0);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13;
-  return (h >>> 0) / 4294967296;
-}
 
 /** Bootsarten, die als Dauerlieger an diesen Platz passen (kleinste Maße der Art). */
 export function passendeArten(state, ctx, platzId) {
@@ -597,7 +587,7 @@ export function nachtHook({ state, ctx, events }) {
   // Neue Saison: alle zahlen im Voraus
   if (!morgen.winter && morgen.day === 1 && R.vorauskasse) {
     let summe = 0, n = 0;
-    for (const [platzId, p] of Object.entries(d.plaetze)) {
+    for (const p of Object.values(d.plaetze)) {
       if (p.kuendigung || (p.jahr ?? 0) >= morgen.year) continue;
       const boot = p.boot || state.boats[p.bootId];
       if (!boot) continue;

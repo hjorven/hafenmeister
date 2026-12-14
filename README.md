@@ -8,7 +8,7 @@ Works on phone, tablet and desktop, in portrait and landscape, in any browser wi
 
 **How to play:** tap a waiting boat, then tap one of the berths that light up (or drag the boat there on its tow line). Drag to move the map, pinch or scroll to zoom, two fingers or Q and E to rotate.
 
-![A full harbour at stage 6: piers, a breakwater and the open Baltic. A card asks for a berth for the coach boat of a youth sailing session](web/roadmap/bilder/p68-pr473-pc-voller-hafen.jpg)
+![A full harbour at stage 6: piers, a breakwater and the open Baltic. A card asks for a berth for the coach boat of a youth sailing session](docs/bilder/banner.jpg)
 
 ## What is in the game
 
@@ -101,7 +101,7 @@ The working documents are in German. Good starting points:
 - [`docs/grundgeruest.md`](docs/grundgeruest.md): the `game` object, module loading and coordinates.
 - [`docs/aenderungen.md`](docs/aenderungen.md): what changed for players.
 
-[README.de.md](README.de.md) has the German overview with the current work and the full roadmap table.
+[README.de.md](README.de.md) is the German version of this page.
 
 ## Licence
 

@@ -62,7 +62,6 @@ async function pruefer() {
   };
   const steg = (x, z) => { oben.set(x, 20, z); ray.set(oben, unten); return ray.intersectObjects(ziele, false).find((t) => t.point.y > 0.15) || null; };
   const laufend = new Map();
-  const winkel = (a) => { a = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a; };
   G.onTick(() => {
     if (G.time - zuletzt > 5) { sammle(); zuletzt = G.time; }
     if (!box) return;

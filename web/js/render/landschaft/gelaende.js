@@ -11,7 +11,7 @@
 
 import * as vielfalt from './vielfalt.js';
 import { gelaendeform, natur, beiFormwechsel, engpassArt } from './formen.js';
-import { SEE_NORD, WELT, BEREICH, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
+import { SEE_NORD, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
 import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { region as regionNach } from './regionen.js';
 import { SEE_RUNDE } from '../../data/verkehr.js';
@@ -574,7 +574,6 @@ export function leuchttuerme() {
 export function punkt(px, py, stufe, region) {
   const g = region.gelaende;
   const wob = rauschen(px / 80, py / 60, 12) - 0.5;
-  const ausgebaut = stufe >= 3 && px >= -150 && px <= 202;
   const F = gelaendeform();
   const N = F.natur;
   let q = N.probe(px, py);
