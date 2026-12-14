@@ -1,5 +1,4 @@
 const { chromium, devices } = require(require('path').join(__dirname, '../../tests/node_modules/playwright'));
-const path = require('path');
 const GERAETE = {
   handy: devices['iPhone 13'],
   'handy-quer': devices['iPhone 13 landscape'],

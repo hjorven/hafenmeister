@@ -15,7 +15,7 @@
 
 import * as R from './besucher-regeln.js';
 import { regelnBereit } from './regeln-bereit.js';
-import { SCHIFF_TEXTE, TIER_TEXTE, MOTIVE, HAFENTIER_TEXTE, HAFENTIERE, istTier, istHafentier, texteVon, motiveIm } from '../data/besucher.js';
+import { SCHIFF_TEXTE, TIER_TEXTE, HAFENTIER_TEXTE, HAFENTIERE, istTier, istHafentier, texteVon, motiveIm } from '../data/besucher.js';
 import { MODELL_VON, TYPES } from '../data/boats/besucher.js';
 import { init as modelleInit } from '../render/boats/besucher.js';
 import { init as tiereInit } from '../render/besucher-tiere.js';
@@ -216,7 +216,6 @@ async function start(game) {
   const st = () => sim.state;
   const ctx = () => sim.ctx;
   const rules = () => sim.ctx.rules;
-  const bes = () => R.besState(st());
   if (st()) R.saeubern(st());
   game.on('sim:change', (d) => { if ((d?.reason === 'load' || d?.reason === 'new') && st()) { R.saeubern(st()); gezeigt.clear(); } });
 
@@ -399,7 +398,6 @@ async function start(game) {
     requestAnimationFrame(() => requestAnimationFrame(() => blitz.classList.remove('an')));
     if (navigator.vibrate) navigator.vibrate(15);
     game.audio?.sfx?.(erstes ? 'erfolg' : 'klick');
-    const t = texteVon(m.art);
     if (erstes) game.logbuch?.merken?.({ a: 'text', art: 'besucher', text: `Foto fürs Logbuch: ${gross(nennung(m.art, m.name))}` });
     if (fotoKnopf) {
       fotoKnopf.classList.remove('bereit');
@@ -527,10 +525,6 @@ async function start(game) {
       titel.textContent = `${gross(nennung(m.art, b?.bootsname ?? m.name))} ist weitergefahren`;
       satz.textContent = 'Es war kein passender Platz frei. Vielleicht kommt das Schiff ein anderes Mal wieder.';
       knoepfe.append(knopf('Schade', true, fertig));
-    } else if (m.typ === 'zuschauer') {
-      titel.textContent = 'Schaulustige am Ehrenplatz';
-      satz.textContent = `Viele Leute kamen ${nennung(m.art)} ansehen und kauften im Ort ein: ${euro(m.geld)}.`;
-      knoepfe.append(knopf('Schön', true, fertig));
     }
     const sym = pixelBild(symbol, 24);
     const text = document.createElement('div');
@@ -633,10 +627,9 @@ async function start(game) {
       }
     }
     for (const e of d.events) {
-      if (e?.type === 'besucherZuschauer' && e.geld > 0) {
-        melde({ typ: 'zuschauer', art: e.art, boatId: `z${e.boatId}`, geld: e.geld });
-        game.flugtext?.(e.boatId, `Schaulustige: +${euro(e.geld)}`, true);
-      }
+      // Nur der aufsteigende Betrag über dem Schiff, keine eigene Karte mehr: Er kommt jeden Abend, an dem das
+      // Schiff am Ehrenplatz liegt, und die Karte sagte dasselbe noch einmal (Prüfwelle Überladung)
+      if (e?.type === 'besucherZuschauer' && e.geld > 0) game.flugtext?.(e.boatId, `Schaulustige: +${euro(e.geld)}`, true);
     }
   });
 
@@ -695,8 +688,9 @@ async function start(game) {
     leuchte(steht ? ziel : null);
     if (!steht) return;
     zeichne();
-    aktuell.sichtbar += dt;
-    const grenze = aktuell.typ === 'verpasst' || aktuell.typ === 'zuschauer' ? KURZ_S : SICHTBAR_S;
+    const grenze = aktuell.typ === 'verpasst' ? KURZ_S : SICHTBAR_S;
+    // Bei Pause steht die Meldung, bis der Spieler entscheidet (wer anhält, will in Ruhe lesen); beim Vorspulen kürzer (ui/meldungen.js tempoFaktor)
+    if (!game.paused) aktuell.sichtbar += game.meldungen?.uhr?.(dt, grenze) ?? dt;
     if (aktuell.sichtbar >= grenze) fertig();
   }
   const tierGezeigt = new Set();

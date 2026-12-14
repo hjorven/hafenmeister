@@ -498,7 +498,9 @@ export function baueNetz({ hafen, stufe, region = 'ostsee', gebaeude = [], hinde
     }
     for (let i = 0; i < nodes.length; i++) {
       const nd = nodes[i];
-      if (nd.art === 'boot' || (nurKomp != null && komp[i] !== nurKomp)) continue;
+      // Badestellen (art 'wasser') nur als Ziel 'baden', nie als nächster Punkt für Versammlung, Laden oder Heimweg:
+      // sonst stand dort, wer zur Siegerehrung oder in den Ort wollte, bis zur Brust im Wasser (Härtetest 30.11.)
+      if (nd.art === 'boot' || nd.art === 'wasser' || (nurKomp != null && komp[i] !== nurKomp)) continue;
       if (istBoden(i) && best >= 0) continue;
       const d = Math.hypot(nd.x - x, nd.y - y);
       if (d < bd) { bd = d; best = i; }

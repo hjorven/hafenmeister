@@ -1,10 +1,10 @@
 // Prüft die Roadmap-Übersicht (tools/roadmap.mjs): Erkennt sie alle Pakete aus
-// docs/roadmap.md? Ob README und Bild aktuell sind, prüft hier niemand: das erledigt
+// docs/roadmap.md? Ob Daten und Bild aktuell sind, prüft hier niemand: das erledigt
 // nach jedem Merge die Action "Roadmap-Übersicht" (.github/workflows/roadmap.yml).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { erzeuge, klasse, readmeEinsetzen, readmeAbschnitt } from '../tools/roadmap.mjs';
+import { erzeuge, klasse } from '../tools/roadmap.mjs';
 
 const md = readFileSync(new URL('../docs/roadmap.md', import.meta.url), 'utf8');
 const d = erzeuge(md);
@@ -45,15 +45,6 @@ test('Einzelpunkte hängen an existierenden Paketen', () => {
   for (const x of d.punkte) for (const id of x.pakete) assert.ok(ids.has(id), `${x.code} verweist auf unbekanntes ${id}`);
 });
 
-test('README-Abschnitt wird ersetzt, nicht verdoppelt', () => {
-  const a = readmeAbschnitt(d);
-  const einmal = readmeEinsetzen('# T\n\n## Wegweiser\n', a);
-  const zweimal = readmeEinsetzen(einmal, a);
-  assert.equal(einmal, zweimal);
-  assert.equal(zweimal.split('<!-- roadmap:start -->').length, 2);
-});
-
-
 test('Bilder der Roadmap: Datei vorhanden, Paket bekannt, nicht zu groß', async () => {
   const { readdirSync, statSync } = await import('node:fs');
   const { leseBilder } = await import('../tools/roadmap.mjs');
@@ -63,7 +54,43 @@ test('Bilder der Roadmap: Datei vorhanden, Paket bekannt, nicht zu groß', async
   const mit = erzeuge(md, undefined, bilder);
   for (const b of mit.bilder) {
     assert.ok(dateien.has(b.datei), `${b.datei} fehlt in web/roadmap/bilder/`);
-    assert.ok(statSync(new URL(b.datei, ordner)).size < 400_000, `${b.datei} ist größer als 400 KB`);
+    assert.ok(statSync(new URL(b.datei, ordner)).size <= 80_000, `${b.datei} ist größer als 80 KB (bash tools/roadmap-bild.sh)`);
     assert.ok(b.pakete.length, `${b.datei} gehört zu keinem Paket`);
   }
+});
+
+// Damit der Ordner nicht mit jedem Screenshot weiter wächst (Repo-Aufräumen Dezember 2026):
+// festes Maß aus tools/roadmap-bild.sh, höchstens 3 Bilder je Paket, keine verwaisten Dateien.
+function jpegMass(buf) {
+  for (let i = 2; i + 9 < buf.length;) {
+    if (buf[i] !== 0xff) { i++; continue; }
+    const m = buf[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+      return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+test('Bilder der Roadmap: höchstens 800 px, 3 je Paket, keine verwaisten Dateien, Ordner unter 8 MB', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { leseBilder } = await import('../tools/roadmap.mjs');
+  const bilder = leseBilder();
+  const ordner = new URL('../web/roadmap/bilder/', import.meta.url);
+  const gelistet = new Set(bilder.map((b) => b.datei));
+  let summe = 0;
+  for (const datei of readdirSync(ordner)) {
+    assert.ok(gelistet.has(datei), `${datei} liegt in web/roadmap/bilder/, steht aber nicht in docs/roadmap-bilder.json`);
+    summe += statSync(new URL(datei, ordner)).size;
+  }
+  assert.ok(summe < 8_000_000, `web/roadmap/bilder/ hat ${Math.round(summe / 1e5) / 10} MB, erlaubt sind 8 MB`);
+  const jePaket = new Map();
+  for (const b of bilder) {
+    const mass = jpegMass(readFileSync(new URL(b.datei, ordner)));
+    assert.ok(mass, `${b.datei} ist kein JPEG`);
+    assert.ok(Math.max(mass.w, mass.h) <= 800, `${b.datei} ist ${mass.w} x ${mass.h} px, erlaubt sind 800 (bash tools/roadmap-bild.sh)`);
+    for (const p of b.pakete) jePaket.set(p, (jePaket.get(p) || 0) + 1);
+  }
+  for (const [p, n] of jePaket) assert.ok(n <= 3, `${p} hat ${n} Bilder, erlaubt sind 3: das älteste herausnehmen`);
 });

@@ -22,7 +22,6 @@ function neu(seed = 5) {
 
 // Spielt n Tage: alle Wartenden werden zugewiesen, abends wird kassiert.
 function spiele(state, ctx, tage) {
-  const r = ctx.rules;
   const events = [];
   const ziel = state.day + tage;
   let schutz = 0;

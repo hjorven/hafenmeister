@@ -35,16 +35,31 @@ async function anhalten(page) {
   });
 }
 
-// Bildpunkte des Spielbilds (ohne Oberfläche) als Liste
-async function bild(page) {
-  return page.evaluate(() => {
+// Bildpunkte des Spielbilds (ohne Oberfläche) im Browser unter window.__bilder[name] merken. Die Liste
+// selbst bleibt im Browser: 1440 x 900 x 4 Zahlen hin und her brauchten auf langsamen Läufern Minuten.
+async function bild(page, name) {
+  return page.evaluate((name) => {
     const g = window.hafenmeister, ren = g.renderer, gl = ren.getContext();
     ren.render(g.scene, g.camera.camera);
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     const px = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    return { w, h, px: Array.from(px) };
-  });
+    (window.__bilder ??= {})[name] = { w, h, px };
+    return { w, h };
+  }, name);
+}
+
+// Anteil sichtbar anderer Bildpunkte zwischen zwei gemerkten Bildern
+async function unterschied(page, a, b) {
+  return page.evaluate(({ a, b }) => {
+    const A = window.__bilder[a], B = window.__bilder[b];
+    let anders = 0;
+    for (let i = 0; i < A.px.length; i += 4) {
+      const d = Math.abs(A.px[i] - B.px[i]) + Math.abs(A.px[i + 1] - B.px[i + 1]) + Math.abs(A.px[i + 2] - B.px[i + 2]);
+      if (d > 24) anders++;
+    }
+    return { anders, anteil: anders / (A.w * A.h) };
+  }, { a, b });
 }
 
 test.describe('Sammelzeichnen fester Teile', () => {
@@ -63,7 +78,8 @@ test.describe('Sammelzeichnen fester Teile', () => {
         ren.render(g.scene, g.camera.camera);
         return { tri: ren.info.render.triangles, calls: ren.info.render.calls, stand: g.sammler.stand(), fehler: g.sammler.stimmig() };
       });
-      return { ...r, bild: await bild(page) };
+      await bild(page, an ? 'an' : 'aus');
+      return r;
     };
     const aus = await messe(false);
     const an = await messe(true);
@@ -73,12 +89,8 @@ test.describe('Sammelzeichnen fester Teile', () => {
     expect(an.calls, `Zeichenaufrufe ${aus.calls} -> ${an.calls}`).toBeLessThan(aus.calls * 0.5);
     expect(an.tri, `Dreiecke ${aus.tri} -> ${an.tri}`).toBeLessThan(aus.tri * 1.03);
     // Gleiches Bild: höchstens 0,3 % der Bildpunkte sichtbar anders (Kanten bei gleicher Tiefe)
-    let anders = 0;
-    for (let i = 0; i < aus.bild.px.length; i += 4) {
-      const d = Math.abs(aus.bild.px[i] - an.bild.px[i]) + Math.abs(aus.bild.px[i + 1] - an.bild.px[i + 1]) + Math.abs(aus.bild.px[i + 2] - an.bild.px[i + 2]);
-      if (d > 24) anders++;
-    }
-    expect(anders / (aus.bild.w * aus.bild.h), `${anders} Bildpunkte anders`).toBeLessThan(0.003);
+    const { anders, anteil } = await unterschied(page, 'aus', 'an');
+    expect(anteil, `${anders} Bildpunkte anders`).toBeLessThan(0.003);
   });
 
   test('Gesammelte Gebäude bleiben antippbar', async ({ page, problems }, testInfo) => {
@@ -140,13 +152,16 @@ test.describe('Sammelzeichnen fester Teile', () => {
     expect(await rendern()).toEqual([]);
     await warte(page, 1500);
     expect(await rendern()).toEqual([]);
-    const anstrich = await page.evaluate(() => {
+    // Wieder gesammelt wird nach RUHE Sekunden ohne Änderung; wer sich kurz vorher (Aufstieg, Wachsen)
+    // schon bewegt hat, wartet doppelt so lange. Auf langsamen Läufern dauert das ein paar Bilder länger.
+    await expect.poll(() => page.evaluate(() => {
       const g = window.hafenmeister;
+      g.renderer.render(g.scene, g.camera.camera);
       let gesammelt = 0;
       for (const it of g.buildings.items) if (it.mesh.parent) it.mesh.traverse((o) => { if (o.isMesh && o.userData.wandVorher && o.layers.mask === 1 << 30) gesammelt++; });
       return gesammelt;
-    });
-    expect(anstrich, 'angestrichene Wände wieder gesammelt').toBeGreaterThan(0);
+    }), { message: 'angestrichene Wände wieder gesammelt', timeout: 15_000, intervals: [500] }).toBeGreaterThan(0);
+    expect(await rendern()).toEqual([]);
 
     // Farbwechsel eines Materials (wie Glas in der Nacht): wirkt sofort und gilt ab dann als wechselnd
     const vorher = await page.evaluate(() => window.hafenmeister.sammler.stand().wechselnd);

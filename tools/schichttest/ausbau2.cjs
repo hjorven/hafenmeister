@@ -2,7 +2,7 @@
 // neu(t, z) prüft die neue Funktion, wieder(t, z) wiederholt sie kurz nach jeder späteren Schicht.
 
 const { setzeTempo, insBild, fensterZu, ziehenUndAnlegen } = require('./schichten.cjs');
-const { bauzeile, bauenSchliessen } = require('./ausbau.cjs');
+const { bauenSchliessen } = require('./ausbau.cjs');
 
 // ------------------------------------------------------------------ Schicht 18: Dauerlieger
 // Ab Stufe 2 fragen Einheimische nach festen Plätzen. Freie Box antippen, Bewerber wählen:

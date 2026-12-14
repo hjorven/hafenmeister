@@ -8,8 +8,7 @@
 // Falls der Schiffs-Thread spaeter eigene XXL-Modelle anbietet (game.boatTypes.xxl), werden
 // diese genommen; bis dahin zeichnet dieses Modul schlichte Flat-Modelle.
 import * as THREE from 'three';
-import { FARBE, box, zyl, flagge, rumpf, mat, barkasseBoot, inselfaehre, WERFT_LIFT, WERFT_REIHEN } from './services-models.js';
-import { HAFEN } from '../data/harbor.js';
+import { FARBE, box, zyl, flagge, rumpf, barkasseBoot, inselfaehre, WERFT_LIFT, WERFT_REIHEN } from './services-models.js';
 import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL, faehrplan, werftModell } from '../data/besuchswege.js';
 
 const U = 0.62;
@@ -255,7 +254,7 @@ export function initBesuche(game, services) {
       const drin = (p) => !k || (p.x > k.x0 && p.x < k.x1 && p.z > k.z0 && p.z < k.z1);
       // ... und nur so weit, dass der Bug (halbe Laenge voraus) noch im tiefen Wasser liegt
       const u = schritt.clone().normalize();
-      const bugTief = (p) => (game.landscape?.tiefeBei?.(p.x + u.x * laenge / 2, p.z + u.z * laenge / 2) ?? 99) >= tief;
+      const bugTief = (p) => ((game.landscape?.tiefeNiedrig ?? game.landscape?.tiefeBei)?.(p.x + u.x * laenge / 2, p.z + u.z * laenge / 2) ?? 99) >= tief;
       // Wer achteraus ablegt, faehrt erst ein Stueck gerade aus seinem Platz, bevor der Weg nach See
       // abbiegen darf: sonst glitt das Kreuzfahrtschiff seitlich ueber die Pier (Kueste 9). Wie weit,
       // entscheidet der Rumpf: die erste Strecke (halbe Laenge plus Breite, ein Drittel, ein Sechstel),
@@ -343,6 +342,7 @@ export function initBesuche(game, services) {
     if (!k || !tiefe || !fw.seeWeg) return null;
     const gaeste = (game.boatView?.hindernisse?.()?.rechtecke ?? []).filter((r) => r.art === 'gast');
     const start = kern[kern.length - 1];
+    const kursL = THREE.MathUtils.degToRad(liegeKursGrad ?? 0), fx = Math.cos(kursL), fz = -Math.sin(kursL);
     const R = L / 2 + 2;
     const frei = (x, z) => {
       if (tiefe(x, z) < 0.5 || gaeste.some((r) => drinR(r, x, z, 2))) return false;
@@ -370,22 +370,28 @@ export function initBesuche(game, services) {
       const draussen = fw.seeWeg({ x: c.x, z: c.z }, { breiteM: B, laengeM: L, tiefgangM: tief, groesse: 'XL', nahBei: { x: see.x, z: see.z } });
       if (!draussen?.length) continue;
       const P = new THREE.Vector3(c.x, 0, c.z);
-      const w = [...kern, P, ...draussen.map((p) => new THREE.Vector3(p.x, 0, p.z))];
-      const quer = lang + c.dd;
-      for (const ueber of [40, 60]) {
-        const an = faehreKontakt(w, quer, ueber, L, B, platz, liegeKursGrad, best?.an ?? Infinity);
-        if (!best || an < best.an) best = { w, nachSee: kern.length, an, quer, ueber };
-        if (!an) return best;
+      // gerade hin oder erst längs (mit Liegekurs) und dann quer: schräg hinüber streifte das Heck an Küste 4
+      // (Nordsee) den Ankerplatz der Traditionssegler neben dem Anleger
+      const dx = c.x - start.x, dz = c.z - start.z, a = dx * fx + dz * fz;
+      const E = new THREE.Vector3(start.x + fx * a, 0, start.z + fz * a);
+      for (const vor of Math.abs(a) > 3 && E.distanceTo(P) > 3 ? [[P], [E, P]] : [[P]]) {
+        const w = [...kern, ...vor, ...draussen.map((p) => new THREE.Vector3(p.x, 0, p.z))];
+        const quer = lang + (vor.length > 1 ? Math.abs(a) + E.distanceTo(P) : c.dd);
+        for (const ueber of [40, 60, 15]) {
+          const an = faehreKontakt(w, quer, ueber, L, B, platz, liegeKursGrad, best?.an ?? Infinity);
+          if (!best || an < best.an) best = { w, nachSee: kern.length + vor.length - 1, an, quer, ueber };
+          if (!an) return best;
+        }
       }
     }
     return best;
   }
-  // Tiefe auf 1 m gerundet, zwischengespeichert je Fahrwasserkarte: die Suche fragt dieselben Stellen viele
+  // Tiefe bei Niedrigwasser (Nordsee; Ostsee wie tiefeBei) auf 1 m gerundet, zwischengespeichert je Fahrwasserkarte: die Suche fragt dieselben Stellen viele
   // Male (Küste 4: die Wegsuche der Fähre dauerte sonst mehrere Sekunden)
   let tiefeSpeicher = { k: null, m: new Map() };
   function tiefeGerundet(k) {
     if (tiefeSpeicher.k !== k) tiefeSpeicher = { k, m: new Map() };
-    const m = tiefeSpeicher.m, roh = game.landscape.tiefeBei;
+    const m = tiefeSpeicher.m, roh = game.landscape.tiefeNiedrig ?? game.landscape.tiefeBei;
     return (x, z) => {
       const xi = Math.round(x), zi = Math.round(z), key = (xi + 4096) * 8192 + (zi + 4096);
       let v = m.get(key);
@@ -899,7 +905,7 @@ export function initBesuche(game, services) {
       W._m = lang[lang.length - 1];
     }
     if (w.segment < W._wenden[0] || s.t < 0.002) { s.kurs = s.liegeKurs; return w.p; }
-    const [m1, m2] = W._mw;
+    const [, m2] = W._mw;
     const [m1e] = W._mwe;
     const achteraus = W._wenden.length > 1;
     const PI = Math.PI;

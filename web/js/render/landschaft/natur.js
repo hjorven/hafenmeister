@@ -919,7 +919,7 @@ export function bauen(nr, seed = 1) {
     landig = (px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, sw, landweg);
     masse = vermessen(landig, sw, landweg);
   }
-  const { nass, dL, dW, nichtOffen } = masse;
+  const { dL, dW, nichtOffen } = masse;
   const dOffen = chamfer(nichtOffen, nx, ny, 0);   // Abstand zur offenen See in Rasterzellen (0 dort)
 
   /**

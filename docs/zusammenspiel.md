@@ -383,6 +383,7 @@ Stand 28.11.2026, Teil 1 (Regeln). Was die Zufahrt im Tidenfenster mit anderen F
 | Ausbau-Namen in den Regeln (Prüfwelle 29.11.) | `sim.createContext` klonte `stageGoals[n].name` mit `structuredClone` zu einem festen Wert: an der Nordsee "Nächster Ausbau: Dorfhafen am See", an offenen Küsten blieb der Durchstich-Name möglich. Der Getter wird nach dem Klonen wieder angehängt; Stufe 1 und 2 heißen an der Nordsee "am Priel" | behoben (Test, Bild) |
 | Tide mit Geduld, Abweisen, Balancing (Prüfwelle 29.11.) | wer auf die Flut wartet, verliert keine Geduld und ankert bei vollen Bojen: die Nordsee weist darum weniger ab (25 statt 33 %). Flachere Zufahrt in Stufe 1 bis 4 und Hafengeld 1,1 halten den Aufstieg gleich lang (104 zu 103 Tage, docs/nordsee.md Abschnitt 10) | gerechnet |
 
+
 ## Einstieg und Spielarten (Prüfwelle 29.11.2026)
 
 Stand 29.11.2026, auf `main` bei `1362183`. Geprüft wurde, was ein neuer Spieler in den ersten Minuten erlebt, und wie Neues Spiel, alte Spielstände, Kreativmodus, Herausforderungen, Hafen als Code und Wochenhafen zusammenpassen. Gespielt mit einem Skript, das wie ein Mensch tippt, zieht und klickt (iPhone 13 hochkant und quer, PC 1440 x 900), Bilder unter `/mnt/project-files/pruefwelle/einstieg-spielarten/`.
@@ -477,6 +478,34 @@ Verdeckung Stufe 3 (`messen.cjs`, Prozent): Grundbild Handy 33,6, quer 30,7; Boo
 
 Überschneidung mit anderen Prüf-Threads: Wer `ui/stegschilder.js`, `ui/input-touch.js` (Bootskarte verschieben) oder die Lage der Einstiegsblase anfasst, bitte `tests/specs/handy-bedienung.spec.mjs` mitlaufen lassen.
 
+## Prüfwelle Überladung (29.11.2026)
+
+Stand: 29.11.2026, gemessen auf `main` bei `1362183`. Frage: Was ist im laufenden Spiel zu viel (Meldungen, Fenster, Knöpfe, doppelte Wege)?
+
+Werkzeug: `node tools/pruefwelle/ueberladung.cjs --geraet handy --stufe 6 --seed 11 --tempo 3 --minuten 14 --out /tmp/ul/handy-6` spielt mit dem aktiven Spieler aus `kernschleife.cjs` bei echtem 3x und zählt je Spieltag jeden Meldungswunsch (`game.meldungen`), wer wie lange steht, wer wartet und wer steht, ohne zu sehen zu sein (Blockierer).
+
+Befund vorher (Handy Stufe 6, PC Stufe 2 und 4, je 5 bis 7 Spieltage):
+
+- Der Meldeplatz war bei 3x 91 bis 100 % der Spielzeit belegt, 9 bis 10 neue Meldungen je Spieltag, bis zu 13 warteten zugleich; der Zähler „+N“ stand fast immer.
+- Neu im Logbuch und Neu im Hafenwissen lösten einander im Sekundentakt ab (jedes neue Bootsmodell eine eigene Meldung mit Ton).
+- Ein früher zurückgekehrter Dauerlieger (Vorrang 65) hielt den Platz bis zum Abend: 643 Spielsekunden in 7 Tagen, Funk, Notruf (62) und Ereignisse warteten dahinter.
+- Eine neue Auszeichnung meldete sich schon am Abend an, ihre Karte kam erst nach dem Morgen-Zettel: rund 60 Spielsekunden unsichtbar besetzt.
+- Ein seltener Besucher brachte vier Meldungen (Anmeldung, läuft ein, liegt am Ehrenplatz, Schaulustige); die letzte wiederholte nur den Betrag, der schon über dem Schiff aufstieg.
+- Sturm und Regatta: Ergebnis am Abend und am Morgen danach noch eine Karte „Nach dem Sturm“.
+- Fotoauftrag Sonnenuntergang: Erinnerung an jedem der drei Auftragstage.
+
+Behoben (PR dieser Prüfwelle): Atempause für kleine Neuigkeiten und „+N“ nur für Wichtiges ([meldungen.md](meldungen.md)), Dauerlieger-Hinweis ruht nach 20 s und erinnert einmal, Auszeichnung meldet sich erst beim Zeigen an, Schaulustige ohne Karte, Nachspiel auf der Ergebnis-Karte, Foto-Erinnerung einmal je Auftrag, Ereignisschild blitzt nicht mehr 0,2 s neben einer stehenden Meldung auf.
+
+Nachher (gleiche Seeds; die Läufe streuen, weil der Spieler in Echtzeit handelt): Dauerlieger-Belegung 643 auf 43 Spielsekunden, unsichtbare Auszeichnung 61 auf 5, Meldungen je Spieltag PC Stufe 2 10,2 auf 7,8, PC Stufe 4 9,0 auf 7,2, Handy Stufe 6 8,6 auf 6,7 bis 8,9 (zweiter Lauf mit Hafenfest und Jugendtraining).
+
+Offen (größere Entscheidung, nicht in diesem PR): Auch nachher ist der Meldeplatz bei 3x über 90 % der Zeit belegt. Die Summe der Anzeigezeiten (Funk 25 s, Tipps 20 s, Ereigniskarten 9 bis 15 s, alles echte Sekunden) ist bei 3x fast so lang wie ein Spieltag (100 s). Weiter ruhiger würde es nur mit kürzeren Zeiten bei schnellem Tempo oder mit Funk und Besuchern nur in der Funkliste statt im Meldeplatz.
+
+Folge-PR (Anzeigezeit beim Vorspulen, [meldungen.md](meldungen.md)): Uhr der längeren Meldungen läuft beim Vorspulen um die Wurzel des Tempos schneller, nie unter 6 s. Gemessen bei 3x (`--tempo 1 --spieltempo 3`, gleiche Seeds): Im Mittel warteten wichtige Meldungen (ohne Logbuch, Wissen, Post, Gästebuch) Handy Stufe 6 2,5 auf 1,6 zugleich, PC Stufe 4 1,6 auf 1,4; Funk stand 544 auf 407 Spielsekunden, Einstieg-Tipps 370 auf 224. Die Belegung bleibt um 92 %, weil wartende Meldungen jetzt früher nachrücken statt veraltet zu warten. Die längere „unsichtbare“ Zeit im Werkzeug ist der Bau-Rat „Als Nächstes“, der nur bei freiem Platz steht. Funk und Besucher bleiben im Meldeplatz (Entscheidung Koordinator).
+
+Bewusst gelassen: „Ton“ steht im Menü und in den Einstellungen (schneller Weg zum Stummschalten); Hilfe hat sechs kurze Abschnitte, nichts ohne Wirkung gefunden.
+
+Bilder: `/mnt/project-files/pruefwelle/ueberladung/` (Sturm-Ergebnis mit dem Folgetag an Handy und PC).
+
 ## Kartenprüfung Küste 4 bis 6 (29.11.2026)
 
 Bodden, Schären und Steilküste in Stufe 1 bis 8, PC und Handy, mit Bildern: [docs/kartenpruefung-4-6.md](kartenpruefung-4-6.md). Behoben: Die Reede lag im flachen Wasser als scharfes Rechteck (`gelaende.js` `punkt()`). Neues Prüfwerkzeug für Draufsichten: `node tools/kuesten/karte-bild.mjs <ordner> <kuesten> <seeds> <stufen>`.
@@ -543,7 +572,7 @@ Thread "Karten 7 bis 9 mit Screenshots prüfen". Küste 7 Watt, 8 Förde, 9 Stra
 | K8 | Küste 9 Seed 2 und 3: auch dort kommt das Kreuzfahrtschiff schräg (Hinweis 4 bzw. 30 Rumpfpunkte, beim Verholen achteraus); nördlich liegt aber der Haken selbst (Land bis 7 m) | bleibt; eine Rinne durch den Haken würde die Küste zerschneiden. Weiter beim Großschiff-Thema. Behoben 29.11.: Die Schlepper ziehen es erst über Eck hinter die Pierspitze, dann dreht es (`tools/grossschiffe/pruefen.cjs --stufe 8`: 0 Funde auf allen 15 Küsten) |
 | K9 | Ab Stufe 5/6 liegen Kai und Pierfläche als Insel ohne Landverbindung, die Nehrungsstraße endet über Wasser (auch Küste 7 bis 9) | Thread Karten 10 bis 12 (`gelaende.js` strasseNehrung, Stufe-6-Block) |
 | K10 | Nordsee, offene Küste: Die geöffneten Schleusentore fahren in Torkammern östlich der Ostmole, die im Wasser stehen | so gelassen (Entscheidung P57: Kammer zwischen den Molen, Torkammer daneben) |
-| K11 | Offene Küsten (vor allem Nordsee mit Seeschleuse): Die Wellenbrecher auf y 212 endeten frei im Wasser, Boote hätten Schleuse und Einfahrt umfahren können | behoben: `wellenbrecher()` in gelaende.js führt ein frei endendes Wallende weiter bis Land oder schwenkt mit einem Schenkel zum Ufer; findet es keins, schließt ein Anschluss weiter innen. Teilstücke hinter einer Landzunge, die den Wall berührt, bekommen keinen Schenkel (dort liegt eine Bucht außerhalb des Hafens, Seebrücke und Naturecke behalten ihren Platz). Ab Stufe 7 schwenkt der Ostwall erst östlich von x 370 (Becken Ost bleibt frei). Nachtrag 30.11.: Auch der Anschluss hält sich aus dem Becken heraus (lief vorher auf Küste 3 Seed 7, 7/8, 10/5 bei x 284 über Steg E; Test in gelaendeform.test.mjs); findet er östlich davon kein Ufer, bleibt der Wall vor dem Becken frei im Wasser. Durchlass-, Boot- und Landmessung (`tools/fahrwasser-pruefen.cjs`) ohne neue Treffer; Land-Treffer an FK01/FK02 (Kutter am Kai, Stufe 5) bestanden schon vorher |
+| K11 | Offene Küsten (vor allem Nordsee mit Seeschleuse): Die Wellenbrecher auf y 212 endeten frei im Wasser, Boote hätten Schleuse und Einfahrt umfahren können | behoben: `wellenbrecher()` in gelaende.js führt ein frei endendes Wallende weiter bis Land oder schwenkt mit einem Schenkel zum Ufer; findet es keins, schließt ein Anschluss weiter innen. Teilstücke hinter einer Landzunge, die den Wall berührt, bekommen keinen Schenkel (dort liegt eine Bucht außerhalb des Hafens, Seebrücke und Naturecke behalten ihren Platz). Ab Stufe 7 schwenkt der Ostwall erst östlich von x 370 (Becken Ost bleibt frei). Nachtrag 30.11.: Auch der Anschluss hält sich aus dem Becken heraus (lief vorher auf Küste 3 Seed 7, 7/8, 10/5 bei x 284 über Steg E; Test in gelaendeform.test.mjs); findet er östlich davon kein Ufer, bleibt der Wall vor dem Becken frei im Wasser. Durchlass-, Boot- und Landmessung (`tools/fahrwasser-pruefen.cjs`) ohne neue Treffer; Land-Treffer an FK01/FK02 (Kutter am Kai, Stufe 5) bestanden schon vorher; behoben 30.11.: ohne freies Wasser achteraus legen kleine Boote von der Seite an und drehen auf freiem Wasser (`drehStelleQuerab` in boat-anim.js) |
 
 Geprüft und in Ordnung: Namen und Texte der Küsten (Watt mit Prielen und Halligen, Förde mit Hafen am inneren Ende, Haken mit Leuchtturm), Molen und Wellenbrecher statt Durchstich auf allen 3 x 3 Karten, Stege und Liegeplätze im Wasser, Bojen und Ankerplätze, Seezugänge, Großschiffpiers im tiefen Wasser, Großschiffe 0 Funde auf 7 bis 9 (Seeds 1 bis 3).
 

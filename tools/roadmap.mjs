@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Erzeugt aus docs/roadmap.md die Übersichten der Roadmap:
 //   - web/roadmap/daten.json       Daten für die interaktive Seite (Pages: /roadmap/)
-//   - docs/roadmap-fortschritt.svg Fortschrittsbild für die README
-//   - README.md                    Abschnitt zwischen <!-- roadmap:start --> und <!-- roadmap:end -->
+//   - docs/roadmap-fortschritt.svg Fortschrittsbild (in README.de.md als Bild eingebunden)
+// Die READMEs bekommen keinen erzeugten Abschnitt mehr, sie verlinken nur die Seite
+// https://hafenmeister.jorven.de/roadmap/ (seit Dezember 2026).
 //
 // Aufruf im Hauptordner:
-//   node tools/roadmap.mjs            schreibt alle drei Dateien
+//   node tools/roadmap.mjs            schreibt beide Dateien
 //   node tools/roadmap.mjs --pruefen  schreibt nichts, Fehler, wenn etwas veraltet ist
 //   node tools/roadmap.mjs --json     gibt nur die Daten aus (zum Nachsehen)
 //
@@ -26,11 +27,8 @@ const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..');
 const QUELLE = join(WURZEL, 'docs/roadmap.md');
 const ZIEL_JSON = join(WURZEL, 'web/roadmap/daten.json');
 const ZIEL_SVG = join(WURZEL, 'docs/roadmap-fortschritt.svg');
-const ZIEL_README = join(WURZEL, 'README.md');
 const BILDER = join(WURZEL, 'docs/roadmap-bilder.json');
-const BILDER_ORDNER = 'web/roadmap/bilder';
 const REPO = 'https://github.com/hjorven/hafenmeister';
-const SEITE = 'https://hjorven.github.io/hafenmeister/roadmap/';
 
 export const STATUS = {
   erledigt: { name: 'erledigt', farbe: '#23897d' },
@@ -297,81 +295,6 @@ export function svg(daten) {
   return t.join('\n') + '\n';
 }
 
-// ---------- README ----------
-
-function balken(z) {
-  const n = 10;
-  const voll = Math.round(anteil(z) * n);
-  return '█'.repeat(voll) + '░'.repeat(n - voll);
-}
-
-function prLinks(liste) {
-  return liste.map((n) => `[#${n}](${REPO}/pull/${n})`).join(' ');
-}
-
-export function readmeAbschnitt(daten) {
-  const g = daten.gesamt;
-  const r = [];
-  r.push('<!-- roadmap:start -->');
-  r.push('<!-- Dieser Abschnitt wird aus docs/roadmap.md erzeugt (tools/roadmap.mjs). Bitte dort ändern, nicht hier. -->');
-  r.push('## Roadmap');
-  r.push('');
-  r.push(`**[Roadmap interaktiv ansehen](${SEITE})**: alle Pakete mit Filter nach Welle und Status, Suche und den Einzelpunkten je Paket. Quelle ist [docs/roadmap.md](docs/roadmap.md).`);
-  r.push('');
-  r.push(`<a href="${SEITE}"><img src="docs/roadmap-fortschritt.svg" alt="Fortschritt der Roadmap: ${g.erledigt} von ${g.alle - g.entfaellt} Paketen erledigt" width="100%"></a>`);
-  r.push('');
-  r.push('| Welle | Thema | Fortschritt | erledigt | angefangen | offen |');
-  r.push('|---|---|---|---|---|---|');
-  for (const w of daten.wellen) {
-    const z = w.zaehler;
-    const link = `${SEITE}#welle=${w.nr}`;
-    r.push(`| [${w.nr === 99 ? '-' : w.nr}](${link}) | ${w.titel} | \`${balken(z)}\` ${Math.round(anteil(z) * 100)} % | ${z.erledigt} | ${z.teilweise + z.arbeit} | ${z.offen + z.frage} |`);
-  }
-  r.push('');
-  if (daten.neueBilder.length) {
-    r.push('**Neueste Bilder aus dem Spiel** (antippen öffnet das Paket):');
-    r.push('');
-    r.push('<table><tr>');
-    daten.neueBilder.slice(0, 6).forEach((nr, i) => {
-      const b = daten.bilder[nr];
-      const pk = b.pakete[0];
-      const ziel = pk ? `${SEITE}#paket=${pk}` : SEITE;
-      if (i && i % 3 === 0) r.push('</tr><tr>');
-      r.push(`<td width="33%" valign="top"><a href="${ziel}"><img src="${BILDER_ORDNER}/${b.datei}" alt="${esc(b.titel || '')}" width="100%"></a><br><sub>${esc([b.pakete.join(', '), b.titel, b.pr ? `PR ${b.pr}` : ''].filter(Boolean).join(' · '))}</sub></td>`);
-    });
-    r.push('</tr></table>');
-    r.push('');
-  }
-  for (const w of daten.wellen) {
-    const z = w.zaehler;
-    const name = w.nr === 99 ? w.titel : `Welle ${w.nr}: ${w.titel}`;
-    r.push(`<details><summary><b>${esc(name)}</b> (${z.erledigt} von ${z.alle - z.entfaellt} erledigt)</summary>`);
-    r.push('');
-    r.push('| Paket | Titel | Status | PRs |');
-    r.push('|---|---|---|---|');
-    for (const id of w.pakete) {
-      const p = daten.pakete.find((x) => x.id === id);
-      const st = p.status === 'erledigt' ? '**erledigt**' : STATUS[p.status].name;
-      r.push(`| [${p.id}](${SEITE}#paket=${p.id}) | ${p.titel.replace(/\|/g, '/')} | ${st} | ${prLinks(p.prs.slice(-4))} |`);
-    }
-    r.push('');
-    r.push('</details>');
-    r.push('');
-  }
-  r.push('<!-- roadmap:end -->');
-  return r.join('\n');
-}
-
-export function readmeEinsetzen(readme, abschnitt) {
-  const a = readme.indexOf('<!-- roadmap:start -->');
-  const e = readme.indexOf('<!-- roadmap:end -->');
-  if (a >= 0 && e > a) return readme.slice(0, a) + abschnitt + readme.slice(e + '<!-- roadmap:end -->'.length);
-  // Noch kein Abschnitt: vor "## Wegweiser" einsetzen, sonst ans Ende
-  const w = readme.indexOf('\n## Wegweiser');
-  if (w >= 0) return readme.slice(0, w + 1) + abschnitt + '\n\n' + readme.slice(w + 1);
-  return readme.trimEnd() + '\n\n' + abschnitt + '\n';
-}
-
 // ---------- Hauptteil ----------
 
 export function erzeuge(md, st = { datum: '', commit: '' }, bilder = [], merges = []) {
@@ -429,7 +352,6 @@ function main() {
   const dateien = [
     [ZIEL_JSON, JSON.stringify(daten, null, 1) + '\n'],
     [ZIEL_SVG, svg(daten)],
-    [ZIEL_README, readmeEinsetzen(readFileSync(ZIEL_README, 'utf8'), readmeAbschnitt(daten))],
   ];
   // Datum und Commit allein machen nichts veraltet: Vergleich ohne Stand
   const ohneStand = (s) => s.replace(/"stand": \{[^}]*\}/, '').replace(/"merges": \[[\s\S]*?\n \]/, '').replace(/ · Stand [0-9.]+/, '');

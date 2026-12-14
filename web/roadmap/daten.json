@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "29.11.2026",
-  "commit": "d491be0"
+  "datum": "14.12.2026",
+  "commit": "10d5f00"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -121,10 +121,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    4,
-    23,
-    68,
-    69
+    20,
+    61,
+    62
    ]
   },
   {
@@ -213,7 +212,7 @@
    ],
    "status": "erledigt",
    "bilder": [
-    36
+    31
    ]
   },
   {
@@ -268,8 +267,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    5,
-    6
+    4,
+    5
    ]
   },
   {
@@ -297,7 +296,7 @@
    ],
    "status": "erledigt",
    "bilder": [
-    7
+    6
    ]
   },
   {
@@ -321,10 +320,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    8,
-    9,
-    24,
-    25
+    7,
+    21,
+    22
    ]
   },
   {
@@ -347,8 +345,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    10,
-    11
+    8,
+    9
    ]
   },
   {
@@ -370,8 +368,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    12,
-    13
+    10,
+    11
    ]
   },
   {
@@ -394,8 +392,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    26,
-    27
+    23,
+    24
    ]
   },
   {
@@ -415,7 +413,7 @@
    ],
    "status": "erledigt",
    "bilder": [
-    14
+    12
    ]
   },
   {
@@ -436,8 +434,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    15,
-    16
+    13,
+    14
    ]
   },
   {
@@ -465,9 +463,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    31,
-    32,
-    67
+    27,
+    28,
+    60
    ]
   },
   {
@@ -492,10 +490,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    17,
-    18,
-    28,
-    29
+    15,
+    25,
+    26
    ]
   },
   {
@@ -523,10 +520,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    42,
-    43,
-    47,
-    48
+    37,
+    41,
+    42
    ]
   },
   {
@@ -552,10 +548,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    33,
-    34,
-    35,
-    76
+    29,
+    30,
+    69
    ]
   },
   {
@@ -575,8 +570,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    38,
-    39
+    33,
+    34
    ]
   },
   {
@@ -595,8 +590,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    49,
-    50
+    43,
+    44
    ]
   },
   {
@@ -618,8 +613,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    72,
-    73
+    65,
+    66
    ]
   },
   {
@@ -646,9 +641,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    45,
-    46,
-    51
+    39,
+    40,
+    45
    ]
   },
   {
@@ -672,9 +667,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    85,
-    86,
-    124
+    77,
+    78,
+    116
    ]
   },
   {
@@ -694,8 +689,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    59,
-    60
+    53,
+    54
    ]
   },
   {
@@ -713,8 +708,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    65,
-    66
+    58,
+    59
    ]
   },
   {
@@ -732,8 +727,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    52,
-    53
+    46,
+    47
    ]
   },
   {
@@ -751,8 +746,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    98,
-    99
+    90,
+    91
    ]
   },
   {
@@ -787,8 +782,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    102,
-    103
+    94,
+    95
    ]
   },
   {
@@ -807,9 +802,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    83,
-    84,
-    91
+    75,
+    76,
+    83
    ]
   },
   {
@@ -827,8 +822,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    57,
-    58
+    51,
+    52
    ]
   },
   {
@@ -863,8 +858,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    94,
-    95
+    86,
+    87
    ]
   },
   {
@@ -882,8 +877,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    96,
-    97
+    88,
+    89
    ]
   },
   {
@@ -901,8 +896,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    100,
-    101
+    92,
+    93
    ]
   },
   {
@@ -920,8 +915,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    87,
-    88
+    79,
+    80
    ]
   },
   {
@@ -939,8 +934,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    89,
-    90
+    81,
+    82
    ]
   },
   {
@@ -958,8 +953,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    92,
-    93
+    84,
+    85
    ]
   },
   {
@@ -978,8 +973,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    55,
-    56
+    49,
+    50
    ]
   },
   {
@@ -1000,9 +995,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    131,
-    132,
-    133
+    122,
+    123,
+    124
    ]
   },
   {
@@ -1021,8 +1016,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    122,
-    123
+    114,
+    115
    ]
   },
   {
@@ -1042,8 +1037,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    112,
-    113
+    104,
+    105
    ]
   },
   {
@@ -1062,8 +1057,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    129,
-    130
+    120,
+    121
    ]
   },
   {
@@ -1083,8 +1078,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    104,
-    105
+    96,
+    97
    ]
   },
   {
@@ -1102,8 +1097,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    106,
-    107
+    98,
+    99
    ]
   },
   {
@@ -1121,8 +1116,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    108,
-    109
+    100,
+    101
    ]
   },
   {
@@ -1141,8 +1136,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    114,
-    115
+    106,
+    107
    ]
   },
   {
@@ -1177,8 +1172,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    110,
-    111
+    102,
+    103
    ]
   },
   {
@@ -1196,8 +1191,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    120,
-    121
+    112,
+    113
    ]
   },
   {
@@ -1215,8 +1210,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    116,
-    117
+    108,
+    109
    ]
   },
   {
@@ -1253,9 +1248,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    40,
-    41,
-    44
+    35,
+    36,
+    38
    ]
   },
   {
@@ -1283,16 +1278,15 @@
    ],
    "status": "erledigt",
    "bilder": [
-    125,
-    126,
-    127,
-    128
+    117,
+    118,
+    119
    ]
   },
   {
    "id": "P58",
    "titel": "Online mit Supabase",
-   "inhalt": "Hafenname, Bestenliste, Gastboote; erst wenn alles lokal fertig ist",
+   "inhalt": "Hafenname und Bestenliste für den Wochenhafen (Spielidee 14.12.2026: kleinster Teil mit echtem Mehrwert, Gastboote anderer Spieler nicht in 1.0); erst wenn alles lokal fertig ist, vorher Audit C08",
    "thread": "neu, zuletzt",
    "welle": 5,
    "prs": [],
@@ -1321,10 +1315,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    61,
-    62,
-    63,
-    64
+    55,
+    56,
+    57
    ]
   },
   {
@@ -1342,8 +1335,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    118,
-    119
+    110,
+    111
    ]
   },
   {
@@ -1384,8 +1377,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    19,
-    22
+    16,
+    19
    ]
   },
   {
@@ -1424,8 +1417,8 @@
    ],
    "status": "erledigt",
    "bilder": [
-    20,
-    21
+    17,
+    18
    ]
   },
   {
@@ -1483,10 +1476,9 @@
    ],
    "status": "erledigt",
    "bilder": [
-    30,
-    37,
-    54,
-    80
+    32,
+    48,
+    72
    ]
   },
   {
@@ -1520,7 +1512,7 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    135
+    126
    ]
   },
   {
@@ -1537,8 +1529,8 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    134,
-    139
+    125,
+    130
    ]
   },
   {
@@ -1555,9 +1547,9 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    136,
-    137,
-    138
+    127,
+    128,
+    129
    ]
   },
   {
@@ -1574,27 +1566,29 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    143,
-    144,
-    145
+    134,
+    135,
+    136
    ]
   },
   {
    "id": "P72",
    "titel": "Stufe 9 Werfthafen",
-   "inhalt": "Werft mit Schiffslift, großes Winterlager",
-   "thread": "neu",
+   "inhalt": "Werft mit Schiffslift, großes Winterlager; Entscheidung der Stufe: welche Schiffe im Winter in die Werft",
+   "thread": "in Arbeit (PR 517)",
    "welle": 6,
-   "prs": [],
+   "prs": [
+    517
+   ],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
+   "status": "arbeit",
    "bilder": []
   },
   {
    "id": "P73",
-   "titel": "Stufe 10 Hafenverbund und Hafenkarten",
-   "inhalt": "modules.verbund, SAVE_VERSION 4 mit Migration (3 ist seit P21 das Logbuch), Übernahme alter Häfen, Kurzrechnung mit Abgleichstest, Standortwechsel",
+   "titel": "Stufe 10 Zweiter Hafen",
+   "inhalt": "Übernahme aus drei Postkarten (Küste, Meer, Startstufe 3 oder 4), Hafenkarten zum Wechseln, eine Kasse; modules.verbund mit SAVE_VERSION 5 und Migration (4 ist seit P44 die Hafenflagge), höchstens drei Häfen; ruhende Häfen bringen je Spieltag einen festen Ertrag (Hälfte ihres Schnitts der letzten fünf Tage, nie bei geschlossenem Spiel), Test: Ertrag nie über dem Schnitt des aktiven Spiels; Speichern an der Nordsee ohne Abweichung nachgewiesen",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1605,8 +1599,8 @@
   },
   {
    "id": "P74",
-   "titel": "Stufe 11 Gästeweitergabe und Törngäste",
-   "inhalt": "volle Häfen schicken weiter, Törngäste von Hafen zu Hafen",
+   "titel": "Stufe 11 Hafenprofil und Törngäste",
+   "inhalt": "Profil für den zweiten Hafen: Yacht-, Traditions-, Fischerei- oder Familienhafen (im Winter einmal änderbar); Törngäste mit Törnkarte und Bonus, wenn beide Häfen zu ihren Wünschen passen; volle Häfen schicken Abgewiesene ohne Rufabzug in den Schwesterhafen",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1617,8 +1611,8 @@
   },
   {
    "id": "P75",
-   "titel": "Stufe 12 Hafenprofile",
-   "inhalt": "Yacht-, Traditions-, Fischerei-, Familienhafen",
+   "titel": "Stufe 12 Zweiter Hafen wächst",
+   "inhalt": "Ausbaustufe 5 mit dem Gebäude des Profils (Regattazentrum, Museumskai, Fischmarkt, Strandbad)",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1629,20 +1623,20 @@
   },
   {
    "id": "P76",
-   "titel": "Stufe 13 Regattawoche",
-   "inhalt": "Regattawoche über den Verbund",
+   "titel": "Stufe 13 Großes Fest",
+   "inhalt": "Großereignis des Profils einmal je Saison (Regattawoche, Holzbootwoche, Kutterkorso, Hafenfest), aus den Ereignissen von P24, P38 und P89 gebaut; Plätze freihalten, Gäste lenken",
    "thread": "neu",
    "welle": 6,
    "prs": [],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
    "id": "P77",
-   "titel": "Stufe 14 Nordseehafen",
-   "inhalt": "Nordsee-Standort mit Tide aus P57",
+   "titel": "Stufe 14 Dritter Hafen",
+   "inhalt": "Übernahme am anderen Meer als der zweite Hafen (Nordsee mit Tide aus P57 oder Ostsee), eigenes Profil",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1653,8 +1647,8 @@
   },
   {
    "id": "P78",
-   "titel": "Stufe 15 Offshore-Hafen",
-   "inhalt": "Windpark, Crew-Transfer-Katamarane, Serviceschiff",
+   "titel": "Stufe 15 Offshore-Basis und Großschiff-Kalender",
+   "inhalt": "Crew-Transfer-Katamarane morgens hinaus, abends zurück; Großschiff-Kalender (Pierzeiten verteilen) auf den festen Plätzen pier, marine und game.boatAnim.hindernis",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1665,8 +1659,8 @@
   },
   {
    "id": "P79",
-   "titel": "Stufe 16 Kreuzfahrthafen",
-   "inhalt": "zweite Pier, Wechselhafen",
+   "titel": "Stufe 16 Kreuzfahrt-Wechselhafen",
+   "inhalt": "zweite Kreuzfahrtpier, Schiff bleibt bis abends, Gäste reisen an; Entscheidung: Kreuzfahrer gegen Offshore an der Pier",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1677,8 +1671,8 @@
   },
   {
    "id": "P80",
-   "titel": "Stufe 17 und 18 Marinehafen und Großseglertreffen",
-   "inhalt": "Marinestützpunkt groß, jährliches Großseglertreffen",
+   "titel": "Stufe 17 und 18 Marinestützpunkt und Großseglertreffen",
+   "inhalt": "Flottenbesuche, Segelschulschiffe, Tag der offenen Tür (17); jährliche Einlaufparade unter Segeln über alle drei Häfen mit Feuerwerk (18)",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1689,13 +1683,11 @@
   },
   {
    "id": "P81",
-   "titel": "Stufe 19 Kanalhafen",
-   "inhalt": "Küstentyp 16 Kanal (11 bis 15 sind seit PR 300 echte Küsten), Schleuse, Kanalverkehr",
+   "titel": "Stufe 19 Revierzentrale",
+   "inhalt": "ein Kalender und ein Hafensignal für alle drei Häfen; Lotsenboot und Schlepper begleiten Großschiffe (Modelle aus dem alten Kanalplan); der Kanalhafen mit Küstentyp 16 kommt erst nach 1.0",
    "thread": "neu",
    "welle": 6,
-   "prs": [
-    300
-   ],
+   "prs": [],
    "abschnitt": "Welle 6: Ausbau Stufe 7 bis 20 (nach Welle 4 und P57)",
    "punkte": [],
    "status": "offen",
@@ -1704,7 +1696,7 @@
   {
    "id": "P82",
    "titel": "Stufe 20 Hafenimperium",
-   "inhalt": "Abschlussfeier, Endlosspiel über den Verbund, Schlussabgleich tools/balance.mjs --bis 20",
+   "inhalt": "Abschlussfeier mit Kamerafahrt durch alle drei Häfen, Endlosspiel über den Verbund, Schlussabgleich tools/balance.mjs --bis 20",
    "thread": "neu",
    "welle": 6,
    "prs": [],
@@ -1728,8 +1720,8 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    70,
-    71
+    63,
+    64
    ]
   },
   {
@@ -1746,8 +1738,8 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    146,
-    147
+    137,
+    138
    ]
   },
   {
@@ -1766,10 +1758,9 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    77,
-    78,
-    79,
-    81
+    70,
+    71,
+    73
    ]
   },
   {
@@ -1785,8 +1776,8 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    74,
-    75
+    67,
+    68
    ]
   },
   {
@@ -1819,7 +1810,7 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    82
+    74
    ]
   },
   {
@@ -1835,10 +1826,76 @@
    "punkte": [],
    "status": "erledigt",
    "bilder": [
-    140,
-    141,
-    142
+    131,
+    132,
+    133
    ]
+  },
+  {
+   "id": "P90",
+   "titel": "Verkehrsabnahme nachmessen",
+   "inhalt": "Zeitraffer-Serie auf aktuellem main (nach PR 523) per zeitraffer.yml; Grenzen je Lauf und Stufengruppe einziehen: hängt höchstens 5, fest höchstens 5, über Land und durch Steg 0 dauerhaft und höchstens 2 kurz, Speichern abweichend 0; Liste der Küsten über der Grenze. Küsten, auf denen Boote nach zwei Reparaturversuchen dauerhaft über Land oder durch Stege fahren, werden für neue Spiele vorübergehend nicht angeboten (Spielstände laufen weiter)",
+   "thread": "neu",
+   "welle": 7,
+   "prs": [
+    523
+   ],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P91",
+   "titel": "Hafensignal und Reede",
+   "inhalt": "ab Stufe 5 Signalmast an der Molenspitze (rot: nicht einlaufen, grün: frei), schaltet selbst; Ankommende warten an Wartebojen oder auf der Reede ohne Geduldsverlust, solange Rot steht; in der Einfahrt nur eine Richtung (schmal) oder je Bahn ein Boot nach dem anderen; Geste \"Vorrang\" für ein Boot; baut auf P66, P88 und der Abfahrtsgrenze (PR 461)",
+   "thread": "neu",
+   "welle": 7,
+   "prs": [
+    461
+   ],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P92",
+   "titel": "Zielbrett mit drei Plätzen",
+   "inhalt": "Ziel-Schild links als einziger Ort für Ziele: 1 Hafenziel (Stufenziel, im Endlosspiel Saisonziele), 2 Heute (Tagesziel aus drei Karten, das Wochenziel wird ein Stern auf diesem Platz), 3 Auftrag (höchstens einer: Fotoauftrag, Ereignis vorbereiten, seltener Besucher); Erfolge bleiben im Logbuch",
+   "thread": "in Arbeit (PR 535)",
+   "welle": 7,
+   "prs": [
+    535
+   ],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "arbeit",
+   "bilder": []
+  },
+  {
+   "id": "P93",
+   "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
+   "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
+   "thread": "neu",
+   "welle": 7,
+   "prs": [],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P94",
+   "titel": "Meldungsbudget und Abendzeile",
+   "inhalt": "Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit tools/pruefwelle/ueberladung.cjs); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche",
+   "thread": "neu",
+   "welle": 7,
+   "prs": [],
+   "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
   }
  ],
  "punkte": [
@@ -4264,8 +4321,8 @@
   {
    "code": "Bed P9",
    "text": "Stil im Plan festhalten; Rolle der Pixel-Fassung klären",
-   "status": "frage",
-   "statusText": "Frage 9; Ist-Stand im Plan festgehalten (PR 177), Entscheidung offen",
+   "status": "erledigt",
+   "statusText": "erledigt: Ist-Stand im Plan (PR 177); Frage 9 am 14.12.2026 entschieden, die Pixel-Fassung bleibt Spielerei ohne Weiterarbeit (spielidee.md Abschnitt 6)",
    "pakete": [
     "P08"
    ],
@@ -4403,8 +4460,8 @@
   {
    "code": "Q10",
    "text": "Entscheidungsliste pflegen (Tretboote, Tempo, Stil)",
-   "status": "teilweise",
-   "statusText": "Tretboote und Tempo erledigt (PR 144), weitere Entscheidungen nachgetragen (PR 177), Stil offen (Frage 9)",
+   "status": "erledigt",
+   "statusText": "erledigt: Tretboote und Tempo (PR 144), weitere Entscheidungen (PR 177), Stil und Pixel-Fassung am 14.12.2026 (plan.md Abschnitt 14)",
    "pakete": [
     "P08"
    ],
@@ -4841,30 +4898,50 @@
     "P82"
    ],
    "zaehler": {
-    "erledigt": 5,
+    "erledigt": 6,
     "teilweise": 0,
-    "arbeit": 0,
+    "arbeit": 1,
     "frage": 0,
-    "offen": 11,
+    "offen": 9,
     "entfaellt": 0,
     "alle": 16
+   }
+  },
+  {
+   "nr": 7,
+   "titel": "Spielidee vom 14.12.2026",
+   "pakete": [
+    "P90",
+    "P91",
+    "P92",
+    "P93",
+    "P94"
+   ],
+   "zaehler": {
+    "erledigt": 0,
+    "teilweise": 0,
+    "arbeit": 1,
+    "frage": 0,
+    "offen": 4,
+    "entfaellt": 0,
+    "alle": 5
    }
   }
  ],
  "gesamt": {
-  "erledigt": 75,
+  "erledigt": 76,
   "teilweise": 0,
-  "arbeit": 0,
+  "arbeit": 2,
   "frage": 0,
-  "offen": 12,
+  "offen": 14,
   "entfaellt": 1,
-  "alle": 88
+  "alle": 93
  },
  "punkteGesamt": {
-  "erledigt": 209,
-  "teilweise": 5,
+  "erledigt": 211,
+  "teilweise": 4,
   "arbeit": 0,
-  "frage": 1,
+  "frage": 0,
   "offen": 3,
   "entfaellt": 1,
   "alle": 219
@@ -4919,18 +4996,6 @@
    "nr": 3
   },
   {
-   "datei": "p03-pr112-v5-handy-willkommen.jpg",
-   "pakete": [
-    "P03"
-   ],
-   "titel": "Einstieg: Willkommen",
-   "pr": 112,
-   "geraet": "handy",
-   "datum": "2026-11-13",
-   "quelle": "einstieg/v5-handy-willkommen.png",
-   "nr": 4
-  },
-  {
    "datei": "p09-pr150-sp-neu-dialog-pc.jpg",
    "pakete": [
     "P09"
@@ -4940,7 +5005,7 @@
    "geraet": "pc",
    "datum": "2026-11-12",
    "quelle": "feature-tests/pr150/sp-neu-dialog-pc.png",
-   "nr": 5
+   "nr": 4
   },
   {
    "datei": "p09-pr150-sp-neu-dialog-handy.jpg",
@@ -4952,7 +5017,7 @@
    "geraet": "handy",
    "datum": "2026-11-12",
    "quelle": "feature-tests/pr150/sp-neu-dialog-handy.png",
-   "nr": 6
+   "nr": 5
   },
   {
    "datei": "p10-pr153-zw-iphone-s3-b2-morgen.jpg",
@@ -4964,19 +5029,7 @@
    "geraet": "handy",
    "datum": "2026-11-13",
    "quelle": "feature-tests/pr153/zw-iphone-s3-b2-morgen.png",
-   "nr": 7
-  },
-  {
-   "datei": "p11-pr158-pc-wuensche-und-funk.jpg",
-   "pakete": [
-    "P11"
-   ],
-   "titel": "Wünsche über dem Boot und Funk",
-   "pr": 158,
-   "geraet": "pc",
-   "datum": "2026-11-13",
-   "quelle": "vorschau-p11/pc-wuensche-und-funk.png",
-   "nr": 8
+   "nr": 6
   },
   {
    "datei": "p11-pr158-handy-wuensche.jpg",
@@ -4988,7 +5041,7 @@
    "geraet": "handy",
    "datum": "2026-11-13",
    "quelle": "vorschau-p11/handy-wuensche.png",
-   "nr": 9
+   "nr": 7
   },
   {
    "datei": "p12-pr151-pc-betrag-und-rundgang.jpg",
@@ -5000,7 +5053,7 @@
    "geraet": "pc",
    "datum": "2026-11-13",
    "quelle": "kassieren/pc-betrag-und-rundgang.png",
-   "nr": 10
+   "nr": 8
   },
   {
    "datei": "p12-pr151-handy-betraege-gestapelt.jpg",
@@ -5012,7 +5065,7 @@
    "geraet": "handy",
    "datum": "2026-11-13",
    "quelle": "kassieren/handy-betraege-gestapelt.png",
-   "nr": 11
+   "nr": 9
   },
   {
    "datei": "p13-pr152-handy-karten-waehlen.jpg",
@@ -5024,7 +5077,7 @@
    "geraet": "handy",
    "datum": "2026-11-13",
    "quelle": "tagesziele/handy-karten-waehlen.png",
-   "nr": 12
+   "nr": 10
   },
   {
    "datei": "p13-pr152-pc-deko-am-hafenmeisterhaus.jpg",
@@ -5036,7 +5089,7 @@
    "geraet": "pc",
    "datum": "2026-11-13",
    "quelle": "tagesziele/pc-deko-am-hafenmeisterhaus.png",
-   "nr": 13
+   "nr": 11
   },
   {
    "datei": "p15-pr159-ta-sheet.jpg",
@@ -5048,7 +5101,7 @@
    "geraet": "alle",
    "datum": "2026-11-13",
    "quelle": "feature-tests/pr159/ta-sheet.png",
-   "nr": 14
+   "nr": 12
   },
   {
    "datei": "p16-pr156-pc-regionsabschluss.jpg",
@@ -5060,7 +5113,7 @@
    "geraet": "pc",
    "datum": "2026-11-13",
    "quelle": "aufstieg/pc-regionsabschluss.png",
-   "nr": 15
+   "nr": 13
   },
   {
    "datei": "p16-pr156-handy-aufstieg-stufe3.jpg",
@@ -5072,19 +5125,7 @@
    "geraet": "handy",
    "datum": "2026-11-13",
    "quelle": "aufstieg/handy-aufstieg-stufe3.png",
-   "nr": 16
-  },
-  {
-   "datei": "p18-pr143-pc-stufe3-strom.jpg",
-   "pakete": [
-    "P18"
-   ],
-   "titel": "Bauen mit Vorschau",
-   "pr": 143,
-   "geraet": "pc",
-   "datum": "2026-11-12",
-   "quelle": "bauen/pc-stufe3-strom.png",
-   "nr": 17
+   "nr": 14
   },
   {
    "datei": "p18-pr143-handy-stufe3-ablauf.jpg",
@@ -5096,7 +5137,7 @@
    "geraet": "handy",
    "datum": "2026-11-12",
    "quelle": "bauen/handy-stufe3-ablauf.png",
-   "nr": 18
+   "nr": 15
   },
   {
    "datei": "p62-pr195-kuesten-seed1.jpg",
@@ -5108,7 +5149,7 @@
    "geraet": "pc",
    "datum": "2026-11-13",
    "quelle": "gelaende/vorschau/neu/kuesten-seed1.png",
-   "nr": 19
+   "nr": 16
   },
   {
    "datei": "p64-pr211-deko-pc-g8-4242-s6.jpg",
@@ -5120,7 +5161,7 @@
    "geraet": "pc",
    "datum": "2026-11-13",
    "quelle": "feature-tests/pr211/deko-pc-g8-4242-s6.png",
-   "nr": 20
+   "nr": 17
   },
   {
    "datei": "p64-pr204-korb-pc-g6-1-seebruecke.jpg",
@@ -5132,7 +5173,7 @@
    "geraet": "pc",
    "datum": "2026-11-13",
    "quelle": "feature-tests/pr204/korb-pc-g6-1-seebruecke.png",
-   "nr": 21
+   "nr": 18
   },
   {
    "datei": "p62-pr224-k210-pc-g4-1-weit.jpg",
@@ -5144,7 +5185,7 @@
    "geraet": "pc",
    "datum": "2026-11-13",
    "quelle": "feature-tests/pr224/k210-pc-g4-1-weit.png",
-   "nr": 22
+   "nr": 19
   },
   {
    "datei": "p03-pr225-t-iphonequer-t1-1.jpg",
@@ -5156,7 +5197,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr225/t-iphonequer-t1-1.png",
-   "nr": 23
+   "nr": 20
   },
   {
    "datei": "p11-pr227-iphone-300m-kleine-schilder.jpg",
@@ -5168,7 +5209,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "vorschau-p11/iphone-300m-kleine-schilder.png",
-   "nr": 24
+   "nr": 21
   },
   {
    "datei": "p11-pr227-pc-weit-kleine-schilder.jpg",
@@ -5180,7 +5221,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "vorschau-p11/pc-weit-kleine-schilder.png",
-   "nr": 25
+   "nr": 22
   },
   {
    "datei": "p14-pr154-pc-gaestebuch.jpg",
@@ -5192,7 +5233,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "gaestebuch/pc-gaestebuch.png",
-   "nr": 26
+   "nr": 23
   },
   {
    "datei": "p14-pr154-iphone-blasen-und-meldungen.jpg",
@@ -5204,7 +5245,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "gaestebuch/iphone-blasen-und-meldungen.png",
-   "nr": 27
+   "nr": 24
   },
   {
    "datei": "p18-pr232-p18-pc-baustelle.jpg",
@@ -5216,7 +5257,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "bauen/p18-pc-baustelle.png",
-   "nr": 28
+   "nr": 25
   },
   {
    "datei": "p18-pr232-p18-handy-baustelle.jpg",
@@ -5228,19 +5269,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "bauen/p18-handy-baustelle.png",
-   "nr": 29
-  },
-  {
-   "datei": "p66-pr228-pc-pulk-einfahrt.jpg",
-   "pakete": [
-    "P66"
-   ],
-   "titel": "Boote sammeln sich als Pulk an der Einfahrt",
-   "pr": 228,
-   "geraet": "pc",
-   "datum": "2026-11-14",
-   "quelle": "feature-tests/pr228/pulk-pc-g8-4242.png",
-   "nr": 30
+   "nr": 26
   },
   {
    "datei": "p17-pr237-pc-erstes-bauwerk.jpg",
@@ -5252,7 +5281,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr237/237-vorschau-pc.png",
-   "nr": 31
+   "nr": 27
   },
   {
    "datei": "p17-pr237-iphone-erstes-bauwerk.jpg",
@@ -5264,19 +5293,7 @@
    "geraet": "iphone",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr237/237-vorschau-iphone.png",
-   "nr": 32
-  },
-  {
-   "datei": "p20-pr245-handy-winterpause.jpg",
-   "pakete": [
-    "P20"
-   ],
-   "titel": "Winterpause: Bilanz der Saison und Winterarbeiten",
-   "pr": 245,
-   "geraet": "handy",
-   "datum": "2026-11-14",
-   "quelle": "winter/wi-handy-1-karte.png",
-   "nr": 33
+   "nr": 28
   },
   {
    "datei": "p20-pr245-quer-winterarbeiten.jpg",
@@ -5288,7 +5305,7 @@
    "geraet": "handy-quer",
    "datum": "2026-11-14",
    "quelle": "winter/wi-quer-2-auftrag.png",
-   "nr": 34
+   "nr": 29
   },
   {
    "datei": "p20-pr249-pc-winterpause.jpg",
@@ -5300,7 +5317,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr249/245-krantag-pc.png",
-   "nr": 35
+   "nr": 30
   },
   {
    "datei": "p07-pr257-handy-weiter-mit-3x.jpg",
@@ -5312,7 +5329,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "tempo/tempo-handy.png",
-   "nr": 36
+   "nr": 31
   },
   {
    "datei": "p66-pr262-zonen-und-seewege.jpg",
@@ -5324,7 +5341,7 @@
    "geraet": "karte",
    "datum": "2026-11-14",
    "quelle": "gelaende/vorschau/zonen/zonen-und-seewege.png",
-   "nr": 37
+   "nr": 32
   },
   {
    "datei": "p21-pr274-pc-logbuch-album.jpg",
@@ -5336,7 +5353,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "logbuch/pc-boote.png",
-   "nr": 38
+   "nr": 33
   },
   {
    "datei": "p21-pr274-handy-steckbrief.jpg",
@@ -5348,7 +5365,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "logbuch/handy-steckbrief.png",
-   "nr": 39
+   "nr": 34
   },
   {
    "datei": "p55-pr269-handy-geduldsring.jpg",
@@ -5360,7 +5377,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "p55/handy-1-geduldsring.png",
-   "nr": 40
+   "nr": 35
   },
   {
    "datei": "p55-pr269-pc-geduldsring.jpg",
@@ -5372,19 +5389,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "p55/pc-1-geduldsring.png",
-   "nr": 41
-  },
-  {
-   "datei": "p19-pr244-handy-gaestebuch-ruf.jpg",
-   "pakete": [
-    "P19"
-   ],
-   "titel": "Ruf schwerer: Gästebuch zeigt, was Gästen gefehlt hat",
-   "pr": 244,
-   "geraet": "handy",
-   "datum": "2026-11-14",
-   "quelle": "p19/p19-buch-handy.png",
-   "nr": 42
+   "nr": 36
   },
   {
    "datei": "p19-pr244-pc-wuensche-bootsart.jpg",
@@ -5396,7 +5401,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "p19/p19-karte-pc.png",
-   "nr": 43
+   "nr": 37
   },
   {
    "datei": "p55-pr275-handy-schlange-versorgung.jpg",
@@ -5408,7 +5413,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "p55/handy-3-schlange.png",
-   "nr": 44
+   "nr": 38
   },
   {
    "datei": "p24-pr281-handy-sturmklar.jpg",
@@ -5420,7 +5425,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "ereignisse/vorbereiten-handy-1-sturm.png",
-   "nr": 45
+   "nr": 39
   },
   {
    "datei": "p24-pr281-pc-sturm-angekuendigt.jpg",
@@ -5432,7 +5437,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "ereignisse/vorbereiten-pc-1-sturm-angekuendigt.png",
-   "nr": 46
+   "nr": 40
   },
   {
    "datei": "p19-pr279-handy-heute-voll.jpg",
@@ -5444,7 +5449,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr279/279-voll-iphone.png",
-   "nr": 47
+   "nr": 41
   },
   {
    "datei": "p19-pr279-pc-heute-voll.jpg",
@@ -5456,7 +5461,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr279/279-voll-pc.png",
-   "nr": 48
+   "nr": 42
   },
   {
    "datei": "p22-pr295-handy-erfolge.jpg",
@@ -5468,7 +5473,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "erfolge/handy-erfolge.png",
-   "nr": 49
+   "nr": 43
   },
   {
    "datei": "p22-pr295-pc-wimpel-pokale.jpg",
@@ -5480,7 +5485,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "erfolge/pc-hafen-dinge.png",
-   "nr": 50
+   "nr": 44
   },
   {
    "datei": "p24-pr281-quer-regatta-vorbei.jpg",
@@ -5492,7 +5497,7 @@
    "geraet": "handy-quer",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr281/281-regatta-ergebnis-iphonequer.png",
-   "nr": 51
+   "nr": 45
   },
   {
    "datei": "p28-pr288-handy-funk-anmeldung.jpg",
@@ -5504,7 +5509,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "funk-anmeldung/handy-anmeldung.png",
-   "nr": 52
+   "nr": 46
   },
   {
    "datei": "p28-pr288-pc-box-frei-gehalten.jpg",
@@ -5516,7 +5521,7 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "funk-anmeldung/pc-box-frei-gehalten.png",
-   "nr": 53
+   "nr": 47
   },
   {
    "datei": "p66-pr280-handy-bojen-seitlich.jpg",
@@ -5528,7 +5533,7 @@
    "geraet": "handy",
    "datum": "2026-11-14",
    "quelle": "fahrwasser/bojen-seitlich/nachher-handy-0.png",
-   "nr": 54
+   "nr": 48
   },
   {
    "datei": "p41-pr315-handy-statistik.jpg",
@@ -5540,7 +5545,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "statistik/statistik-handy.png",
-   "nr": 55
+   "nr": 49
   },
   {
    "datei": "p41-pr315-pc-saisonbilanz.jpg",
@@ -5552,7 +5557,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "statistik/winter-pc.png",
-   "nr": 56
+   "nr": 50
   },
   {
    "datei": "p33-pr314-handy-umlegen-ziehen.jpg",
@@ -5564,7 +5569,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "umlegen/handy-2-ziehen.png",
-   "nr": 57
+   "nr": 51
   },
   {
    "datei": "p33-pr314-pc-umgelegt.jpg",
@@ -5576,7 +5581,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "umlegen/pc-2-umgelegt.png",
-   "nr": 58
+   "nr": 52
   },
   {
    "datei": "p26-pr322-handy-fernglas.jpg",
@@ -5588,7 +5593,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "gesten/handy-fernglas.png",
-   "nr": 59
+   "nr": 53
   },
   {
    "datei": "p26-pr322-pc-hafenhorn.jpg",
@@ -5600,19 +5605,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "gesten/pc-hafenhorn.png",
-   "nr": 60
-  },
-  {
-   "datei": "p59-pr321-handy-doppelbox-vorschau.jpg",
-   "pakete": [
-    "P59"
-   ],
-   "titel": "Doppelbox bauen: Vorschau am Handy",
-   "pr": 321,
-   "geraet": "handy",
-   "datum": "2026-11-15",
-   "quelle": "vorschau/p59/p59-handy-1-vorschau.png",
-   "nr": 61
+   "nr": 54
   },
   {
    "datei": "p59-pr321-pc-kat-in-doppelbox.jpg",
@@ -5624,7 +5617,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "vorschau/p59/p59-pc-3-kat.png",
-   "nr": 62
+   "nr": 55
   },
   {
    "datei": "p59-pr326-handy-yachtsteg-vorschau.jpg",
@@ -5636,7 +5629,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "vorschau/p59/yachtsteg-handy-vorschau.png",
-   "nr": 63
+   "nr": 56
   },
   {
    "datei": "p59-pr326-pc-yachten-am-yachtsteg.jpg",
@@ -5648,7 +5641,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "vorschau/p59/yachtsteg-yachten.png",
-   "nr": 64
+   "nr": 57
   },
   {
    "datei": "p27-pr330-handy-paeckchen.jpg",
@@ -5660,7 +5653,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "paeckchen/p27-2-paeckchen-handy.png",
-   "nr": 65
+   "nr": 58
   },
   {
    "datei": "p27-pr330-pc-paeckchen.jpg",
@@ -5672,7 +5665,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "paeckchen/p27-2-paeckchen-pc.png",
-   "nr": 66
+   "nr": 59
   },
   {
    "datei": "p17-pr331-tagesablauf.jpg",
@@ -5684,7 +5677,7 @@
    "geraet": "alle",
    "datum": "2026-11-15",
    "quelle": "balancing/p17-teil2-pc-tagesablauf.png",
-   "nr": 67
+   "nr": 60
   },
   {
    "datei": "p03-pr335-handy-ruf-erklaert.jpg",
@@ -5696,7 +5689,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "einstieg/j5-handy-ruf.png",
-   "nr": 68
+   "nr": 61
   },
   {
    "datei": "p03-pr335-pc-ruf-erklaert.jpg",
@@ -5708,7 +5701,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "einstieg/j5-pc-ruf.png",
-   "nr": 69
+   "nr": 62
   },
   {
    "datei": "p83-pr336-handy-stegbild11-stufe5.jpg",
@@ -5720,7 +5713,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "stegbilder/p83/handy-stegbild11-stufe5.png",
-   "nr": 70
+   "nr": 63
   },
   {
    "datei": "p83-pr336-pc-stegbild4-stufe6.jpg",
@@ -5732,7 +5725,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "stegbilder/p83/pc-stegbild4-stufe6.png",
-   "nr": 71
+   "nr": 64
   },
   {
    "datei": "p23-pr340-handy-karte-werft.jpg",
@@ -5744,7 +5737,7 @@
    "geraet": "handy",
    "datum": "2026-11-15",
    "quelle": "services/handy-karte-werft.png",
-   "nr": 72
+   "nr": 65
   },
   {
    "datei": "p23-pr340-pc-tagesgaeste-kreuzfahrt.jpg",
@@ -5756,7 +5749,7 @@
    "geraet": "pc",
    "datum": "2026-11-15",
    "quelle": "services/pc-tagesgaeste-kreuzfahrt.png",
-   "nr": 73
+   "nr": 66
   },
   {
    "datei": "p86-pr342-pc-tankstelle.jpg",
@@ -5768,7 +5761,7 @@
    "geraet": "pc",
    "datum": "2026-11-16",
    "quelle": "bootsgeschichten/p86-tankstelle-pc.png",
-   "nr": 74
+   "nr": 67
   },
   {
    "datei": "p86-pr342-handy-siegerehrung.jpg",
@@ -5780,7 +5773,7 @@
    "geraet": "handy",
    "datum": "2026-11-16",
    "quelle": "bootsgeschichten/p86-siegerehrung-handy.png",
-   "nr": 75
+   "nr": 68
   },
   {
    "datei": "p20-pr347-handy-hochsaison.jpg",
@@ -5792,19 +5785,7 @@
    "geraet": "handy",
    "datum": "2026-11-20",
    "quelle": "winter/handy-hochsaison.png",
-   "nr": 76
-  },
-  {
-   "datei": "p85-pr352-pc-bauen.jpg",
-   "pakete": [
-    "P85"
-   ],
-   "titel": "Zusammenspiel Oberfläche: Bauen am PC",
-   "pr": 352,
-   "geraet": "pc",
-   "datum": "2026-11-20",
-   "quelle": "zusammenspiel/oberflaeche/pc-bauen.png",
-   "nr": 77
+   "nr": 69
   },
   {
    "datei": "p85-pr366-handy-durchstich.jpg",
@@ -5816,7 +5797,7 @@
    "geraet": "handy",
    "datum": "2026-11-21",
    "quelle": "kuesten-ausbau/handy-k1-durchstich.png",
-   "nr": 78
+   "nr": 70
   },
   {
    "datei": "p85-pr366-pc-molen.jpg",
@@ -5828,7 +5809,7 @@
    "geraet": "pc",
    "datum": "2026-11-21",
    "quelle": "kuesten-ausbau/pc-k2-molen-und-wellenbrecher.png",
-   "nr": 79
+   "nr": 71
   },
   {
    "datei": "p66-pr375-handy-ausweichen.jpg",
@@ -5840,7 +5821,7 @@
    "geraet": "handy",
    "datum": "2026-11-21",
    "quelle": "p66/ausweichen/handy-2.png",
-   "nr": 80
+   "nr": 72
   },
   {
    "datei": "p85-pr373-pc-ereignisse.jpg",
@@ -5852,7 +5833,7 @@
    "geraet": "pc",
    "datum": "2026-11-21",
    "quelle": "kuesten-ausbau/teil2/ereignisse-laeuft-pc.jpg",
-   "nr": 81
+   "nr": 73
   },
   {
    "datei": "p88-pr390-pc-bahnen.jpg",
@@ -5864,7 +5845,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "p66/bahnen/nachher-pc-1.png",
-   "nr": 82
+   "nr": 74
   },
   {
    "datei": "p32-pr393-handy-zusammen.jpg",
@@ -5876,7 +5857,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "flottillen/handy-zusammen.png",
-   "nr": 83
+   "nr": 75
   },
   {
    "datei": "p32-pr393-pc-zusammen.jpg",
@@ -5888,7 +5869,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "flottillen/pc-zusammen.png",
-   "nr": 84
+   "nr": 76
   },
   {
    "datei": "p25-pr394-handy-pinnwand.jpg",
@@ -5900,7 +5881,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "stammgaeste/handy-pinnwand.png",
-   "nr": 85
+   "nr": 77
   },
   {
    "datei": "p25-pr394-pc-stammgast.jpg",
@@ -5912,7 +5893,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "stammgaeste/pc-stammgast-wartet.png",
-   "nr": 86
+   "nr": 78
   },
   {
    "datei": "p38-pr405-pc-planer.jpg",
@@ -5924,7 +5905,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "hafenfest/pc-s4-2-planer.png",
-   "nr": 87
+   "nr": 79
   },
   {
    "datei": "p38-pr405-pc-festtag.jpg",
@@ -5936,7 +5917,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "hafenfest/pc-s4-5a-buehne.png",
-   "nr": 88
+   "nr": 80
   },
   {
    "datei": "p39-pr412-pc-slip.jpg",
@@ -5948,7 +5929,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "jugendtraining/pc-2-slip.png",
-   "nr": 89
+   "nr": 81
   },
   {
    "datei": "p39-pr412-pc-kurs.jpg",
@@ -5960,7 +5941,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "jugendtraining/pc-3-kurs.png",
-   "nr": 90
+   "nr": 82
   },
   {
    "datei": "p32-pr414-pc-einfahrt.jpg",
@@ -5972,7 +5953,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "flottillen-zusammen/pc-flottille-einfahrt.png",
-   "nr": 91
+   "nr": 83
   },
   {
    "datei": "p40-pr416-pc-besucherschiffe.jpg",
@@ -5984,7 +5965,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "besucher/01-vier-schiffe.png",
-   "nr": 92
+   "nr": 84
   },
   {
    "datei": "p40-pr416-pc-koenigsyacht.jpg",
@@ -5996,7 +5977,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "besucher/02-pc-funk-koenigsyacht.png",
-   "nr": 93
+   "nr": 85
   },
   {
    "datei": "p35-pr413-handy-preistafel.jpg",
@@ -6008,7 +5989,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "preisstufe/handy-3-gehoben.png",
-   "nr": 94
+   "nr": 86
   },
   {
    "datei": "p35-pr413-pc-tafel.jpg",
@@ -6020,7 +6001,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "preisstufe/pc-4-tafel.png",
-   "nr": 95
+   "nr": 87
   },
   {
    "datei": "p36-pr421-pc-bojenfeld.jpg",
@@ -6032,7 +6013,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "bojenfeld/pc-bojenfeld-stufe4.png",
-   "nr": 96
+   "nr": 88
   },
   {
    "datei": "p36-pr421-pc-boje-ziehen.jpg",
@@ -6044,7 +6025,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "bojenfeld/pc-boot-auf-boje-ziehen.png",
-   "nr": 97
+   "nr": 89
   },
   {
    "datei": "p29-pr420-pc-bagger.jpg",
@@ -6056,7 +6037,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "baggern/pc-3-bagger.png",
-   "nr": 98
+   "nr": 90
   },
   {
    "datei": "p29-pr420-pc-schlick.jpg",
@@ -6068,7 +6049,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "baggern/pc-6-schlick.png",
-   "nr": 99
+   "nr": 91
   },
   {
    "datei": "p37-pr408-pc-schlepp.jpg",
@@ -6080,7 +6061,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "havarie/pc-3-schlepp.png",
-   "nr": 100
+   "nr": 92
   },
   {
    "datei": "p37-pr408-handy-notruf.jpg",
@@ -6092,7 +6073,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "havarie/handy-1-notruf.png",
-   "nr": 101
+   "nr": 93
   },
   {
    "datei": "p31-pr406-pc-absaugstation.jpg",
@@ -6104,7 +6085,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "gaestewuensche/p31-pc-service-absaugstation.png",
-   "nr": 102
+   "nr": 94
   },
   {
    "datei": "p31-pr406-handy-waschhaus.jpg",
@@ -6116,7 +6097,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "gaestewuensche/p31-handy-waschhaus.png",
-   "nr": 103
+   "nr": 95
   },
   {
    "datei": "p46-pr427-pc-lichterketten.jpg",
@@ -6128,7 +6109,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "stimmung/pc-2-lichterketten-an.png",
-   "nr": 104
+   "nr": 96
   },
   {
    "datei": "p46-pr427-handy-abend.jpg",
@@ -6140,7 +6121,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "stimmung/handy-1-lichterketten-stufe6.png",
-   "nr": 105
+   "nr": 97
   },
   {
    "datei": "p47-pr428-pc-kreuzfahrt.jpg",
@@ -6152,7 +6133,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "ankuenfte/pc-kreuzfahrt-2-kamerafahrt.png",
-   "nr": 106
+   "nr": 98
   },
   {
    "datei": "p47-pr428-handy-koenigsyacht.jpg",
@@ -6164,7 +6145,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "ankuenfte/handy-koenigsyacht.png",
-   "nr": 107
+   "nr": 99
   },
   {
    "datei": "p48-pr430-pc-trinkgeld.jpg",
@@ -6176,7 +6157,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "leinen/annehmen/pc-3-trinkgeld.png",
-   "nr": 108
+   "nr": 100
   },
   {
    "datei": "p48-pr430-handy-symbol.jpg",
@@ -6188,7 +6169,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "leinen/annehmen/handy-1-symbol.png",
-   "nr": 109
+   "nr": 101
   },
   {
    "datei": "p51-pr435-pc-hafenkatze.jpg",
@@ -6200,7 +6181,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "hafentiere/pc-5-katze-herz.png",
-   "nr": 110
+   "nr": 102
   },
   {
    "datei": "p51-pr435-pc-reiher.jpg",
@@ -6212,7 +6193,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "hafentiere/pc-3-reiher.png",
-   "nr": 111
+   "nr": 103
   },
   {
    "datei": "p44-pr429-pc-hafenmast.jpg",
@@ -6224,7 +6205,7 @@
    "geraet": "pc",
    "datum": "2026-11-22",
    "quelle": "hafenflagge/pc-3-hafenmast.png",
-   "nr": 112
+   "nr": 104
   },
   {
    "datei": "p44-pr429-handy-flagge-bauen.jpg",
@@ -6236,7 +6217,7 @@
    "geraet": "handy",
    "datum": "2026-11-22",
    "quelle": "hafenflagge/handy-2-flagge-bauen.png",
-   "nr": 113
+   "nr": 105
   },
   {
    "datei": "p49-pr433-pc-flaggen.jpg",
@@ -6248,7 +6229,7 @@
    "geraet": "pc",
    "datum": "2026-11-27",
    "quelle": "signalflaggen/pc-flaggen-segelboot.png",
-   "nr": 114
+   "nr": 106
   },
   {
    "datei": "p49-pr433-handy-wissen.jpg",
@@ -6260,7 +6241,7 @@
    "geraet": "handy",
    "datum": "2026-11-27",
    "quelle": "signalflaggen/handy-lexikon.png",
-   "nr": 115
+   "nr": 107
   },
   {
    "datei": "p53-pr439-pc-lampe.jpg",
@@ -6272,7 +6253,7 @@
    "geraet": "pc",
    "datum": "2026-11-27",
    "quelle": "spaetankoemmling/pc-2-lampe.png",
-   "nr": 116
+   "nr": 108
   },
   {
    "datei": "p53-pr439-handy-kajuete.jpg",
@@ -6284,7 +6265,7 @@
    "geraet": "handy",
    "datum": "2026-11-27",
    "quelle": "spaetankoemmling/handy-4-kajuete.png",
-   "nr": 117
+   "nr": 109
   },
   {
    "datei": "p60-pr441-pc-laternen.jpg",
@@ -6296,7 +6277,7 @@
    "geraet": "pc",
    "datum": "2026-11-27",
    "quelle": "verschoenern/pc-7-nacht.png",
-   "nr": 118
+   "nr": 110
   },
   {
    "datei": "p60-pr441-handy-baenke.jpg",
@@ -6308,7 +6289,7 @@
    "geraet": "handy",
    "datum": "2026-11-27",
    "quelle": "verschoenern/handy-2-vorschau-baenke.png",
-   "nr": 119
+   "nr": 111
   },
   {
    "datei": "p52-pr440-pc-schilf.jpg",
@@ -6320,7 +6301,7 @@
    "geraet": "pc",
    "datum": "2026-11-27",
    "quelle": "naturecke/s2-natur.png",
-   "nr": 120
+   "nr": 112
   },
   {
    "datei": "p52-pr440-handy-schuetzen.jpg",
@@ -6332,7 +6313,7 @@
    "geraet": "handy",
    "datum": "2026-11-27",
    "quelle": "naturecke/handy-schutz.jpg",
-   "nr": 121
+   "nr": 113
   },
   {
    "datei": "p43-pr436-pc-postkarte.jpg",
@@ -6344,7 +6325,7 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "fotoauftraege/pc-n3-postkarte.png",
-   "nr": 122
+   "nr": 114
   },
   {
    "datei": "p43-pr436-handy-postkarte.jpg",
@@ -6356,7 +6337,7 @@
    "geraet": "handy",
    "datum": "2026-11-28",
    "quelle": "fotoauftraege/handy-n3-postkarte.png",
-   "nr": 123
+   "nr": 115
   },
   {
    "datei": "p25-pr397-handy-tagestoern.jpg",
@@ -6368,19 +6349,7 @@
    "geraet": "handy",
    "datum": "2026-11-28",
    "quelle": "stammgaeste/h9-handy-2-platzkarte.png",
-   "nr": 124
-  },
-  {
-   "datei": "p57-pr450-pc-pegellatte.jpg",
-   "pakete": [
-    "P57"
-   ],
-   "titel": "Nordsee: Pegellatte und Tidenstand oben links",
-   "pr": 450,
-   "geraet": "pc",
-   "datum": "2026-11-28",
-   "quelle": "nordsee/teil2-pc-pegellatte-hochwasser.png",
-   "nr": 125
+   "nr": 116
   },
   {
    "datei": "p57-pr450-handy-trockenfallen.jpg",
@@ -6392,7 +6361,7 @@
    "geraet": "handy",
    "datum": "2026-11-28",
    "quelle": "nordsee/teil3-handy-trockenfallen-ebbe.png",
-   "nr": 126
+   "nr": 117
   },
   {
    "datei": "p57-pr452-pc-schleuse.jpg",
@@ -6404,7 +6373,7 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "nordsee/teil4-pc-schleuse-offen.png",
-   "nr": 127
+   "nr": 118
   },
   {
    "datei": "p57-pr453-pc-seekarte.jpg",
@@ -6416,7 +6385,7 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "nordsee/teil5-pc-seekarte-frei.png",
-   "nr": 128
+   "nr": 119
   },
   {
    "datei": "p45-pr464-pc-gestaltet.jpg",
@@ -6428,7 +6397,7 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "kreativmodus/pc-4-gestalteter-hafen.png",
-   "nr": 129
+   "nr": 120
   },
   {
    "datei": "p45-pr464-handy-gestalten.jpg",
@@ -6440,7 +6409,7 @@
    "geraet": "handy",
    "datum": "2026-11-28",
    "quelle": "kreativmodus/handy-3-gestalten.png",
-   "nr": 130
+   "nr": 121
   },
   {
    "datei": "p42-pr468-handy-hafencode.jpg",
@@ -6452,7 +6421,7 @@
    "geraet": "handy",
    "datum": "2026-11-28",
    "quelle": "herausforderungen-p42/f41-handy-1-als-code-teilen.png",
-   "nr": 131
+   "nr": 122
   },
   {
    "datei": "p42-pr471-pc-herausforderung.jpg",
@@ -6464,7 +6433,7 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "herausforderungen-p42/f21-pc-1-neues-spiel.png",
-   "nr": 132
+   "nr": 123
   },
   {
    "datei": "p42-pr471-pc-wochenhafen.jpg",
@@ -6476,7 +6445,7 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "herausforderungen-p42/f42-pc-3-ergebniskarte.png",
-   "nr": 133
+   "nr": 124
   },
   {
    "datei": "p69-pr470-pc-stegschilder.jpg",
@@ -6488,7 +6457,7 @@
    "geraet": "pc",
    "datum": "2026-11-28",
    "quelle": "bedienung-p69/pc-1-stufe6-stegschilder.png",
-   "nr": 134
+   "nr": 125
   },
   {
    "datei": "p68-pr473-pc-voller-hafen.jpg",
@@ -6500,7 +6469,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "leistung-p68/pc-lod.png",
-   "nr": 135
+   "nr": 126
   },
   {
    "datei": "p70-pr477-pc-steg-e.jpg",
@@ -6512,7 +6481,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "stufe7-p70/pc-6-steg-e-belebt.png",
-   "nr": 136
+   "nr": 127
   },
   {
    "datei": "p70-pr477-pc-promenade.jpg",
@@ -6524,7 +6493,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "stufe7-p70/pc-3-promenade-laeden.png",
-   "nr": 137
+   "nr": 128
   },
   {
    "datei": "p70-pr477-handy-belegungsplan.jpg",
@@ -6536,7 +6505,7 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "stufe7-p70/handy-4-belegungsplan.png",
-   "nr": 138
+   "nr": 129
   },
   {
    "datei": "p69-pr488-handy-stegschilder.jpg",
@@ -6548,7 +6517,7 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "pruefwelle/handy/handy-stufe7-stegschilder.png",
-   "nr": 139
+   "nr": 130
   },
   {
    "datei": "p89-pr496-pc-seehunde.jpg",
@@ -6560,7 +6529,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "nordsee-p89/seehunde-pc.png",
-   "nr": 140
+   "nr": 131
   },
   {
    "datei": "p89-pr496-handy-krabbenkutter.jpg",
@@ -6572,7 +6541,7 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "nordsee-p89/kutter-handy.png",
-   "nr": 141
+   "nr": 132
   },
   {
    "datei": "p89-pr496-pc-krabbenfest.jpg",
@@ -6584,7 +6553,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "nordsee-p89/krabbenfest-pc.png",
-   "nr": 142
+   "nr": 133
   },
   {
    "datei": "p71-pr497-pc-faehre-anleger.jpg",
@@ -6596,7 +6565,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "ausbau-p71/pc-faehre-am-anleger.png",
-   "nr": 143
+   "nr": 134
   },
   {
    "datei": "p71-pr497-pc-faehre-legt-ab.jpg",
@@ -6608,7 +6577,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "ausbau-p71/pc-faehre-legt-ab.png",
-   "nr": 144
+   "nr": 135
   },
   {
    "datei": "p71-pr497-handy-faehre-anleger.jpg",
@@ -6620,7 +6589,7 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "ausbau-p71/handy-faehre-am-anleger.png",
-   "nr": 145
+   "nr": 136
   },
   {
    "datei": "p84-pr513-pc-verholen.jpg",
@@ -6632,7 +6601,7 @@
    "geraet": "pc",
    "datum": "2026-11-29",
    "quelle": "grossschiffe-verholen/pc-kueste4-verholen.png",
-   "nr": 146
+   "nr": 137
   },
   {
    "datei": "p84-pr513-handy-verholen.jpg",
@@ -6644,102 +6613,94 @@
    "geraet": "handy",
    "datum": "2026-11-29",
    "quelle": "grossschiffe-verholen/handy-kueste4-verholen.png",
-   "nr": 147
+   "nr": 138
   }
  ],
  "neueBilder": [
-  147,
-  145,
-  142,
-  139,
   138,
-  135,
-  134,
+  136,
   133,
-  131
+  130,
+  129,
+  126,
+  125,
+  124,
+  122
  ],
  "merges": [
   {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: Bilder für P84 Großschiffwege (PR 513)",
-   "pr": 514,
+   "datum": "2026-12-14",
+   "titel": "Spielidee in Plan, Ausbauplan, Roadmap und Arbeitsplan übernehmen",
+   "pr": 534,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
+   "pr": 533,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
+   "pr": 532,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
+   "pr": 531,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "README.de.md kurz, eine Spieladresse, Roadmap-Bilder begrenzt, Repo aufgeräumt",
+   "pr": 530,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Linter: ESLint für Spiel, Werkzeuge und Tests, Funde behoben",
+   "pr": 529,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "English README and architecture docs",
+   "pr": 528,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
+   "pr": 523,
    "pakete": [
-    "P84"
+    "P90"
    ]
   },
   {
-   "datum": "2026-11-29",
-   "titel": "Kreuzfahrtschiff verholt ohne Pierberührung (alle 15 Küsten, Stufe 7 und 8)",
-   "pr": 513,
+   "datum": "2026-11-30",
+   "titel": "Meldungen beim Vorspulen kürzer, nie unter 6 Sekunden",
+   "pr": 520,
    "pakete": []
   },
   {
-   "datum": "2026-11-29",
-   "titel": "Inselfähre streift Pier P nicht mehr, Großschiffprüfung zählt Stege und fremde Wannen",
-   "pr": 512,
+   "datum": "2026-11-30",
+   "titel": "Abnahme vor Stufe 9: Funde behoben, Zeitraffer auf GitHub, Härtetest bis Stufe 8",
+   "pr": 518,
    "pakete": []
   },
   {
-   "datum": "2026-11-29",
-   "titel": "Nordsee-Schwierigkeit an die Ostsee angleichen",
-   "pr": 510,
+   "datum": "2026-11-30",
+   "titel": "Nordsee Küste 4 und Kutter am Fischkai ohne Berührung",
+   "pr": 519,
    "pakete": []
   },
   {
-   "datum": "2026-11-29",
-   "titel": "Zeitraffer: Laden mit längerer Frist und zweitem Versuch",
-   "pr": 509,
+   "datum": "2026-11-30",
+   "titel": "Nordsee-Angleich nach PR 511 nachgemessen",
+   "pr": 516,
    "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Wellenbrecher an offenen Küsten bis ans Ufer führen",
-   "pr": 507,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Arbeitsplan: Prüfwelle, P71, P89 gemergt; Abnahme 0ae327e8; Nordsee über Land und Tempo, danach P72",
-   "pr": 508,
-   "pakete": [
-    "P71",
-    "P89",
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Kartenprüfung Küste 1 bis 3: Hafenort nie mehr auf einer Insel",
-   "pr": 502,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Kartenprüfung 10-12: Straßendamm zum Kai, Pieranlagen nicht mehr als Insel",
-   "pr": 503,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Roadmap-Pflege: Bilder und PR 497 für P71 Stufe 8 Fährhafen",
-   "pr": 506,
-   "pakete": [
-    "P71"
-   ]
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Kartenprüfung Küste 7 bis 9: Namen je Küste, Molen und Kaimauern an offenen Küsten, Zufahrt zum Kreuzfahrtplatz im Watt",
-   "pr": 501,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-29",
-   "titel": "Stufe 8 Fährhafen: Fähranleger und Inselfähre nach Fahrplan (P71)",
-   "pr": 497,
-   "pakete": [
-    "P71"
-   ]
   }
  ]
 }

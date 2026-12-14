@@ -16,7 +16,7 @@
 
 import {
   LOGBUCH, buchState, saeubern, katalog, fortschritt, gesehen, merken, verarbeite, saetze, zahlenText, tagTitel,
-  chronikAnsicht, masse, erstText, fehltText, tagesSatz, offeneMerk,
+  chronikAnsicht, masse, erstText, fehltText, offeneMerk,
 } from './logbuch-daten.js';
 import { bildMaler } from './logbuch-bild.js';
 import { VORRANG } from './meldungen.js';

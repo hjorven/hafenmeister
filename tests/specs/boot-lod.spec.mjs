@@ -142,7 +142,7 @@ test.describe('Detailstufen der Boote', () => {
     const tipp = await page.evaluate(() => {
       const g = window.hafenmeister, cam = g.camera.camera, v = new g.THREE.Vector3();
       const kandidaten = g.boatAnim.boats.filter((a) => g.bootLod.gesammelt(a) && String(a.id).startsWith('fuell-'));
-      let geprueft = 0, treffer = 0;
+      let geprueft = 0, treffer = 0; const fehlTipps = [];
       for (const a of kandidaten.slice(0, 15)) {
         v.set(a.x, 0.6, a.z).project(cam);
         if (Math.abs(v.x) > 0.9 || Math.abs(v.y) > 0.9) continue;
@@ -160,10 +160,10 @@ test.describe('Detailstufen der Boote', () => {
           fehlTipps.push(`${a.id} -> ${p ? p.type + ' ' + p.id : 'nichts'} [pick ${!!a.model.userData.pick} welt ${w.x.toFixed(1)},${w.z.toFixed(1)} a ${a.x.toFixed(1)},${a.z.toFixed(1)} kasten ${k ? k.layers.mask : '-'} shown ${shown} skala ${a.model.scale.x.toFixed(2)} zustand ${a.state ?? a.phase ?? '?'}]`);
         }
       }
-      return { geprueft, treffer, stand: g.bootLod.stand() };
+      return { geprueft, treffer, fehlTipps, stand: g.bootLod.stand() };
     });
     expect(tipp.geprueft, `gesammelte Boote im Bild (${JSON.stringify(tipp.stand)})`).toBeGreaterThan(3);
-    expect(tipp.treffer, 'jedes gesammelte Boot lässt sich antippen').toBe(tipp.geprueft);
+    expect(tipp.treffer, `jedes gesammelte Boot lässt sich antippen: ${tipp.fehlTipps.join(', ')}`).toBe(tipp.geprueft);
 
     // 2. Zustand ändert sich (ein Teil wird unsichtbar): wird kurz darauf neu gebacken
     const vorher = await page.evaluate(() => {

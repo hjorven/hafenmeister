@@ -13,6 +13,7 @@
 //   --bild 10          alle n Sekunden Echtzeit ein Bildschirmfoto
 //   --stufe 1          Startstufe (1 = neues Spiel; ab 2 Testmodus ?stufe=n, der nicht speichert)
 //   --bis 6            Lauf endet, wenn diese Stufe erreicht und ihr Ziel erfüllt ist
+//   --danach 10        bei --bis 7 oder höher: Lauf endet so viele Spieltage nach dem Erreichen der Stufe
 //   --gelaende n / --seed s / --stegbild n / --landbild n   werden an die Adresse gehängt (?gelaende=n usw.)
 //   --revier nordsee   neuer Hafen an der Nordsee wie über "Neues Spiel" (Nordsee frei, Startgeld aus Ruf 4 Anker)
 //   --web web          Ordner mit dem Spiel (Standard web/ im Repo)
@@ -36,6 +37,7 @@ const MINUTEN = Number(opt('minuten', 120));   // ganzes Spiel rund 115 min (5-M
 const BILD_S = Number(opt('bild', 10));
 const START = Number(opt('stufe', 1));
 const BIS = Number(opt('bis', 6));
+const DANACH = Number(opt('danach', 10));
 const WEB = path.resolve(opt('web', path.join(REPO, 'web')));
 const OUT = path.resolve(opt('out', path.join(require('os').tmpdir(), 'zeitraffer')));
 // Saisonlänge für die Speicherprüfung (economy.js zeit.saisonTage, 16 seit PR 331)
@@ -234,7 +236,9 @@ const PROBE = () => {
   // Land nur, wo Rechnung (istWasser) und Bild (gezeichnetes Netz, bildwasser.cjs) beide Land zeigen:
   // am Ufer weichen sie um bis zu eine Rasterzelle ab (P87, docs/zeitraffer.md "Bild und istWasser")
   const wasser = (x, z) => (G.landschaft?.istWasser ? G.landschaft.istWasser(x, z) : true) || window.__bildWasser?.(x, z) === true;
-  const ziele = []; G.stege?.group?.traverse((o) => { if (o.isMesh && o.visible && !(o.material?.transparent && (o.material.opacity ?? 1) < 0.5)) ziele.push(o); });
+  // Nur feste Teile: durchsichtige Flächen (eingefärbte Platzfläche, Bauplatz) sind Markierungen. An der Nordsee
+  // schwimmt die Platzfläche mit dem Pegel und lag bei Flut über 0,15 m: jedes liegende Boot zählte "durch Steg" (P90)
+  const ziele = []; G.stege?.group?.traverse((o) => { if (o.isMesh && o.visible && !o.material?.transparent) ziele.push(o); });
   const steg = (x, z) => { W.ray.set(new T.Vector3(x, 20, z), new T.Vector3(0, -1, 0)); return W.ray.intersectObjects(ziele, false).find((t) => t.point.y > 0.15) || null; };
   const out = { land: [], steg: [], fest: [], ueberlapp: [], haengt: [], pulk: [], lange: [], sim: [], n: bs.length };
   const ruhig = new Set(['moored', 'waiting', 'idle']);
@@ -355,7 +359,7 @@ if (require.main !== module) return;
 
   const query = `?testtempo=${TEMPO}${START > 1 ? `&stufe=${START}` : ''}${EXTRA}`;
   R = { geraet: GERAET, tempo: TEMPO, query, start: new Date().toISOString(), commit: null,
-    verlauf: [], kaeufe: [], stufen: [], bilder: [], logbuch: {}, treffer: { land: {}, steg: {}, fest: {}, ueberlapp: {}, haengt: {}, pulk: {}, lange: {}, sim: {} },
+    verlauf: [], kaeufe: [], stufen: [], bilder: [], logbuch: {}, treffer: { land: {}, steg: {}, fest: {}, ueberlapp: {}, haengt: {}, pulk: {}, lange: {}, sim: {} }, jeBoot: { land: {}, steg: {} },
     nahbilder: [], speichern: [], wetter: {}, leistung: [], ende: null };
   try { R.commit = fs.readFileSync(path.join(WEB, 'version.txt'), 'utf8').trim(); } catch { /* lokal */ }
 
@@ -387,7 +391,7 @@ if (require.main !== module) return;
   }
 
   const t0 = Date.now(); const ende = t0 + MINUTEN * 60000;
-  let naechstesBild = 0; let naechsteProbe = 0; let bildNr = 0; let letzteStufe = null; let speicherNachTag = 10;   // dann jede Saison (16 Tage), rund sechsmal in einem Spiel von etwa 100 Tagen
+  let naechstesBild = 0; let naechsteProbe = 0; let probeNr = 0; let bildNr = 0; let letzteStufe = null; let speicherNachTag = 10;   // dann jede Saison (16 Tage), rund sechsmal in einem Spiel von etwa 100 Tagen
   let letzteMessung = null; const messAbschnitte = [];
   const nahZaehler = {};
 
@@ -468,7 +472,7 @@ if (require.main !== module) return;
     if (START <= 1 && zustand.tag >= speicherNachTag) { speicherNachTag += SAISON; await speichernPruefen(`Tag ${zustand.tag}, mitten im Spiel (${zustand.phase})`); }
 
     if (w >= naechsteProbe) {
-      naechsteProbe = w + 2000;
+      naechsteProbe = w + 2000; probeNr++;
       const p = await page.evaluate(`(${PROBE})()`);
       R.leistung.push({ w: zustand.w, fps: +p.fps.toFixed(1), tempo: p.spielzeitJeSek ? Math.round(p.spielzeitJeSek) : null, boote: p.n, ereignis: zustand.ereignis, stufe: zustand.stufe });
       for (const k of ['land', 'steg', 'fest', 'ueberlapp', 'haengt', 'pulk', 'lange', 'sim']) for (const e of p[k] ?? []) {
@@ -476,6 +480,13 @@ if (require.main !== module) return;
           : (k === 'fest' || k === 'ueberlapp') ? `${e.a} + ${e.b} (${e.g}, ${e.st})` : `${e.id} (${e.g}, ${e.st}${e.platz ? ', ' + e.platz : ''})`;
         const m = R.treffer[k][n] ||= { mal: 0, erst: `Stufe ${zustand.stufe}, Tag ${zustand.tag}`, p: e.p?.map((v) => Math.round(v)), stufe: zustand.stufe, ...(e.kette ? { kette: e.kette } : {}) };
         m.mal++;
+        // Über Land und durch Steg je Boot: in wie vielen Proben nacheinander (je 2 s Echtzeit) und insgesamt.
+        // tools/zeitraffer/grenzen.cjs trennt damit kurz und dauerhaft (docs/zeitraffer.md "Grenzen der Abnahme")
+        if ((k === 'land' || k === 'steg') && e.id) {
+          const d = ((R.jeBoot ||= { land: {}, steg: {} })[k][e.id] ||= { mal: 0, folge: 0, jetzt: 0, letzte: -9, stufe: zustand.stufe, erst: m.erst, p: m.p, wer: n, bild: null });
+          d.jetzt = d.letzte === probeNr - 1 ? d.jetzt + 1 : 1; d.letzte = probeNr; d.mal++;
+          if (d.jetzt > d.folge) { d.folge = d.jetzt; d.stufe = zustand.stufe; }
+        }
         if (e.n) m.n = Math.max(m.n || 0, e.n);
         // Nahbild: höchstens zwei je Art und Stufe
         const nk = `${k}-${zustand.stufe}`;
@@ -488,7 +499,7 @@ if (require.main !== module) return;
           await page.evaluate((q) => { const G = window.hafenmeister; const r = G.canvas.getBoundingClientRect(); const v = new G.THREE.Vector3(q[0], 0, q[1]).project(G.camera.camera); const d = document.createElement('div'); d.className = '__ring'; Object.assign(d.style, { position: 'fixed', left: (r.left + (v.x + 1) / 2 * r.width - 40) + 'px', top: (r.top + (1 - v.y) / 2 * r.height - 40) + 'px', width: '80px', height: '80px', border: '3px solid #e0201a', borderRadius: '50%', zIndex: 99999, pointerEvents: 'none' }); document.body.appendChild(d); const st = document.createElement('style'); st.className = '__ring'; st.textContent = 'body > *:not(#game):not(.__ring), #game > *:not(#stage) { visibility: hidden !important; }'; document.head.appendChild(st); }, e.p);
           const b = await bildschirmfoto(`${GERAET}-nah-${k}-s${zustand.stufe}-${nahZaehler[nk]}`, `${k}: ${n}, Stufe ${zustand.stufe}, Tag ${zustand.tag}`);
           R.nahbilder.push({ ...b, art: k, wer: n, stufe: zustand.stufe, tag: zustand.tag });
-          m.bild = b.datei;
+          m.bild = b.datei; if (R.jeBoot?.[k]?.[e.id]) R.jeBoot[k][e.id].bild ||= b.datei;
           await page.evaluate(() => { document.querySelectorAll('.__ring').forEach((x) => x.remove()); const G = window.hafenmeister; G.camera.reset(); G.setPaused(false); });
         }
       }
@@ -499,7 +510,13 @@ if (require.main !== module) return;
       bildNr++;
       R.bilder.push({ ...(await bildschirmfoto(`${GERAET}-${String(bildNr).padStart(4, '0')}`, `Stufe ${zustand.stufe}, Tag ${zustand.tag}, ${zustand.phase === 'day' ? 'Tag' : 'Abend'}, ${Math.round(zustand.geld)} €${zustand.ereignis ? ', ' + zustand.ereignis : ''}`)), w: zustand.w, stufe: zustand.stufe, tag: zustand.tag });
     }
-    if (zustand.stufe >= BIS && zustand.ziel?.ok) { R.ende = `Ziel der Stufe ${zustand.stufe} erreicht an Tag ${zustand.tag}`; break; }
+    // Bis Stufe 6: Ende, sobald das Ziel erfüllt ist. Ab Stufe 7 (Stufe 8 hat kein eigenes Ziel vor P72)
+    // noch DANACH Spieltage in der letzten Stufe weiterspielen, damit sie wirklich gespielt wird.
+    if (zustand.stufe >= BIS && (BIS <= 6 ? zustand.ziel?.ok : true)) {
+      if (BIS <= 6) { R.ende = `Ziel der Stufe ${zustand.stufe} erreicht an Tag ${zustand.tag}`; break; }
+      R.bisErreicht ??= zustand.tag;
+      if (zustand.tag >= R.bisErreicht + DANACH) { R.ende = `Stufe ${zustand.stufe} an Tag ${R.bisErreicht} erreicht, ${DANACH} Tage weitergespielt bis Tag ${zustand.tag}`; break; }
+    }
     await page.waitForTimeout(700);
   }
   if (!R.ende) { const v = tz(); R.ende = `Zeit abgelaufen (${MINUTEN} min), erreicht: Stufe ${v?.stufe}, Tag ${v?.tag}`; }

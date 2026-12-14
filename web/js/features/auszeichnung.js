@@ -176,10 +176,12 @@ export async function init(game) {
     if (!node) return;
     node.hidden = !(game.meldungen?.darf?.('auszeichnung') ?? true);
     platzieren();
-    if (!node.hidden && !zu) zu = setTimeout(() => { zu = null; schliessen(); }, 12000);
+    if (!node.hidden && !zu) zu = setTimeout(() => { zu = null; schliessen(); }, 1000 * (game.meldungen?.dauer?.(12) ?? 12));
   }
-  game.on('sim:awardUp', (e) => { warte = e; game.meldungen?.wunsch?.('auszeichnung', VORRANG.auszeichnung ?? 60); });
-  game.on('sim:awardDown', (e) => { warte = e; game.meldungen?.wunsch?.('auszeichnung', VORRANG.auszeichnung ?? 60); });
+  // Die Karte meldet sich erst an, wenn sie wirklich kommt (zeigen): Vom Abend bis nach dem Morgen-Zettel
+  // hielt der Wunsch sonst unsichtbar den Meldeplatz besetzt, und kleinere Meldungen stauten sich (Prüfwelle Überladung).
+  game.on('sim:awardUp', (e) => { warte = e; });
+  game.on('sim:awardDown', (e) => { warte = e; });
   // Erst wenn Tagesabschluss-Karte und Morgen-Zettel weg sind (oder es keinen Abschluss gibt)
   const nachAbschluss = () => {
     if (!warte) return;

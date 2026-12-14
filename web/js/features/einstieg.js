@@ -734,7 +734,7 @@ export async function init(game) {
       const jetzt = performance.now();
       const dt = Math.min(250, Math.max(0, jetzt - hinweisTaktZuletzt));
       hinweisTaktZuletzt = jetzt;
-      if (!tipp.hidden) hinweisRest -= dt;
+      if (!tipp.hidden) hinweisRest -= game.meldungen?.uhr?.(dt, 20) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js)
       if (hinweisRest <= 0) { schliesseHinweis(); return; }
       // Solange eine andere Meldung vorgeht, wartet der Tipp ausgeblendet
       tipp.hidden = !ruhig || !darf();

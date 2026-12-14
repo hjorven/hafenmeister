@@ -70,6 +70,28 @@ export const PLATZ = [
 ];
 
 /**
+ * Kleine Neuigkeiten (Prüfwelle Überladung, 29.11.2026): Neu im Logbuch, Neu im Hafenwissen, Post eines Stammgasts,
+ * Bewertungen außerhalb des Bildes. Sie kamen im laufenden Spiel bis zu 15-mal am Tag und lösten einander im
+ * Sekundentakt ab. Nach jeder, die gestanden hat, ist eine Atempause von RUHE_MS; was in der Zeit dazukommt, wartet
+ * und wird in der Meldung des Moduls zusammengezählt ("3 neu im Logbuch"). Wichtigere Meldungen sind nicht betroffen.
+ */
+export const RUHE_BIS_VORRANG = 24;   // Vorrang bis einschließlich: post, logbuch, wissen, gaestebuch
+export const RUHE_MS = 20000;
+export const ruhig = (w) => w.vorrang > 0 && w.vorrang <= RUHE_BIS_VORRANG;
+
+/**
+ * Anzeigezeit und Tempo (Prüfwelle Überladung, 29.11.2026): Meldungen zählen ihre Zeit in echten Sekunden, ein Spieltag
+ * dauert bei 3x aber nur 100 s. Dort war der Meldeplatz über 90 % der Zeit belegt. Beim Vorspulen läuft die Uhr der
+ * längeren Meldungen darum schneller, um die Wurzel des Tempos (3x: 1,7-mal, 8x: 2,8-mal), aber nie unter LESEN_S
+ * Sekunden Anzeige. Funk, Besucher und alle Entscheidungen bleiben sichtbar, nur kürzer. Bei 1x ändert sich nichts.
+ */
+export const LESEN_S = 6;
+export function tempoFaktor(speed, gesamtSek) {
+  if (!(speed > 1) || !(gesamtSek > LESEN_S)) return 1;
+  return Math.max(1, Math.min(Math.sqrt(speed), gesamtSek / LESEN_S));
+}
+
+/**
  * Welche Meldung darf stehen? wuensche: [{ id, vorrang, seit }]. Gibt die id zurück (oder null).
  * Höchster Vorrang gewinnt, bei Gleichstand der ältere Wunsch.
  */
@@ -84,6 +106,11 @@ export function waehle(wuensche) {
 export function init(game) {
   const wuensche = new Map();   // id -> { id, vorrang, seit }
   let zaehler = 0;
+  let ruheBis = 0;               // bis wann (performance.now) kleine Neuigkeiten pausieren
+  const uhr = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  // Wer darf überhaupt gewählt werden: in der Atempause keine kleinen Neuigkeiten (passive Räte wie "Als Nächstes" schon)
+  const waehlbar = (liste) => (uhr() < ruheBis ? liste.filter((w) => !ruhig(w) || passivId(w.id)) : liste);
+  let passivId = () => false;
 
   const sichtbar = (e) => {
     if (!e || e.hidden || e.closest('[hidden]')) return false;
@@ -128,7 +155,7 @@ export function init(game) {
     style.textContent = regeln.join('\n');
     document.head.append(style);
     const merke = () => {
-      const steht = waehle(alle()) || '';
+      const steht = waehle(waehlbar(alle())) || '';
       if ((document.body.dataset.hmMeldung || '') !== steht) {
         if (steht) document.body.dataset.hmMeldung = steht; else delete document.body.dataset.hmMeldung;
       }
@@ -154,6 +181,7 @@ export function init(game) {
   }
   const ids = new Set(PLATZ.map((p) => p.id));
   const passiv = new Set(PLATZ.filter((p) => p.passiv).map((p) => p.id));
+  passivId = (id) => passiv.has(id);
   function umhaengen() {
     for (const p of PLATZ) {
       const e = document.querySelector(p.sel);
@@ -227,9 +255,10 @@ export function init(game) {
     }
     // Zähler: wie viele kurze Meldungen außer der stehenden noch warten
     const liste = alle();
-    const steht = waehle(liste);
+    const steht = waehle(waehlbar(liste));
     // "Als Nächstes" (passiv) ist ein stehender Rat, keine wartende Meldung: zählt nicht mit
-    const n = liste.filter((w) => ids.has(w.id) && w.id !== steht && !passiv.has(w.id)).length;
+    // Kleine Neuigkeiten (ruhig) zählen nicht mit: sonst stand fast immer ein "+5" am Rand (Prüfwelle Überladung)
+    const n = liste.filter((w) => ids.has(w.id) && w.id !== steht && !passiv.has(w.id) && !ruhig(w)).length;
     // Nur an einer sichtbaren Meldung (eine offene Karte blendet die stehende Meldung aus, dann kein einsamer Zähler)
     const zeigt = ids.has(steht) && n > 0 && [...platz.children].some((c) => c !== zahl && sichtbar(c));
     zahl.hidden = !zeigt;
@@ -267,12 +296,26 @@ export function init(game) {
       wuensche.set(id, { id, vorrang, seit: ++zaehler });
       wechsel();
     },
-    fertig(id) { if (wuensche.delete(id)) wechsel(); },
-    darf(id) { return waehle(alle()) === id; },
+    fertig(id) {
+      const w = wuensche.get(id);
+      if (!w) return;
+      // Hat eine kleine Neuigkeit gestanden, kommt die nächste erst nach der Atempause
+      if (ruhig(w) && !passiv.has(id) && waehle(waehlbar(alle())) === id) {
+        ruheBis = uhr() + RUHE_MS;
+        if (typeof setTimeout !== 'undefined') setTimeout(wechsel, RUHE_MS + 20)?.unref?.();   // unref: Node-Tests warten nicht
+      }
+      wuensche.delete(id);
+      wechsel();
+    },
+    darf(id) { return waehle(waehlbar(alle())) === id; },
+    /** Echte Sekunden dt einer Meldung mit gesamtSek Anzeigezeit, beim Vorspulen schneller (tempoFaktor) */
+    uhr(dt, gesamtSek) { return dt * tempoFaktor(game.speed, gesamtSek); },
+    /** Anzeigezeit (Sekunden), wenn eine Meldung beim Zeigen einmal ihre Zeit festlegt (setTimeout) */
+    dauer(gesamtSek) { return gesamtSek / tempoFaktor(game.speed, gesamtSek); },
     /** Wer steht (mit Vorrang) und wer wartet; vorrang ist -Infinity, wenn nichts steht */
     stand() {
       const liste = alle();
-      const steht = waehle(liste);
+      const steht = waehle(waehlbar(liste));
       return { steht, vorrang: steht ? liste.find((w) => w.id === steht).vorrang : -Infinity, wartet: liste.map((w) => w.id) };
     },
   };

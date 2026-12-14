@@ -283,7 +283,6 @@ test('Stufenwechsel: Stufe 3 hat weniger Bojen als Stufe 2, niemand wartet an ei
   s = sim.applyTestStage(createState({ seed: 5, rules: c.rules }), c, 2);
   sim.tick(s, c, 0);
   for (let i = 0; i < spots[2]; i++) warte(s, 8100 + i, i);
-  const ruf = [...s.ratings];
   ev = stufeHoch(s);
   const weg = ev.filter((e) => e.type === 'turnedAway');
   assert.equal(weg.length, spots[2] - spots[3]);

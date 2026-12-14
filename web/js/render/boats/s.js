@@ -205,10 +205,6 @@ function cap(r) {
   return trisGeo(idx.map(([a, b, c]) => [r[a], r[b], r[c]]));
 }
 
-function offsetRing(r, dz, dy = 0, dx = 0) {
-  return r.map((p) => V(p.x + Math.sign(p.x) * 0 + dx, p.y + dy, p.z + Math.sign(p.z || 1) * dz));
-}
-
 // Baut den Rumpf in den Bucket. Gibt die Form zurück (für die Anbauten).
 function buildMonoHull(bucket, L, B, h, deck, col, zOff = 0) {
   const S = makeHullShape(L, B * (h.narrow || 1), h);

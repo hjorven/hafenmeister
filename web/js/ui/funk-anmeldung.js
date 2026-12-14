@@ -402,8 +402,8 @@ export async function init(game) {
     leuchte(steht ? ziel : null);
     if (!steht) return;
     platziere();
-    aktuell.sichtbar += dt;
     const grenze = aktuell.art === 'bestaetigt' ? BESTAETIGT_S : SICHTBAR_S;
+    aktuell.sichtbar += game.meldungen?.uhr?.(dt, grenze) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js tempoFaktor)
     if (aktuell.sichtbar >= grenze) fertig();
   }
   setInterval(takt, 250);

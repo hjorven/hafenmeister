@@ -11,7 +11,7 @@
 
 import * as vielfalt from './vielfalt.js';
 import { gelaendeform, natur, beiFormwechsel, engpassArt } from './formen.js';
-import { SEE_NORD, WELT, BEREICH, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
+import { SEE_NORD, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
 import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { region as regionNach } from './regionen.js';
 import { SEE_RUNDE } from '../../data/verkehr.js';
@@ -589,7 +589,6 @@ export function leuchttuerme() {
 export function punkt(px, py, stufe, region) {
   const g = region.gelaende;
   const wob = rauschen(px / 80, py / 60, 12) - 0.5;
-  const ausgebaut = stufe >= 3 && px >= -150 && px <= 202;
   const F = gelaendeform();
   const N = F.natur;
   let q = N.probe(px, py);
@@ -888,7 +887,9 @@ export function punkt(px, py, stufe, region) {
     // Leuchttürme im Randbereich behalten ihre Landzunge
     for (const [lx, ly] of F.leuchttuerme || []) k *= smooth(50, 140, Math.hypot(px - lx, py - ly));
     if (k > 0) {
-      const ziel = -5;
+      // Reviere mit Gezeiten: 5 m auch bei Niedrigwasser. Vorher 5 m bei mittlerem Pegel, an der Nordsee bei
+      // Ebbe 3,2 m: Korvette und Kreuzfahrtschiff (Wege bei Niedrigwasser geplant) kamen nicht mehr hinaus
+      const ziel = -5 - (g.gezeiten || 0);
       const vorher = h;
       h = h + (ziel - h) * k * k * (3 - 2 * k);
       if (vorher >= 0 && h < 0) return { h, typ: 'wasser', see: 1 };

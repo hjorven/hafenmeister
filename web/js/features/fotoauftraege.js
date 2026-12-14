@@ -764,7 +764,7 @@ async function start(game) {
   }
 
   // ------------------------------------------------------------------ Takt
-  let letzterTagErinnert = { abendrot: null, morgen: null };
+  let letzterTagErinnert = { abendrot: null, morgen: null };   // je Motiv: Auftrag, an den schon erinnert wurde
   function pruefeTag() {
     const s = st();
     if (!s || s.phase !== 'day') return;
@@ -782,14 +782,17 @@ async function start(game) {
     const s = st();
     if (!s) return;
     pruefeTag();
-    // Erinnerung, wenn das Licht passt (einmal am Tag, nur wenn der Auftrag offen ist)
+    // Erinnerung, wenn das Licht passt: einmal je Auftrag (nicht an jedem seiner drei Tage, Prüfwelle Überladung),
+    // nur wenn der Auftrag offen ist. Der Auftrag steht danach weiter im Logbuch und an der Tafel.
     if (s.phase === 'day' || s.phase === 'evening') {
       const h = stunde();
       for (const motiv of ['abendrot', 'morgen']) {
-        if (letzterTagErinnert[motiv] === s.day) continue;
-        if (!R.offen(s).some((a) => a.motiv === motiv) || !R.zeitPasst(motiv, h)) continue;
+        const a = R.offen(s).find((x) => x.motiv === motiv);
+        if (!a) continue;
+        const k = `${a.sonder ? 's' : 'a'}:${a.bis}`;
+        if (letzterTagErinnert[motiv] === k || !R.zeitPasst(motiv, h)) continue;
         if (regenJetzt() >= R.FA.foto.regenMax) continue;   // bei Regen keine Erinnerung an schönes Licht
-        letzterTagErinnert[motiv] = s.day;
+        letzterTagErinnert[motiv] = k;
         melde({ typ: 'erinnerung', motiv });
       }
     }
@@ -801,7 +804,7 @@ async function start(game) {
     box.classList.toggle('zurueck', !darf);
     const cl = document.body.classList;
     if (!darf || cl.contains('card-open') || cl.contains('building') || cl.contains('foto')) return;
-    aktuell.sichtbar += dt;
+    aktuell.sichtbar += game.meldungen?.uhr?.(dt, SICHTBAR_S) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js)
     if (aktuell.sichtbar >= SICHTBAR_S) fertig();
   }
   setInterval(takt, 250);

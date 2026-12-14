@@ -34,3 +34,52 @@ test('wunsch, darf, fertig: der Tipp wartet, bis der Zettel weg ist', () => {
   m.fertig('einstieg');
   assert.equal(m.stand().steht, null);
 });
+
+test('Kleine Neuigkeiten: nach einer, die gestanden hat, Atempause; wichtigere Meldungen kommen sofort', async () => {
+  const { RUHE_MS, ruhig } = await import('../web/js/ui/meldungen.js');
+  assert.ok(ruhig({ vorrang: VORRANG.logbuch }) && ruhig({ vorrang: VORRANG.wissen }) && ruhig({ vorrang: VORRANG.post }) && ruhig({ vorrang: VORRANG.gaestebuch }));
+  assert.ok(!ruhig({ vorrang: VORRANG.fotoauftrag }) && !ruhig({ vorrang: VORRANG.erfolg }) && !ruhig({ vorrang: VORRANG.funk }));
+  const game = {};
+  init(game);
+  const m = game.meldungen;
+  m.wunsch('logbuch', VORRANG.logbuch);
+  m.wunsch('hafenwissen', VORRANG.wissen);
+  assert.equal(m.darf('logbuch'), true);
+  m.fertig('logbuch');
+  // Atempause: Hafenwissen wartet, steht aber weiter in der Liste
+  assert.equal(m.darf('hafenwissen'), false);
+  assert.equal(m.stand().steht, null);
+  assert.ok(m.stand().wartet.includes('hafenwissen'));
+  // Ein Erfolg oder ein Funkspruch wartet nicht
+  m.wunsch('erfolg', VORRANG.erfolg);
+  assert.equal(m.darf('erfolg'), true);
+  m.fertig('erfolg');
+  assert.equal(m.darf('hafenwissen'), false);
+  // Eine Neuigkeit, die nie stand, löst keine Pause aus
+  const g2 = {};
+  init(g2);
+  g2.meldungen.wunsch('zettel', VORRANG.zettel);
+  g2.meldungen.wunsch('post', VORRANG.post);
+  g2.meldungen.fertig('post');
+  g2.meldungen.wunsch('logbuch', VORRANG.logbuch);
+  g2.meldungen.fertig('zettel');
+  assert.equal(g2.meldungen.darf('logbuch'), true);
+  assert.ok(RUHE_MS >= 10000);
+});
+
+test('Anzeigezeit beim Vorspulen: 1x unverändert, 3x und 8x kürzer, nie unter LESEN_S', async () => {
+  const { tempoFaktor, LESEN_S } = await import('../web/js/ui/meldungen.js');
+  assert.equal(tempoFaktor(1, 25), 1);
+  assert.equal(tempoFaktor(0, 25), 1);
+  assert.equal(tempoFaktor(8, 5), 1, 'kurze Meldungen bleiben, wie sie sind');
+  for (const [speed, sek] of [[3, 25], [8, 25], [3, 9], [8, 9], [8, 14], [8, 20]]) {
+    const zeit = sek / tempoFaktor(speed, sek);
+    assert.ok(zeit < sek, `${speed}x ${sek} s wird kürzer`);
+    assert.ok(zeit >= LESEN_S - 1e-9, `${speed}x ${sek} s bleibt lesbar (${zeit})`);
+  }
+  assert.ok(Math.abs(25 / tempoFaktor(3, 25) - 25 / Math.sqrt(3)) < 1e-9);
+  const game = { speed: 8 };
+  init(game);
+  assert.ok(Math.abs(game.meldungen.dauer(12) - LESEN_S) < 1e-9);
+  assert.equal(game.meldungen.uhr(1, 4), 1);
+});

@@ -13,7 +13,6 @@
 // Spiel window.__bildWasser(x, z) -> true | false | null (null: Gelände noch nicht gebaut). Das Netz
 // wird beim ersten Aufruf und nach jedem Neubau des Geländes (Stufe, Küste) neu einsortiert.
 
-/* global window, performance */
 const BILDWASSER = () => {
   const U = 0.62;
   // nur der Bereich, in dem geprüft wird: Hafen, Durchstich, Pflicht-See vor der Einfahrt (Plan x -420..460, y -60..620)

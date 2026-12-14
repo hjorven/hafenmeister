@@ -1,6 +1,6 @@
 # Hafenmeister: Spielplan
 
-Stand: 15.11.2026, Version 4; ganzes Dokument abgeglichen mit `main` bei `c0d1d93` (PR 332). Status: Abschnitt 13 sagt, was gebaut ist, was als Nächstes kommt und was nach 1.0 kommt; in den Abschnitten 3 bis 12 ist alles, was noch nicht im Spiel ist, mit **(geplant, Pnn)** markiert (Pnn = Paket der [Roadmap](roadmap.md)). Dieses Dokument ist der einzige gültige Plan. Es fasst den alten Spielplan ([archiv/plan-v1.md](archiv/plan-v1.md)), [hafen-und-schiffe.md](hafen-und-schiffe.md) und die Bestandsaufnahme zusammen und nimmt Jorvens Vision vom 11.11.2026 auf. Wo etwas widerspricht, gilt dieses Dokument.
+Stand: 14.12.2026, Version 5: die von Jorven freigegebene [Spielidee](spielidee.md) ist eingearbeitet (Leitlinien, Kernschleife, Ziele, Abschnitte 13 bis 15). Version 4 vom 15.11.2026 war abgeglichen mit `main` bei `c0d1d93` (PR 332). Status: Abschnitt 13 sagt, was gebaut ist, was als Nächstes kommt und was nach 1.0 kommt; in den Abschnitten 3 bis 12 ist alles, was noch nicht im Spiel ist, mit **(geplant, Pnn)** markiert (Pnn = Paket der [Roadmap](roadmap.md)). Dieses Dokument ist der einzige gültige Plan. Es fasst den alten Spielplan ([archiv/plan-v1.md](archiv/plan-v1.md)), [hafen-und-schiffe.md](hafen-und-schiffe.md) und die Bestandsaufnahme zusammen und nimmt Jorvens Vision vom 11.11.2026 auf. Wo etwas widerspricht, gilt dieses Dokument.
 
 `hafen-und-schiffe.md` bleibt als **Katalog** bestehen: Stufenbilder, Liegeplatzarten, Einlaufen und die 80 Schiffsmodelle mit ihren Formen. Dieses Dokument verweist dorthin, statt es zu wiederholen.
 
@@ -8,9 +8,10 @@ Stand: 15.11.2026, Version 4; ganzes Dokument abgeglichen mit `main` bei `c0d1d9
 
 | Dokument | Inhalt |
 |---|---|
-| [roadmap.md](roadmap.md) | Arbeitsliste: was fehlt, was falsch ist, was weg soll, welches Paket es erledigt (laufend gepflegt, interaktiv unter https://hjorven.github.io/hafenmeister/roadmap/) |
+| [roadmap.md](roadmap.md) | Arbeitsliste: was fehlt, was falsch ist, was weg soll, welches Paket es erledigt (laufend gepflegt, interaktiv unter https://hafenmeister.jorven.de/roadmap/) |
 | [arbeitsplan.md](arbeitsplan.md) | Was gerade läuft, bekannte Fehler, welche Pakete als Nächstes starten |
-| [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) | Planung: Stufe 7 bis 20, vom Seehafen zum Hafenverbund (noch nicht im Spiel) |
+| [spielidee.md](spielidee.md) | Geschärfte Spielidee vom 14.12.2026 mit Begründungen: Kernschleife, Zielbrett, Verkehr als Spielregel, Stufe 10 bis 20 neu geordnet (von Jorven freigegeben 14.12.2026, in diesen Plan, [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) und [roadmap.md](roadmap.md) übernommen) |
+| [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) | Planung: Stufe 7 bis 20, vom Seehafen zum Hafenverbund (Stufe 7 und 8 sind im Spiel, ab Stufe 9 geplant) |
 | [aenderungen.md](aenderungen.md) | Was ist neu im Spiel, für Spieler |
 | [ui/oberflaeche.md](ui/oberflaeche.md) | Oberfläche und Bedienung auf allen Geräten |
 | [tests.md](tests.md) | Tests, Testmodus und alle Adresszusätze |
@@ -31,10 +32,10 @@ Ein kleines, gemütliches Aufbauspiel in 3D. Du fängst mit einem Badesteg an ei
 - **Cozy:** kein Scheitern, kein Zeitdruck, keine Story, keine Figuren mit Namen. Höchstens ein kurzer Einstieg am Anfang („Der alte Steg gehört jetzt dir“).
 - **3D:** Der ganze Hafen ist eine echte 3D-Szene im Flat-Vector-Stil (flache Farben, weiche Schatten), drehbar, frei zoombar. Die Oberfläche darüber ist im Pixel-Stil (Abschnitt 10). Die Draufsichten in `docs/hafen/` sind nur Bauplan, nicht das Aussehen.
 - **Genug Tiefe, dass es interessant bleibt:** Passregel nach Länge, Breite und Tiefgang, Wünsche der Gäste, Ruf, Ausbauentscheidungen, Ereignisse, Sammelziele.
-- **Genug Inhalt für lange Zeit:** sechs Ausbaustufen, über 20 Schiffsarten, viele Services, dazu ein Logbuch zum Sammeln mit Hafenchronik (P21) und eine zweite Hafenregion, die Nordsee, für einen neuen Durchgang (P57).
+- **Genug Inhalt für lange Zeit:** acht Ausbaustufen, über 20 Schiffsarten, viele Services, dazu ein Logbuch zum Sammeln mit Hafenchronik (P21) und eine zweite Hafenregion, die Nordsee, für einen neuen Durchgang (P57).
 - **Lebendig:** Schiffe laufen sichtbar ein, legen an, werfen Leinen, bergen Segel. Möwen, Wellen, Abendlicht, Fenster, die angehen. Soundeffekte und ruhige Hintergrundmusik.
 - **Überraschend gute Steuerung:** kleine Gesten, die sich gut anfühlen (Abschnitt 8).
-- **Überall spielbar:** PC, Tablet und Handy, hoch und quer, im Browser über GitHub Pages (https://hjorven.github.io/hafenmeister/), installierbar als Web-App.
+- **Überall spielbar:** PC, Tablet und Handy, hoch und quer, im Browser über GitHub Pages (https://hafenmeister.jorven.de/), installierbar als Web-App.
 
 **Was das Spiel nicht ist**
 
@@ -51,6 +52,19 @@ Ein kleines, gemütliches Aufbauspiel in 3D. Du fängst mit einem Badesteg an ei
 - **Feste Bauplätze.** Nichts wird frei platziert. Die Stegformen kommen aus dem Katalog.
 - **Pro Ausbaustufe nur wenige neue Dinge**, damit man nie viel auf einmal lernen muss.
 - **Jede Aktion hat eine sichtbare und hörbare Antwort** (Animation plus Ton).
+
+**Leitregeln seit der Spielidee (Jorven, 14.12.2026, [spielidee.md](spielidee.md) Abschnitte 1 und 9):**
+
+> **Du liest jedes Boot, gibst ihm den richtigen Platz und lässt deinen Hafen wachsen, bis die großen Schiffe kommen.**
+
+- **Drei Säulen:** Einweisen, Ausbauen, Hafenleben. Ein neues Feature muss eine davon stärker machen; was nur "noch etwas" ist, kommt nicht ins Spiel.
+- **Verkehr vor Inhalt.** Keine neue Stufe, solange auf einer angebotenen Küste Boote dauerhaft über Land oder durch Stege fahren (Verkehrsabnahme P90).
+- **Eine Stufe, eine neue Entscheidung.** Was dazukommt (Schiffe, Gebäude), dient dieser einen Entscheidung.
+- **Je größer der Hafen, desto größer die Entscheidung.** Die Automatik nimmt Kleinarbeit ab, nie die Wahl (Abschnitt 3).
+- **Drei Zielplätze, nicht mehr** (Zielbrett, Abschnitt 9).
+- **Meldungsbudget:** eine neue Meldungsart nur, wenn eine alte dafür zusammengelegt wird.
+- **Jedes Feature kommt im normalen Spiel vor.** Was in einer Saison ohne Testadresse nie auftaucht, wird häufiger gemacht oder ruht.
+- **Nah am echten Hafen:** Jede neue Sache hat ein echtes Vorbild.
 
 ## 3. Spielablauf
 
@@ -78,7 +92,21 @@ Die kleine Entscheidung, die das Spiel trägt: Gebe ich den Stirnplatz jetzt der
 
 **Hafenbüro in vier Stufen:** 1 Hafenmeister mit Funk (Knopf „Kassieren“ und Vorschau der nächsten drei Boote, [vorschau.md](vorschau.md)), 2 Kassenautomat (kassiert S und M; große Boote zahlen persönlich mit Trinkgeld), 3 Hafenbüro (schlägt für jedes Boot die beste Box vor, goldene Raute, der Spieler bestätigt; rechnet Strom, Wasser und Duschen ab, 10 % auf jedes Liegegeld), 4 Hafenleitstelle ab Ausbaustufe 4 (volle Automatik, je Größe abschaltbar). Ohne Büro nimmt „Einfahren lassen“ die Box, die sich das Boot selbst suchen würde. Von Hand eingewiesene Gäste geben einen Viertelanker mehr.
 
-**Automatik:** Die Leitstelle weist Standardfälle selbst zu. Sonderfälle bleiben beim Spieler und werden mit einer orangen Raute hervorgehoben: Mehrrumpfboote, Sondergäste, große Schiffe und Boote, für die nur noch ein einziger Platz passt. Sie fahren erst nach 25 Sekunden an der Boje selbst ein. So bleibt die Kernentscheidung bis zum Schluss erhalten.
+**Automatik:** Die Leitstelle weist Standardfälle selbst zu. Sonderfälle bleiben beim Spieler und werden mit einer orangen Raute hervorgehoben: Mehrrumpfboote, Sondergäste, große Schiffe und Boote, für die nur noch ein einziger Platz passt. Sie fahren erst nach 25 Sekunden an der Boje selbst ein. Großschiffe werden nie automatisch zugewiesen.
+
+**Je größer der Hafen, desto größer die Entscheidung (Spielidee, 14.12.2026):** Die Kernentscheidung schrumpft mit der Automatik nicht auf Sonderfälle, sondern wandert nach oben:
+
+| Stufen | Der Spieler entscheidet über | Stand |
+|---|---|---|
+| 1 bis 3 | jedes Boot | im Spiel |
+| 4 bis 6 | Sonderfälle und Stege: Belegungsplan schon mit der Leitstelle (geplant, P93), ab Stufe 5 Vorrang am Hafensignal (geplant, P91) | Sonderfälle im Spiel |
+| 7 bis 9 | den Hafenplan: Belegungsplan je Steg, Fähre gegen Gästeverkehr, Werftplätze im Winter; je Stufe eine Entweder-oder-Wahl (geplant, P93) | Belegungsplan und Fähre im Spiel, Werft in PR 517 |
+| 10 bis 14 | die Häfen: welcher Hafen, welches Profil, Törngäste (geplant, P73 bis P77) | geplant |
+| 15 bis 20 | die großen Schiffe: Großschiff-Kalender, ab Stufe 19 für alle Häfen (geplant, P78 bis P82) | geplant |
+
+Von Hand eingewiesene Gäste geben weiter einen Viertelanker mehr; geplant ist ein kleines Zeichen, wenn die Leitstelle einen Gast schlechter platziert hat, als es möglich war (P93).
+
+**Hafensignal und Reede (geplant, P91):** Ab Stufe 5 regelt ein Signalmast an der Molenspitze Ein- und Auslaufen wie die Lichtsignale echter Häfen. Er schaltet selbst; bei Rot warten Ankommende an den Wartebojen oder auf der Reede, ohne Geduld zu verlieren. In der Einfahrt ist nur eine Richtung frei (schmal) oder je Bahn ein Boot nach dem anderen. Der Spieler kann einem Boot "Vorrang" geben. Das löst Pulks durch eine sichtbare Regel statt durch immer neue Ausweichtricks.
 
 ## 4. Ausbaustufen
 
@@ -209,7 +237,7 @@ Kleine Rückmeldungen: Haptik auf dem Handy (`navigator.vibrate`), wo verfügbar
 ## 9. Inhalt für lange Zeit
 
 - **Dauerlieger, Stammgäste und Tagesziele** (Abschnitt 9a) geben dem Alltag im Hafen Abwechslung.
-- **Logbuch** (P21, [logbuch.md](logbuch.md)): Jede Schiffsart und jedes Modell wird beim ersten Anlegen eingetragen, mit Pixelbild aus dem 3D-Modell, fehlende als Schattenriss; große Schiffe zählen, wenn man sie sieht. Dazu die Hafenchronik (jeder Tag eine Zeile), der Reiter "Geschichten" mit 65 Bootsgeschichten und die Erfolge. Bei fast 90 Modellen ein langes Sammelziel.
+- **Logbuch** (P21, [logbuch.md](logbuch.md)): Jede Schiffsart und jedes Modell wird beim ersten Anlegen eingetragen, mit Pixelbild aus dem 3D-Modell, fehlende als Schattenriss; große Schiffe zählen, wenn man sie sieht. Dazu die Hafenchronik (jeder Tag eine Zeile), der Reiter "Geschichten" mit 68 Bootsgeschichten und die Erfolge. Bei fast 90 Modellen ein langes Sammelziel.
 - **Zwei Hafenregionen (Entscheidung Jorven, 11.11.2026; Nordsee geplant, P57):** Ostsee und Nordsee. Keine länderspezifischen Regionen. Gebäude und Stimmung sind ein Mix aus deutschen, dänischen und schwedischen Häfen (rote Holzhäuser, Reetdächer, Backstein, Fachwerk), weil sich die Hafenkulturen nicht stark genug unterscheiden, um eigene Regionen zu tragen. Der erste Durchgang spielt an der Ostsee, nach dessen Abschluss wird die Nordsee frei.
 
 | Region | Landschaft | Besonderheit |
@@ -218,7 +246,8 @@ Kleine Rückmeldungen: Haptik auf dem Handy (`navigator.vibrate`), wo verfügbar
 | Nordsee | Deich, Watt, Sielhafen, Priele | Gezeiten: bei Ebbe liegen Boote trocken, Tiefgang zählt doppelt |
 
 - **Erfolge** (gebaut, P22, docs/erfolge.md): 30 Erfolge in sechs Gruppen, zum Beispiel „Großer Bahnhof“ (zwei Traditionssegler zugleich im Hafen) und „Ein Abend mit 5 Sternen“. Sie stehen im Logbuch und als Wimpel, Pokale und Schilder beim Hafenmeisterhaus.
-- **Endlosmodus** nach dem Spielziel: jede Saison vier Saisonziele mit Sternen, Belohnung und Rang (im Spiel, P16, [aufstieg.md](aufstieg.md)); Bestenliste online (geplant, P58, Abschnitt 12).
+- **Zielbrett (geplant, P92):** Das Ziel-Schild links wird der einzige Ort für Ziele, mit drei festen Plätzen: 1 Hafenziel (Stufenziel, im Endlosspiel die Saisonziele), 2 Heute (Tagesziel aus drei Karten; das Wochenziel wird ein Stern auf diesem Platz, fünf erfüllte Tagesziele in einer Woche), 3 Auftrag (höchstens einer: Fotoauftrag, Ereignis vorbereiten oder seltener Besucher). Erfolge bleiben im Logbuch und als Dinge im Hafen. Herausforderungen, Wochenhafen und Kreativmodus bleiben eigene Spielarten.
+- **Endlosmodus** nach dem Spielziel: jede Saison vier Saisonziele mit Sternen, Belohnung und Rang (im Spiel, P16, [aufstieg.md](aufstieg.md)); Bestenliste online nur für den Wochenhafen (geplant, P58, Abschnitt 12).
 
 ### 9a. Neue Features (Entscheidung Jorven, 11.11.2026)
 
@@ -251,8 +280,8 @@ Pixel-Oberfläche über der 3D-Welt (PR 119, 134, 138), auf PC, Tablet und Handy
 ```
 
 - **Oben links:** Geld und Ruf. **Oben rechts:** Übersicht und Menü (Fotomodus, Ton, Spielstand, am PC Maus und Tastatur).
-- **Links:** Schilder für Wetter, Tagesziele und das Ziel der nächsten Stufe, je mit einer Tafel zum Aufklappen.
-- **Meldeplatz:** Kurze Meldungen (Ankündigungen, Tageserlös, Bewertungen, Tipps, Erfolge, Logbuch) stehen an genau einem Platz und nacheinander, am Handy unten über Zeit und Bauen ([meldungen.md](meldungen.md)).
+- **Links:** Schilder für Wetter, Tagesziele und das Ziel der nächsten Stufe, je mit einer Tafel zum Aufklappen. Geplant (P92): ein Zielbrett mit drei Plätzen statt getrennter Ziel-Schilder.
+- **Meldeplatz:** Kurze Meldungen (Ankündigungen, Tageserlös, Bewertungen, Tipps, Erfolge, Logbuch) stehen an genau einem Platz und nacheinander, am Handy unten über Zeit und Bauen ([meldungen.md](meldungen.md)). Meldungsbudget seit 14.12.2026: je Spieltag bei 1x nicht mehr Meldungen als heute; Dauerlieger-, Stammgast- und Gästepost-Hinweise werden eine Abendzeile im Tagesabschluss (geplant, P94).
 - **Unten links:** Tag, Himmelsbalken mit Sonne und Mond, Tempo Pause, 1x, 3x, 8x. **Unten Mitte:** Kassieren, nur wenn Münzen offen sind. **Unten rechts:** Bauen.
 - **Wartende Boote** liegen sichtbar an Wartebojen und im Ankerfeld, nicht in einer Leiste.
 - **Infokarte** (`#card`): auf großen Bildschirmen rechts, sonst als Blatt von unten, am Handy quer als Seitenblatt.
@@ -261,7 +290,7 @@ Pixel-Oberfläche über der 3D-Welt (PR 119, 134, 138), auf PC, Tablet und Handy
 
 ## 11. Grafik, Ton und Animationen
 
-**Stil:** Die Welt ist Flat Vector in 3D: flache Farben ohne Texturen, weiche lange Schatten als halbdurchsichtige Flächen, Pastellwasser mit kurzen weißen Wellenstrichen. Vorbild ist [02-flat-vector-max.png](stile/bilder/02-flat-vector-max.png). Die Oberfläche darüber ist im Pixel-Stil (Abschnitt 10). Daneben gibt es eine eigene **Pixel-Fassung** des ganzen Spiels unter https://hjorven.github.io/hafenmeister/pixel/ , nach festen Regeln gezeichnet statt gefiltert ([pixel-art.md](pixel-art.md)). Ob sie das Hauptspiel wird, entscheidet Jorven (offene Frage 9 der Roadmap); bis dahin bleibt sie eine eigene Fassung.
+**Stil:** Die Welt ist Flat Vector in 3D: flache Farben ohne Texturen, weiche lange Schatten als halbdurchsichtige Flächen, Pastellwasser mit kurzen weißen Wellenstrichen. Vorbild ist [02-flat-vector-max.png](stile/bilder/02-flat-vector-max.png). Die Oberfläche darüber ist im Pixel-Stil (Abschnitt 10). Daneben gibt es eine eigene **Pixel-Fassung** des ganzen Spiels unter https://hafenmeister.jorven.de/pixel/ , nach festen Regeln gezeichnet statt gefiltert ([pixel-art.md](pixel-art.md)). Ob sie das Hauptspiel wird, entscheidet Jorven (offene Frage 9 der Roadmap); bis dahin bleibt sie eine eigene Fassung.
 
 **Kamera:** Schrägsicht, frei zoombar, frei drehbar und neigbar (PR 137, [kamera.md](kamera.md)).
 
@@ -310,7 +339,7 @@ Die Schnittstellen stehen in [grundgeruest.md](grundgeruest.md), das Veröffentl
 - **Alle Zahlen in Daten-Dateien** unter `web/js/data/`.
 - **Leistung auf Handys:** Stege, Services und Gebäude gebündelt, keine Schattenberechnung, Pixeldichte höchstens 1,5.
 - **Speichern:** nach jedem Abend, jedem Kauf und Stufenaufstieg in `localStorage`, bis zu 8 Speicherplätze mit "Neues Spiel", Papierkorb, Probe-Kopie und Export als Datei (P09, [speichern.md](speichern.md)). Safari löscht Website-Daten nach 7 Tagen ohne Besuch, deshalb ist das Spiel als Web-App installierbar (Manifest und Service Worker, startet auch offline), dann gilt das nicht.
-- **Online mit Supabase** (Nach 1.0, als letzter Schritt, P58; nichts davon ist gebaut): Hafenname, Bestenliste, Gastboote mit den Hafennamen anderer Spieler als Heimathafen. Anonyme Anmeldung, Tabelle mit Präfix `hafen_`. SQL und Verbindung stehen in [archiv/plan-v1.md](archiv/plan-v1.md#11-online-mit-supabase). Die Supabase-Bibliothek wird mit fester Version eingebunden: `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm`.
+- **Online mit Supabase** (Nach 1.0, als letzter Schritt, P58; nichts davon ist gebaut): Hafenname und Bestenliste für den Wochenhafen (seit 14.12.2026 nur das; Gastboote mit den Hafennamen anderer Spieler nicht in 1.0). Anonyme Anmeldung, Tabelle mit Präfix `hafen_`. SQL und Verbindung stehen in [archiv/plan-v1.md](archiv/plan-v1.md#11-online-mit-supabase). Die Supabase-Bibliothek wird mit fester Version eingebunden: `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm`.
 
 **Lokal testen**
 
@@ -326,43 +355,51 @@ bash tests/pruefen.sh --schnell
 
 ## 13. Stand: Gebaut, Als Nächstes, Nach 1.0
 
-Stand dieses Abschnitts: 15.11.2026, jede Zeile am Code geprüft, `main` bei `c0d1d93` (PR 332).
+Stand dieses Abschnitts: "Gebaut" am 15.11.2026 am Code geprüft (`main` bei `c0d1d93`, PR 332) und seitdem nachgetragen; "Als Nächstes" und "Nach 1.0" am 14.12.2026 nach der Spielidee neu geschrieben (`main` bei `12262c3`, PR 532).
 
-**Reihenfolge (Jorven, seit 12.11.2026):** Zuerst Gelände und Bootswege (Welle 0), dann die Grundprobleme, dann die Kernschleife, zuletzt die Extras. Seit dem 13.11. laufen neue Pakete parallel, Welle 0 behält Vorrang. Jeder Thread prüft sein Feature vor dem Weiterbauen sehr oft und mit Randfällen und schreibt auf, wo es mit anderen kollidieren kann. Was gerade läuft und was als Nächstes startet, steht im [Arbeitsplan](arbeitsplan.md); alle Punkte mit Paket und Status in der [Roadmap](roadmap.md) (interaktiv: https://hjorven.github.io/hafenmeister/roadmap/). Was für Spieler neu ist, steht in [aenderungen.md](aenderungen.md).
+**Reihenfolge (Jorven, seit 12.11.2026):** Zuerst Gelände und Bootswege (Welle 0), dann die Grundprobleme, dann die Kernschleife, zuletzt die Extras. Seit dem 13.11. laufen neue Pakete parallel, Welle 0 behält Vorrang. Jeder Thread prüft sein Feature vor dem Weiterbauen sehr oft und mit Randfällen und schreibt auf, wo es mit anderen kollidieren kann. Was gerade läuft und was als Nächstes startet, steht im [Arbeitsplan](arbeitsplan.md); alle Punkte mit Paket und Status in der [Roadmap](roadmap.md) (interaktiv: https://hafenmeister.jorven.de/roadmap/). Was für Spieler neu ist, steht in [aenderungen.md](aenderungen.md).
 
-### Gebaut (auf `main`, spielbar unter https://hjorven.github.io/hafenmeister/)
+### Gebaut (auf `main`, spielbar unter https://hafenmeister.jorven.de/)
 
 - **Grundgerüst:** 3D-Szene, freie Kamera (Neigen, Drehen, Zoomen), Startansicht je Stufe und Gerät, Modul-Lader, GitHub Pages, Web-App mit Offline-Start (Three.js mitgeliefert, P61), abgesicherte GitHub Actions (Audit C07).
 - **Gelände (Welle 0):** 15 Küsten, zehn erzeugte Küstentypen nach echten Häfen und fünf nach echten Karten (Marstrand, Punat, Shilshole Bay, Kotor, Porto Cervo), jede mit Seeweg hinaus, Bodden mit Seegatt (P62); Zonen und Seezugänge für die Wegsuche; Umgebung je Küste (P64); Marinebasis und Anlagen mit eigenen Piers (P63); Wetter und Effekte flüssig (P65). Bootswege (P66) laufen noch.
 - **Boote:** Anfahrt von weit draußen auf See aus verschiedenen Richtungen, Wartebojen seitlich neben den Stegen, Ankerfeld, Vorrang für Auslaufende (P66, PR 280, 327); Liegeplätze passgenau ohne Berührung von Steg, Kai, Land und Nachbarn ([liegeplaetze.md](liegeplaetze.md)); S, M, L, XL und XXL als 3D-Modelle, Einlaufen, Anlegen, Ablegen, Segel bergen, Vorbeifahrer, Kreuzfahrt- und Marinebesuche.
-- **Spielschleife Stufe 1 bis 6 an der Ostsee:** 5-Minuten-Tag mit Kurzhaltern und Übernachtern, 65 Bootsgeschichten, echte Liegeplatzdaten, 12 Stegbilder, Passregel, Selbst-Einfahren in die nächste freie Box (P10), Wunschplätze in Gold, Geduldsring, Ankunftsvorschau (P11), Anmeldung per Funk (P28), Liegegeld je Meter beim Festmachen mit Bezahlt-Wimpel, Grün-Rot-Schild an jeder Gastbox, Tagesausflüge, Hafenmeister-Rundgang, Umlegen liegender Boote (P33), Päckchen bei vollem Hafen (P27), Ruf über zwei Tage mit Wünschen je Bootsart und Auszeichnung (P19), Stufenziele, Abschlussziel Stufe 6 mit einem Zähler (P04), Boote auf wegfallenden Plätzen geregelt (P05).
+- **Spielschleife Stufe 1 bis 8 an der Ostsee:** 5-Minuten-Tag mit Kurzhaltern und Übernachtern, 68 Bootsgeschichten, echte Liegeplatzdaten, 12 Stegbilder, Passregel, Selbst-Einfahren in die nächste freie Box (P10), Wunschplätze in Gold, Geduldsring, Ankunftsvorschau (P11), Anmeldung per Funk (P28), Liegegeld je Meter beim Festmachen mit Bezahlt-Wimpel, Grün-Rot-Schild an jeder Gastbox, Tagesausflüge, Hafenmeister-Rundgang, Umlegen liegender Boote (P33), Päckchen bei vollem Hafen (P27), Ruf über zwei Tage mit Wünschen je Bootsart und Auszeichnung (P19), Stufenziele, Abschlussziel Stufe 6 mit einem Zähler (P04), Boote auf wegfallenden Plätzen geregelt (P05); nach der Regionsfeier Stufe 7 Hafenstadt mit Steg E, Läden an der Promenade und Belegungsplan (P70, [hafenstadt.md](hafenstadt.md)) und Stufe 8 Fährhafen mit Inselfähre nach Fahrplan (P71, [faehrhafen.md](faehrhafen.md)).
 - **Hafenbüro (P02):** Funk mit Vorschau und Knopf "Kassieren", Kassenautomat für S und M, Vorschläge, Leitstelle; Sonderfälle bleiben beim Spieler.
 - **Bauen:** Baumodus mit Vorschau, Bestätigen und "Als Nächstes", Ausbau in Abschnitten mit Baustelle über Nacht, Sparziel, Kauf zurücknehmen (P18), erstes Bauwerk geschenkt (J4), Stegprojekte, Stege nachrüsten mit Fingerstegen und Laternen (P30), Doppelboxen und Yachtsteg (P59), Versorgung, 21 Services mit eigener Wirkung (P23: Dienste, Trailerboote, Tagesgäste, Entweder-oder-Plätze, Bilanz), Angebote an Land, Großschiffpier; Gebäude, Dorf und Häuserzeile wachsen sichtbar je Stufe ([wachstum.md](wachstum.md)).
-- **Rückmeldung:** Bewertungen über dem Boot und Gästebuch (P14), Tagesabschluss als Zettel mit Karte (P15), Statistik der letzten 30 Tage und Saisonbilanz (P41), Auslastung an der Versorgung mit Schlange und Zeiger am Bildrand (P55), Feier beim Stufenaufstieg und Endlosspiel (P16), Logbuch mit Hafenchronik und Geschichten (P21), 30 Erfolge mit Dingen im Hafen (P22), ein Meldeplatz für alle kurzen Meldungen.
+- **Rückmeldung:** Bewertungen über dem Boot und Gästebuch (P14), Tagesabschluss als Zettel mit Karte (P15), Statistik der letzten 30 Tage und Saisonbilanz (P41), Auslastung an der Versorgung mit Schlange und Zeiger am Bildrand (P55), Feier beim Stufenaufstieg und Endlosspiel (P16), Logbuch mit Hafenchronik und Geschichten (P21), 38 Erfolge mit Dingen im Hafen (P22), ein Meldeplatz für alle kurzen Meldungen.
 - **Hafenleben:** Dauerlieger mit Saisonvertrag und Obergrenze (P01), Stammgäste, Tagesziele zum Auswählen (P13), Wetter an der Flagge, neun Ereignisse zum Vorbereiten mit Ergebnis und Nachspiel, Regatta mit Bahn draußen (P24), Jahreszeiten mit eigener Wirkung, Winterpause mit Winterarbeiten und Krantagen, Dauerlieger als Kunden von Kran, Werft und Segelmacher (P20), Menschen mit Wegfindung auf dem echten Gelände, Gesten Hafenhorn, Fernglas, Möwen, Wellenring und Glocke (P26), Ton und Musik, Fotomodus, Hafen schauen.
 - **Oberfläche und Technik:** Pixel-Oberfläche für alle Geräte, Tempo Pause, 1x, 3x, 8x ohne automatische Bremsung (P07), Einstieg mit Hinweisen und Hilfe (P03, J5 offen), Einstellungen für Sicht und Bewegung (P50), bis zu 8 Speicherplätze mit "Neues Spiel" (P09), eine Zahlenquelle `economy.js` mit Übersicht `docs/zahlen.md` (P06).
 - **Prüfwerkzeuge:** automatische Tests auf Handy, Tablet und PC (`tests/pruefen.sh`), Zeitraffer, Schichttest, Härtetest in 16 Extremlagen (`tests/extrem/`), Liegeplatzprüfung (`tools/liegeplaetze/pruefen.mjs`).
-- **Pixel-Fassung** als eigene Seite unter `pixel/`.
+- **Pixel-Fassung** als eigene Seite unter `pixel/`, als Spielerei ohne Weiterarbeit (14.12.2026).
 - **Balancing:** `tools/balance.mjs` mit den echten Regeln; seit P17 Teil 2 (PR 331) rund 100 Spieltage bis zum Abschluss der Ostsee (geschickt 99, gemütlich 113), 8 bis 9,5 Stunden bei 1x; Rechnung und Zeitraffer liegen 2,7 % auseinander.
 
 ### Als Nächstes
 
-- **Welle 0 abschließen:** Pulk beim gleichzeitigen Ablegen (P66), Großschiffwege an allen 15 Küsten (P84), danach Abnahme-Serie über 15 Küsten.
-- **Grundprobleme und Prüfung:** Zusammenspiel-Prüfung in drei Threads (P85), Prüfwerkzeuge auf 15 Küsten und den neuen Takt (P87), Rest des Einstiegs (J5).
-- **Extras, Welle 3 und 4:** Bootsgeschichten fertig (P86), Wind (P34), neue Wünsche (P31), Preisstufe (P35), Flottillen (P32), Stammgäste mit Wirkung (P25), danach die übrigen Pakete P29 bis P53 und P60 in der Reihenfolge des [Arbeitsplans](arbeitsplan.md).
+Reihenfolge nach der Spielidee vom 14.12.2026 ([spielidee.md](spielidee.md) Abschnitt 11, Pakete in [roadmap.md](roadmap.md) Welle 6 und 7). Jedes Paket läuft einzeln, wird für sich spielbar gemacht und mit dem Bestehenden zusammen geprüft.
+
+- **Verkehrsabnahme nachmessen (P90):** Zeitraffer-Serie auf aktuellem `main` mit festen Grenzen (hängt und fest höchstens 5, über Land und durch Steg 0 dauerhaft, Speichern ohne Abweichung). Küsten, auf denen Boote dauerhaft über Land oder durch Stege fahren, werden für neue Spiele vorübergehend nicht angeboten.
+- **Hafensignal und Reede ab Stufe 5 (P91)**, nach P90.
+- **Zielbrett mit drei Plätzen (P92)**, parallel.
+- **Stufe 9 Werfthafen (P72, PR 517)** nach P90.
+- **Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten in Stufe 7 bis 9 (P93)** nach P72.
+- **Meldungsbudget und Abendzeile (P94)** nach P92.
+
+**Ruhen (14.12.2026):** Diese Extras bleiben im Spiel, werden aber nicht weiter ausgebaut und bekommen keine neuen Meldungen: das Wochenziel als eigenes Ziel (geht im Zielbrett auf), weitere Gästewünsche (mit Stufe 9 ist die letzte freie Signalflagge vergeben), die Pixel-Fassung. Gelöscht wird nichts.
 
 ### Nach 1.0 (Welle 5 und 6)
 
-- **Nordsee** mit Deich, Watt und Gezeiten (P57).
-- **Ausbau Stufe 7 bis 20** (Welle 6, P67 bis P82, geplant in [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md), am 15.11. an den neuen Takt angepasst): Der Heimathafen wächst bis Ausbaustufe 9 (Hafenstadt, Fährhafen, Werfthafen), danach übernimmt der Spieler weitere Häfen an Ost- und Nordsee und baut einen Hafenverbund mit Spezialhäfen, Offshore-Hafen, Kreuzfahrthafen, Großseglertreffen und Kanalhafen bis Stufe 20. Nichts davon ist im Spiel.
-- **Online** mit Hafenname, Bestenliste und Gastbooten anderer Spieler (P58), als letzter Schritt, erst alles lokal.
+- **Nordsee** mit Deich, Watt und Gezeiten (P57) ist im Spiel, mit eigenem Hafenleben (P89).
+- **Ausbau Stufe 10 bis 20** (Welle 6, P73 bis P82, [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md), am 14.12.2026 neu geordnet): Kapitel "Neue Häfen" (Stufe 10 bis 14) mit höchstens drei Häfen: zweiter Hafen aus drei Postkarten, Hafenprofil und Törngäste, Profilgebäude, Großes Fest, dritter Hafen am anderen Meer. Kapitel "Große Schiffe" (Stufe 15 bis 19): Offshore-Basis mit Großschiff-Kalender, Kreuzfahrt-Wechselhafen, Marinestützpunkt, Großseglertreffen, Revierzentrale. Stufe 20 Hafenimperium. Jeder Hafen wird ganz in 3D gespielt, verlassene Häfen ruhen mit festem Ertrag. Stufe 7 (P70) und 8 (P71) sind im Spiel, Stufe 9 in PR 517.
+- **Online** nur mit Hafenname und Bestenliste für den Wochenhafen (P58), als letzter Schritt, erst alles lokal.
+- **Kanalhafen** mit Küstentyp 16, vielleicht, erst nach 1.0.
 
 ## 14. Entscheidungen
 
 | Frage | Entscheidung |
 |---|---|
-| Stil | Welt in Flat Vector 3D, Oberfläche im Pixel-Stil; Pixel-Fassung als eigene Seite (ob sie Hauptspiel wird: offen, Frage 9) |
-| Zuweisen von Hand oder automatisch | von Hand, ab Hafenbüro Vorschläge, ab Hafenleitstelle Automatik nur für Standardfälle |
+| Stil | Welt in Flat Vector 3D, Oberfläche im Pixel-Stil; die Pixel-Fassung `pixel/` bleibt Spielerei ohne Weiterarbeit (14.12.2026, beantwortet Frage 9) |
+| Zuweisen von Hand oder automatisch | von Hand, ab Hafenbüro Vorschläge, ab Hafenleitstelle Automatik nur für Standardfälle; die Entscheidung wandert mit dem Hafen nach oben (14.12.2026) |
 | "Alle kassieren" | erst ab Hafenbüro Stufe 1, vorher streicht man Münzen ein (12.11.2026) |
 | Wartende Boote | an Wartebojen oder im Ankerfeld, keine Leiste |
 | Liegegeld | beim Festmachen, bezahlte Boote tragen einen Wimpel |
@@ -378,16 +415,20 @@ Stand dieses Abschnitts: 15.11.2026, jede Zeile am Code geprüft, `main` bei `c0
 | Story und Figuren | keine, nur ein kurzer Einstieg |
 | Selbst-Einfahren | nach 8 s in die nächste oder eine der freien Boxen am Steg, nicht mehr in die knappste; Boote berühren sich dabei nie (12.11.2026) |
 | Dauerlieger | Spieler legt fest, welche Boxen Dauerplätze sind, höchstens ein Viertel der Gastboxen, Saisonpacht im Voraus (12.11.2026, Einzelheiten Roadmap P01) |
-| Feature-Vorschläge aus dem Überblick | alle 42 werden gebaut ([roadmap.md](roadmap.md)) |
+| Feature-Vorschläge aus dem Überblick | alle 42 werden gebaut ([roadmap.md](roadmap.md)); seit 14.12.2026 ruhen nur die Extras aus Abschnitt 6 der Spielidee |
 | Online | als letzter Schritt, erst alles lokal |
 | Tempo beim Vorspulen | läuft durch, nichts bremst automatisch (14.11.2026) |
 | Woher Boote kommen | von außerhalb der ganz herausgezoomten Karte über See, nie über Land, aus verschiedenen Richtungen; Wartebojen seitlich, getrennte Wege für Ein- und Ausfahrt, Ausfahrende haben Vorrang (14.11.2026) |
 | Länge eines Spieltags | 5 Minuten, mit Kurzhaltern und Bootsgeschichten (14.11.2026, PR 319) |
 | Hafen je Stufe | Gebäude, Dorf und Häuserzeile wachsen sichtbar mit (14.11.2026, PR 303) |
-| Ausbau nach Stufe 6 | bis Stufe 20 als Hafenverbund, erst geplant, gebaut nach Welle 4 und Nordsee (13.11.2026) |
+| Ausbau nach Stufe 6 | bis Stufe 20 als Hafenverbund (13.11.2026); seit 14.12.2026 höchstens drei Häfen, ruhende Häfen mit festem Ertrag statt Kurzrechnung, Kanalhafen nach 1.0 |
+| Spielidee | geschärfte Fassung [spielidee.md](spielidee.md) freigegeben, alle Empfehlungen aus ihrem Abschnitt 12 angenommen (14.12.2026) |
+| Verkehr | Hafensignal mit Reede ab Stufe 5 als Spielregel; Küsten, die die Verkehrsabnahme dauerhaft nicht schaffen, vorübergehend nicht für neue Spiele (14.12.2026) |
+| Ziele | ein Zielbrett mit drei Plätzen, das Wochenziel geht im Tagesziel auf (14.12.2026) |
+| Online | nur Hafenname und Bestenliste für den Wochenhafen (14.12.2026) |
 | Warten auf Jorven | nichts wartet; Threads entscheiden selbst und schreiben es auf (12.11.2026) |
 
-**Noch offen:** Frage 9 (Stil und Rolle der Pixel-Fassung, siehe [Roadmap](roadmap.md#offene-fragen-an-jorven)). Die Arbeitsliste steht in [roadmap.md](roadmap.md).
+**Noch offen:** keine Frage (Frage 9 am 14.12.2026 beantwortet, siehe [Roadmap](roadmap.md#offene-fragen-an-jorven)). Die Arbeitsliste steht in [roadmap.md](roadmap.md).
 
 ## 15. Bewusst weggelassen
 
@@ -396,4 +437,6 @@ Stand dieses Abschnitts: 15.11.2026, jede Zeile am Code geprüft, `main` bei `c0
 - Story, Dialoge, benannte Figuren
 - Einnahmen, während das Spiel geschlossen ist
 - Echtzeit-Mehrspieler
+- mehr als drei Häfen im Verbund, Kurzrechnung für andere Häfen (14.12.2026)
+- Kanalhafen in 1.0 (kommt vielleicht nach 1.0)
 - Spielstand über mehrere Geräte (Export und Import als Ersatz)

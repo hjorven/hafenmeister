@@ -54,7 +54,7 @@ function addAliases(state) {
   const alias = (name, key) =>
     Object.defineProperty(state, name, {
       get: () => state[key],
-      set: (v) => (state[key] = v),
+      set: (v) => { state[key] = v; },
       enumerable: false,
       configurable: true,
     });

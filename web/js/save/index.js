@@ -19,7 +19,7 @@ import { hasSave, loadGame, rohText, SAVE_VERSION, requestPersistentStorage, sto
 import { startPwa } from './pwa.js';
 import {
   openSavePanel, openStart, ensureStyle, showExportReminderIfDue, showUpdateBanner, showKaputtMeldung, showOhneSpeicherMeldung,
-  formenFuer,
+  formenFuer, formenFuerNeu,
 } from './save-panel.js';
 import * as plaetze from './plaetze.js';
 import { neuerSeed } from '../render/landschaft/formen.js';
@@ -151,7 +151,7 @@ export function init(game) {
   /** Prüft einen Stand so streng wie beim Laden (state.js), bevor er übernommen wird. */
   function pruefeStand(spiel) {
     try { deserialize(JSON.stringify(spiel)); } catch (err) {
-      throw new Error(`Dieser Hafen lässt sich nicht laden (${String(err?.message ?? err).replace(/^Spielstand /, '')}).`);
+      throw new Error(`Dieser Hafen lässt sich nicht laden (${String(err?.message ?? err).replace(/^Spielstand /, '')}).`, { cause: err });
     }
   }
 
@@ -200,9 +200,11 @@ export function init(game) {
     st.modules = st.modules ?? {};
     if (!code) {
       if (Number.isInteger(stegbild) && stegbild >= 1) st.modules.stegbild = { nr: stegbild };
-      // Küste: gewählte Form oder eine zufällige, immer mit eigenem Seed (sonst erbte das neue Spiel die alte Küste)
-      const auswahl = formenFuer(st.region);
-      const form = Number.isInteger(gelaende) && auswahl.some((f) => f.nr === gelaende) ? gelaende : auswahl[Math.floor(Math.random() * auswahl.length)].nr;
+      // Küste: gewählte Form oder eine zufällige, immer mit eigenem Seed (sonst erbte das neue Spiel die alte Küste).
+      // Der Zufall wählt nur unter Küsten, die nicht vorübergehend gesperrt sind (P90, data/kuesten-sperre.js);
+      // eine ausdrücklich übergebene Küste gilt weiter (Tests, alte Aufrufe)
+      const auswahl = formenFuer(st.region), frei = formenFuerNeu(st.region);
+      const form = Number.isInteger(gelaende) && auswahl.some((f) => f.nr === gelaende) ? gelaende : frei[Math.floor(Math.random() * frei.length)].nr;
       st.modules.gelaende = { nr: form, seed: neuerSeed(Math.random, form) };
     }
     if (!einstieg && !kreativ) st.modules.einstieg = { fertig: true, erledigt: [] };
@@ -282,7 +284,7 @@ export function init(game) {
   // P57 Teil 5: Nordsee frei (erster Ostsee-Hafen auf Stufe reviere.abStufe)
   game.on('revier:frei', () => {
     setTimeout(() => game.banner?.zeige?.('welle', 'Die Nordsee ist frei',
-      'Unter Spielstände, Neues Spiel kannst du auf der Seekarte einen Hafen an der Nordsee gründen: Ebbe und Flut, Watt und Kutter. Dein Ruf bringt Startgeld mit.', 12), 1500);
+      'Unter Spielstände, Neues Spiel: ein Hafen an der Nordsee mit Ebbe, Flut und Watt. Dein Ruf bringt Startgeld mit.', 12), 1500);
   });
 
   game.spielstand = {
