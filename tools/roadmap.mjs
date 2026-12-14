@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Erzeugt aus docs/roadmap.md die Übersichten der Roadmap:
 //   - web/roadmap/daten.json       Daten für die interaktive Seite (Pages: /roadmap/)
-//   - docs/roadmap-fortschritt.svg Fortschrittsbild für die README
-//   - README.md                    Abschnitt zwischen <!-- roadmap:start --> und <!-- roadmap:end -->
+//   - docs/roadmap-fortschritt.svg Fortschrittsbild für README.de.md
+//   - README.de.md                 Abschnitt zwischen <!-- roadmap:start --> und <!-- roadmap:end -->
 //
 // Aufruf im Hauptordner:
 //   node tools/roadmap.mjs            schreibt alle drei Dateien
@@ -26,7 +26,7 @@ const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..');
 const QUELLE = join(WURZEL, 'docs/roadmap.md');
 const ZIEL_JSON = join(WURZEL, 'web/roadmap/daten.json');
 const ZIEL_SVG = join(WURZEL, 'docs/roadmap-fortschritt.svg');
-const ZIEL_README = join(WURZEL, 'README.md');
+const ZIEL_README = join(WURZEL, 'README.de.md'); // deutsche README; README.md ist die englische Startseite ohne erzeugten Abschnitt
 const BILDER = join(WURZEL, 'docs/roadmap-bilder.json');
 const BILDER_ORDNER = 'web/roadmap/bilder';
 const REPO = 'https://github.com/hjorven/hafenmeister';
