@@ -515,12 +515,13 @@ export const ECONOMY = {
   // der Region (ziel.grossschiffBesuche oben) gilt. Kommen Stufen ab 7 dazu, bleibt der Regionsabschluss
   // hier; der Ausbau über diese Stufe hinaus geht erst nach der Regionsfeier (sim.canAdvanceStage, P67).
   verbund: { abschlussStufe: 6 },
-  // Belegungsplan (P70, features/belegungsplan.js, docs/hafenstadt.md): ab Stufe 7 mit der Hafenleitstelle legt
+  // Belegungsplan (P70, features/belegungsplan.js, docs/hafenstadt.md): seit P93 (14.12.2026) schon ab Stufe 4 mit
+  // der Hafenleitstelle (vorher ab Stufe 7), damit die Entscheidung mit dem Hafen wächst. Mit der Leitstelle legt
   // der Spieler je Steg fest, wer dort liegt. Leitstelle, Vorschläge und Selbst-Einfahren nehmen einen Steg mit
   // fremdem Plan nur, wenn sonst nichts passt. Gäste an einem Steg, dessen Plan zu ihnen passt, geben anker mehr
   // (liegen unter Gleichgesinnten). An einem Dauerliegersteg liegen keine Gäste (außer als letzte Wahl).
   // vorrang und fremd sind Punkte der Platzwahl (ein erfüllter Platz-Wunsch zählt 1000).
-  belegungsplan: { abStufe: 7, office: 4, anker: 0.25, vorrang: 300, fremd: 100000 },
+  belegungsplan: { abStufe: 4, office: 4, anker: 0.25, vorrang: 300, fremd: 100000 },
 
   // ---------------------------------------------------------------- Stegausbauten
   // Jeder Liegeplatz gehört genau einem Projekt (Start, Ausbau einer Stufe oder einem Projekt
