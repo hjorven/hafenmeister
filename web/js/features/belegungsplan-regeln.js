@@ -1,4 +1,4 @@
-// Belegungsplan je Steg (Roadmap P70, Stufe 7 Hafenstadt). Beschreibung: docs/hafenstadt.md.
+// Belegungsplan je Steg (Roadmap P70, seit P93 ab Stufe 4 mit der Leitstelle). Beschreibung: docs/hafenstadt.md.
 // Zahlen: ECONOMY.belegungsplan. Oberfläche: features/belegungsplan.js (Baumenü, Reiter Hafen).
 //
 // Ab Stufe ECONOMY.belegungsplan.abStufe mit der Hafenleitstelle (Hafenbüro-Stufe office) legt der Spieler je
@@ -137,6 +137,16 @@ export function fremdLiegend(state, ctx) {
     if (!passt(planVon(state, sim.jettyOf(berth)), boat)) n++;
   }
   return n;
+}
+
+/**
+ * Wer hat heute eingewiesen? { spieler, leitstelle, selbst, statt } aus state.stats.heute.zuweisung (sim.js moor).
+ * statt: so oft hat die Leitstelle einen Wunsch nicht erfüllt, obwohl ein anderer freier Platz ihn erfüllt hätte.
+ */
+export function zuweisungHeute(state) {
+  const h = state?.stats?.heute;
+  const z = h && h.tag === state.day ? h.zuweisung : null;
+  return { spieler: z?.spieler || 0, leitstelle: z?.leitstelle || 0, selbst: z?.selbst || 0, statt: z?.statt || 0 };
 }
 
 /**
