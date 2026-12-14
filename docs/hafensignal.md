@@ -71,6 +71,8 @@ Lokal, Stufe 5 bis 6, gleiche Seeds, Funde nur Stufe 5 und 6 (`lauf.cjs`, Grenze
 | Ostsee 6 Handy, mit Signal | 2 | 0 | 0 | 0 | 84 | 32 |
 | Ostsee 10 Handy, vorher | 54 | 16 | 3 | 1 | 522 | 32 |
 | Ostsee 10 Handy, mit Signal | 0 | 0 | 0 | 1 | 67 | 31 |
+| Ostsee 13 PC, vorher | 24 | 22 | 3 | 0 | 519 | 33 |
+| Ostsee 13 PC, mit Signal | 1 | 0 | 0 | 0 | 197 | 32 |
 
 Der Aufstieg dauert nicht länger. Die Sim-Meldung "erreicht Boje nicht" (Boot ist nach 9 Spielminuten noch nicht am Warteplatz) kommt auf Küste 6 öfter vor (12 auf 24), auf Küste 10 seltener (16 auf 13): Die Reede ist voller, neue Gäste fahren weiter hinaus.
 
