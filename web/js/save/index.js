@@ -151,7 +151,7 @@ export function init(game) {
   /** Prüft einen Stand so streng wie beim Laden (state.js), bevor er übernommen wird. */
   function pruefeStand(spiel) {
     try { deserialize(JSON.stringify(spiel)); } catch (err) {
-      throw new Error(`Dieser Hafen lässt sich nicht laden (${String(err?.message ?? err).replace(/^Spielstand /, '')}).`);
+      throw new Error(`Dieser Hafen lässt sich nicht laden (${String(err?.message ?? err).replace(/^Spielstand /, '')}).`, { cause: err });
     }
   }
 

@@ -53,7 +53,7 @@ jobs:
           fi
 
   schnell:
-    name: Pfade und Tests ohne Browser
+    name: Pfade, Linter und Tests ohne Browser
     needs: bereiche
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -67,9 +67,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
 
       - name: Pfade wie für GitHub Pages prüfen
         run: bash tools/check-pages.sh web
+
+      - name: Linter (ESLint, Regeln in eslint.config.mjs)
+        run: bash tools/lint.sh
 
       - name: Tests ohne Browser (node --test)
         env:

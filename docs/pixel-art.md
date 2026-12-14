@@ -4,7 +4,7 @@ Stand: 12.11.2026. Thread "Spiel als Pixel-Art zeichnen". Status: gebaut als eig
 
 Die Pixel-Fassung ist dasselbe Spiel in Pixel-Art. Sie liegt ganz in `web/pixel/` und ändert keine andere Datei.
 
-- Spielen: `pixel/` neben dem Spiel, online https://hjorven.github.io/hafenmeister/pixel/
+- Spielen: `pixel/` neben dem Spiel, online https://hafenmeister.jorven.de/pixel/
 - Werkstatt (Spritebögen): `pixel/werkstatt.html`
 
 ## Wie es funktioniert

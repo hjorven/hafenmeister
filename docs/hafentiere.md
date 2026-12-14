@@ -18,7 +18,7 @@ Im Hafen wohnen drei Tiere: die Hafenkatze, der Hafenhund und ein Graureiher. An
 
 ## Zum Ausprobieren
 
-`?hafentiere=katze`, `hund` oder `reiher` fährt die Kamera zum Tier, zum Beispiel `https://hjorven.github.io/hafenmeister/?stufe=3&hafentiere=hund`.
+`?hafentiere=katze`, `hund` oder `reiher` fährt die Kamera zum Tier, zum Beispiel `https://hafenmeister.jorven.de/?stufe=3&hafentiere=hund`.
 
 ## Technik
 

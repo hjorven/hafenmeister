@@ -1,5 +1,5 @@
 {
- "hinweis": "Bilder je Paket fuer die Roadmap-Seite und die README. Dateien liegen in web/roadmap/bilder/ (JPEG, hoechstens 1000 px). Neueste zuerst nach 'datum'. Pflege: Thread 'Roadmap interaktiv im Repo zeigen'.",
+ "hinweis": "Bilder je Paket fuer die Roadmap-Seite. Dateien liegen in web/roadmap/bilder/, erzeugt mit 'bash tools/roadmap-bild.sh QUELLE ZIEL.jpg' (JPEG, laengste Seite hoechstens 800 px, hoechstens 80 KB). Hoechstens 3 Bilder je Paket: beim vierten das aelteste aus Liste und Ordner nehmen. Neueste zuerst nach 'datum'. tests/roadmap.test.mjs prueft das.",
  "bilder": [
   {
    "datei": "p01-pr149-dauer-pc-g4-karte.jpg",
@@ -46,17 +46,6 @@
    "quelle": "hafenbuero/1-handy-sonderfall-raute.png"
   },
   {
-   "datei": "p03-pr112-v5-handy-willkommen.jpg",
-   "pakete": [
-    "P03"
-   ],
-   "titel": "Einstieg: Willkommen",
-   "pr": 112,
-   "geraet": "handy",
-   "datum": "2026-11-13",
-   "quelle": "einstieg/v5-handy-willkommen.png"
-  },
-  {
    "datei": "p09-pr150-sp-neu-dialog-pc.jpg",
    "pakete": [
     "P09"
@@ -88,17 +77,6 @@
    "geraet": "handy",
    "datum": "2026-11-13",
    "quelle": "feature-tests/pr153/zw-iphone-s3-b2-morgen.png"
-  },
-  {
-   "datei": "p11-pr158-pc-wuensche-und-funk.jpg",
-   "pakete": [
-    "P11"
-   ],
-   "titel": "Wünsche über dem Boot und Funk",
-   "pr": 158,
-   "geraet": "pc",
-   "datum": "2026-11-13",
-   "quelle": "vorschau-p11/pc-wuensche-und-funk.png"
   },
   {
    "datei": "p11-pr158-handy-wuensche.jpg",
@@ -187,17 +165,6 @@
    "geraet": "handy",
    "datum": "2026-11-13",
    "quelle": "aufstieg/handy-aufstieg-stufe3.png"
-  },
-  {
-   "datei": "p18-pr143-pc-stufe3-strom.jpg",
-   "pakete": [
-    "P18"
-   ],
-   "titel": "Bauen mit Vorschau",
-   "pr": 143,
-   "geraet": "pc",
-   "datum": "2026-11-12",
-   "quelle": "bauen/pc-stufe3-strom.png"
   },
   {
    "datei": "p18-pr143-handy-stufe3-ablauf.jpg",
@@ -332,17 +299,6 @@
    "quelle": "bauen/p18-handy-baustelle.png"
   },
   {
-   "datei": "p66-pr228-pc-pulk-einfahrt.jpg",
-   "pakete": [
-    "P66"
-   ],
-   "titel": "Boote sammeln sich als Pulk an der Einfahrt",
-   "pr": 228,
-   "geraet": "pc",
-   "datum": "2026-11-14",
-   "quelle": "feature-tests/pr228/pulk-pc-g8-4242.png"
-  },
-  {
    "datei": "p17-pr237-pc-erstes-bauwerk.jpg",
    "pakete": [
     "P17"
@@ -363,17 +319,6 @@
    "geraet": "iphone",
    "datum": "2026-11-14",
    "quelle": "feature-tests/pr237/237-vorschau-iphone.png"
-  },
-  {
-   "datei": "p20-pr245-handy-winterpause.jpg",
-   "pakete": [
-    "P20"
-   ],
-   "titel": "Winterpause: Bilanz der Saison und Winterarbeiten",
-   "pr": 245,
-   "geraet": "handy",
-   "datum": "2026-11-14",
-   "quelle": "winter/wi-handy-1-karte.png"
   },
   {
    "datei": "p20-pr245-quer-winterarbeiten.jpg",
@@ -462,17 +407,6 @@
    "geraet": "pc",
    "datum": "2026-11-14",
    "quelle": "p55/pc-1-geduldsring.png"
-  },
-  {
-   "datei": "p19-pr244-handy-gaestebuch-ruf.jpg",
-   "pakete": [
-    "P19"
-   ],
-   "titel": "Ruf schwerer: Gästebuch zeigt, was Gästen gefehlt hat",
-   "pr": 244,
-   "geraet": "handy",
-   "datum": "2026-11-14",
-   "quelle": "p19/p19-buch-handy.png"
   },
   {
    "datei": "p19-pr244-pc-wuensche-bootsart.jpg",
@@ -673,17 +607,6 @@
    "quelle": "gesten/pc-hafenhorn.png"
   },
   {
-   "datei": "p59-pr321-handy-doppelbox-vorschau.jpg",
-   "pakete": [
-    "P59"
-   ],
-   "titel": "Doppelbox bauen: Vorschau am Handy",
-   "pr": 321,
-   "geraet": "handy",
-   "datum": "2026-11-15",
-   "quelle": "vorschau/p59/p59-handy-1-vorschau.png"
-  },
-  {
    "datei": "p59-pr321-pc-kat-in-doppelbox.jpg",
    "pakete": [
     "P59"
@@ -847,17 +770,6 @@
    "geraet": "handy",
    "datum": "2026-11-20",
    "quelle": "winter/handy-hochsaison.png"
-  },
-  {
-   "datei": "p85-pr352-pc-bauen.jpg",
-   "pakete": [
-    "P85"
-   ],
-   "titel": "Zusammenspiel Oberfläche: Bauen am PC",
-   "pr": 352,
-   "geraet": "pc",
-   "datum": "2026-11-20",
-   "quelle": "zusammenspiel/oberflaeche/pc-bauen.png"
   },
   {
    "datei": "p85-pr366-handy-durchstich.jpg",
@@ -1375,17 +1287,6 @@
    "geraet": "handy",
    "datum": "2026-11-28",
    "quelle": "stammgaeste/h9-handy-2-platzkarte.png"
-  },
-  {
-   "datei": "p57-pr450-pc-pegellatte.jpg",
-   "pakete": [
-    "P57"
-   ],
-   "titel": "Nordsee: Pegellatte und Tidenstand oben links",
-   "pr": 450,
-   "geraet": "pc",
-   "datum": "2026-11-28",
-   "quelle": "nordsee/teil2-pc-pegellatte-hochwasser.png"
   },
   {
    "datei": "p57-pr450-handy-trockenfallen.jpg",

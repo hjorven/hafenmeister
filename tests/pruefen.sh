@@ -4,8 +4,9 @@
 #   bash tests/pruefen.sh
 #
 # 1. Pfade fuer GitHub Pages (tools/check-pages.sh)
-# 2. Tests ohne Browser (node --test tests/*.test.mjs)
-# 3. Browser-Tests auf Handy, Tablet und PC (Playwright, tests/specs/)
+# 2. Linter (ESLint, tools/lint.sh, Regeln in eslint.config.mjs)
+# 3. Tests ohne Browser (node --test tests/*.test.mjs)
+# 4. Browser-Tests auf Handy, Tablet und PC (Playwright, tests/specs/)
 #
 # Weitere Argumente gehen an Playwright, z. B. nur ein Geraet:
 #   bash tests/pruefen.sh --project=pc
@@ -40,10 +41,13 @@ if [ "$alles" = 0 ] && git rev-parse --verify -q origin/main >/dev/null; then
   fi
 fi
 
-echo "== 1/3 Pfade für GitHub Pages"
+echo "== 1/4 Pfade für GitHub Pages"
 bash tools/check-pages.sh web
 
-echo "== 2/3 Tests ohne Browser"
+echo "== 2/4 Linter"
+bash tools/lint.sh
+
+echo "== 3/4 Tests ohne Browser"
 if [ "$schnell" = 1 ] && [ "$nur_doku" != true ]; then
   bash tests/node-tests.sh --ohne-langsame
   echo "Lange Simulationen übersprungen (--schnell), die prüft der PR-Check."
@@ -64,7 +68,7 @@ if [ "$schnell" = 1 ]; then
   args=(--project=handy ${args[@]+"${args[@]}"})
 fi
 
-echo "== 3/3 Browser-Tests (Handy, Tablet, PC)"
+echo "== 4/4 Browser-Tests (Handy, Tablet, PC)"
 cd tests
 # Abhaengigkeiten nur installieren, wenn sie fehlen oder package-lock.json neuer ist
 if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then

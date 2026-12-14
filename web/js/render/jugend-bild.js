@@ -614,8 +614,7 @@ export function initJugendBild(game) {
       if (da || L.sammelWarten > SAMMELN_MAX || eilig) L.gesammelt = true;
       else v = 0;
     }
-    // Vor einem fahrenden Boot kurz warten (nur auf dem Weg hinaus und herein, nicht im Kurs)
-    const imKurs = L.s >= L.kursAb && L.s <= L.kursBis;
+    // Vor einem fahrenden Boot kurz warten (auf dem Weg hinaus, herein und im Kurs, höchstens WARTEN_MAX)
     if (!eilig && L.s > L.wasser && L.warten < WARTEN_MAX && L.boote.some((b) => b.group.visible && b.group.position.y < 0.2
       && blockiert({ x: b.group.position.x, z: b.group.position.z }, b.kurs, b.art === 'jolle' ? 8 : 6))) { L.warten += dt; v = 0; }
     else if (v > 0) L.warten = Math.max(0, L.warten - dt * 0.5);

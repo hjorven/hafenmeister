@@ -8,8 +8,8 @@
 import * as THREE from 'three';
 import { TYPES, MODELS } from '../../data/boats/xl.js';
 import {
-  hull, gaffSail, headsail, squareRig, mast, shrouds, dinghy, radar, buoyTonne, funnel,
-  latticeMast, windowRow, paddleWheel, shade, Kit, makeBoatApi,
+  hull, gaffSail, headsail, squareRig, shrouds, dinghy, radar, buoyTonne, funnel,
+  windowRow, paddleWheel, Kit, makeBoatApi,
 } from './xl-kit.js';
 
 const BUILDERS = {

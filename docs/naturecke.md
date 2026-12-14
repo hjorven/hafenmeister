@@ -48,7 +48,7 @@ Die Suche dauert am PC 0,3 bis 3 s. Im Spiel läuft sie 1,2 s nach dem Start in 
 
 - `?naturecke=zeigen` fährt die Kamera zum Schilf.
 - `?stufe=3&naturecke=schutz` oder `?stufe=3&naturecke=bebaut` entscheidet im Testmodus sofort und fährt hin.
-- Mit `&gelaende=n&seed=s` auf einer festen Küste, zum Beispiel `https://hjorven.github.io/hafenmeister/?stufe=4&gelaende=7&seed=2&naturecke=schutz`.
+- Mit `&gelaende=n&seed=s` auf einer festen Küste, zum Beispiel `https://hafenmeister.jorven.de/?stufe=4&gelaende=7&seed=2&naturecke=schutz`.
 
 ## Spielstand
 

@@ -472,10 +472,9 @@ function segelmacher(stufe) {
   box(g, 0.6, 0.6, 0.02, FARBE.red, -5.9, LAND_Y + 2, -2.01);        // Flicken
   // Segelsack-Stapel
   for (let i = 0; i < 3; i++) zyl(g, 0.35, 1.2, [FARBE.navy, FARBE.blue, FARBE.white][i], 3 + i * 0.8, LAND_Y, -3.6, 8).rotation.z = Math.PI / 2;
-  let loft = null;
   if (stufe >= 2) {
     // Segelloft: lange Halle mit Dachfenstern
-    loft = haus(g, 14, 4.5, 7, FARBE.sail, FARBE.navy, 0, 7.5, 0, 2.6);
+    haus(g, 14, 4.5, 7, FARBE.sail, FARBE.navy, 0, 7.5, 0, 2.6);
     for (let i = 0; i < 4; i++) box(g, 1.6, 0.2, 1.2, FARBE.glass, -5 + i * 3.3, LAND_Y + 6, 6.2);
   }
   return { group: g, update: (dt, t) => { segel.rotation.y = Math.sin(t * 0.9) * 0.25; } };

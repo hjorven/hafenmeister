@@ -36,7 +36,6 @@ const bild = (name) => el('i', { class: 'kg-bild', 'aria-hidden': 'true', style:
 
 export function init(game) {
   const THREE = game.THREE;
-  const st = () => game.sim?.state;
   const an = () => !!game.kreativ?.an?.();
   stil();
 
