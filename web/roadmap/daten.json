@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "2d2381f"
+  "commit": "17e7612"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1883,13 +1883,19 @@
    "id": "P93",
    "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
    "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
-   "thread": "neu",
+   "thread": "erledigt (14.12.: PR 539 Belegungsplan mit der Leitstelle ab Stufe 4, Zählung wer einweist, Klemmbrett bei verpasstem Wunsch; PR 544 Teil 2 Wahlplätze Stufe 7 Hafenbad oder Markthalle, Stufe 8 Ausflugsfahrten oder Autodeck, Stufe 9 Traditionswerft oder Refit, Wechsel im Winter für die Hälfte; entweder-oder.md)",
    "welle": 7,
-   "prs": [],
+   "prs": [
+    539,
+    544
+   ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    142,
+    143
+   ]
   },
   {
    "id": "P94",
@@ -5080,11 +5086,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 0,
     "arbeit": 1,
     "frage": 0,
-    "offen": 3,
+    "offen": 2,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5119,11 +5125,11 @@
   }
  ],
  "gesamt": {
-  "erledigt": 78,
+  "erledigt": 79,
   "teilweise": 0,
   "arbeit": 1,
   "frage": 0,
-  "offen": 26,
+  "offen": 25,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6840,9 +6846,34 @@
    "datum": "2026-11-30",
    "quelle": "ausbau-p72/pc-winterlager.png",
    "nr": 141
+  },
+  {
+   "datei": "p93-pr539-pc-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan schon ab Stufe 4",
+   "pr": 539,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "p93/pc-belegungsplan-stufe4.png",
+   "nr": 142
+  },
+  {
+   "datei": "p93-pr539-handy-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan und Zählung am Handy",
+   "pr": 539,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "p93/handy-belegungsplan-stufe4.png",
+   "nr": 143
   }
  ],
  "neueBilder": [
+  143,
   141,
   138,
   136,
@@ -6850,10 +6881,26 @@
   130,
   129,
   126,
-  125,
-  124
+  125
  ],
  "merges": [
+  {
+   "datum": "2026-12-14",
+   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
+   "pr": 539,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
+   "pr": 538,
+   "pakete": [
+    "P95",
+    "P107"
+   ]
+  },
   {
    "datum": "2026-12-14",
    "titel": "Roadmap: drei Bilder für P72 Werfthafen (PR 517)",
@@ -6918,20 +6965,6 @@
    "datum": "2026-12-14",
    "titel": "English README and architecture docs",
    "pr": 528,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
-   "pr": 523,
-   "pakete": [
-    "P90"
-   ]
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Meldungen beim Vorspulen kürzer, nie unter 6 Sekunden",
-   "pr": 520,
    "pakete": []
   }
  ]

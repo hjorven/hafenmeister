@@ -14,19 +14,19 @@ Läuft auf Handy, Tablet und PC, hoch und quer, in jedem Browser mit WebGL.
 
 ## Was im Spiel steckt
 
-- **8 spielbare Stufen:** vom Steg mit 6 Plätzen bis zum Seehafen (Stufe 6, Abschluss der Ostsee), danach Hafenstadt und Fährhafen als Stufe 7 und 8, dazu das Endlosspiel.
+- **9 spielbare Stufen:** vom Steg mit 6 Plätzen bis zum Seehafen (Stufe 6, Abschluss der Ostsee), danach Hafenstadt, Fährhafen und Werfthafen als Stufe 7 bis 9, dazu das Endlosspiel.
 - **15 Küsten:** zehn nach Vorbildern an Ost- und Nordsee (Bodden, Bucht, Flussmündung, Schären, Förde, Watt und andere), fünf aus echten Karten. Jede Karte hat ihren eigenen Weg hinaus auf See.
 - **Zwei Meere:** die Ostsee und danach die Nordsee mit Gezeiten und eigenen Festen.
 - **21 Bootsmodelle in fünf Größen**, von der Jolle bis zum Kreuzfahrtschiff, und 68 kurze Bootsgeschichten, die sich im Hafen abspielen.
-- **23 Services an Land** (Slipanlage, Mastkran, Werkstatt, Radtour und mehr), jeder mit eigener Wirkung auf Gäste und Kasse.
-- **Ein Spieltag dauert 5 Minuten**, dazu Winterpause, Wetter, zwölf Ereignisse zum Vorbereiten (Sturm, Regatta, Mittsommer, Heringstage und andere), Logbuch und 38 Erfolge, die als Wimpel, Pokale und Tafeln im Hafen auftauchen.
+- **24 Services an Land** (Slipanlage, Mastkran, Werkstatt, Radtour, Werft und mehr), jeder mit eigener Wirkung auf Gäste und Kasse.
+- **Ein Spieltag dauert 5 Minuten**, dazu Winterpause, Wetter, zwölf Ereignisse zum Vorbereiten (Sturm, Regatta, Mittsommer, Heringstage und andere), Logbuch und 39 Erfolge, die als Wimpel, Pokale und Tafeln im Hafen auftauchen.
 - **Offline spielbar:** lässt sich als Web-App installieren, bis zu 8 Speicherplätze, Spielstand als Datei sichern.
 
 Nach der Balancing-Rechnung dauert die Ostsee 99 bis 113 Spieltage, rund 8 bis 9,5 Stunden bei normaler Geschwindigkeit.
 
 ## Roadmap und Arbeitsstand
 
-Das Spiel wird weiter ausgebaut: Stufe 9 bis 20 und zuletzt ein kleiner Online-Teil.
+Das Spiel wird weiter ausgebaut: Stufe 10 bis 20 und zuletzt ein kleiner Online-Teil.
 
 <a href="https://hafenmeister.jorven.de/roadmap/"><img src="docs/roadmap-fortschritt.svg" alt="Fortschritt der Roadmap nach Wellen" width="100%"></a>
 
