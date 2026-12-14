@@ -1496,7 +1496,7 @@ export function init(game) {
       }));
   }
 
-  // Belegungsplan je Steg (P70, features/belegungsplan.js): ab Stufe 7 mit der Hafenleitstelle.
+  // Belegungsplan je Steg (P70, features/belegungsplan.js): ab Stufe 4 mit der Hafenleitstelle (P93).
   // Tippen auf einen Steg geht die Pläne durch (Alle, Segler, Motor, L/XL, Dauer).
   function belegungsplanSchalter() {
     const bp = game.belegungsplan;
@@ -1516,7 +1516,15 @@ export function init(game) {
           title: `${s.name}: ${p.lang}. ${wort('Tippen', 'Klicken')}: nächster Plan`,
           onclick: () => { bp.weiter(s.steg); zeichne(); } }, `${kurz}: ${p.name}`);
       }),
-      fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? '1 Boot liegt gerade gegen den Plan.' : `${fremd} Boote liegen gerade gegen den Plan.`) : null);
+      fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? '1 Boot liegt gerade gegen den Plan.' : `${fremd} Boote liegen gerade gegen den Plan.`) : null,
+      zuweisungText(bp.zuweisung?.()));
+  }
+  // P93: Wer hat heute eingewiesen, und wie oft hat der Plan einen Wunsch gekostet (Klemmbrett über dem Boot)?
+  function zuweisungText(z) {
+    if (!z || !(z.spieler + z.leitstelle)) return null;
+    const satz = `Heute: ${z.spieler} von dir eingewiesen, ${z.leitstelle} von der Leitstelle.`;
+    const statt = z.statt ? ` ${z.statt === 1 ? 'Einmal' : `${z.statt}-mal`} wäre ein Wunsch an einem anderen Steg frei gewesen (Klemmbrett über dem Boot).` : '';
+    return el('span', { class: 'bau-belegung-text' }, satz + statt);
   }
 
   function zeichneVorschau(e, geld) {

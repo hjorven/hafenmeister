@@ -17,20 +17,21 @@ function neu({ stage = 7, office = 4 } = {}) {
 }
 const boot = (o) => ({ id: o.id ?? 'b', typeId: 'x', size: 'M', length: 9, beam: 3.2, draft: 1.4, motor: false, stationed: false, wishes: [], ...o });
 
-test('Zahlen: Belegungsplan ab Stufe 7 mit der Hafenleitstelle', () => {
-  assert.equal(R.REGELN.abStufe, 7);
+test('Zahlen: Belegungsplan ab Stufe 4 mit der Hafenleitstelle (P93, vorher Stufe 7)', () => {
+  assert.equal(R.REGELN.abStufe, 4);
   assert.equal(ECONOMY.hafenbuero.stufen[R.REGELN.office - 1].name, 'Hafenleitstelle');
+  assert.equal(ECONOMY.hafenbuero.stufen[R.REGELN.office - 1].abStufe, R.REGELN.abStufe, 'kommt mit der Leitstelle');
   assert.ok(R.REGELN.fremd > R.REGELN.vorrang && R.REGELN.vorrang > 0 && R.REGELN.anker > 0);
 });
 
-test('Freischaltung: erst Stufe 7 und Hafenleitstelle; davor gilt überall "alle"', () => {
-  for (const [stage, office, frei] of [[6, 4, false], [7, 3, false], [7, 4, true]]) {
+test('Freischaltung: erst Stufe 4 und Hafenleitstelle; davor gilt überall "alle"', () => {
+  for (const [stage, office, frei] of [[3, 4, false], [4, 3, false], [4, 4, true], [6, 4, true], [7, 3, false], [7, 4, true]]) {
     const { ctx, state } = neu({ stage, office });
     assert.equal(R.freigeschaltet(state), frei, `Stufe ${stage}, Büro ${office}`);
     const r = R.setzePlan(state, ctx, 'A', 'segler');
     assert.equal(r.ok, frei);
     if (!frei) {
-      assert.equal(r.grund, stage < 7 ? 'stufe' : 'leitstelle');
+      assert.equal(r.grund, stage < 4 ? 'stufe' : 'leitstelle');
       state.modules.belegungsplan = { stege: { A: 'segler' } };   // alter oder fremder Spielstand
       assert.equal(R.planVon(state, 'A'), 'alle', 'gilt erst mit Freischaltung');
     }
@@ -145,4 +146,73 @@ test('Ganze Tage in Stufe 7 mit Plan: Leitstelle legt Boote nach Plan, Hafen ble
   assert.ok(mit.gesamt > 0);
   assert.ok(mit.gegen / mit.gesamt < 0.2, `gegen den Plan ${mit.gegen} von ${mit.gesamt}`);
   assert.ok(mit.gaeste >= ohne.gaeste * 0.9, `Gäste mit Plan ${mit.gaeste}, ohne ${ohne.gaeste}`);
+});
+
+test('Stufe 4 bis 6: planbare Stege ohne Steg E, Plan wirkt auf die Platzwahl', () => {
+  for (const stage of [4, 5, 6]) {
+    const { ctx, state } = neu({ stage });
+    for (const p of Object.keys(ctx.rules.berthProjects)) state.buildings[p] = 1;
+    const ids = R.planbareStege(state, ctx).map((s) => s.steg);
+    assert.ok(ids.length >= 3, `Stufe ${stage}: ${ids}`);
+    assert.ok(!ids.includes('E'), `Stufe ${stage}: Steg E gibt es erst ab Stufe 7`);
+    for (const s of ['P', 'MA', 'SK', 'FK', 'F']) assert.ok(!ids.includes(s), `${s} hat keinen Plan`);
+    const b = boot({ id: 'm4', motor: true, size: 'M', length: 9, beam: 3.2 });
+    state.boats[b.id] = { ...b, status: 'waiting' };
+    for (const s of ids) R.setzePlan(state, ctx, s, s === ids[1] ? 'motor' : 'segler');
+    const f = sim.fittingBerths(state, ctx, b.id);
+    if (f.some((id) => sim.jettyOf(ctx.berthById[id]) === ids[1])) assert.equal(sim.jettyOf(ctx.berthById[f[0]]), ids[1], `Stufe ${stage}: Motorsteg zuerst`);
+  }
+});
+
+test('Zählung: wer weist zu (Spieler, Leitstelle, selbst) und Klemmbrett, wenn der Plan einen Wunsch kostet', () => {
+  const { ctx, state } = neu({ stage: 4 });
+  for (const p of Object.keys(ctx.rules.berthProjects)) state.buildings[p] = 1;
+  assert.deepEqual(R.zuweisungHeute(state), { spieler: 0, leitstelle: 0, selbst: 0, statt: 0 });
+  // Ein Gast, der Strom will: Stege mit Strom bekommen einen fremden Plan
+  // Steg B ohne Stromsäulen (rules.jettyPowerBuildings), die anderen Stege haben Strom
+  const [stromSteg, stromBau] = Object.entries(ctx.rules.jettyPowerBuildings)[0];
+  state.facilities[stromBau] = 0;
+  const probe = boot({ size: 'M', length: 8, beam: 3, wishes: ['strom'] });
+  const gast = (b) => b.kind !== 'boje' && b.kind !== 'anker' && !b.reserved && b.size !== 'XXL' && sim.fits(probe, b, ctx.rules, state.stage);
+  const strom = sim.availableBerths(state, ctx).filter((b) => gast(b) && sim.berthWishHits(state, ctx, probe, b) > 0);
+  const ohne = sim.availableBerths(state, ctx).filter((b) => gast(b) && sim.berthWishHits(state, ctx, probe, b) === 0);
+  assert.ok(strom.length && ohne.length, `Stufe 4 hat Plätze mit und ohne Strom (Steg ${stromSteg})`);
+  const stromStege = new Set(strom.map((b) => sim.jettyOf(b)));
+  const freieStege = [...new Set(ohne.map((b) => sim.jettyOf(b)))].filter((s) => !stromStege.has(s));
+  assert.ok(freieStege.length, 'ein Steg ganz ohne Strom');
+  for (const s of R.planbareStege(state, ctx)) R.setzePlan(state, ctx, s.steg, stromStege.has(s.steg) ? 'dauer' : 'alle');
+  const g = boot({ id: 900, size: 'M', length: 8, beam: 3, wishes: ['strom'] });
+  state.boats[g.id] = { ...g, status: 'waiting', nights: 1 };
+  state.queue.push(g.id);
+  const ev = sim.autoAssign(state, ctx);
+  const m = ev.find((e) => e.type === 'moored' && e.boatId === g.id);
+  assert.ok(m, 'Leitstelle legt den Gast');
+  assert.ok(!stromStege.has(sim.jettyOf(ctx.berthById[m.berthId])), 'nach Plan, nicht an den Stromsteg');
+  assert.ok(m.leitstelleStatt, 'Klemmbrett: an einem anderen Platz wäre Strom frei gewesen');
+  assert.ok(state.boats[g.id].leitstelleStatt?.platz);
+  let z = R.zuweisungHeute(state);
+  assert.equal(z.leitstelle, 1);
+  assert.equal(z.statt, 1);
+  // Der Spieler legt um: das Zeichen fällt weg
+  const r = sim.relocateGuest(state, ctx, g.id, m.leitstelleStatt);
+  assert.ok(r.ok, r.reason);
+  assert.equal(state.boats[g.id].leitstelleStatt, undefined);
+  // Der Spieler weist selbst zu
+  const h = boot({ id: 901, size: 'M', length: 8, beam: 3 });
+  state.boats[h.id] = { ...h, status: 'waiting', nights: 1 };
+  state.queue.push(h.id);
+  assert.ok(sim.assign(state, ctx, h.id, sim.fittingBerths(state, ctx, h.id)[0]).ok);
+  z = R.zuweisungHeute(state);
+  assert.equal(z.spieler, 1);
+  assert.equal(z.leitstelle, 1);
+  // Ohne Plan: kein Zeichen
+  for (const s of R.planbareStege(state, ctx)) R.setzePlan(state, ctx, s.steg, 'alle');
+  const k = boot({ id: 902, size: 'M', length: 8, beam: 3, wishes: ['strom'] });
+  state.boats[k.id] = { ...k, status: 'waiting', nights: 1 };
+  state.queue.push(k.id);
+  const ev2 = sim.autoAssign(state, ctx);
+  const m2 = ev2.find((e) => e.type === 'moored' && e.boatId === k.id);
+  assert.ok(m2 && !m2.leitstelleStatt, 'ohne Plan erfüllt die Leitstelle den Wunsch');
+  // Tagesbericht hebt die Zählung auf
+  assert.deepEqual(sim.tagesbericht(state, ctx).zuweisung, { spieler: 1, leitstelle: 2, selbst: 0, statt: 1 });
 });
