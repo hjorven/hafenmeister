@@ -175,7 +175,7 @@ const STEG_DETAIL = (id) => {
   const G = window.hafenmeister; const T = G.THREE;
   const a = String(id).startsWith('gast-') ? G.boatView?.boot?.(Number(String(id).slice(5))) ?? G.boatView?.boot?.(String(id).slice(5)) : null;
   if (!a?.info) return null;
-  const ziele = []; G.stege?.group?.traverse((o) => { if (o.isMesh && o.visible && !(o.material?.transparent && (o.material.opacity ?? 1) < 0.5)) ziele.push(o); });
+  const ziele = []; G.stege?.group?.traverse((o) => { if (o.isMesh && o.visible && !o.material?.transparent) ziele.push(o); });
   const ray = new T.Raycaster(); const c = Math.cos(a.heading), s = -Math.sin(a.heading); const l = a.info.length * 0.85 / 2, w = (a.info.beam ?? a.info.length * 0.33) * 0.85 / 2;
   const out = [];
   for (const [i, j] of [[1, 1], [1, -1], [-1, -1], [-1, 1], [1, 0], [-1, 0], [0, 0]]) {

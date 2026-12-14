@@ -57,7 +57,7 @@ async function pruefer() {
   const sammle = () => {
     ziele = [];
     G.stege?.group?.updateMatrixWorld?.(true);
-    G.stege?.group?.traverse((o) => { if ((o.isMesh || o.isInstancedMesh) && o.visible && !(o.material?.transparent && (o.material.opacity ?? 1) < 0.5)) ziele.push(o); });
+    G.stege?.group?.traverse((o) => { if ((o.isMesh || o.isInstancedMesh) && o.visible && !o.material?.transparent) ziele.push(o); });
     box = G.stege?.group ? new T.Box3().setFromObject(G.stege.group).expandByScalar(20) : null;
   };
   const steg = (x, z) => { oben.set(x, 20, z); ray.set(oben, unten); return ray.intersectObjects(ziele, false).find((t) => t.point.y > 0.15) || null; };

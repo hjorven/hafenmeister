@@ -1,6 +1,6 @@
 // Bootsansicht: Seezugaenge (Boote kommen von weit draussen), Bahnen auf See und gemeinsamer Ablegetakt.
 // Teil von render/boat-view.js (docs/bootsansicht.md).
-import { bootMass, befahrbar } from '../../world/fahrwasser.js';
+import { bootMass, befahrbar, erreichbar, zelleBei } from '../../world/fahrwasser.js';
 import { BAHN_ABSTAND_M } from './fahrwasser-karte.js';
 
 export function seezugaenge(v) {
@@ -66,6 +66,17 @@ export function seezugaenge(v) {
     try { l = f(stufe(), { tiefeM }); } catch (err) { console.warn('Seezugaenge nicht lesbar', err); }
     return (l ?? []).filter((z) => !z.umweg && Array.isArray(z.weg) && z.weg.length >= 2);
   }
+  // Wasserflaeche der feinen Karte, die mit dem Hafen zusammenhaengt (ab dem Ende des Seewegs vor der
+  // Einfahrt, Radius 4 m, Tiefgang 2 m wie befahrbar unten). Je Karte und Endpunkt einmal gerechnet.
+  const verbunden = new Map();
+  let verbundenKarte = null;
+  function hafenWasser(k, ende) {
+    if (verbundenKarte !== k) { verbunden.clear(); verbundenKarte = k; }
+    const key = Math.round(ende.x) + ',' + Math.round(ende.z);
+    // ohne freie Zelle am Ende (Testkarten): keine Einschraenkung
+    if (!verbunden.has(key)) { const hw = erreichbar(k, ende.x, ende.z, 4, 2); verbunden.set(key, hw.includes(1) ? hw : null); }
+    return verbunden.get(key);
+  }
   // Seeweg eines Zugangs teilen: draussen die groben Punkte, ab dem ersten Punkt in der feinen Karte
   // (frei von Wartebojen und Ankerplaetzen) sucht die Karte den Weg. Rueckgabe { see, uebergabe }.
   function seeTeil(zugang) {
@@ -79,6 +90,11 @@ export function seezugaenge(v) {
     const innen = (p) => p.x > k.x0 + 20 && p.x < k.x1 - 20 && p.z > k.z0 + 20 && p.z < k.z1 - 20;
     const frei = (p) => kreise.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > o.r);
     const pts = [{ x: zugang.x, z: zugang.z }, ...zugang.weg.slice(1).map((p) => ({ x: p.x, z: p.z }))];
+    // Uebergabe nur in Wasser, das in der Karte mit dem Hafen zusammenhaengt. Sonst endete der Kartenweg
+    // in einer abgetrennten Bucht und das Boot fuhr von dort gerade uebers Land zum Platz (P90: Kueste 9,
+    // Seezugang West hinter dem Strandhaken, Boote bei -238/-135 dauerhaft ueber Land)
+    const hw = hafenWasser(k, pts[pts.length - 1]);
+    const amHafen = (q) => { if (!hw) return true; const c = zelleBei(k, q.x, q.z); return c < 0 || hw[c] === 1; };
     // Uebergabe an die feine Karte: die erste Stelle des Seewegs (alle 4 m geprueft) in der Karte und
     // in befahrbarem Wasser, also meist am Kartenrand in Richtung des Zugangs. So verteilen sich An- und
     // Abfahrten rund um die Karte, statt alle am Endpunkt vor der Einfahrt zusammenzulaufen. Beruehrt
@@ -91,8 +107,8 @@ export function seezugaenge(v) {
         const q = { x: a.x + (b.x - a.x) * Math.min(1, t / d), z: a.z + (b.z - a.z) * Math.min(1, t / d) };
         // Wartebereiche zaehlen erst in der Karte: davor findet der Fahrweg keinen Weg und das Boot
         // fuhre gerade uebers Land (Zeitraffer Stufe 6: Treffer an Land weit draussen)
-        const drin = innen(q) && befahrbar(k, q.x, q.z, 4, 2);
-        if (!frei(q) && innen(vorher) && befahrbar(k, vorher.x, vorher.z, 4, 2)) { see.push(vorher); return { see, uebergabe: vorher }; }
+        const drin = innen(q) && befahrbar(k, q.x, q.z, 4, 2) && amHafen(q);
+        if (!frei(q) && innen(vorher) && befahrbar(k, vorher.x, vorher.z, 4, 2) && amHafen(vorher)) { see.push(vorher); return { see, uebergabe: vorher }; }
         if (drin) { see.push(q); return { see, uebergabe: q }; }
         vorher = q;
         // dicht gesetzt (alle 12 m): die Kurve des Bootes bleibt so auf der geraden Strecke des Seewegs

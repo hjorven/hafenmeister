@@ -101,6 +101,9 @@ jobs:
           node tools/zeitraffer/lauf.cjs --geraet "$GERAET" --revier "$REVIER" --gelaende "$KUESTE" --seed "$SEED" \
             --bis "$BIS" --danach "$DANACH" --minuten 310 --bild 20 --out "zr/$name"
           node tools/zeitraffer/bericht.cjs "zr/$name" || true
+          # Kurzfassung ins Protokoll (gzip, base64): tools/zeitraffer/aus-logs.cjs holt sie ohne Download der
+          # Artefakte (deren Speicher-Adresse ist in der Cloud-Umgebung nicht immer freigegeben)
+          node tools/zeitraffer/kurzfassung.cjs "zr/$name/ergebnis-$GERAET.json" "$name" || true
 
       - name: Ergebnis hochladen
         if: ${{ !cancelled() }}
