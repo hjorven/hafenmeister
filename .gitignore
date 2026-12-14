@@ -1,3 +1,5 @@
 __pycache__/
 skripte/konzeptbilder/out/
 _site/
+test-results/
+playwright-report/

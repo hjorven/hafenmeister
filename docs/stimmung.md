@@ -52,7 +52,7 @@ Entscheidungen (Jorven antwortet nicht, Thread entscheidet selbst):
 
 ## Ausprobieren
 
-- `https://hjorven.github.io/hafenmeister/?stufe=3&abend=jetzt` spult bis kurz vor den Abend. Alle Wartenden in eine Box ziehen und alle Münzen einstreichen, dann gehen die Lichter an. Auf dem iPhone ist der Ton erst nach der ersten Berührung an.
+- `https://hafenmeister.jorven.de/?stufe=3&abend=jetzt` spult bis kurz vor den Abend. Alle Wartenden in eine Box ziehen und alle Münzen einstreichen, dann gehen die Lichter an. Auf dem iPhone ist der Ton erst nach der ersten Berührung an.
 - Serie: ab `?stufe=2` drei Boote nacheinander in Boxen ziehen, die beim Antippen "passgenau" zeigen (beim Ziehen steht "passgenau" in der Vorschau über dem Boot).
 - Alle Klänge einzeln: Tonprobe `js/audio/test.html` (`serie` mit `stufe` 1 bis 3, `abendruhe`, `stammgast`, `stufenziel`).
 

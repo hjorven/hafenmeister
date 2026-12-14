@@ -8,7 +8,7 @@ Stand: 15.11.2026, Version 4; ganzes Dokument abgeglichen mit `main` bei `c0d1d9
 
 | Dokument | Inhalt |
 |---|---|
-| [roadmap.md](roadmap.md) | Arbeitsliste: was fehlt, was falsch ist, was weg soll, welches Paket es erledigt (laufend gepflegt, interaktiv unter https://hjorven.github.io/hafenmeister/roadmap/) |
+| [roadmap.md](roadmap.md) | Arbeitsliste: was fehlt, was falsch ist, was weg soll, welches Paket es erledigt (laufend gepflegt, interaktiv unter https://hafenmeister.jorven.de/roadmap/) |
 | [arbeitsplan.md](arbeitsplan.md) | Was gerade läuft, bekannte Fehler, welche Pakete als Nächstes starten |
 | [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) | Planung: Stufe 7 bis 20, vom Seehafen zum Hafenverbund (Stufe 7 und 8 sind im Spiel, ab Stufe 9 geplant) |
 | [aenderungen.md](aenderungen.md) | Was ist neu im Spiel, für Spieler |
@@ -34,7 +34,7 @@ Ein kleines, gemütliches Aufbauspiel in 3D. Du fängst mit einem Badesteg an ei
 - **Genug Inhalt für lange Zeit:** acht Ausbaustufen, über 20 Schiffsarten, viele Services, dazu ein Logbuch zum Sammeln mit Hafenchronik (P21) und eine zweite Hafenregion, die Nordsee, für einen neuen Durchgang (P57).
 - **Lebendig:** Schiffe laufen sichtbar ein, legen an, werfen Leinen, bergen Segel. Möwen, Wellen, Abendlicht, Fenster, die angehen. Soundeffekte und ruhige Hintergrundmusik.
 - **Überraschend gute Steuerung:** kleine Gesten, die sich gut anfühlen (Abschnitt 8).
-- **Überall spielbar:** PC, Tablet und Handy, hoch und quer, im Browser über GitHub Pages (https://hjorven.github.io/hafenmeister/), installierbar als Web-App.
+- **Überall spielbar:** PC, Tablet und Handy, hoch und quer, im Browser über GitHub Pages (https://hafenmeister.jorven.de/), installierbar als Web-App.
 
 **Was das Spiel nicht ist**
 
@@ -261,7 +261,7 @@ Pixel-Oberfläche über der 3D-Welt (PR 119, 134, 138), auf PC, Tablet und Handy
 
 ## 11. Grafik, Ton und Animationen
 
-**Stil:** Die Welt ist Flat Vector in 3D: flache Farben ohne Texturen, weiche lange Schatten als halbdurchsichtige Flächen, Pastellwasser mit kurzen weißen Wellenstrichen. Vorbild ist [02-flat-vector-max.png](stile/bilder/02-flat-vector-max.png). Die Oberfläche darüber ist im Pixel-Stil (Abschnitt 10). Daneben gibt es eine eigene **Pixel-Fassung** des ganzen Spiels unter https://hjorven.github.io/hafenmeister/pixel/ , nach festen Regeln gezeichnet statt gefiltert ([pixel-art.md](pixel-art.md)). Ob sie das Hauptspiel wird, entscheidet Jorven (offene Frage 9 der Roadmap); bis dahin bleibt sie eine eigene Fassung.
+**Stil:** Die Welt ist Flat Vector in 3D: flache Farben ohne Texturen, weiche lange Schatten als halbdurchsichtige Flächen, Pastellwasser mit kurzen weißen Wellenstrichen. Vorbild ist [02-flat-vector-max.png](stile/bilder/02-flat-vector-max.png). Die Oberfläche darüber ist im Pixel-Stil (Abschnitt 10). Daneben gibt es eine eigene **Pixel-Fassung** des ganzen Spiels unter https://hafenmeister.jorven.de/pixel/ , nach festen Regeln gezeichnet statt gefiltert ([pixel-art.md](pixel-art.md)). Ob sie das Hauptspiel wird, entscheidet Jorven (offene Frage 9 der Roadmap); bis dahin bleibt sie eine eigene Fassung.
 
 **Kamera:** Schrägsicht, frei zoombar, frei drehbar und neigbar (PR 137, [kamera.md](kamera.md)).
 
@@ -328,9 +328,9 @@ bash tests/pruefen.sh --schnell
 
 Stand dieses Abschnitts: 15.11.2026, jede Zeile am Code geprüft, `main` bei `c0d1d93` (PR 332).
 
-**Reihenfolge (Jorven, seit 12.11.2026):** Zuerst Gelände und Bootswege (Welle 0), dann die Grundprobleme, dann die Kernschleife, zuletzt die Extras. Seit dem 13.11. laufen neue Pakete parallel, Welle 0 behält Vorrang. Jeder Thread prüft sein Feature vor dem Weiterbauen sehr oft und mit Randfällen und schreibt auf, wo es mit anderen kollidieren kann. Was gerade läuft und was als Nächstes startet, steht im [Arbeitsplan](arbeitsplan.md); alle Punkte mit Paket und Status in der [Roadmap](roadmap.md) (interaktiv: https://hjorven.github.io/hafenmeister/roadmap/). Was für Spieler neu ist, steht in [aenderungen.md](aenderungen.md).
+**Reihenfolge (Jorven, seit 12.11.2026):** Zuerst Gelände und Bootswege (Welle 0), dann die Grundprobleme, dann die Kernschleife, zuletzt die Extras. Seit dem 13.11. laufen neue Pakete parallel, Welle 0 behält Vorrang. Jeder Thread prüft sein Feature vor dem Weiterbauen sehr oft und mit Randfällen und schreibt auf, wo es mit anderen kollidieren kann. Was gerade läuft und was als Nächstes startet, steht im [Arbeitsplan](arbeitsplan.md); alle Punkte mit Paket und Status in der [Roadmap](roadmap.md) (interaktiv: https://hafenmeister.jorven.de/roadmap/). Was für Spieler neu ist, steht in [aenderungen.md](aenderungen.md).
 
-### Gebaut (auf `main`, spielbar unter https://hjorven.github.io/hafenmeister/)
+### Gebaut (auf `main`, spielbar unter https://hafenmeister.jorven.de/)
 
 - **Grundgerüst:** 3D-Szene, freie Kamera (Neigen, Drehen, Zoomen), Startansicht je Stufe und Gerät, Modul-Lader, GitHub Pages, Web-App mit Offline-Start (Three.js mitgeliefert, P61), abgesicherte GitHub Actions (Audit C07).
 - **Gelände (Welle 0):** 15 Küsten, zehn erzeugte Küstentypen nach echten Häfen und fünf nach echten Karten (Marstrand, Punat, Shilshole Bay, Kotor, Porto Cervo), jede mit Seeweg hinaus, Bodden mit Seegatt (P62); Zonen und Seezugänge für die Wegsuche; Umgebung je Küste (P64); Marinebasis und Anlagen mit eigenen Piers (P63); Wetter und Effekte flüssig (P65). Bootswege (P66) laufen noch.

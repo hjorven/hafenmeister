@@ -39,7 +39,7 @@ Entschieden (Thread P42): Der Code beschreibt den **Ort**, nicht den Spielstand.
 ## Zum Ausprobieren
 
 - Echt: Spielstände, Als Code teilen; in einem anderen Browser Neues Spiel, Hafen aus Code.
-- Link: `https://hjorven.github.io/hafenmeister/?code=HM-...`
+- Link: `https://hafenmeister.jorven.de/?code=HM-...`
 - Im Code: `game.spielstand.ausCode('HM-...')` öffnet das Fenster mit dem Code.
 
 ## Dateien

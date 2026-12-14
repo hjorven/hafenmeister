@@ -26,7 +26,7 @@ Stand: 22.11.2026, Paket P53 (F40). Status: erledigt.
 
 ## Ausprobieren
 
-- `https://hjorven.github.io/hafenmeister/?stufe=3&spaet=jetzt` plant für heute einen Spätankömmling (die übrigen Boote des Tages fallen dafür aus) und spult bis kurz vor den Abend.
+- `https://hafenmeister.jorven.de/?stufe=3&spaet=jetzt` plant für heute einen Spätankömmling (die übrigen Boote des Tages fallen dafür aus) und spult bis kurz vor den Abend.
 
 ## Technik
 

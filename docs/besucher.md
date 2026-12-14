@@ -18,7 +18,7 @@ Ab und zu kommt ein besonderes Schiff in den Hafen: ein Weltumsegler, ein Museum
 
 ## Zum Ausprobieren
 
-`?besucher=weltumsegler`, `museumsschiff`, `forschungsschiff`, `koenigsyacht`, `schwaene` oder `schweinswal`, mit `&stufe=N` für die nötige Stufe. Beispiel: `https://hjorven.github.io/hafenmeister/?stufe=5&besucher=koenigsyacht`. Das nächste erwartete Boot wird zum Schiff und läuft gleich ein, ein Tier erscheint sofort.
+`?besucher=weltumsegler`, `museumsschiff`, `forschungsschiff`, `koenigsyacht`, `schwaene` oder `schweinswal`, mit `&stufe=N` für die nötige Stufe. Beispiel: `https://hafenmeister.jorven.de/?stufe=5&besucher=koenigsyacht`. Das nächste erwartete Boot wird zum Schiff und läuft gleich ein, ein Tier erscheint sofort.
 
 ## Technik
 

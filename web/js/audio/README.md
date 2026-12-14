@@ -14,7 +14,7 @@ Tonprobe lokal:
 python3 -m http.server 8000 --directory web
 ```
 
-Danach `http://localhost:8000/js/audio/test.html` öffnen. Nach dem Deploy liegt sie unter `https://hjorven.github.io/hafenmeister/js/audio/test.html`.
+Danach `http://localhost:8000/js/audio/test.html` öffnen. Nach dem Deploy liegt sie unter `https://hafenmeister.jorven.de/js/audio/test.html`.
 
 ## Was man hört
 

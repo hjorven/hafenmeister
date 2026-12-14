@@ -134,7 +134,7 @@ Die Fotos liegen danach auch in `tests/bildschirmfotos/` (z. B. `handy-start.png
 
 ## Testmodus und Adresszusätze
 
-Alle Zusätze, die das Spiel versteht, an einer Stelle. Sie hängen an die Adresse, z. B. `https://hjorven.github.io/hafenmeister/?stufe=6&services=alle` oder lokal `http://localhost:8000/?stufe=3&uhrzeit=20`. Mehrere werden mit `&` verbunden. Für Spieler sind sie nicht gedacht; ein Zusatz, den es nicht gibt, wird still übergangen.
+Alle Zusätze, die das Spiel versteht, an einer Stelle. Sie hängen an die Adresse, z. B. `https://hafenmeister.jorven.de/?stufe=6&services=alle` oder lokal `http://localhost:8000/?stufe=3&uhrzeit=20`. Mehrere werden mit `&` verbunden. Für Spieler sind sie nicht gedacht; ein Zusatz, den es nicht gibt, wird still übergangen.
 
 **Hauptspiel** (`web/index.html`)
 
