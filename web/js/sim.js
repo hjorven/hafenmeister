@@ -1868,7 +1868,9 @@ export function raftPenalty(ctx, boat) {
 // Zuweisen
 
 // hand: Der Spieler hat die Box selbst gewählt (Ziehen, Antippen). Tagesziele zählen nur solche Boote.
-function moor(state, ctx, boat, berthId, events, hand = false) {
+// wer: Wer hat den Platz gewählt? 'spieler', 'leitstelle' oder 'selbst' (Gast sucht selbst, Anmeldung). Zählt
+// je Tag in heute(state).zuweisung (P93: wie viel weist der Spieler ab der Leitstelle noch selbst zu?).
+function moor(state, ctx, boat, berthId, events, hand = false, wer = 'selbst') {
   state.queue = state.queue.filter((id) => id !== boat.id);
   const kept = keepReservation(state, ctx, boat, berthId, events);
   boat.status = 'moored';
@@ -1877,7 +1879,12 @@ function moor(state, ctx, boat, berthId, events, hand = false) {
   boat.waitSpot = null;
   boat.snug = !boat.stationed && isSnug(state, ctx, boat, ctx.berthById[berthId]);
   state.berths[berthId] = boat.id;
-  if (!boat.stationed) heute(state).angelegt++;
+  if (!boat.stationed) {
+    const h = heute(state);
+    h.angelegt++;
+    h.zuweisung ??= { spieler: 0, leitstelle: 0, selbst: 0 };
+    h.zuweisung[wer] = (h.zuweisung[wer] || 0) + 1;
+  }
   const ev = { type: 'moored', boatId: boat.id, berthId };
   // Spätankömmling (P53): noch in der Nacht aufgenommen; die Nacht wartet, bis er sichtbar fest ist
   if (boat.spaet === state.day && state.phase === 'evening') {
@@ -1940,7 +1947,7 @@ export function assign(state, ctx, boatId, berthId, { hand = true } = {}) {
   // Vom Spieler eingewiesen, auch über "Einfahren lassen" (Bewertungsbonus rules.handAssignBonus);
   // Tagesziele zählen nur hand (selbst gewählte Box)
   boat.byHand = true;
-  moor(state, ctx, boat, berthId, events, hand);
+  moor(state, ctx, boat, berthId, events, hand, 'spieler');
   return { ok: true, events };
 }
 
@@ -2159,9 +2166,34 @@ export function autoAssign(state, ctx, { standardOnly = false } = {}) {
       const why = officeSpecialCase(state, ctx, id, fitting);
       if (why) continue;
     }
-    moor(state, ctx, state.boats[id], fitting[0], events);
+    leitstelleMoor(state, ctx, state.boats[id], fitting, events);
   }
   return events;
+}
+
+/**
+ * Die Leitstelle legt ein Boot auf den besten Platz nach berthScore (fitting[0]). Hat sie dabei einen Platz-Wunsch
+ * nicht erfüllt, obwohl ein anderer freier Platz ihn erfüllt hätte (zum Beispiel weil der Belegungsplan den Steg
+ * einer anderen Gruppe gibt), merkt sich das Boot das (boat.leitstelleStatt, P93): Die Wunschreihe über dem Boot
+ * zeigt dann ein kleines Zeichen, die Bootskarte nennt den besseren Platz. Kein Abzug, nur ein Hinweis.
+ */
+function leitstelleMoor(state, ctx, boat, fitting, events) {
+  const chosen = fitting[0];
+  const treffer = (id) => berthWishHits(state, ctx, boat, ctx.berthById[id]);
+  const hier = treffer(chosen);
+  let besser = null, bestN = hier;
+  for (const id of fitting) {
+    const n = treffer(id);
+    if (n > bestN) { bestN = n; besser = id; }
+  }
+  if (besser) boat.leitstelleStatt = { platz: besser, wuensche: bestN - hier };
+  else delete boat.leitstelleStatt;
+  moor(state, ctx, boat, chosen, events, false, 'leitstelle');
+  if (besser) {
+    const ev = events.find((e) => e.type === 'moored' && e.boatId === boat.id);
+    if (ev) ev.leitstelleStatt = besser;
+    if (!boat.stationed) { const z = heute(state).zuweisung; z.statt = (z.statt || 0) + 1; }
+  }
 }
 
 /**
@@ -2513,7 +2545,7 @@ function arrive(state, ctx, boat, events) {
       events.push({ type: 'officeSpecial', boatId: boat.id, reason: why });
     }
     // Wartet schon jemand auf die einzige Box, bekommt der sie (autoAssign in Reihenfolge)
-    else if (fitting.length > 1 || (fitting.length === 1 && !wartendeAufBox(state, ctx, fitting[0], boat.id))) moor(state, ctx, boat, fitting[0], events);
+    else if (fitting.length > 1 || (fitting.length === 1 && !wartendeAufBox(state, ctx, fitting[0], boat.id))) leitstelleMoor(state, ctx, boat, fitting, events);
   }
 }
 
@@ -2754,6 +2786,7 @@ export function tagesbericht(state, ctx) {
     ausgaben: { ...h.ausgaben },
     ausgabenSumme: ausgaben,
     angelegt: h.angelegt,
+    zuweisung: { spieler: 0, leitstelle: 0, selbst: 0, statt: 0, ...h.zuweisung },
     abgereist: h.abgereist,
     bewertung: b.length ? Math.round((b.reduce((x, y) => x + y, 0) / b.length) * 10) / 10 : null,
     weggefahren: { ...h.weggefahren },
@@ -3014,6 +3047,7 @@ export function relocateGuest(state, ctx, boatId, berthId, { grund = 'hand', zae
   state.berths[berthId] = boat.id;
   boat.berthId = berthId;
   boat.snug = isSnug(state, ctx, boat, berth);
+  delete boat.leitstelleStatt;   // P93: der Spieler hat selbst umgelegt, das Zeichen der Leitstelle gilt nicht mehr
   // Aus dem Päckchen in eine Box verholt (P27): der Abzug der äußeren Crew entfällt
   const ausPaeckchen = isRaftBerth(from);
   if (ausPaeckchen) boat.paeckchen = null;

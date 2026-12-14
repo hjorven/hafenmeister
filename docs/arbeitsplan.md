@@ -2,7 +2,7 @@
 
 Stand: 14.12.2026, 16:30 UTC, abgeglichen mit `main` bei `12262c3` (PR 532); Spielidee vom 14.12.2026 übernommen (Abschnitte 1, 3, 4, 5E, 5G). Davor 29.11.2026 bei `1fcd091` (PR 502). Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
-**Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P94). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln; [spielidee.md](spielidee.md) (14.12.2026, von Jorven freigegeben) begründet die Leitregeln und die Reihenfolge ab Abschnitt 3.
+**Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P107). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln; [spielidee.md](spielidee.md) (14.12.2026, von Jorven freigegeben) begründet die Leitregeln und die Reihenfolge ab Abschnitt 3.
 
 **Regeln (Jorven):**
 
@@ -98,6 +98,13 @@ Stand 14.12.2026, nach [spielidee.md](spielidee.md) Abschnitt 11 (von Jorven fre
 | 5 | **P93 Belegungsplan ab Stufe 4, Entweder-oder in Stufe 7 bis 9** | Entscheidung bleibt mit der Leitstelle beim Spieler; Geld bleibt nach dem Regionsabschluss eine Wahl | 4 (hält `economy.js`) | Hafenbüro, Belegungsplan (P70), Bauen-Menü, Balancing |
 | 6 | **P94 Meldungsbudget und Abendzeile** | Meldeplatz bei 3x zu 92 % belegt | 3 | Meldeplatz, Tagesabschluss, Dauerlieger, Stammgäste |
 | 7 | **P73 Stufe 10 Zweiter Hafen** | erstes Paket des Kapitels "Neue Häfen", `SAVE_VERSION` 5 | 1, 2, 4 und dieser Plan | Speichern, Karte, Kamera, Hafenkarten |
+
+| 8 | **Welle 8, sofort parallel: P96 Anlegen, P100 Hafenton, P103 Grafik-Stufen, P97 Kasse** | Recherche 14.12.2026 ([verbesserungen.md](verbesserungen.md)): größte Wirkung je Aufwand, berühren kaum Gemeinsames | - | P96: Festmachen in `render/bootsansicht/` (P91 arbeitet an der Wegsuche); P97: `ui/hud.js` |
+| 9 | **P95 Handy-Bild freiräumen** | Schilder oben links verdecken am Handy hochkant viel | 3 (P92) | Zielbrett, Einstieg |
+| 10 | **P98 Ganz klein anfangen (Stufe 0)** | Jorven 14.12.: als Hafenmeister ganz klein anfangen | 5 (P93 hält `economy.js`) | `economy.js`, `harbor.js`, Einstieg, Speichern, Balancing |
+| 11 | **P99 Werkzeug-Bogen**, danach P101, P102, P104, P105, P106, P107 | siehe [verbesserungen.md](verbesserungen.md) Abschnitt 3 | 10; P101 nach P100, P102 nach P103, P104 nach P96 | wie dort |
+
+**Vorrang (Jorven 14.12.2026, "alles nach Effektivität"):** Welle 8 vor neuen Stufen. P73 Stufe 10 startet erst, wenn P98 und P99 gemergt sind.
 
 **Startregel:** 1 und 3 laufen (14.12.). 2 und 4 nach 1. 5 nach 4, weil beide `economy.js` brauchen. 6 nach 3. 7 nach 1, 2 und 4. Jede neue Stufe misst vor dem Merge die Verkehrsabnahme, am Handy das Leistungsbudget (Abschnitt 6.6 des Ausbauplans) und die Spieltage je Stufe mit `node tools/balance.mjs --langzeit 4`. Online (P58) bleibt zuletzt, vorher Audit C08.
 
@@ -244,12 +251,33 @@ Alle Vorschläge Jorvens F1 bis F42 sind erledigt (P42 zuletzt, 28.11.2026).
 
 **Ruhen** (bleibt im Spiel, kein Ausbau, keine neuen Meldungen): Wochenziel als eigenes Ziel (geht in P92 auf), weitere Gästewünsche, Pixel-Fassung. P58 Online nur mit Hafenname und Bestenliste für den Wochenhafen.
 
+### Abschnitt H: Ganz klein anfangen und Spielgefühl (Welle 8)
+
+| Paket | Inhalt |
+|---|---|
+| P95 | Handy-Bild freiräumen |
+| P96 | Anlegen, das sich gut anfühlt |
+| P97 | Kasse zum Anfassen |
+| P98 | Ganz klein anfangen (Stufe 0 "Ein Poller am Strand") |
+| P99 | Werkzeug-Bogen des Hafenmeisters |
+| P100 | Echter Hafenton |
+| P101 | Musik mit Themen |
+| P102 | Nahbild und Details |
+| P103 | Grafik-Stufen und Akku |
+| P104 | Momente feiern und teilen |
+| P105 | Echtes Hafenleben |
+| P106 | Englisch |
+| P107 | Hafen besuchen und Abweichen belohnen |
+
+Die 90 Einzelpunkte V01 bis V90 stehen in [verbesserungen.md](verbesserungen.md).
+
 ---
 
 ## 6. Verlauf
 
 | Datum | Änderung |
 |---|---|
+| 14.12.2026, 20:30 Uhr | Recherche "Was dem Spiel fehlt": 90 Punkte V01 bis V90, Welle 8 (P95 bis P107) mit Vorrang vor neuen Stufen. Sofort: P96, P97, P100, P103; nach P92: P95; nach P93: P98. |
 | 14.12.2026, 16:30 Uhr | Spielidee übernommen: neue Pakete P90 bis P94 (Welle 7), Welle 6 ab Stufe 10 neu zugeschnitten, Kanalhafen nach 1.0, `SAVE_VERSION` 5 für den Verbund. Laufen: P90, P92; P72 (PR 517) nach P90. |
 | 29.11.2026, 15:30 Uhr | Prüfwelle, Geldrahmen, P71 und P89 gemergt; Abnahme `0ae327e8` (40 Läufe am Ziel). Nordsee über Land (Prio A) und Nordsee-Tempo laufen; danach P72. |
 | 29.11.2026, 09:40 Uhr | Neu vor P71: Geldrahmen ab Stufe 7 (Einkommen 16.000 bis 23.000 € am Tag nach dem Regionsabschluss, PR 489). |

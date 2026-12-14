@@ -11,6 +11,7 @@ Stand: 14.12.2026, Version 5: die von Jorven freigegebene [Spielidee](spielidee.
 | [roadmap.md](roadmap.md) | Arbeitsliste: was fehlt, was falsch ist, was weg soll, welches Paket es erledigt (laufend gepflegt, interaktiv unter https://hafenmeister.jorven.de/roadmap/) |
 | [arbeitsplan.md](arbeitsplan.md) | Was gerade läuft, bekannte Fehler, welche Pakete als Nächstes starten |
 | [spielidee.md](spielidee.md) | Geschärfte Spielidee vom 14.12.2026 mit Begründungen: Kernschleife, Zielbrett, Verkehr als Spielregel, Stufe 10 bis 20 neu geordnet (von Jorven freigegeben 14.12.2026, in diesen Plan, [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) und [roadmap.md](roadmap.md) übernommen) |
+| [verbesserungen.md](verbesserungen.md) | 90 Punkte aus der Recherche vom 14.12.2026 nach Wirkung je Aufwand: ganz klein anfangen (Stufe 0), Werkzeug-Bogen, Spielgefühl, Ton, Nahbild (Welle 8, P95 bis P107, von Jorven angenommen 14.12.2026) |
 | [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) | Planung: Stufe 7 bis 20, vom Seehafen zum Hafenverbund (Stufe 7 und 8 sind im Spiel, ab Stufe 9 geplant) |
 | [aenderungen.md](aenderungen.md) | Was ist neu im Spiel, für Spieler |
 | [ui/oberflaeche.md](ui/oberflaeche.md) | Oberfläche und Bedienung auf allen Geräten |

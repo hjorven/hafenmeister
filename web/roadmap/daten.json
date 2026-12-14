@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "2d2381f"
+  "commit": "9d979ea"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1883,13 +1883,19 @@
    "id": "P93",
    "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
    "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
-   "thread": "neu",
+   "thread": "teilweise (PR 539, 14.12.): Teil 1 erledigt mit Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett der Leitstelle; Entweder-oder-Ausbauten ab Stufe 7 offen",
    "welle": 7,
-   "prs": [],
+   "prs": [
+    14,
+    539
+   ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "teilweise",
+   "bilder": [
+    142,
+    143
+   ]
   },
   {
    "id": "P94",
@@ -1899,6 +1905,162 @@
    "welle": 7,
    "prs": [],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P95",
+   "titel": "Handy-Bild freiräumen",
+   "inhalt": "V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P96",
+   "titel": "Anlegen, das sich gut anfühlt",
+   "inhalt": "V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang \"Passt!\" bei knapper Box, längeres Kielwasser, Einstellung \"Nah beim Anlegen\", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P97",
+   "titel": "Kasse zum Anfassen",
+   "inhalt": "V12 bis V15: Münzen fliegen zur Kasse am Hafenbüro, Kasse als Ding im Hafen (Blechdose, Geldkassette, Tresor), Münzen fliegen zur Baustelle, Gäste als Figuren am Hafenbüro",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P98",
+   "titel": "Ganz klein anfangen (Stufe 0)",
+   "inhalt": "V21 bis V30, V81, V84, V90: neue Stufe 0 \"Ein Poller am Strand\" mit Ruderboot-Verleih und Blechdose, Kanus und Jollen am Strand, erster Steg Planke für Planke, Boxen einzeln kaufen, Hafenbüro vom Bollerwagen bis zum Haus, heutige Stufe 1 als Ziel von Stufe 0, Startgeld 0 €, alte Spielstände unverändert, balance.mjs mit Stufe 0",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P99",
+   "titel": "Werkzeug-Bogen des Hafenmeisters",
+   "inhalt": "V31 bis V41, V89: Hände, Bootshaken, Schubkarre, Fahrrad, Schlauchboot, Funkgerät mit Kanal, Lotsenboot; je Werkzeug zwei kleine Verbesserungen, Werkzeugbrett am Hafenbüro, Vorher-Nachher beim Kauf; ab Stufe 7 wird die Hand zur Planung; erste 30 Minuten am iPhone prüfen",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P100",
+   "titel": "Echter Hafenton",
+   "inhalt": "V42 bis V46, V52, V87: Atmosphäre aus echten Aufnahmen (CC0 oder selbst aufgenommen, höchstens 1 MB), Ostsee und Nordsee klingen verschieden, nah und fern, Regen, Sturm, Nebelhorn, häufige Klänge leiser mit Streuung",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P101",
+   "titel": "Musik mit Themen",
+   "inhalt": "V47 bis V51, V53, V86: komponierte Themen je Tageszeit, Klangfarbe je Meer, jede Stufe ein Instrument mehr, Musik an die Lage gekoppelt, Pausen nur mit Hafen, Media Session bei Hafen schauen",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P102",
+   "titel": "Nahbild und Details",
+   "inhalt": "V54 bis V62: Spiegelung und Glitzern im Wasser, Schaum an Rumpf und Pfählen, Steg aus Planken mit Kleinkram, Häuser am Wasser mit Fenstern und Abendlicht, weiche Schatten, Boote mit Reling und Leuten, Stufe 0 und 1 füllen, Startkamera näher, Wiese und Sand mit Struktur",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P103",
+   "titel": "Grafik-Stufen und Akku",
+   "inhalt": "V16 bis V19: Einstellungen \"Akku sparen\", \"Ausgewogen\", \"Schön\", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P104",
+   "titel": "Momente feiern und teilen",
+   "inhalt": "V63 bis V67, V80: Momente erkennen (Stirnplatz frei gehalten, Regatta im Päckchen, Hafen voll), Serien-Akkord, Clip im Fotomodus, Tages-Zeitraffer als Clip, Vorher-Nachher beim Aufstieg, seltene Boote ab Ruf 4,5",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P105",
+   "titel": "Echtes Hafenleben",
+   "inhalt": "V68 bis V74: Zechpreller mit cozy Auflösung, Kranen im Frühjahr und Herbst mit Zeitfenstern, Duschmünzen, Kontrollfahrt am Morgen, Stegräumung vor der Regatta, Schaulustige, Auf und Ab mit Flaute und Hochsaison",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P106",
+   "titel": "Englisch",
+   "inhalt": "V75, V76: alle Texte je Sprache in einer Datei, Sprache nach Browser vorgewählt und umschaltbar",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P107",
+   "titel": "Hafen besuchen und Abweichen belohnen",
+   "inhalt": "V78, V79: Hafen eines Freundes über Hafen als Code ansehen und ein Boot vorbeischicken, eigene Dinge für ungewöhnliche Spielweisen",
+   "thread": "neu",
+   "welle": 8,
+   "prs": [],
+   "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "offen",
    "bilder": []
@@ -4925,23 +5087,51 @@
    ],
    "zaehler": {
     "erledigt": 1,
-    "teilweise": 0,
+    "teilweise": 1,
     "arbeit": 1,
     "frage": 0,
-    "offen": 3,
+    "offen": 2,
     "entfaellt": 0,
     "alle": 5
+   }
+  },
+  {
+   "nr": 8,
+   "titel": "Ganz klein anfangen und Spielgefühl",
+   "pakete": [
+    "P95",
+    "P96",
+    "P97",
+    "P98",
+    "P99",
+    "P100",
+    "P101",
+    "P102",
+    "P103",
+    "P104",
+    "P105",
+    "P106",
+    "P107"
+   ],
+   "zaehler": {
+    "erledigt": 0,
+    "teilweise": 0,
+    "arbeit": 0,
+    "frage": 0,
+    "offen": 13,
+    "entfaellt": 0,
+    "alle": 13
    }
   }
  ],
  "gesamt": {
   "erledigt": 78,
-  "teilweise": 0,
+  "teilweise": 1,
   "arbeit": 1,
   "frage": 0,
-  "offen": 13,
+  "offen": 25,
   "entfaellt": 1,
-  "alle": 93
+  "alle": 106
  },
  "punkteGesamt": {
   "erledigt": 211,
@@ -6656,9 +6846,34 @@
    "datum": "2026-11-30",
    "quelle": "ausbau-p72/pc-winterlager.png",
    "nr": 141
+  },
+  {
+   "datei": "p93-pr539-pc-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan schon ab Stufe 4",
+   "pr": 539,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "p93/pc-belegungsplan-stufe4.png",
+   "nr": 142
+  },
+  {
+   "datei": "p93-pr539-handy-belegungsplan-stufe4.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Belegungsplan und Zählung am Handy",
+   "pr": 539,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "p93/handy-belegungsplan-stufe4.png",
+   "nr": 143
   }
  ],
  "neueBilder": [
+  143,
   141,
   138,
   136,
@@ -6666,10 +6881,34 @@
   130,
   129,
   126,
-  125,
-  124
+  125
  ],
  "merges": [
+  {
+   "datum": "2026-12-14",
+   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
+   "pr": 539,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
+   "pr": 538,
+   "pakete": [
+    "P95",
+    "P107"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Roadmap: drei Bilder für P72 Werfthafen (PR 517)",
+   "pr": 537,
+   "pakete": [
+    "P72"
+   ]
+  },
   {
    "datum": "2026-12-14",
    "titel": "Stufe 9 Werfthafen (P72): Werft mit Schiffslift und Winterlager",
@@ -6726,26 +6965,6 @@
    "datum": "2026-12-14",
    "titel": "English README and architecture docs",
    "pr": 528,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
-   "pr": 523,
-   "pakete": [
-    "P90"
-   ]
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Meldungen beim Vorspulen kürzer, nie unter 6 Sekunden",
-   "pr": 520,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Abnahme vor Stufe 9: Funde behoben, Zeitraffer auf GitHub, Härtetest bis Stufe 8",
-   "pr": 518,
    "pakete": []
   }
  ]
