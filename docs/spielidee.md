@@ -1,6 +1,6 @@
 # Hafenmeister: Spielidee, überarbeitet
 
-Stand: 14.12.2026, abgeglichen mit `main` bei `36de156` (PR 530) und dem offenen PR 517 (Stufe 9). Status: **Vorschlag, wartet auf Jorvens Rückmeldung.** Nichts aus diesem Dokument ist umgesetzt, kein Spielcode wurde geändert. Wenn Jorven zustimmt, werden die Entscheidungen in [plan.md](plan.md), [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) und [roadmap.md](roadmap.md) übernommen; bis dahin gelten diese Dokumente unverändert.
+Stand: 14.12.2026, abgeglichen mit `main` bei `36de156` (PR 530) und dem offenen PR 517 (Stufe 9). Status: **Von Jorven freigegeben am 14.12.2026** ("Ja, hört sich gut an"), alle Empfehlungen aus Abschnitt 12 gelten damit als angenommen. Noch nicht umgesetzt. Die Pakete aus Abschnitt 11 laufen je als eigener Thread oder zusammen; jedes Feature muss dabei einzeln laufen, mit dem Bestehenden zusammen geprüft und in [plan.md](plan.md), [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md) und [roadmap.md](roadmap.md) eingearbeitet werden. Bis das geschehen ist, gilt bei Widerspruch dieses Dokument.
 
 Auftrag (Jorven, 14.12.2026): "Überarbeite die Spielidee nochmal." Gelesen als: das Konzept mit dem heutigen Spielstand vergleichen und eine geschärfte Spielidee vorschlagen. Der Rahmen bleibt Jorvens Vision vom 11.11.2026 (Abschnitt 10). Wo dieses Dokument vom bisherigen Plan abweicht, steht die Begründung dabei.
 
@@ -249,7 +249,7 @@ Kosten und Ziele bleiben Richtwerte nach dem Geldrahmen (Projekt rund 10 Tage Ei
 | 6 | Plan übernehmen | [plan.md](plan.md), [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md), [roadmap.md](roadmap.md) Welle 6 (P73 bis P82 neu zuschneiden) | Jorvens Ja |
 | 7 | Stufe 10 Zweiter Hafen | Abschnitt 8 | 1, 2, 6 |
 
-Bis Jorven geantwortet hat, laufen nur Nr. 1 und Nr. 4 weiter, weil sie unabhängig von der neuen Idee nötig sind. Das Warten ist hier gewollt (Auftrag: erst umbauen, wenn Jorven die neue Idee gesehen hat) und weicht bewusst von der Regel "nichts wartet auf Jorven" ab.
+Freigegeben am 14.12.2026: Alle Pakete dürfen starten, in der Reihenfolge der Spalte "Hängt ab von". Jedes Feature wird einzeln fertig und spielbar gemacht (Fertig heißt spielbar) und mit den bestehenden zusammen geprüft.
 
 ---
 
