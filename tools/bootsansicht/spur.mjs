@@ -95,8 +95,8 @@ game.emit('boot-faehrt', { id: 1 }); game.emit('boot-faehrt', { id: 3 });
 boote.splice(boote.findIndex((b) => b.id === 1), 1);
 laufe(90);
 // Dauerlieger
-const d1 = neu(20, { platz: 'A13' }); game.emit('boot-zugewiesen', { id: 20, platz: 'A13' });
-const d2 = neu(21, { platz: 'A15' }); game.emit('boot-zugewiesen', { id: 21, platz: 'A15' });
+neu(20, { platz: 'A13' }); game.emit('boot-zugewiesen', { id: 20, platz: 'A13' });
+neu(21, { platz: 'A15' }); game.emit('boot-zugewiesen', { id: 21, platz: 'A15' });
 laufe(5);
 if (process.env.MODE === '2') {
   for (const id of [22, 23, 24]) { neu(id, { platz: 'A1' + (id - 15) }); game.emit('boot-zugewiesen', { id, platz: 'A1' + (id - 15) }); simBoats[id].trip = { regatta: true }; }
