@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "9d979ea"
+  "commit": "d19c150"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1869,14 +1869,14 @@
    "id": "P92",
    "titel": "Zielbrett mit drei Plätzen",
    "inhalt": "Ziel-Schild links als einziger Ort für Ziele: 1 Hafenziel (Stufenziel, im Endlosspiel Saisonziele), 2 Heute (Tagesziel aus drei Karten, das Wochenziel wird ein Stern auf diesem Platz), 3 Auftrag (höchstens einer: Fotoauftrag, Ereignis vorbereiten, seltener Besucher); Erfolge bleiben im Logbuch",
-   "thread": "in Arbeit (PR 535)",
+   "thread": "erledigt (PR 535)",
    "welle": 7,
    "prs": [
     535
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "arbeit",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5086,9 +5086,9 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 1,
-    "arbeit": 1,
+    "arbeit": 0,
     "frage": 0,
     "offen": 2,
     "entfaellt": 0,
@@ -5125,9 +5125,9 @@
   }
  ],
  "gesamt": {
-  "erledigt": 78,
+  "erledigt": 79,
   "teilweise": 1,
-  "arbeit": 1,
+  "arbeit": 0,
   "frage": 0,
   "offen": 25,
   "entfaellt": 1,
@@ -6886,59 +6886,6 @@
  "merges": [
   {
    "datum": "2026-12-14",
-   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
-   "pr": 539,
-   "pakete": [
-    "P93"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
-   "pr": 538,
-   "pakete": [
-    "P95",
-    "P107"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Roadmap: drei Bilder für P72 Werfthafen (PR 517)",
-   "pr": 537,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Stufe 9 Werfthafen (P72): Werft mit Schiffslift und Winterlager",
-   "pr": 517,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "P90 Verkehrsabnahme: Grenzen-Prüfung, Küstensperre, Küste 9, Nordsee-Messfehler, Mole beim Aufstieg",
-   "pr": 536,
-   "pakete": [
-    "P90"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Spielidee in Plan, Ausbauplan, Roadmap und Arbeitsplan übernehmen",
-   "pr": 534,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
-   "pr": 533,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
    "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
    "pr": 532,
    "pakete": []
@@ -6965,6 +6912,50 @@
    "datum": "2026-12-14",
    "titel": "English README and architecture docs",
    "pr": 528,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
+   "pr": 523,
+   "pakete": [
+    "P90"
+   ]
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Meldungen beim Vorspulen kürzer, nie unter 6 Sekunden",
+   "pr": 520,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Abnahme vor Stufe 9: Funde behoben, Zeitraffer auf GitHub, Härtetest bis Stufe 8",
+   "pr": 518,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Nordsee Küste 4 und Kutter am Fischkai ohne Berührung",
+   "pr": 519,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Nordsee-Angleich nach PR 511 nachgemessen",
+   "pr": 516,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Nordsee: Boote fahren nicht mehr über Land (Wege bei Niedrigwasser, Prüfung bei Sturmflut), enthält PR 492",
+   "pr": 511,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Steg E: Wellenbrecher läuft nicht mehr durch den Yachthafen Ost",
+   "pr": 515,
    "pakete": []
   }
  ]

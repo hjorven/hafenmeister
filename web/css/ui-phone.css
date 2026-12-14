@@ -103,8 +103,10 @@
   /* Tafel links: höchstens bis kurz über den unteren Rand, Rest scrollt */
   .hm-neu #hm-seite .hm-tafel-px { max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - 3 * var(--hm-chip) - 40px); min-height: 80px; }
   /* Offene Tafel: die Schilder darunter treten zurück, damit nichts auf der Zeitsteuerung liegt */
-  .hm-neu #hm-seite:has(#weather-chip[aria-expanded="true"]) > :is(.hm-tafel, #hm-ziel),
-  .hm-neu #hm-seite:has(.hm-tafel > button[aria-expanded="true"]) > #hm-ziel { display: none !important; }
+  .hm-neu #hm-seite:has(#weather-chip[aria-expanded="true"]) > #hm-zielbrett,
+  .hm-neu #hm-zielbrett:has(.hm-tafel > button[aria-expanded="true"]) > :is(#hm-ziel, #hm-auftrag),
+  .hm-neu #hm-zielbrett:has(.hm-ziel-knopf[aria-expanded="true"]) > :is(.hm-tafel, #hm-auftrag),
+  .hm-neu #hm-zielbrett:has(.hm-auftrag-knopf[aria-expanded="true"]) > :is(.hm-tafel, #hm-ziel) { display: none !important; }
   /* Offene Tafel braucht die Höhe: die Zeitsteuerung tritt so lange zurück (Tipp daneben schließt die Tafel) */
   .hm-neu:has(#hm-seite [aria-expanded="true"]) #hm-zeit { visibility: hidden; }
   .hm-neu #hm-seite .hm-tafel-px { max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - 2 * var(--hm-chip) - 36px); }

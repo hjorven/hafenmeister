@@ -4,7 +4,7 @@
 // Anordnung nach Daumenzonen (Recherche in docs/ui/oberflaeche.md):
 //   oben links    .hm-status    Kasse und Ruf (nur ansehen)
 //   oben rechts   .hm-werkzeuge Übersicht, Menü (selten gebraucht)
-//   links         #hm-seite     Wetter, Tagesziele, Ziel der nächsten Stufe (aufklappbar)
+//   links         #hm-seite     Wetter, darunter das Zielbrett (ui/zielbrett.js, P92): Hafenziel, Heute, Auftrag
 //   unten links   #hm-zeit      Tag, Tagesbalken mit Sonne/Mond als Anzeige, Tempo: Pause, 1x, 3x, 8x (linker Daumen), Taste F = 3x
 //   unten Mitte   #btn-collect  Kassieren (abends)
 //   unten rechts  #btn-build    Bauen (rechter Daumen, Hauptaktion)
@@ -44,6 +44,7 @@ const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
 
 import { initEinstellungen, SCHALTER, WAHLEN } from './einstellungen.js';
+import { initZielbrett } from './zielbrett.js';
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -180,6 +181,8 @@ export function init(game) {
   const zielKnopf = el('button', { type: 'button', class: 'hm-px hm-chip hm-ziel-knopf', 'aria-expanded': 'false' });
   const zielPanel = el('div', { class: 'hm-px hm-tafel-px hm-ziel-panel', hidden: true });
   const ziel = el('div', { id: 'hm-ziel', class: 'hm-ziel', hidden: true }, zielKnopf, zielPanel);
+  // Zielbrett (P92): Hafenziel, Heute (Tagesziele) und Auftrag in einem Brett, feste Reihenfolge
+  const zielbrett = initZielbrett(game, { ziel, klappeAndereZu: (x) => klappeAndereZu(x) });
 
   function zielDaten() {
     const sim = game.sim;
@@ -355,6 +358,7 @@ export function init(game) {
     if (ausser !== 'menue') menueAuf(false);
     if (ausser !== 'einstellungen') einstAuf(false);
     if (ausser !== 'ziel') { zielPanel.hidden = true; zielKnopf.setAttribute('aria-expanded', 'false'); }
+    if (ausser !== 'auftrag') zielbrett.zu();
     const liste = document.querySelector('.hm-tafel ul');
     if (ausser !== 'tafel' && liste && !liste.hidden) { liste.hidden = true; liste.parentNode.querySelector('button')?.setAttribute('aria-expanded', 'false'); }
     const w = $('weather-chip');
@@ -367,6 +371,7 @@ export function init(game) {
     einstAuf(false);
     zielPanel.hidden = true;
     zielKnopf.setAttribute('aria-expanded', 'false');
+    zielbrett.zu();
   }, true);
   seite.addEventListener('click', (e) => {
     const b = e.target.closest('#weather-chip, .hm-tafel > button');
@@ -413,7 +418,8 @@ export function init(game) {
     const wetter = $('weather-chip');
     const wetterPanel = $('weather-panel');
     const tafel = document.querySelector('.hm-tafel');
-    const reihe = [wetter, wetterPanel, tafel, ziel, $('hm-kreativ')].filter(Boolean);   // hm-kreativ: Gestalten im Kreativmodus (P45)
+    zielbrett.ordne();   // Hafenziel, Heute (.hm-tafel), Auftrag
+    const reihe = [wetter, wetterPanel, zielbrett.brett, $('hm-kreativ')].filter(Boolean);   // hm-kreativ: Gestalten im Kreativmodus (P45)
     if (reihe.some((x, i) => seite.children[i] !== x)) reihe.forEach((x) => seite.append(x));
     if (wetter && !wetter.classList.contains('hm-chip')) wetter.classList.add('hm-px', 'hm-chip');
     if (wetterPanel && !wetterPanel.classList.contains('hm-tafel-px')) wetterPanel.classList.add('hm-px', 'hm-tafel-px');
