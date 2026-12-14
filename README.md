@@ -102,3 +102,7 @@ The working documents are in German. Good starting points:
 - [`docs/aenderungen.md`](docs/aenderungen.md): what changed for players.
 
 [README.de.md](README.de.md) has the German overview with the current work and the full roadmap table.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Bundled third-party files keep their own licences: Three.js (MIT, [`web/vendor/three-0.187.0/LICENSE`](web/vendor/three-0.187.0/LICENSE)) and the Pixelify Sans font (SIL Open Font License, [`web/fonts/OFL-pixelify-sans.txt`](web/fonts/OFL-pixelify-sans.txt)).
