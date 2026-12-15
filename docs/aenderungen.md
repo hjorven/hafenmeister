@@ -6,6 +6,12 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
+- Mehr Hafen im Handy-Bild: Jahreszeit und Wetter stehen jetzt als kleines Symbol oben neben Geld und Ruf (an der Nordsee mit dem Pegel), kein eigenes Schild mehr. Tippen öffnet den Wetterbericht wie bisher. Am PC und Tablet steht dort weiter das Wort, zum Beispiel „Frühling“.
+- Am Handy hochkant liegen Ausbau, „Heute“ und Auftrag nebeneinander in einer Zeile statt in drei Zeilen untereinander. Ihre Tafeln klappen darunter über die ganze Breite auf.
+- Die Zeitsteuerung am Handy hochkant ist flacher: oben die vier Tempo-Knöpfe, darunter klein „Tag 3“ und der Tagesbalken.
+- Ein neuer Hafen beginnt ruhiger: Tagesziele gibt es in der ersten Stufe erst ab Tag 3, und das Ausbau-Schild erscheint erst, wenn der erste Gast gezählt ist. Am dritten Tag erklärt ein kurzer Tipp die Tagesziele.
+- Am Handy oder Tablet zeigt das Spiel nach dem ersten Spieltag einmal, wie man den Hafen auf den Home-Bildschirm legt (iPhone: Teilen, dann „Zum Home-Bildschirm“; Android: Knopf „Als App installieren“).
+
 - Zielbrett: Links unter dem Wetter stehen alle Ziele auf einem Brett mit drei festen Plätzen, immer in derselben Reihenfolge: das Hafenziel (nächster Ausbau oder Saisonziele), „Heute“ (dein Tagesziel) und der Auftrag. Der Auftrag zeigt immer nur den wichtigsten: einen Sturm, eine Regatta oder ein Fest vorbereiten, einen seltenen Besucher einweisen oder einen Fotoauftrag, jeweils mit dem passenden Knopf. Weitere Aufträge stehen als „+1“ dahinter.
 - Das Wochenziel ist jetzt der Stern der Woche: Hinter „Heute“ steht der Stand (zum Beispiel ★ 2/5), jedes geschaffte Tagesziel füllt einen Stern. Fünf in sieben Saisontagen bringen Geld und ein Deko-Stück wie vorher. Alte Spielstände laden weiter; die laufende Woche beginnt dort neu, Deko und Gutscheine bleiben.
 - Belegungsplan schon ab Stufe 4: Sobald die Hafenleitstelle steht, legst du im Baumenü (Reiter Hafen) je Steg fest, wer dort liegt (Alle, Segler, Motor, L/XL, Dauer). Bisher ging das erst in der Hafenstadt. Darunter steht, wie viele Boote du heute selbst eingewiesen hast und wie viele die Leitstelle.

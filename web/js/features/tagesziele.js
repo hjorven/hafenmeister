@@ -449,7 +449,7 @@ function machSelten(state, ctx, boat, typeId) {
 // ---------------------------------------------------------------------------
 // Karten, Wahl, Woche
 
-/** Drei Karten für den aktuellen Tag (leicht, mittel, schwer). Im Winter keine. */
+/** Drei Karten für den aktuellen Tag (leicht, mittel, schwer). Im Winter keine, in Stufe 1 erst ab Tag ZAHLEN.abTag. */
 export function neueKarten(state, ctx) {
   const z = zielState(state);
   z.tag = state.day;
@@ -457,6 +457,9 @@ export function neueKarten(state, ctx) {
   z.gewaehlt = null;
   z.frisch = [];
   if (sim.season(state, ctx).winter) return z.karten;
+  // P95 (V02): Am Anfang zuerst nur Hafen und Boote. In Stufe 1 gibt es die Kartenwahl erst ab Tag ZAHLEN.abTag;
+  // ohne Karten beginnt auch der Stern der Woche erst dann (neueWoche), und das Schild "Heute" bleibt weg.
+  if (state.stage <= 1 && state.day < (ZAHLEN.abTag ?? 1)) return z.karten;
   const h = lage(state, ctx);
   const benutzt = new Set();
   const vergeben = new Set();
@@ -643,6 +646,12 @@ const CSS = `
   border-image: var(--rahmen-meer) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch; padding: 1px 0 2px; }
 .hm-neu .hm-tafel > button.tz-neu { border-image-source: var(--rahmen-gold); }
 .hm-tafel > button.tz-neu, .hm-neu #hm-seite .hm-tafel > button.tz-neu { position: relative; }
+.hm-tafel .tz-kurz { display: none; }
+/* Handy hochkant (P95): das Schild "Heute" ist kurz, damit Hafenziel, Heute und Auftrag in eine Zeile passen */
+@media (max-width: 599px) and (orientation: portrait) {
+  .hm-neu .hm-tafel .tz-lang, .hm-neu .hm-tafel .tz-heute-wort { display: none; }
+  .hm-neu .hm-tafel .tz-kurz { display: inline; }
+}
 /* Neue Karten liegen bereit: kleiner Pixelpunkt blinkt am Schild, bis die Wahl offen war */
 .hm-tafel > button.tz-neu::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;
   background: #ee6454; box-shadow: 0 0 0 2px #fffaf0; animation: hm-tz-punkt 1s steps(2) infinite; }
@@ -828,10 +837,11 @@ export async function init(game) {
     knopf.classList.toggle('tz-neu', !ziel && z.karten.length > 0);
     if (!ziel && z.karten.length) {
       // Beim Wählen ohne Sterne: das Schild ist schon lang, die Wahl zeigt die Woche
-      knopf.replaceChildren(el('span', { class: 'hm-chip-text', text: 'Tagesziel wählen' }));
+      // Handy hochkant (P95): nur "Wählen" neben dem Symbol, das ganze Wort steht im aria-label
+      knopf.replaceChildren(el('span', { class: 'hm-chip-text tz-lang', text: 'Tagesziel wählen' }), el('span', { class: 'hm-chip-text tz-kurz', text: 'Wählen' }));
       knopf.setAttribute('aria-label', `Tagesziel wählen: drei Karten liegen bereit.${wocheLabel}`);
     } else if (ziel) {
-      knopf.replaceChildren(...[el('span', { class: 'hm-chip-text', text: 'Heute' }), zahl(ziel.erledigt ? 'geschafft' : stand(ziel)), w ? sternKurz(w) : null].filter(Boolean));
+      knopf.replaceChildren(...[el('span', { class: 'hm-chip-text tz-heute-wort', text: 'Heute' }), zahl(ziel.erledigt ? 'geschafft' : stand(ziel)), w ? sternKurz(w) : null].filter(Boolean));
       knopf.setAttribute('aria-label', `Tagesziel: ${text(ziel)}, ${ziel.erledigt ? 'geschafft' : `${ziel.ist} von ${ziel.soll}`}.${wocheLabel}`);
     } else {
       knopf.replaceChildren(...[el('span', { class: 'hm-chip-text', text: winter ? 'Tagesziel ruht' : 'Heute' }), w ? sternKurz(w) : null].filter(Boolean));
