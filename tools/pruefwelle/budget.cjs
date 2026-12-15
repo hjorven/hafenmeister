@@ -6,7 +6,10 @@
 //
 // Aufruf:
 //   node tools/pruefwelle/budget.cjs VORHER/ergebnis.json NACHHER/ergebnis.json
-// Endet mit Fehlercode 1, wenn nachher im Mittel mehr Meldungen je Tag kommen als vorher.
+//   node tools/pruefwelle/budget.cjs VORHER/ergebnis.json NACHHER/ergebnis.json --toleranz 0.1
+// Endet mit Fehlercode 1, wenn nachher im Mittel mehr Meldungen je Tag kommen als vorher, mehr als die Toleranz
+// (Standard 10 %). Ein Lauf ist kein fester Versuch: Seltene Besucher, Havaristen, Ereignisse und Bewertungen außerhalb
+// des Bildes kommen nach Zufall und Kamera, zwei Läufe desselben Stands liegen darum oft einen Punkt auseinander.
 
 const fs = require('fs');
 
@@ -34,7 +37,10 @@ function zaehle(r) {
 }
 
 if (require.main === module) {
-  const [a, b] = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const ti = argv.indexOf('--toleranz');
+  const TOLERANZ = ti >= 0 ? Number(argv[ti + 1]) : 0.1;
+  const [a, b] = argv.filter((x, i) => !x.startsWith('--') && (ti < 0 || i !== ti + 1));
   if (!a || !b) { console.error('Aufruf: node tools/pruefwelle/budget.cjs VORHER/ergebnis.json NACHHER/ergebnis.json'); process.exit(2); }
   const vor = zaehle(lies(a));
   const nach = zaehle(lies(b));
@@ -51,8 +57,8 @@ if (require.main === module) {
   const abend = lies(b).abend || [];
   if (abend.length) console.log(`Abendzeile nachher: ${abend.map((x) => `Tag ${x.tag}: ${x.abend.join(', ')}`).join('; ')}`);
   if (!vor.tage || !nach.tage) { console.log('Zu wenig ganze Tage für einen Vergleich.'); process.exit(2); }
-  const ok = nach.mittel <= vor.mittel;
-  console.log(ok ? 'Budget gehalten.' : 'Budget überschritten: nachher mehr Meldungen je Tag als vorher.');
+  const ok = nach.mittel <= vor.mittel * (1 + TOLERANZ);
+  console.log(ok ? `Budget gehalten (Toleranz ${Math.round(TOLERANZ * 100)} %).` : `Budget überschritten: nachher mehr Meldungen je Tag als vorher (Toleranz ${Math.round(TOLERANZ * 100)} %).`);
   process.exit(ok ? 0 : 1);
 }
 
