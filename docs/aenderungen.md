@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 15.12.2026
 
+- Weniger Meldungen: Post von Stammgästen, neue Stammgäste und Nachrichten der Dauerlieger (neue Anfrage, Kündigung, Abschied zum Saisonende) kommen nicht mehr einzeln, sondern stehen abends gesammelt im Tagesabschluss: auf dem Zettel als zweite Zeile („2 Briefe, neuer Stammgast“), auf der Karte im Kasten „Im Hafenbüro“. Antippen öffnet die Pinnwand. Ein Dauerlieger, der früher zurück ist und bis abends umgelegt werden muss, meldet sich weiter sofort.
 - Momente: Das Spiel merkt, wenn etwas Besonderes passiert, und feiert es kurz mit einem Band über dem Boot, ein paar Sternen und einem eigenen Klang: "Voll bis zur letzten Box", "Stirnplatz frei gehalten", wenn du für ein großes Schiff den Stegkopf freigehalten hast, "Regatta im Päckchen" und "6 passgenau in Folge" für zwei Serien-Akkorde hintereinander. Jeder Moment steht danach in der Chronik des Logbuchs.
 - Beim Aufstieg zeigt die Feier deinen Hafen am ersten Tag neben dem Hafen von heute, aus genau derselben Sicht.
 - Fotomodus: Mit "Clip" nimmst du 15 Sekunden als Video auf, mit "Tag" einen ganzen Spieltag als Zeitraffer in 20 Sekunden, morgens leer, abends mit Lichterketten. Am PC landet das Video als Datei, am Handy teilst du es über das Schild oben rechts.
@@ -14,7 +15,6 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
-- Weniger Meldungen: Post von Stammgästen, neue Stammgäste und Nachrichten der Dauerlieger (neue Anfrage, Kündigung, Abschied zum Saisonende) kommen nicht mehr einzeln, sondern stehen abends gesammelt im Tagesabschluss: auf dem Zettel als zweite Zeile („2 Briefe, neuer Stammgast“), auf der Karte im Kasten „Im Hafenbüro“. Antippen öffnet die Pinnwand. Ein Dauerlieger, der früher zurück ist und bis abends umgelegt werden muss, meldet sich weiter sofort.
 - Hafensignal ab Stufe 5: Ein Signalmast auf der Westmole zeigt Rot oder Grün. Bei Rot (Boote laufen aus, die Einfahrt ist voll oder ein großes Schiff fährt vorbei) warten ankommende Boote draußen an Boje oder Anker, ohne Geduld zu verlieren, und laufen bei Grün nacheinander ein. Mast oder wartendes Boot antippen zeigt die Tafel; dort bekommt ein Boot mit "Vorrang" als Nächstes freie Fahrt. Die Pulks vor der Einfahrt sind damit weg.
 - Mehr Hafen im Handy-Bild: Jahreszeit und Wetter stehen jetzt als kleines Symbol oben neben Geld und Ruf (an der Nordsee mit dem Pegel), kein eigenes Schild mehr. Tippen öffnet den Wetterbericht wie bisher. Am PC und Tablet steht dort weiter das Wort, zum Beispiel „Frühling“.
 - Am Handy hochkant liegen Ausbau, „Heute“ und Auftrag nebeneinander in einer Zeile statt in drei Zeilen untereinander. Ihre Tafeln klappen direkt darunter auf.

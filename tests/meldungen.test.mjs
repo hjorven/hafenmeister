@@ -122,5 +122,5 @@ test('Meldungsbudget: jede Meldungs-id im Code steht in MELDUNGSARTEN, und es we
   assert.deepEqual(tot, [], 'Arten in MELDUNGSARTEN, die kein Modul mehr nutzt: aus der Liste nehmen und BUDGET_ARTEN senken');
   assert.equal(new Set(MELDUNGSARTEN).size, MELDUNGSARTEN.length);
   assert.ok(MELDUNGSARTEN.length <= BUDGET_ARTEN, `${MELDUNGSARTEN.length} Arten, Budget ${BUDGET_ARTEN}`);
-  assert.ok(BUDGET_ARTEN <= 27, 'Budget nicht erhöhen (Stand P94: 27)');
+  assert.ok(BUDGET_ARTEN <= 28, 'Budget nicht erhöhen (Stand 14.12.2026: 28)');
 });

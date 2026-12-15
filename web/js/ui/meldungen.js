@@ -60,14 +60,17 @@ export const MELDUNGSARTEN = [
   // Fenster
   'feier', 'kartenwahl', 'statistik', 'abschluss', 'winter', 'auszeichnung', 'preisstufe', 'hafenfest',
   // Entscheidungen mit Frist oder Antwort
-  'dauer', 'ereignis', 'havarie', 'funk', 'jugend', 'besucher', 'fernglas',
+  'dauer', 'ereignis', 'havarie', 'funk', 'jugend', 'besucher', 'fernglas', 'hafensignal',
   // Ankündigungen und Einstieg
   'zettel', 'ankunft', 'spaet', 'ankuendigung', 'einstieg', 'bautipp',
   // kleine Neuigkeiten
   'erfolg', 'fotoauftrag', 'logbuch', 'hafenwissen', 'moewen-tipp', 'gaestebuch',
 ];
-/** Höchstens so viele Arten (14.12.2026: 28 vor P94, 27 danach). Nicht erhöhen: neue Art nur gegen eine alte. */
-export const BUDGET_ARTEN = 27;
+/**
+ * Höchstens so viele Arten. Stand 14.12.2026: 28. P94 hat 'post' in die Abendzeile gelegt, P91 (parallel gebaut) hat
+ * dafür 'hafensignal' bekommen. Nicht erhöhen: neue Art nur gegen eine alte.
+ */
+export const BUDGET_ARTEN = 28;
 
 /** Fenster anderer Module, die als Meldung zählen, solange sie sichtbar sind. */
 export const FENSTER = [

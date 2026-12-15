@@ -34,7 +34,7 @@ Bei gleichem Vorrang bleibt, wer zuerst da war.
 Stand: 14.12.2026 ([spielidee.md](spielidee.md) Abschnitt 6). Zwei Regeln:
 
 1. **Keine neue Meldungsart ohne eine, die geht.** Alle Arten stehen in `MELDUNGSARTEN` in `web/js/ui/meldungen.js`
-   (27 Stück, `BUDGET_ARTEN`). `tests/meldungen.test.mjs` sucht im ganzen `web/js` jede id in
+   (28 Stück, `BUDGET_ARTEN`; die frei gewordene Art `post` hat das Hafensignal aus P91 bekommen). `tests/meldungen.test.mjs` sucht im ganzen `web/js` jede id in
    `game.meldungen.wunsch(id, ...)` und `game.meldungen.anmelden(sel, id)` und wird rot, wenn eine id fehlt, eine
    Art nicht mehr genutzt wird oder die Liste länger wird als das Budget. Wer eine neue Meldung braucht, hängt sie an
    eine vorhandene Art (zum Beispiel einen Tipp beim ersten Mal unter `einstieg`) oder legt dafür eine alte zusammen.
