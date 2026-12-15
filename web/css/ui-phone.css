@@ -103,12 +103,12 @@
   /* Tafel links: höchstens bis kurz über den unteren Rand, Rest scrollt */
   .hm-neu #hm-seite .hm-tafel-px { max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - 3 * var(--hm-chip) - 40px); min-height: 80px; }
   /* Offene Tafel: die Schilder darunter treten zurück, damit nichts auf der Zeitsteuerung liegt */
-  .hm-neu #hm-seite:has(#weather-chip[aria-expanded="true"]) > #hm-zielbrett,
+  .hm-neu:has(#weather-chip[aria-expanded="true"]) #hm-seite > #hm-zielbrett,
   .hm-neu #hm-zielbrett:has(.hm-tafel > button[aria-expanded="true"]) > :is(#hm-ziel, #hm-auftrag),
   .hm-neu #hm-zielbrett:has(.hm-ziel-knopf[aria-expanded="true"]) > :is(.hm-tafel, #hm-auftrag),
   .hm-neu #hm-zielbrett:has(.hm-auftrag-knopf[aria-expanded="true"]) > :is(.hm-tafel, #hm-ziel) { display: none !important; }
   /* Offene Tafel braucht die Höhe: die Zeitsteuerung tritt so lange zurück (Tipp daneben schließt die Tafel) */
-  .hm-neu:has(#hm-seite [aria-expanded="true"]) #hm-zeit { visibility: hidden; }
+  .hm-neu:has(#hm-seite [aria-expanded="true"], #weather-chip[aria-expanded="true"]) #hm-zeit { visibility: hidden; }
   .hm-neu #hm-seite .hm-tafel-px { max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - 2 * var(--hm-chip) - 36px); }
   /* Quer ist zu niedrig für Schilder und Einstiegsblase übereinander: die Blase hat Vorrang */
   .hm-neu:has(.hm-tipp:not([hidden])) #hm-seite { visibility: hidden; }
@@ -116,4 +116,44 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hm #card, .hm #hud-bottom { transition: none; }
+}
+
+/* P95 Handy-Bild freiräumen (docs/verbesserungen.md V01): hochkant liegen die drei Schilder des Zielbretts
+ * (Hafenziel, Heute, Auftrag) in EINER Zeile unter Geld, Ruf und Wetter statt in drei Zeilen untereinander.
+ * Hafenziel zeigt nur Fahne und Stand, Auftrag kürzt seinen Text (voller Text im aria-label und in der Tafel), Heute zeigt
+ * sein Symbol und den Stand. Aufgeklappte Tafeln liegen über der Karte direkt unter der Zeile. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .hm-neu .hm-status #weather-chip > span:not(.hm-chip-zahl), .hm-neu .hm-status #weather-chip .wp-tide-wort { display: none; }
+  /* Große Kasse oder Pegel: die Statuszeile wird schmaler, Übersicht und Menü bleiben immer im Bild */
+  .hm-neu .hm-status { min-width: 0; overflow: hidden; }
+  .hm-neu .hm-status #weather-chip.stat { padding: 0 6px; }
+  .hm-neu #hm-seite { width: calc(100vw - var(--hm-links) - var(--hm-rechts)); }
+  .hm-neu #hm-zielbrett { flex-direction: row; flex-wrap: nowrap; align-items: flex-start; gap: 6px; width: auto; max-width: 100%; }
+  .hm-neu #hm-zielbrett > .hm-tafel,
+  .hm-neu #hm-zielbrett > .hm-ziel { flex: none; width: auto; }
+  .hm-neu #hm-zielbrett > .hm-auftrag { flex: 0 1 auto; width: auto; min-width: 0; }
+  .hm-neu #hm-seite .hm-ziel-knopf > .hm-chip-text { display: none; }
+  .hm-neu #hm-seite .hm-chip { gap: 6px; padding: 0 8px 0 6px; }
+  .hm-neu #hm-seite .hm-tafel-px {
+    position: absolute;
+    top: calc(var(--hm-chip) + 6px);
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: 320px;            /* so breit wie vorher die Spalte: die Tafeln verdecken nicht mehr als früher */
+    z-index: 2;
+  }
+  .hm-neu #hm-seite .hm-tafel > ul.tz-wahl.hm-tafel-px { max-width: 380px; }   /* drei Karten nebeneinander brauchen die Breite */
+  .hm-neu #hm-seite > #weather-panel.hm-tafel-px { top: 0; }
+  .hm-neu:has(#weather-chip[aria-expanded="true"]) #hm-seite > #hm-zielbrett { visibility: hidden; }
+}
+/* P95 (V04): Zeitsteuerung hochkant flacher: oben die vier Tempo-Knöpfe, darunter in einer schmalen Zeile
+ * "Tag 3" klein und der Tagesbalken als Streifen (vorher eigene Kopfzeile mit großer Schrift). */
+@media (max-width: 599px) and (orientation: portrait) {
+  .hm-neu #hm-zeit { grid-template-columns: auto 1fr; grid-template-areas: "tempo tempo" "tag himmel"; align-items: center; column-gap: 6px; row-gap: 2px; padding: 2px 3px 2px; }
+  .hm-neu #hm-zeit .hm-zeit-kopf { display: contents; }
+  .hm-neu #hm-zeit #day { grid-area: tag; padding-left: 3px; font-size: calc(var(--hm-s) - 3px); line-height: 1; }
+  .hm-neu #hm-zeit .hm-tempo { grid-area: tempo; }
+  .hm-neu #hm-zeit .hm-himmel { grid-area: himmel; min-width: 0; height: calc(var(--hm-px) * 5); margin-right: 3px; }
+  .hm-neu #hm-zeit .hm-gestirn { width: 18px; height: 18px; margin-top: -9px; left: calc(var(--anteil) * (100% - 18px)); }
 }

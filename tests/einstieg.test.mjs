@@ -130,3 +130,17 @@ test('Ruf-Hinweis (J5) nennt die Tage, die die Regeln wirklich zählen', async (
   for (const t of [HINWEISE.ruf.text, HINWEISE.ruf.kurz]) assert.ok(t.includes(soll), t);
   assert.ok(HINWEISE.ruf.text.includes(`höchstens ${RULES.reputation.max}`), 'Höchstnote im Text stimmt mit den Regeln');
 });
+
+test('P95 (V02): in Stufe 1 entfällt der Schritt Tagesziele, solange es noch keine gibt', async () => {
+  const { ersteTageOhneZiele, HINWEISE } = await import('../web/js/features/einstieg.js');
+  const { ECONOMY } = await import('../web/js/data/economy.js');
+  const ab = ECONOMY.tagesziele.abTag;
+  assert.equal(ersteTageOhneZiele({ stage: 1, day: 1 }), true);
+  assert.equal(ersteTageOhneZiele({ stage: 1, day: ab }), false);
+  assert.equal(ersteTageOhneZiele({ stage: 2, day: 1 }), false);
+  // Ohne Ziele schließt der Einstieg nach dem Bauen ab, statt bis Tag 3 offen zu bleiben
+  const e = { erledigt: ['willkommen', 'anlegen', 'muenzen', 'tempo', 'bauen'], fertig: false };
+  assert.equal(naechsterSchritt(e, { tag: 1, ohneZiele: true }), null);
+  assert.equal(e.fertig, true);
+  for (const id of ['tagesziele', 'homescreen', 'app']) assert.ok(HINWEISE[id]?.titel && HINWEISE[id]?.kurz, id);
+});
