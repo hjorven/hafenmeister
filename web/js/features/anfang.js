@@ -377,6 +377,9 @@ export async function init(game) {
     teile.poller[1].visible = !!d.poller2;
     // Der Bollerwagen ist das erste Hafenbüro: er bleibt, bis die Bude des Hafenmeisters steht (Stufe 2)
     teile.wagen.visible = (s.office ?? 0) < 1;
+    // Gibt es die Kasse aus P97, ist sie die Blechdose (eigene Münzen, Füllung); unsere bleibt dann weg
+    const dose = teile.wagen.getObjectByName('blechdose');
+    if (dose) dose.visible = !game.kasse;
     teile.ring.visible = !!d.rettungsring;
     teile.laterne.visible = !!d.laterne;
     teile.ruder[1].visible = !!d.ruderboot2;
@@ -732,13 +735,14 @@ export async function init(game) {
     sichtbarkeit();
     // Jetzt erst die Bauplätze der Dienste zeigen (render/services.js blendet sie in Stufe 0 aus)
     game.services?.neuZeichnen?.();
+    kasseAbgleichen();
     baldSichern();
   });
   game.on('sim:dayStart', () => { zeichne(); sichtbarkeit(); });
   game.on('sim:built', () => sichtbarkeit());
   game.on('stege', () => { const alt = lageSig; berechneLage(); if (lageSig !== alt) baueTeile(); });
   game.on('region', () => setTimeout(() => { lage = null; lageSig = ''; baueTeile(); }, 0));
-  game.on('spielstand-geladen', () => setTimeout(() => { schildSig = ''; ladeKanus(); zeichne(); sichtbarkeit(); game.services?.neuZeichnen?.(); grussZeigen(); }, 0));
+  game.on('spielstand-geladen', () => setTimeout(() => { schildSig = ''; ladeKanus(); zeichne(); sichtbarkeit(); game.services?.neuZeichnen?.(); kasseAbgleichen(); grussZeigen(); }, 0));
   game.on('ueberblick:ende', () => setTimeout(grussZeigen, 400));
   try { game.landscape?.beiNeubau?.(() => { lage = null; lageSig = ''; baueTeile(); }); } catch { /* ohne Landschaft */ }
   // Antippen ins Leere schließt den Laden
@@ -822,18 +826,29 @@ export async function init(game) {
     },
   };
   game.anfang = schnitt;
-  // Blechdose als Kasse (P97, ui/kasse.js), wenn es sie gibt: steht auf dem Bollerwagen
-  try {
-    game.kasse?.setzeOrt?.(() => {
-      const w = teile.wagen;
-      if (!w?.visible || !gruppe.visible) return null;
-      const d = w.getObjectByName('blechdose');
-      return d ? d.getWorldPosition(new THREE.Vector3()) : null;
-    });
-  } catch { /* ohne Kasse */ }
+  // Kasse (P97, render/kasse.js): in Stufe 0 steht sie als Blechdose auf dem Bollerwagen. Nur solange Stufe 0
+  // läuft, danach (und in jedem anderen Spiel) sucht die Kasse ihren Ort wieder selbst (Bude, Büro, Stegwurzel).
+  let kasseBeiUns = null;
+  function kasseAbgleichen() {
+    const k = game.kasse;
+    if (!k?.setzeOrt) return;
+    const an = aktiv();
+    if (an === kasseBeiUns) return;
+    kasseBeiUns = an;
+    try {
+      k.setzeOrt(an ? () => {
+        const w = teile.wagen;
+        const d = w?.getObjectByName('blechdose');
+        if (!d) return null;
+        const p = d.getWorldPosition(new THREE.Vector3());
+        return { x: p.x, y: p.y - 0.12, z: p.z, gebaeude: null };
+      } : null);
+    } catch { /* ohne Kasse */ }
+  }
   baueTeile();
   ladeKanus();
   zeichne();
+  kasseAbgleichen();
   // Neues Spiel: Stege sofort ohne Planken zeichnen (render/stege.js fragt game.anfang)
   game.emit('build', { id: 'anfang', level: 0 });
   // Bauplätze der Dienste (render/services.js) erst nach Stufe 0
