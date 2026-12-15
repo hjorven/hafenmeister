@@ -98,11 +98,22 @@ const FRAGMENT = /* glsl */`
 `;
 
 /**
+ * Automatische Tests (navigator.webdriver) zeichnen die Struktur nur mit ?nahbild=an: Die Software-Grafik
+ * der CI braucht dafür am PC etwa doppelt so lange je Bild, und die Tests prüfen das Spiel, nicht den Boden.
+ */
+export function bodenStrukturAn() {
+  const g = globalThis;
+  if (g.navigator?.webdriver !== true) return true;
+  return /[?&]nahbild=an(&|$)/.test(g.location?.search ?? '');
+}
+
+/**
  * Hängt die Bodenstruktur an ein MeshLambertMaterial des Geländes.
  * fein: 0 nur große Flecken (Akku), 1 alle Strukturen.
  * feldDreh: Drehung der Felder in Planeinheiten (vielfalt.js bild.feld.dreh).
  */
 export function bodenMaterial(mat, { fein = 1, feldDreh = 0 } = {}) {
+  if (!bodenStrukturAn()) return mat;
   // Planachsen: x = px * U, z = -py * U. Furchen laufen längs der Feldlänge, also quer zu b = -px*s + py*c.
   const s = Math.sin(feldDreh), co = Math.cos(feldDreh);
   const uniforms = {
