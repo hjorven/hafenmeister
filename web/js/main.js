@@ -69,6 +69,7 @@ const MODULES = [
   './features/preisstufe.js',          // P35: Preisstufe am Hafenbüro, einmal je Saison (docs/preisstufe.md)
   './features/jugendtraining.js',      // P39: Jugendtraining am Segelclub (docs/jugendtraining.md)
   './features/hafen-schauen.js',
+  './features/anfang.js',              // P98: Stufe 0 "Ein Poller am Strand", Planken, Verleih, Kanus (docs/stufe0.md)
   './features/einstieg.js',
   './features/aufstieg.js',
   './features/hilfe.js',

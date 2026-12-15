@@ -200,6 +200,8 @@ export function init(game) {
         klein = namen.join(', ');
       }
       if (q === 'sonstiges' && d?.startgeschenk) klein = 'Geschenk fürs erste Bauwerk';
+      if (q === 'sonstiges' && d?.verleih) klein = [klein, `Ruderboot-Verleih ${euro(d.verleih)}`].filter(Boolean).join(', ');   // features/anfang.js (P98)
+      if (q === 'sonstiges' && d?.strand) klein = [klein, `Kanus am Poller ${euro(d.strand)}`].filter(Boolean).join(', ');
       if (q === 'sonstiges' && d?.regatta) klein = [klein, `Startgeld der Regatta ${euro(d.regatta)}`].filter(Boolean).join(', ');   // events/vorbereiten.js
       if (q === 'sonstiges' && d?.havarie) klein = [klein, `Schlepplohn für Havaristen ${euro(d.havarie)}`].filter(Boolean).join(', ');   // features/havarie.js (P37)
       if (q === 'sonstiges' && d?.hansewoche) klein = [klein, `Festgeld der Hanse-Woche ${euro(d.hansewoche)}`].filter(Boolean).join(', ');

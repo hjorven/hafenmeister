@@ -1716,6 +1716,72 @@
    "geraet": "handy",
    "datum": "2026-12-15",
    "quelle": "momente-p104/handy-1-moment-stirnplatz.png"
+  },
+  {
+   "datei": "p94-pr551-pc-abendzettel.jpg",
+   "pakete": [
+    "P94"
+   ],
+   "titel": "Abendzettel am PC: Tagessumme mit Anfrage, Stammgast und Briefen in einer Zeile",
+   "pr": 551,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "meldungsbudget-p94/pc-1-abendzettel.png"
+  },
+  {
+   "datei": "p94-pr551-handy-tagesabschluss.jpg",
+   "pakete": [
+    "P94"
+   ],
+   "titel": "Tagesabschluss am Handy mit Abendzeile „Im Hafenbüro“",
+   "pr": 551,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "meldungsbudget-p94/handy-2-tagesabschluss.png"
+  },
+  {
+   "datei": "p97-pr546-pc-muenzen-baustelle.jpg",
+   "pakete": [
+    "P97"
+   ],
+   "titel": "Münzen fliegen aus der Kasse zur Baustelle",
+   "pr": 546,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "kasse-p97/pc-2-muenzen-zur-baustelle.png"
+  },
+  {
+   "datei": "p97-pr546-handy-dose.jpg",
+   "pakete": [
+    "P97"
+   ],
+   "titel": "Blechdose am Steg, eine Münze fliegt hinein",
+   "pr": 546,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "kasse-p97/handy-1-dose-muenze-fliegt.png"
+  },
+  {
+   "datei": "p103-pr545-handy-einstellungen.jpg",
+   "pakete": [
+    "P103"
+   ],
+   "titel": "Grafik-Wahl Akku sparen, Ausgewogen, Schön in den Einstellungen",
+   "pr": 545,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "grafik-p103/handy-einstellungen.png"
+  },
+  {
+   "datei": "p103-pr545-pc-akku-schoen.jpg",
+   "pakete": [
+    "P103"
+   ],
+   "titel": "Vergleich Akku sparen (links) und Schön (rechts)",
+   "pr": 545,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "grafik-p103/pc-vergleich-akku-schoen.png"
   }
  ]
 }
