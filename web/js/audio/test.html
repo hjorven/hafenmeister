@@ -40,7 +40,7 @@
 
     <section>
       <p id="status">Ton ist noch aus. Irgendwo tippen oder klicken, dann startet er.</p>
-      <p>Alle Klänge werden im Browser erzeugt, es gibt keine Audiodateien.</p>
+      <p>Der Hafen klingt aus echten Aufnahmen (CC0, Herkunft in <a href="klaenge/QUELLEN.md">klaenge/QUELLEN.md</a>), alle anderen Klänge werden im Browser erzeugt.</p>
       <div id="panel"></div>
     </section>
 
@@ -60,6 +60,16 @@
         <button class="s" data-v="ruhig">Ruhig</button>
         <button class="s" data-v="wind">Wind</button>
         <button class="s" data-v="sturm">Sturm</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Revier, Nebel, Regen, Nähe</h2>
+      <div class="grid" id="extra">
+        <button class="s" data-x="nordsee" aria-pressed="false">Nordsee</button>
+        <button class="s" data-x="nebel" aria-pressed="false">Nebel</button>
+        <button class="s" data-x="regen" aria-pressed="false">Regen</button>
+        <button class="s" data-x="fern" aria-pressed="false">Kamera weit weg</button>
       </div>
     </section>
 
@@ -116,6 +126,16 @@
     document.getElementById('ruhig').addEventListener('click', () => audio.setRuhig(!audio.state.ruhig));
     document.querySelector('[data-group="wetter"]').addEventListener('click', (e) => {
       if (e.target.dataset.v) audio.setWeather(e.target.dataset.v);
+    });
+    document.getElementById('extra').addEventListener('click', (e) => {
+      const x = e.target.dataset.x;
+      if (!x) return;
+      const an = e.target.getAttribute('aria-pressed') !== 'true';
+      e.target.setAttribute('aria-pressed', String(an));
+      if (x === 'nordsee') audio.setRevier(an ? 'nordsee' : 'ostsee');
+      if (x === 'nebel') audio.setWetterDetails({ nebel: an ? 1 : 0 });
+      if (x === 'regen') audio.setWetterDetails({ regen: an ? 0.5 : 0 });
+      if (x === 'fern') audio.setNaehe(an ? 0 : 0.6);
     });
     document.querySelector('[data-group="stufe"]').addEventListener('click', (e) => {
       const v = Number(e.target.dataset.v);
