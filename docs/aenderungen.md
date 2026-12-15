@@ -6,15 +6,12 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 15.12.2026
 
-<<<<<<< HEAD
 - Ganz klein anfangen: Ein neues Spiel an der Ostsee beginnt jetzt in Stufe 0 "Ein Poller am Strand" mit 0 €, einem Poller, einem Ruderboot und einer Blechdose auf dem Bollerwagen. Gäste leihen das Ruderboot für 4 €, Kanus und Jollen landen am Poller an. Den ersten Steg legst du Planke für Planke, jede Box kaufst du einzeln, am Bollerwagen gibt es Rettungsring, zweites Ruderboot, Poller und Laterne. Nach rund 20 bis 30 Minuten beginnt Stufe 1 so, wie das Spiel früher anfing. Alte Spielstände bleiben, wie sie sind; wer den alten Start will, nimmt beim neuen Spiel den Haken "Ganz klein am Strand anfangen" heraus.
-=======
 - Momente: Das Spiel merkt, wenn etwas Besonderes passiert, und feiert es kurz mit einem Band über dem Boot, ein paar Sternen und einem eigenen Klang: "Voll bis zur letzten Box", "Stirnplatz frei gehalten", wenn du für ein großes Schiff den Stegkopf freigehalten hast, "Regatta im Päckchen" und "6 passgenau in Folge" für zwei Serien-Akkorde hintereinander. Jeder Moment steht danach in der Chronik des Logbuchs.
 - Beim Aufstieg zeigt die Feier deinen Hafen am ersten Tag neben dem Hafen von heute, aus genau derselben Sicht.
 - Fotomodus: Mit "Clip" nimmst du 15 Sekunden als Video auf, mit "Tag" einen ganzen Spieltag als Zeitraffer in 20 Sekunden, morgens leer, abends mit Lichterketten. Am PC landet das Video als Datei, am Handy teilst du es über das Schild oben rechts.
 - Mit einem Ruf ab 4,5 Ankern kommen die seltenen Liebhaberboote doppelt so oft.
 - Neue Musik: Zwölf eigene Stücke statt einer immer neu erfundenen Melodie, je Meer eines für Morgen, Mittag, Abend, Nacht, Sturm und Fest. An der Ostsee spielen Gitarre, Flöte und Akkordeon, an der Nordsee Fiddel und Akkordeon mit Bordun. Am Anfang spielt nur eine Gitarre, jede Ausbaustufe bringt ein Instrument dazu, bis ein kleines Ensemble spielt. Viele Boote machen die Begleitung dichter, ein Kreuzfahrtschiff im Hafen legt einen tiefen Grundton darunter. Nach jedem Stück hörst du ein bis zwei Minuten nur den Hafen. Beginnt der Abend, ein Sturm oder ein Fest, kommt bald das passende Stück. Im Ton-Feld steht, was gerade spielt, mit "Stück jetzt" hörst du sofort eins. Bei "Hafen schauen" läuft die Musik mit Titel auf dem Sperrbildschirm weiter.
->>>>>>> origin/main
 
 ## 14.12.2026
 
