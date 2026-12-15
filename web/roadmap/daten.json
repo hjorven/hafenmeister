@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "d19c150"
+  "commit": "691832f"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1901,12 +1901,12 @@
    "id": "P94",
    "titel": "Meldungsbudget und Abendzeile",
    "inhalt": "Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit tools/pruefwelle/ueberladung.cjs); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche",
-   "thread": "neu",
+   "thread": "erledigt 14.12. (PR PRNUM): Liste MELDUNGSARTEN mit Budget 27 und Test über alle Meldungs-ids im Code, Vergleich tools/pruefwelle/budget.cjs; Abendzeile „Im Hafenbüro“ auf Zettel und Karte des Tagesabschlusses statt Meldung „Post von …“, Stammgast-Tipp und vier Dauerlieger-Hinweisen (meldungen.md)",
    "welle": 7,
    "prs": [],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -1973,12 +1973,14 @@
    "id": "P100",
    "titel": "Echter Hafenton",
    "inhalt": "V42 bis V46, V52, V87: Atmosphäre aus echten Aufnahmen (CC0 oder selbst aufgenommen, höchstens 1 MB), Ostsee und Nordsee klingen verschieden, nah und fern, Regen, Sturm, Nebelhorn, häufige Klänge leiser mit Streuung",
-   "thread": "neu",
+   "thread": "erledigt (PR 543)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    543
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5086,11 +5088,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 2,
+    "erledigt": 3,
     "teilweise": 1,
     "arbeit": 0,
     "frage": 0,
-    "offen": 2,
+    "offen": 1,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5114,22 +5116,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 0,
+    "erledigt": 1,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 13,
+    "offen": 12,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 79,
+  "erledigt": 81,
   "teilweise": 1,
   "arbeit": 0,
   "frage": 0,
-  "offen": 25,
+  "offen": 23,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6886,6 +6888,81 @@
  "merges": [
   {
    "datum": "2026-12-14",
+   "titel": "Zielbrett mit drei Plätzen: Hafenziel, Heute mit Stern der Woche, Auftrag (P92)",
+   "pr": 535,
+   "pakete": [
+    "P92"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Roadmap: P93 Teil 1 (PR 539) als teilweise, zwei Bilder Belegungsplan",
+   "pr": 542,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "README: Stufe 9 Werfthafen, 24 Services, 39 Erfolge",
+   "pr": 541,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
+   "pr": 539,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
+   "pr": 538,
+   "pakete": [
+    "P95",
+    "P107"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Roadmap: drei Bilder für P72 Werfthafen (PR 517)",
+   "pr": 537,
+   "pakete": [
+    "P72"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Stufe 9 Werfthafen (P72): Werft mit Schiffslift und Winterlager",
+   "pr": 517,
+   "pakete": [
+    "P72"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "P90 Verkehrsabnahme: Grenzen-Prüfung, Küstensperre, Küste 9, Nordsee-Messfehler, Mole beim Aufstieg",
+   "pr": 536,
+   "pakete": [
+    "P90"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Spielidee in Plan, Ausbauplan, Roadmap und Arbeitsplan übernehmen",
+   "pr": 534,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
+   "pr": 533,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
    "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
    "pr": 532,
    "pakete": []
@@ -6894,68 +6971,6 @@
    "datum": "2026-12-14",
    "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
    "pr": 531,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "README.de.md kurz, eine Spieladresse, Roadmap-Bilder begrenzt, Repo aufgeräumt",
-   "pr": 530,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Linter: ESLint für Spiel, Werkzeuge und Tests, Funde behoben",
-   "pr": 529,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "English README and architecture docs",
-   "pr": 528,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
-   "pr": 523,
-   "pakete": [
-    "P90"
-   ]
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Meldungen beim Vorspulen kürzer, nie unter 6 Sekunden",
-   "pr": 520,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Abnahme vor Stufe 9: Funde behoben, Zeitraffer auf GitHub, Härtetest bis Stufe 8",
-   "pr": 518,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Nordsee Küste 4 und Kutter am Fischkai ohne Berührung",
-   "pr": 519,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Nordsee-Angleich nach PR 511 nachgemessen",
-   "pr": 516,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Nordsee: Boote fahren nicht mehr über Land (Wege bei Niedrigwasser, Prüfung bei Sturmflut), enthält PR 492",
-   "pr": 511,
-   "pakete": []
-  },
-  {
-   "datum": "2026-11-30",
-   "titel": "Steg E: Wellenbrecher läuft nicht mehr durch den Yachthafen Ost",
-   "pr": 515,
    "pakete": []
   }
  ]
