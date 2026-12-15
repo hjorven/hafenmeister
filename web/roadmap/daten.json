@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "98f841f"
+  "commit": "ff0e970"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1855,15 +1855,19 @@
    "id": "P91",
    "titel": "Hafensignal und Reede",
    "inhalt": "ab Stufe 5 Signalmast an der Molenspitze (rot: nicht einlaufen, grün: frei), schaltet selbst; Ankommende warten an Wartebojen oder auf der Reede ohne Geduldsverlust, solange Rot steht; in der Einfahrt nur eine Richtung (schmal) oder je Bahn ein Boot nach dem anderen; Geste \"Vorrang\" für ein Boot; baut auf P66, P88 und der Abfahrtsgrenze (PR 461)",
-   "thread": "neu",
+   "thread": "erledigt 15.12. (PR 540): Signalmast an der Westmole, Reede an Boje und Anker ohne Geduldsverlust, Tafel mit Vorrang (hafensignal.md); Serie: 14 statt 10 von 40 Läufen in allen Grenzen, Stufe 5-6 hängt 464 auf 116 bis 142, fest 316 auf 91 bis 101",
    "welle": 7,
    "prs": [
-    461
+    461,
+    540
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    152,
+    153
+   ]
   },
   {
    "id": "P92",
@@ -1877,7 +1881,10 @@
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    144,
+    145
+   ]
   },
   {
    "id": "P93",
@@ -1894,7 +1901,8 @@
    "status": "erledigt",
    "bilder": [
     142,
-    143
+    143,
+    149
    ]
   },
   {
@@ -1915,25 +1923,34 @@
    "id": "P95",
    "titel": "Handy-Bild freiräumen",
    "inhalt": "V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag",
-   "thread": "neu",
+   "thread": "erledigt (PR 549)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    549
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    150
+   ]
   },
   {
    "id": "P96",
    "titel": "Anlegen, das sich gut anfühlt",
    "inhalt": "V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang \"Passt!\" bei knapper Box, längeres Kielwasser, Einstellung \"Nah beim Anlegen\", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration",
-   "thread": "erledigt (docs/anlegen.md)",
+   "thread": "erledigt (PR 547, docs/anlegen.md)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    547
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    147,
+    148
+   ]
   },
   {
    "id": "P97",
@@ -1983,19 +2000,25 @@
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    146
+   ]
   },
   {
    "id": "P101",
    "titel": "Musik mit Themen",
    "inhalt": "V47 bis V51, V53, V86: komponierte Themen je Tageszeit, Klangfarbe je Meer, jede Stufe ein Instrument mehr, Musik an die Lage gekoppelt, Pausen nur mit Hafen, Media Session bei Hafen schauen",
-   "thread": "neu",
+   "thread": "erledigt (PR 550)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    550
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    151
+   ]
   },
   {
    "id": "P102",
@@ -2025,13 +2048,16 @@
    "id": "P104",
    "titel": "Momente feiern und teilen",
    "inhalt": "V63 bis V67, V80: Momente erkennen (Stirnplatz frei gehalten, Regatta im Päckchen, Hafen voll), Serien-Akkord, Clip im Fotomodus, Tages-Zeitraffer als Clip, Vorher-Nachher beim Aufstieg, seltene Boote ab Ruf 4,5",
-   "thread": "neu",
+   "thread": "",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "offen",
-   "bilder": []
+   "bilder": [
+    154,
+    155
+   ]
   },
   {
    "id": "P105",
@@ -5090,11 +5116,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 5,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 1,
+    "offen": 0,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5118,22 +5144,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 2,
+    "erledigt": 4,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 11,
+    "offen": 9,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 83,
+  "erledigt": 86,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 22,
+  "offen": 19,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6874,18 +6900,162 @@
    "datum": "2026-12-14",
    "quelle": "p93/handy-belegungsplan-stufe4.png",
    "nr": 143
+  },
+  {
+   "datei": "p92-pr535-pc-heute-stern-der-woche.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Heute mit Stern der Woche",
+   "pr": 535,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/pc-3-heute-stern-der-woche.png",
+   "nr": 144
+  },
+  {
+   "datei": "p92-pr535-handy-auftrag-besucher.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Auftrag Königsyacht am Handy",
+   "pr": 535,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/handy-3-auftrag-besucher.png",
+   "nr": 145
+  },
+  {
+   "datei": "p100-pr543-spektrum-vorher-nachher.jpg",
+   "pakete": [
+    "P100"
+   ],
+   "titel": "Hafenton vorher und nachher im Spektrum",
+   "pr": 543,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "hafenton-p100/spektrum-vorher-nachher.png",
+   "nr": 146
+  },
+  {
+   "datei": "p96-pr547-pc-leine-im-bogen.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Leine fliegt im Bogen zum Steg",
+   "pr": 547,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/pc-3-leine-im-bogen.png",
+   "nr": 147
+  },
+  {
+   "datei": "p96-pr547-handy-kielwasser.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Kielwasser beim Einlaufen am Handy",
+   "pr": 547,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/handy-1-kielwasser.png",
+   "nr": 148
+  },
+  {
+   "datei": "p93-pr544-pc-stufe7-hafenbad.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Entweder-oder in Stufe 7: Hafenbad",
+   "pr": 544,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "p93/pc-stufe7-hafenbad.png",
+   "nr": 149
+  },
+  {
+   "datei": "p95-pr549-handy-vorher-nachher.jpg",
+   "pakete": [
+    "P95"
+   ],
+   "titel": "Handy-Bild vorher und nachher: Schilder in einer Zeile",
+   "pr": 549,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "handy-bild-p95/vergleich-handy-stufe3.png",
+   "nr": 150
+  },
+  {
+   "datei": "p101-pr550-handy-ton-musik.jpg",
+   "pakete": [
+    "P101"
+   ],
+   "titel": "Tonfeld mit Musik-Regler und spielenden Instrumenten",
+   "pr": 550,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "musik-p101/handy-ton-feld-spielt.png",
+   "nr": 151
+  },
+  {
+   "datei": "p91-pr540-pc-rot-reede.jpg",
+   "pakete": [
+    "P91"
+   ],
+   "titel": "Hafensignal Rot: Boote warten auf der Reede, Tafel mit Vorrang",
+   "pr": 540,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "hafensignal/pc-1-rot-reede.png",
+   "nr": 152
+  },
+  {
+   "datei": "p91-pr540-handy-mast-nah.jpg",
+   "pakete": [
+    "P91"
+   ],
+   "titel": "Signalmast an der Mole am Handy",
+   "pr": 540,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "hafensignal/handy-4-mast-nah.png",
+   "nr": 153
+  },
+  {
+   "datei": "p104-pr552-pc-vorher-nachher.jpg",
+   "pakete": [
+    "P104"
+   ],
+   "titel": "Stufe erreicht: Vorher und nachher mit Zahlen",
+   "pr": 552,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "momente-p104/pc-2-vorher-nachher.png",
+   "nr": 154
+  },
+  {
+   "datei": "p104-pr552-handy-moment.jpg",
+   "pakete": [
+    "P104"
+   ],
+   "titel": "Moment-Band am Handy: Stirnplatz frei gehalten",
+   "pr": 552,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "momente-p104/handy-1-moment-stirnplatz.png",
+   "nr": 155
   }
  ],
  "neueBilder": [
-  143,
-  141,
-  138,
-  136,
-  133,
-  130,
-  129,
-  126,
-  125
+  155,
+  153,
+  151,
+  150,
+  149,
+  148,
+  146,
+  145,
+  143
  ],
  "merges": [
   {

@@ -336,6 +336,9 @@ export const ECONOMY = {
     lockt: {
       grosseAb: 4, grosse: { L: 1.3, XL: 1.4 },
       seltenAb: 4.5,
+      // Ab seltenAb kommt ein seltenes Modell so viel öfter als ein gewöhnliches derselben Bootsart (P104, V80):
+      // Bei fünf Modellen, davon eins selten, 2 von 6 statt 1 von 5. Sonst fehlten sie bis zum Regionsabschluss.
+      seltenGewicht: 2,
       selten: ['S4-5', 'S5-3', 'M1-5', 'M2-5', 'M3-5', 'L1-5', 'L2-5', 'L3-4', 'XL1-4', 'XL2-4', 'XL2-5'],
     },
     // Wege (P19 B9): Liegt ein Gast weiter als weit Meter (Luftlinie Box bis Tür) vom nächsten
@@ -523,6 +526,13 @@ export const ECONOMY = {
   // (liegen unter Gleichgesinnten). An einem Dauerliegersteg liegen keine Gäste (außer als letzte Wahl).
   // vorrang und fremd sind Punkte der Platzwahl (ein erfüllter Platz-Wunsch zählt 1000).
   belegungsplan: { abStufe: 4, office: 4, anker: 0.25, vorrang: 300, fremd: 100000 },
+  // Hafensignal mit Reede (P91, features/hafensignal.js, docs/hafensignal.md): ab Stufe 5 regelt ein Lichtsignal an
+  // der Westmole, wer einläuft. Rot, solange Boote auslaufen (näher als ausNahM an der Einfahrt) oder ein Großschiff
+  // in der Nähe fährt (grossNahM); ankommende Boote warten dann an Boje oder Anker draußen. Grün lässt höchstens
+  // konvoi Boote zugleich herein (ein XL nur allein). Wartet das älteste Boot rotHoechstensS Spielsekunden (oder hat
+  // es Vorrang vom Spieler), schaltet das Signal für einPhaseS auf Einlaufen, auch wenn Boote auslaufen; danach
+  // hat das Auslaufen mindestens ausPhaseS. unterwegsHoechstensS: so lange zählt ein hereingelassenes Boot höchstens.
+  hafensignal: { abStufe: 5, konvoi: 6, ausNahM: 120, ausDraussenM: 60, grossNahM: 220, rotHoechstensS: 30, einPhaseS: 30, ausPhaseS: 20, unterwegsHoechstensS: 240 },
 
   // ---------------------------------------------------------------- Stegausbauten
   // Jeder Liegeplatz gehört genau einem Projekt (Start, Ausbau einer Stufe oder einem Projekt
