@@ -255,6 +255,9 @@ export function einstiegState(state) {
  */
 export function naechsterSchritt(e, lage) {
   if (e.fertig) return null;
+  // Stufe 0 (P98, features/anfang.js): Solange am Strand noch keine Box steht, legt kein Boot an. Der Einstieg
+  // wartet (auch sein Tageszähler), die Schilder am Strand erklären sich selbst.
+  if (lage.wartet) return null;
   // Nach einem ganzen Spieltag schließt der Einstieg von selbst, damit kein Hinweis Tage später noch über dem Hafen liegt
   if (lage.tag != null) {
     e.startTag ??= lage.tag;
@@ -264,6 +267,9 @@ export function naechsterSchritt(e, lage) {
     if (lage.tag > e.startTag && !(nurZiele && lage.tag === e.startTag + 1)) { e.fertig = true; return null; }
   }
   const done = new Set(e.erledigt);
+  // Stufe 0 (P98, V84): Den ersten Steg hat der Spieler Planke für Planke gebaut, das Baumenü kommt erst mit
+  // Stufe 1 und erklärt sich dann selbst. Der Hinweis auf "Bauen" entfällt.
+  if (lage.ohneBauen) done.add('bauen');
   // Handy quer: Die Seitenleiste mit der Tafel tritt hinter die Blase zurück (ui-phone.css),
   // der Hinweis auf die Tagesziele hätte also kein Ziel. Er entfällt dort.
   if (lage.ohneZiele && done.has('bauen')) done.add('ziele');
@@ -488,6 +494,8 @@ export async function init(game) {
       ohneZiele: QUER.matches || ersteTageOhneZiele(s),
       // Karte oder Baumodus offen: keine neuen Hinweise darüberlegen
       karteOffen: document.body.classList.contains('card-open') || document.body.classList.contains('building'),
+      wartet: !!game.anfang?.einstiegWartet?.(),
+      ohneBauen: !!s.modules?.anfang,
     };
   }
 

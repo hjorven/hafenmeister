@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "e3dbaa7"
+  "commit": "9745f88"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1956,24 +1956,26 @@
    "id": "P97",
    "titel": "Kasse zum Anfassen",
    "inhalt": "V12 bis V15: Münzen fliegen zur Kasse am Hafenbüro, Kasse als Ding im Hafen (Blechdose, Geldkassette, Tresor), Münzen fliegen zur Baustelle, Gäste als Figuren am Hafenbüro",
-   "thread": "neu",
+   "thread": "erledigt (PR 546): kasse.md",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    546
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
    "id": "P98",
    "titel": "Ganz klein anfangen (Stufe 0)",
    "inhalt": "V21 bis V30, V81, V84, V90: neue Stufe 0 \"Ein Poller am Strand\" mit Ruderboot-Verleih und Blechdose, Kanus und Jollen am Strand, erster Steg Planke für Planke, Boxen einzeln kaufen, Hafenbüro vom Bollerwagen bis zum Haus, heutige Stufe 1 als Ziel von Stufe 0, Startgeld 0 €, alte Spielstände unverändert, balance.mjs mit Stufe 0",
-   "thread": "neu",
+   "thread": "erledigt (docs/stufe0.md)",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2035,13 +2037,13 @@
   {
    "id": "P103",
    "titel": "Grafik-Stufen und Akku",
-   "inhalt": "V16 bis V19: Einstellungen \"Akku sparen\", \"Ausgewogen\", \"Schön\", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone",
-   "thread": "neu",
+   "inhalt": "V16 bis V19: Einstellungen \"Akku sparen\", \"Ausgewogen\", \"Schön\", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone (grafik-stufen.md; Messung am echten iPhone macht Jorven)",
+   "thread": "erledigt",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5144,22 +5146,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 7,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 9,
+    "offen": 6,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 86,
+  "erledigt": 89,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 19,
+  "offen": 16,
   "entfaellt": 1,
   "alle": 106
  },
@@ -7059,6 +7061,38 @@
  ],
  "merges": [
   {
+   "datum": "2026-12-15",
+   "titel": "Handy-Bild freiräumen (P95): Wetter in der Statuszeile, Ziele in einer Zeile, Tagesziele ab Tag 3",
+   "pr": 549,
+   "pakete": [
+    "P95"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "P93 Teil 2: Entweder-oder-Ausbauten in Stufe 7 bis 9",
+   "pr": 544,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "P96 Anlegen, das sich gut anfühlt",
+   "pr": 547,
+   "pakete": [
+    "P96"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Echter Hafenton (P100): Hafen aus CC0-Aufnahmen, Nordsee eigen, nah und fern",
+   "pr": 543,
+   "pakete": [
+    "P100"
+   ]
+  },
+  {
    "datum": "2026-12-14",
    "titel": "Zielbrett mit drei Plätzen: Hafenziel, Heute mit Stern der Woche, Auftrag (P92)",
    "pr": 535,
@@ -7120,30 +7154,6 @@
    "pakete": [
     "P90"
    ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Spielidee in Plan, Ausbauplan, Roadmap und Arbeitsplan übernehmen",
-   "pr": 534,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
-   "pr": 533,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
-   "pr": 532,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
-   "pr": 531,
-   "pakete": []
   }
  ]
 }

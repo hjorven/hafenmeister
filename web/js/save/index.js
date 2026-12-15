@@ -27,6 +27,7 @@ import { createState, deserialize } from '../state.js';
 import { flaggeSauber } from '../data/hafenflagge.js';
 import * as reviere from './reviere.js';
 import { kreativStart } from '../features/kreativ.js';
+import { starteStufe0, stufe0Standard } from '../features/anfang-regeln.js';
 import { RULES } from '../data/rules.js';
 import { speicher } from './storage.js';
 import { codeLesen, codeVonStand, codeAus, weltSetzen, ausbauSetzen } from '../data/hafencode.js';
@@ -160,7 +161,7 @@ export function init(game) {
    * code (P42, F41): Hafen-Code als Text (data/hafencode.js). Dann kommen Seed, Revier, Küste und
    * Stegbild aus dem Code; im Kreativmodus steht der Hafen auf der Stufe und mit dem Ausbau des Codes (Ansicht).
    */
-  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, flagge = null, revier = 'ostsee', kreativ = false, startStufe = 1, code = null, regeln = [], woche = null }) {
+  function neuesSpielAnlegen({ name, stegbild, gelaende, einstieg = true, stufe0 = stufe0Standard(), flagge = null, revier = 'ostsee', kreativ = false, startStufe = 1, code = null, regeln = [], woche = null }) {
     // Wochenhafen (P42, F42): Welt und Regel der Kalenderwoche, ohne Code und ohne Kreativmodus
     if (woche) {
       const w = wochenWelt(woche.jahr, woche.woche);
@@ -208,6 +209,8 @@ export function init(game) {
       st.modules.gelaende = { nr: form, seed: neuerSeed(Math.random, form) };
     }
     if (!einstieg && !kreativ) st.modules.einstieg = { fertig: true, erledigt: [] };
+    // Stufe 0 "Ein Poller am Strand" (P98): neue Ostsee-Häfen ohne Hafen-Code beginnen am Strand
+    if (stufe0 && !kreativ && !code) starteStufe0(st);
     const id = plaetze.platzAnlegen(st, { name });
     bildMachen();
     try { plaetze.wechseln(id, testmodus() ? null : aktuell()); } catch (err) {

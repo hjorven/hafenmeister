@@ -50,7 +50,8 @@ test('Kreativmodus: anlegen, Stück frei setzen und drehen, kostenlos ausbauen',
 
   // Neues Spiel: Spielart Kreativ, Startstufe 3, keine Einführung zur Wahl
   await page.evaluate(() => window.hafenmeister.spielstand.neuesSpiel());
-  await expect(page.locator('.hm-sp-haken')).toBeVisible();
+  // Zwei Haken: Einführung und Stufe 0 (P98), beide verschwinden im Kreativmodus
+  await expect(page.locator('.hm-sp-haken')).toHaveCount(2);
   await press(page.locator('.hm-sp-k[data-wert="true"]').first(), testInfo);
   await expect(page.locator('#hm-neu-spielart-info')).toContainText('kostenlos');
   await expect(page.locator('.hm-sp-haken')).toHaveCount(0);

@@ -14,6 +14,7 @@ import {
 } from './pwa.js';
 import { STEGBILDER } from '../data/stegbilder.js';
 import { START_STUFEN } from '../features/kreativ.js';
+import { stufe0Standard } from '../features/anfang-regeln.js';
 import { HAFEN } from '../data/harbor.js';
 import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { FORMEN } from '../render/landschaft/formen.js';
@@ -697,6 +698,7 @@ export function openSavePanel(opts) {
   let neuStegbild = 0; // 0 = Zufall
   let neuGelaende = 0; // 0 = Zufall
   let neuEinstieg = null;
+  let neuStufe0 = stufe0Standard();   // P98: neue Ostsee-Häfen beginnen am Strand (Stufe 0), abwählbar für alte Hasen
   let neuFlagge = null; // eigene Flagge (P44), Start: gewürfelt
   let neuRevier = 'ostsee'; // P57 Teil 5: Revier des neuen Hafens (Seekarte)
   let neuKreativ = false;   // P45: Spielart Kreativ (frei bauen, ohne Geld und Zeitdruck)
@@ -883,6 +885,12 @@ export function openSavePanel(opts) {
       haken.addEventListener('change', () => { neuEinstieg = haken.checked; });
       inhalt.append(el('label', { class: 'hm-sp-haken' }, haken, 'Einführung zeigen'));
     }
+    // Stufe 0 (P98): nur an der Ostsee, nicht mit Hafen-Code, Wochenhafen oder im Kreativmodus
+    if (!neuKreativ && !neuCode && !neuWoche && neuRevier !== 'nordsee') {
+      const haken0 = el('input', { type: 'checkbox', checked: neuStufe0 });
+      haken0.addEventListener('change', () => { neuStufe0 = haken0.checked; });
+      inhalt.append(el('label', { class: 'hm-sp-haken' }, haken0, 'Ganz klein am Strand anfangen'));
+    }
 
     const aktiv = v.plaetze.find((p) => p.id === v.aktiv);
     if (aktiv && !opts.testmodus()) {
@@ -894,7 +902,7 @@ export function openSavePanel(opts) {
       const nr = neuStegbild || (anzahl ? 1 + Math.floor(Math.random() * anz) : 0);
       const auswahl = formenFuerNeu(neuRevier);
       const form = neuGelaende || auswahl[Math.floor(Math.random() * auswahl.length)]?.nr || 1;
-      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, flagge: neuFlagge, revier: neuRevier,
+      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, stufe0: neuStufe0, flagge: neuFlagge, revier: neuRevier,
         ...(neuKreativ ? { kreativ: true, startStufe: neuStartStufe } : {}), ...(neuCode ? { code: neuCode.code } : {}), regeln: neuKreativ ? [] : neuRegeln,
         ...(neuWoche ? { woche: opts.wochenhafen.jetzt(), kreativ: false } : {}) });
     }, 'Das neue Spiel konnte nicht angelegt werden.'), 'hm-primaer breit');

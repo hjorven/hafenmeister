@@ -228,7 +228,8 @@ export function init(game) {
     const sim = game.sim;
     if (!sim?.state || !sim.ctx?.berths) return null;
     if (!berthById) berthById = new Map(sim.ctx.berths.map((b) => [b.id, b]));
-    const offen = new Map((sim.openJettyProjects?.() ?? []).map((pr) => [pr.id, pr]));
+    // Stufe 0 (P98, features/anfang.js): noch kein Baumenü, also keine hellen Bauplätze
+    const offen = new Map((game.anfang?.aktiv?.() ? [] : sim.openJettyProjects?.() ?? []).map((pr) => [pr.id, pr]));
     return { state: sim.state, offen };
   }
   function platzStatus(id, z) {
@@ -418,7 +419,9 @@ export function init(game) {
     const doppel = Object.keys(game.sim?.state?.buildings ?? {}).filter((k) => (k.startsWith('doppel:') || k.startsWith('bojenfeld-')) && game.sim.state.buildings[k]).sort().join(',');
     // Bojenfeld (P36): Lage hängt vom Gelände ab (neues Spiel auf anderer Küste)
     const bf = HAFEN.plaetze.find((p) => p.art === 'boje')?.lage?.[s]?.slice(0, 2).join(',') ?? '-';
-    const sig = s + '|' + bf + '|' + hoch() + '|' + (z ? Object.keys(z.state.buildings).filter((k) => z.state.buildings[k]).sort().join(',') + '|' + [...z.offen.keys()].sort().join(',') : 'alles|' + doppel);
+    // Stufe 0 (P98): Steg A steht so weit, wie Planken liegen ({ steg, bis } in Planeinheiten entlang der Linie)
+    const planken = z ? game.anfang?.stegBis?.() ?? null : null;
+    const sig = s + '|' + bf + '|' + hoch() + '|' + (planken ? `${planken.steg}${planken.bis.toFixed(2)}|` : '') + (z ? Object.keys(z.state.buildings).filter((k) => z.state.buildings[k]).sort().join(',') + '|' + [...z.offen.keys()].sort().join(',') : 'alles|' + doppel);
     if (sig === signatur && gruppe) return;
     signatur = sig;
     stufe = s;
@@ -455,7 +458,7 @@ export function init(game) {
       const projekt = geplant[0]?.st.projekt.id ?? null;
       if (!eigene.length || linie.bauart === 'kai') return { art: 'ganz', bis: gesamt, gesamt };   // Dienststege, Kai
       if (!angebunden(linie, linien)) return { art: 'tkopf', bis: gebaut.length ? gesamt : 0, plan: !gebaut.length && projekt ? gesamt : 0, projekt, gesamt };
-      const bis = gebaut.length ? ende(gebaut) : 0;
+      const bis = planken?.steg === linie.steg ? Math.min(gesamt, planken.bis) : gebaut.length ? ende(gebaut) : 0;
       return { art: 'stamm', bis, plan: geplant.length ? ende(geplant) : 0, projekt, gesamt };
     });
     // 2. Durchgang: ein Stamm reicht bis zu jedem stehenden Abzweig und T-Kopf desselben Stegs
