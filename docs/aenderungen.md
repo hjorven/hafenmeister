@@ -4,6 +4,10 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 15.12.2026
+
+- Boote fahren nicht mehr über die Westmole: Wer vor der Einfahrt wartet und dann zur Reede geschickt wird, wendet jetzt im freien Wasser, statt mit dem Heck über die Mole zu schwenken. Draußen vor Küsten mit einer Insel kurz hinter dem Hafen ankern und kreisen Boote nicht mehr auf Land.
+
 ## 14.12.2026
 
 - Hafensignal ab Stufe 5: Ein Signalmast auf der Westmole zeigt Rot oder Grün. Bei Rot (Boote laufen aus, die Einfahrt ist voll oder ein großes Schiff fährt vorbei) warten ankommende Boote draußen an Boje oder Anker, ohne Geduld zu verlieren, und laufen bei Grün nacheinander ein. Mast oder wartendes Boot antippen zeigt die Tafel; dort bekommt ein Boot mit "Vorrang" als Nächstes freie Fahrt. Die Pulks vor der Einfahrt sind damit weg.

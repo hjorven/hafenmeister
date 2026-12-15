@@ -303,7 +303,10 @@ class BoatAnimManager {
       b.warteSpur = b.state !== 'leaving' && (b.wartetVorEngstelle || folgtWarter);
       if (b.warteSpur) lane = Math.max(lane, b.info.beam + WARTE_SPUR_M);
       b.yieldF = y;
-      b.laneWant = lane;
+      // Ausweichen hoechstens um gut eine Bootslaenge: einem Grossschiff quer im Weg wich ein Gastboot sonst
+      // bis 70 m seitlich aus, weit neben jeden geplanten Weg (dort wartet es besser)
+      const laneMax = b.info.length + b.info.beam * 2 + 2;
+      b.laneWant = clamp(lane, -laneMax, laneMax);
       b.room = room;
       b.hinderer = hinderer ?? (b.blocked ? (b.hitsAt?.(b.x, b.z, b.heading) ?? b.stoesstAn ?? null) : null);
       // nie ewig blockieren: nach 12 s Stillstand kurz ohne Verkehrsregeln weiter, aber nur bei echter
@@ -644,6 +647,15 @@ class PathTask {
     this.build(b);
   }
   build(b) {
+    // Die neue Bahn beginnt dort, wo das Boot wirklich ist (samt altem Ausweichversatz): der Versatz gilt ab
+    // hier also als null. Blieb er stehen (Wartespur vor der Einfahrt, dann neuer Weg zur Reede, Umkehr oder
+    // neue Karte), rechnete step() ihn ein zweites Mal drauf, und das Boot sprang um bis zu 20 m seitlich,
+    // an der Westmole (Stufe 5) mit dem Rumpf auf die Mole.
+    b.lane = 0;
+    // Kurswaechter Ufer (step) wacht sofort, ausser der Rumpf beruehrt schon Land (Liegeplatz dicht am Kai):
+    // dann erst ab einer halben Bootslaenge. Frueher immer erst ab da; wer aus der Wartespur dicht an der
+    // Westmole umgeschickt wurde (Hafensignal: zur Reede), schwenkte beim Wenden das Heck ueber die Mole.
+    this.wachAb = rumpfAnLand(b.mgr.wasser, b.x, b.z, b.heading, b.info.length, b.info.beam, true) ? b.info.length * 0.5 : 0;
     const pts = [new THREE.Vector3(b.x, 0, b.z)];
     const first = this.points[0];
     const d = Math.hypot(first.x - b.x, first.z - b.z);
@@ -766,17 +778,25 @@ class PathTask {
     const frei = b.mgr.frei;
     if (frei && Math.abs(b.lane) > 0.05) {
       const r = b.info.beam / 2 + 0.3, t = Math.min((b.info.draft ?? 1) + 0.2, 9);
-      for (let i = 0; i < 4 && Math.abs(b.lane) > 0.05 && !frei(nx, nz, r, t); i++) {
+      // Wer in der Wartespur steht, wird oft umgeschickt (Hafensignal: zur Reede) und dreht dort: er wartet
+      // seitlich nur, wo ein Drehkreis frei ist. Sonst lag er mit der Bordwand an der Westmole und
+      // schwenkte beim Wenden das Heck über die Mole (Stufe 5, Zeitraffer-Serien P90/P91).
+      const rw = b.warteSpur ? Math.max(r, L / 2 + 0.3) : r;
+      // dazu der ganze Rumpf im Wasser des Gelaendes: hinter dem Rand der Fahrwasserkarte gilt frei() als
+      // offenes Wasser, dort kennt nur das Gelaende die Kueste (Kueste 12, Stufe 7, z -365)
+      const wasser = b.mgr.wasser;
+      const ok = (x, z) => frei(x, z, rw, t) && !rumpfAnLand(wasser, x, z, hd, L, b.info.beam, true);
+      for (let i = 0; i < 4 && Math.abs(b.lane) > 0.05 && !ok(nx, nz); i++) {
         b.lane = Math.abs(lane0) < Math.abs(b.lane) && i === 0 ? lane0 : b.lane * 0.5;
         nx = _v.x + Math.sin(hd) * b.lane; nz = _v.z + Math.cos(hd) * b.lane;
       }
-      if (!frei(nx, nz, r, t) && frei(_v.x, _v.z, r, t)) { b.lane = 0; nx = _v.x; nz = _v.z; }
+      if (!ok(nx, nz) && frei(_v.x, _v.z, r, t)) { b.lane = 0; nx = _v.x; nz = _v.z; }
     }
     // Kurswaechter Ufer: Bug und Heck schwenken in Kurven ueber die Bahn hinaus (an Mole und Muendung
     // auch ueber die Kante). Laege eine Rumpfecke an Land, rueckt das Boot seitlich davon weg, so weit
     // das Wasser auf der anderen Seite frei ist (nicht in den letzten Metern vor dem Liegeplatz).
     const wasser = b.mgr.wasser;
-    if (frei && this.s > L * 0.5 && remaining > L * 0.8) {
+    if (frei && this.s > (this.wachAb ?? L * 0.5) && remaining > L * 0.8) {
       // der Rumpf zeigt nicht genau in Bahnrichtung (steer() dreht nur so schnell, wie das Boot kann):
       // mit dem Kurs pruefen, den es nach diesem Schritt wirklich hat
       const dmax = b.cfg.turn * 6 * dt;
@@ -804,7 +824,7 @@ class PathTask {
         let n2 = b.hitsAt(nx, nz, hd);
         // der alte Versatz laege an Land (der Kurswaechter hatte ihn verschoben): auf die Bahnmitte,
         // wenn dort kein Boot ist (die Bahn haelt Abstand zum Ufer), sonst warten
-        let anLand = !n2 && this.s > L * 0.5 && remaining > L * 0.8 && !!rumpfAnLand(wasser, nx, nz, hd, L, b.info.beam);
+        let anLand = !n2 && this.s > (this.wachAb ?? L * 0.5) && remaining > L * 0.8 && !!rumpfAnLand(wasser, nx, nz, hd, L, b.info.beam);
         if (anLand && !b.hitsAt(_v.x, _v.z, hd)) { b.lane = 0; nx = _v.x; nz = _v.z; anLand = false; n2 = null; }
         if ((n2 && n2 !== vorher) || anLand) {
           b.stoesstAn = n2 || nachher;   // fuer traffic(): wer im Weg ist, auch wenn es kein Boot vorn ist
