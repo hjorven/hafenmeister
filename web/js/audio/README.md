@@ -1,10 +1,12 @@
 # Ton und Musik
 
-Alles in diesem Ordner gehört zum Ton-Modul. Der Hafen (Wellen, Brandung, Möwen, Wind, Regen, ferner Diesel) klingt seit P100 (14.12.2026) aus **echten Aufnahmen mit CC0-Lizenz** im Ordner `klaenge/` (665 KB, Herkunft in [klaenge/QUELLEN.md](klaenge/QUELLEN.md)). Alle anderen Klänge (Oberfläche, Münzen, Hörner, Glocken, Musik) werden zur Laufzeit mit der Web Audio API erzeugt.
+Alles in diesem Ordner gehört zum Ton-Modul. Der Hafen (Wellen, Brandung, Möwen, Wind, Regen, ferner Diesel) klingt seit P100 (14.12.2026) aus **echten Aufnahmen mit CC0-Lizenz** im Ordner `klaenge/` (665 KB, Herkunft in [klaenge/QUELLEN.md](klaenge/QUELLEN.md)). Alle anderen Klänge (Oberfläche, Münzen, Hörner, Glocken, Musik) werden zur Laufzeit mit der Web Audio API erzeugt. Die Musik sind eigene Kompositionen (P101, `themen.js`).
 
 | Datei | Inhalt |
 |---|---|
-| `audio.js` | Modul: Atmosphäre, Musik, Effekte, Lautstärke, Stummschalten |
+| `audio.js` | Modul: Atmosphäre, Effekte, Lautstärke, Stummschalten, bindet die Musik an |
+| `musik.js` | Musik-Maschine (P101): wählt das Thema nach Lage, plant Stücke in Varianten, Instrumente je Stufe, Pausen |
+| `themen.js` | Zwölf eigene Kompositionen (Noten und Akkorde als Text), Besetzung je Meer und Stufe |
 | `audio.css` | Aussehen von Knopf und Regler-Feld (UI-Threads dürfen überschreiben) |
 | `klaenge/` | Aufnahmen (MP3) und `QUELLEN.md` mit Urheber, Quelle und Lizenz je Datei |
 | `test.html` | Tonprobe: jeden Klang einzeln anhören, Tageszeit und Wetter umschalten |
@@ -23,7 +25,7 @@ Danach `http://localhost:8000/js/audio/test.html` öffnen. Nach dem Deploy liegt
 - **Wetter:** Wind wird mit dem Wetter lauter; bei Sturm heult er in den Wanten (schmales, wanderndes Band der Windaufnahme), Regen fällt auf die Persenning (Aufnahme, auch an Regentagen ohne Sturm), ferner Donner. Bei Nebel ruft alle 22 bis 40 s ein tiefes, dumpfes Nebelhorn und die Möwen werden still.
 - **Ostsee und Nordsee:** An der Nordsee laufen die Wellen tiefer und langsamer, Brandung rollt vom Strand, es weht mehr Wind, das Watt gluckert, und Austernfischer rufen statt eines Teils der Möwen.
 - **Nah und fern:** Weit herausgezoomt klingt der Hafen dumpfer (Tiefpass etwa 3 bis 18 kHz nach dem sichtbaren Ausschnitt), Wellenschläge und Knarren sind nah lauter. Schiffshorn und Außenborder beim Ablegen werden mit dem Abstand dumpfer (`fern`).
-- **Musik:** ruhige, immer neu erzeugte Melodie im 6/8-Takt (Seemannslied-Stimmung) mit Flöte, gezupfter Begleitung, Fläche und Bass. Abends langsamer, nachts sparsam, bei Sturm in Moll. Nach 8 Takten Melodie folgen 8 Takte nur Begleitung, damit sie nicht nervt.
+- **Musik:** zwölf eigene Themen (je Meer Morgen, Mittag, Abend, Nacht, Sturm, Fest), in Varianten gespielt; Stufe 0 und 1 nur Gitarre, ab Stufe 6 kleines Ensemble; Ostsee mit Flöte und Akkordeon, Nordsee mit Fiddel und Bordun; nach jedem Stück ein bis zweieinhalb Minuten nur Hafen. Einzelheiten in [docs/musik.md](../../../docs/musik.md).
 - **Effekte:** siehe Liste unten.
 
 ## Einbindung
