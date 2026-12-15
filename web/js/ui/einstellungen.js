@@ -9,6 +9,7 @@
 //   einfahren             (keine)            Boote fahren selbst ein: normal (8 s), langsam (20 s), aus (roadmap A7)
 //                                            setzt game.sim.ctx.rules.queue.selfEnterAfter
 //   ankuenfte             (keine)            Große Ankünfte (P47): Mit Kamera, nur Horn, aus
+//   nahAnlegen            (keine)            Nah beim Anlegen (P96): Schiffe (nur große), Alle, Aus
 //
 // Schnittstelle: game.einstellungen = { wert(name), setze(name, an), alle() }, Ereignis 'einstellungen' { name, an, alle }
 // Die Tafel öffnet ui/oberflaeche.js aus dem Menü (Eintrag "Einstellungen").
@@ -33,6 +34,11 @@ export const WAHLEN = [
     name: 'ankuenfte', titel: 'Große Ankünfte', text: 'Wenn ein großes Schiff einläuft: Horn und eine kurze Kamerafahrt, nur wenn du gerade nichts tust.',
     stufen: [['kamera', 'Mit Kamera'], ['horn', 'Nur Horn'], ['aus', 'Aus']],
   },
+  {
+    // P96 (render/anlegen-gefuehl.js): Kamera fährt kurz an ein Boot heran, das gerade festmacht, und zurück
+    name: 'nahAnlegen', titel: 'Nah beim Anlegen', text: 'Macht ein Boot im Bild gleich fest, fährt die Kamera kurz heran und zurück, nur wenn du gerade nichts tust. Schiffe: nur große Schiffe.',
+    stufen: [['gross', 'Schiffe'], ['alle', 'Alle'], ['aus', 'Aus']],
+  },
 ];
 const LANGSAM = 2.5;   // Faktor auf ECONOMY.warten.selbstEinfahrenNach (8 s -> 20 s)
 
@@ -45,7 +51,7 @@ function schreiben(werte) {
 
 export function initEinstellungen(game) {
   const systemRuhig = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const werte = { formen: false, ruhig: systemRuhig, gross: false, links: false, einfahren: 'normal', ankuenfte: 'kamera', ...lesen() };
+  const werte = { formen: false, ruhig: systemRuhig, gross: false, links: false, einfahren: 'normal', ankuenfte: 'kamera', nahAnlegen: 'gross', ...lesen() };
 
   // Selbst-Einfahren: Grundwert aus den Regeln merken, dann je nach Wahl verlängern oder abschalten
   let grundwert;

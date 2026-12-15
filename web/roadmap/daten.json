@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "8efe10f"
+  "commit": "98f841f"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1883,15 +1883,15 @@
    "id": "P93",
    "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
    "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
-   "thread": "teilweise (PR 539, 14.12.): Teil 1 erledigt mit Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett der Leitstelle; Entweder-oder-Ausbauten ab Stufe 7 offen",
+   "thread": "erledigt (14.12.: PR 539 Belegungsplan mit der Leitstelle ab Stufe 4, Zählung wer einweist, Klemmbrett bei verpasstem Wunsch; PR 544 Teil 2 Wahlplätze Stufe 7 Hafenbad oder Markthalle, Stufe 8 Ausflugsfahrten oder Autodeck, Stufe 9 Traditionswerft oder Refit, Wechsel im Winter für die Hälfte; entweder-oder.md)",
    "welle": 7,
    "prs": [
-    14,
-    539
+    539,
+    544
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "teilweise",
+   "status": "erledigt",
    "bilder": [
     142,
     143
@@ -1927,12 +1927,12 @@
    "id": "P96",
    "titel": "Anlegen, das sich gut anfühlt",
    "inhalt": "V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang \"Passt!\" bei knapper Box, längeres Kielwasser, Einstellung \"Nah beim Anlegen\", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration",
-   "thread": "neu",
+   "thread": "erledigt (docs/anlegen.md)",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5090,8 +5090,8 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 3,
-    "teilweise": 1,
+    "erledigt": 4,
+    "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
     "offen": 1,
@@ -5118,22 +5118,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 12,
+    "offen": 11,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 81,
-  "teilweise": 1,
+  "erledigt": 83,
+  "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 23,
+  "offen": 22,
   "entfaellt": 1,
   "alle": 106
  },

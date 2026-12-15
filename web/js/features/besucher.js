@@ -24,6 +24,7 @@ import { VORRANG } from '../ui/meldungen.js';
 import { uhrzeitText } from '../ui/vorschau.js';
 import { bildMaler, BILD } from '../ui/logbuch-bild.js';
 import { pixelSvg, pixelBild } from '../ui/pixel-symbole.js';
+import { haptic } from '../ui/touch-view.js';
 
 const MELDUNG_ID = 'besucher';
 const SICHTBAR_S = 22;        // so lange steht eine Meldung ohne Entscheidung (nur sichtbare Zeit zählt)
@@ -396,7 +397,7 @@ async function start(game) {
     const erstes = R.fotoMerken(s, m.art, bild);
     blitz.classList.add('an');
     requestAnimationFrame(() => requestAnimationFrame(() => blitz.classList.remove('an')));
-    if (navigator.vibrate) navigator.vibrate(15);
+    haptic(15);
     game.audio?.sfx?.(erstes ? 'erfolg' : 'klick');
     if (erstes) game.logbuch?.merken?.({ a: 'text', art: 'besucher', text: `Foto fürs Logbuch: ${gross(nennung(m.art, m.name))}` });
     if (fotoKnopf) {
