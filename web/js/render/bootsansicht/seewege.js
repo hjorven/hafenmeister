@@ -227,9 +227,11 @@ export function seewege(v) {
     let best = null, bw = -Infinity;
     for (let c = 0; c < f.ok.length; c += 2) {
       if (!f.ok[c]) continue;
-      const fr = k.frei[c];
-      if (fr < f.r + 6) continue;
       const p = zellMitte(k, c);
+      // Hinter dem Kartenrand kennt das Abstandsfeld kein Land: freies Wasser hoechstens bis zum Rand zaehlen.
+      // Sonst kreiste ein Tagestoern an einer Kueste dicht hinter dem Rand (Kueste 12, Stufe 7, z -372) ueber Land.
+      const fr = Math.min(k.frei[c], p.x - k.x0, k.x1 - p.x, p.z - k.z0, k.z1 - p.z);
+      if (fr < f.r + 6) continue;
       const w = Math.min(fr, radius + f.r + 4) * 3 - Math.hypot(p.x - wunsch.x, p.z - wunsch.z) * 0.15;
       if (w > bw) { bw = w; best = { x: p.x, z: p.z, frei: fr }; }
     }
