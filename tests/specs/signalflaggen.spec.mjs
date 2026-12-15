@@ -55,6 +55,6 @@ test('Signalflaggen wehen, ein Bau holt sie ein, das Lexikon zeigt sie', async (
   await expect(panel.locator('#hm-lb-tab-wissen')).toHaveAttribute('aria-selected', 'true');
   await expect(panel).toContainText('Papa');
   await panel.locator('.hm-lb-zurueck').click();
-  await expect(panel.locator('.hm-hw-raster .hm-lb-karte')).toHaveCount(39);   // 39 Einträge seit P72 (Flagge X für den Wunsch Werftblick)
+  await expect(panel.locator('.hm-hw-raster .hm-lb-karte')).toHaveCount(40);   // 40 Einträge seit P91 (Hafensignal; P72 brachte Flagge X für den Wunsch Werftblick)
   await page.keyboard.press('Escape');
 });
