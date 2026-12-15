@@ -43,8 +43,9 @@ export function createGame({ canvas, bounds, home }) {
       tickers.add(fn);
       return () => tickers.delete(fn);
     },
-    // fn() direkt nach dem Zeichnen jedes Bilds: Nur hier kann man das 3D-Bild ohne zweites Zeichnen
-    // abgreifen (kein preserveDrawingBuffer). Für Clips im Fotomodus (P104, ui/clip.js). Rückgabe: abmelden.
+    // fn(zeitMs) direkt nach dem Zeichnen jedes Bilds: Nur hier kann man das 3D-Bild ohne zweites Zeichnen
+    // abgreifen (kein preserveDrawingBuffer). Für Clips im Fotomodus (P104, ui/clip.js) und zum Messen der
+    // Bildrate (P103, render/grafik.js). Rückgabe: abmelden.
     nachBild(fn) {
       nachBild.add(fn);
       return () => nachBild.delete(fn);
@@ -54,6 +55,8 @@ export function createGame({ canvas, bounds, home }) {
     pick(x, y, { tolerance = 22, types = null } = {}) {
       return pickAt(game, x, y, tolerance, types);
     },
+    // Höchstens so viele Bilder je Sekunde (0 = so viele, wie der Bildschirm zeigt). Grafik-Stufen, P103 (render/grafik.js)
+    bildGrenze: 0,
     setPaused(p) {
       game.paused = p;
       document.body.classList.toggle('paused', p);
@@ -100,6 +103,9 @@ export function createGame({ canvas, bounds, home }) {
   let zuletzt = null;
   renderer.setAnimationLoop((zeit) => {
     const jetzt = Number.isFinite(zeit) ? zeit : performance.now();
+    // Bildgrenze (Akku sparen): Bilder auslassen, bis genug Zeit vergangen ist. 3 ms Spielraum, damit bei
+    // 60 Hz jedes zweite Bild kommt und nicht jedes dritte. Die Spielzeit läuft im nächsten Bild voll nach.
+    if (game.bildGrenze > 0 && zuletzt !== null && jetzt - zuletzt < 1000 / game.bildGrenze - 3) return;
     const delta = zuletzt === null ? 0 : Math.max(0, (jetzt - zuletzt) / 1000);
     zuletzt = jetzt;
     if (testTempo > 0) {
@@ -115,7 +121,7 @@ export function createGame({ canvas, bounds, home }) {
       rig.update(Math.min(echt, 0.1));
       dunst(scene, rig);
       renderer.render(scene, rig.camera);
-      for (const fn of nachBild) { try { fn(); } catch (err) { console.error(err); } }
+      for (const fn of nachBild) { try { fn(jetzt); } catch (err) { console.error(err); } }
       return;
     }
     // Langsame Geräte (unter 10 Bildern/s): die Spielzeit läuft trotzdem richtig, in Teilschritten
@@ -134,7 +140,7 @@ export function createGame({ canvas, bounds, home }) {
     rig.nebel += (nebelZiel - rig.nebel) * Math.min(1, raw * 0.8);
     dunst(scene, rig);
     renderer.render(scene, rig.camera);
-    for (const fn of nachBild) { try { fn(); } catch (err) { console.error(err); } }
+    for (const fn of nachBild) { try { fn(jetzt); } catch (err) { console.error(err); } }
   });
 
   return game;

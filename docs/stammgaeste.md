@@ -40,8 +40,9 @@ offene je Gast). Sie kommt 1 bis 3 Tage später morgens an:
 
 Wo man sie sieht:
 
-- Kommt Post an, steht kurz „Post von „Möwe““ im Meldeplatz (Vorrang 24, `docs/meldungen.md`).
-  Antippen öffnet die Pinnwand.
+- Kommt Post an oder wird ein Gast Stammgast, steht das abends in der Abendzeile des Tagesabschlusses
+  (Zettel „2 Briefe, neuer Stammgast“, auf der Karte „Im Hafenbüro“; seit P94 keine eigene Meldung mehr,
+  `docs/meldungen.md`). Antippen der Abendzeile öffnet die Pinnwand.
 - Ein kleiner Brief neben dem Ruf oben links zeigt ungelesene Post, die Menüzeile „Gästebuch“ zählt die Briefe.
 - Die Pinnwand ist der oberste Teil des Gästebuchs (Hafenbüro oder Hafenmeister-Haus antippen, Ruf oben links,
   Menü, Taste N): Karten mit Text und Stand („kommt morgen“, „ist da“), darunter die Stammgäste mit

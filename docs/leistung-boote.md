@@ -69,6 +69,10 @@ Wiederholen (Skripte liegen im Projektordner `leistung-p68/`, brauchen `cd tests
 cd /mnt/project-files/leistung-p68 && FUELLEN=1 node vergleich.cjs http://localhost:4173/hafenmeister/ iphone '?stufe=6&services=alle&testtempo=150' 15 bild 3
 ```
 
+## Grafik-Stufen (P103)
+
+Seit P103 gibt es Akku sparen, Ausgewogen und Schön, siehe [grafik-stufen.md](grafik-stufen.md). Die 15-Minuten-Messung am echten iPhone (V19) wird dort eingetragen.
+
 ## Offen für später
 
 - Gebäude, Anlagen, Stege und Schilder werden seit P68 Teil 2 gesammelt gezeichnet: [leistung-gebaeude.md](leistung-gebaeude.md). Bäume und Dorf sind in der Landschaft schon in Kacheln gebacken.

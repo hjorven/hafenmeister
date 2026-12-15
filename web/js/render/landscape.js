@@ -9,7 +9,8 @@
 //   game.emit('uhrzeit', 19.5)                    Stunden; null = wieder dem Spieltag folgen
 // Meldet: game.emit('licht', zustand) bei jeder Lichtänderung (zustand.nacht 0..1 für Fensterlicht),
 //         game.emit('landschaft:geaendert', { stufe, region }) nach jedem Neubau des Geländes.
-import { erzeugeLandschaft, autoQualitaet } from './landschaft/index.js';
+import { erzeugeLandschaft } from './landschaft/index.js';
+import { startGelaende } from './grafik.js';
 import { uhrzeitAusSpielzeit, uhrzeitAusUhr } from './landschaft/zeit.js';
 import { bildAusSeed } from './landschaft/vielfalt.js';
 
@@ -51,7 +52,8 @@ export function init(game) {
   }
 
   const url = parameter();
-  const qualitaet = url.qualitaet || autoQualitaet();
+  // Gelände nach der Grafik-Stufe (P103, render/grafik.js): Adresse, Wahl in den Einstellungen, sonst Gerät
+  const qualitaet = url.qualitaet || startGelaende();
   const land = erzeugeLandschaft(scene, {
     region: url.region || game.state?.region || game.region?.id || 'ostsee',
     stufe: url.stufe || game.state?.stufe || 1,

@@ -11,6 +11,8 @@
 //   bis zu 14 s mitten über Bojen und Stegkopf, während das Spiel lief; Jorven: Meldungen klein an einer Stelle).
 // - Menü: "Tagesabschluss" öffnet die Karte jederzeit, mit Blättern durch die letzten Tage.
 // - Münzen über Gebäuden: Bei der Abrechnung der Services steigt über jeder Anlage eine Münze mit dem Betrag auf.
+// - Abendzeile (P94, ui/abendzeile.js): Post, neue Stammgäste und Dauerlieger-Nachrichten sammeln sich über den Tag
+//   und stehen abends als eine Zeile auf Zettel und Karte (bericht.abend), statt jede als eigene Meldung.
 //
 // Schnittstelle: game.tagesabschluss = { zeige(tag?), schliesse(), offen(), beschaeftigt() }
 //   beschaeftigt(): Karte oder Zettel sind zu sehen. Wenn beides wieder weg ist, kommt 'tagesabschluss:fertig'.
@@ -18,6 +20,8 @@
 
 import { SERVICE_BY_ID } from '../data/services.js';
 import { VORRANG } from './meldungen.js';
+import { merke as merkeAbend, kurz as abendKurz, saetze as abendSaetze } from './abendzeile.js';
+import { wort } from '../core/geraet.js';
 
 const QUELLE_NAME = {
   liegegeld: 'Liegegeld',
@@ -47,6 +51,7 @@ const WEG_TEXT = {
 
 const AUTO_SCHLIESSEN = 14;          // Sekunden echter Zeit, bis die Karte von selbst geht
 const ZETTEL_SEKUNDEN = 5;
+const ZETTEL_SEKUNDEN_ABEND = 8;      // mit Abendzeile: eine Zeile mehr zu lesen
 const SPEICHER = 'hm-tagesabschluss-auto';
 
 const ganz = (n) => Math.round(n).toLocaleString('de-DE');
@@ -265,6 +270,8 @@ export function init(game) {
           el('h3', { class: 'hm-ta-unter' }, 'Einnahmen'),
           einnahmen,
           ausgaben,
+          // Abendzeile (P94) links unter dem Geld: am Handy quer ist dort Platz, hochkant und am PC steht sie vor den Booten
+          abendzeile(b),
           // Bei sehr wenig Höhe steht der Hinweis links unter dem Geld (CSS .sehr-eng)
           tipp ? el('p', { class: 'hm-ta-tipp hm-ta-tipp-links' }, tipp) : null),
         el('div', { class: 'hm-ta-rechts' },
@@ -277,6 +284,19 @@ export function init(game) {
       el('div', { class: 'hm-ta-uhr', 'aria-hidden': 'true' }, el('i')),
     );
     karte.dataset.tag = String(b.tag);
+  }
+
+  // Abendzeile (P94): was heute im Hafenbüro ankam. Antippen öffnet die Pinnwand, wenn Post oder Stammgäste dabei sind.
+  function abendzeile(b) {
+    const liste = b.laufend ? heute : b.abend;
+    const s = abendSaetze(liste ?? [], wort('antippen', 'anklicken'));
+    if (!s.length) return null;
+    const pinnwand = s.some((x) => x.pinnwand) && game.gaestepost?.oeffnen;
+    const inhalt = [el('b', { class: 'hm-ta-abend-kopf' }, el('i', { class: 'hm-ta-abend-sym', 'aria-hidden': 'true' }), 'Im Hafenbüro'),
+      ...s.map((x) => el('span', { class: `hm-ta-abend-satz ${x.art}` }, x.text))];
+    return pinnwand
+      ? el('button', { type: 'button', class: 'hm-ta-abend', title: 'Pinnwand im Gästebuch öffnen', onclick: () => { schliesse(); game.gaestepost.oeffnen(); } }, ...inhalt)
+      : el('div', { class: 'hm-ta-abend' }, ...inhalt);
   }
 
   // Eine Zeile aus der Hafenchronik (ui/logbuch.js, P21), antippen öffnet die Chronik
@@ -398,20 +418,23 @@ export function init(game) {
 
   function zeigeZettel(b) {
     const rekord = b.rekord && b.besterTag?.summe > 0;
+    const abend = abendKurz(b.abend);
     zettel.replaceChildren(...[
       el('i', { class: 'hm-ta-muenze-sym', 'aria-hidden': 'true' }),
       el('span', { class: 'hm-ta-zettel-tag' }, `Tag ${b.tag}: `),
       el('span', {}, `+ ${euro(b.summe)}`),
       rekord ? el('span', { class: 'hm-ta-rekord' }, 'Rekord') : null,
+      abend ? el('span', { class: 'hm-ta-zettel-abend' }, el('i', { class: 'hm-ta-abend-sym', 'aria-hidden': 'true' }), abend) : null,
     ].filter(Boolean));
-    zettel.setAttribute('aria-label', `Tag ${b.tag}: ${euro(b.summe)} eingenommen. Tagesabschluss öffnen`);
+    zettel.classList.toggle('mit-abend', !!abend);
+    zettel.setAttribute('aria-label', `Tag ${b.tag}: ${euro(b.summe)} eingenommen${abend ? `. Im Hafenbüro: ${abend}` : ''}. Tagesabschluss öffnen`);
     zettel.dataset.tag = String(b.tag);
     zettel.hidden = false;
     // Meldungs-Ordnung (ui/meldungen.js): Kartenwahl und Feier gehen vor, Tipps und Dauerplatz-Meldungen warten
     game.meldungen?.wunsch('zettel', VORRANG.zettel);
     platziereZettel();
     zettel.classList.remove('rein'); void zettel.offsetWidth; zettel.classList.add('rein');
-    zettelZeit = ZETTEL_SEKUNDEN;
+    zettelZeit = abend ? ZETTEL_SEKUNDEN_ABEND : ZETTEL_SEKUNDEN;
   }
   // Freie Stelle für den Zettel: nichts von Statusleiste, Schildern, Banner, Hinweisen und Knöpfen verdecken.
   // Versucht oben Mitte, dann rechts unter den Knöpfen oben, jeweils erst lang ("Tag 3: + 40 €"), dann kurz ("+ 40 €").
@@ -457,11 +480,32 @@ export function init(game) {
     zeige();
   });
 
+  // ------------------------------------------------------------ Abendzeile sammeln (P94)
+  // Was über den Tag im Hafenbüro ankommt. Post kommt morgens an (nach dem Tagesende der Nacht davor) und zählt
+  // damit zum neuen Tag. Bleibt der Tagesabschluss aus (Winter wird übersprungen), wartet die Liste bis zum nächsten.
+  let heute = [];
+  const abend = (e) => { merkeAbend(heute, e); };
+  game.on('sim:postNeu', (e = {}) => abend({ art: 'post', name: e.bootsname }));
+  game.on('sim:stammgastNeu', (e = {}) => abend({ art: 'stammgast', name: e.bootsname }));
+  game.on('sim:dauerBewerber', (e = {}) => {
+    // Die erste Anfrage beim Freischalten erklärt den Dauerplatz und bleibt eine Meldung (features/dauerlieger.js)
+    if (e.start) return;
+    abend({ art: 'anfrage', name: e.bootsname ?? e.name });
+  });
+  game.on('sim:dauerKuendigung', (e = {}) => { if (e.von === 'lieger') abend({ art: 'kuendigung', platz: e.berthId }); });
+  game.on('sim:dauerAufgehoben', (e = {}) => {
+    if (e.grund === 'umbau') abend({ art: 'umbau', platz: e.berthId });
+    else if (e.grund) abend({ art: 'abschied', platz: e.berthId });
+  });
+  game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') heute = []; });
+
   // Tagesende: Bericht kommt mit dem Ereignis der Spielregeln
   game.on('sim:dayEnd', (e) => {
     const b = e?.bericht;
     if (!b) return;
-    if (game.winter?.springt) return;   // Winter überspringen (features/winter.js): keine Karte je Wintertag
+    if (game.winter?.springt) return;   // Winter überspringen (features/winter.js): keine Karte je Wintertag, die Abendzeile wartet
+    // Abendzeile an den Bericht hängen: er liegt in state.stats.verlauf und wird mit dem Spielstand gespeichert
+    if (heute.length) { b.abend = heute; heute = []; }
     const einstieg = game.einstieg?.schritt?.();
     const foto = document.body.classList.contains('foto');
     if (foto) return;
@@ -470,7 +514,7 @@ export function init(game) {
     else zeigeZettel(b);
     game.audio?.sfx?.(b.rekord && b.besterTag?.summe > 0 ? 'fertig' : 'kasse');
   });
-  game.on('spielstand-geladen', () => { schliesse(); zettel.hidden = true; });
+  game.on('spielstand-geladen', () => { schliesse(); zettel.hidden = true; heute = []; });
   game.on('foto', () => schliesse());
 
   // Uhr: echte Zeit, damit die Karte auch bei Pause und Vorspulen gleich lange bleibt
@@ -552,5 +596,7 @@ export function init(game) {
     schliesse,
     offen: () => !karte.hidden,
     beschaeftigt: () => !karte.hidden || !zettel.hidden,
+    /** Abendzeile des laufenden Tages bis jetzt (P94), Liste aus ui/abendzeile.js */
+    abendzeile: () => heute.map((x) => ({ ...x })),
   };
 }

@@ -282,7 +282,7 @@ Pixel-Oberfläche über der 3D-Welt (PR 119, 134, 138), auf PC, Tablet und Handy
 
 - **Oben links:** Geld und Ruf. **Oben rechts:** Übersicht und Menü (Fotomodus, Ton, Spielstand, am PC Maus und Tastatur).
 - **Links:** Schilder für Wetter, Tagesziele und das Ziel der nächsten Stufe, je mit einer Tafel zum Aufklappen. Geplant (P92): ein Zielbrett mit drei Plätzen statt getrennter Ziel-Schilder.
-- **Meldeplatz:** Kurze Meldungen (Ankündigungen, Tageserlös, Bewertungen, Tipps, Erfolge, Logbuch) stehen an genau einem Platz und nacheinander, am Handy unten über Zeit und Bauen ([meldungen.md](meldungen.md)). Meldungsbudget seit 14.12.2026: je Spieltag bei 1x nicht mehr Meldungen als heute; Dauerlieger-, Stammgast- und Gästepost-Hinweise werden eine Abendzeile im Tagesabschluss (geplant, P94).
+- **Meldeplatz:** Kurze Meldungen (Ankündigungen, Tageserlös, Bewertungen, Tipps, Erfolge, Logbuch) stehen an genau einem Platz und nacheinander, am Handy unten über Zeit und Bauen ([meldungen.md](meldungen.md)). Meldungsbudget seit 14.12.2026: je Spieltag bei 1x nicht mehr Meldungen als heute; Dauerlieger-, Stammgast- und Gästepost-Hinweise stehen als eine Abendzeile im Tagesabschluss (P94); eine neue Meldungsart nur gegen eine alte, geprüft in `tests/meldungen.test.mjs`.
 - **Unten links:** Tag, Himmelsbalken mit Sonne und Mond, Tempo Pause, 1x, 3x, 8x. **Unten Mitte:** Kassieren, nur wenn Münzen offen sind. **Unten rechts:** Bauen.
 - **Wartende Boote** liegen sichtbar an Wartebojen und im Ankerfeld, nicht in einer Leiste.
 - **Infokarte** (`#card`): auf großen Bildschirmen rechts, sonst als Blatt von unten, am Handy quer als Seitenblatt.

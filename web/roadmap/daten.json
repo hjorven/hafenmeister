@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "5bae100"
+  "commit": "9745f88"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1909,12 +1909,14 @@
    "id": "P94",
    "titel": "Meldungsbudget und Abendzeile",
    "inhalt": "Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit tools/pruefwelle/ueberladung.cjs); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche",
-   "thread": "neu",
+   "thread": "erledigt 15.12. (PR 551): Liste MELDUNGSARTEN mit Budget 28 (post raus, hafensignal aus P91 rein) und Test über alle Meldungs-ids im Code, Vergleich tools/pruefwelle/budget.cjs; Abendzeile „Im Hafenbüro“ auf Zettel und Karte des Tagesabschlusses statt Meldung „Post von …“, Stammgast-Tipp und vier Dauerlieger-Hinweisen (meldungen.md)",
    "welle": 7,
-   "prs": [],
+   "prs": [
+    551
+   ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -1954,12 +1956,14 @@
    "id": "P97",
    "titel": "Kasse zum Anfassen",
    "inhalt": "V12 bis V15: Münzen fliegen zur Kasse am Hafenbüro, Kasse als Ding im Hafen (Blechdose, Geldkassette, Tresor), Münzen fliegen zur Baustelle, Gäste als Figuren am Hafenbüro",
-   "thread": "neu",
+   "thread": "erledigt (PR 546): kasse.md",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    546
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2033,13 +2037,13 @@
   {
    "id": "P103",
    "titel": "Grafik-Stufen und Akku",
-   "inhalt": "V16 bis V19: Einstellungen \"Akku sparen\", \"Ausgewogen\", \"Schön\", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone",
-   "thread": "neu",
+   "inhalt": "V16 bis V19: Einstellungen \"Akku sparen\", \"Ausgewogen\", \"Schön\", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone (grafik-stufen.md; Messung am echten iPhone macht Jorven)",
+   "thread": "erledigt",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5114,11 +5118,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 5,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 1,
+    "offen": 0,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5142,22 +5146,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 5,
+    "erledigt": 7,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 8,
+    "offen": 6,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 86,
+  "erledigt": 89,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 19,
+  "offen": 16,
   "entfaellt": 1,
   "alle": 106
  },

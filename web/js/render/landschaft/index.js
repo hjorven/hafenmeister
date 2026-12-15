@@ -12,16 +12,8 @@ import { bojenfeldRegion, bojenfeldWelt } from './bojenfeld-lage.js';
 import { ECONOMY } from '../../data/economy.js';
 import { bildStufe } from '../../data/stufen-grenzen.js';
 
-/** Schätzt die passende Qualitätsstufe für das Gerät. */
-export function autoQualitaet() {
-  const kurz = Math.min(screen.width, screen.height);
-  const touch = matchMedia('(pointer: coarse)').matches;
-  const kerne = navigator.hardwareConcurrency || 4;
-  const speicher = navigator.deviceMemory || 4;
-  if (touch && kurz < 600) return 'niedrig';
-  if (touch || kerne <= 4 || speicher <= 4) return 'mittel';
-  return 'hoch';
-}
+// Qualitätsstufe nach Gerät: liegt seit P103 bei den Grafik-Stufen (ohne Three.js, auch in Node-Tests nutzbar)
+export { autoQualitaet } from '../grafik-stufen.js';
 
 function baueWartebereich(stufe, region) {
   const gruppe = new THREE.Group();
@@ -89,7 +81,7 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
   // Bauflächen der Grundform bleiben eben und frei (Services und Anlagen liest vielfalt.js selbst)
   setzeFreiQuellen({ polygone: (st) => bauflaechen(st).map((f) => f.poly) });
   let aktJahreszeit = jahreszeit;
-  const q = QUALITAET[qualitaet] ? qualitaet : 'mittel';
+  let q = QUALITAET[qualitaet] ? qualitaet : 'mittel';
   const gruppe = new THREE.Group();
   gruppe.name = 'landschaft';
   szene.add(gruppe);
@@ -180,6 +172,14 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
      *  Flut geplant war, bei Ebbe über trockenes Watt (Prüfwelle 29.11.2026). */
     tiefeNiedrig: (x, z) => Math.max(0, abfrage.tiefeBei(x, z) - (reg.gelaende?.gezeiten || 0)),
     istWasser: (x, z) => abfrage.hoeheBei(x, z) < pegel,
+    /** Andere Qualitätsstufe ('hoch' | 'mittel' | 'niedrig', P103 Grafik-Stufen): baut das Land neu, Schatten mit. */
+    setzeQualitaet(neu) {
+      if (!QUALITAET[neu] || neu === q) return false;
+      q = neu;
+      licht.setzeSchatten(QUALITAET[q].schatten);
+      baue();
+      return true;
+    },
     setzeStufe(n) {
       n = bildStufe(n);   // Stufe 6: wie 5, dazu die Liegewanne an der Grossschiffspier
       if (n === aktStufe) return;
