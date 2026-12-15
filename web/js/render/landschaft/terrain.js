@@ -7,7 +7,8 @@ import { punkt, BEREICH, KERN, PLAN_M, molen, buhnen, rauschen, DURCHSTICH, SLIP
 import { erzeugeLeuchtfeuer } from './tageslicht.js';
 import { engpassArt } from './formen.js';
 import { setzeBewuchs } from './bewuchs.js';
-import { JAHRESZEIT_FARBEN, JAHRESZEIT_TYPEN } from './vielfalt.js';
+import { JAHRESZEIT_FARBEN, JAHRESZEIT_TYPEN, aktuellesBild } from './vielfalt.js';
+import { bodenArt, bodenMaterial } from './bodendetail.js';
 
 const U = PLAN_M;
 
@@ -58,7 +59,7 @@ function baueNetz(region, stufe, x0, x1, y0, y1, schritt, loch, absenken, unterG
   for (const [k, v] of Object.entries(region.farben)) farben[k] = new THREE.Color(v);
   // Nur benutzte Rasterpunkte als Ecken, geteilt zwischen Dreiecken (flatShading braucht keine eigenen Normalen)
   const neu = new Int32Array(H.length).fill(-1);
-  const pos = [], col = [], index = [], typen = [], streuung = [];
+  const pos = [], col = [], index = [], typen = [], streuung = [], arten = [];
   const c = new THREE.Color();
   for (const k of dreiecke) {
     if (neu[k] < 0) {
@@ -72,12 +73,15 @@ function baueNetz(region, stufe, x0, x1, y0, y1, schritt, loch, absenken, unterG
       c.multiplyScalar(streu);
       col.push(c.r, c.g, c.b);
       typen.push(T[k]); streuung.push(streu);
+      arten.push(...bodenArt(T[k]));
     }
     index.push(neu[k]);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  // Bodenart je Ecke für die Struktur im Shader (bodendetail.js)
+  geo.setAttribute('bodenArt', new THREE.Float32BufferAttribute(arten, 4));
   geo.setIndex(index);
   geo.computeVertexNormals();
   // Für die Jahreszeit: Bodenart und Streuung je Ecke (faerbeBoden)
@@ -470,6 +474,12 @@ function toleranzNach(px, py) {
   return Math.min(1.2, 0.03 + 0.35 * Math.max(0, d - 30) / 100);
 }
 
+/** Nur das Geländenetz des Kerns (ohne Bewuchs und Bauten), wie baueGelaende es zeichnet. Für das Nahbild und Tests. */
+export function kernNetz(region, stufe, qualitaet, { tiefsterPegel = 0 } = {}) {
+  const q = QUALITAET[qualitaet] || QUALITAET.mittel;
+  return baueNetz(region, stufe, KERN.x0, KERN.x1, KERN.y0, KERN.y1, q.raster / U, null, 0, -0.15 + Math.min(0, tiefsterPegel), toleranzNach);
+}
+
 /**
  * Baut das Gelände für eine Stufe und Region.
  * @returns {{gruppe: THREE.Group, aktualisiereSchatten: Function, entsorge: Function}}
@@ -479,8 +489,9 @@ export function baueGelaende(region, stufe, qualitaet, { tiefsterPegel = 0 } = {
   const gruppe = new THREE.Group();
   gruppe.name = 'gelaende';
 
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  const innen = new THREE.Mesh(baueNetz(region, stufe, KERN.x0, KERN.x1, KERN.y0, KERN.y1, q.raster / U, null, 0, -0.15 + Math.min(0, tiefsterPegel), toleranzNach), mat);
+  // Bodenstruktur (Wiese, Sand, Furchen, Pflaster) mit Detailstufen im Shader, P102
+  const mat = bodenMaterial(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { feldDreh: aktuellesBild().feld?.dreh ?? 0 });
+  const innen = new THREE.Mesh(kernNetz(region, stufe, qualitaet, { tiefsterPegel }), mat);
   innen.name = 'gelaende-innen';
   innen.receiveShadow = q.schatten;
   gruppe.add(innen);
@@ -508,6 +519,8 @@ export function baueGelaende(region, stufe, qualitaet, { tiefsterPegel = 0 } = {
 
   return {
     gruppe,
+    /** Geländenetz des Kerns (Weltmeter, Bodenart je Ecke in userData.typen): Nahbild setzt Gras darauf. */
+    kernNetz: innen.geometry,
     /** Leuchtfeuer der Leuchttürme blinken lassen (jedes Bild). */
     aktualisiereFeuer(zeit, nacht) { for (const f of feuer) f.userData.aktualisiere(zeit, nacht); },
     /** Felder, Wiesen und Laub für die Jahreszeit färben ('fruehling' | 'sommer' | 'herbst' | 'winter'). */

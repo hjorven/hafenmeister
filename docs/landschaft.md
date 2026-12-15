@@ -203,6 +203,42 @@ Für Molenfeuer und andere Lichtpunkte gibt es `erzeugeLeuchtfeuer({ farbe, kenn
 
 Höhen für Bauten: Promenade 1,2 m, Kai Außenhafen 1,3 m, Molenkrone 1,4 m. In der Nordsee liegen Bauwerke 1,8 m höher, weil der Pegel bis etwa ±1,7 m schwankt.
 
+## Nahbild und Bodenstruktur (P102, 15.12.2026)
+
+Jorven 15.12.: Der Boden war "nur grün angemalt". Jetzt gibt es Detailstufen (LOD): weit heraus wenig, nah Gras, Blumen und Steine.
+
+**Bodenstruktur im Shader** (`landschaft/bodendetail.js`, alle Grafik-Stufen): Jede Geländeecke trägt die Bodenart als Gewicht (`bodenArt`: Wiese, Sand/Watt, Feld, Pflaster). Der Shader rechnet aus der Weltlage:
+
+| Struktur | Größe | sichtbar |
+|---|---|---|
+| satte und trockene Flecken | 20 bis 60 m | immer |
+| Büschel, Kleeflecken | 3 m | bis etwa 1,2 m je Bildpunkt |
+| Furchen auf Raps, Korn, Acker (quer zur Feldrichtung) | 1,4 m | nah |
+| Rippel in Sand und Watt | 0,9 m | nah |
+| Körnung (Halme, Sand, Kies) | 0,5 m | nah |
+| Pflastersteine mit Fugen | 0,6 m | nah |
+
+Jede Struktur blendet sich über `fwidth` der Weltlage aus, sobald ein Bildpunkt größer als etwa ein Drittel von ihr ist. Es gibt also keinen Schalter und kein Flimmern. Feinere Lagen rechnet der Shader nur dort, wo sie sichtbar sind.
+
+**Nahbild** (`landschaft/nahbild.js`, `game.nahbild`): Grasbüschel (5 Dreiecke), Blumen (8) und Steine (20) als je ein `InstancedMesh`, höchstens drei Zeichenaufrufe.
+
+- Je Zelle von 6 m fest ausgewürfelt (gleich bei jedem Besuch), Gras in Horsten, Blumen in Flecken. Höhe, Bodenart und Farbe kommen aus dem gezeichneten Kernnetz (`netzAbfrage`), nicht aus `punkt()`: nichts schwebt, nichts versinkt.
+- Gras auf Wiese, Weide, Dorf, Deich, Salzwiese, Waldboden, Schilfrand, Heide, wenig auf Düne; Blumen je Jahreszeit (Salzwiese und Heide lila, Winter keine); Steine auf Sand, Fels, Kliff, Watt, Wegrand, vereinzelt in der Wiese. Nie auf Wasser, Weg, Pflaster, Feldern.
+- Unter Gebäuden, Diensten, Anlagen, Deko und Stegen wächst nichts: `landscape.js` sammelt alle 2 s die Grundrisse der Gruppen in `BODEN_GRUPPEN` (nur wenn sich dort etwas geändert hat) und gibt sie mit `nahbild.setzeBelegt()` weiter.
+- Unter dem aktuellen Wasserstand (Nordsee-Flut) verschwinden die Dinge im Shader. Wind wiegt Halme und Blumen.
+
+Detailstufen nach Ausschnittbreite und Grafik-Stufe (`NAHBILD_STUFEN`):
+
+| Grafik | volle Dichte bis | ganz weg ab | Gras höchstens | Blumen | Steine |
+|---|---|---|---|---|---|
+| Akku sparen | 30 m | 60 m | 4.000 | 500 | 300 |
+| Ausgewogen | 42 m | 115 m | 10.000 | 1.200 | 600 |
+| Schön | 55 m | 170 m | 18.000 | 2.400 | 1.000 |
+
+Mit einfachem Gelände (`niedrig`, Handy bei Ausgewogen) gilt gut die Hälfte der Mengen. Zwischen "voll" und "weg" bleibt nur ein Teil (Rang je Ding unter `behalten`, fällt mit dem Quadrat der Breite), die übrigen Büschel werden größer und flauer. Reicht die Menge nicht, dünnt das Nahbild gleichmäßig weiter aus, statt nur die nahen Zellen zu füllen. Alles wächst weich aus dem Boden oder sinkt hinein, auch am Rand des Umkreises.
+
+Gemessen (Software-Grafik, relativ, Stufe 1, iPhone 13 hochkant, Bodenshader plus Nahbild): Startansicht 55.000 auf 78.000 Dreiecke, nah 50.000 auf 74.000; Zeichenzeit nah 22 auf 40 ms, davon rund 6 ms Bodenshader. iPad und PC zeigen in der Startansicht (150 m) kein Nahbild, nur die Bodenstruktur. Abschalten zum Vergleich: `?nahbild=aus`. Bilder: `/mnt/project-files/nahbild-p102/`.
+
 ## Leistung
 
 | Qualität | Wann | Gelände-Raster | Schatten | Dreiecke (Stufe 3) |
@@ -234,6 +270,10 @@ node --test tests/gelaendenetz.test.mjs
 
 ```bash
 node --test tests/gelaende-vielfalt.test.mjs
+```
+
+```bash
+node --test tests/nahbild.test.mjs
 ```
 
 Prüft unter anderem: Wassertiefe an allen Liegeplätzen passt zu den Hafendaten, Wartebojen liegen in jedem Revier auch bei Niedrigwasser tief genug, Wege liegen an Land, die Uhrzeit läuft über den Spieltag ohne Sprung zurück, das vereinfachte Geländenetz hat keine Risse und deckt die ganze Fläche.

@@ -138,6 +138,8 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     /** Geländebild dieses Spiels: { nr, kueste, dorf, ... } (vielfalt.js). */
     get bild() { return aktuellesBild(); },
     get jahreszeit() { return aktJahreszeit; },
+    /** Geländenetz des Kerns (Nahbild setzt Gras, Blumen und Steine darauf, P102). */
+    get kernNetz() { return gelaende?.kernNetz ?? null; },
     /** Anderes Geländebild (z. B. neues Spiel): baut das Land neu. */
     setzeBild(nr) {
       const alt = aktuellesBild().nr;

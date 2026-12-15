@@ -6,6 +6,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 15.12.2026
 
+- Lebendiger Boden: Wiesen, Sand, Watt, Felder und Pflaster haben jetzt Struktur statt einer glatten Farbe, mit satten und trockenen Stellen, Furchen auf den Äckern und Rippeln im Sand. Zoomst du hinein, wachsen Grasbüschel, die im Wind wiegen, Blumen je Jahreszeit (an der Salzwiese lila Strandflieder) und Steine am Strand. Weit heraus bleibt das Bild ruhig. Wie viel davon zu sehen ist, richtet sich nach der Grafik-Wahl in den Einstellungen.
 - Weniger Meldungen: Post von Stammgästen, neue Stammgäste und Nachrichten der Dauerlieger (neue Anfrage, Kündigung, Abschied zum Saisonende) kommen nicht mehr einzeln, sondern stehen abends gesammelt im Tagesabschluss: auf dem Zettel als zweite Zeile („2 Briefe, neuer Stammgast“), auf der Karte im Kasten „Im Hafenbüro“. Antippen öffnet die Pinnwand. Ein Dauerlieger, der früher zurück ist und bis abends umgelegt werden muss, meldet sich weiter sofort.
 - Momente: Das Spiel merkt, wenn etwas Besonderes passiert, und feiert es kurz mit einem Band über dem Boot, ein paar Sternen und einem eigenen Klang: "Voll bis zur letzten Box", "Stirnplatz frei gehalten", wenn du für ein großes Schiff den Stegkopf freigehalten hast, "Regatta im Päckchen" und "6 passgenau in Folge" für zwei Serien-Akkorde hintereinander. Jeder Moment steht danach in der Chronik des Logbuchs.
 - Beim Aufstieg zeigt die Feier deinen Hafen am ersten Tag neben dem Hafen von heute, aus genau derselben Sicht.
