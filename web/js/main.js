@@ -85,6 +85,8 @@ const MODULES = [
   './features/leinen.js',              // P48: Leinen annehmen beim Anlegen (docs/leinen.md)
   './render/anlegen-gefuehl.js',       // P96: Gischt, Schwappen, Passt!, Nah beim Anlegen (docs/anlegen.md)
   './render/kielwasser.js',            // P96: lange Kielwasser-Spur hinter fahrenden Booten (docs/anlegen.md)
+  './features/momente.js',             // P104: Momente feiern, Vorher-Nachher beim Aufstieg (docs/momente.md)
+  './ui/clip.js',                      // P104: Clip und Tages-Zeitraffer im Fotomodus (docs/momente.md)
   './render/signalflaggen.js',         // P49: Signalflaggen als Wunschanzeige, Positionslichter (docs/signalflaggen.md)
   './features/hafenwissen.js',         // P49: Hafenwissen sammeln, Lexikon im Logbuch (docs/signalflaggen.md)
   './features/spaetankoemmling.js',    // P53: Spätankömmling läuft nachts mit Lichtern ein (docs/spaetankoemmling.md)
