@@ -91,15 +91,19 @@ export function erzeugeTageslicht(szene, { schatten = false, bereich = 170 } = {
   szene.add(hemi, sonne, ziel);
   if (!(szene.background instanceof THREE.Color)) szene.background = new THREE.Color();
 
-  if (schatten) {
-    sonne.castShadow = true;
+  // Schatten der Sonne an oder aus (Grafik-Stufe "Schön", P103); auch später umschaltbar
+  function schattenEinrichten(an) {
+    sonne.castShadow = !!an;
+    if (!an) return;
     sonne.shadow.mapSize.set(2048, 2048);
     const cam = sonne.shadow.camera;
     cam.left = -bereich; cam.right = bereich; cam.top = bereich; cam.bottom = -bereich;
     cam.near = 1; cam.far = 900;
+    cam.updateProjectionMatrix();
     sonne.shadow.bias = -0.0006;
     sonne.shadow.normalBias = 0.4;
   }
+  schattenEinrichten(schatten);
 
   const zustand = {
     uhrzeit: 12,
@@ -181,6 +185,12 @@ export function erzeugeTageslicht(szene, { schatten = false, bereich = 170 } = {
     folge(x, z) {
       mitte.set(Math.round(x / 8) * 8, 0, Math.round(z / 8) * 8);
       anwenden();
+    },
+    /** Sonnenschatten an oder aus (P103). Der Renderer braucht dazu shadowMap.enabled. */
+    setzeSchatten(an) {
+      if (!!an === sonne.castShadow) return;
+      if (!an && sonne.shadow.map) { sonne.shadow.map.dispose(); sonne.shadow.map = null; }
+      schattenEinrichten(an);
     },
     /** fn(zustand) bei jeder Änderung von Licht oder Wetter. */
     beiAenderung(fn) {

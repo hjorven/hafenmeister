@@ -10,9 +10,13 @@
 //                                            setzt game.sim.ctx.rules.queue.selfEnterAfter
 //   ankuenfte             (keine)            Große Ankünfte (P47): Mit Kamera, nur Horn, aus
 //   nahAnlegen            (keine)            Nah beim Anlegen (P96): Schiffe (nur große), Alle, Aus
+//   grafik                (keine)            Grafik-Stufe (P103): Akku sparen, Ausgewogen, Schön; ohne Wahl nach Gerät
+//                                            (render/grafik.js liest den Wert, auch schon vor dieser Tafel)
 //
 // Schnittstelle: game.einstellungen = { wert(name), setze(name, an), alle() }, Ereignis 'einstellungen' { name, an, alle }
 // Die Tafel öffnet ui/oberflaeche.js aus dem Menü (Eintrag "Einstellungen").
+
+import { autoGrafik, GRAFIK_STUFEN } from '../render/grafik-stufen.js';
 
 const SCHLUESSEL = 'hafenmeister:einstellungen';
 
@@ -38,6 +42,11 @@ export const WAHLEN = [
     // P96 (render/anlegen-gefuehl.js): Kamera fährt kurz an ein Boot heran, das gerade festmacht, und zurück
     name: 'nahAnlegen', titel: 'Nah beim Anlegen', text: 'Macht ein Boot im Bild gleich fest, fährt die Kamera kurz heran und zurück, nur wenn du gerade nichts tust. Schiffe: nur große Schiffe.',
     stufen: [['gross', 'Schiffe'], ['alle', 'Alle'], ['aus', 'Aus']],
+  },
+  {
+    // P103 (render/grafik.js): ohne eigene Wahl ist die Stufe nach dem Gerät vorgewählt
+    name: 'grafik', titel: 'Grafik', text: 'Akku sparen zeichnet 30 Bilder je Sekunde und etwas gröber. Schön zeigt feineres Land mit Schatten.',
+    stufen: Object.entries(GRAFIK_STUFEN).map(([id, s]) => [id, s.titel]),
   },
 ];
 const LANGSAM = 2.5;   // Faktor auf ECONOMY.warten.selbstEinfahrenNach (8 s -> 20 s)
@@ -75,7 +84,8 @@ export function initEinstellungen(game) {
   }
 
   game.einstellungen = {
-    wert: (name) => (WAHLEN.some((w) => w.name === name) ? werte[name] : !!werte[name]),
+    wert: (name) => (name === 'grafik' ? (GRAFIK_STUFEN[werte.grafik] ? werte.grafik : autoGrafik())
+      : WAHLEN.some((w) => w.name === name) ? werte[name] : !!werte[name]),
     alle: () => ({ ...werte }),
     setze(name, an) {
       const wahl = WAHLEN.find((w) => w.name === name);
