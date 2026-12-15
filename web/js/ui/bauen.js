@@ -16,7 +16,7 @@
 //   game.bauen.eintraege()        alle Eintraege der aktuellen Lage (auch gesperrte der naechsten Stufe)
 //   game.bauen.naechsterSchritt() { text, ziel, leistbar } oder null
 //   game.bauen.bedarf()           was die Gaeste zuletzt vermisst haben { weg, offen: { wc: 3 }, belegt, plaetze }
-// Ereignisse: bauen:offen, bauen:zu, bauen:vorschau { key }, bauen:gebaut { key, name, kosten }
+// Ereignisse: bauen:offen, bauen:zu, bauen:vorschau { key }, bauen:gebaut { key, name, kosten, ort }
 //
 // Gekauft wird nur ueber die Spielregeln (game.sim) und Services (game.services.bauen), die Preise
 // kommen aus data/economy.js. Dieses Modul rechnet keine Zahlen selbst.
