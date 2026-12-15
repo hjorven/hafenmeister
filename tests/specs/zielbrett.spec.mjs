@@ -100,6 +100,8 @@ test('Zielbrett: alter Spielstand mit Wochenziel lädt, Stern der Woche beginnt 
   const gespeichert = await page.evaluate(() => {
     const g = window.hafenmeister;
     const st = g.sim.state;
+    // Stufe 1 hat Karten erst ab Tag 3 (P95, V02)
+    if (st.stage <= 1 && st.day < 3) { st.day = 3; g.emit('sim:change', {}); }
     const karten = g.tagesziele.karten();   // die drei Karten von heute (Version 2 hatte dieselbe Form)
     if (karten.length !== 3) return false;
     st.modules.ziele = {
