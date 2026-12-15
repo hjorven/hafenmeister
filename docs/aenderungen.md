@@ -4,6 +4,10 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 15.12.2026
+
+- Neue Musik: Zwölf eigene Stücke statt einer immer neu erfundenen Melodie, je Meer eines für Morgen, Mittag, Abend, Nacht, Sturm und Fest. An der Ostsee spielen Gitarre, Flöte und Akkordeon, an der Nordsee Fiddel und Akkordeon mit Bordun. Am Anfang spielt nur eine Gitarre, jede Ausbaustufe bringt ein Instrument dazu, bis ein kleines Ensemble spielt. Viele Boote machen die Begleitung dichter, ein Kreuzfahrtschiff im Hafen legt einen tiefen Grundton darunter. Nach jedem Stück hörst du ein bis zwei Minuten nur den Hafen. Beginnt der Abend, ein Sturm oder ein Fest, kommt bald das passende Stück. Im Ton-Feld steht, was gerade spielt, mit "Stück jetzt" hörst du sofort eins. Bei "Hafen schauen" läuft die Musik mit Titel auf dem Sperrbildschirm weiter.
+
 ## 14.12.2026
 
 - Mehr Hafen im Handy-Bild: Jahreszeit und Wetter stehen jetzt als kleines Symbol oben neben Geld und Ruf (an der Nordsee mit dem Pegel), kein eigenes Schild mehr. Tippen öffnet den Wetterbericht wie bisher. Am PC und Tablet steht dort weiter das Wort, zum Beispiel „Frühling“.
