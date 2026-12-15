@@ -190,7 +190,8 @@ export function init(game) {
       const w1 = R.wahlplatz(s.id, 1);
       const platzBelegt = w1 && w1.optionen.some((o) => o.id !== s.id && (R.stufeVon(z, o.id) >= o.stufe ||
         (R.byId[o.id]?.abStufe <= stufe && w1.optionen.indexOf(o) < w1.optionen.findIndex((x) => x.id === s.id))));
-      const zeigePlatz = R.stufeVon(z, s.id) === 0 && s.abStufe <= stufe && !platzBelegt;
+      // Stufe 0 (P98): am Strand noch keine Bauplätze für Dienste, erst nach dem ersten Ziel
+      const zeigePlatz = R.stufeVon(z, s.id) === 0 && s.abStufe <= stufe && !platzBelegt && !game.anfang?.aktiv?.();
       const vorhanden = plaetze.get(s.id);
       if (zeigePlatz && !vorhanden) {
         const g = bauplatz(s.id);

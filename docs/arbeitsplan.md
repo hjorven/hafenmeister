@@ -101,7 +101,7 @@ Stand 14.12.2026, nach [spielidee.md](spielidee.md) Abschnitt 11 (von Jorven fre
 
 | 8 | **Welle 8, sofort parallel: P96 Anlegen, P100 Hafenton, P103 Grafik-Stufen, P97 Kasse** | Recherche 14.12.2026 ([verbesserungen.md](verbesserungen.md)): größte Wirkung je Aufwand, berühren kaum Gemeinsames | - | P96: Festmachen in `render/bootsansicht/` (P91 arbeitet an der Wegsuche); P97: `ui/hud.js` |
 | 9 | **P95 Handy-Bild freiräumen** | Schilder oben links verdecken am Handy hochkant viel | 3 (P92) | Zielbrett, Einstieg |
-| 10 | **P98 Ganz klein anfangen (Stufe 0)** | Jorven 14.12.: als Hafenmeister ganz klein anfangen | 5 (P93 hält `economy.js`) | `economy.js`, `harbor.js`, Einstieg, Speichern, Balancing |
+| 10 | **P98 Ganz klein anfangen (Stufe 0)**, gebaut 15.12. ([stufe0.md](stufe0.md)) | Jorven 14.12.: als Hafenmeister ganz klein anfangen | 5 (P93 hält `economy.js`) | `economy.js`, `harbor.js`, Einstieg, Speichern, Balancing |
 | 11 | **P99 Werkzeug-Bogen**, danach P101, P102, P104, P105, P106, P107 | siehe [verbesserungen.md](verbesserungen.md) Abschnitt 3 | 10; P101 nach P100, P102 nach P103, P104 nach P96 | wie dort |
 
 **Vorrang (Jorven 14.12.2026, "alles nach Effektivität"):** Welle 8 vor neuen Stufen. P73 Stufe 10 startet erst, wenn P98 und P99 gemergt sind.

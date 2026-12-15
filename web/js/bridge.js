@@ -10,6 +10,7 @@ import { ECONOMY } from './data/economy.js';
 import { GROSSSCHIFF_BESUCHE } from './data/services.js';
 import { besuchModelle } from './data/besuchswege.js';
 import { FLOTTILLEN_ARTEN } from './data/flottillen.js';
+import { haengeEin as anfangEinhaengen, starteStufe0, stufe0Standard } from './features/anfang-regeln.js';
 
 const BOAT_FILES = ['./data/boats/s.js', './data/boats/m.js', './data/boats/l.js', './data/boats/xl.js', './data/boats/xxl.js'];
 
@@ -118,6 +119,9 @@ export async function initBridge(game) {
   // Modifikatoren der Module Ereignisse und Services abfragen, falls es sie gibt
   sim.addHook(ctx, 'modifiers', () => game.events?.modifiers?.());
   sim.addHook(ctx, 'modifiers', () => game.services?.effekte?.());
+  // Stufe 0 "Ein Poller am Strand" (P98): Regeln hängen gleich hier, vor dem ersten Tick, damit kein Gastboot
+  // an einem Strand ohne Box ankommt (features/anfang-regeln.js; Bild und Bedienung: features/anfang.js)
+  anfangEinhaengen((name, fn) => sim.addHook(ctx, name, fn));
 
   function setState(next) {
     state = addAliases(next);
@@ -467,8 +471,15 @@ export async function initBridge(game) {
     if (testRevier === 'ostsee' || testRevier === 'nordsee') st.region = testRevier;
     return st;
   };
+  // Erster Start ohne Spielstand: neues Spiel ab Stufe 0 (P98). ?stufe0=aus startet wie früher mit dem fertigen
+  // Steg, automatische Tests auch (features/anfang-regeln.js stufe0Standard, mit ?stufe0=an doch Stufe 0).
+  const neuesSpiel = () => {
+    const st = createState();
+    if (stufe0Standard()) starteStufe0(st);
+    return st;
+  };
   if (testStufe >= 1) setState(testState());
-  else setState(loadSaved() ?? createState());
+  else setState(loadSaved() ?? neuesSpiel());
 
   game.on('spielstand-geladen', (next) => {
     try {

@@ -191,6 +191,9 @@ export function init(game) {
     // Kreativmodus (P45, features/kreativ.js): kein Gäste-, Ruf- oder Kassenziel, Ausbau jederzeit
     const kreativ = game.kreativ?.zielDaten?.();
     if (kreativ) return kreativ;
+    // Stufe 0 (P98, features/anfang.js): Planken, Boxen und die ersten Gäste statt des Ausbauziels
+    const anfang = game.anfang?.zielDaten?.();
+    if (anfang) return anfang;
     // Nach dem Abschluss der Region: erst der nächste Ausbau (Stufe 7 Hafenstadt, P70), dann die Saisonziele
     // des Endlosspiels (features/aufstieg.js, P16)
     const nachRegion = sim.state.regionDone ? sim.canAdvanceStage?.() : null;
