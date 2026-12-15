@@ -57,7 +57,7 @@ export function init(game) {
   let start = null, vorher = null;
   const messen = !globalThis.navigator?.webdriver || new URLSearchParams(location.search).get('drossel') === 'an';
   const drossel = drosselMesser();
-  game.nachJedemBild((jetzt) => {
+  game.nachBild((jetzt) => {
     zeiten.push(jetzt);
     while (zeiten.length && jetzt - zeiten[0] > 5000) zeiten.shift();
     if (document.hidden) { vorher = null; return; }

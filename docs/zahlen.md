@@ -235,14 +235,17 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 |  | 2 | Marinestützpunkt | 6 | 45.000 € | 4,6 | proTag 450; freischalten [marine]; sturmschutz 0,2; ruf 0,08; Besuch alle 3 Tage, 4.200 € |
 | Läden an der Promenade | 1 | Ladenzeile | 7 | 14.000 € | - | kunden {anteil:0.45, preis:9, wetter:{regen:0.7, sturm:0.3}}; tagesgaeste 30; ruf 0,05 |
 |  | 2 | Ladenzeile mit Markthalle | 7 | 32.000 € | 4,4 | kunden {anteil:0.7, preis:11, wetter:{regen:0.85, sturm:0.4}}; tagesgaeste 60; ruf 0,1; synergie [{id:fischhalle, faktor:1.1}] |
+| Hafenbad | 1 | Hafenbad | 7 | 32.000 € | 4,4 | proTag 700; wetter {regen:0.2, sturm:0}; ruf 0,15; gaeste {S:1.1, M:1.05}; hafenfest 1,2 |
 | Fährlinie | 1 | Inselfähre | 8 | 0 € | - | wetter {regen:0.8, sturm:0}; Besuch alle 1 Tage, 650 € |
 |  | 2 | Fährterminal mit Wartehalle | 8 | 30.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
 |  | 3 | Sommerfahrplan | 8 | 40.000 € | 4,6 | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
 |  | 4 | Autodeck mit Vorstau | 8 | 45.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,1; Besuch alle 1 Tage, 1.200 € |
+| Ausflugsfahrten | 1 | Ausflugsfahrten | 8 | 45.000 € | - | wetter {regen:0.6, sturm:0}; ruf 0,12; Besuch alle 1 Tage, 1.300 € |
 | Werft | 1 | Schiffslift | 9 | 0 € | - | ruf 0,05; gaeste {XL:1.1}; winter {proTag:6000}; Besuch alle 4 Tage, 6.000 € |
 |  | 2 | Großes Winterlager | 9 | 35.000 € | - | ruf 0,08; gaeste {XL:1.15}; winter {proTag:16000}; Besuch alle 4 Tage, 6.500 € |
 |  | 3 | Lackier- und Takelhalle | 9 | 45.000 € | 4,6 | ruf 0,12; gaeste {XL:1.15}; winter {proTag:16000}; Besuch alle 3 Tage, 8.500 € |
 |  | 4 | Refit für Großyachten | 9 | 55.000 € | 4,7 | ruf 0,16; gaeste {XL:1.25}; winter {proTag:20000}; Besuch alle 3 Tage, 12.000 € |
+| Traditionswerft | 1 | Traditionswerft | 9 | 55.000 € | 4,7 | proTag 1100; ruf 0,2; gaeste {XL:1.1}; hafenfest 1,3 |
 
 ## Jugendtraining
 

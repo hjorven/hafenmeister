@@ -274,8 +274,12 @@ export function toerns(v) {
     e.draussen = false;
     const b = platzBerth(platzId ?? e.info.platz);
     if (!b) return;
+    const see = zurueck ? seeBahn(seeTeil(zurueck).see) : undefined;
+    // Hafensignal (P91): bei Rot erst auf die Reede (Boje oder Anker), von dort weiter wie jedes Gastboot
+    const signal = v.einlaufSignal(b);
+    if (signal && v.zurReede(e, platzId ?? e.info.platz, signal, see)) return;
     // Liegt noch ein Gast in der Box (er wird gerade umgelegt oder legt morgens ab), erst warten
-    e.anim.dock(b, { route: true, seconds: 30, waitFor: () => platzFrei(platzId ?? e.info.platz, b, e.anim), see: zurueck ? seeBahn(seeTeil(zurueck).see) : undefined });
+    e.anim.dock(b, { route: true, seconds: 30, waitFor: () => platzFrei(platzId ?? e.info.platz, b, e.anim), see, signal });
   });
 
   Object.assign(v, {  });

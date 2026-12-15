@@ -18,7 +18,7 @@ async function kuerzesterAbstand(page) {
       for (let i = 1; i < zeiten.length; i++) min = Math.min(min, zeiten[i] - zeiten[i - 1]);
       fertig({ min, bilder: zeiten.length });
     };
-    weg = window.hafenmeister.nachJedemBild((t) => {
+    weg = window.hafenmeister.nachBild((t) => {
       zeiten.push(t);
       if ((zeiten.length >= 4 && t - t0 >= 1500) || t - t0 > 20000) ende();
     });

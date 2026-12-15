@@ -23,7 +23,7 @@ In den Einstellungen (Menü, "Einstellungen") steht unten die Wahl **Grafik** mi
 
 - `web/js/render/grafik-stufen.js`: Stufen, Vorwahl (`autoGrafik`, `autoQualitaet`), Drossel-Messer, ohne Three.js (Node-Tests).
 - `web/js/render/grafik.js`: Modul (`init(game)`), wendet die Stufe an, misst. `game.grafik = { stufe, gewaehlt, gedrosselt, bildGrenze, bildrate(), setzeGedrosselt(an) }`, Ereignis `'grafik'`.
-- `web/js/core/game.js`: `game.bildGrenze` (0 = frei) lässt Bilder aus; `game.nachJedemBild(fn)` nach jedem gezeichneten Bild.
+- `web/js/core/game.js`: `game.bildGrenze` (0 = frei) lässt Bilder aus; `game.nachBild(fn)` nach jedem gezeichneten Bild.
 - `web/js/render/landschaft/index.js`: `land.setzeQualitaet(q)` baut das Gelände neu und schaltet die Sonnenschatten (`licht.setzeSchatten`).
 - `web/js/ui/einstellungen.js`: Wahl `grafik`; `einst.wert('grafik')` liefert ohne eigene Wahl die vorgewählte Stufe.
 - Adresse: `?grafik=akku|ausgewogen|schoen` nur für die Ansicht (wird nicht gespeichert). `?qualitaet=` setzt weiter nur das Gelände und hat Vorrang. In automatischen Tests misst die Drosselung nur mit `?drossel=an`.

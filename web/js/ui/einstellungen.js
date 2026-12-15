@@ -9,6 +9,7 @@
 //   einfahren             (keine)            Boote fahren selbst ein: normal (8 s), langsam (20 s), aus (roadmap A7)
 //                                            setzt game.sim.ctx.rules.queue.selfEnterAfter
 //   ankuenfte             (keine)            Große Ankünfte (P47): Mit Kamera, nur Horn, aus
+//   nahAnlegen            (keine)            Nah beim Anlegen (P96): Schiffe (nur große), Alle, Aus
 //   grafik                (keine)            Grafik-Stufe (P103): Akku sparen, Ausgewogen, Schön; ohne Wahl nach Gerät
 //                                            (render/grafik.js liest den Wert, auch schon vor dieser Tafel)
 //
@@ -38,6 +39,11 @@ export const WAHLEN = [
     stufen: [['kamera', 'Mit Kamera'], ['horn', 'Nur Horn'], ['aus', 'Aus']],
   },
   {
+    // P96 (render/anlegen-gefuehl.js): Kamera fährt kurz an ein Boot heran, das gerade festmacht, und zurück
+    name: 'nahAnlegen', titel: 'Nah beim Anlegen', text: 'Macht ein Boot im Bild gleich fest, fährt die Kamera kurz heran und zurück, nur wenn du gerade nichts tust. Schiffe: nur große Schiffe.',
+    stufen: [['gross', 'Schiffe'], ['alle', 'Alle'], ['aus', 'Aus']],
+  },
+  {
     // P103 (render/grafik.js): ohne eigene Wahl ist die Stufe nach dem Gerät vorgewählt
     name: 'grafik', titel: 'Grafik', text: 'Akku sparen zeichnet 30 Bilder je Sekunde und etwas gröber. Schön zeigt feineres Land mit Schatten.',
     stufen: Object.entries(GRAFIK_STUFEN).map(([id, s]) => [id, s.titel]),
@@ -54,7 +60,7 @@ function schreiben(werte) {
 
 export function initEinstellungen(game) {
   const systemRuhig = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const werte = { formen: false, ruhig: systemRuhig, gross: false, links: false, einfahren: 'normal', ankuenfte: 'kamera', ...lesen() };
+  const werte = { formen: false, ruhig: systemRuhig, gross: false, links: false, einfahren: 'normal', ankuenfte: 'kamera', nahAnlegen: 'gross', ...lesen() };
 
   // Selbst-Einfahren: Grundwert aus den Regeln merken, dann je nach Wahl verlängern oder abschalten
   let grundwert;

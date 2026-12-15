@@ -1410,10 +1410,109 @@ function werft(stufe, { lage = { x: 410, y: 110 } } = {}) {
   };
 }
 
+// ------------------------------------------------------------------ Entweder-oder ab Stufe 7 (P93)
+// Hafenbad (Stufe 7, statt Markthalle): am selben Anker wie die Läden, dort wo sonst die Markthalle steht (Ostende
+// der Ladenzeile, lokal x 13 bis 25). Becken mit Holzrand an der Kaimauer, Sprungturm, Liegen und Schirme,
+// Umkleidehaus. Wenige Quader wie die Läden (Leistungsbudget Handy).
+function hafenbad(stufe, { uhr } = {}) {
+  const g = new THREE.Group();
+  const bx = 19;
+  flaeche(g, 13, 13, FARBE.wood2, bx, 0.4, LAND_Y + 0.03);                   // Holzdeck
+  box(g, 10.4, 0.3, 6.4, FARBE.white, bx, LAND_Y, -1.6);                     // Beckenrand
+  box(g, 9.6, 0.32, 5.6, '#4fb3d9', bx, LAND_Y + 0.02, -1.6);                // Wasser
+  for (let i = 0; i < 4; i++) box(g, 0.08, 0.33, 5.6, FARBE.white, bx - 3.6 + i * 2.4, LAND_Y + 0.02, -1.6);   // Bahnen
+  // Sprungturm am Westende
+  for (const sz of [-0.7, 0.7]) box(g, 0.2, 3.2, 0.2, FARBE.steel, bx - 5.6, LAND_Y, -1.6 + sz);
+  box(g, 2.6, 0.15, 0.7, FARBE.blue, bx - 4.6, LAND_Y + 3.2, -1.6);
+  // Umkleidehaus mit gestreiftem Dach an der Landseite
+  haus(g, 5, 2.4, 2.6, FARBE.white, FARBE.blue, bx + 3.5, 5.2, 0, 1);
+  for (let i = 0; i < 3; i++) box(g, 0.9, 1.6, 0.06, [FARBE.red, FARBE.yellow, FARBE.blue][i], bx + 2 + i * 1.5, LAND_Y + 0.2, 3.87);
+  // Liegen und Schirme (tagsüber aufgespannt)
+  const schirme = [];
+  for (let i = 0; i < 3; i++) {
+    const x = bx - 5 + i * 2.2;
+    box(g, 0.7, 0.25, 1.8, i % 2 ? FARBE.coral : FARBE.white, x, LAND_Y + 0.1, 3.4);
+    const sm = schirm(g, x + 0.9, 4.6, i % 2 ? FARBE.yellow : FARBE.coral, 1);
+    sm.userData.nichtSammeln = true;
+    schirme.push(sm);
+  }
+  const fl = flagge(g, bx + 6, -4.4, 5, FARBE.blue);
+  return {
+    group: g,
+    update(dt, t) {
+      const auf = offen(uhr, 0.25, 0.8) ? 1 : 0.15;
+      for (const m of schirme) m.scale.y = hin(m.scale.y, auf, dt, 2);
+      wehen(fl, t);
+    },
+  };
+}
+
+// Ausflugsfahrten (Stufe 8, statt Autodeck): am Anker des Fährterminals, auf der Fläche, wo sonst der Vorstau liegt.
+// Pavillon "Ausflüge" mit Tafel (Seehund), Bänke für die Wartenden, Wimpelleine.
+function ausflugsfahrten(stufe, { uhr } = {}) {
+  const g = new THREE.Group();
+  flaeche(g, 24, 6, FARBE.pave, -1, 5, LAND_Y + 0.035);
+  haus(g, 5, 2.6, 3.4, FARBE.creme, FARBE.green, 7, 5, 0, 1.2);              // Pavillon
+  box(g, 3.2, 1, 0.08, FARBE.glass, 7, LAND_Y + 1.2, 3.25);                   // Schalter
+  // Tafel mit Seehund (grauer Körper auf Blau)
+  box(g, 0.15, 2.4, 0.15, FARBE.steel, 1.5, LAND_Y, 3.2);
+  box(g, 2.6, 1.6, 0.12, FARBE.blue, 1.5, LAND_Y + 2.4, 3.2);
+  box(g, 1.4, 0.45, 0.06, FARBE.navyGrey, 1.4, LAND_Y + 2.9, 3.13);
+  box(g, 0.4, 0.35, 0.06, FARBE.navyGrey, 2.2, LAND_Y + 3.1, 3.13);
+  // Bänke für die Wartenden
+  for (let i = 0; i < 4; i++) {
+    box(g, 2.4, 0.12, 0.6, FARBE.wood, -12 + i * 3.4, LAND_Y + 0.45, 6.2);
+    box(g, 2.4, 0.6, 0.1, FARBE.wood, -12 + i * 3.4, LAND_Y + 0.5, 6.5);
+  }
+  // Wimpelleine zwischen zwei Masten
+  const fl = [flagge(g, -14, 3.2, 4.5, FARBE.red), flagge(g, 11, 3.2, 4.5, FARBE.yellow)];
+  for (let i = 0; i < 8; i++) {
+    const w = box(g, 0.5, 0.5, 0.05, [FARBE.red, FARBE.yellow, FARBE.blue, FARBE.white][i % 4], -12 + i * 3, LAND_Y + 4.1, 3.2);
+    w.rotation.z = Math.PI / 4;
+  }
+  return { group: g, update(dt, t) { fl.forEach((f, i) => wehen(f, t, i)); } };
+}
+
+// Traditionswerft (Stufe 9, statt Refit für Großyachten): am Anker der Werft (Plan x 410, y 110), dort wo sonst das
+// Refit-Büro steht (Plan x 456, y 92). Bootsbauhalle aus Holz mit offenem Tor, Holzstapel, ein Spantengerüst
+// eines neuen Kutters auf der Helling davor, Dampfkasten zum Biegen der Planken.
+function traditionswerft(stufe, { lage = { x: 410, y: 110 } } = {}) {
+  const g = new THREE.Group();
+  const L = (x, y) => P(x - lage.x, y - lage.y);
+  // Bootsbauhalle zwischen großer Halle (bis y 85) und Lackierhalle (ab y 102), First Ost-West, Tor nach Westen
+  const [hx, hz] = L(457, 93);
+  const h = new THREE.Group();
+  h.position.set(hx, LAND_Y, hz);
+  box(h, 13, 5.5, 9, FARBE.wood2);
+  gable(h, 13, 3, 9, FARBE.brick, 0, 5.5, 0);
+  box(h, 0.12, 4.4, 5, FARBE.ink, -6.56, 0, 0);
+  g.add(h);
+  // Helling westlich davor: Kiel und Spanten eines neuen Kutters (Ost-West)
+  const [kx, kz] = L(438, 94);
+  box(g, 10, 0.5, 0.4, FARBE.wood2, kx, LAND_Y + 0.6, kz);
+  for (let i = -4; i <= 4; i++) {
+    const b = 1.1 + 1.3 * Math.cos((i / 5) * Math.PI / 2);
+    for (const s2 of [-1, 1]) {
+      const sp = box(g, 0.18, 2.1, 0.18, FARBE.wood, kx + i * 1.1, LAND_Y + 0.8, kz + s2 * b * 0.7);
+      sp.rotation.x = -s2 * 0.35;
+    }
+  }
+  for (const s2 of [-1, 1]) box(g, 0.5, 0.9, 0.5, FARBE.wood2, kx + s2 * 4, LAND_Y, kz);
+  // Holzstapel (Eichenbohlen) und Dampfkasten zum Biegen der Planken
+  const [sx, sz] = L(424, 95);
+  for (let i = 0; i < 4; i++) box(g, 6, 0.35, 2, i % 2 ? FARBE.wood : FARBE.teak, sx, LAND_Y + i * 0.38, sz);
+  const [dx, dz] = L(440, 100);
+  box(g, 5, 0.9, 0.9, FARBE.steel, dx, LAND_Y + 0.5, dz);
+  zyl(g, 0.22, 3, FARBE.ink, dx + 2.2, LAND_Y, dz, 6);
+  const fl = flagge(g, hx - 7.5, hz - 3.5, 7, FARBE.red);
+  return { group: g, update(dt, t) { wehen(fl, t); } };
+}
+
 export const MODELLE = {
   bootsverleih, slip, raeucherei, fischhalle, segelclub, mastenkran, ausruester, travellift, winterlager,
   segelmacher, seenotretter, fahrgastanleger, museumshafen, kreuzfahrtterminal, marineanleger,
   baecker, hafencafe, grillplatz, fahrradverleih, eisdiele, barkasse, laeden, faehre, werft,
+  hafenbad, ausflugsfahrten, traditionswerft,
 };
 
 // Baut ein Modell. Unbekannte ids bekommen ein schlichtes Haus, damit nichts unsichtbar bleibt.

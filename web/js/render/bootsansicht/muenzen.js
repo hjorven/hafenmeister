@@ -217,7 +217,15 @@ export function muenzenZeigen(v) {
   });
   game.on('boat:moored', (d) => {
     const e = boats.get(d?.id);
-    if (e?.muenzeWartet && amPlatz(e.anim)) { e.muenzeWartet = false; zeigeMuenze(d.id); }
+    if (e?.muenzeWartet && amPlatz(e.anim)) {
+      e.muenzeWartet = false;
+      zeigeMuenze(d.id);
+      // P96 (V06): nach der kurzen Ruhe springt die Münze mit einem leisen Klang auf (nur im Bild, nicht bei 8x)
+      const a = e.anim;
+      if (!(game.speed > 3) && game.boatAnim?.imBild?.(a.x, a.z, a.info?.length ?? 6) !== false) {
+        game.emit('sound', { name: 'muenze', volume: 0.35, pitch: -2 });
+      }
+    }
   });
   game.on('sim:collected', (d) => {
     bandSofort();                      // Wimpel gleich beim Kassieren zeigen, nicht erst bei der naechsten Pruefung

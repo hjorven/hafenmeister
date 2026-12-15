@@ -5,6 +5,7 @@
 // Ereignisse: sendet 'foto:an', 'foto:aus', 'foto:bild' (fuer Ton, z. B. Ausloeser), hoert auf 'ui:cancel'.
 // Taste P schaltet den Fotomodus, Escape beendet ihn (F ist Vorspulen, ui/input-pc.js).
 import { einFenster } from './fenster.js';
+import { haptic } from './touch-view.js';
 
 const CSS = `
 body.hm.foto .hud { display: none !important; }
@@ -129,7 +130,7 @@ export function init(game) {
     const url = game.canvas.toDataURL('image/png');
     blitz.classList.add('an');
     requestAnimationFrame(() => requestAnimationFrame(() => blitz.classList.remove('an')));
-    if (navigator.vibrate) navigator.vibrate(15);
+    haptic(15);
     game.emit('foto:bild');
     const name = dateiname();
     // Auf Handy und Tablet ueber das Teilen-Menue, dann landet das Bild direkt in den Fotos

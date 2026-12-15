@@ -43,6 +43,13 @@ export function createGame({ canvas, bounds, home }) {
       tickers.add(fn);
       return () => tickers.delete(fn);
     },
+    // fn(zeitMs) direkt nach dem Zeichnen jedes Bilds: Nur hier kann man das 3D-Bild ohne zweites Zeichnen
+    // abgreifen (kein preserveDrawingBuffer). Für Clips im Fotomodus (P104, ui/clip.js) und zum Messen der
+    // Bildrate (P103, render/grafik.js). Rückgabe: abmelden.
+    nachBild(fn) {
+      nachBild.add(fn);
+      return () => nachBild.delete(fn);
+    },
     // Was liegt unter einem Bildschirmpunkt? Siehe docs/grundgeruest.md, Abschnitt "Antippbare Objekte".
     // Liefert { type, id, object, point } oder null. tolerance in CSS-Pixeln fuer Finger.
     pick(x, y, { tolerance = 22, types = null } = {}) {
@@ -50,11 +57,6 @@ export function createGame({ canvas, bounds, home }) {
     },
     // Höchstens so viele Bilder je Sekunde (0 = so viele, wie der Bildschirm zeigt). Grafik-Stufen, P103 (render/grafik.js)
     bildGrenze: 0,
-    // fn(zeitMs) nach jedem gezeichneten Bild, z. B. zum Messen der Bildrate (render/grafik.js)
-    nachJedemBild(fn) {
-      nachBild.add(fn);
-      return () => nachBild.delete(fn);
-    },
     setPaused(p) {
       game.paused = p;
       document.body.classList.toggle('paused', p);
@@ -119,7 +121,7 @@ export function createGame({ canvas, bounds, home }) {
       rig.update(Math.min(echt, 0.1));
       dunst(scene, rig);
       renderer.render(scene, rig.camera);
-      for (const fn of nachBild) fn(jetzt);
+      for (const fn of nachBild) { try { fn(jetzt); } catch (err) { console.error(err); } }
       return;
     }
     // Langsame Geräte (unter 10 Bildern/s): die Spielzeit läuft trotzdem richtig, in Teilschritten
@@ -138,7 +140,7 @@ export function createGame({ canvas, bounds, home }) {
     rig.nebel += (nebelZiel - rig.nebel) * Math.min(1, raw * 0.8);
     dunst(scene, rig);
     renderer.render(scene, rig.camera);
-    for (const fn of nachBild) fn(jetzt);
+    for (const fn of nachBild) { try { fn(jetzt); } catch (err) { console.error(err); } }
   });
 
   return game;

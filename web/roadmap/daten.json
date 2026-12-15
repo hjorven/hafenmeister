@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "14.12.2026",
-  "commit": "5c55c01"
+  "datum": "15.12.2026",
+  "commit": "16f0a13"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1855,14 +1855,15 @@
    "id": "P91",
    "titel": "Hafensignal und Reede",
    "inhalt": "ab Stufe 5 Signalmast an der Molenspitze (rot: nicht einlaufen, grün: frei), schaltet selbst; Ankommende warten an Wartebojen oder auf der Reede ohne Geduldsverlust, solange Rot steht; in der Einfahrt nur eine Richtung (schmal) oder je Bahn ein Boot nach dem anderen; Geste \"Vorrang\" für ein Boot; baut auf P66, P88 und der Abfahrtsgrenze (PR 461)",
-   "thread": "neu",
+   "thread": "erledigt 15.12. (PR 540): Signalmast an der Westmole, Reede an Boje und Anker ohne Geduldsverlust, Tafel mit Vorrang (hafensignal.md); Serie: 14 statt 10 von 40 Läufen in allen Grenzen, Stufe 5-6 hängt 464 auf 116 bis 142, fest 316 auf 91 bis 101",
    "welle": 7,
    "prs": [
-    461
+    461,
+    540
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -1877,24 +1878,28 @@
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    144,
+    145
+   ]
   },
   {
    "id": "P93",
    "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
    "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
-   "thread": "teilweise (PR 539, 14.12.): Teil 1 erledigt mit Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett der Leitstelle; Entweder-oder-Ausbauten ab Stufe 7 offen",
+   "thread": "erledigt (14.12.: PR 539 Belegungsplan mit der Leitstelle ab Stufe 4, Zählung wer einweist, Klemmbrett bei verpasstem Wunsch; PR 544 Teil 2 Wahlplätze Stufe 7 Hafenbad oder Markthalle, Stufe 8 Ausflugsfahrten oder Autodeck, Stufe 9 Traditionswerft oder Refit, Wechsel im Winter für die Hälfte; entweder-oder.md)",
    "welle": 7,
    "prs": [
-    14,
-    539
+    539,
+    544
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "teilweise",
+   "status": "erledigt",
    "bilder": [
     142,
-    143
+    143,
+    149
    ]
   },
   {
@@ -1913,25 +1918,34 @@
    "id": "P95",
    "titel": "Handy-Bild freiräumen",
    "inhalt": "V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag",
-   "thread": "neu",
+   "thread": "erledigt (PR 549)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    549
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    150
+   ]
   },
   {
    "id": "P96",
    "titel": "Anlegen, das sich gut anfühlt",
    "inhalt": "V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang \"Passt!\" bei knapper Box, längeres Kielwasser, Einstellung \"Nah beim Anlegen\", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration",
-   "thread": "neu",
+   "thread": "erledigt (PR 547, docs/anlegen.md)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    547
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    147,
+    148
+   ]
   },
   {
    "id": "P97",
@@ -1981,19 +1995,25 @@
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    146
+   ]
   },
   {
    "id": "P101",
    "titel": "Musik mit Themen",
    "inhalt": "V47 bis V51, V53, V86: komponierte Themen je Tageszeit, Klangfarbe je Meer, jede Stufe ein Instrument mehr, Musik an die Lage gekoppelt, Pausen nur mit Hafen, Media Session bei Hafen schauen",
-   "thread": "neu",
+   "thread": "erledigt (PR 550)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    550
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    151
+   ]
   },
   {
    "id": "P102",
@@ -2023,7 +2043,7 @@
    "id": "P104",
    "titel": "Momente feiern und teilen",
    "inhalt": "V63 bis V67, V80: Momente erkennen (Stirnplatz frei gehalten, Regatta im Päckchen, Hafen voll), Serien-Akkord, Clip im Fotomodus, Tages-Zeitraffer als Clip, Vorher-Nachher beim Aufstieg, seltene Boote ab Ruf 4,5",
-   "thread": "neu",
+   "thread": "",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
@@ -5088,11 +5108,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 2,
-    "teilweise": 1,
+    "erledigt": 4,
+    "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 2,
+    "offen": 1,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5116,22 +5136,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 4,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 12,
+    "offen": 9,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 80,
-  "teilweise": 1,
+  "erledigt": 85,
+  "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 24,
+  "offen": 20,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6872,20 +6892,162 @@
    "datum": "2026-12-14",
    "quelle": "p93/handy-belegungsplan-stufe4.png",
    "nr": 143
+  },
+  {
+   "datei": "p92-pr535-pc-heute-stern-der-woche.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Heute mit Stern der Woche",
+   "pr": 535,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/pc-3-heute-stern-der-woche.png",
+   "nr": 144
+  },
+  {
+   "datei": "p92-pr535-handy-auftrag-besucher.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Auftrag Königsyacht am Handy",
+   "pr": 535,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/handy-3-auftrag-besucher.png",
+   "nr": 145
+  },
+  {
+   "datei": "p100-pr543-spektrum-vorher-nachher.jpg",
+   "pakete": [
+    "P100"
+   ],
+   "titel": "Hafenton vorher und nachher im Spektrum",
+   "pr": 543,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "hafenton-p100/spektrum-vorher-nachher.png",
+   "nr": 146
+  },
+  {
+   "datei": "p96-pr547-pc-leine-im-bogen.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Leine fliegt im Bogen zum Steg",
+   "pr": 547,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/pc-3-leine-im-bogen.png",
+   "nr": 147
+  },
+  {
+   "datei": "p96-pr547-handy-kielwasser.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Kielwasser beim Einlaufen am Handy",
+   "pr": 547,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/handy-1-kielwasser.png",
+   "nr": 148
+  },
+  {
+   "datei": "p93-pr544-pc-stufe7-hafenbad.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Entweder-oder in Stufe 7: Hafenbad",
+   "pr": 544,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "p93/pc-stufe7-hafenbad.png",
+   "nr": 149
+  },
+  {
+   "datei": "p95-pr549-handy-vorher-nachher.jpg",
+   "pakete": [
+    "P95"
+   ],
+   "titel": "Handy-Bild vorher und nachher: Schilder in einer Zeile",
+   "pr": 549,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "handy-bild-p95/vergleich-handy-stufe3.png",
+   "nr": 150
+  },
+  {
+   "datei": "p101-pr550-handy-ton-musik.jpg",
+   "pakete": [
+    "P101"
+   ],
+   "titel": "Tonfeld mit Musik-Regler und spielenden Instrumenten",
+   "pr": 550,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "musik-p101/handy-ton-feld-spielt.png",
+   "nr": 151
   }
  ],
  "neueBilder": [
+  151,
+  150,
+  149,
+  148,
+  146,
+  145,
   143,
   141,
-  138,
-  136,
-  133,
-  130,
-  129,
-  126,
-  125
+  138
  ],
  "merges": [
+  {
+   "datum": "2026-12-15",
+   "titel": "P96 Anlegen, das sich gut anfühlt",
+   "pr": 547,
+   "pakete": [
+    "P96"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Echter Hafenton (P100): Hafen aus CC0-Aufnahmen, Nordsee eigen, nah und fern",
+   "pr": 543,
+   "pakete": [
+    "P100"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Zielbrett mit drei Plätzen: Hafenziel, Heute mit Stern der Woche, Auftrag (P92)",
+   "pr": 535,
+   "pakete": [
+    "P92"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Roadmap: P93 Teil 1 (PR 539) als teilweise, zwei Bilder Belegungsplan",
+   "pr": 542,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "README: Stufe 9 Werfthafen, 24 Services, 39 Erfolge",
+   "pr": 541,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
+   "pr": 539,
+   "pakete": [
+    "P93"
+   ]
+  },
   {
    "datum": "2026-12-14",
    "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
@@ -6930,44 +7092,6 @@
    "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
    "pr": 533,
    "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
-   "pr": 532,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
-   "pr": 531,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "README.de.md kurz, eine Spieladresse, Roadmap-Bilder begrenzt, Repo aufgeräumt",
-   "pr": 530,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Linter: ESLint für Spiel, Werkzeuge und Tests, Funde behoben",
-   "pr": 529,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "English README and architecture docs",
-   "pr": 528,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
-   "pr": 523,
-   "pakete": [
-    "P90"
-   ]
   }
  ]
 }

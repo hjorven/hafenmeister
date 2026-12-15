@@ -86,7 +86,9 @@ export const AUFTRITTE = {
     // zusammenfällt, solange es zwei Abfahrten sind.
     schiffe: [{ modell: 'inselfaehre', platz: 'FA01', stufe: 8, liegeKurs: 90, masse: [52, 12], doppelend: true,
       weg: [[-164.8, 278.3], [-165, 430], [-171, 520], [-185, 660]] }],
-    fahrplan: { 2: [[0.17, 0.42], [0.46, 0.66]], 3: [[0.12, 0.32], [0.38, 0.58], [0.64, 0.84]] },
+    // 4: mit den Ausflugsfahrten (P93, services.ausflugsfahrten) eine vierte Tour am Nachmittag
+    fahrplan: { 2: [[0.17, 0.42], [0.46, 0.66]], 3: [[0.12, 0.32], [0.38, 0.58], [0.64, 0.84]],
+      4: [[0.1, 0.27], [0.3, 0.47], [0.5, 0.67], [0.7, 0.87]] },
     fahrt: 0.08,
   },
   werft: {
@@ -98,16 +100,18 @@ export const AUFTRITTE = {
     // Überholung (modelle, ab der vierten Ausbaustufe auch Großyachten); masse ist das größte davon.
     schiffe: [{ modell: 'xl:XL1-1', stufe: 9, liegeKurs: 0, masse: [38, 8], raus: 'rueckwaerts', werft: true,
       weg: [[393, 180], [146, 600]] }],
-    modelle: { 1: ['XL1-1', 'XL1-3', 'XL1-2', 'XL1-5', 'XL1-4'], 4: ['XL2-1', 'XL1-1', 'XL2-2', 'XL1-3', 'XL2-4', 'XL1-2', 'XL2-3', 'XL1-5'] },
+    // trad: mit der Traditionswerft (P93) nur Traditionssegler, auch die großen
+    modelle: { 1: ['XL1-1', 'XL1-3', 'XL1-2', 'XL1-5', 'XL1-4'], 4: ['XL2-1', 'XL1-1', 'XL2-2', 'XL1-3', 'XL2-4', 'XL1-2', 'XL2-3', 'XL1-5'],
+      trad: ['XL1-4', 'XL1-1', 'XL1-3', 'XL1-2', 'XL1-5'] },
     plan: { an: 0.1, ab: 0.62 },
     fahrt: 0.14,
   },
 };
 
 /** Modell der Überholung, die an Tag tag beginnt, bei Ausbaustufe stufe der Werft (P72). */
-export function werftModell(tag, stufe = 1) {
+export function werftModell(tag, stufe = 1, { trad = false } = {}) {
   const m = AUFTRITTE.werft.modelle;
-  const liste = m[Math.max(...Object.keys(m).map(Number).filter((k) => k <= Math.max(1, stufe)))];
+  const liste = trad ? m.trad : m[Math.max(...Object.keys(m).map(Number).filter((k) => !Number.isNaN(k) && k <= Math.max(1, stufe)))];
   return liste[((tag % liste.length) + liste.length) % liste.length];
 }
 

@@ -133,7 +133,32 @@ export function fahrten(v) {
     // von der Boje oder vom Anker los im gemeinsamen Ablegetakt (sonst bei 'Alle einweisen' ein Pulk)
     // Paeckchen (P27): erst los, wenn das Boot innen fest liegt (sonst laege das aeussere ihm im Weg)
     const frei = b.kind === 'paeckchen' ? () => platzFrei(platz, b, e.anim) && game.paeckchen?.innenFest?.(platz) !== false : () => platzFrei(platz, b, e.anim);
-    e.anim.dock(b, { route: true, waitFor: frei, takt: sofort ? null : ablegeTakt, warte: paeckchenFrei });
+    // Hafensignal (P91, ab Stufe 5): Wer durch die Einfahrt muss, wartet bei Rot draussen auf der Reede.
+    // Unterwegs (noch nicht an Boje oder Anker) faehrt es erst dorthin und kommt von dort (e.spaeter, festmachen.js).
+    const signal = einlaufSignal(b);
+    if (signal && !e.anim.moored && zurReede(e, platz, signal)) return;
+    e.anim.dock(b, { route: true, waitFor: frei, takt: sofort ? null : ablegeTakt, warte: paeckchenFrei, signal });
+  }
+
+  // (boot) => true, sobald das Hafensignal dieses Boot zum Platz b einlaufen laesst; null ohne Signal
+  function einlaufSignal(b) {
+    const sig = game.hafensignal;
+    if (!sig?.aktiv?.()) return null;
+    return (bt) => sig.einlaufen(bt, b);
+  }
+  // Signal zeigt Rot fuer ein Boot, das noch unterwegs ist: erst an Boje oder Anker (wartet dort fest).
+  // true, wenn es dorthin faehrt; false, wenn es gleich weiterfahren darf.
+  // see: Seeweg, wenn das Boot erst noch von weit draussen kommt (Dauerlieger vom Toern zurueck)
+  function zurReede(e, platz, signal, see = undefined) {
+    if (signal(e.anim)) return false;
+    e.spaeter = platz;
+    // faehrt es schon zu seiner Boje (Ankunft von See), bleibt es dabei; sonst bekommt es einen Warteplatz
+    if (e.anim.state === 'docking' && e.anim.berth?.kind === 'buoy') return true;
+    if (e.anim.state === 'idle' && e.ziel && (e.anim.task || e.anim.tasks?.length)) return true;
+    const w = warteplatz(e.info.boje ?? 0, e.anim);
+    e.ziel = w;
+    e.anim.dock(w, { route: true, see });
+    return true;
   }
 
   // Stufenausbau mit weniger Bojen (Spielregel settleWaitSpots): ein wartendes Boot verholt an eine
@@ -152,6 +177,14 @@ export function fahrten(v) {
   function faehrtWeg(id) {
     const e = boats.get(id);
     if (!e) return;
+    // Wartete es noch draussen an Boje oder Anker auf seine Box (Hafensignal, P91: seine Zeit ist um, bevor
+    // das Signal es hereinliess), war die Box nie belegt: sie ist sofort frei, nicht erst nach 300 s
+    // (ohne Box in den Spielregeln aendert die Meldung nichts)
+    if (e.spaeter || (e.anim.moored && e.anim.berth?.kind === 'buoy')) {
+      e.spaeter = null;
+      game.emit('boot:aus-box', { id });
+    }
+    game.hafensignal?.abmelden?.(e.anim);
     // niemand sieht es: gleich weg (spart Rueckstau beim schnellen Vorspulen)
     if (!game.boatAnim.imBild?.(e.anim.x, e.anim.z, e.anim.info.length)) { entferne(id); return; }
     // hinaus bis vor die Einfahrt und weiter auf See zu einem Seezugang (dort verschwindet es)
@@ -213,5 +246,5 @@ export function fahrten(v) {
     for (let i = spaeter.length - 1; i >= 0; i--) if (t >= spaeter[i].bis) spaeter.splice(i, 1)[0].fn();
   });
 
-  Object.assign(v, { fahreZu, faehrtWeg, paeckchenFrei });
+  Object.assign(v, { fahreZu, faehrtWeg, paeckchenFrei, einlaufSignal, zurReede });
 }
