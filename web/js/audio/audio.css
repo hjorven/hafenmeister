@@ -65,3 +65,29 @@
 }
 
 .hm-audio-stumm .hm-audio-row { opacity: 0.5; }
+
+/* Was die Musik gerade spielt (P101) */
+.hm-audio-musik {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap, 44px);
+  font-size: 0.85em;
+  line-height: 1.25;
+}
+
+.hm-audio-musik span { flex: 1; }
+
+.hm-audio-jetzt {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 2px solid var(--ink, #283648);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hm-audio-jetzt[hidden] { display: none; }

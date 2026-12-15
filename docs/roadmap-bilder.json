@@ -1584,6 +1584,94 @@
    "geraet": "handy",
    "datum": "2026-12-14",
    "quelle": "p93/handy-belegungsplan-stufe4.png"
+  },
+  {
+   "datei": "p92-pr535-pc-heute-stern-der-woche.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Heute mit Stern der Woche",
+   "pr": 535,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/pc-3-heute-stern-der-woche.png"
+  },
+  {
+   "datei": "p92-pr535-handy-auftrag-besucher.jpg",
+   "pakete": [
+    "P92"
+   ],
+   "titel": "Zielbrett: Auftrag Königsyacht am Handy",
+   "pr": 535,
+   "geraet": "handy",
+   "datum": "2026-12-14",
+   "quelle": "zielbrett/handy-3-auftrag-besucher.png"
+  },
+  {
+   "datei": "p100-pr543-spektrum-vorher-nachher.jpg",
+   "pakete": [
+    "P100"
+   ],
+   "titel": "Hafenton vorher und nachher im Spektrum",
+   "pr": 543,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "hafenton-p100/spektrum-vorher-nachher.png"
+  },
+  {
+   "datei": "p96-pr547-pc-leine-im-bogen.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Leine fliegt im Bogen zum Steg",
+   "pr": 547,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/pc-3-leine-im-bogen.png"
+  },
+  {
+   "datei": "p96-pr547-handy-kielwasser.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Kielwasser beim Einlaufen am Handy",
+   "pr": 547,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/handy-1-kielwasser.png"
+  },
+  {
+   "datei": "p93-pr544-pc-stufe7-hafenbad.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Entweder-oder in Stufe 7: Hafenbad",
+   "pr": 544,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "p93/pc-stufe7-hafenbad.png"
+  },
+  {
+   "datei": "p95-pr549-handy-vorher-nachher.jpg",
+   "pakete": [
+    "P95"
+   ],
+   "titel": "Handy-Bild vorher und nachher: Schilder in einer Zeile",
+   "pr": 549,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "handy-bild-p95/vergleich-handy-stufe3.png"
+  },
+  {
+   "datei": "p101-pr550-handy-ton-musik.jpg",
+   "pakete": [
+    "P101"
+   ],
+   "titel": "Tonfeld mit Musik-Regler und spielenden Instrumenten",
+   "pr": 550,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "musik-p101/handy-ton-feld-spielt.png"
   }
  ]
 }

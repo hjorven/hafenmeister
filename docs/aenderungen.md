@@ -7,6 +7,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 ## 15.12.2026
 
 - Boote fahren nicht mehr über die Westmole: Wer vor der Einfahrt wartet und dann zur Reede geschickt wird, wendet jetzt im freien Wasser, statt mit dem Heck über die Mole zu schwenken. Draußen vor Küsten mit einer Insel kurz hinter dem Hafen ankern und kreisen Boote nicht mehr auf Land.
+- Neue Musik: Zwölf eigene Stücke statt einer immer neu erfundenen Melodie, je Meer eines für Morgen, Mittag, Abend, Nacht, Sturm und Fest. An der Ostsee spielen Gitarre, Flöte und Akkordeon, an der Nordsee Fiddel und Akkordeon mit Bordun. Am Anfang spielt nur eine Gitarre, jede Ausbaustufe bringt ein Instrument dazu, bis ein kleines Ensemble spielt. Viele Boote machen die Begleitung dichter, ein Kreuzfahrtschiff im Hafen legt einen tiefen Grundton darunter. Nach jedem Stück hörst du ein bis zwei Minuten nur den Hafen. Beginnt der Abend, ein Sturm oder ein Fest, kommt bald das passende Stück. Im Ton-Feld steht, was gerade spielt, mit "Stück jetzt" hörst du sofort eins. Bei "Hafen schauen" läuft die Musik mit Titel auf dem Sperrbildschirm weiter.
 
 ## 14.12.2026
 
