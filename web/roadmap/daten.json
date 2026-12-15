@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "9745f88"
+  "commit": "7dcda4e"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1917,7 +1917,10 @@
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    156,
+    157
+   ]
   },
   {
    "id": "P95",
@@ -1964,19 +1967,27 @@
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    158,
+    159
+   ]
   },
   {
    "id": "P98",
    "titel": "Ganz klein anfangen (Stufe 0)",
    "inhalt": "V21 bis V30, V81, V84, V90: neue Stufe 0 \"Ein Poller am Strand\" mit Ruderboot-Verleih und Blechdose, Kanus und Jollen am Strand, erster Steg Planke für Planke, Boxen einzeln kaufen, Hafenbüro vom Bollerwagen bis zum Haus, heutige Stufe 1 als Ziel von Stufe 0, Startgeld 0 €, alte Spielstände unverändert, balance.mjs mit Stufe 0",
-   "thread": "erledigt (docs/stufe0.md)",
+   "thread": "erledigt (PR 553, docs/stufe0.md)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    553
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    162,
+    163
+   ]
   },
   {
    "id": "P99",
@@ -2038,13 +2049,18 @@
    "id": "P103",
    "titel": "Grafik-Stufen und Akku",
    "inhalt": "V16 bis V19: Einstellungen \"Akku sparen\", \"Ausgewogen\", \"Schön\", 30 Bilder je Sekunde bei Akku sparen und Hafen schauen, Drosselung erkennen, 15-Minuten-Messung am iPhone (grafik-stufen.md; Messung am echten iPhone macht Jorven)",
-   "thread": "erledigt",
+   "thread": "erledigt (PR 545)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    545
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    160,
+    161
+   ]
   },
   {
    "id": "P104",
@@ -7046,113 +7062,211 @@
    "datum": "2026-12-15",
    "quelle": "momente-p104/handy-1-moment-stirnplatz.png",
    "nr": 155
+  },
+  {
+   "datei": "p94-pr551-pc-abendzettel.jpg",
+   "pakete": [
+    "P94"
+   ],
+   "titel": "Abendzettel am PC: Tagessumme mit Anfrage, Stammgast und Briefen in einer Zeile",
+   "pr": 551,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "meldungsbudget-p94/pc-1-abendzettel.png",
+   "nr": 156
+  },
+  {
+   "datei": "p94-pr551-handy-tagesabschluss.jpg",
+   "pakete": [
+    "P94"
+   ],
+   "titel": "Tagesabschluss am Handy mit Abendzeile „Im Hafenbüro“",
+   "pr": 551,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "meldungsbudget-p94/handy-2-tagesabschluss.png",
+   "nr": 157
+  },
+  {
+   "datei": "p97-pr546-pc-muenzen-baustelle.jpg",
+   "pakete": [
+    "P97"
+   ],
+   "titel": "Münzen fliegen aus der Kasse zur Baustelle",
+   "pr": 546,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "kasse-p97/pc-2-muenzen-zur-baustelle.png",
+   "nr": 158
+  },
+  {
+   "datei": "p97-pr546-handy-dose.jpg",
+   "pakete": [
+    "P97"
+   ],
+   "titel": "Blechdose am Steg, eine Münze fliegt hinein",
+   "pr": 546,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "kasse-p97/handy-1-dose-muenze-fliegt.png",
+   "nr": 159
+  },
+  {
+   "datei": "p103-pr545-handy-einstellungen.jpg",
+   "pakete": [
+    "P103"
+   ],
+   "titel": "Grafik-Wahl Akku sparen, Ausgewogen, Schön in den Einstellungen",
+   "pr": 545,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "grafik-p103/handy-einstellungen.png",
+   "nr": 160
+  },
+  {
+   "datei": "p103-pr545-pc-akku-schoen.jpg",
+   "pakete": [
+    "P103"
+   ],
+   "titel": "Vergleich Akku sparen (links) und Schön (rechts)",
+   "pr": 545,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "grafik-p103/pc-vergleich-akku-schoen.png",
+   "nr": 161
+  },
+  {
+   "datei": "p98-pr553-pc-erster-gast.jpg",
+   "pakete": [
+    "P98"
+   ],
+   "titel": "Stufe 0 am PC: Poller am Strand, Ruderboot und Handwagen",
+   "pr": 553,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "stufe0/2-erster-gast-pc.png",
+   "nr": 162
+  },
+  {
+   "datei": "p98-pr553-handy-planke.jpg",
+   "pakete": [
+    "P98"
+   ],
+   "titel": "Planke für Planke: der erste Steg wächst (Handy)",
+   "pr": 553,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "stufe0/4-planke-fuer-planke-handy.png",
+   "nr": 163
   }
  ],
  "neueBilder": [
+  163,
+  161,
+  159,
+  157,
   155,
   153,
   151,
   150,
-  149,
-  148,
-  146,
-  145,
-  143
+  149
  ],
  "merges": [
   {
    "datum": "2026-12-15",
-   "titel": "Handy-Bild freiräumen (P95): Wetter in der Statuszeile, Ziele in einer Zeile, Tagesziele ab Tag 3",
-   "pr": 549,
-   "pakete": [
-    "P95"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "P93 Teil 2: Entweder-oder-Ausbauten in Stufe 7 bis 9",
-   "pr": 544,
-   "pakete": [
-    "P93"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "P96 Anlegen, das sich gut anfühlt",
-   "pr": 547,
-   "pakete": [
-    "P96"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Echter Hafenton (P100): Hafen aus CC0-Aufnahmen, Nordsee eigen, nah und fern",
-   "pr": 543,
-   "pakete": [
-    "P100"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Zielbrett mit drei Plätzen: Hafenziel, Heute mit Stern der Woche, Auftrag (P92)",
-   "pr": 535,
-   "pakete": [
-    "P92"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Roadmap: P93 Teil 1 (PR 539) als teilweise, zwei Bilder Belegungsplan",
-   "pr": 542,
-   "pakete": [
-    "P93"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "README: Stufe 9 Werfthafen, 24 Services, 39 Erfolge",
-   "pr": 541,
+   "titel": "Boote nicht über die Westmole und nicht hinter dem Kartenrand über Land",
+   "pr": 556,
    "pakete": []
   },
   {
-   "datum": "2026-12-14",
-   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
-   "pr": 539,
+   "datum": "2026-12-15",
+   "titel": "Roadmap: P98 Stufe 0 mit PR 553 und zwei Bildern",
+   "pr": 561,
    "pakete": [
-    "P93"
+    "P98"
    ]
   },
   {
-   "datum": "2026-12-14",
-   "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
-   "pr": 538,
+   "datum": "2026-12-15",
+   "titel": "P98: Ganz klein anfangen mit Stufe 0 \"Ein Poller am Strand\"",
+   "pr": 553,
+   "pakete": [
+    "P98"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Roadmap: Bilder für P94, P97, P103 und PR 545 bei P103",
+   "pr": 558,
+   "pakete": [
+    "P94",
+    "P97",
+    "P103"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Meldungsbudget und Abendzeile im Tagesabschluss (P94)",
+   "pr": 551,
+   "pakete": [
+    "P94"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "P97 Kasse zum Anfassen: Kasse im Hafen, Münzen fliegen hinein und zur Baustelle",
+   "pr": 546,
+   "pakete": [
+    "P97"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Grafik-Stufen und Akku sparen (P103)",
+   "pr": 545,
+   "pakete": [
+    "P103"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Roadmap: P104 Momente mit PR 552 und zwei Bildern",
+   "pr": 557,
+   "pakete": [
+    "P104"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Momente feiern und teilen (P104): Band, Vorher-Nachher, Clip, Tages-Zeitraffer",
+   "pr": 552,
+   "pakete": [
+    "P104"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Roadmap: zwei Bilder für P91 Hafensignal (PR 540)",
+   "pr": 555,
+   "pakete": [
+    "P91"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Hafensignal mit Reede ab Stufe 5 (P91)",
+   "pr": 540,
+   "pakete": [
+    "P91"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Roadmap: Bilder für P95 Handy-Bild (PR 549) und P101 Musik (PR 550)",
+   "pr": 554,
    "pakete": [
     "P95",
-    "P107"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Roadmap: drei Bilder für P72 Werfthafen (PR 517)",
-   "pr": 537,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Stufe 9 Werfthafen (P72): Werft mit Schiffslift und Winterlager",
-   "pr": 517,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "P90 Verkehrsabnahme: Grenzen-Prüfung, Küstensperre, Küste 9, Nordsee-Messfehler, Mole beim Aufstieg",
-   "pr": 536,
-   "pakete": [
-    "P90"
+    "P101"
    ]
   }
  ]
