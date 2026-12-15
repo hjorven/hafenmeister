@@ -1782,6 +1782,28 @@
    "geraet": "pc",
    "datum": "2026-12-15",
    "quelle": "grafik-p103/pc-vergleich-akku-schoen.png"
+  },
+  {
+   "datei": "p98-pr553-pc-erster-gast.jpg",
+   "pakete": [
+    "P98"
+   ],
+   "titel": "Stufe 0 am PC: Poller am Strand, Ruderboot und Handwagen",
+   "pr": 553,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "stufe0/2-erster-gast-pc.png"
+  },
+  {
+   "datei": "p98-pr553-handy-planke.jpg",
+   "pakete": [
+    "P98"
+   ],
+   "titel": "Planke für Planke: der erste Steg wächst (Handy)",
+   "pr": 553,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "stufe0/4-planke-fuer-planke-handy.png"
   }
  ]
 }
