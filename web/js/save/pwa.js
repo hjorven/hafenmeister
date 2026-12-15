@@ -7,6 +7,19 @@
 
 import { daysSinceExport, hasSave } from './storage.js';
 
+// Der Browser merkt sich ohne Zutun nur 250 geladene Dateien (Resource Timing). Das Spiel lädt mehr;
+// ohne offline-liste.json fehlten dem Service Worker sonst die zuletzt geladenen Module
+// (geladeneDateien). Darum den Speicher vergrößern und bei Bedarf weiter verdoppeln.
+try {
+  let platz = 1000;
+  performance.setResourceTimingBufferSize?.(platz);
+  performance.addEventListener?.('resourcetimingbufferfull', () => {
+    if (platz >= 8000) return;
+    platz *= 2;
+    performance.setResourceTimingBufferSize(platz);
+  });
+} catch { /* ohne Resource Timing (Werkzeuge in Node) nicht nötig */ }
+
 /** true, wenn das Spiel als App vom Home-Bildschirm läuft. */
 export function isStandalone() {
   try {
