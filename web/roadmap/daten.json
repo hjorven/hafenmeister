@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "9736efb"
+  "commit": "dfc07cb"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1913,12 +1913,14 @@
    "id": "P95",
    "titel": "Handy-Bild freiräumen",
    "inhalt": "V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag",
-   "thread": "neu",
+   "thread": "erledigt (PR 549)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    549
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -1987,12 +1989,14 @@
    "id": "P101",
    "titel": "Musik mit Themen",
    "inhalt": "V47 bis V51, V53, V86: komponierte Themen je Tageszeit, Klangfarbe je Meer, jede Stufe ein Instrument mehr, Musik an die Lage gekoppelt, Pausen nur mit Hafen, Media Session bei Hafen schauen",
-   "thread": "neu",
+   "thread": "erledigt (PR 550)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    550
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5116,22 +5120,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 2,
+    "erledigt": 4,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 11,
+    "offen": 9,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 82,
+  "erledigt": 84,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 23,
+  "offen": 21,
   "entfaellt": 1,
   "alle": 106
  },

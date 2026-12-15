@@ -124,7 +124,14 @@ export function initBanner(game) {
     if (tideText) {
       const tide = document.createElement('span');
       tide.className = 'hm-chip-zahl wp-tide-chip';
-      tide.textContent = tideText;
+      // Wort und Wert getrennt: am Handy hochkant steht in der Statuszeile nur der Wert (P95)
+      const leer = tideText.lastIndexOf(' ', tideText.lastIndexOf(' ') - 1);
+      if (leer > 0) {
+        const wort = document.createElement('span');
+        wort.className = 'wp-tide-wort';
+        wort.textContent = `${tideText.slice(0, leer)} `;
+        tide.append(wort, tideText.slice(leer + 1));
+      } else tide.textContent = tideText;
       chip.append(tide);
       chip.setAttribute('aria-label', `Wetterbericht, ${tideText}`);
     } else chip.setAttribute('aria-label', 'Wetterbericht');

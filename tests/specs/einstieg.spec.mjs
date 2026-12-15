@@ -18,7 +18,10 @@ test('Einstieg: jedes Hinweisziel existiert, keine Texte zu Gelöschtem', async 
   await expect(page.locator('.hm-tempo-knopf[data-tempo="tempo2"]'), 'Ziel von „Der Tag läuft“').toBeVisible();
   const quer = await page.evaluate(() => matchMedia('(max-height: 499px) and (orientation: landscape)').matches);
   // Handy quer: die Seitenleiste tritt hinter die Blase zurück, Schritt 6 entfällt dort (einstieg.js, ohneZiele)
-  if (!quer) await expect(page.locator('.hm-tafel > button'), 'Ziel von „Tagesziele“').toBeVisible();
+  // Stufe 1 in den ersten Tagen: noch keine Tagesziele (P95, V02), der Schritt entfällt; später erklärt sie der Tipp 'tagesziele'
+  const frueh = await page.evaluate(async () => (await import('./js/features/einstieg.js')).ersteTageOhneZiele(window.hafenmeister.sim.state));
+  if (frueh) await expect(page.locator('.hm-tafel > button'), 'Tagesziele erst ab Tag 3').toBeHidden();
+  else if (!quer) await expect(page.locator('.hm-tafel > button'), 'Ziel von „Tagesziele“').toBeVisible();
   // Bojen für Schritt 1
   expect(await page.evaluate(() => (window.hafenmeister.landscape?.warteplaetze?.bojen ?? []).length)).toBeGreaterThan(0);
 

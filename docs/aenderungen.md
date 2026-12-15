@@ -10,9 +10,15 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 - Beim Aufstieg zeigt die Feier deinen Hafen am ersten Tag neben dem Hafen von heute, aus genau derselben Sicht.
 - Fotomodus: Mit "Clip" nimmst du 15 Sekunden als Video auf, mit "Tag" einen ganzen Spieltag als Zeitraffer in 20 Sekunden, morgens leer, abends mit Lichterketten. Am PC landet das Video als Datei, am Handy teilst du es über das Schild oben rechts.
 - Mit einem Ruf ab 4,5 Ankern kommen die seltenen Liebhaberboote doppelt so oft.
+- Neue Musik: Zwölf eigene Stücke statt einer immer neu erfundenen Melodie, je Meer eines für Morgen, Mittag, Abend, Nacht, Sturm und Fest. An der Ostsee spielen Gitarre, Flöte und Akkordeon, an der Nordsee Fiddel und Akkordeon mit Bordun. Am Anfang spielt nur eine Gitarre, jede Ausbaustufe bringt ein Instrument dazu, bis ein kleines Ensemble spielt. Viele Boote machen die Begleitung dichter, ein Kreuzfahrtschiff im Hafen legt einen tiefen Grundton darunter. Nach jedem Stück hörst du ein bis zwei Minuten nur den Hafen. Beginnt der Abend, ein Sturm oder ein Fest, kommt bald das passende Stück. Im Ton-Feld steht, was gerade spielt, mit "Stück jetzt" hörst du sofort eins. Bei "Hafen schauen" läuft die Musik mit Titel auf dem Sperrbildschirm weiter.
 
 ## 14.12.2026
 
+- Mehr Hafen im Handy-Bild: Jahreszeit und Wetter stehen jetzt als kleines Symbol oben neben Geld und Ruf (an der Nordsee mit dem Pegel), kein eigenes Schild mehr. Tippen öffnet den Wetterbericht wie bisher. Am PC und Tablet steht dort weiter das Wort, zum Beispiel „Frühling“.
+- Am Handy hochkant liegen Ausbau, „Heute“ und Auftrag nebeneinander in einer Zeile statt in drei Zeilen untereinander. Ihre Tafeln klappen direkt darunter auf.
+- Die Zeitsteuerung am Handy hochkant ist flacher: oben die vier Tempo-Knöpfe, darunter klein „Tag 3“ und der Tagesbalken.
+- Ein neuer Hafen beginnt ruhiger: Tagesziele gibt es in der ersten Stufe erst ab Tag 3, und das Ausbau-Schild erscheint erst, wenn der erste Gast gezählt ist. Am dritten Tag erklärt ein kurzer Tipp die Tagesziele.
+- Am Handy oder Tablet zeigt das Spiel nach dem ersten Spieltag einmal, wie man den Hafen auf den Home-Bildschirm legt (iPhone: Teilen, dann „Zum Home-Bildschirm“; Android: Knopf „Als App installieren“).
 - Anlegen fühlt sich besser an: Beim Abbremsen spritzt Gischt am Bug, am Steg federt das Boot vom Fender zurück, die Fender drücken sich ein, und Wasser schwappt mit einem dumpfen Stoß. Die Leinen fliegen mit einem Wurfknoten im Bogen an Land, hängen kurz lose und werden dichtgeholt; eine Leine aus dem Wasser tropft. Nach einem kurzen Halt springt die Münze mit leisem Klang auf.
 - "Passt!": Legst du ein Boot in eine Box, in die es auf wenige Zentimeter passt, gibt es ein eigenes Schild und einen eigenen Klang, in der letzten freien Box sogar "Passt! Letzte Box".
 - Langes Kielwasser: Hinter fahrenden Booten bleibt eine helle Spur im Wasser, so sieht man von oben, wer wohin gefahren ist.

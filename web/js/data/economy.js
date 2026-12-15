@@ -433,6 +433,7 @@ export const ECONOMY = {
     halberAnker: 0.5,                             // so viel besser bewerten alle Gäste, die gerade liegen
     gutschein: { prozent: 10, hoechstens: 15 },
     woche: { tage: 7, sterne: 5, geld: 12 },     // fünf Tagesziele in sieben Saisontagen: zwei Tage Luft
+    abTag: 3,                                     // P95 (V02): in Stufe 1 die ersten Karten erst an Tag 3, vorher nur Hafen und Boote
   },
   // Erfolge (features/erfolge-daten.js, docs/erfolge.md): Schwellen. Listen haben zwei oder drei Stufen
   // (Wimpel, dann Pokal). ausgebuchtAb: so viele Gastboxen muss der Hafen mindestens haben, damit
