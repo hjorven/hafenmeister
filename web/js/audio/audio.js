@@ -1,7 +1,8 @@
 // Hafenmeister: Ton und Musik
 //
-// Alle Klänge werden zur Laufzeit mit der Web Audio API erzeugt.
-// Es gibt keine Audiodateien, also auch keine Lizenzfragen und nichts zu laden.
+// Der Hafen (Wellen, Brandung, Möwen, Wind, Regen, ferner Diesel) klingt aus echten Aufnahmen
+// mit freier Lizenz (CC0, Herkunft in klaenge/QUELLEN.md, zusammen unter 1 MB). Alles andere
+// (Oberfläche, Münzen, Hörner, Glocken, Musik) wird zur Laufzeit mit der Web Audio API erzeugt (P100).
 //
 // main.js lädt diese Datei automatisch und ruft init(game) auf. Danach:
 //   game.audio.play('muenze');    // oder ohne Import: game.emit('sound', 'muenze')
@@ -58,11 +59,33 @@ function saveSettings(s) {
 // Atmosphäre: Werte je Wetter und Tageszeit
 // ---------------------------------------------------------------------------
 
+// wave: Wellenteppich (Aufnahme), wind: Windschleife (Aufnahme), heulen: Sturm in den Wanten,
+// rain: Regen (Aufnahme), steg: wie oft Wellen an den Steg schlagen, rig: Fallen am Mast
 const WETTER = {
-  ruhig: { wave: 1.0, waveEvery: [4, 8], wind: 0.025, windF: [250, 600], windQ: 0.8, rain: 0, gull: 1, rig: 1, lap: 1, thunder: false },
-  wind: { wave: 1.4, waveEvery: [3, 6], wind: 0.09, windF: [350, 1000], windQ: 1.2, rain: 0, gull: 0.6, rig: 2.2, lap: 1.4, thunder: false },
-  sturm: { wave: 2.0, waveEvery: [2, 4], wind: 0.2, windF: [500, 1600], windQ: 2.0, rain: 0.05, gull: 0, rig: 3.5, lap: 2, thunder: true },
+  ruhig: { wave: 1.0, waveEvery: [5, 9], wind: 0.14, heulen: 0, rain: 0, gull: 1, rig: 1, steg: 1, thunder: false },
+  wind: { wave: 1.3, waveEvery: [4, 7], wind: 0.42, heulen: 0.12, rain: 0, gull: 0.6, rig: 2.2, steg: 1.5, thunder: false },
+  sturm: { wave: 1.7, waveEvery: [3, 5], wind: 0.8, heulen: 0.45, rain: 0.55, gull: 0, rig: 3.5, steg: 2, thunder: true },
 };
+
+// Aufnahmen im Ordner klaenge/ (Herkunft und Lizenz: klaenge/QUELLEN.md).
+// loop: läuft durchgehend (wird beim Laden nahtlos gemacht), teile: einzelne Klänge, durch Stille getrennt
+const AUFNAHMEN = {
+  wellen: { loop: true },
+  wind: { loop: true },
+  regen: { loop: true },
+  diesel: { loop: true },
+  moewen: { teile: true },
+  steg: { teile: true },
+  brandung: { teile: true },
+};
+
+// Häufige Klänge leiser und mit leichter Tonhöhen-Streuung, seltene deutlicher (V52)
+const HAEUFIG = {
+  klick: 40, auswahl: 30, abbrechen: 30, platz: 25, muenze: 12, 'leine-greifen': 35,
+  'leine-einrasten': 20, anlegen: 30, eintrag: 30, bewertung: 15, platsch: 40,
+};
+const HAEUFIG_LAUT = 0.75;
+const SELTEN = { stufe: 1.2, erfolg: 1.15, stufenziel: 1.15, stammgast: 1.1, fertig: 1.1 };
 
 const TAGESZEIT = {
   tag: { gull: 1, vol: 1 },
@@ -225,7 +248,8 @@ class HafenAudio {
   constructor() {
     this.supported = typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
     this.settings = typeof window !== 'undefined' ? loadSettings() : { ...DEFAULTS };
-    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3, nacht: 0, revier: 'ostsee' };
+    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3, nacht: 0, revier: 'ostsee', nebel: 0, regen: 0, naehe: 0.6 };
+    this._aufn = null;   // geladene Aufnahmen (AUFNAHMEN), erst nach der ersten Berührung
     this.ctx = null;
     this._initialized = false;
     this._listeners = new Set();
@@ -310,22 +334,41 @@ class HafenAudio {
 
     const bus = this.bus.effekte;
     const out = ctx.createGain();
-    out.gain.value = SFX_GAIN * clamp(opts.volume == null ? 1 : opts.volume, 0, 1.5);
+    // V52: häufige Klänge leiser und jedes Mal ein wenig anders hoch, seltene etwas lauter
+    const streu = HAEUFIG[name];
+    const art = streu ? HAEUFIG_LAUT : (SELTEN[name] || 1);
+    out.gain.value = SFX_GAIN * art * clamp(opts.volume == null ? 1 : opts.volume, 0, 1.5);
     const pan = this._panner(opts.pan);
-    out.connect(pan || bus.dry);
+    // V45: ferne Klänge dumpfer (Tiefpass nach Abstand, opts.fern 0 nah bis 1 weit weg)
+    const fern = clamp(Number(opts.fern) || 0, 0, 1);
+    let lp = null;
+    if (fern > 0.05 && ctx.createBiquadFilter) {
+      lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 900 + 17000 * (1 - fern) * (1 - fern);
+      lp.connect(pan || bus.dry);
+    }
+    out.connect(lp || pan || bus.dry);
     if (pan) pan.connect(bus.dry);
     let wetAmount = def.wet;
     if (name === 'horn') wetAmount = (HOERNER[String(opts.groesse || 'M').toUpperCase()] || HOERNER.M).wet;
+    if (wetAmount > 0) wetAmount += 0.25 * fern;
     let send = null;
     if (wetAmount > 0) {
       send = ctx.createGain();
       send.gain.value = wetAmount;
-      (pan || out).connect(send);
+      (pan || lp || out).connect(send);
       send.connect(bus.wet);
     }
-    const dur = this._sfx[name].call(this, t, out, opts) || 1;
+    this._streu = streu ? rand(-streu, streu) : 0;
+    let dur;
+    try {
+      dur = this._sfx[name].call(this, t, out, opts) || 1;
+    } finally {
+      this._streu = 0;
+    }
     this._voiceEnds.push(t + dur);
-    this._cleanup([out, pan, send], dur + (t - now));
+    this._cleanup([out, pan, send, lp], dur + (t - now));
     return true;
   }
 
@@ -381,6 +424,19 @@ class HafenAudio {
   /** Dunkelheit 0 (Tag) bis 1 (Nacht) aus dem Licht der Landschaft: nachts schweigen die Möwen, der Hafen wird leiser. */
   setNacht(n) {
     if (Number.isFinite(n)) this.state.nacht = clamp(n, 0, 1);
+  }
+
+  /** Wetter-Einzelheiten aus 'weather': nebel und regen je 0..1 (Nebelhorn, Regen auf der Persenning). */
+  setWetterDetails({ nebel, regen } = {}) {
+    if (Number.isFinite(nebel)) this.state.nebel = clamp(nebel, 0, 1);
+    if (Number.isFinite(regen)) this.state.regen = clamp(regen, 0, 1);
+  }
+
+  /** Nähe der Kamera 0 (ganz heraus) bis 1 (ganz nah): nah klingt der Hafen klar, fern dumpfer (V45). */
+  setNaehe(n) {
+    if (!Number.isFinite(n)) return;
+    this.state.naehe = clamp(n, 0, 1);
+    if (this._atmoLp && this.ctx) this._atmoLp.frequency.setTargetAtTime(3000 * Math.pow(6, this.state.naehe), this.ctx.currentTime, 0.4);
   }
 
   /** stufe: Ausbaustufe 1..5, boote: Anzahl Boote im Hafen. Steuert, wie belebt es klingt. */
@@ -507,7 +563,15 @@ class HafenAudio {
       gain.gain.value = 0;
       gain.connect(this.master);
       const dry = ctx.createGain();
-      dry.connect(gain);
+      if (name === 'atmo') {
+        // V45: weit herausgezoomt klingt der Hafen dumpfer, nah am Steg klar (setNaehe)
+        this._atmoLp = ctx.createBiquadFilter();
+        this._atmoLp.type = 'lowpass';
+        this._atmoLp.frequency.value = 3000 * Math.pow(6, this.state.naehe);
+        this._atmoLp.Q.value = 0.5;
+        dry.connect(this._atmoLp);
+        this._atmoLp.connect(gain);
+      } else dry.connect(gain);
       let wet = dry;
       if (name !== 'atmo') {
         wet = ctx.createGain();
@@ -574,6 +638,7 @@ class HafenAudio {
   }
 
   _startEngines() {
+    if (!this._aufn) this._ladeAufnahmen();
     if (!this._amb) this._ambStart();
     if (!this._mus) this._musStart();
     if (!this._timer) this._timer = setInterval(() => this._tick(), 50);
@@ -655,7 +720,8 @@ class HafenAudio {
     const o = this.ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
-    if (detune) o.detune.value = detune;
+    const cent = detune + (this._streu || 0);
+    if (cent) o.detune.value = cent;
     o.connect(dest);
     o.start(t);
     o.stop(stop);
@@ -683,6 +749,7 @@ class HafenAudio {
     const src = this.ctx.createBufferSource();
     src.buffer = this._noise[kind];
     src.loop = true;
+    if (this._streu) src.playbackRate.value = Math.pow(2, this._streu / 1200);
     src.connect(fl);
     src.start(t, Math.random() * (src.buffer.duration - 0.5));
     src.stop(end);
@@ -709,47 +776,169 @@ class HafenAudio {
     return g;
   }
 
+  // ---- Aufnahmen ----------------------------------------------------------------
+
+  /** Lädt die Aufnahmen aus klaenge/ einmal, sobald Ton läuft. Fehlt eine, bleibt nur dieser Teil still. */
+  _ladeAufnahmen() {
+    this._aufn = {};
+    const ctx = this.ctx;
+    for (const [name, def] of Object.entries(AUFNAHMEN)) {
+      const url = new URL(`./klaenge/${name}.mp3`, import.meta.url).href;
+      fetch(url)
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.arrayBuffer();
+        })
+        // Ältere Safari kennen decodeAudioData nur mit Rückruf
+        .then((data) => new Promise((ok, fail) => {
+          const p = ctx.decodeAudioData(data, ok, fail);
+          if (p && typeof p.catch === 'function') p.catch(fail);
+        }))
+        .then((buf) => {
+          this._aufn[name] = def.loop ? this._nahtlos(buf) : this._teile(buf);
+        })
+        .catch((e) => console.warn(`Ton: Aufnahme ${name} nicht geladen`, e));
+    }
+  }
+
+  /**
+   * Schleife ohne Naht: Anfang und Ende (dort sitzt die Stille des MP3-Kodierers) werden
+   * abgeschnitten, das Ende blendet gleich laut in den Anfang über.
+   */
+  _nahtlos(buf, blende = 1.5) {
+    const rate = buf.sampleRate;
+    const rand0 = Math.floor(0.08 * rate);
+    const L = buf.length - 2 * rand0;
+    const F = Math.min(Math.floor(blende * rate), Math.floor(L / 3));
+    if (L <= 0 || F <= 0) return buf;
+    const out = this.ctx.createBuffer(buf.numberOfChannels, L - F, rate);
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const a = buf.getChannelData(c).subarray(rand0, rand0 + L);
+      const d = out.getChannelData(c);
+      for (let i = 0; i < F; i++) {
+        const k = i / F;
+        d[i] = a[i] * Math.sqrt(k) + a[L - F + i] * Math.sqrt(1 - k);
+      }
+      d.set(a.subarray(F, L - F), F);
+    }
+    return out;
+  }
+
+  /** Einzelne Klänge einer Sammeldatei finden: Stellen, die lauter als die Stille dazwischen sind. */
+  _teile(buf) {
+    const d = buf.getChannelData(0);
+    const rate = buf.sampleRate;
+    const block = Math.floor(rate * 0.01);
+    const n = Math.floor(d.length / block);
+    const rms = new Float32Array(n);
+    let max = 0;
+    for (let b = 0; b < n; b++) {
+      let sum = 0;
+      for (let i = b * block; i < (b + 1) * block; i++) sum += d[i] * d[i];
+      rms[b] = Math.sqrt(sum / block);
+      if (rms[b] > max) max = rms[b];
+    }
+    const schwelle = max * 0.01;
+    const teile = [];
+    let start = -1, still = 0;
+    for (let b = 0; b <= n; b++) {
+      const laut = b < n && rms[b] > schwelle;
+      if (laut) {
+        if (start < 0) start = b;
+        still = 0;
+      } else if (start >= 0 && (++still >= 20 || b === n)) {
+        const ende = b - still + 1;
+        if (ende - start >= 15) teile.push({ start: Math.max(0, start - 2) * 0.01, dur: (ende - start + 4) * 0.01 });
+        start = -1;
+      }
+    }
+    return { buf, teile };
+  }
+
+  /** Einen der einzelnen Klänge einer Aufnahme spielen. Gibt die Länge zurück (0, wenn nicht geladen). */
+  _teil(name, dest, t, { rate = 1, vol = 1 } = {}) {
+    const a = this._aufn && this._aufn[name];
+    if (!a || !a.teile || !a.teile.length) return 0;
+    const p = a.teile[Math.floor(Math.random() * a.teile.length)];
+    const g = this.ctx.createGain();
+    g.gain.value = vol;
+    g.connect(dest);
+    const s = this.ctx.createBufferSource();
+    s.buffer = a.buf;
+    s.playbackRate.value = rate;
+    s.connect(g);
+    s.start(t, p.start, p.dur);
+    const len = p.dur / rate;
+    this._cleanup([s, g], len + Math.max(0, t - this.ctx.currentTime));
+    return len;
+  }
+
   // ---- Atmosphäre -------------------------------------------------------------
 
   _ambStart() {
     const ctx = this.ctx;
     const now = ctx.currentTime;
     const dest = this.bus.atmo.dry;
-    const loop = (kind, node) => {
-      const s = ctx.createBufferSource();
-      s.buffer = this._noise[kind];
-      s.loop = true;
-      s.connect(node);
-      s.start(now, Math.random() * 2);
-      return s;
+    const kanal = (node) => {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      g.connect(node || dest);
+      return g;
     };
-    // Wellen: tiefes Rauschen, Lautstärke und Filter schwellen an und ab
-    const waveGain = ctx.createGain();
-    waveGain.gain.setValueAtTime(0, now);
-    waveGain.gain.linearRampToValueAtTime(0.08, now + 2);
-    waveGain.connect(dest);
-    const waveFilter = this._filter(waveGain, 'lowpass', 400, 0.5);
-    loop('brown', waveFilter);
-    // Wind
-    const windGain = ctx.createGain();
-    windGain.gain.value = 0;
-    windGain.connect(dest);
-    const windFilter = this._filter(windGain, 'bandpass', 500, 0.8);
-    loop('white', windFilter);
-    // Regen bei Sturm
-    const rainGain = ctx.createGain();
-    rainGain.gain.value = 0;
-    rainGain.connect(dest);
-    const rainFilter = this._filter(rainGain, 'highpass', 2500, 0.5);
-    loop('white', rainFilter);
+    // Wellenteppich: schwillt an und ab wie Wellen, die an den Strand laufen
+    const wellen = kanal();
+    const wellenFilter = this._filter(wellen, 'lowpass', 1400, 0.5);
+    // Wind in den Bäumen am Ufer, dazu bei Sturm das Heulen in den Wanten (schmales Band, wandert)
+    const wind = kanal();
+    const windFilter = this._filter(wind, 'lowpass', 2500, 0.5);
+    const heulen = kanal();
+    const heulenFilter = this._filter(heulen, 'bandpass', 900, 7);
+    // Regen: auf die Persenning (heller Anteil hervorgehoben)
+    const regen = kanal();
+    const regenFilter = this._filter(regen, 'peaking', 2800, 0.9);
+    regenFilter.gain.value = 5;
+    // Ferner Diesel: Schiffe im großen Hafen, sehr leise und dumpf
+    const diesel = kanal();
+    const dieselFilter = this._filter(diesel, 'lowpass', 650, 0.7);
 
     this._amb = {
-      waveGain, waveFilter, windGain, windFilter, rainGain,
+      wellen, wellenFilter, wind, windFilter, heulen, heulenFilter, regen, regenFilter, diesel, dieselFilter,
+      quellen: {},
+      revier: null,
       next: {
-        wave: now + 0.3, lap: now + 0.2, gull: now + rand(2, 6), rig: now + rand(1, 3),
+        wave: now + 0.3, steg: now + rand(1, 3), gull: now + rand(2, 6), rig: now + rand(1, 3),
         bell: now + rand(4, 10), thunder: now + rand(15, 30), wind: now, ship: now + rand(30, 60),
+        brandung: now + rand(3, 8), glucks: now + rand(2, 5), nebelhorn: now + rand(6, 14), naehe: now,
       },
     };
+  }
+
+  /** Schleifen starten, sobald ihre Aufnahme geladen ist; an der Nordsee laufen die Wellen tiefer. */
+  _ambSchleifen(now) {
+    const a = this._amb;
+    const nordsee = this.state.revier === 'nordsee';
+    const ziele = {
+      wellen: [a.wellenFilter, nordsee ? 0.86 : 1],
+      wind: [a.windFilter, 1],
+      heulen: [a.heulenFilter, 1.1, 'wind'],
+      regen: [a.regenFilter, 1],
+      diesel: [a.dieselFilter, 1],
+    };
+    for (const [art, [ziel, rate, datei]] of Object.entries(ziele)) {
+      const buf = this._aufn && this._aufn[datei || art];
+      if (!buf) continue;
+      let src = a.quellen[art];
+      if (!src) {
+        src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.playbackRate.value = rate;
+        src.connect(ziel);
+        src.start(now, Math.random() * buf.duration);
+        a.quellen[art] = src;
+      } else if (a.revier !== this.state.revier) src.playbackRate.setTargetAtTime(rate, now, 2);
+    }
+    a.revier = this.state.revier;
   }
 
   _ambTick(now) {
@@ -759,48 +948,84 @@ class HafenAudio {
     const z0 = TAGESZEIT[this.state.phase];
     const nacht = this.state.phase === 'nacht' ? 1 : clamp((this.state.nacht - 0.5) / 0.4, 0, 1);
     const z = nacht > 0 ? { gull: z0.gull * (1 - nacht), vol: z0.vol + (TAGESZEIT.nacht.vol - z0.vol) * nacht } : z0;
-    const { stufe, boote } = this.state;
+    const { stufe, boote, nebel } = this.state;
+    const nordsee = this.state.revier === 'nordsee';
+    const naehe = this.state.naehe;
     const n = a.next;
     const horizon = now + 0.25;
 
-    // Wind und Regen nachführen
-    if (n.wind <= now) {
-      a.windFilter.frequency.setTargetAtTime(rand(w.windF[0], w.windF[1]), now, 0.8);
-      a.windFilter.Q.setTargetAtTime(w.windQ, now, 0.8);
-      a.windGain.gain.setTargetAtTime(w.wind * rand(0.6, 1.3) * z.vol, now, 1.0);
-      a.rainGain.gain.setTargetAtTime(w.rain * rand(0.8, 1.1), now, 1.5);
-      n.wind = now + rand(0.8, 1.6);
+    if (n.naehe <= now) {
+      this._ambSchleifen(now);
+      // Kamerahöhe: höchstens zweimal je Sekunde nachsehen
+      if (this._naeheQuelle) this.setNaehe(this._naeheQuelle());
+      n.naehe = now + 0.5;
     }
 
-    // Welle läuft an den Strand / die Mole
+    // Wind, Heulen, Regen und Diesel nachführen. Nordsee: mehr Wind (V44)
+    if (n.wind <= now) {
+      const windMal = nordsee ? 1.35 : 1;
+      a.windFilter.frequency.setTargetAtTime(rand(1400, 4200), now, 1.2);
+      a.wind.gain.setTargetAtTime(Math.min(1, w.wind * windMal) * rand(0.75, 1.15) * z.vol, now, 1.2);
+      a.heulenFilter.frequency.setTargetAtTime(rand(600, 1350), now, 0.9);
+      a.heulen.gain.setTargetAtTime(w.heulen * windMal * rand(0.5, 1.2) * z.vol, now, 0.8);
+      const regen = Math.max(w.rain, this.state.regen || 0);
+      a.regen.gain.setTargetAtTime(regen * 0.9 * rand(0.85, 1.05), now, 2);
+      const dieselZiel = stufe >= 3 ? 0.05 + 0.1 * Math.min(1, boote / 40) * (stufe >= 5 ? 1.4 : 1) : 0;
+      a.diesel.gain.setTargetAtTime(dieselZiel * (1 - 0.6 * nacht), now, 3);
+      n.wind = now + rand(1.2, 2.4);
+    }
+
+    // Welle läuft an den Strand / die Mole: der Wellenteppich schwillt an und ab
     if (n.wave < horizon) {
       const t = Math.max(n.wave, now);
-      const peak = Math.min(0.6, 0.26 * w.wave * z.vol * rand(0.7, 1.2));
-      const base = 0.08 * Math.min(1.6, w.wave) * z.vol;
-      a.waveGain.gain.setTargetAtTime(peak, t, 0.7);
-      a.waveGain.gain.setTargetAtTime(base, t + 1.8, 1.3);
-      a.waveFilter.frequency.setTargetAtTime(rand(800, 1200) * Math.min(1.4, w.wave), t, 0.7);
-      a.waveFilter.frequency.setTargetAtTime(380, t + 1.8, 1.3);
+      const base = 0.32 * Math.min(1.5, w.wave) * z.vol;
+      const peak = Math.min(1.1, base * rand(1.5, 2.1));
+      a.wellen.gain.setTargetAtTime(peak, t, 0.8);
+      a.wellen.gain.setTargetAtTime(base, t + 2, 1.4);
+      a.wellenFilter.frequency.setTargetAtTime(rand(2500, 4500) * Math.min(1.3, w.wave), t, 0.8);
+      a.wellenFilter.frequency.setTargetAtTime(1300, t + 2, 1.4);
       n.wave = t + rand(w.waveEvery[0], w.waveEvery[1]);
     }
 
-    // Plätschern am Rumpf und an den Stegen
-    if (n.lap < horizon) {
-      const t = Math.max(n.lap, now);
-      const out = this._ambVoice(rand(-0.7, 0.7), z.vol, 0.5);
-      this._burst(out, { t, a: 0.02, d: rand(0.08, 0.22), peak: 0.035 * w.lap, f: rand(500, 1400), q: 1.4 });
-      n.lap = t + rand(0.25, 1.0) / Math.min(2, w.lap);
+    // Wellen schlagen an den Steg, ab und zu knarrt ein Festmacher. Nah lauter als weit weg (V45)
+    if (n.steg < horizon) {
+      const t = Math.max(n.steg, now);
+      const nahMal = 0.35 + 0.65 * naehe;
+      const out = this._ambVoice(rand(-0.7, 0.7), z.vol * nahMal, 4);
+      this._teil('steg', out, t, { rate: rand(0.88, 1.12), vol: rand(0.25, 0.5) * Math.min(1.4, w.steg) });
+      if (boote > 0 && Math.random() < 0.18 + 0.1 * w.steg) this._knarren(t + rand(0.2, 0.9), rand(-0.7, 0.7), z.vol * nahMal);
+      n.steg = t + rand(2.5, 6) / w.steg;
     }
 
-    // Möwen
+    // Nordsee (V44): ab und zu eine Brandungswelle vom Strand, und das Watt gluckert, wenn es ruhig ist
+    if (n.brandung < horizon) {
+      const t = Math.max(n.brandung, now);
+      if (nordsee) {
+        const out = this._ambVoice(rand(-0.9, 0.9), z.vol, 5);
+        this._teil('brandung', this._filter(out, 'lowpass', 1800 + 2500 * naehe, 0.6), t, { rate: rand(0.85, 1), vol: rand(0.3, 0.55) * Math.min(1.5, w.wave) });
+      }
+      n.brandung = t + rand(6, 13) / Math.min(1.5, w.wave);
+    }
+    if (n.glucks < horizon) {
+      const t = Math.max(n.glucks, now);
+      if (nordsee && this.state.wetter !== 'sturm') this._gluckern(t, z.vol * (0.4 + 0.6 * naehe));
+      n.glucks = t + rand(1.5, 4.5);
+    }
+
+    // Möwen (Aufnahmen). Im Nebel seltener
     if (n.gull < horizon) {
       const t = Math.max(n.gull, now);
-      const rate = w.gull * z.gull;
+      const rate = w.gull * z.gull * (1 - 0.7 * (nebel || 0));
       if (rate > 0 && Math.random() < rate) {
         // Nordsee (P89): jeder dritte Ruf vom Watt kommt von Austernfischern
-        if (this.state.revier === 'nordsee' && Math.random() < 0.35) {
+        if (nordsee && Math.random() < 0.35) {
           this._sfx.austernfischer.call(this, t, this._ambVoice(rand(-0.9, 0.9), rand(0.3, 0.7), 3), { fern: true });
-        } else this._gull(t);
+        } else {
+          const out = this._ambVoice(rand(-0.9, 0.9), 1, 6);
+          const len = this._teil('moewen', out, t, { rate: rand(0.9, 1.1), vol: rand(0.2, 0.55) });
+          // Manchmal antwortet eine zweite Möwe
+          if (len && Math.random() < 0.3) this._teil('moewen', this._ambVoice(rand(-0.9, 0.9), 1, 6), t + len * rand(0.4, 0.9), { rate: rand(0.9, 1.1), vol: rand(0.12, 0.35) });
+        }
       }
       n.gull = t + rand(7, 20) / Math.max(0.35, rate || 0.35);
     }
@@ -808,7 +1033,7 @@ class HafenAudio {
     // Fallen klappern an den Masten, mehr Boote und mehr Wind = öfter
     if (n.rig < horizon) {
       const t = Math.max(n.rig, now);
-      if (boote > 0) this._rigging(t, w.wind);
+      if (boote > 0) this._rigging(t, w.wind * 0.25);
       // Wurzel: ein voller Hafen klappert öfter, aber nicht im Sekundentakt (Prüfwelle 29.11.)
       const busy = 0.3 + Math.sqrt(Math.min(boote, 60)) / 4;
       n.rig = t + rand(1.5, 5) / (w.rig * busy);
@@ -824,10 +1049,20 @@ class HafenAudio {
       n.bell = t + rand(6, 16) / Math.min(2, w.wave);
     }
 
+    // Nebelhorn (V46): bei Nebel ruft das Feuerschiff draußen, tief, lang und dumpf
+    if (n.nebelhorn < horizon) {
+      const t = Math.max(n.nebelhorn, now);
+      if ((nebel || 0) >= 0.4) {
+        const out = this._ambVoice(rand(-0.6, 0.6), 0.9 * nebel, 7);
+        this._sfx.horn.call(this, t, this._filter(out, 'lowpass', 380, 0.7), { groesse: 'XXL', stoesse: 1 });
+      }
+      n.nebelhorn = t + rand(22, 40);
+    }
+
     // Fernes Schiffshorn, wenn der Hafen groß ist
     if (n.ship < horizon) {
       const t = Math.max(n.ship, now);
-      if (stufe >= 4 && this.state.wetter !== 'sturm') {
+      if (stufe >= 4 && this.state.wetter !== 'sturm' && (nebel || 0) < 0.4) {
         const out = this._ambVoice(rand(-0.8, 0.8), 0.6, 4);
         const lp = this._filter(out, 'lowpass', 500, 0.7);
         this._sfx.horn.call(this, t, lp, { groesse: Math.random() < 0.5 ? 'XL' : 'XXL' });
@@ -846,23 +1081,25 @@ class HafenAudio {
     }
   }
 
-  _gull(t) {
-    const out = this._ambVoice(rand(-0.9, 0.9), rand(0.35, 1), 3);
-    const f0 = rand(1250, 1650);
-    const calls = 2 + Math.floor(Math.random() * 4);
+  /** Ein Festmacher knarrt: Haftreibung, kurze Stöße durch ein enges Band (kein freies Tonmaterial dafür gefunden). */
+  _knarren(t, pan, vol) {
+    const dur = rand(0.35, 0.8);
+    const out = this._ambVoice(pan, vol, dur + 1);
+    const g = this._env(out, t, 0.08, 0.05, dur * 0.5, dur * 0.4);
+    const bp = this._filter(g, 'bandpass', rand(450, 900), 6);
+    const o = this._osc(bp, 'sawtooth', rand(26, 40), t, t + dur + 0.2);
+    o.frequency.linearRampToValueAtTime(rand(55, 85), t + dur);
+  }
+
+  /** Watt gluckert (Nordsee): zwei bis vier kleine Blasen, die im Schlick aufsteigen. */
+  _gluckern(t, vol) {
+    const out = this._ambVoice(rand(-0.8, 0.8), vol, 1.5);
+    const anzahl = 2 + Math.floor(Math.random() * 3);
     let tt = t;
-    for (let i = 0; i < calls; i++) {
-      const long = i === 0 ? rand(0.3, 0.45) : rand(0.15, 0.25);
-      const f = f0 * rand(0.95, 1.05);
-      const g = this._env(out, tt, 0.02, 0.05, long);
-      const bp = this._filter(g, 'bandpass', 1900, 1.8);
-      const end = tt + long + 0.1;
-      for (const [type, mul, det] of [['sawtooth', 1, 0], ['triangle', 2, 8]]) {
-        const o = this._osc(bp, type, f * mul * 0.82, tt, end, det);
-        o.frequency.exponentialRampToValueAtTime(f * mul, tt + 0.04);
-        o.frequency.exponentialRampToValueAtTime(f * mul * 0.62, tt + long);
-      }
-      tt += long + rand(0.06, 0.14);
+    for (let i = 0; i < anzahl; i++) {
+      const f = rand(280, 620);
+      this._tone(out, { f, t: tt, a: 0.003, d: rand(0.04, 0.08), peak: rand(0.015, 0.03), glide: f * rand(1.5, 2.2), glideT: 0.05 });
+      tt += rand(0.06, 0.25);
     }
   }
 
@@ -1385,26 +1622,12 @@ HafenAudio.prototype._sfx = {
       const tt = t + i * rand(0.05, 0.09) + (i > 6 ? 0.2 : 0);
       len = Math.max(len, tt - t + this._burst(out, { t: tt, a: 0.004, d: 0.07, peak: 0.07, f: rand(500, 900), q: 0.9 }));
     }
-    // Rufe: zwei bis fünf Möwen, jede zwei bis vier Mal, leicht verschoben
+    // Rufe (Aufnahmen): zwei bis fünf Möwen, leicht verschoben und verschieden hoch
     const rufer = clamp(Math.round(1 + n / 2), 2, 5);
     for (let r = 0; r < rufer; r++) {
-      const f0 = rand(1200, 1700);
-      let tt = t + 0.12 + r * rand(0.08, 0.3);
-      const calls = 2 + Math.floor(rand(0, 3));
-      for (let i = 0; i < calls; i++) {
-        const long = i === 0 ? rand(0.25, 0.4) : rand(0.12, 0.22);
-        const f = f0 * rand(0.96, 1.04);
-        const g = this._env(out, tt, 0.02, 0.05 / Math.sqrt(rufer), long);
-        const bp = this._filter(g, 'bandpass', 1900, 1.8);
-        const end = tt + long + 0.1;
-        for (const [type, mul, det] of [['sawtooth', 1, 0], ['triangle', 2, 8]]) {
-          const osc = this._osc(bp, type, f * mul * 0.82, tt, end, det);
-          osc.frequency.exponentialRampToValueAtTime(f * mul, tt + 0.04);
-          osc.frequency.exponentialRampToValueAtTime(f * mul * 0.62, tt + long);
-        }
-        tt += long + rand(0.06, 0.16);
-        len = Math.max(len, tt - t);
-      }
+      const tt = t + 0.12 + r * rand(0.1, 0.35);
+      const l = this._teil('moewen', out, tt, { rate: rand(0.9, 1.12), vol: 0.22 / Math.sqrt(rufer) });
+      len = Math.max(len, tt - t + l);
     }
     return len + 0.3;
   },
@@ -1713,7 +1936,18 @@ export function init(game, options = {}) {
   });
   // Hafenhorn beim Kassieren, wenn der Auslöser das Horn war: game.emit('ui:collect', { horn: true })
   game.on('ui:collect', (d) => { if (d && d.horn) audio.play('hafenhorn'); });
-  game.on('weather', (w) => audio.setWeather(typeof w === 'string' ? w : w && w.wetter));
+  game.on('weather', (w) => {
+    audio.setWeather(typeof w === 'string' ? w : w && w.wetter);
+    if (w && typeof w === 'object') audio.setWetterDetails({ nebel: Number(w.fog) || 0, regen: Number(w.rain) || 0 });
+  });
+  // V45: Nähe der Kamera aus dem sichtbaren Ausschnitt (ganz hinein 1, ganz heraus 0), nachgesehen im Ton-Takt
+  audio._naeheQuelle = () => {
+    const rig = game.camera;
+    const w = rig && rig.viewWidth;
+    if (!Number.isFinite(w) || !(rig.minWidth > 0) || !(rig.maxWidth > rig.minWidth)) return 0.6;
+    const lo = Math.log(rig.minWidth), hi = Math.log(rig.maxWidth);
+    return clamp(1 - (Math.log(Math.max(w, 1)) - lo) / (hi - lo), 0, 1);
+  };
   game.on('harbor', (h) => audio.setHarbor(h || {}));
   // Revier (P89): Spielstand vor Adresse, wie die Ereignisse
   const revierJetzt = () => game.state?.region ?? game.region?.id ?? 'ostsee';
@@ -1803,13 +2037,13 @@ function hafenKlaenge(game) {
     if (d?.reason !== 'leave' || (d.size !== 'XL' && d.size !== 'XXL')) return;
     const b = imBild(d, 20, 900);
     if (!b || !darf('horn-ablegen', 6)) return;
-    audio.horn(d.size, { stoesse: 1, pan: b.pan, volume: 0.45 + 0.5 * b.nah });
+    audio.horn(d.size, { stoesse: 1, pan: b.pan, volume: 0.45 + 0.5 * b.nah, fern: 1 - b.nah });
   });
   game.on('boat:cast-off', (d) => {
     if (d?.size === 'XL' || d?.size === 'XXL') return;   // große Schiffe haben ihr Horn
     const b = imBild(d, 4, 260);
     if (!b || b.nah < 0.15 || !darf('ablegen', 2.5)) return;
-    audio.play('ablegen', { pan: b.pan, volume: 0.25 + 0.6 * b.nah });
+    audio.play('ablegen', { pan: b.pan, volume: 0.25 + 0.6 * b.nah, fern: 1 - b.nah });
   });
 }
 
