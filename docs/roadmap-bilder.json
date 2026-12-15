@@ -1804,6 +1804,28 @@
    "geraet": "handy",
    "datum": "2026-12-15",
    "quelle": "stufe0/4-planke-fuer-planke-handy.png"
+  },
+  {
+   "datei": "p102-pr560-pc-vorher-nachher.jpg",
+   "pakete": [
+    "P102"
+   ],
+   "titel": "Nahbild am PC: Wiese vorher glatt, nachher mit Gras und Blumen",
+   "pr": 560,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "nahbild-p102/pc-3-nah.png"
+  },
+  {
+   "datei": "p102-pr560-handy-ganznah.jpg",
+   "pakete": [
+    "P102"
+   ],
+   "titel": "Ganz nah am Handy: Bodenstruktur vorher und nachher",
+   "pr": 560,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "nahbild-p102/handy-4-ganznah.png"
   }
  ]
 }
