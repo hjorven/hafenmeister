@@ -1650,6 +1650,28 @@
    "geraet": "pc",
    "datum": "2026-12-15",
    "quelle": "p93/pc-stufe7-hafenbad.png"
+  },
+  {
+   "datei": "p95-pr549-handy-vorher-nachher.jpg",
+   "pakete": [
+    "P95"
+   ],
+   "titel": "Handy-Bild vorher und nachher: Schilder in einer Zeile",
+   "pr": 549,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "handy-bild-p95/vergleich-handy-stufe3.png"
+  },
+  {
+   "datei": "p101-pr550-handy-ton-musik.jpg",
+   "pakete": [
+    "P101"
+   ],
+   "titel": "Tonfeld mit Musik-Regler und spielenden Instrumenten",
+   "pr": 550,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "musik-p101/handy-ton-feld-spielt.png"
   }
  ]
 }
