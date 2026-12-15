@@ -30,6 +30,7 @@ import { regelnBereit } from './regeln-bereit.js';
 import { stufenWert } from '../data/stufen-werte.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { wort } from '../core/geraet.js';
+import { haptic } from '../ui/touch-view.js';
 
 export const ZAHLEN = ECONOMY.tagesziele;
 export const SCHWEREN = ['leicht', 'mittel', 'schwer'];
@@ -800,7 +801,7 @@ export async function init(game) {
   }
   function jubel() {
     tafel.classList.remove('jubel'); void tafel.offsetWidth; tafel.classList.add('jubel');
-    if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+    haptic([20, 40, 20]);
   }
 
   // Die ganze Karte ist der Knopf: ein Tipp nimmt das Ziel. Kurze Belohnung auf der Karte,

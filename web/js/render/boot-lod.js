@@ -585,7 +585,7 @@ export function init(game) {
     if (!a.moored || a.state !== 'moored' || a.task || a.tasks.length || a.bump > 0) return false;
     if (!a.berth || a.berth.kind === 'buoy') return false;
     if (a.sail !== a.sailTarget || a.fender !== a.fenderTarget || a.sail > 0.02) return false;
-    for (const l of a.lines ?? []) if ((l.p ?? 1) < 1) return false;   // Leinen noch in der Luft
+    for (const l of a.lines ?? []) if ((l.p ?? 1) < 1 || (l.straff ?? 1) < 1) return false;   // Leinen noch in der Luft oder lose (P96)
     if (a.model.visible === false || !a.model.parent || a.versteckt) return false;
     const s = SIZES[a.info.size];
     if (!s || a.cfg.period !== s.period || a.cfg.heave !== s.heave || a.cfg.roll !== s.roll || a.cfg.pitch !== s.pitch) return false;

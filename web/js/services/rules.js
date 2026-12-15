@@ -73,10 +73,17 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     for (const b of def.braucht ?? []) {
       if (stufeVon(z, b.id) < (b.stufe ?? 1)) fehlt.push(byId[b.id]?.stufen[(b.stufe ?? 1) - 1]?.name ?? b.id);
     }
-    const geldFehlt = kontext.geld != null && kontext.geld < def.kosten;
     const umbau = wahlKonflikt(z, id, n + 1);
+    // Wahl ab Stufe 7 (P93): Ist die andere Option gebaut, geht der Wechsel nur im Winter und kostet umbauAnteil
+    // (die Hälfte). kontext.winter kommt aus dem Spiel, kontext.immer (Kreativmodus) hebt die Wintersperre auf.
+    let kosten = def.kosten;
+    if (umbau?.winter) {
+      if (!kontext.winter && !kontext.immer) fehlt.push('Wechsel erst im Winter');
+      kosten = Math.round(def.kosten * (umbau.umbauAnteil ?? 1));
+    }
+    const geldFehlt = kontext.geld != null && kontext.geld < kosten;
     return { ok: fehlt.length === 0 && !geldFehlt, freigeschaltet: fehlt.length === 0, geldFehlt,
-      stufe: n + 1, def, kosten: def.kosten, fehlt, ...(umbau ? { umbau } : {}) };
+      stufe: n + 1, def, kosten, fehlt, ...(umbau ? { umbau } : {}) };
   }
 
   // Entweder-oder (F3): Wahlplatz, zu dem diese Ausbaustufe gehoert, oder null
@@ -93,7 +100,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
       const s = byId[o.id];
       const auf = o.stufe - 1;
       return { platz: w.id, platzName: w.name, id: o.id, name: s.stufen[stufeVon(z, o.id) - 1]?.name ?? s.name,
-        auf, aufName: auf > 0 ? s.stufen[auf - 1].name : null };
+        auf, aufName: auf > 0 ? s.stufen[auf - 1].name : null, ...(w.winter ? { winter: true, umbauAnteil: w.umbauAnteil ?? 1 } : {}) };
     }
     return null;
   }

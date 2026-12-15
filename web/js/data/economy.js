@@ -1009,6 +1009,13 @@ export const ECONOMY = {
       // Ladenzeile mit Markthalle
       { kosten: 32000, ruf: 4.4, wirkung: { kunden: { anteil: 0.7, preis: 11, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },
     ] },
+    // P93, Stufe 7: Hafenbad statt Markthalle (Wahlplatz 'promenadenplatz', data/services.js WAHLPLAETZE). Gleicher
+    // Preis wie die Markthalle; verdient an Sonnentagen mehr, bei Regen fast nichts; mehr Ruf und mehr kleine
+    // Familienboote statt Tagesgästen in den Läden. Wechsel nur im Winter für die Hälfte (umbauAnteil).
+    hafenbad: { abStufe: 7, stufen: [   // Hafenbad
+      // Hafenbad
+      { kosten: 32000, ruf: 4.4, wirkung: { proTag: 700, wetter: { regen: 0.2, sturm: 0 }, ruf: 0.15, gaeste: { S: 1.1, M: 1.05 }, hafenfest: 1.2 } },
+    ] },
     // P71, Stufe 8: Fährhafen. Stufe 1 (Inselfähre) kommt kostenlos mit dem Ausbau Fähranleger (geschenkt), die
     // weiteren sind die Ausbauten der Stufe 8 (zusammen rund 4,5 Tage Einnahmen). besuch.fahrten: Abfahrten am
     // Tag; einnahme und gaeste gelten je Abfahrt (Fahrgeldanteil, Liegegeld der Reederei, Fahrgäste in den Ort).
@@ -1022,6 +1029,13 @@ export const ECONOMY = {
       { kosten: 40000, ruf: 4.6, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.05, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 850, gaeste: 190 } } },
       // Autodeck mit Vorstau
       { kosten: 45000, wirkung: { wetter: { regen: 0.85, sturm: 0 }, ruf: 0.1, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 3, einnahme: 1200, gaeste: 220 } } },
+    ] },
+    // P93, Stufe 8: Ausflugsfahrten statt Autodeck (Wahlplatz 'faehrplatz'). Die Inselfähre fährt nachmittags eine
+    // vierte Tour (besuch.art 'faehre', zählt als Abfahrt für das Ziel der Stufe 8). Mehr Tagesgäste in den Ort als
+    // das Autodeck, aber wetterabhängig (Regen 0,6). Braucht den Sommerfahrplan (drei Abfahrten).
+    ausflugsfahrten: { abStufe: 8, stufen: [   // Ausflugsfahrten
+      // Ausflugsfahrten
+      { kosten: 45000, braucht: [{ id: 'faehre', stufe: 3 }], wirkung: { wetter: { regen: 0.6, sturm: 0 }, ruf: 0.12, besuch: { art: 'faehre', alleTage: 1, ersterNach: 0, dauer: 1, fahrten: 1, einnahme: 1300, gaeste: 320 } } },
     ] },
     // P72, Stufe 9: Werft mit Schiffslift. Stufe 1 (Schiffslift) kommt kostenlos mit dem Ausbau Werftgelände
     // (geschenkt), die weiteren sind die Ausbauten der Stufe 9 (zusammen rund 4,5 Tage Einnahmen). besuch: ein
@@ -1037,6 +1051,12 @@ export const ECONOMY = {
       { kosten: 45000, ruf: 4.6, wirkung: { ruf: 0.12, gaeste: { XL: 1.15 }, winter: { proTag: 16000 }, besuch: { art: 'ueberholung', alleTage: 3, ersterNach: 1, dauer: 2, einnahme: 8500, ruf: 0.02 } } },
       // Refit für Großyachten
       { kosten: 55000, ruf: 4.7, wirkung: { ruf: 0.16, gaeste: { XL: 1.25 }, winter: { proTag: 20000 }, besuch: { art: 'ueberholung', alleTage: 3, ersterNach: 1, dauer: 2, einnahme: 12000, ruf: 0.03 } } },
+    ] },
+    // P93, Stufe 9: Traditionswerft statt Refit für Großyachten (Wahlplatz 'liftplatz'). Der Lift hebt dann nur
+    // Traditionssegler (Überholungen wie Werft Stufe 3), dafür Ruf, Zuschauer (Tagesgeschäft) und schönere Hafenfeste.
+    traditionswerft: { abStufe: 9, stufen: [   // Traditionswerft
+      // Traditionswerft
+      { kosten: 55000, ruf: 4.7, braucht: [{ id: 'werft', stufe: 3 }], wirkung: { proTag: 1100, ruf: 0.2, gaeste: { XL: 1.1 }, hafenfest: 1.3 } },
     ] },
     kreuzfahrtterminal: { abStufe: 6, stufen: [   // Kreuzfahrtterminal
       // Kreuzfahrtpier
