@@ -15,6 +15,8 @@ function neu(seed = 3, stufe = 1) {
   const ctx = sim.createContext({ boatTypes: BOAT_CATALOG, harbor: HAFEN, rules: sim.rulesFromEconomy(ECONOMY) });
   const state = createState({ seed, rules: ctx.rules });
   state.stage = stufe;
+  // Stufe 1 hat in den ersten Tagen noch keine Karten (P95, V02): die Tests beginnen am ersten Tag mit Karten
+  state.day = Math.max(state.day, ECONOMY.tagesziele.abTag ?? 1);
   // Alle Plätze und Versorgung der Stufe, damit alle Vorlagen möglich sind
   for (const b of ctx.berths) if ((b.stage ?? 1) <= stufe && b.requires) state.buildings[b.requires] = 1;
   sim.tick(state, ctx, 0);
@@ -313,4 +315,30 @@ test('Kassierziele richten sich nach den echten Einnahmen der letzten Tage, auch
   // Mit gutem Verlauf zählt der Verlauf, höchstens die Rechnung
   state.stats.verlauf = [{ tag: 3, stufe: 3, einnahmen: { liegegeld: 1e6 } }];
   assert.ok(Math.abs(lage(state, ctx).geld - rechnung) < 1e-6);
+});
+
+test('P95 (V02): Stufe 1 hat die ersten Tage keine Karten und keinen Stern der Woche, ab Tag abTag schon', () => {
+  const { ctx, state } = neu(5, 1);
+  const ab = ECONOMY.tagesziele.abTag;
+  assert.ok(ab >= 2, 'abTag in data/economy.js');
+  state.day = 1;
+  delete state.modules.ziele;
+  assert.equal(tageswechsel(state, ctx), true);
+  assert.equal(zielState(state).karten.length, 0, 'Tag 1: keine Karten');
+  assert.equal(zielState(state).woche, null, 'Tag 1: kein Stern der Woche');
+  for (let tag = 2; tag < ab; tag++) {
+    state.day = tag;
+    tageswechsel(state, ctx);
+    assert.equal(zielState(state).karten.length, 0, `Tag ${tag}: keine Karten`);
+  }
+  state.day = ab;
+  tageswechsel(state, ctx);
+  assert.equal(zielState(state).karten.length, 3, `Tag ${ab}: drei Karten`);
+  assert.equal(zielState(state).woche?.tage, ECONOMY.tagesziele.woche.tage, 'die Woche beginnt mit den ersten Karten');
+  // Ab Stufe 2 gilt die Grenze nicht (Spiele mit ?stufe=, alte Stände)
+  const zwei = neu(5, 2);
+  zwei.state.day = 1;
+  delete zwei.state.modules.ziele;
+  tageswechsel(zwei.state, zwei.ctx);
+  assert.equal(zielState(zwei.state).karten.length, 3, 'Stufe 2, Tag 1: Karten');
 });

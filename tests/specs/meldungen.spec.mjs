@@ -51,7 +51,7 @@ test('Meldungen: Kartenwahl wartet ausgeblendet hinter der Feier und kommt danac
   test.setTimeout(120_000);
   const { page } = game;
   await page.waitForFunction(() => !!window.hafenmeister.sim?.state && !!window.hafenmeister.meldungen && !!window.hafenmeister.aufstieg, null, { timeout: 30_000, polling: 100 });
-  await page.evaluate(() => { const g = window.hafenmeister; g.sim.newGame(42); g.einstieg.beenden(); });
+  await page.evaluate(() => { const g = window.hafenmeister; g.sim.newGame(42); g.einstieg.beenden(); g.sim.state.day = 3; g.emit('sim:change', {});  /* Stufe 1: Tagesziele erst ab Tag 3 (P95) */ });
   // Tafel aufklappen: ohne gewählte Karte zeigt sie die Kartenwahl
   await page.locator('.hm-tafel > button').first().click();
   await expect(page.locator('.hm-tafel > ul.tz-wahl')).toBeVisible({ timeout: 30_000 });
@@ -70,7 +70,7 @@ test('Meldungen: ein Tipp liegt nie über Zeit, Bauen oder Kassieren, auch bei a
   test.setTimeout(120_000);
   const { page } = game;
   await page.waitForFunction(() => !!window.hafenmeister.sim?.state && !!window.hafenmeister.meldungen, null, { timeout: 30_000, polling: 100 });
-  await page.evaluate(() => { const g = window.hafenmeister; g.sim.newGame(42); g.einstieg.beenden(); g.tagesziele?.waehle?.(0); });
+  await page.evaluate(() => { const g = window.hafenmeister; g.sim.newGame(42); g.einstieg.beenden(); g.sim.state.day = 3; g.emit('sim:change', {});  /* Stufe 1: Tagesziele erst ab Tag 3 (P95) */ g.tagesziele?.waehle?.(0); });
   await expect(page.locator('.hm-tafel > ul.tz-wahl')).toBeHidden();
   // Tafel aufklappen, dann kommt ein Tipp
   await page.locator('.hm-tafel > button').first().click();
