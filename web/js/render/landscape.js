@@ -9,10 +9,12 @@
 //   game.emit('uhrzeit', 19.5)                    Stunden; null = wieder dem Spieltag folgen
 // Meldet: game.emit('licht', zustand) bei jeder Lichtänderung (zustand.nacht 0..1 für Fensterlicht),
 //         game.emit('landschaft:geaendert', { stufe, region }) nach jedem Neubau des Geländes.
+import * as THREE from 'three';
 import { erzeugeLandschaft } from './landschaft/index.js';
 import { startGelaende } from './grafik.js';
 import { uhrzeitAusSpielzeit, uhrzeitAusUhr } from './landschaft/zeit.js';
 import { bildAusSeed } from './landschaft/vielfalt.js';
+import { erzeugeNahbild } from './landschaft/nahbild.js';
 
 /**
  * Landbild (Felder, Wald, Dorf) für dieses Spiel: aus der Adresse (?landbild=N, nur Ansicht), sonst aus dem Seed des Spielstands.
@@ -25,6 +27,57 @@ function bildFuer(game, url) {
   return seed == null ? 0 : bildAusSeed(seed);
 }
 
+// Gruppen der Szene mit Dingen am Boden (Gebäude, Dienste, Anlagen, Deko). Boote, Menschen, Wetter und
+// gesammelte Zeichennetze (sammler, boot-lod) gehören nicht dazu.
+const BODEN_GRUPPEN = ['services', 'services-wirkung', 'services-besuche', 'gebaeude', 'kasse', 'hafensignal', 'naturecke',
+  'verschoenern', 'kreativ-deko', 'nachruesten', 'hafenflagge-einfahrt', 'wetterflagge', 'schleuse', 'stege'];
+
+function sichtbar(o) {
+  for (; o; o = o.parent) if (!o.visible) return false;
+  return true;
+}
+
+/** Grundrisse (Weltmeter) der Dinge am Boden: große Gruppen werden in ihre Teile zerlegt. */
+export function grundrisse(scene, hoeheBei) {
+  const box = new THREE.Box3();
+  const out = [];
+  const nimm = (o, tiefe) => {
+    if (!sichtbar(o) || o.name?.startsWith('nahbild')) return;
+    box.setFromObject(o);
+    if (box.isEmpty()) return;
+    const flaeche = (box.max.x - box.min.x) * (box.max.z - box.min.z);
+    if (flaeche > 400 && o.children.length && tiefe < 4) { for (const c of o.children) nimm(c, tiefe + 1); return; }
+    if (flaeche > 4000) return;
+    const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
+    if (box.min.y > hoeheBei(cx, cz) + 1.2) return;   // schwebt (Schild, Laterne oben): kein Grundriss
+    out.push({ x0: box.min.x - 0.4, z0: box.min.z - 0.4, x1: box.max.x + 0.4, z1: box.max.z + 0.4 });
+  };
+  for (const name of BODEN_GRUPPEN) {
+    const g = scene.getObjectByName(name);
+    if (g && g.parent === scene) for (const c of g.children) nimm(c, 0);
+  }
+  return out;
+}
+
+function belegtWaechter(scene, nahbild, hoeheBei) {
+  let naechste = 0, alt = '';
+  return (jetzt) => {
+    if (jetzt < naechste) return;
+    naechste = jetzt + 2000;
+    let sig = '';
+    for (const name of BODEN_GRUPPEN) {
+      const g = scene.getObjectByName(name);
+      if (!g) continue;
+      let n = 0, sx = 0;
+      g.traverseVisible((o) => { n++; sx += o.position.x * 0.37 + o.position.z * 0.11; });
+      sig += `${name}:${n}:${Math.round(sx)};`;
+    }
+    if (sig === alt) return;
+    alt = sig;
+    nahbild.setzeBelegt(grundrisse(scene, hoeheBei));
+  };
+}
+
 function parameter() {
   const p = new URLSearchParams(location.search);
   return {
@@ -33,6 +86,7 @@ function parameter() {
     stufe: p.get('stufe') ? Number(p.get('stufe')) : null,
     uhrzeit: p.get('uhrzeit') ? Number(p.get('uhrzeit')) : null,
     landbild: p.get('landbild') != null ? Number(p.get('landbild')) : null,
+    nahbild: p.get('nahbild'),
   };
 }
 
@@ -98,6 +152,16 @@ export function init(game) {
   // Nach jedem Neubau (Stufe oder Region): Fahrwege, Anlagen und Bewuchs können neu rechnen
   land.beiNeubau((info) => game.emit('landschaft:geaendert', info));
 
+  // Nahbild (P102): Gras, Blumen und Steine beim Hineinzoomen, Menge nach Grafik-Stufe. ?nahbild=aus schaltet ab.
+  // Automatische Tests (navigator.webdriver) zeichnen es nur mit ?nahbild=an: Software-Grafik in der CI wird
+  // mit Tausenden Halmen so langsam, dass Spielabläufe in Tests zwischen zwei Bildern davonlaufen.
+  const nahbild = erzeugeNahbild(scene, land);
+  const imTest = globalThis.navigator?.webdriver === true;
+  if (url.nahbild === 'aus' || (imTest && url.nahbild !== 'an')) nahbild.an = false;
+  game.nahbild = nahbild;
+  // Wo Gebäude, Dienste und Plätze stehen, wächst kein Gras. Alle 2 s prüfen, ob sich dort etwas geändert hat.
+  const belegtPruefen = belegtWaechter(scene, nahbild, (x, z) => land.hoeheBei(x, z));
+
   let letzteUhr = -99, anzeigeUhr = 6.5, letzt = performance.now();
   let fx = Infinity, fz = Infinity;
   const kamera = game.camera.target;
@@ -106,6 +170,8 @@ export function init(game) {
     const dt = Math.min(0.1, (jetzt - letzt) / 1000);
     letzt = jetzt;
     land.aktualisiere(dt, jetzt / 1000);
+    if (nahbild.gruppe.visible || nahbild.stand().aus > 0) belegtPruefen(jetzt);
+    nahbild.aktualisiere(game.camera, jetzt / 1000, game.grafik?.stufe);
     // Uhrzeit aus dem Spieltag der Spielregeln (tagesAnteil 0 Morgen bis 1 Nacht), sonst aus game.time
     const r = game.sim?.ctx?.rules;
     const ziel = feste ?? (game.sim?.state && r?.dayLength

@@ -95,14 +95,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { projekt: handy, teil: 1, teile: 1 }
+          - { projekt: handy, teil: 1, teile: 2 }
+          - { projekt: handy, teil: 2, teile: 2 }
           - { projekt: handy-quer, teil: 1, teile: 1 }
           - { projekt: tablet, teil: 1, teile: 2 }
           - { projekt: tablet, teil: 2, teile: 2 }
           - { projekt: tablet-quer, teil: 1, teile: 1 }
-          - { projekt: pc, teil: 1, teile: 3 }
-          - { projekt: pc, teil: 2, teile: 3 }
-          - { projekt: pc, teil: 3, teile: 3 }
+          - { projekt: pc, teil: 1, teile: 4 }
+          - { projekt: pc, teil: 2, teile: 4 }
+          - { projekt: pc, teil: 3, teile: 4 }
+          - { projekt: pc, teil: 4, teile: 4 }
     permissions:
       contents: read
     defaults:

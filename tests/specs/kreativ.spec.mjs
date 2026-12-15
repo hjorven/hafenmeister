@@ -42,7 +42,9 @@ function freieStelle(page, r = 1.3) {
 
 test('Kreativmodus: anlegen, Stück frei setzen und drehen, kostenlos ausbauen', async ({ game }, testInfo) => {
   test.skip(testInfo.project.name !== 'pc' && testInfo.project.name !== 'handy', 'reicht auf PC und Handy');
-  test.setTimeout(150_000);
+  // Langer Ablauf (zwei Neuladungen, Ausbau auf Stufe 4): in der CI 2,3 bis 2,6 min, auch auf main
+  // (Lauf 49515075634, 15.12.2026); lokal rund 1 min. 150 s reichten nicht sicher.
+  test.setTimeout(240_000);
   const { page } = game;
   await bereit(page);
   // Im normalen Spiel gibt es weder Chip noch Kreativ-Kasse

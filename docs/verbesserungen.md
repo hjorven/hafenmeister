@@ -102,7 +102,7 @@ Wirkung: **hoch** (spürt jeder Spieler in den ersten Minuten), **mittel** (spü
 | V59 | Boote in der nahen Detailstufe mit Reling, Persenning und Leuten an Deck (P68 hat drei Stufen) | Grafik | mittel | mittel | P102 |
 | V60 | Stufe 0 und 1 füllen: Dünengras, Strandkörbe, Badegäste, Sandburgen, Treibholz, Fischerkate | Grafik | hoch | mittel | P102 |
 | V61 | Startkamera näher am Steg, nicht von weit oben; bei jedem Aufstieg ein Stück weiter heraus | Kamera | hoch | klein | P102 |
-| V62 | Wiese, Sand und Watt mit feiner Struktur statt einfarbiger Fläche | Grafik | mittel | mittel | P102 |
+| V62 | Wiese, Sand und Watt mit feiner Struktur statt einfarbiger Fläche (erledigt 15.12., dazu Gras, Blumen, Steine beim Hineinzoomen) | Grafik | mittel | mittel | P102 |
 
 ### Rang 5: Momente erkennen, teilen, echtes Hafenleben
 
