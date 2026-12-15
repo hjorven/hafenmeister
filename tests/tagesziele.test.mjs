@@ -7,7 +7,7 @@ import { HAFEN } from '../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
 import { ECONOMY } from '../web/js/data/economy.js';
 import {
-  neueKarten, waehle, gewaehlt, werteAus, zielState, text, VORLAGEN, WOCHE, DEKO, lage, tageswechsel,
+  neueKarten, waehle, gewaehlt, werteAus, zielState, text, VORLAGEN, DEKO, lage, tageswechsel, migriereZiele,
   gibBelohnung, loeseGutschein, seltenerGastHook, selteneArten, belohnungText, neueWoche,
 } from '../web/js/features/tagesziele.js';
 
@@ -15,6 +15,8 @@ function neu(seed = 3, stufe = 1) {
   const ctx = sim.createContext({ boatTypes: BOAT_CATALOG, harbor: HAFEN, rules: sim.rulesFromEconomy(ECONOMY) });
   const state = createState({ seed, rules: ctx.rules });
   state.stage = stufe;
+  // Stufe 1 hat in den ersten Tagen noch keine Karten (P95, V02): die Tests beginnen am ersten Tag mit Karten
+  state.day = Math.max(state.day, ECONOMY.tagesziele.abTag ?? 1);
   // Alle Plätze und Versorgung der Stufe, damit alle Vorlagen möglich sind
   for (const b of ctx.berths) if ((b.stage ?? 1) <= stufe && b.requires) state.buildings[b.requires] = 1;
   sim.tick(state, ctx, 0);
@@ -169,23 +171,86 @@ test('im Winter keine Karten, das Wochenziel ruht und zählt keine Tage', () => 
   assert.ok(tage >= 1);
 });
 
-test('Wochenziel läuft sieben Saisontage und zählt zufriedene, von Hand eingewiesene Gäste', () => {
+test('Stern der Woche: jedes geschaffte Tagesziel ist ein Stern, fünf in sieben Saisontagen', () => {
   const { ctx, state } = neu();
   const z = zielState(state);
   tageswechsel(state, ctx);
-  z.woche = { art: 'zufrieden', soll: 2, ist: 0, erledigt: false, tage: 7, geld: 120, deko: 'kuebel' };
+  assert.equal(z.woche.soll, ECONOMY.tagesziele.woche.sterne);
+  assert.equal(z.woche.tage, ECONOMY.tagesziele.woche.tage);
+  assert.equal(z.woche.ist, 0);
   state.boats[1] = { id: 1, typeId: 'S1', size: 'S', stationed: false, wishes: [] };
-  state.boats[2] = { id: 2, typeId: 'S1', size: 'S', stationed: false, wishes: [] };
+  // Ein Ereignis, das kein Tagesziel erfüllt, bringt keinen Stern
+  eigenesZiel(state, { art: 'einweisen', soll: 2 });
   werteAus(state, ctx, { type: 'moored', boatId: 1, hand: true });
-  werteAus(state, ctx, { type: 'moored', boatId: 2 });
-  werteAus(state, ctx, { type: 'departed', boatId: 2, rating: 5, typeId: 'S1' });
+  assert.equal(z.woche.ist, 0, 'Tagesziel noch nicht geschafft');
+  werteAus(state, ctx, { type: 'moored', boatId: 1 });
   assert.equal(z.woche.ist, 0, 'selbst eingefahren zählt nicht');
-  werteAus(state, ctx, { type: 'departed', boatId: 1, rating: 3.5, typeId: 'S1' });
-  assert.equal(z.woche.ist, 0, 'unter 4 Ankern zählt nicht');
-  assert.equal(z.hand[1], undefined, 'Abgereiste fallen aus der Liste');
-  for (let tag = 0; tag < 7; tag++) { state.day += 1; tageswechsel(state, ctx); }
-  assert.notEqual(z.woche?.art === 'zufrieden' && z.woche.soll === 2, true, 'nach sieben Tagen ein neues Wochenziel');
-  assert.ok(Object.keys(WOCHE).length >= 3);
+  const r = werteAus(state, ctx, { type: 'moored', boatId: 1, hand: true });
+  assert.ok(r.tag);
+  assert.equal(z.woche.ist, 1, 'geschafftes Tagesziel gibt einen Stern');
+  // Ein geschafftes Ziel zählt nur einmal
+  werteAus(state, ctx, { type: 'moored', boatId: 1, hand: true });
+  assert.equal(z.woche.ist, 1);
+  // Vier weitere Tage mit geschafftem Ziel: der Stern ist voll, genau einmal
+  let voll = 0;
+  for (let i = 0; i < 4; i++) {
+    state.day += 1;
+    tageswechsel(state, ctx);
+    eigenesZiel(state, { art: 'einweisen', soll: 1 });
+    if (werteAus(state, ctx, { type: 'moored', boatId: 1, hand: true }).woche) voll++;
+  }
+  assert.equal(voll, 1);
+  assert.equal(z.woche.ist, 5);
+  assert.ok(z.woche.erledigt);
+  // Nach sieben Saisontagen eine neue Woche
+  for (let tag = 0; tag < 3; tag++) { state.day += 1; tageswechsel(state, ctx); }
+  assert.equal(z.woche.ist, 0, 'neue Woche');
+  assert.equal(z.woche.erledigt, false);
+});
+
+test('Stern der Woche ist nicht in zwei Tagen zu schaffen und hat Luft', () => {
+  const W = ECONOMY.tagesziele.woche;
+  assert.ok(W.sterne > 2, 'höchstens ein Tagesziel am Tag: mehr als zwei Tage nötig');
+  assert.ok(W.sterne < W.tage, 'nicht jeder Tag muss klappen');
+});
+
+test('alter Spielstand (Version 2) wird umgebaut: Verdientes bleibt, die Woche beginnt neu', () => {
+  const { ctx, state } = neu();
+  const karte = { art: 'einweisen', schwere: 'leicht', soll: 2, ist: 1, erledigt: false, belohnung: { art: 'geld', wert: 10 } };
+  state.modules.ziele = {
+    version: 2, tag: state.day, karten: [karte], gewaehlt: 0, frisch: [4], hand: { 4: state.day },
+    woche: { art: 'zufrieden', soll: 20, ist: 7, erledigt: false, tage: 3, geld: 120, deko: 'bank' },
+    gutschein: { prozent: 10, hoechstens: 15 }, gast: null, deko: ['kuebel'], geschafft: 6,
+  };
+  const z = zielState(state);
+  assert.equal(z.version, 3);
+  assert.deepEqual(z.deko, ['kuebel']);
+  assert.equal(z.geschafft, 6);
+  assert.deepEqual(z.gutschein, { prozent: 10, hoechstens: 15 });
+  assert.equal(gewaehlt(state).ist, 1, 'heutige Wahl bleibt');
+  assert.equal(z.woche, null);
+  // Noch am selben Tag beginnt die neue Woche (nicht erst morgen)
+  assert.ok(tageswechsel(state, ctx));
+  assert.equal(z.woche.ist, 0);
+  assert.equal(z.woche.soll, ECONOMY.tagesziele.woche.sterne);
+  assert.equal(z.woche.deko, 'bank', 'nächstes Deko-Stück in der Reihe');
+  assert.equal(gewaehlt(state).ist, 1, 'Tageswechsel am selben Tag ändert die Wahl nicht');
+  // Zweiter Aufruf ändert nichts mehr
+  assert.equal(tageswechsel(state, ctx), false);
+});
+
+test('alter Spielstand: schon geschaffte Woche bleibt geschafft, Unsinn startet leer', () => {
+  const z = migriereZiele({ version: 2, tag: 3, karten: [], gewaehlt: null, frisch: [], hand: {}, deko: [],
+    woche: { art: 'geld', soll: 100, ist: 100, erledigt: true, tage: 2, geld: 50, deko: 'kuebel' } });
+  assert.equal(z.woche.erledigt, true);
+  assert.equal(z.woche.tage, 2);
+  for (const alt of [null, 7, 'x', { version: 9 }, { liste: [] }]) {
+    const n = migriereZiele(alt);
+    assert.equal(n.version, 3);
+    assert.deepEqual(n.karten, []);
+  }
+  const kaputt = migriereZiele({ version: 2, karten: 'x', deko: null, hand: 5, frisch: {} });
+  assert.deepEqual([kaputt.karten, kaputt.deko, kaputt.hand, kaputt.frisch], [[], [], {}, []]);
 });
 
 test('Belohnungen: halber Anker, Gutschein, Deko, seltener Gast', () => {
@@ -230,19 +295,9 @@ test('alte Spielstände mit drei festen Zielen laufen weiter', () => {
   const { ctx, state } = neu();
   state.modules.ziele = { tag: state.day, liste: [{ art: 'unterbringen', soll: 2, ist: 0 }] };
   const z = zielState(state);
-  assert.equal(z.version, 2);
+  assert.equal(z.version, 3);
   assert.ok(tageswechsel(state, ctx));
   assert.equal(z.karten.length, 3);
-});
-
-test('Wochenziele sind nicht in zwei Tagen zu schaffen (Prüfbefund: Blumenkübel an Tag 2)', () => {
-  for (let stufe = 1; stufe <= 6; stufe++) {
-    const { ctx, state } = neu(5, stufe);
-    const h = lage(state, ctx);
-    if (!h.boote) continue;
-    assert.ok(WOCHE.gaeste.soll(h) > 2 * h.boote, `Stufe ${stufe}: ${WOCHE.gaeste.soll(h)} Gäste bei ${h.boote} Booten am Tag`);
-    if (h.geld >= 5) assert.ok(WOCHE.geld.soll(h) > 2 * h.geld, `Stufe ${stufe}: Liegegeld`);
-  }
 });
 
 test('Kassierziele richten sich nach den echten Einnahmen der letzten Tage, auch nach einem Aufstieg', () => {
@@ -260,4 +315,30 @@ test('Kassierziele richten sich nach den echten Einnahmen der letzten Tage, auch
   // Mit gutem Verlauf zählt der Verlauf, höchstens die Rechnung
   state.stats.verlauf = [{ tag: 3, stufe: 3, einnahmen: { liegegeld: 1e6 } }];
   assert.ok(Math.abs(lage(state, ctx).geld - rechnung) < 1e-6);
+});
+
+test('P95 (V02): Stufe 1 hat die ersten Tage keine Karten und keinen Stern der Woche, ab Tag abTag schon', () => {
+  const { ctx, state } = neu(5, 1);
+  const ab = ECONOMY.tagesziele.abTag;
+  assert.ok(ab >= 2, 'abTag in data/economy.js');
+  state.day = 1;
+  delete state.modules.ziele;
+  assert.equal(tageswechsel(state, ctx), true);
+  assert.equal(zielState(state).karten.length, 0, 'Tag 1: keine Karten');
+  assert.equal(zielState(state).woche, null, 'Tag 1: kein Stern der Woche');
+  for (let tag = 2; tag < ab; tag++) {
+    state.day = tag;
+    tageswechsel(state, ctx);
+    assert.equal(zielState(state).karten.length, 0, `Tag ${tag}: keine Karten`);
+  }
+  state.day = ab;
+  tageswechsel(state, ctx);
+  assert.equal(zielState(state).karten.length, 3, `Tag ${ab}: drei Karten`);
+  assert.equal(zielState(state).woche?.tage, ECONOMY.tagesziele.woche.tage, 'die Woche beginnt mit den ersten Karten');
+  // Ab Stufe 2 gilt die Grenze nicht (Spiele mit ?stufe=, alte Stände)
+  const zwei = neu(5, 2);
+  zwei.state.day = 1;
+  delete zwei.state.modules.ziele;
+  tageswechsel(zwei.state, zwei.ctx);
+  assert.equal(zielState(zwei.state).karten.length, 3, 'Stufe 2, Tag 1: Karten');
 });

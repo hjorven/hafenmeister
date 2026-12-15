@@ -16,8 +16,8 @@
 // Boot von der Warteboje ziehen und Kassierstrich stehen
 // geraeteuebergreifend in js/ui/gesten.js (Tablet-Thread).
 //
-// Auf diese Spielereignisse gibt es ein kurzes Vibrieren (nur Android):
-//   'boat-docked', 'coin', 'built', 'no-berth'
+// Vibration nur als Zusatz zu Klang oder Bild (P96): langes Druecken vibriert kurz, die Antwort darauf
+// (Horn, Leine greifen) gibt es immer auch zu hoeren.
 
 import { haptic } from './touch-view.js';
 
@@ -224,11 +224,9 @@ export function init(game) {
     if (boat) game.emit('horn', { groesse: boat.size, stoesse: 1 });
   });
 
-  // ---------- Fuehlbare Rueckmeldung ----------
-  game.on('boat-docked', () => haptic(15));
-  game.on('coin', () => haptic(6));
-  game.on('built', () => haptic(20));
-  game.on('no-berth', () => haptic([20, 40, 20]));
+  // Die frueheren Vibrationen auf 'boat-docked', 'coin', 'built' und 'no-berth' sind entfallen (P96, V85):
+  // diese Ereignisse sendet niemand. Muenzen, Bauen und Anlegen haben ihre Klaenge in gesten.js,
+  // render/anlegen-gefuehl.js und ui/bauen.js.
 }
 
 // Mehrere kleine Zoomschritte statt eines Sprungs. Laeuft auch in der Pause.

@@ -42,6 +42,10 @@ function sizeFor(length) {
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const ease = (t) => t * t * (3 - 2 * t);
+// 0 bis 1 mit kleinem Ueberschwingen am Ende (Leine federt beim Dichtholen nach)
+// Alle Leinen dicht (ohne neue Funktion je Aufruf, lodRuhig laeuft jedes Bild)
+function alleStraff(lines) { for (const l of lines) if ((l.straff ?? 1) < 1) return false; return true; }
+const easeOutBack = (t) => { const c = 1.4; const u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
 const wrapAngle = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
 const approach = (v, target, step) => (v < target ? Math.min(v + step, target) : Math.max(v - step, target));
 
@@ -226,6 +230,10 @@ class BoatAnimManager {
       vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false,
     });
     this.foamGeo = new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2);
+    // Wurfknoten am Ende einer fliegenden Leine (P96, V09): ein paar Pixel gross, damit man den Wurf sieht
+    this.knotenGeo = new THREE.SphereGeometry(1, 8, 6);
+    this.knotenMat = new THREE.MeshBasicMaterial({ color: '#efe2bd' });
+    this.meterJePx = 0.05;
     this.foamMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false });
 
     game.onTick((dt) => this.tick(dt));
@@ -437,6 +445,8 @@ class BoatAnimManager {
     this.frame++;
     const t = this.game.time;
     this.updateView();
+    const cam = this.game.camera;
+    if (cam?.viewWidth > 0 && cam.screenW > 0) this.meterJePx = cam.viewWidth / cam.screenW;
     if (dt > 0) this.traffic(dt);
     for (const b of this.boats) b.update(dt, t);
 
@@ -482,6 +492,8 @@ function manager(game) {
       // Fremde Schiffe, die gerade sichtbar im Wasser sind ({ x, z, heading, speed, info }), z. B. fuer das Hafensignal
       get hindernisse() { return [...m.hindernisse].filter((h) => h.aktuell()); },
       get boats() { return [...m.boats]; },
+      // Alle Boote ohne neue Liste je Bild (Kielwasser, Anlegen-Gefuehl P96)
+      jedesBoot: (fn) => { for (const b of m.boats) fn(b); },
       get sea() { return m.sea; },
       get wind() { return { fromDeg: (m.wind.from * 180) / Math.PI, strength: m.wind.strength }; },
     };
@@ -958,6 +970,21 @@ class CallTask {
   step(b) { this.fn(b); return true; }
 }
 
+// Kurze Ruhe im Moment des Festmachens (P96, V06): 0,1 s echte Zeit, dann 'boat:moored' (Muenze, Klang).
+// Nur fuer Boote im Bild bei 1x bis 3x; im Zeitraffer, ohne Kamera (Tests, Werkzeuge) und bei 8x gar nicht.
+export const RUHE_MS = 100;
+class RuheTask {
+  start(b) {
+    const g = b.game;
+    this.t0 = performance.now();
+    this.aktiv = !!b.mgr.view && !(g.testTempo > 0) && (g.speed ?? 1) <= 3 && b.mgr.inView(b.x, b.z, b.info.length);
+  }
+  step(b, dt) {
+    b.setSpeed(0, dt);
+    return !this.aktiv || performance.now() - this.t0 >= RUHE_MS;
+  }
+}
+
 // Leinen werfen (on) oder loswerfen (off), eine nach der anderen.
 class LinesTask {
   constructor(on) { this.on = on; }
@@ -981,7 +1008,11 @@ class LinesTask {
     }
     const dur = this.on ? (b.leinenHelfer ? 0.32 : 0.5) : 0.35;
     const line = b.lines[this.order[this.i]];
-    if (this.told !== this.i) { this.told = this.i; b.emit('boat:line', { on: this.on, index: this.order[this.i] }); }
+    if (this.told !== this.i) {
+      this.told = this.i;
+      if (!this.on) line.straff = 0;     // Leine kommt los: sie haengt durch, bevor sie an Bord fliegt
+      b.emit('boat:line', { on: this.on, index: this.order[this.i] });
+    }
     this.t += dt;
     line.p = this.on ? clamp(this.t / dur, 0, 1) : clamp(1 - this.t / dur, 0, 1);
     if (this.t >= dur) {
@@ -1029,6 +1060,9 @@ class HoldTask {
 // Ein animiertes Boot
 
 const SEG = 8;                 // Liniensegmente je Festmacher
+const STRAFF_S = 0.45;         // so lange braucht eine gelandete Leine, bis sie dicht ist (P96)
+// Wie stark ein Boot vom Fender zurueckfedert: kleine Boote deutlich, grosse Schiffe kaum (P96, V05)
+const FEDER_GROESSE = { S: 1.4, M: 1, L: 0.7, XL: 0.35, XXL: 0.2 };
 const MAX_LINES = 6;
 
 class BoatAnim {
@@ -1154,7 +1188,7 @@ class BoatAnim {
     this.sail = this.sailTarget = 0;
     this.fender = this.fenderTarget = b.kind === 'buoy' ? 0 : 1;
     this.makeLines();
-    for (const l of this.lines) l.p = 1;
+    for (const l of this.lines) { l.p = 1; l.straff = 1; }
     this.moored = true;
     this.state = 'moored';
     return this;
@@ -1274,10 +1308,12 @@ class BoatAnim {
     }
     this.push(new CallTask((bt) => {
       bt.heading = wrapAngle(bt.heading);
-      // Ankommen: Bug taucht kurz ein und wippt nach
+      // Ankommen: Bug taucht kurz ein und wippt nach, Fender druecken sich ein (P96, V05)
       bt.bump = 1;
+      if (b.kind !== 'buoy') bt.emit('boat:kontakt', { berth: b.id, art: b.kind, heading: b.heading, side: b.side ?? 0 });
     }));
     this.push(new LinesTask(true));
+    this.push(new RuheTask());
     this.push(new CallTask((bt) => {
       bt.moored = true;
       bt.state = 'moored';
@@ -1329,6 +1365,7 @@ class BoatAnim {
     this.mgr.boats.delete(this);
     this.model.parent?.remove(this.model);
     this.mgr.root.remove(this.wake, this.lineObj);
+    if (this.knoten) this.mgr.root.remove(this.knoten);
     if (this.foam) this.mgr.root.remove(...this.foam);
     this.lineGeo.dispose();
   }
@@ -1695,7 +1732,7 @@ class BoatAnim {
     const px = Math.sin(b.heading), pz = Math.cos(b.heading);
     const at = (along, across, y) => new THREE.Vector3(b.x + dx * along + px * across, y, b.z + dz * along + pz * across);
     const atF = (along, across, y) => new THREE.Vector3(f.x + dx * along + px * across, y, f.z + dz * along + pz * across);
-    const add = (from, to, slack = 1) => { if (lines.length < MAX_LINES) lines.push({ from, to, p: 0, slack }); };
+    const add = (from, to, slack = 1) => { if (lines.length < MAX_LINES) lines.push({ from, to, p: 0, slack, straff: 0, nass: false }); };
 
     if (b.kind === 'buoy') {
       add(c.bow, new THREE.Vector3(b.x, b.deck, b.z), 1.2);
@@ -1847,6 +1884,7 @@ class BoatAnim {
   lodRuhig() {
     const p = this.lodPose;
     return !!p && this.moored && this.state === 'moored' && !this.task && !this.tasks.length && this.bump === 0
+      && alleStraff(this.lines)
       && this.berth === p.berth && this.x === p.x && this.z === p.z && this.heading === p.heading
       && this.sail === this.sailTarget && this.fender === this.fenderTarget && this.model.visible !== false;
   }
@@ -1957,12 +1995,21 @@ class BoatAnim {
     roll -= clamp(this.turnRate * this.speed * 0.08, -0.12, 0.12);
     const acc = step > 0 ? (this.speed - this.prevSpeed) / step : 0;
     if (info.kind === 'motor') pitch += cfg.trim * clamp(this.speed / cfg.cruise, 0, 1) + clamp(acc, -1, 1) * cfg.trim * 0.4;
+    let feder = 0, federQuer = 0;
     if (this.bump > 0) {
-      // beim Ankommen: Bug taucht kurz ein und wippt nach
+      // beim Ankommen: Bug taucht kurz ein und wippt nach. P96 (V05): dazu federt das Boot vom Fender
+      // zurueck (Box: nach achtern, laengsseits: vom Steg weg) und schwingt in zwei, drei Wellen aus.
       this.bump = Math.max(0, this.bump - step / 1.4);
       const k = this.bump * this.bump;
+      const gf = FEDER_GROESSE[info.size] ?? 1;
       pitch -= Math.sin((1 - this.bump) * 14) * 0.05 * k * (info.size === 'S' ? 1.4 : 1);
       heave -= Math.sin((1 - this.bump) * 11) * 0.06 * k;
+      const welle = Math.sin((1 - this.bump) * 12) * k * gf;
+      if (this.berth && BOX_KINDS.has(this.berth.kind)) feder = -Math.abs(welle) * 0.14;
+      else if (this.berth && this.berth.kind !== 'buoy') {
+        federQuer = -(this.berth.side || 1) * Math.abs(welle) * 0.12;
+        roll += (this.berth.side || 1) * welle * 0.035;
+      }
     }
 
     // kleines Einruecken an den Leinen, an der Boje langsames Schwojen um die Boje
@@ -1979,8 +2026,10 @@ class BoatAnim {
     } else if (this.moored) {
       sx = Math.sin(t * 0.4 + this.ph[0]) * 0.06 * shelter;
     }
+    sx += feder;
 
     const ch = Math.cos(yaw), sh = Math.sin(yaw);
+    if (federQuer) { px += sh * federQuer; pz += ch * federQuer; }
     // Ebbe und Flut (Nordsee, P57): Boote schwimmen auf dem Wasser, das mit dem Pegel steigt und fällt
     const pegel = this.game.landscape?.pegel ?? 0;
     this.pegelY = pegel;
@@ -2002,6 +2051,8 @@ class BoatAnim {
 
     this.applyParts(step, t, lee, rel);
     this.applyWake(t, ch, sh);
+    // Gelandete Leinen holen sich dicht (P96, V09): erst lose, dann straff mit kleinem Ueberschwingen
+    for (const l of this.lines) if (l.p >= 1 && l.straff < 1) l.straff = Math.min(1, l.straff + step / STRAFF_S);
     // Leinen gibt es nur an einem sichtbaren Boot (nie eine Leine ohne Boot)
     if (this.lines.length && m.visible !== false) {
       // auf Handys werden die Leinen liegender Boote nur jedes zweite Bild nachgefuehrt
@@ -2011,6 +2062,7 @@ class BoatAnim {
     } else if (this.lineObj.visible) {
       this.lineObj.visible = false;
     }
+    if (this.knoten?.visible && (!this.lines.length || m.visible === false)) this.knoten.visible = false;
   }
 
   applyParts(dt, t, lee, rel) {
@@ -2043,6 +2095,10 @@ class BoatAnim {
       const v = onSide ? this.fender : 0;
       r.o.visible = v > 0.02;
       r.o.scale.y = r.s.y * Math.max(0.02, v);
+      // P96 (V05): beim Anlegen drueckt sich der Fender ein und springt zurueck
+      const q = this.bump > 0 ? Math.abs(Math.sin((1 - this.bump) * 12)) * this.bump * this.bump : 0;
+      r.o.scale.x = r.s.x * (1 + 0.25 * q);
+      r.o.scale.z = r.s.z * (1 - 0.4 * q);
     }
 
     if (this.animateFn) {
@@ -2116,33 +2172,66 @@ class BoatAnim {
     m.updateMatrix();
     const mat = m.parent && m.parent !== this.game.scene ? _m.multiplyMatrices(m.parent.matrixWorld, m.matrix) : m.matrix;
     const pos = this.linePos;
+    const wasserY = (this.pegelY ?? 0) - 0.03;
     let k = 0;
+    let fliegt = null;
     for (const line of this.lines) {
       const a = _a.copy(line.from).applyMatrix4(mat);
-      const p = ease(line.p);
-      const bx = a.x + (line.to.x - a.x) * p;
-      const by = a.y + (line.to.y - a.y) * p;
-      const bz = a.z + (line.to.z - a.z) * p;
       const dist = Math.hypot(line.to.x - a.x, line.to.z - a.z);
-      // im Flug ein Bogen nach oben, fest eine leichte Durchhaenge
-      const bend = (1 - line.p) * dist * 0.3 - line.p * line.slack * dist * 0.08;
+      let bx, by, bz, bend;
+      if (line.p < 1) {
+        // Im Flug (P96, V09): das Ende mit dem Wurfknoten fliegt im hohen Bogen, die Leine haengt leicht hinterher
+        const p = ease(line.p);
+        const bogen = 4 * line.p * (1 - line.p) * Math.max(0.8, dist * 0.45);
+        bx = a.x + (line.to.x - a.x) * p;
+        by = a.y + (line.to.y - a.y) * p + bogen;
+        bz = a.z + (line.to.z - a.z) * p;
+        bend = -Math.hypot(bx - a.x, bz - a.z) * 0.12;
+        if (line.p > 0 && !fliegt) fliegt = _k.set(bx, by, bz);
+      } else {
+        // Gelandet: erst lose durchhaengend (auch bis ins Wasser), dann dichtgeholt mit kleinem Nachfedern
+        bx = line.to.x; by = line.to.y; bz = line.to.z;
+        const s = line.straff ?? 1;
+        const lose = s >= 1 ? 0 : 1 - easeOutBack(s);
+        bend = -line.slack * dist * (0.08 + 0.3 * lose);
+      }
       let lx = a.x, ly = a.y, lz = a.z;
+      let tief = Infinity, tx = 0, tz = 0;
       for (let i = 1; i <= SEG; i++) {
         const u = i / SEG;
         const x = a.x + (bx - a.x) * u;
         const z = a.z + (bz - a.z) * u;
-        const y = a.y + (by - a.y) * u + 4 * u * (1 - u) * bend;
+        let y = a.y + (by - a.y) * u + 4 * u * (1 - u) * bend;
+        if (y < tief) { tief = y; tx = x; tz = z; }
+        if (y < wasserY) y = wasserY;            // eine lose Leine liegt auf dem Wasser, nicht darunter
         pos[k++] = lx; pos[k++] = ly; pos[k++] = lz;
         pos[k++] = x; pos[k++] = y; pos[k++] = z;
         lx = x; ly = y; lz = z;
       }
+      // Lag die lose Leine im Wasser und kommt beim Dichtholen heraus: es tropft (Anlegen-Gefuehl, P96 V07)
+      if (line.p >= 1 && (line.straff ?? 1) < 1) {
+        if (tief < wasserY) line.nass = true;
+        else if (line.nass) { line.nass = false; this.emit('boat:leine-straff', { lx: tx, ly: wasserY, lz: tz }); }
+      }
     }
     this.lineGeo.setDrawRange(0, k / 3);
     this.lineGeo.attributes.position.needsUpdate = true;
+    // Wurfknoten am fliegenden Ende, auf dem Bildschirm etwa 3 Pixel gross
+    if (fliegt) {
+      if (!this.knoten) {
+        this.knoten = new THREE.Mesh(this.mgr.knotenGeo, this.mgr.knotenMat);
+        this.knoten.name = 'wurfknoten';
+        this.mgr.root.add(this.knoten);
+      }
+      this.knoten.position.copy(fliegt);
+      this.knoten.scale.setScalar(clamp(this.mgr.meterJePx * 2.2, 0.06, 0.7));
+      this.knoten.visible = true;
+    } else if (this.knoten?.visible) this.knoten.visible = false;
   }
 }
 
 const _a = new THREE.Vector3();
+const _k = new THREE.Vector3();
 const _m = new THREE.Matrix4();
 
 export default init;

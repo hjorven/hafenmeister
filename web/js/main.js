@@ -83,6 +83,8 @@ const MODULES = [
   './features/havarie.js',             // P37: Havarist einschleppen (Bild und Meldung lädt das Modul selbst)
   './features/stimmung.js',            // P46: ruhiger Abend mit Lichterketten, Serien-Akkord (docs/stimmung.md)
   './features/leinen.js',              // P48: Leinen annehmen beim Anlegen (docs/leinen.md)
+  './render/anlegen-gefuehl.js',       // P96: Gischt, Schwappen, Passt!, Nah beim Anlegen (docs/anlegen.md)
+  './render/kielwasser.js',            // P96: lange Kielwasser-Spur hinter fahrenden Booten (docs/anlegen.md)
   './render/signalflaggen.js',         // P49: Signalflaggen als Wunschanzeige, Positionslichter (docs/signalflaggen.md)
   './features/hafenwissen.js',         // P49: Hafenwissen sammeln, Lexikon im Logbuch (docs/signalflaggen.md)
   './features/spaetankoemmling.js',    // P53: Spätankömmling läuft nachts mit Lichtern ein (docs/spaetankoemmling.md)

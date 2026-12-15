@@ -309,7 +309,9 @@ export function boundsOf(targets) {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
-// Kurzes Antippen fuehlbar machen (nur Android, iOS ignoriert es).
+// Kurzes Antippen fuehlbar machen (nur Android; iPhone-Safari kann im Browser nicht vibrieren).
+// Regel (P96, V20/V85): Vibration ist immer nur Zusatz. Jede Stelle, die haptic() ruft, gibt dieselbe
+// Rueckmeldung auch als Klang oder Bild (tests/vibration.test.mjs prueft das). navigator.vibrate nur hier.
 export function haptic(ms = 12) {
   try { navigator.vibrate?.(ms); } catch { /* egal */ }
 }
