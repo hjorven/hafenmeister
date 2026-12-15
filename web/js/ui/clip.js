@@ -18,6 +18,7 @@
 import { haptic } from './touch-view.js';
 
 export const CLIP_S = 15;
+export const CLIP_MIN_BILDER = 24;                       // früher Stopp: so viele Bilder kommen mindestens ins Video
 export const RAFFER_S = 20;
 export const RAFFER_FPS = 12;
 export const RAFFER_BILDER = RAFFER_S * RAFFER_FPS;     // 240 Bilder je Spieltag
@@ -133,7 +134,13 @@ export function init(game) {
     const teile = [];
     const rec = new MediaRecorder(stream, { mimeType: typ, videoBitsPerSecond: touch() ? 3_000_000 : 6_000_000 });
     rec.ondataavailable = (e) => { if (e.data?.size) teile.push(e.data); };
-    const fertigP = new Promise((ok) => { rec.onstop = () => ok(new Blob(teile, { type: typ.split(';')[0] })); });
+    // Die Spuren erst schließen, wenn der Recorder alles abgegeben hat: sonst fehlen auf langsamen Geräten die letzten Bilder
+    const fertigP = new Promise((ok) => {
+      rec.onstop = () => {
+        for (const t of stream.getTracks()) t.stop();
+        ok(new Blob(teile, { type: typ.split(';')[0] }));
+      };
+    });
     rec.start(1000);
     return { rec, fertigP, fps };
   }
@@ -184,13 +191,19 @@ export function init(game) {
     const { w, h } = videoMass(c?.width, c?.height, touch() ? 1280 : 1920);
     if (!w) return false;
     leinwand.width = w; leinwand.height = h;
+    // Gleich ein erstes Bild (Wasserfarbe mit Stempel): Die Spur hat damit sofort ein Bild, auch wenn das nächste
+    // Bild der Spielschleife auf sich warten lässt
+    g2.fillStyle = '#2b5f7a';
+    g2.fillRect(0, 0, w, h);
+    stempel(g2, w, h);
     const stream = leinwand.captureStream(30);
     const a = aufnehmen(stream, 30);
     const abmelden = game.nachBild(() => {
       g2.drawImage(c, 0, 0, w, h);
       stempel(g2, w, h);
+      if (clip) clip.bilder++;
     });
-    clip = { ...a, abmelden, ende: performance.now() + CLIP_S * 1000, stream };
+    clip = { ...a, abmelden, ende: performance.now() + CLIP_S * 1000, stream, bilder: 0, stoppGewuenscht: false };
     fertig = null;
     game.emit('clip:start', { art: 'clip' });
     try { game.audio?.sfx?.('fernglas'); } catch { /* ohne Ton */ }
@@ -199,18 +212,24 @@ export function init(game) {
     zeigeSchild();
     return true;
   }
+  // Früher Stopp: erst, wenn genug Bilder gezeichnet sind. Auf einem stark ausgelasteten Gerät kommen sonst in
+  // 1-2 Sekunden gar keine Bilder beim Recorder an und das Video bleibt leer. Spätestens nach CLIP_S ist Schluss.
   function clipStopp() {
     if (!clip) return;
+    if (clip.bilder < CLIP_MIN_BILDER && performance.now() < clip.ende) {
+      clip.stoppGewuenscht = true;
+      zeigeKnopf();
+      return;
+    }
     const c = clip;
     clip = null;
     c.abmelden();
     try { c.rec.stop(); } catch { /* schon zu */ }
-    for (const t of c.stream.getTracks()) t.stop();
     c.fertigP.then((blob) => { if (blob.size > 0) bereit(blob, 'clip'); else zeigeSchild(); });
     zeigeKnopf();
   }
   game.onTick(() => {
-    if (clip && performance.now() >= clip.ende) clipStopp();
+    if (clip && (performance.now() >= clip.ende || (clip.stoppGewuenscht && clip.bilder >= CLIP_MIN_BILDER))) clipStopp();
     if (clip) zeigeKnopf();
   });
 
@@ -311,7 +330,6 @@ export function init(game) {
       schritt();
     });
     try { a.rec.stop(); } catch { /* schon zu */ }
-    for (const t of stream.getTracks()) t.stop();
     const blob = await a.fertigP;
     lw.remove();
     if (raffer !== r) return;
@@ -325,7 +343,7 @@ export function init(game) {
   function zeigeKnopf() {
     if (knopfClip) {
       const rest = clip ? Math.max(0, Math.ceil((clip.ende - performance.now()) / 1000)) : 0;
-      knopfClip.textContent = clip ? `Stopp ${rest} s` : 'Clip';
+      knopfClip.textContent = clip ? (clip.stoppGewuenscht ? 'Speichert …' : `Stopp ${rest} s`) : 'Clip';
       knopfClip.classList.toggle('hm-clip-an', !!clip);
       knopfClip.setAttribute('aria-pressed', String(!!clip));
       knopfClip.disabled = !clip && raffer?.phase === 'baut';
