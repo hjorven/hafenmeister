@@ -1,8 +1,8 @@
 // Gästepost an der Pinnwand im Hafenbüro (Roadmap P25, F37, docs/stammgaeste.md).
 //
 // - Regeln in features/gaestepost.js (Karten schreiben, ankommen, angekündigter Besuch, Freunde).
-// - Kommt Post an (Ereignis 'sim:postNeu'), steht im Meldeplatz kurz „Post von „Möwe“ aus Kappeln“;
-//   antippen öffnet das Gästebuch bei der Pinnwand.
+// - Kommt Post an (Ereignis 'sim:postNeu'), steht sie abends in der Abendzeile des Tagesabschlusses
+//   (P94, ui/abendzeile.js; früher eine eigene Meldung „Post von ...“); antippen öffnet die Pinnwand.
 // - Die Pinnwand ist der oberste Teil des Gästebuchs (Hafenbüro oder Hafenmeister-Haus antippen, Ruf
 //   oben links, Menü, Taste N): Karten mit Text und Stand, darunter die Stammgäste mit Besuchen,
 //   Treuewimpeln und Lieblingsplatz. Ungelesene Post zeigt ein kleiner Brief am Ruf.
@@ -12,11 +12,7 @@
 import { regelnBereit } from '../features/regeln-bereit.js';
 import { haengeEin, postState, ungelesen, allesGelesen, kartenText, kartenStand, POST } from '../features/gaestepost.js';
 import { stammState, istStamm, treuewimpel } from '../features/stammgaeste.js';
-import { VORRANG } from './meldungen.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
-
-const MELDUNG_ID = 'post';
-const MELDUNG_DAUER = 4200;
 
 // Pixel-Symbole 12 x 12: Brief mit Stempel und Doppelstander (wie der Treuewimpel am Boot)
 const BRIEF = ['............', '############', '##........##', '#.#......#.#', '#..#....#..#', '#...#..#...#', '#....##.....', '#..........#', '#..........#', '#..........#', '############', '............'];
@@ -113,64 +109,7 @@ export async function init(game) {
     }
   }
 
-  // ---------------------------------------------------------------- Meldung „Post von ...“
-  const leiste = el('div', { id: 'hm-post-meldung', role: 'status', 'aria-live': 'polite', hidden: true });
-  (document.getElementById('game') || document.body).append(leiste);
-  game.meldungen?.anmelden?.('#hm-post-meldung', MELDUNG_ID);
-  const offen = [];
-  let jetzt = null;
-  let letzter = 0;
-  let rafAn = false;
-
-  function melde(e) {
-    offen.push(e);
-    if (offen.length > 4) offen.splice(0, offen.length - 4);
-    game.meldungen?.wunsch(MELDUNG_ID, VORRANG.post ?? 24);
-    if (!rafAn) { rafAn = true; letzter = performance.now(); requestAnimationFrame(takt); }
-  }
-  function darf() {
-    if (game.gaestebuch?.offen || document.body.classList.contains('foto') || document.body.classList.contains('hm-feier-an')) return false;
-    return game.meldungen ? game.meldungen.darf(MELDUNG_ID) : true;
-  }
-  function zeige() {
-    const liste = offen.splice(0);
-    const e = liste[0];
-    const s = st();
-    const k = s ? postState(s).karten.find((x) => x.id === e.karteId) : null;
-    const kopf = liste.length > 1 ? `${liste.length} Briefe im Hafenbüro` : `Post von „${e.bootsname}“`;
-    const unter = liste.length > 1 ? `von „${e.bootsname}“ und ${liste.length - 1} weiteren` : k ? kartenStand(k, s.day) : `aus ${e.heimathafen}`;
-    const knopf = el('button', {
-      type: 'button', class: 'hm-post-meldung', title: 'Pinnwand im Gästebuch öffnen',
-      'aria-label': `${kopf}, ${unter}. Pinnwand öffnen`,
-      onclick: () => { schliesse(); oeffnePinnwand(); },
-    }, sym('brief', 'gross'), el('span', { class: 'hm-post-meldung-text' }, el('b', {}, kopf), el('span', {}, unter)));
-    leiste.replaceChildren(knopf);
-    leiste.hidden = false;
-    jetzt = { t0: performance.now() };
-    game.audio?.sfx?.('hinweis');
-  }
-  function schliesse() {
-    leiste.hidden = true;
-    leiste.replaceChildren();
-    jetzt = null;
-    if (!offen.length) game.meldungen?.fertig(MELDUNG_ID);
-  }
-  function takt() {
-    const t = performance.now();
-    const dt = t - letzter;
-    letzter = t;
-    const frei = darf();
-    if (jetzt) {
-      if (!frei) { jetzt.t0 += dt; leiste.hidden = true; } else {
-        leiste.hidden = false;
-        if (t - jetzt.t0 > MELDUNG_DAUER) schliesse();
-      }
-    } else if (offen.length && frei) zeige();
-    if (jetzt || offen.length) requestAnimationFrame(takt);
-    else { rafAn = false; game.meldungen?.fertig(MELDUNG_ID); }
-  }
-  game.on('meldungen:wechsel', () => { if ((jetzt || offen.length) && !rafAn) { rafAn = true; letzter = performance.now(); requestAnimationFrame(takt); } });
-  game.on('spielstand-geladen', () => { offen.length = 0; schliesse(); briefZeichen(); });
+  game.on('spielstand-geladen', () => briefZeichen());
 
   function oeffnePinnwand() {
     game.gaestebuch?.oeffnen?.();
@@ -180,7 +119,7 @@ export async function init(game) {
   // ---------------------------------------------------------------- Regeln einhängen
   await regelnBereit(game);
   haengeEin(game.sim.addHook);
-  game.on('sim:postNeu', (e) => { melde(e); briefZeichen(); });
+  game.on('sim:postNeu', () => briefZeichen());
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') briefZeichen(); });
   game.on('ready', () => setTimeout(briefZeichen, 0));
   briefZeichen();

@@ -140,7 +140,12 @@ const { chromium } = ladePlaywright();
     if (z.stufe >= BIS && z.ziel?.ok) break;
     await page.waitForTimeout(500);
   }
-  const B = await page.evaluate(() => { const b = window.__ul; return { tage: b.tage, texte: b.texte, wechsel: b.wechsel, pausen: b.pausen, pausenWer: b.pausenWer }; });
+  const B = await page.evaluate(() => {
+    const b = window.__ul;
+    // Abendzeile (P94): was statt einer Meldung abends im Tagesabschluss stand, je Tag
+    const abend = (window.hafenmeister.sim.state.stats?.verlauf || []).filter((x) => x.abend?.length).map((x) => ({ tag: x.tag, abend: x.abend.map((y) => `${y.art} ${y.n}`) }));
+    return { tage: b.tage, texte: b.texte, wechsel: b.wechsel, pausen: b.pausen, pausenWer: b.pausenWer, abend };
+  });
   Object.assign(R, B, { ende: letzt ? `Stufe ${letzt.stufe}, Tag ${letzt.tag}` : '?', dauerMin: +((Date.now() - t0) / 60000).toFixed(1) });
   fs.writeFileSync(path.join(OUT, 'ergebnis.json'), JSON.stringify(R, null, 1));
   console.log(`fertig: ${R.ende}, ${R.fehler.length} Fehler`);
