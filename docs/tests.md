@@ -48,7 +48,7 @@ Stand: 14.11.2026. Der Workflow **Tests** (`.github/workflows/tests.yml`) läuft
 |---|---|---|
 | Was hat sich geändert | `tools/ci-bereiche.sh`: nur Doku? | wenige Sekunden |
 | Pfade, Linter und Tests ohne Browser | `tools/check-pages.sh web`, `tools/lint.sh`, `tests/node-tests.sh` (bei reiner Doku `--ohne-langsame`) | rund 4,5 Minuten, Doku rund 1 Minute |
-| Spiel testen (Gerät Teil/Teile) | Playwright je Gerät, `pc` in drei und `tablet` in zwei Teilen (`--shard`); bei reiner Doku übersprungen | je Job höchstens rund 7 Minuten |
+| Spiel testen (Gerät Teil/Teile) | Playwright je Gerät, `pc` in vier und `tablet` in zwei Teilen (`--shard`; pc seit 15.12.2026 vier Teile, drei lagen bei bis zu 29 von 30 Minuten); bei reiner Doku übersprungen | je Job höchstens rund 7 Minuten |
 | Spiel testen (Handy, Tablet, PC) | Sammel-Check, grün wenn alles grün ist oder die Browser-Tests bei reiner Doku übersprungen wurden | Sekunden |
 
 Vorher (bis 14.11.2026) dauerte ein PR-Lauf 8 bis 15 Minuten, weil `pc` am Stück rund 11 Minuten brauchte, und nach jedem Merge lief derselbe Satz noch einmal auf `main`.
