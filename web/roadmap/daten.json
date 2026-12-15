@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "98940c7"
+  "commit": "5bae100"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1913,12 +1913,14 @@
    "id": "P95",
    "titel": "Handy-Bild freiräumen",
    "inhalt": "V01 bis V04, V77, V82, V83: Schilder oben links in eine Zeile, Jahreszeit als Symbol neben dem Geld, Tagesziel ab Tag 3, Ausbau-Zähler erst bei erstem möglichen Schritt, Verdeckung hochkant höchstens 15 %, Hinweis Home-Bildschirm nach dem ersten Spieltag",
-   "thread": "neu",
+   "thread": "erledigt (PR 549)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    549
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5116,22 +5118,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 3,
+    "erledigt": 4,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 10,
+    "offen": 9,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 83,
+  "erledigt": 84,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 22,
+  "offen": 21,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6888,6 +6890,14 @@
  "merges": [
   {
    "datum": "2026-12-15",
+   "titel": "Handy-Bild freiräumen (P95): Wetter in der Statuszeile, Ziele in einer Zeile, Tagesziele ab Tag 3",
+   "pr": 549,
+   "pakete": [
+    "P95"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
    "titel": "P93 Teil 2: Entweder-oder-Ausbauten in Stufe 7 bis 9",
    "pr": 544,
    "pakete": [
@@ -6972,12 +6982,6 @@
    "pakete": [
     "P90"
    ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Spielidee in Plan, Ausbauplan, Roadmap und Arbeitsplan übernehmen",
-   "pr": 534,
-   "pakete": []
   }
  ]
 }

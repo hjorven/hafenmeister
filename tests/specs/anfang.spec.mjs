@@ -63,7 +63,8 @@ test('Stufe 0: Start am Strand, Planke, Verleih, Laden, Ziel', async ({ page, pr
   z = await zustand(page);
   expect(z.stufe0).toBe(false);
   await expect(page.locator('#btn-build')).toBeVisible();
-  await expect(page.locator('#hm-zielbrett')).not.toContainText('Stufe 0');
+  // Seit P95 steht das Ausbau-Ziel erst beim ersten möglichen Schritt im Bild: "Stufe 0" ist nicht mehr zu sehen
+  await expect(page.locator('#hm-zielbrett').getByText('Stufe 0')).toBeHidden();
   expect(problems).toEqual([]);
 });
 
