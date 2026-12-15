@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "14.12.2026",
-  "commit": "691832f"
+  "datum": "15.12.2026",
+  "commit": "8efe10f"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1901,9 +1901,11 @@
    "id": "P94",
    "titel": "Meldungsbudget und Abendzeile",
    "inhalt": "Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit tools/pruefwelle/ueberladung.cjs); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche",
-   "thread": "erledigt 14.12. (PR PRNUM): Liste MELDUNGSARTEN mit Budget 27 und Test über alle Meldungs-ids im Code, Vergleich tools/pruefwelle/budget.cjs; Abendzeile „Im Hafenbüro“ auf Zettel und Karte des Tagesabschlusses statt Meldung „Post von …“, Stammgast-Tipp und vier Dauerlieger-Hinweisen (meldungen.md)",
+   "thread": "erledigt 14.12. (PR 551): Liste MELDUNGSARTEN mit Budget 27 und Test über alle Meldungs-ids im Code, Vergleich tools/pruefwelle/budget.cjs; Abendzeile „Im Hafenbüro“ auf Zettel und Karte des Tagesabschlusses statt Meldung „Post von …“, Stammgast-Tipp und vier Dauerlieger-Hinweisen (meldungen.md)",
    "welle": 7,
-   "prs": [],
+   "prs": [
+    551
+   ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
