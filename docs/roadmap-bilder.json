@@ -1606,6 +1606,17 @@
    "geraet": "handy",
    "datum": "2026-12-14",
    "quelle": "zielbrett/handy-3-auftrag-besucher.png"
+  },
+  {
+   "datei": "p100-pr543-spektrum-vorher-nachher.jpg",
+   "pakete": [
+    "P100"
+   ],
+   "titel": "Hafenton vorher und nachher im Spektrum",
+   "pr": 543,
+   "geraet": "pc",
+   "datum": "2026-12-14",
+   "quelle": "hafenton-p100/spektrum-vorher-nachher.png"
   }
  ]
 }
