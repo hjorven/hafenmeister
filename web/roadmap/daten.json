@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "9d979ea"
+  "commit": "1f0a4d6"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1855,14 +1855,15 @@
    "id": "P91",
    "titel": "Hafensignal und Reede",
    "inhalt": "ab Stufe 5 Signalmast an der Molenspitze (rot: nicht einlaufen, grün: frei), schaltet selbst; Ankommende warten an Wartebojen oder auf der Reede ohne Geduldsverlust, solange Rot steht; in der Einfahrt nur eine Richtung (schmal) oder je Bahn ein Boot nach dem anderen; Geste \"Vorrang\" für ein Boot; baut auf P66, P88 und der Abfahrtsgrenze (PR 461)",
-   "thread": "neu",
+   "thread": "erledigt 15.12. (PR 540): Signalmast an der Westmole, Reede an Boje und Anker ohne Geduldsverlust, Tafel mit Vorrang (hafensignal.md); Serie: 14 statt 10 von 40 Läufen in allen Grenzen, Stufe 5-6 hängt 464 auf 116 bis 142, fest 316 auf 91 bis 101",
    "welle": 7,
    "prs": [
-    461
+    461,
+    540
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5086,11 +5087,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 1,
     "arbeit": 1,
     "frage": 0,
-    "offen": 2,
+    "offen": 1,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5125,11 +5126,11 @@
   }
  ],
  "gesamt": {
-  "erledigt": 78,
+  "erledigt": 79,
   "teilweise": 1,
   "arbeit": 1,
   "frage": 0,
-  "offen": 25,
+  "offen": 24,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6886,39 +6887,6 @@
  "merges": [
   {
    "datum": "2026-12-14",
-   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
-   "pr": 539,
-   "pakete": [
-    "P93"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
-   "pr": 538,
-   "pakete": [
-    "P95",
-    "P107"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Roadmap: drei Bilder für P72 Werfthafen (PR 517)",
-   "pr": 537,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Stufe 9 Werfthafen (P72): Werft mit Schiffslift und Winterlager",
-   "pr": 517,
-   "pakete": [
-    "P72"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
    "titel": "P90 Verkehrsabnahme: Grenzen-Prüfung, Küstensperre, Küste 9, Nordsee-Messfehler, Mole beim Aufstieg",
    "pr": 536,
    "pakete": [
@@ -6965,6 +6933,32 @@
    "datum": "2026-12-14",
    "titel": "English README and architecture docs",
    "pr": 528,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
+   "pr": 523,
+   "pakete": [
+    "P90"
+   ]
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Meldungen beim Vorspulen kürzer, nie unter 6 Sekunden",
+   "pr": 520,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Abnahme vor Stufe 9: Funde behoben, Zeitraffer auf GitHub, Härtetest bis Stufe 8",
+   "pr": 518,
+   "pakete": []
+  },
+  {
+   "datum": "2026-11-30",
+   "titel": "Nordsee Küste 4 und Kutter am Fischkai ohne Berührung",
+   "pr": 519,
    "pakete": []
   }
  ]

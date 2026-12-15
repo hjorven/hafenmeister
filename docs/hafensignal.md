@@ -76,4 +76,15 @@ Lokal, Stufe 5 bis 6, gleiche Seeds, Funde nur Stufe 5 und 6 (`lauf.cjs`, Grenze
 
 Der Aufstieg dauert nicht länger. Die Sim-Meldung "erreicht Boje nicht" (Boot ist nach 9 Spielminuten noch nicht am Warteplatz) kommt auf Küste 6 öfter vor (12 auf 24), auf Küste 10 seltener (16 auf 13): Die Reede ist voller, neue Gäste fahren weiter hinaus.
 
-Die Zeitraffer-Serie auf GitHub (40 Läufe bis Stufe 8) steht im PR.
+Zeitraffer-Serien auf GitHub (`zeitraffer.yml`, 15 Ostsee- und 5 Nordsee-Küsten, PC und Handy, bis Stufe 8), Summen über alle Läufe, verglichen mit der P90-Serie fe4cfaa:
+
+| Wert | P90 (fe4cfaa) | Serie 1 (0a93327, 40 Läufe) | Serie 2 (b94f65a, 39 Läufe) |
+|---|---|---|---|
+| Läufe in allen Grenzen | 10 | 14 | 14 |
+| Stufe 5-6 hängt | 464 | 116 | 142 |
+| Stufe 5-6 fest | 316 | 101 | 91 |
+| Stufe 7-8 hängt | 112-114 | 100 | 73 |
+| Stufe 7-8 fest | 171-176 | 100 | 213 |
+| über Land dauerhaft (Boote) | 4 | 6 | 9 |
+
+Stufe 7-8 schwankt je Lauf stark (ein Lauf 50, 4 und 7 fest in drei Serien); im Mittel bleibt es gleich. Über Land dauerhaft liegt fast immer an derselben Stelle: an der Wurzel der Westmole (x 1 bis 29, z -188 bis -200, Stufe 5), wo Auslaufende beim Ausweichen über die schmale Mole rutschen. Das gab es schon in der P90-Serie (4 Boote) und hängt nicht am Signal (die Wartebojen liegen östlich der Einfahrt); es ist als eigene Aufgabe gemeldet. Berichte: `/mnt/project-files/zeitraffer/2026-12-14-0a93327-hafensignal/`, `/mnt/project-files/zeitraffer/2026-12-15-b94f65a-hafensignal/`.
