@@ -33,7 +33,7 @@ Ausgeblendet in Stufe 0: Bauen-Knopf, "Als Nächstes", Bauplätze der Dienste. D
 - Spielstand: `state.modules.anfang` (siehe Kopf von `anfang-regeln.js`), dazu `bedarf` (Planken je Box dieses Spiels).
 - Schnittstelle `game.anfang`: `aktiv()`, `stegBis()` (für `render/stege.js`), `zielDaten()` (Zielbrett), `einstiegWartet()`, `kaufen()`, `verleihen()`, `muenze(nr)`, `ding(id)`, `naechsterKauf()`, `ziel()`, `lage()`.
 - Ereignisse `sim:anfangPlanke`, `sim:anfangDing`, `sim:anfangMuenze`, `sim:anfangKanu`, … und `sim:stageUp` mit `anfang: true` beim Abschluss.
-- Kasse (P97): wenn `game.kasse.setzeOrt` da ist, steht die Kasse als Blechdose auf dem Bollerwagen.
+- Kasse (P97): Solange Stufe 0 läuft, setzt `anfang.js` über `game.kasse.setzeOrt` den Ort der Kasse auf den Bollerwagen (Art Blechdose, die eigene Dose am Wagen bleibt dann aus). Danach `setzeOrt(null)`: die Kasse sucht ihren Ort wieder selbst (Stegwurzel, Bude, Büro). Alte Spielstände sind davon nicht berührt.
 
 ## Balancing (V90)
 
