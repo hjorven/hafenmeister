@@ -20,6 +20,7 @@
 // Zum Ausprobieren: ein Boot an einen Steg ziehen und das Tau-Symbol am Steg antippen.
 import { ECONOMY } from '../data/economy.js';
 import { FARBE } from '../ui/pixel-symbole.js';
+import { haptic } from '../ui/touch-view.js';
 
 // Aufgeschossenes Tau mit losem Ende, 12 x 12, Farben aus pixel-symbole.js (k Tinte, L/H Holz)
 export const LEINE_RASTER = [
@@ -117,7 +118,6 @@ export function init(game) {
   const eco = () => ECONOMY.leinen ?? {};
   const root = document.getElementById('game') || document.body;
   const sfx = (name, opts) => { try { game.audio?.sfx?.(name, opts); } catch { /* ohne Ton weiter */ } };
-  const haptic = (ms) => { try { navigator.vibrate?.(ms); } catch { /* egal */ } };
 
   const style = document.createElement('style');
   style.id = 'hm-leinen-stil';

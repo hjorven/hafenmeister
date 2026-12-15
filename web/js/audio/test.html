@@ -40,14 +40,15 @@
 
     <section>
       <p id="status">Ton ist noch aus. Irgendwo tippen oder klicken, dann startet er.</p>
-      <p>Alle Klänge werden im Browser erzeugt, es gibt keine Audiodateien.</p>
+      <p>Der Hafen klingt aus echten Aufnahmen (CC0, Herkunft in <a href="klaenge/QUELLEN.md">klaenge/QUELLEN.md</a>), alle anderen Klänge werden im Browser erzeugt.</p>
       <div id="panel"></div>
     </section>
 
     <section>
       <h2>Tageszeit</h2>
       <div class="grid" data-group="phase">
-        <button class="s" data-v="tag">Tag</button>
+        <button class="s" data-v="morgen">Morgen</button>
+        <button class="s" data-v="mittag">Mittag</button>
         <button class="s" data-v="abend">Abend</button>
         <button class="s" data-v="nacht">Nacht</button>
         <button class="s" id="ruhig" aria-pressed="false">Ruhiger Abend</button>
@@ -64,12 +65,28 @@
     </section>
 
     <section>
-      <h2>Hafengröße</h2>
+      <h2>Revier, Fest, Großschiff, Nebel, Regen, Nähe</h2>
+      <div class="grid" id="extra">
+        <button class="s" data-x="nordsee" aria-pressed="false">Nordsee</button>
+        <button class="s" data-x="fest" aria-pressed="false">Hafenfest</button>
+        <button class="s" data-x="gross" aria-pressed="false">Großschiff im Hafen</button>
+        <button class="s" data-x="nebel" aria-pressed="false">Nebel</button>
+        <button class="s" data-x="regen" aria-pressed="false">Regen</button>
+        <button class="s" data-x="fern" aria-pressed="false">Kamera weit weg</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hafengröße (die Musik bekommt je Stufe Instrumente dazu)</h2>
       <div class="grid" data-group="stufe">
+        <button class="s" data-v="0">Stufe 0, 1 Boot</button>
         <button class="s" data-v="1">Stufe 1, 3 Boote</button>
         <button class="s" data-v="3">Stufe 3, 15 Boote</button>
-        <button class="s" data-v="5">Stufe 5, 60 Boote</button>
+        <button class="s" data-v="4">Stufe 4, 25 Boote</button>
+        <button class="s" data-v="6">Stufe 6, 40 Boote</button>
+        <button class="s" data-v="9">Stufe 9, 60 Boote</button>
       </div>
+      <p>Die Musik spielt ein Stück und macht dann ein bis zweieinhalb Minuten Pause. "Stück jetzt" oben spielt sofort eins zur gewählten Lage.</p>
     </section>
 
     <section>
@@ -101,26 +118,44 @@
       status.textContent = s.ready
         ? (s.stumm ? 'Ton ist stummgeschaltet.' : 'Ton läuft.')
         : 'Ton ist noch aus. Irgendwo tippen oder klicken, dann startet er.';
-      mark('phase', s.phase);
+      mark('phase', audio._musLageWerte().tageszeit);
       mark('wetter', s.wetter);
       document.getElementById('ruhig').setAttribute('aria-pressed', String(!!s.ruhig));
     });
-    mark('phase', 'tag');
+    mark('phase', 'mittag');
     mark('wetter', 'ruhig');
     mark('stufe', '1');
 
     document.querySelector('[data-group="phase"]').addEventListener('click', (e) => {
-      if (e.target.dataset.v) audio.setPhase(e.target.dataset.v);
+      const v = e.target.dataset.v;
+      if (!v) return;
+      // Morgen und Mittag sind beide Phase "tag", die Uhrzeit unterscheidet sie (P101)
+      audio.setNacht(v === 'nacht' ? 1 : 0);
+      audio.setUhrzeit(v === 'morgen' ? 8 : v === 'mittag' ? 14 : v === 'abend' ? 20 : 23);
+      audio.setPhase(v === 'morgen' || v === 'mittag' ? 'tag' : v);
+      mark('phase', v);
     });
     // Ruhiger Abend (P46): wärmere Musik, nur abends und nachts hörbar
     document.getElementById('ruhig').addEventListener('click', () => audio.setRuhig(!audio.state.ruhig));
     document.querySelector('[data-group="wetter"]').addEventListener('click', (e) => {
       if (e.target.dataset.v) audio.setWeather(e.target.dataset.v);
     });
+    document.getElementById('extra').addEventListener('click', (e) => {
+      const x = e.target.dataset.x;
+      if (!x) return;
+      const an = e.target.getAttribute('aria-pressed') !== 'true';
+      e.target.setAttribute('aria-pressed', String(an));
+      if (x === 'nordsee') audio.setRevier(an ? 'nordsee' : 'ostsee');
+      if (x === 'fest') audio.setFest(an);
+      if (x === 'gross') audio.setGrossschiff(an);
+      if (x === 'nebel') audio.setWetterDetails({ nebel: an ? 1 : 0 });
+      if (x === 'regen') audio.setWetterDetails({ regen: an ? 0.5 : 0 });
+      if (x === 'fern') audio.setNaehe(an ? 0 : 0.6);
+    });
     document.querySelector('[data-group="stufe"]').addEventListener('click', (e) => {
+      if (!e.target.dataset.v) return;
       const v = Number(e.target.dataset.v);
-      if (!v) return;
-      audio.setHarbor({ stufe: v, boote: v === 1 ? 3 : v === 3 ? 15 : 60 });
+      audio.setHarbor({ stufe: v, boote: { 0: 1, 1: 3, 3: 15, 4: 25, 6: 40, 9: 60 }[v] });
       mark('stufe', v);
     });
 

@@ -585,6 +585,8 @@ export async function init(game) {
       titel: stufenName(stage),
       unter: e ? `So lief ${stufenName(from)}${e.abTag != null ? ` (Tag ${ganz(e.abTag)} bis ${ganz(e.bisTag)})` : ''}:` : null,
       inhalt: [
+        // Vorher-Nachher (P104, V67): Hafen am ersten Tag gegen heute, aus derselben Sicht
+        game.momente?.vorherNachher?.() ?? null,
         e ? zahlen : null,
         neu.length ? el('div', { class: 'hm-feier-neu' }, el('p', { class: 'hm-feier-kopf' }, 'Neu im Hafen'), el('ul', {}, neu.map((t) => el('li', {}, t)))) : null,
         ziel ? el('p', { class: 'hm-feier-ziel' }, ziel) : null,

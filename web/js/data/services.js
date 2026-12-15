@@ -297,6 +297,17 @@ const TEXTE = [
     ],
   },
 
+  // Entweder-oder der Stufe 7 (P93, WAHLPLAETZE 'promenadenplatz'): statt der Markthalle ein Hafenbad am Ostende
+  // der Ladenzeile. Modell render/services-models.js hafenbad, am selben Anker wie die Läden.
+  {
+    id: 'hafenbad', name: 'Hafenbad', gruppe: 'freizeit',
+    kurz: 'Becken an der Kaimauer mit Sprungturm und Liegewiese: an Sonnentagen voll, bei Regen leer. Familien mit kleinen Booten kommen gern.',
+    lage: { x: 296, y: -27, dreh: 0 }, radius: 16,
+    stufen: [
+      { name: 'Hafenbad' },
+    ],
+  },
+
   // ------------------------------------------------------------------ Stufe 8: Fährhafen (P71)
   {
     id: 'faehre', name: 'Fährlinie', gruppe: 'grosse-schiffe',
@@ -312,6 +323,17 @@ const TEXTE = [
     ],
   },
 
+  // Entweder-oder der Stufe 8 (P93, WAHLPLAETZE 'faehrplatz'): statt Autodeck und Vorstau fährt die Inselfähre
+  // nachmittags eine vierte Tour als Ausflugsfahrt (zählt als Abfahrt). Modell: Ausflugskiosk am Fährterminal.
+  {
+    id: 'ausflugsfahrten', name: 'Ausflugsfahrten', gruppe: 'grosse-schiffe',
+    kurz: 'Die Inselfähre fährt jeden Tag eine vierte Tour als Ausflug zu den Seehundsbänken. Viele Tagesgäste kommen in den Ort, bei Regen fahren weniger mit.',
+    lage: { x: -210, y: 211, dreh: 0 }, radius: 16,
+    stufen: [
+      { name: 'Ausflugsfahrten', besuchText: 'Ausflugsfahrt zu den Seehundsbänken' },
+    ],
+  },
+
   // ------------------------------------------------------------------ Stufe 9: Werfthafen (P72)
   {
     id: 'werft', name: 'Werft', gruppe: 'handwerk',
@@ -324,6 +346,16 @@ const TEXTE = [
       { name: 'Großes Winterlager', besuchText: 'Überholung in der Werft' },
       { name: 'Lackier- und Takelhalle', besuchText: 'Überholung mit neuem Anstrich' },
       { name: 'Refit für Großyachten', besuchText: 'Refit in der Werft' },
+    ],
+  },
+  // Entweder-oder der Stufe 9 (P93, WAHLPLAETZE 'liftplatz'): statt Refit für Großyachten eine Traditionswerft.
+  // Dann hebt der Lift nur noch Traditionssegler (data/besuchswege.js werftModell). Modell: Bootsbauhalle aus Holz.
+  {
+    id: 'traditionswerft', name: 'Traditionswerft', gruppe: 'handwerk',
+    kurz: 'Bootsbauer mit Holz und Hanf: Der Schiffslift nimmt nur noch Traditionssegler, das Museumshafen-Publikum kommt zum Zusehen.',
+    lage: { x: 410, y: 110, dreh: 0 }, radius: 40,
+    stufen: [
+      { name: 'Traditionswerft' },
     ],
   },
 ];
@@ -369,6 +401,17 @@ export const WAHLPLAETZE = [
   { id: 'hallenplatz', name: 'Bauplatz für eine große Halle',
     text: 'Die Gemeinde genehmigt nur eine große Halle: Werfthalle für Reparaturen in der Saison oder Winterlagerhalle für den Winter.',
     optionen: [{ id: 'travellift', stufe: 3 }, { id: 'winterlager', stufe: 2 }] },
+  // P93 (Spielidee 14.12.2026 Abschnitt 4): ab Stufe 7 je Stufe eine Wahl. winter: Ist eine Option gebaut, geht
+  // der Wechsel zur anderen erst im Winter, umbauAnteil: der Wechsel kostet diesen Teil ihres Preises.
+  { id: 'promenadenplatz', name: 'Platz an der Promenade', winter: true, umbauAnteil: 0.5,
+    text: 'Am Ostende der Ladenzeile passt nur eines: Markthalle für jedes Wetter oder Hafenbad für Sonnentage und Familien. Wechseln geht erst im nächsten Winter, für den halben Preis.',
+    optionen: [{ id: 'laeden', stufe: 2 }, { id: 'hafenbad', stufe: 1 }] },
+  { id: 'faehrplatz', name: 'Ausbau des Fährterminals', winter: true, umbauAnteil: 0.5,
+    text: 'Am Fährterminal passt nur eines: Autodeck mit Vorstau (mehr Fahrgeld je Abfahrt) oder Ausflugsfahrten (eine vierte Tour, viele Tagesgäste). Wechseln geht erst im nächsten Winter, für den halben Preis.',
+    optionen: [{ id: 'faehre', stufe: 4 }, { id: 'ausflugsfahrten', stufe: 1 }] },
+  { id: 'liftplatz', name: 'Ausrichtung des Schiffslifts', winter: true, umbauAnteil: 0.5,
+    text: 'Der Schiffslift wird auf eines ausgerichtet: Refit für Großyachten (mehr Geld je Überholung) oder Traditionswerft (nur Traditionssegler, mehr Ruf). Wechseln geht erst im nächsten Winter, für den halben Preis.',
+    optionen: [{ id: 'werft', stufe: 4 }, { id: 'traditionswerft', stufe: 1 }] },
   { id: 'grosshafen', name: 'Ausbau der Großschiffpiers',
     text: 'Nur ein großer Ausbau hat Platz an den Großschiffpiers: Kreuzfahrtterminal oder Marinestützpunkt.',
     optionen: [{ id: 'kreuzfahrtterminal', stufe: 2 }, { id: 'marineanleger', stufe: 2 }] },

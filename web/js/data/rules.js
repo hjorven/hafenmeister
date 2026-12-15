@@ -126,7 +126,7 @@ export function rulesFromEconomy(E = ECONOMY) {
     ? { days: f.auszeichnung.tage, hold: f.auszeichnung.halten ?? 0, levels: f.auszeichnung.stufen.map((x) => ({ from: x.ab, name: x.name })) }
     : null;
   r.reputationDraw = f.lockt
-    ? { bigFrom: f.lockt.grosseAb, big: { ...f.lockt.grosse }, rareFrom: f.lockt.seltenAb, rare: [...f.lockt.selten] }
+    ? { bigFrom: f.lockt.grosseAb, big: { ...f.lockt.grosse }, rareFrom: f.lockt.seltenAb, rare: [...f.lockt.selten], rareWeight: f.lockt.seltenGewicht ?? 1 }
     : null;
 
   // Ausbaustufen

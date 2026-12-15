@@ -4,7 +4,7 @@
  * hier stehen Aussehen und Anordnung. ui-pc.css, ui-tablet.css, ui-phone.css stellen nur Größen ein.
  * Konzept, Daumenzonen und Quellen: docs/ui/oberflaeche.md.
  *
- *   oben links    .hm-status     Kasse, Ruf
+ *   oben links    .hm-status     Kasse, Ruf, Wetter (P95)
  *   oben rechts   .hm-werkzeuge  Übersicht, Menü
  *   links         #hm-seite      Wetter, Tagesziele, Ziel der nächsten Stufe
  *   unten links   #hm-zeit       Tag, Tagesbalken, Tempo (Pause, 1x, 3x, 8x)
@@ -264,8 +264,12 @@ body.hm-neu { font: 400 var(--hm-s)/1.4 var(--hm-pixel); color: var(--hm-tinte);
   pointer-events: none;
 }
 .hm-neu #hm-seite > * { pointer-events: auto; }
-.hm-neu #hm-seite > .hm-tafel,
-.hm-neu #hm-seite > .hm-ziel { position: static; inset: auto; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; font: inherit; }
+/* Zielbrett (P92, ui/zielbrett.js): drei feste Plätze untereinander, Hafenziel, Heute, Auftrag */
+.hm-neu #hm-zielbrett { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; pointer-events: auto; }
+.hm-neu #hm-zielbrett > * { pointer-events: auto; }
+.hm-neu #hm-zielbrett > .hm-tafel,
+.hm-neu #hm-zielbrett > .hm-auftrag,
+.hm-neu #hm-zielbrett > .hm-ziel { position: static; inset: auto; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; font: inherit; }
 .hm-neu #hm-seite [hidden] { display: none !important; }
 
 .hm-neu .hm-chip,
@@ -290,7 +294,6 @@ body.hm-neu { font: 400 var(--hm-s)/1.4 var(--hm-pixel); color: var(--hm-tinte);
   --hm-symbol: 18px;
 }
 .hm-neu #weather-chip svg { width: 22px; height: 22px; flex: none; }
-.hm-neu #hm-seite #weather-chip.has-news { border-image-source: var(--rahmen-gold); }
 .hm-neu .hm-tafel-knopf::before {
   content: "";
   flex: none;
@@ -301,6 +304,18 @@ body.hm-neu { font: 400 var(--hm-s)/1.4 var(--hm-pixel); color: var(--hm-tinte);
   mask: var(--px-ziele) center / contain no-repeat;
 }
 .hm-neu .hm-ziel-knopf .hm-sym { color: var(--hm-koralle); }
+.hm-neu .hm-auftrag-knopf, .hm-neu #hm-seite .hm-auftrag-knopf { position: relative; }   /* .hm-chip setzt static */
+.hm-neu .hm-auftrag-knopf .hm-sym { color: var(--hm-meer); }
+.hm-neu .hm-auftrag-knopf .hm-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hm-neu .hm-auftrag-knopf.erledigt .hm-sym { color: var(--hm-tinte-2); }
+/* Neuer Auftrag: kleiner Pixelpunkt blinkt am Schild, bis die Tafel einmal offen war (wie "Tagesziel wählen") */
+.hm-neu .hm-auftrag-knopf.hm-auftrag-neu::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;
+  background: var(--hm-koralle); box-shadow: 0 0 0 2px #fffaf0; animation: hm-auftrag-punkt 1s steps(2) infinite; }
+@keyframes hm-auftrag-punkt { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .hm-neu .hm-auftrag-knopf.hm-auftrag-neu::after { animation: none; } }
+.hm-neu .hm-auftrag-panel .hm-auftrag-text { margin: 0 0 6px; line-height: 1.3; }
+.hm-neu .hm-auftrag-panel .hm-knopf { width: 100%; min-height: 40px; }
+.hm-neu .hm-auftrag-panel .hm-auftrag-danach { margin: 6px 0 0; font-size: 0.9em; color: var(--hm-tinte-2); }
 .hm-neu #hm-seite .hm-chip[aria-expanded="true"] { border-image-source: var(--rahmen-tinte); color: var(--hm-papier); }
 .hm-neu .hm-chip[aria-expanded="true"] .hm-sym { color: inherit; }
 .hm-neu .hm-chip[aria-expanded="true"]::before { background: currentColor; }
@@ -739,7 +754,7 @@ body.hm-neu { font: 400 var(--hm-s)/1.4 var(--hm-pixel); color: var(--hm-tinte);
 .hm-neu .hm-leise { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* Aufgeklappte Tafel links liegt über Zeit, Kassieren und Bauen */
-.hm-neu #hm-seite:has([aria-expanded="true"]) { z-index: 36; }
+.hm-neu #hm-seite:has([aria-expanded="true"]), .hm-neu:has(#weather-chip[aria-expanded="true"]) #hm-seite { z-index: 36; }
 /* "Als Nächstes" (bauen.js) ruht, solange der Einstieg spricht oder abends Kassieren unten steht */
 .hm-neu:has(.hm-tipp:not([hidden])) .bau-tipp,
 .hm-neu:has(#btn-collect:not([hidden])) .bau-tipp { display: none; }
@@ -826,14 +841,6 @@ body.hm-neu { font: 400 var(--hm-s)/1.4 var(--hm-pixel); color: var(--hm-tinte);
   width: 18px;
   height: 18px;
   background: var(--hm-tinte) var(--px-stern) center / 12px 12px no-repeat;
-}
-.hm-neu.hm-formen #hm-seite #weather-chip.has-news::after {
-  content: '';
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-left: 6px;
-  background: var(--px-hinweis) center / 12px 12px no-repeat, var(--hm-tinte);
 }
 
 /* ------------------------------------------------------------ Reste im Pixel-Stil (Symbole neu, Runde 3)
@@ -1216,3 +1223,43 @@ body.hm-neu[data-hm-meldeplatz="unten"] .hm-tipp.hinweis button { min-height: 40
   /* Baumenü höchstens halb so hoch, sonst deckt die lange Liste den ganzen Hafen mit den Bauplätzen zu (Zusammenspiel 2) */
   .hm-neu #card.bau-karte { max-height: min(50dvh, calc(100dvh - var(--hm-knopfkante, 110px) - var(--hm-oben) - var(--hm-knopf) - 24px)); }
 }
+
+/* ------------------------------------------------------------ P95 Handy-Bild freiräumen
+ * Jahreszeit und Wetter sind kein eigenes Schild mehr (V01, V82), sondern ein Feld in der Statuszeile
+ * (#weather-chip, von ui/oberflaeche.js in .hm-status gehängt). Neuigkeit (Ereignis morgen, Fest) zeigt
+ * ein kleines Zeichen am Symbol statt eines goldenen Rahmens: Form und Farbe, nie Farbe allein.
+ */
+.hm-neu .hm-status #weather-chip.stat {
+  position: relative;
+  inset: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--hm-tinte);
+  font-size: calc(var(--hm-s) + 1px);
+  font-weight: 600;
+  cursor: pointer;
+  z-index: auto;
+}
+.hm-neu .hm-status #weather-chip > span:not(.hm-chip-zahl) { max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
+.hm-neu .hm-status #weather-chip[aria-expanded="true"] { background: var(--hm-mulde); }
+.hm-neu .hm-status #weather-chip.has-news::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 22px;
+  width: 14px;
+  height: 14px;
+  background: var(--px-hinweis) center / 10px 10px no-repeat, var(--hm-gold);
+  box-shadow: 0 0 0 2px var(--hm-tinte);
+}
+.hm-neu .hm-status #weather-chip .wp-tide-chip { padding: 0 4px; font-size: 0.85em; }

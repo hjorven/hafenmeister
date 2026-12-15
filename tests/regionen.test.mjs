@@ -29,7 +29,7 @@ test('Eigenes je Revier: jeder Eintrag gibt es im Spiel wirklich (P89)', async (
   const { EVENTS, revierVon } = await import('../web/js/data/events.js');
   const { TIER_TEXTE } = await import('../web/js/data/besucher.js');
   const { readFileSync } = await import('node:fs');
-  const audio = readFileSync(new URL('../web/js/audio/audio.js', import.meta.url), 'utf8');
+  const audio = readFileSync(new URL('../web/js/audio/themen.js', import.meta.url), 'utf8');
   const boote = readFileSync(new URL('../web/js/data/boats/m.js', import.meta.url), 'utf8');
   const tiereNurDort = { austernfischer: 'render/austernfischer.js' };
   for (const [id, r] of Object.entries(REVIERE)) {
@@ -46,7 +46,7 @@ test('Eigenes je Revier: jeder Eintrag gibt es im Spiel wirklich (P89)', async (
       assert.equal(TIER_TEXTE[t]?.revier, id, `${id}: Tier ${t}`);
     }
     for (const m of e.boote) assert.match(boote, new RegExp(`id: '${m}',[^\\n]*revier: '${id}'`), `${id}: Boot ${m}`);
-    assert.match(audio, new RegExp(`const ${e.musik} = `), `${id}: Musik ${e.musik}`);
+    assert.match(audio, new RegExp(`export const ${e.musik} = `), `${id}: Musik ${e.musik} (audio/themen.js)`);
   }
 });
 

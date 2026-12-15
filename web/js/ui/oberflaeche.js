@@ -2,9 +2,10 @@
 // Aussehen: web/css/oberflaeche.css. Konzept und Begründung: docs/ui/oberflaeche.md.
 //
 // Anordnung nach Daumenzonen (Recherche in docs/ui/oberflaeche.md):
-//   oben links    .hm-status    Kasse und Ruf (nur ansehen)
+//   oben links    .hm-status    Kasse, Ruf und Jahreszeit/Wetter (#weather-chip, P95)
 //   oben rechts   .hm-werkzeuge Übersicht, Menü (selten gebraucht)
-//   links         #hm-seite     Wetter, Tagesziele, Ziel der nächsten Stufe (aufklappbar)
+//   links         #hm-seite     Zielbrett (ui/zielbrett.js, P92): Hafenziel, Heute, Auftrag; darunter klappt der
+//                               Wetterbericht auf. Am Handy hochkant liegen die drei Schilder in einer Zeile (P95).
 //   unten links   #hm-zeit      Tag, Tagesbalken mit Sonne/Mond als Anzeige, Tempo: Pause, 1x, 3x, 8x (linker Daumen), Taste F = 3x
 //   unten Mitte   #btn-collect  Kassieren (abends)
 //   unten rechts  #btn-build    Bauen (rechter Daumen, Hauptaktion)
@@ -44,6 +45,7 @@ const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
 
 import { initEinstellungen, SCHALTER, WAHLEN } from './einstellungen.js';
+import { initZielbrett } from './zielbrett.js';
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -86,7 +88,7 @@ export function init(game) {
   };
 
   // ---------------------------------------------------------------- Gerüst
-  const status = el('div', { class: 'hm-status hm-px', role: 'group', 'aria-label': 'Kasse und Ruf' });
+  const status = el('div', { class: 'hm-status hm-px', role: 'group', 'aria-label': 'Kasse, Ruf und Wetter' });
   const werkzeuge = el('div', { class: 'hm-werkzeuge' });
   top.prepend(status);
   top.append(werkzeuge);
@@ -180,6 +182,8 @@ export function init(game) {
   const zielKnopf = el('button', { type: 'button', class: 'hm-px hm-chip hm-ziel-knopf', 'aria-expanded': 'false' });
   const zielPanel = el('div', { class: 'hm-px hm-tafel-px hm-ziel-panel', hidden: true });
   const ziel = el('div', { id: 'hm-ziel', class: 'hm-ziel', hidden: true }, zielKnopf, zielPanel);
+  // Zielbrett (P92): Hafenziel, Heute (Tagesziele) und Auftrag in einem Brett, feste Reihenfolge
+  const zielbrett = initZielbrett(game, { ziel, klappeAndereZu: (x) => klappeAndereZu(x) });
 
   function zielDaten() {
     const sim = game.sim;
@@ -206,6 +210,9 @@ export function init(game) {
     }
     const adv = sim.canAdvanceStage?.();
     if (!adv?.goal) return null;
+    // P95 (V03): Am Anfang (Stufe 1) erscheint das Hafenziel erst, wenn sich der Zähler bewegen kann: mit dem
+    // ersten Gast, der gezählt ist. Vorher stand "Ausbau 1/3" schon in der ersten Minute im Bild.
+    if (zielVerborgen(sim.state, adv)) return null;
     const g = adv.goal;
     const geld = sim.state.money;
     // Ausbau in Bauabschnitten (ui/bauen.js, Roadmap P18): die Kasse zaehlt gegen den naechsten Abschnitt
@@ -240,6 +247,15 @@ export function init(game) {
       aktion: game.bauen?.oeffnen ? { text: bereit ? 'Jetzt ausbauen' : 'Im Baumenü ansehen', tun: () => game.bauen.oeffnen('hafen') } : null,
     };
   }
+
+  // Einmal gezeigt, bleibt das Hafenziel (auch wenn ein Umbau die Gästezahl der Stufe zurücksetzt)
+  let zielGezeigt = false;
+  function zielVerborgen(state, adv) {
+    if (zielGezeigt || state.stage > 1 || state.regionDone) return false;
+    if ((adv.guests ?? 0) > 0 || adv.ok) { zielGezeigt = true; return false; }
+    return true;
+  }
+  game.on('spielstand-geladen', () => { zielGezeigt = false; });
 
   let zielSchluessel = '';
   function zeichneZiel() {
@@ -355,6 +371,7 @@ export function init(game) {
     if (ausser !== 'menue') menueAuf(false);
     if (ausser !== 'einstellungen') einstAuf(false);
     if (ausser !== 'ziel') { zielPanel.hidden = true; zielKnopf.setAttribute('aria-expanded', 'false'); }
+    if (ausser !== 'auftrag') zielbrett.zu();
     const liste = document.querySelector('.hm-tafel ul');
     if (ausser !== 'tafel' && liste && !liste.hidden) { liste.hidden = true; liste.parentNode.querySelector('button')?.setAttribute('aria-expanded', 'false'); }
     const w = $('weather-chip');
@@ -362,15 +379,19 @@ export function init(game) {
   }
   const klappeZu = () => klappeAndereZu(null);
   document.addEventListener('pointerdown', (e) => {
-    if (e.target.closest?.('#hm-menue, #btn-menu, #hm-seite, #hm-audio-popover, .hm-save-backdrop, #hm-einstellungen')) return;
+    if (e.target.closest?.('#hm-menue, #btn-menu, #hm-seite, #weather-chip, #hm-audio-popover, .hm-save-backdrop, #hm-einstellungen')) return;
     menueAuf(false);
     einstAuf(false);
     zielPanel.hidden = true;
     zielKnopf.setAttribute('aria-expanded', 'false');
+    zielbrett.zu();
   }, true);
   seite.addEventListener('click', (e) => {
-    const b = e.target.closest('#weather-chip, .hm-tafel > button');
-    if (b) setTimeout(() => klappeAndereZu(b.id === 'weather-chip' ? 'wetter' : 'tafel'), 0);
+    const b = e.target.closest('.hm-tafel > button');
+    if (b) setTimeout(() => klappeAndereZu('tafel'), 0);
+  }, true);
+  status.addEventListener('click', (e) => {
+    if (e.target.closest('#weather-chip')) setTimeout(() => klappeAndereZu('wetter'), 0);
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') klappeZu(); });
 
@@ -380,6 +401,12 @@ export function init(game) {
       const x = $(id);
       if (x && x.parentNode !== status) status.append(x);
     }
+    // Jahreszeit und Wetter (P95, V01/V82): kein eigenes Schild mehr in der linken Spalte, sondern ein
+    // Feld in der Statuszeile neben Geld und Ruf. Am Handy nur das Symbol (und der Pegel an der Nordsee),
+    // ab Tablet mit Text. Der Bericht klappt weiter in der linken Spalte auf.
+    const wetterKnopf = $('weather-chip');
+    if (wetterKnopf && (wetterKnopf.parentNode !== status || status.lastElementChild !== wetterKnopf)) status.append(wetterKnopf);
+    if (wetterKnopf && !wetterKnopf.classList.contains('stat')) wetterKnopf.classList.add('stat', 'hm-wetter-stat');
     const ov = $('btn-overview');
     if (ov && ov.parentNode !== werkzeuge) werkzeuge.prepend(ov);
     if (ov && !ov.classList.contains('hm-rund')) { ov.className = 'hm-px hm-rund'; symbol(ov, 'uebersicht'); }
@@ -410,12 +437,11 @@ export function init(game) {
     const leer = !menue.querySelector('button:not([hidden])');
     if (menueBtn.hidden !== leer) menueBtn.hidden = leer;
 
-    const wetter = $('weather-chip');
     const wetterPanel = $('weather-panel');
     const tafel = document.querySelector('.hm-tafel');
-    const reihe = [wetter, wetterPanel, tafel, ziel, $('hm-kreativ')].filter(Boolean);   // hm-kreativ: Gestalten im Kreativmodus (P45)
+    zielbrett.ordne();   // Hafenziel, Heute (.hm-tafel), Auftrag
+    const reihe = [wetterPanel, zielbrett.brett, $('hm-kreativ')].filter(Boolean);   // hm-kreativ: Gestalten im Kreativmodus (P45)
     if (reihe.some((x, i) => seite.children[i] !== x)) reihe.forEach((x) => seite.append(x));
-    if (wetter && !wetter.classList.contains('hm-chip')) wetter.classList.add('hm-px', 'hm-chip');
     if (wetterPanel && !wetterPanel.classList.contains('hm-tafel-px')) wetterPanel.classList.add('hm-px', 'hm-tafel-px');
     const tk = tafel?.querySelector(':scope > button');
     if (tk && !tk.classList.contains('hm-chip')) tk.classList.add('hm-px', 'hm-chip', 'hm-tafel-knopf');

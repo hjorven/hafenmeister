@@ -26,6 +26,7 @@
 
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bildMaler } from './logbuch-bild.js';
+import { haptic } from './touch-view.js';
 
 const BUERO = new Set(['hafenmeister', 'hafenbuero']);
 const HALTEN_MS = 500;        // so lange auf das Büro drücken, bis das Horn tönt
@@ -44,7 +45,6 @@ export function init(game) {
   const canvas = game.canvas;
   const cam = game.camera;
   const sfx = (name, opts) => { try { game.audio?.sfx?.(name, opts); } catch { /* ohne Ton weiter */ } };
-  const haptic = (ms) => { try { navigator.vibrate?.(ms); } catch { /* egal */ } };
   const lokal = (e) => {
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };

@@ -411,7 +411,12 @@ export function init(game) {
       });
     }
 
-    // Angebote (Services)
+    // Angebote (Services). P93: "Wechsel erst im Winter" steht für sich, nicht hinter "braucht"
+    const WINTER = 'Wechsel erst im Winter';
+    const gesperrtText = (fehlt) => {
+      const rest = fehlt.filter((f) => f !== WINTER);
+      return [rest.length ? `braucht ${rest.join(', ')}` : null, fehlt.includes(WINTER) ? (rest.length ? 'Wechsel erst im Winter' : WINTER) : null].filter(Boolean).join('; ');
+    };
     const schaetzText = (sch) => (sch?.proTag > 0 ? `Bringt an einem Tag wie gestern etwa ${sch.proTag} € mehr${sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.` : null);
     for (const x of game.services?.liste?.() ?? []) {
       const p = x.naechste;
@@ -423,12 +428,14 @@ export function init(game) {
       out.push({
         key: `angebot:${x.id}`, art: 'angebot', id: x.id, name: `${x.stufe > 0 ? p.def.name : x.name}${p.umbau ? ` statt ${p.umbau.name}` : ''}`, kosten: p.kosten,
         ausbau: x.stufe > 0,
-        gesperrt: p.freigeschaltet ? null : `braucht ${p.fehlt.join(', ')}`,
+        gesperrt: p.freigeschaltet ? null : gesperrtText(p.fehlt),
         kurz: '',
         wunsch,
         // P23: Entweder-oder (F3) und Schätzung, was der Bau an einem Tag wie gestern bringt (F9)
         nutzen: [x.kurz, w, wunsch ? `Gäste wünschen sich ${WUNSCH_TEXTE[wunsch].mit}, das hebt ihre Note.` : null,
           p.umbau ? (p.umbau.auf > 0 ? `${p.umbau.platzName}: ${p.umbau.name} wird dafür zu ${p.umbau.aufName} zurückgebaut.` : `${p.umbau.platzName}: ${p.umbau.name} macht dafür Platz.`)
+            // P93: Wahl ab Stufe 7, Wechsel nur im Winter für einen Teil des Preises
+            + (p.umbau.winter ? ` Wechseln geht nur im Winter und kostet ${p.umbau.umbauAnteil === 0.5 ? 'die Hälfte' : `${Math.round(p.umbau.umbauAnteil * 100)} %`}.` : '')
             : x.oder && !x.oder.gebaut ? x.oder.text : null,
           schaetzText(game.services.schaetzung?.(x.id))].filter(Boolean),
         ort: s ? () => serviceOrt(s, p.stufe) : null,

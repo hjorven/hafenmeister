@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { abendStand, ruhigerAbend, serieZaehlen, stimmungState, SERIE_LAENGE } from '../web/js/features/stimmung-regeln.js';
 import { audio, SOUNDS } from '../web/js/audio/audio.js';
+import { waehleThema } from '../web/js/audio/musik.js';
 
 const boot = (id, x = {}) => ({ id, status: 'moored', paid: true, pendingFee: 0, ...x });
 const hafen = (boote, x = {}) => ({ phase: 'evening', day: 4, queue: [], boats: Object.fromEntries(boote.map((b) => [b.id, b])), ...x });
@@ -99,14 +100,16 @@ test('Ton: neue Klänge sind da, ruhige Musik schaltet nur abends um', () => {
   audio.setFest(false);
   audio.setPhase('tag');
   audio.setRuhig(true);
-  assert.equal(audio._musProg().padCut, undefined);   // tagsüber bleibt die Tagesmusik
+  const thema = () => waehleThema(audio._musLageWerte());
+  assert.deepEqual(thema(), { meer: 'ostsee', id: 'mittag', ruhig: false });   // tagsüber bleibt die Tagesmusik
   audio.setPhase('abend');
-  assert.equal(audio._musProg().padCut, 650);         // abends warm
+  assert.deepEqual(thema(), { meer: 'ostsee', id: 'abend', ruhig: true });     // abends warm (P101: Abend-Thema, ruhige Fassung)
   audio.setWeather('sturm');
-  assert.notEqual(audio._musProg().padCut, 650);      // Sturm geht vor
+  assert.equal(thema().id, 'sturm');                                            // Sturm geht vor
   audio.setWeather('ruhig');
   audio.setRuhig(false);
-  assert.notEqual(audio._musProg().padCut, 650);
+  assert.equal(thema().ruhig, false);
+  audio.setPhase('tag');
   // Grundton der Serie liegt eine Lage über der Melodie, auch ohne laufende Musik
   const [root, q] = audio._serieAkkord();
   assert.ok(root >= 74 && root <= 85, String(root));

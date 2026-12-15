@@ -733,7 +733,7 @@ export function initBesuche(game, services) {
     const tag = game.state?.tag ?? 1;
     const l = z.laufend?.werft;
     const von = l && tag >= l.von && tag <= l.bis ? l.von : z.besuche?.werft != null && z.besuche.werft <= tag ? z.besuche.werft : tag - 1;
-    return `xl:${werftModell(von, services.stufeVon('werft'))}`;
+    return `xl:${werftModell(von, services.stufeVon('werft'), { trad: services.stufeVon('traditionswerft') > 0 })}`;
   }
   function schiffeFuer(id) {
     if (id === 'werft' && aktiv.has(id)) {
@@ -803,7 +803,8 @@ export function initBesuche(game, services) {
 
   const sturm = () => /sturm|storm/i.test(String(game.events?.current?.id ?? ''));
   // Abfahrten der Inselfähre heute (P71): aus der gebauten Stufe des Fährhafens (services.faehre)
-  const fahrtenHeute = () => services.besuchVon?.('faehre')?.fahrten ?? 2;
+  // dazu die vierte Tour der Ausflugsfahrten (P93), wenn sie statt des Autodecks gebaut sind
+  const fahrtenHeute = () => (services.besuchVon?.('faehre')?.fahrten ?? 2) + (services.besuchVon?.('ausflugsfahrten')?.fahrten ?? 0);
 
   game.on('day:start', () => { heute = besucheHeute(); });
   game.on('services:gebaut', () => { heute = besucheHeute(); });

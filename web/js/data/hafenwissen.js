@@ -69,6 +69,15 @@ export const WISSEN = [
       '.llll.llll.llll.', '................', '................', '................'],
   },
   {
+    id: 'hafensignal', gruppe: 'lichter', name: 'Hafensignal',
+    text: 'Drei Lichter übereinander an der Einfahrt großer Häfen. Rot heißt: nicht einlaufen, gerade kommen Schiffe heraus. Grün heißt: frei. Wer warten muss, liegt so lange draußen auf der Reede.',
+    wo: 'An der Westmole, ab Stufe 5, wenn es zum ersten Mal Rot zeigt.',
+    bild: [
+      '......kkkk......', '.....kkkkkk.....', '....hkrrrrkh....', '.....kkkkkk.....', '....hkrrrrkh....', '.....kkkkkk.....',
+      '....hkrrrrkh....', '.....kkkkkk.....', '.......ww.......', '.......rr.......', '.......ww.......', '.......rr.......',
+      '......ssss......', '....ssssssss....', 'lllllllllllllll.', '.llll.llll.llll.'],
+  },
+  {
     id: 'leuchtfeuer', gruppe: 'lichter', name: 'Leuchtfeuer',
     text: 'Jeder Leuchtturm hat seine Kennung. Dieser blitzt einmal alle sechs Sekunden („Fl 6s“). So weiß man nachts, welcher Turm es ist.',
     wo: 'Nachts an Küsten mit Leuchtturm.',

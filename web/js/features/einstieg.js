@@ -20,6 +20,7 @@ import { regelnBereit } from './regeln-bereit.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { rulesFromEconomy } from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
+import { installState, promptInstall } from '../save/pwa.js';
 
 // Welchen Anteil der Rundgang am Abend von liegen gelassenen Münzen holt (Balancing, nicht fest im Text)
 const REGELN = rulesFromEconomy(ECONOMY);
@@ -173,12 +174,36 @@ export const HINWEISE = {
     // Am Meldeplatz unten steht nur kurz: Es muss allein erklären, was der Ruf ist und wie er entsteht
     kurz: `Jeder Gast bewertet beim Ablegen, bis 5 für erfüllte Wünsche und einen guten Platz. Dein Ruf oben ist der Schnitt ${RUF_TAGE}.`,
   },
+  // Home-Bildschirm (P95, V77): einmal je Gerät nach dem ersten Spieltag, nie beim Start. iPhone/iPad: Safari
+  // kann es nicht selbst anbieten, darum der Weg über Teilen; Android/Chrome: Knopf mit dem Dialog des Browsers.
+  homescreen: {
+    titel: 'Hafen auf den Home-Bildschirm',
+    text: 'Tipp in Safari unten auf Teilen, dann auf „Zum Home-Bildschirm“. Dann startet dein Hafen wie eine App, im ganzen Bild und auch ohne Netz, und Safari löscht den Spielstand nicht nach ein paar Tagen Pause.',
+    kurz: 'Teilen, dann „Zum Home-Bildschirm“: startet wie eine App, auch ohne Netz.',
+  },
+  // Tagesziele (P95, V02): Stufe 1 bekommt sie erst an Tag 3, nach dem Einstieg; dann erklärt sie dieser Tipp einmal
+  tagesziele: {
+    titel: 'Jetzt gibt es Tagesziele',
+    text: 'Ab heute liegen jeden Morgen drei Ziele zur Wahl, leicht, mittel und schwer. Tipp auf das Schild, nimm eins: Es zählt nur, was du selbst tust. Fünf geschaffte Tage in einer Woche bringen den Stern der Woche.',
+    kurz: 'Jeden Morgen ein Ziel zur Wahl. Es zählt nur, was du selbst tust.',
+  },
+  app: {
+    titel: 'Hafen als App',
+    text: 'Leg den Hafen auf deinen Home-Bildschirm: Er startet wie eine App, im ganzen Bild und auch ohne Netz.',
+    kurz: 'Als App auf den Home-Bildschirm: startet im ganzen Bild, auch ohne Netz.',
+    knopf: 'Als App installieren',
+  },
   stammgast: {
     titel: 'Ein neuer Stammgast',
     text: 'Ein Gast war sehr zufrieden und kommt wieder: gleiches Boot, gleicher Name, gleiche Wünsche. Ab dem fünften Besuch kannst du ihn als Dauerlieger behalten.',
     kurz: 'Ein zufriedener Gast kommt wieder. Ab dem fünften Besuch kann er Dauerlieger werden.',
   },
 };
+
+/** Stufe 1 vor Tag ECONOMY.tagesziele.abTag: noch keine Tagesziele (P95, V02, features/tagesziele.js neueKarten). */
+export function ersteTageOhneZiele(state) {
+  return (state.stage ?? 1) <= 1 && (state.day ?? 1) < (ECONOMY.tagesziele?.abTag ?? 1);
+}
 
 /** Ereignis aus der Simulation -> Hinweis (oder null). */
 export function hinweisFuer(name, d = {}) {
@@ -464,7 +489,8 @@ export async function init(game) {
       muenzen: Object.values(s.boats).some((b) => b.status === 'moored' && b.pendingFee > 0),
       bauenSichtbar: sichtbar(document.getElementById('btn-build')),
       tafelSichtbar: sichtbar(document.querySelector('.hm-tafel > button')),
-      ohneZiele: QUER.matches,
+      // Stufe 1: die Tagesziele kommen erst an Tag ECONOMY.tagesziele.abTag (P95, V02); dann erklärt sie ein Tipp beim ersten Mal
+      ohneZiele: QUER.matches || ersteTageOhneZiele(s),
       // Karte oder Baumodus offen: keine neuen Hinweise darüberlegen
       karteOffen: document.body.classList.contains('card-open') || document.body.classList.contains('building'),
     };
@@ -722,6 +748,27 @@ export async function init(game) {
     const e = st() && einstiegState(st());
     if (e?.fertig) merkeHinweis(e, hinweisFuer('gaestebuch:bewertung', d), offeneHinweise);
   });
+  // Home-Bildschirm (P95, V77): nach dem ersten Spieltag, wenn der Abschluss zu ist; nur am Touchgerät, das den
+  // Hafen nicht schon als App zeigt, und je Gerät nur einmal (nicht je Spielstand)
+  // Erste Tagesziele in Stufe 1 (P95, V02): der Einstieg konnte sie noch nicht zeigen
+  game.on('sim:dayStart', () => setTimeout(() => {
+    const e = st() && einstiegState(st());
+    if (!e?.fertig || e.erledigt?.includes('ziele') || (st().stage ?? 1) > 1 || ersteTageOhneZiele(st())) return;
+    if (!game.tagesziele?.karten?.().length || game.tagesziele.gewaehlt?.()) return;
+    merkeHinweis(e, 'tagesziele', offeneHinweise);
+  }, 0));
+  const HOME_KEY = 'hm-homescreen-tipp';
+  game.on('tagesabschluss:fertig', () => {
+    const e = st() && einstiegState(st());
+    if (!e?.fertig || !TOUCH || (st().day ?? 1) < 2) return;
+    let schon = false;
+    try { schon = localStorage.getItem(HOME_KEY) === '1'; } catch { /* privat: dann jedes Mal je Spielstand */ }
+    if (schon) return;
+    const stand = installState();
+    const id = stand === 'ios-anleitung' ? 'homescreen' : stand === 'bereit' ? 'app' : null;
+    if (!id || !merkeHinweis(e, id, offeneHinweise)) return;
+    try { localStorage.setItem(HOME_KEY, '1'); } catch { /* egal */ }
+  });
   function schliesseHinweis() {
     if (!aktuell?.startsWith('hinweis:')) return;
     zeige(null);
@@ -739,7 +786,8 @@ export async function init(game) {
       // Solange eine andere Meldung vorgeht, wartet der Tipp ausgeblendet
       tipp.hidden = !ruhig || !darf();
       const id = aktuell.slice(8);
-      const zielEl = id === 'stufe' ? document.getElementById('btn-build') : id === 'ruf' ? document.getElementById('rep') : null;
+      const zielEl = id === 'stufe' ? document.getElementById('btn-build') : id === 'ruf' ? document.getElementById('rep')
+        : id === 'tagesziele' ? document.querySelector('.hm-tafel > button') : null;
       k = zielEl ? domKreis(zielEl, 6) : null;
       // Passt der Tipp nirgends hin, ohne Knöpfe zu verdecken, wartet er (seine Zeit läuft nicht ab)
       if (!tipp.hidden && !lege(k)) tipp.hidden = true;
@@ -773,6 +821,13 @@ export async function init(game) {
     const w = document.createElement('button');
     w.type = 'button'; w.className = 'weiter'; w.textContent = 'Verstanden';
     w.addEventListener('click', schliesseHinweis);
+    if (t.knopf) {
+      const a = document.createElement('button');
+      a.type = 'button'; a.className = 'weiter'; a.textContent = t.knopf;
+      a.addEventListener('click', () => { schliesseHinweis(); promptInstall().catch(() => {}); });
+      w.textContent = 'Später';
+      kn.append(a);
+    }
     kn.append(w);
     tipp.append(z, h, p, pk, kn);
     tipp.hidden = true;   // hinweisTakt legt ihn hin und zeigt ihn
