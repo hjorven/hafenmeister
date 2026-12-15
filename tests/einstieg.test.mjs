@@ -91,9 +91,9 @@ test('Hinweise beim ersten Mal: Zuordnung und nur einmal je Spielstand', () => {
   assert.equal(hinweisFuer('sim:turnedAway', { reason: 'queueFull' }), 'voll');
   assert.equal(hinweisFuer('sim:turnedAway', { reason: 'rebuild' }), null, 'Umbau ist kein Fehler des Spielers');
   assert.equal(hinweisFuer('sim:stageReady', { stage: 2 }), 'stufe');
-  assert.equal(hinweisFuer('stammgast:neu', {}), 'stammgast');
+  assert.equal(hinweisFuer('stammgast:neu', {}), null, 'neuer Stammgast steht in der Abendzeile (P94)');
   assert.equal(hinweisFuer('gaestebuch:bewertung', { id: 3, note: 4.5 }), 'ruf');
-  for (const id of ['geduld', 'voll', 'stufe', 'stammgast', 'ruf']) {
+  for (const id of ['geduld', 'voll', 'stufe', 'versorgung', 'ruf']) {
     assert.ok(HINWEISE[id].titel && HINWEISE[id].text && HINWEISE[id].kurz, id);
   }
   const e = einstiegState({});

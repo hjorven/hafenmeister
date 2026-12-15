@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "16f0a13"
+  "commit": "e3dbaa7"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1864,7 +1864,10 @@
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": []
+   "bilder": [
+    152,
+    153
+   ]
   },
   {
    "id": "P92",
@@ -1906,12 +1909,14 @@
    "id": "P94",
    "titel": "Meldungsbudget und Abendzeile",
    "inhalt": "Regel: je Spieltag bei 1x höchstens so viele Meldungen wie heute, eine neue Art nur, wenn eine alte dafür zusammengelegt wird (Messung mit tools/pruefwelle/ueberladung.cjs); Dauerlieger-, Stammgast- und Gästepost-Hinweise als eine Abendzeile im Tagesabschluss; keine weiteren Gästewünsche",
-   "thread": "neu",
+   "thread": "erledigt 15.12. (PR 551): Liste MELDUNGSARTEN mit Budget 28 (post raus, hafensignal aus P91 rein) und Test über alle Meldungs-ids im Code, Vergleich tools/pruefwelle/budget.cjs; Abendzeile „Im Hafenbüro“ auf Zettel und Karte des Tagesabschlusses statt Meldung „Post von …“, Stammgast-Tipp und vier Dauerlieger-Hinweisen (meldungen.md)",
    "welle": 7,
-   "prs": [],
+   "prs": [
+    551
+   ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2049,7 +2054,10 @@
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "offen",
-   "bilder": []
+   "bilder": [
+    154,
+    155
+   ]
   },
   {
    "id": "P105",
@@ -5108,11 +5116,11 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 5,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 1,
+    "offen": 0,
     "entfaellt": 0,
     "alle": 5
    }
@@ -5147,11 +5155,11 @@
   }
  ],
  "gesamt": {
-  "erledigt": 85,
+  "erledigt": 86,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 20,
+  "offen": 19,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6988,36 +6996,68 @@
    "datum": "2026-12-15",
    "quelle": "musik-p101/handy-ton-feld-spielt.png",
    "nr": 151
+  },
+  {
+   "datei": "p91-pr540-pc-rot-reede.jpg",
+   "pakete": [
+    "P91"
+   ],
+   "titel": "Hafensignal Rot: Boote warten auf der Reede, Tafel mit Vorrang",
+   "pr": 540,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "hafensignal/pc-1-rot-reede.png",
+   "nr": 152
+  },
+  {
+   "datei": "p91-pr540-handy-mast-nah.jpg",
+   "pakete": [
+    "P91"
+   ],
+   "titel": "Signalmast an der Mole am Handy",
+   "pr": 540,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "hafensignal/handy-4-mast-nah.png",
+   "nr": 153
+  },
+  {
+   "datei": "p104-pr552-pc-vorher-nachher.jpg",
+   "pakete": [
+    "P104"
+   ],
+   "titel": "Stufe erreicht: Vorher und nachher mit Zahlen",
+   "pr": 552,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "momente-p104/pc-2-vorher-nachher.png",
+   "nr": 154
+  },
+  {
+   "datei": "p104-pr552-handy-moment.jpg",
+   "pakete": [
+    "P104"
+   ],
+   "titel": "Moment-Band am Handy: Stirnplatz frei gehalten",
+   "pr": 552,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "momente-p104/handy-1-moment-stirnplatz.png",
+   "nr": 155
   }
  ],
  "neueBilder": [
+  155,
+  153,
   151,
   150,
   149,
   148,
   146,
   145,
-  143,
-  141,
-  138
+  143
  ],
  "merges": [
-  {
-   "datum": "2026-12-15",
-   "titel": "P96 Anlegen, das sich gut anfühlt",
-   "pr": 547,
-   "pakete": [
-    "P96"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Echter Hafenton (P100): Hafen aus CC0-Aufnahmen, Nordsee eigen, nah und fern",
-   "pr": 543,
-   "pakete": [
-    "P100"
-   ]
-  },
   {
    "datum": "2026-12-14",
    "titel": "Zielbrett mit drei Plätzen: Hafenziel, Heute mit Stern der Woche, Auftrag (P92)",
@@ -7091,6 +7131,18 @@
    "datum": "2026-12-14",
    "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
    "pr": 533,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
+   "pr": 532,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
+   "pr": 531,
    "pakete": []
   }
  ]

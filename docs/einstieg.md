@@ -40,10 +40,11 @@ Nach dem Einstieg erscheint jeder dieser Hinweise einmal pro Spielstand (gemerkt
 | Ein Boot ist weitergefahren | `sim:turnedAway` mit `reason: 'patience'` | keiner |
 | Kein Platz an den Bojen | `sim:turnedAway` mit `reason: 'queueFull'` | keiner |
 | Der Hafen kann wachsen | `sim:stageReady` | Knopf „Bauen“ |
-| Ein neuer Stammgast | `stammgast:neu` | keiner |
 | Versorgung für heute voll | `hafenzeichen:voll` | keiner |
 | Hafen voll: ins Päckchen | `paeckchen:moeglich` | keiner |
 | Gäste bewerten deinen Hafen (J5) | `gaestebuch:bewertung`, nur wenn der Einstieg schon fertig ist: Der Tipp steht dann, während die Blase über dem ablegenden Boot zu sehen ist. Eine Abreise mitten im Einstieg zählt nicht, sonst käme der Tipp viel später ohne Blase. Die Tage nennt der Text aus `economy.js` `ruf.tage`. | Ruf oben (`#rep`) |
+
+Ein neuer Stammgast ist seit P94 kein Tipp mehr, er steht abends in der Abendzeile des Tagesabschlusses ([meldungen.md](meldungen.md#meldungsbudget-und-abendzeile-p94)).
 
 Sturm und Winter stehen nicht in der Liste: Beide erklärt das Ereignisschild (`events/banner.js`) bei jedem Auftreten.
 
