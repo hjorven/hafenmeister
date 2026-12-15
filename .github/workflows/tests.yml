@@ -95,7 +95,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { projekt: handy, teil: 1, teile: 1 }
+          - { projekt: handy, teil: 1, teile: 2 }
+          - { projekt: handy, teil: 2, teile: 2 }
           - { projekt: handy-quer, teil: 1, teile: 1 }
           - { projekt: tablet, teil: 1, teile: 2 }
           - { projekt: tablet, teil: 2, teile: 2 }
