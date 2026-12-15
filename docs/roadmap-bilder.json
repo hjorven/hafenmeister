@@ -1694,6 +1694,28 @@
    "geraet": "handy",
    "datum": "2026-12-15",
    "quelle": "hafensignal/handy-4-mast-nah.png"
+  },
+  {
+   "datei": "p104-pr552-pc-vorher-nachher.jpg",
+   "pakete": [
+    "P104"
+   ],
+   "titel": "Stufe erreicht: Vorher und nachher mit Zahlen",
+   "pr": 552,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "momente-p104/pc-2-vorher-nachher.png"
+  },
+  {
+   "datei": "p104-pr552-handy-moment.jpg",
+   "pakete": [
+    "P104"
+   ],
+   "titel": "Moment-Band am Handy: Stirnplatz frei gehalten",
+   "pr": 552,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "momente-p104/handy-1-moment-stirnplatz.png"
   }
  ]
 }
