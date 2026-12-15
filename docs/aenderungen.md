@@ -10,6 +10,11 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
+- Mehr Hafen im Handy-Bild: Jahreszeit und Wetter stehen jetzt als kleines Symbol oben neben Geld und Ruf (an der Nordsee mit dem Pegel), kein eigenes Schild mehr. Tippen öffnet den Wetterbericht wie bisher. Am PC und Tablet steht dort weiter das Wort, zum Beispiel „Frühling“.
+- Am Handy hochkant liegen Ausbau, „Heute“ und Auftrag nebeneinander in einer Zeile statt in drei Zeilen untereinander. Ihre Tafeln klappen direkt darunter auf.
+- Die Zeitsteuerung am Handy hochkant ist flacher: oben die vier Tempo-Knöpfe, darunter klein „Tag 3“ und der Tagesbalken.
+- Ein neuer Hafen beginnt ruhiger: Tagesziele gibt es in der ersten Stufe erst ab Tag 3, und das Ausbau-Schild erscheint erst, wenn der erste Gast gezählt ist. Am dritten Tag erklärt ein kurzer Tipp die Tagesziele.
+- Am Handy oder Tablet zeigt das Spiel nach dem ersten Spieltag einmal, wie man den Hafen auf den Home-Bildschirm legt (iPhone: Teilen, dann „Zum Home-Bildschirm“; Android: Knopf „Als App installieren“).
 - Anlegen fühlt sich besser an: Beim Abbremsen spritzt Gischt am Bug, am Steg federt das Boot vom Fender zurück, die Fender drücken sich ein, und Wasser schwappt mit einem dumpfen Stoß. Die Leinen fliegen mit einem Wurfknoten im Bogen an Land, hängen kurz lose und werden dichtgeholt; eine Leine aus dem Wasser tropft. Nach einem kurzen Halt springt die Münze mit leisem Klang auf.
 - "Passt!": Legst du ein Boot in eine Box, in die es auf wenige Zentimeter passt, gibt es ein eigenes Schild und einen eigenen Klang, in der letzten freien Box sogar "Passt! Letzte Box".
 - Langes Kielwasser: Hinter fahrenden Booten bleibt eine helle Spur im Wasser, so sieht man von oben, wer wohin gefahren ist.
