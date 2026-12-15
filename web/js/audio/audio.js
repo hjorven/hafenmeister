@@ -3,6 +3,7 @@
 // Der Hafen (Wellen, Brandung, Möwen, Wind, Regen, ferner Diesel) klingt aus echten Aufnahmen
 // mit freier Lizenz (CC0, Herkunft in klaenge/QUELLEN.md, zusammen unter 1 MB). Alles andere
 // (Oberfläche, Münzen, Hörner, Glocken, Musik) wird zur Laufzeit mit der Web Audio API erzeugt (P100).
+// Die Musik spielt eigene Themen in Varianten (P101, musik.js und themen.js, docs/musik.md).
 //
 // main.js lädt diese Datei automatisch und ruft init(game) auf. Danach:
 //   game.audio.play('muenze');    // oder ohne Import: game.emit('sound', 'muenze')
@@ -21,16 +22,17 @@
 //
 // Details und Liste aller Klänge: web/js/audio/README.md
 
+import { MusikMaschine, tageszeitAus } from './musik.js';
+
 const STORAGE_KEY = 'hafenmeister.audio.v1';
 const DEFAULTS = Object.freeze({ master: 0.8, musik: 0.5, atmo: 0.7, effekte: 0.8, stumm: false });
 const VOLUME_KEYS = ['master', 'musik', 'atmo', 'effekte'];
 const BUSES = ['musik', 'atmo', 'effekte'];
 const MAX_VOICES = 24;
 const SFX_GAIN = 2.2; // Effekte sind leise gebaut, hier auf Spielniveau angehoben
-const MUSIC_GAIN = 3;
+const MUSIC_GAIN = 4;
 
 const rand = (a, b) => a + Math.random() * (b - a);
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 // Regler 0..1 auf Lautstärke abbilden, damit sich der Regler gleichmäßig anfühlt.
@@ -85,97 +87,13 @@ const HAEUFIG = {
   'leine-einrasten': 20, anlegen: 30, eintrag: 30, bewertung: 15, platsch: 40,
 };
 const HAEUFIG_LAUT = 0.75;
-const SELTEN = { stufe: 1.2, erfolg: 1.15, stufenziel: 1.15, stammgast: 1.1, fertig: 1.1 };
+const SELTEN = { stufe: 1.2, erfolg: 1.15, stufenziel: 1.15, moment: 1.1, stammgast: 1.1, fertig: 1.1 };
 
 const TAGESZEIT = {
   tag: { gull: 1, vol: 1 },
   abend: { gull: 0.35, vol: 0.9 },
   nacht: { gull: 0, vol: 0.75 },
 };
-
-// ---------------------------------------------------------------------------
-// Musik: 6/8-Takt, leichte Seemannslied-Stimmung, D-Dur
-// ---------------------------------------------------------------------------
-
-const DUR = [0, 4, 7];
-const MOLL = [0, 3, 7];
-const DUR7 = [0, 4, 7, 11]; // großer Septakkord: weich und warm (ruhiger Abend)
-const MOLL7 = [0, 3, 7, 10];
-const PENTA_DUR = [62, 64, 66, 69, 71]; // D E Fis A H
-const PENTA_MOLL = [62, 65, 67, 69, 72]; // D F G A C
-
-const MUSIK = {
-  tag: {
-    e: 0.21, pad: 0.03, pluck: 0.85, bass: 0.2, pulse: false, melody: 0.9, scale: PENTA_DUR,
-    chords: [[62, DUR], [67, DUR], [62, DUR], [69, DUR], [71, MOLL], [67, DUR], [62, DUR], [69, DUR]],
-  },
-  abend: {
-    e: 0.26, pad: 0.035, pluck: 0.35, bass: 0.17, pulse: false, melody: 0.7, scale: PENTA_DUR,
-    chords: [[71, MOLL], [67, DUR], [62, DUR], [69, DUR]],
-  },
-  nacht: {
-    e: 0.3, pad: 0.03, pluck: 0, bass: 0.13, pulse: false, melody: 0.45, scale: PENTA_DUR,
-    chords: [[62, DUR], [71, MOLL], [67, DUR], [62, DUR]],
-  },
-  sturm: {
-    e: 0.19, pad: 0.03, pluck: 0, bass: 0.13, pulse: true, melody: 0.5, scale: PENTA_MOLL,
-    chords: [[62, MOLL], [70, DUR], [65, DUR], [69, DUR]],
-  },
-  // Ruhiger Abend (P46, features/stimmung.js): alles kassiert, alle versorgt. Langsamer, Septakkorde,
-  // weichere Fläche hinter einem tieferen Filter, sparsam gezupft
-  ruhig: {
-    e: 0.3, pad: 0.045, padCut: 650, pluck: 0.3, bass: 0.15, pulse: false, melody: 0.6, scale: PENTA_DUR,
-    chords: [[62, DUR7], [67, DUR7], [71, MOLL7], [69, DUR]],
-  },
-  // Hafenfest (P38, features/hafenfest.js): Kapelle auf der Bühne, schneller und zum Schunkeln
-  fest: {
-    e: 0.16, pad: 0.025, pluck: 1, bass: 0.22, pulse: true, melody: 1, scale: PENTA_DUR,
-    chords: [[62, DUR], [67, DUR], [69, DUR], [62, DUR], [67, DUR], [62, DUR], [69, DUR], [62, DUR]],
-  },
-};
-
-// Nordsee (P89): eigene Musikfarbe, "rau, weit, warm". G-Dur statt D-Dur, etwas langsamer, ein
-// Akkordeon spielt die Melodie (statt der Flöte), darunter ein leiser Bordun aus Grundton und Quinte wie
-// beim Shanty. Abends und nachts e-Moll-Farben. Gewählt mit audio.setRevier('nordsee').
-const PENTA_G = [67, 69, 71, 74, 76]; // G A H D E
-const PENTA_A_MOLL = [69, 72, 74, 76, 79]; // A C D E G
-const MUSIK_NORDSEE = {
-  tag: {
-    e: 0.24, pad: 0.022, pluck: 0.55, bass: 0.18, drone: 0.05, pulse: false, melody: 0.9, scale: PENTA_G, stimme: 'akkordeon',
-    chords: [[67, DUR], [72, DUR], [67, DUR], [74, DUR], [64, MOLL], [72, DUR], [67, DUR], [74, DUR]],
-  },
-  abend: {
-    e: 0.28, pad: 0.03, pluck: 0.3, bass: 0.16, drone: 0.05, pulse: false, melody: 0.75, scale: PENTA_G, stimme: 'akkordeon',
-    chords: [[64, MOLL], [72, DUR], [67, DUR], [74, DUR]],
-  },
-  nacht: {
-    e: 0.32, pad: 0.028, pluck: 0, bass: 0.12, drone: 0.04, pulse: false, melody: 0.45, scale: PENTA_G, stimme: 'akkordeon',
-    chords: [[67, DUR], [64, MOLL], [72, DUR], [67, DUR]],
-  },
-  sturm: {
-    e: 0.2, pad: 0.03, pluck: 0, bass: 0.13, drone: 0.05, pulse: true, melody: 0.5, scale: PENTA_A_MOLL, stimme: 'akkordeon',
-    chords: [[69, MOLL], [67, DUR], [65, DUR], [64, DUR]],
-  },
-  ruhig: {
-    e: 0.32, pad: 0.04, padCut: 600, pluck: 0.25, bass: 0.14, drone: 0.04, pulse: false, melody: 0.6, scale: PENTA_G, stimme: 'akkordeon',
-    chords: [[67, DUR7], [72, DUR7], [64, MOLL7], [74, DUR]],
-  },
-  // Fest an der Nordsee (Kutterkorso, eigenes Hafenfest): Shanty zum Schunkeln
-  fest: {
-    e: 0.17, pad: 0.02, pluck: 1, bass: 0.22, drone: 0, pulse: true, melody: 1, scale: PENTA_G, stimme: 'akkordeon',
-    chords: [[67, DUR], [72, DUR], [74, DUR], [67, DUR], [72, DUR], [67, DUR], [74, DUR], [67, DUR]],
-  },
-};
-
-// Rhythmen für einen 6/8-Takt: [Achtel-Position, Länge in Achteln]
-const RHYTHMEN = [
-  [[0, 2], [2, 1], [3, 3]],
-  [[0, 3], [3, 2], [5, 1]],
-  [[0, 1], [1, 1], [2, 1], [3, 3]],
-  [[0, 2], [2, 1], [3, 2], [5, 1]],
-  [[0, 3], [3, 3]],
-];
-const SCHLUSS = [[[0, 6]], [[0, 3], [3, 3]]];
 
 // ---------------------------------------------------------------------------
 // Effekte
@@ -221,6 +139,7 @@ export const SOUNDS = {
   abendruhe: { label: 'Ruhiger Abend (Lichterketten an)', wet: 0.55, gap: 3 },
   stammgast: { label: 'Neuer Stammgast', wet: 0.4, gap: 1 },
   stufenziel: { label: 'Stufenziel erreicht', wet: 0.4, gap: 2 },
+  moment: { label: 'Moment im Hafen (P104: Voll, Stirnplatz, Päckchen, Serie)', wet: 0.5, gap: 2 },
   miau: { label: 'Hafenkatze miaut (antippen)', wet: 0.15, gap: 0.5 },
   wuff: { label: 'Hafenhund bellt (antippen)', wet: 0.2, gap: 0.5 },
   reiher: { label: 'Graureiher fliegt auf', wet: 0.3, gap: 0.8 },
@@ -248,7 +167,7 @@ class HafenAudio {
   constructor() {
     this.supported = typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
     this.settings = typeof window !== 'undefined' ? loadSettings() : { ...DEFAULTS };
-    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3, nacht: 0, revier: 'ostsee', nebel: 0, regen: 0, naehe: 0.6 };
+    this.state = { phase: 'tag', wetter: 'ruhig', stufe: 1, boote: 3, nacht: 0, uhrzeit: null, grossschiff: false, revier: 'ostsee', nebel: 0, regen: 0, naehe: 0.6 };
     this._aufn = null;   // geladene Aufnahmen (AUFNAHMEN), erst nach der ersten Berührung
     this.ctx = null;
     this._initialized = false;
@@ -385,7 +304,7 @@ class HafenAudio {
   setPhase(phase) {
     if (!TAGESZEIT[phase] || phase === this.state.phase) return;
     this.state.phase = phase;
-    if (this._mus) this._mus.pendingChange = true;
+    this._musLage();
     this._emit();
   }
 
@@ -393,7 +312,7 @@ class HafenAudio {
   setRuhig(an) {
     if (!!an === !!this.state.ruhig) return;
     this.state.ruhig = !!an;
-    if (this._mus) this._mus.pendingChange = true;
+    this._musLage();
     this._emit();
   }
 
@@ -402,7 +321,7 @@ class HafenAudio {
     const r = revier === 'nordsee' ? 'nordsee' : 'ostsee';
     if (r === this.state.revier) return;
     this.state.revier = r;
-    if (this._mus) this._mus.pendingChange = true;
+    this._musLage();
     this._emit();
   }
 
@@ -410,20 +329,36 @@ class HafenAudio {
   setFest(an) {
     if (!!an === !!this.state.fest) return;
     this.state.fest = !!an;
-    if (this._mus) this._mus.pendingChange = true;
+    this._musLage();
   }
 
   setWeather(wetter) {
     if (!WETTER[wetter] || wetter === this.state.wetter) return;
     this.state.wetter = wetter;
-    if (this._mus) this._mus.pendingChange = true;
+    this._musLage();
     if (this._amb) this._amb.next.wind = 0;
     this._emit();
   }
 
   /** Dunkelheit 0 (Tag) bis 1 (Nacht) aus dem Licht der Landschaft: nachts schweigen die Möwen, der Hafen wird leiser. */
   setNacht(n) {
-    if (Number.isFinite(n)) this.state.nacht = clamp(n, 0, 1);
+    if (!Number.isFinite(n)) return;
+    this.state.nacht = clamp(n, 0, 1);
+    this._musLage();
+  }
+
+  /** Uhrzeit in Stunden aus dem Licht (Morgen- oder Mittagsthema der Musik, P101) */
+  setUhrzeit(h) {
+    if (!Number.isFinite(h)) return;
+    this.state.uhrzeit = ((h % 24) + 24) % 24;
+    this._musLage();
+  }
+
+  /** Großschiff (XXL) liegt im Hafen: die Musik bekommt einen tiefen Grundton (V50) */
+  setGrossschiff(an) {
+    if (!!an === !!this.state.grossschiff) return;
+    this.state.grossschiff = !!an;
+    this._musLage();
   }
 
   /** Wetter-Einzelheiten aus 'weather': nebel und regen je 0..1 (Nebelhorn, Regen auf der Persenning). */
@@ -439,10 +374,11 @@ class HafenAudio {
     if (this._atmoLp && this.ctx) this._atmoLp.frequency.setTargetAtTime(3000 * Math.pow(6, this.state.naehe), this.ctx.currentTime, 0.4);
   }
 
-  /** stufe: Ausbaustufe 1..5, boote: Anzahl Boote im Hafen. Steuert, wie belebt es klingt. */
+  /** stufe: Ausbaustufe 0..9, boote: Anzahl Boote im Hafen. Steuert, wie belebt es klingt. */
   setHarbor({ stufe, boote } = {}) {
-    if (typeof stufe === 'number' && isFinite(stufe)) this.state.stufe = clamp(Math.round(stufe), 1, 9);
+    if (typeof stufe === 'number' && isFinite(stufe)) this.state.stufe = clamp(Math.round(stufe), 0, 9);
     if (typeof boote === 'number' && isFinite(boote)) this.state.boote = Math.max(0, Math.round(boote));
+    this._musLage();
   }
 
   /** bus: 'master' | 'musik' | 'atmo' | 'effekte', value 0..1 */
@@ -518,7 +454,29 @@ class HafenAudio {
       el.appendChild(label);
       inputs[key] = input;
     }
+    // Was die Musik gerade spielt (P101): Stück und Instrumente, sonst wie lange der Hafen noch allein klingt
+    const musik = document.createElement('div');
+    musik.className = 'hm-audio-musik';
+    const musikText = document.createElement('span');
+    const jetzt = document.createElement('button');
+    jetzt.type = 'button';
+    jetzt.className = 'hm-audio-jetzt';
+    jetzt.textContent = 'Stück jetzt';
+    jetzt.addEventListener('click', () => { this.unlock(); this.musikJetzt(); zeigeMusik(); });
+    musik.append(musikText, jetzt);
+    el.appendChild(musik);
+    const zeigeMusik = () => {
+      const m = this.musik;
+      if (!this._musAudible()) musikText.textContent = 'Musik ist aus';
+      else if (m.spielt) musikText.textContent = `Musik: ${m.name}, ${m.instrumente.join(', ')}`;
+      else if (this._mus) musikText.textContent = `Musik: Pause, nur Hafen (noch ${Math.max(1, Math.round(m.pauseNoch))} s)`;
+      else musikText.textContent = 'Musik beginnt nach der ersten Berührung';
+      jetzt.hidden = !this._mus || m.spielt || !this._musAudible();
+    };
+    const musikTakt = setInterval(() => { if (el.isConnected && el.offsetParent !== null) zeigeMusik(); }, 1000);
+    zeigeMusik();
     const update = () => {
+      zeigeMusik();
       mute.textContent = this.settings.stumm ? 'Ton an' : 'Ton aus';
       mute.setAttribute('aria-pressed', String(this.settings.stumm));
       el.classList.toggle('hm-audio-stumm', this.settings.stumm);
@@ -528,7 +486,8 @@ class HafenAudio {
       }
     };
     update();
-    el.hmAudioDestroy = this.onChange(update);
+    const weg = this.onChange(update);
+    el.hmAudioDestroy = () => { weg(); clearInterval(musikTakt); };
     return el;
   }
 
@@ -660,7 +619,8 @@ class HafenAudio {
   _onVisibility() {
     if (!this.ctx) return;
     if (document.hidden) {
-      // Hintergrund: Ton anhalten, spart Akku auf Handy und Tablet
+      // Hintergrund: Ton anhalten, spart Akku auf Handy und Tablet. Bei "Hafen schauen" läuft er weiter (V53).
+      if (this._schauen) return;
       if (this.ctx.state === 'running') {
         this._hiddenSuspended = true;
         this.ctx.suspend().catch(() => {});
@@ -1111,7 +1071,7 @@ class HafenAudio {
     if (Math.random() < 0.4) this._metal(out, t + rand(0.08, 0.2), f * 0.98, [1, 2.32, 4.25], [1, 0.5, 0.3], [0.35, 0.25, 0.15], peak * 0.7);
   }
 
-  // ---- Musik ----------------------------------------------------------------
+  // ---- Musik (P101: komponierte Themen, musik.js) ------------------------------
 
   _musStart() {
     const ctx = this.ctx;
@@ -1121,26 +1081,25 @@ class HafenAudio {
     input.gain.linearRampToValueAtTime(MUSIC_GAIN, now + 4);
     input.connect(this.bus.musik.dry);
     const send = ctx.createGain();
-    send.gain.value = 0.35;
+    send.gain.value = 0.3;
     input.connect(send);
     send.connect(this.bus.musik.wet);
-    this._mus = {
-      input,
-      nextBar: now + 0.3,
-      bar: 12, // 4 Takte Begleitung, dann die erste Melodie
-      chord: 0,
-      prog: this._musProg(),
-      melody: null,
-      pendingChange: false,
+    this._mus = new MusikMaschine(ctx, input, { rauschen: this._noise });
+    this._mus.input = input;
+    this._musLage();
+  }
+
+  /** Lage für die Musik aus dem Ton-Zustand (Meer, Tageszeit, Wetter, Fest, ruhiger Abend, Stufe, Boote, Großschiff) */
+  _musLageWerte() {
+    const s = this.state;
+    return {
+      meer: s.revier, tageszeit: tageszeitAus({ phase: s.phase, uhrzeit: s.uhrzeit, nacht: s.nacht }),
+      wetter: s.wetter, fest: !!s.fest, ruhig: !!s.ruhig, stufe: s.stufe, boote: s.boote, grossschiff: !!s.grossschiff,
     };
   }
 
-  _musProg() {
-    const M = this.state.revier === 'nordsee' ? MUSIK_NORDSEE : MUSIK;
-    if (this.state.wetter === 'sturm') return M.sturm;
-    if (this.state.fest && this.state.phase !== 'nacht') return M.fest;
-    if (this.state.ruhig && this.state.phase !== 'tag') return M.ruhig;
-    return M[this.state.phase];
+  _musLage() {
+    if (this._mus) this._mus.setLage(this._musLageWerte());
   }
 
   _musAudible() {
@@ -1150,199 +1109,91 @@ class HafenAudio {
 
   _musTick(now) {
     const m = this._mus;
+    if (!m) return;
     if (!this._musAudible()) {
-      m.nextBar = now + 0.3;
+      // stumm: die Zeit läuft weiter, als wäre Pause; ein laufendes Stück endet still
+      if (m.stueck) m._stueckEnde();
+      this._musWarStumm = true;
       return;
     }
-    if (m.nextBar < now - 0.1) m.nextBar = now + 0.05; // nach Pause oder Hintergrund
-    while (m.nextBar < now + 0.3) {
-      if (m.pendingChange) {
-        m.pendingChange = false;
-        m.prog = this._musProg();
-        m.chord = 0;
-        m.bar = 12;
-        m.melody = null;
-      }
-      this._musBar(m.nextBar);
-      m.nextBar += m.prog.e * 6;
+    // Musik wieder an: nicht erst die lange Pause abwarten
+    if (this._musWarStumm) {
+      this._musWarStumm = false;
+      m.pauseBis = Math.min(m.pauseBis, now + 2);
     }
+    // Im Hintergrund (Hafen schauen mit gesperrtem Bildschirm) laufen Zeitgeber nur etwa einmal je Sekunde
+    const hinten = typeof document !== 'undefined' && document.hidden;
+    m.tick(now, hinten ? 2.5 : 0.35);
+    if (this._schauen) this._mediaAktualisieren();
   }
 
-  _musBar(t) {
-    const m = this._mus;
-    const p = m.prog;
-    const e = p.e;
-    const bar = m.bar % 16;
-    const [root, quality] = p.chords[m.chord % p.chords.length];
-    const out = m.input;
+  /** Was die Musik gerade spielt: { spielt, name, thema, instrumente, pauseNoch } */
+  get musik() {
+    return this._mus ? this._mus.zustand : { spielt: false, name: null, thema: null, instrumente: [], pauseNoch: 0 };
+  }
 
-    // Fläche: weiche, leicht verstimmte Sägezähne hinter einem Tiefpass
-    const padLen = e * 6;
-    const lp = this._filter(out, 'lowpass', p.padCut ?? 900, 0.6);
-    for (const iv of quality) {
-      const f = mtof(root - 12 + iv);
-      const g = this._env(lp, t, 0.5, p.pad, 0.9, Math.max(0, padLen - 0.5));
-      const end = t + padLen + 1;
-      this._osc(g, 'sawtooth', f, t, end, -7);
-      this._osc(g, 'sawtooth', f, t, end, 7);
-    }
+  /** Tonprobe: gleich ein Stück zur jetzigen Lage spielen, ohne Pause */
+  musikJetzt() {
+    if (this._mus) this._mus.jetztSpielen();
+  }
 
-    // Bordun (Nordsee): Grundton und Quinte der Tonart tief und leise über den ganzen Takt
-    if (p.drone > 0) {
-      const tonika = p.scale[0] - 24;
-      for (const iv of [0, 7]) this._tone(out, { type: 'sine', f: mtof(tonika + iv), t, a: 0.4, hold: Math.max(0, padLen - 0.6), d: 0.8, peak: p.drone });
-    }
-
-    // Bass
-    if (p.pulse) {
-      for (let s = 0; s < 6; s++) {
-        this._tone(out, { type: 'triangle', f: mtof(root - 24), t: t + s * e, a: 0.01, d: e * 0.9, peak: s % 3 === 0 ? p.bass : p.bass * 0.6 });
-      }
+  /**
+   * Hafen schauen (V53): Musik und Hafen laufen auch mit gesperrtem Bildschirm oder im Hintergrund weiter,
+   * mit Titel und Knöpfen auf dem Sperrbildschirm (Media Session). Außerhalb davon hält der Ton im
+   * Hintergrund an wie bisher. Ob iOS die Web-Audio-Ausgabe gesperrt weiterspielt, hängt von der
+   * Safari-Version ab (audioSession 'playback'); am iPhone prüfen.
+   */
+  setSchauen(an) {
+    an = !!an;
+    if (an === !!this._schauen) return;
+    this._schauen = an;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = an ? 'playback' : 'ambient';
+    } catch (e) { /* egal */ }
+    const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null;
+    if (!ms) return;
+    const setze = (aktion, fn) => { try { ms.setActionHandler(aktion, fn); } catch (e) { /* nicht unterstützt */ } };
+    if (an) {
+      this._mediaTitel = null;
+      this._mediaAktualisieren();
+      setze('play', () => { this.setMuted(false); this.unlock(); ms.playbackState = 'playing'; });
+      setze('pause', () => { this.setMuted(true); ms.playbackState = 'paused'; });
+      setze('stop', () => { this.setMuted(true); ms.playbackState = 'paused'; });
+      setze('nexttrack', () => { this.musikJetzt(); });
+      ms.playbackState = this.settings.stumm ? 'paused' : 'playing';
     } else {
-      this._tone(out, { type: 'triangle', f: mtof(root - 24), t, a: 0.01, d: e * 2.5, peak: p.bass });
-      this._tone(out, { type: 'triangle', f: mtof(root - 24 + 7), t: t + 3 * e, a: 0.01, d: e * 2, peak: p.bass * 0.75 });
+      for (const a of ['play', 'pause', 'stop', 'nexttrack']) setze(a, null);
+      try { ms.metadata = null; ms.playbackState = 'none'; } catch (e) { /* egal */ }
     }
-
-    // Gezupfte Begleitung
-    if (p.pluck > 0) {
-      const tones = quality.map((iv) => root + iv);
-      const steps = [[1, tones[1]], [2, tones[2]], [4, tones[1]], [5, tones[0] + 12]];
-      for (const [s, note] of steps) {
-        if (Math.random() < p.pluck) {
-          this._tone(out, { type: 'triangle', f: mtof(note), t: t + s * e, a: 0.003, d: 0.4, peak: 0.045 });
-        }
-      }
-    }
-
-    // Melodie: 16 Takte im Kreis, Takt 0..7 Melodie, Takt 8..15 Pause
-    if (bar === 0) m.melody = Math.random() < p.melody ? this._musMelody(m.chord, p) : null;
-    if (m.melody && bar < 8) {
-      for (const n of m.melody[bar]) {
-        if (p.stimme === 'akkordeon') this._akkordeon(out, t + n.step * e, n.len * e, mtof(n.midi));
-        else this._flute(out, t + n.step * e, n.len * e, mtof(n.midi));
-      }
-    }
-
-    m.bar++;
-    m.chord++;
   }
 
-  /** Erzeugt 8 Takte Melodie: Phrase A (4 Takte) und A' (gleicher Anfang, anderes Ende). */
-  _musMelody(startChord, p) {
-    const scale = [];
-    for (const o of [0, 12, 24]) for (const s of p.scale) scale.push(s + o);
-    const usable = scale.filter((x) => x >= 66 && x <= 88);
-    const nearestIdx = (midi) => {
-      let best = 0;
-      for (let i = 0; i < usable.length; i++) if (Math.abs(usable[i] - midi) < Math.abs(usable[best] - midi)) best = i;
-      return best;
-    };
-    const chordAt = (b) => p.chords[(startChord + b) % p.chords.length];
-    const isChordTone = (midi, b) => {
-      const [root, q] = chordAt(b);
-      return q.some((iv) => ((midi - root - iv) % 12 + 12) % 12 === 0);
-    };
-    const r1 = pick(RHYTHMEN);
-    const r2 = pick(RHYTHMEN);
-    const rhythm = [r1, r2, r1, pick(SCHLUSS)];
-    let idx = nearestIdx(74 + Math.floor(rand(-2, 5)));
-    const gen = (b, from, last) => {
-      const notes = [];
-      const pattern = rhythm[b % 4];
-      for (let k = 0; k < pattern.length; k++) {
-        const [step, len] = pattern[k];
-        if (last && k === pattern.length - 1) {
-          // Phrasenende auf dem Grundton des Akkords
-          const root = chordAt(b)[0];
-          let target = root;
-          while (target < 70) target += 12;
-          idx = nearestIdx(target);
-        } else if (step === 0 || step === 3) {
-          let tries = 0;
-          let cand = idx;
-          do {
-            cand = clamp(idx + Math.round(rand(-2, 2)), 0, usable.length - 1);
-            tries++;
-          } while (!isChordTone(usable[cand], b) && tries < 8);
-          idx = cand;
-        } else {
-          idx = clamp(idx + pick([-2, -1, -1, 1, 1, 2]), 0, usable.length - 1);
-        }
-        notes.push({ step, len, midi: usable[idx] });
-      }
-      return notes;
-    };
-    const bars = [];
-    for (let b = 0; b < 4; b++) bars.push(gen(b, idx, b === 3));
-    bars.push(bars[0].map((n) => ({ ...n })), bars[1].map((n) => ({ ...n })));
-    idx = nearestIdx(bars[1][bars[1].length - 1].midi);
-    bars.push(gen(6, idx, false), gen(7, idx, true));
-    return bars;
+  /** Titel auf dem Sperrbildschirm: das laufende Stück, in der Pause "Hafen" */
+  _mediaAktualisieren() {
+    if (!this._schauen || typeof navigator === 'undefined' || !navigator.mediaSession || typeof MediaMetadata === 'undefined') return;
+    const m = this.musik;
+    const titel = m.spielt ? m.name : 'Hafenklang';
+    if (titel === this._mediaTitel) return;
+    this._mediaTitel = titel;
+    const basis = new URL('../../icons/', import.meta.url).href;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: titel,
+        artist: 'Hafenmeister',
+        album: this.state.revier === 'nordsee' ? 'Hafen schauen, Nordsee' : 'Hafen schauen, Ostsee',
+        artwork: [
+          { src: basis + 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: basis + 'icon-512.png', sizes: '512x512', type: 'image/png' },
+        ],
+      });
+    } catch (e) { /* egal */ }
   }
 
   /** Akkord für die Serie (P46): der, den die Musik gerade spielt, eine Lage über der Melodie; ohne Musik D-Dur. */
   _serieAkkord() {
-    const m = this._mus;
-    const chords = m?.prog?.chords;
-    let [root, q] = chords?.length ? chords[((m.chord - 1) % chords.length + chords.length) % chords.length] : [62, DUR];
+    let [root, q] = this._mus?.aktuellerAkkord() ?? [62, [0, 4, 7]];
     while (root < 74) root += 12;
     while (root > 85) root -= 12;
     return [root, q];
-  }
-
-  /** Flötenartige Stimme mit leichtem Vibrato. */
-  /**
-   * Akkordeon (Nordsee, P89): zwei leicht gegeneinander verstimmte Zungen (Musette), Rechteck und Sägezahn
-   * hinter einem Tiefpass, dazu ein langsames Balg-Tremolo.
-   */
-  _akkordeon(dest, t, len, f) {
-    const ctx = this.ctx;
-    const hold = Math.max(0.06, len * 0.88 - 0.04);
-    const lp = this._filter(dest, 'lowpass', 2200, 0.8);
-    const g = this._env(lp, t, 0.035, 0.03, 0.16, hold);
-    const end = t + hold + 0.3;
-    const amp = ctx.createGain();
-    amp.gain.value = 0.85;
-    amp.connect(g);
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 5.6;
-    const tiefe = ctx.createGain();
-    tiefe.gain.value = 0.15;
-    lfo.connect(tiefe);
-    tiefe.connect(amp.gain);
-    lfo.start(t);
-    lfo.stop(end);
-    this._osc(amp, 'square', f, t, end, -6);
-    const saw = ctx.createGain();
-    saw.gain.value = 0.6;
-    saw.connect(amp);
-    this._osc(saw, 'sawtooth', f, t, end, 6);
-    const okt = ctx.createGain();
-    okt.gain.value = 0.18;
-    okt.connect(amp);
-    this._osc(okt, 'square', f * 2, t, end, 3);
-  }
-
-  _flute(dest, t, len, f) {
-    const ctx = this.ctx;
-    const hold = Math.max(0.05, len * 0.85 - 0.05);
-    const g = this._env(dest, t, 0.05, 0.06, 0.25, hold);
-    const end = t + hold + 0.4;
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 5.2;
-    const depth = ctx.createGain();
-    depth.gain.setValueAtTime(0, t);
-    depth.gain.linearRampToValueAtTime(f * 0.006, t + Math.min(0.3, hold));
-    lfo.connect(depth);
-    lfo.start(t);
-    lfo.stop(end);
-    const o1 = this._osc(g, 'sine', f, t, end);
-    const tri = ctx.createGain();
-    tri.gain.value = 0.25;
-    tri.connect(g);
-    const o2 = this._osc(tri, 'triangle', f, t, end);
-    depth.connect(o1.frequency);
-    depth.connect(o2.frequency);
   }
 }
 
@@ -1847,6 +1698,19 @@ HafenAudio.prototype._sfx = {
     return 1.3;
   },
 
+  moment(t, out) {
+    // Moment im Hafen (P104): Glockenspiel steigt in einem Dur-Bogen auf, darunter ein weicher Schlussakkord und
+    // ein heller Schimmer. Festlicher als das Stufenziel, leiser als die Fanfare beim Ausbau.
+    [72, 76, 79, 84, 88].forEach((m, i) => {
+      const f = mtof(m);
+      this._tone(out, { f, t: t + i * 0.085, a: 0.003, d: 0.9, peak: 0.065 });
+      this._tone(out, { f: f * 3, t: t + i * 0.085, a: 0.002, d: 0.25, peak: 0.012 });
+    });
+    for (const m of [60, 64, 67, 72]) this._tone(out, { type: 'triangle', f: mtof(m), t: t + 0.42, a: 0.06, d: 1.8, hold: 0.2, peak: 0.035 });
+    this._tone(out, { f: mtof(96), t: t + 0.5, a: 0.01, d: 1.2, peak: 0.015 });
+    return 2.4;
+  },
+
   eintrag(t, out) {
     // Neu im Logbuch oder Hafenwissen: leises Umblättern und ein heller Tupfer, viel leiser als der Tutorial-Hinweis
     this._burst(out, { t, a: 0.02, d: 0.16, peak: 0.05, f: 2600, fTo: 1400, fToT: 0.15, q: 0.9 });
@@ -1957,11 +1821,18 @@ export function init(game, options = {}) {
   audio.setRevier(revierJetzt());
   hafenKlaenge(game);
 
+  // Hafen schauen (features/hafen-schauen.js): Ton läuft im Hintergrund weiter, Sperrbildschirm-Steuerung
+  game.on('schauen:an', () => audio.setSchauen(true));
+  game.on('schauen:aus', () => audio.setSchauen(false));
+
   // Pause: Musik und Hafen leiser, aber nicht aus
   game.on('pause', (p) => audio._setDuck(p ? 0.45 : 1));
 
   // Nacht aus dem Licht der Landschaft (die Phase kennt nur Tag und Abend)
-  game.on('licht', (z) => audio.setNacht(z && z.nacht));
+  game.on('licht', (z) => {
+    audio.setNacht(z && z.nacht);
+    if (z && Number.isFinite(z.uhrzeit)) audio.setUhrzeit(z.uhrzeit);
+  });
 
   // Wie belebt der Hafen klingt: liegende Boote zählen (klappernde Fallen), höchstens einmal je Sekunde
   let bootZaehlung = 0;
@@ -1972,8 +1843,14 @@ export function init(game, options = {}) {
     const boats = game.state && game.state.boats;
     if (!boats) return;
     let n = 0;
-    for (const b of Object.values(boats)) if (b && b.status === 'moored') n++;
+    let gross = false;
+    for (const b of Object.values(boats)) {
+      if (!b || b.status !== 'moored') continue;
+      n++;
+      if (b.size === 'XXL') gross = true;   // Kreuzfahrtschiff, Großsegler der Stufe 6+
+    }
     audio.setHarbor({ boote: n });
+    audio.setGrossschiff(gross);
   };
   game.on('sim:change', zaehleBoote);
   game.on('sim:berthState', zaehleBoote);

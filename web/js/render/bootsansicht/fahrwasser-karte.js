@@ -44,6 +44,7 @@ export function fahrwasserKarte(v) {
   const EINFAHRT_KONVOI = 6;
 
   let einfahrtNr = -1;
+  let einfahrtLage = null;            // { x, z, a, b }: Mitte und Molenkoepfe der Einfahrt (Hafensignal, P91)
   let karte = null, karteSig = '', karteAlt = true, karteHindernisse = { linien: [], rechtecke: [] };
   const flaechen = new Map();         // Groessenklasse -> { r, t, sektoren }
   function karteJetzt() {
@@ -82,11 +83,14 @@ export function fahrwasserKarte(v) {
     karte = baueKarte({ tiefe, bereich: bereichMit(sb), ...h, linien, weich, engRadius: 5 });
     // Hafeneinfahrt zwischen den Koepfen von West- und Ostmole: Einbahn mit Konvois, Auslaufende zuerst
     einfahrtNr = -1;
+    einfahrtLage = null;
     if (st >= 3) {
       const [west, ost] = molen(st);
       if (west && ost) {
         const kopf = (m) => { const [px, py] = m.punkte[m.punkte.length - 1]; return { x: px * 0.62, z: -py * 0.62 }; };
-        einfahrtNr = einfahrtAlsEinbahn(karte, kopf(west), kopf(ost), 16);
+        const a = kopf(west), b = kopf(ost);
+        einfahrtNr = einfahrtAlsEinbahn(karte, a, b, 16);
+        if (einfahrtNr >= 0) einfahrtLage = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, a, b };
       }
     }
     karteHindernisse = { linien, rechtecke: h.rechtecke ?? [] };
@@ -277,6 +281,19 @@ export function fahrwasserKarte(v) {
     // Zum Pruefen: Stellen, an denen ein Rumpf L x B auf diesem Weg (Bug und Heck auf dem Weg) Land beruehrt
     rumpfAnLand: (weg, L, B, tiefgangM = 3) => { const g = grobRaster(); return rumpfAnLand(weg, L, B, g, grobAbstand(g, tiefgangM)); },
     vorbeiWeg: (info) => vorbeiWeg(info),
+    // Hafeneinfahrt zwischen den Molenkoepfen (ab Stufe 3): { nr, x, z, a, b } oder null. nr ist die
+    // Engstelle in game.boatAnim.engstellen (Einbahn mit Konvois), x/z ihre Mitte (Hafensignal, P91).
+    get einfahrt() { karteJetzt(); return einfahrtLage ? { nr: einfahrtNr, ...einfahrtLage } : null; },
+    // Faehrt dieses Boot von seiner jetzigen Lage zum Ziel durch die Hafeneinfahrt? null, wenn es keinen
+    // Weg gibt (dann weiss es niemand). Rechnet einen ganzen Weg: nur einmal je Auftrag fragen.
+    durchEinfahrt: (boot, ziel) => {
+      const k = karteJetzt();
+      if (einfahrtNr < 0 || !boot?.info || !ziel) return false;
+      const { r, t, rMin } = bootMass(boot.info);
+      const w = route(k, { x: boot.x, z: boot.z }, ziel, { r, rMin, t });
+      if (!w?.ok || !w.punkte?.length) return null;
+      return (w.engstellen ?? []).some((e) => e.nr === einfahrtNr);
+    },
   };
 
   // Signatur der aktuellen Karte (Zwischenspeicher der Seewege) und ihre harten Hindernisse

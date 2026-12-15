@@ -719,6 +719,17 @@ export function sizeBerthFactors(state, ctx, types = eligibleTypes(state, ctx), 
   return out;
 }
 
+/**
+ * Wählt ein Modell. Ab gutem Ruf (rules.reputationDraw.rareFrom) kommen die seltenen Modelle (Liebhaberstücke)
+ * mit dem Gewicht rareWeight statt 1 (P104, V80: sie fehlten sonst oft bis zum Regionsabschluss). Verbraucht
+ * genau einen Zufallswert wie randomPick; ohne seltene Modelle in der Liste ist das Ergebnis dasselbe.
+ */
+export function pickModel(state, models, selten = null, rareWeight = 1) {
+  if (!selten || !(rareWeight > 1) || !models.some((m) => selten.has(m.id))) return randomPick(state, models);
+  const i = randomWeighted(state, Object.fromEntries(models.map((m, k) => [k, selten.has(m.id) ? rareWeight : 1])));
+  return models[Number(i)] ?? models[0];
+}
+
 /** Würfelt ein Boot für die aktuelle Ausbaustufe aus. Gibt null zurück, wenn keine Bootsart passt. */
 export function rollBoat(state, ctx, mods = modifiers(state, ctx)) {
   const types = eligibleTypes(state, ctx, mods);
@@ -746,7 +757,7 @@ export function rollBoat(state, ctx, mods = modifiers(state, ctx)) {
     );
     const type = ctx.typeById[randomWeighted(state, typeWeights) ?? ofSize[0].id];
     const models = type.models.filter((m) => (m.minStage ?? type.minStage) <= state.stage && (seltenErlaubt || !selten.has(m.id)));
-    const model = models.length ? randomPick(state, models) : null;
+    const model = models.length ? pickModel(state, models, seltenErlaubt ? selten : null, draw?.rareWeight) : null;
     const dim = (key) => (model && model[key] != null ? model[key] : randomRange(state, ...type[key]));
     const [nMin, nMax] = range(type.nights ?? ctx.rules.nightsBySize?.[type.size] ?? ctx.rules.nights);
     boat = makeBoat({
