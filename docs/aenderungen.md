@@ -4,6 +4,10 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 15.12.2026
+
+- Ganz klein anfangen: Ein neues Spiel an der Ostsee beginnt jetzt in Stufe 0 "Ein Poller am Strand" mit 0 €, einem Poller, einem Ruderboot und einer Blechdose auf dem Bollerwagen. Gäste leihen das Ruderboot für 4 €, Kanus und Jollen landen am Poller an. Den ersten Steg legst du Planke für Planke, jede Box kaufst du einzeln, am Bollerwagen gibt es Rettungsring, zweites Ruderboot, Poller und Laterne. Nach rund 20 bis 30 Minuten beginnt Stufe 1 so, wie das Spiel früher anfing. Alte Spielstände bleiben, wie sie sind; wer den alten Start will, nimmt beim neuen Spiel den Haken "Ganz klein am Strand anfangen" heraus.
+
 ## 14.12.2026
 
 - Mehr Hafen im Handy-Bild: Jahreszeit und Wetter stehen jetzt als kleines Symbol oben neben Geld und Ruf (an der Nordsee mit dem Pegel), kein eigenes Schild mehr. Tippen öffnet den Wetterbericht wie bisher. Am PC und Tablet steht dort weiter das Wort, zum Beispiel „Frühling“.

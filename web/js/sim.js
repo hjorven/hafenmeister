@@ -175,7 +175,7 @@ export function berthsFromHarbor(harbor, rules = RULES) {
       ...kind,
       ...steg,
       ...(requires[p.id] ? { requires: requires[p.id] } : p.requires ? { requires: p.requires } : {}),
-      ...(p.ohne ? { ohne: [...p.ohne] } : {}),
+      ...(p.ohne || rules.berthWithout?.[p.id] ? { ohne: [...(p.ohne ?? []), ...(rules.berthWithout?.[p.id] ?? [])] } : {}),
       ...(p.doppel ? { doppel: [...p.doppel] } : {}),
     };
   });

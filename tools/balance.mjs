@@ -18,6 +18,8 @@
 //   node tools/balance.mjs --preis gehoben        Preisstufe für alle so wählen (P35; sonst je Profil, siehe PROFILE)
 //   node tools/balance.mjs --revier nordsee       Nordsee-Hafen mit Ebbe und Flut und Startgeld aus 4 Ankern (P57, docs/nordsee.md)
 //   node tools/balance.mjs --langzeit 4           nach dem Abschluss 4 Saisons weiter: Stufe 7, Saisonziele, Leerlauf
+//   node tools/balance.mjs --stufe0               Stufe 0 "Ein Poller am Strand" (P98, docs/stufe0.md): erster Euro,
+//                                                 erste Box, Dauer bis Stufe 1, Tage ohne Kauf (V28, V29, V90)
 //
 // Services kommen aus web/js/services/rules.js, Ereignisse sind nicht eingerechnet
 // (siehe docs/balancing.md).
@@ -33,6 +35,7 @@ import * as sim from '../web/js/sim.js';
 import { erstelleRegeln, mitZahlen, neuerZustand } from '../web/js/services/rules.js';
 import { createScheduler } from '../web/js/events/scheduler.js';
 import { pruefeZahlen } from './zahlen.mjs';
+import * as ANFANG from '../web/js/features/anfang-regeln.js';
 import { zufallAus } from '../web/js/random.js';
 import { installiere as geschichtenEinhaengen, wetterWorte } from '../web/js/geschichten/regeln.js';
 import { haengeEin as gezeitenEinhaengen } from '../web/js/features/gezeiten-regeln.js';
@@ -130,6 +133,15 @@ export function pruefen() {
   }
   // Ungelesene Felder, Ja/Nein statt Zahl, Stufen billiger als davor (tools/zahlen.mjs)
   fehler.push(...pruefeZahlen());
+  // Stufe 0 (P98): Planken je Box, Preise und Ziel müssen passen
+  const an = E.anfang;
+  if (an) {
+    if (!(an.planke > 0) || !(an.box > 0)) fehler.push('anfang: planke und box brauchen einen Preis');
+    if (!Array.isArray(an.planken) || an.planken.length !== (E.start?.plaetze ?? []).length || an.planken.some((n) => !(n >= 1)))
+      fehler.push('anfang.planken: je Startbox (start.plaetze) mindestens eine Planke');
+    if (!(an.verleih?.preis > 0) || !(an.verleih?.runde > 0)) fehler.push('anfang.verleih: Preis und Runde fehlen');
+    if (!(an.ziel?.gaeste >= 1)) fehler.push('anfang.ziel.gaeste: mindestens ein Gast');
+  }
   return fehler;
 }
 
@@ -639,6 +651,69 @@ function langzeit(laeufe, saisons) {
   }
 }
 
+// ------------------------------------------------------------------ Stufe 0 (--stufe0, P98, V90)
+// Spielt nur Stufe 0 "Ein Poller am Strand" mit den echten Regeln (features/anfang-regeln.js). Zwei Spieler:
+// "geschickt" tippt nach 3 s, nimmt jede Münze und kauft sofort; "gemütlich" tippt nach 12 s, lässt Münzen
+// liegen (sie fallen nach anfang.muenzeAuto Sekunden von selbst in die Dose) und kauft erst ab doppeltem Preis.
+function stufe0Lauf(seed, profil) {
+  const ctx = sim.createContext({ boatTypes: BOAT_CATALOG, harbor: HAFEN_DATEI, rules: sim.rulesFromEconomy(E) });
+  ANFANG.haengeEin((n, f) => sim.addHook(ctx, n, f));
+  const st = createState({ seed, rules: ctx.rules });
+  ANFANG.starteStufe0(st);
+  const gemuetlich = profil === 'gemuetlich';
+  const reaktion = gemuetlich ? 12 : 3;
+  const r = { ersteMuenze: null, ersteBox: null, alleBoxen: null, fertig: null, tag: null, kaufTage: new Set(), weg: 0 };
+  let gastSeit = null;
+  for (let t = 1; t <= 4 * 3600; t++) {
+    for (const e of sim.tick(st, ctx, 1)) if (e.type === 'stageUp' && e.anfang) { r.fertig = t; r.tag = st.day; }
+    if (r.ersteMuenze == null && st.stats.totalIncome > 0) r.ersteMuenze = t;
+    if (!ANFANG.aktiv(st)) break;
+    const a = st.modules.anfang;
+    if (a.verleih.gast) { gastSeit ??= t; if (t - gastSeit >= reaktion) { ANFANG.verleihen(st); gastSeit = null; } } else gastSeit = null;
+    if (!gemuetlich) for (const mu of [...a.muenzen]) if (st.clock - mu.seit > 2) ANFANG.muenzeNehmen(st, mu.nr);
+    if (st.phase === 'day') {
+      for (let k = ANFANG.naechsterKauf(st); k && st.money >= k.kosten * (gemuetlich ? 2 : 1); k = ANFANG.naechsterKauf(st)) {
+        if (!ANFANG.kaufen(st).ok) break;
+        r.kaufTage.add(st.day);
+        if (k.art === 'box') { r.ersteBox ??= t; if (a.boxen.length === ANFANG.startBoxen().length) r.alleBoxen = t; }
+      }
+      for (const d of ANFANG.dinge(st)) if (d.geht && st.money > d.kosten + (gemuetlich ? 30 : 10) && ANFANG.dingKaufen(st, d.id).ok) r.kaufTage.add(st.day);
+    }
+    if (t % (gemuetlich ? 6 : 1) === 0) for (const b of sim.waitingBoats(st)) {
+      const f = sim.fittingBerths(st, ctx, b.id);
+      if (f.length) sim.assign(st, ctx, b.id, f[0].id ?? f[0]);
+    }
+  }
+  r.weg = st.stats.turnedAway ?? 0;
+  r.geld = st.money;
+  r.tageOhneKauf = r.tag ? r.tag - r.kaufTage.size : null;
+  return r;
+}
+
+function stufe0(laeufe, json) {
+  const out = {};
+  const min = (s) => (s == null ? null : Math.round(s / 6) / 10);
+  for (const profil of SPIELER) {
+    const res = Array.from({ length: laeufe }, (_, i) => stufe0Lauf(i + 1, profil));
+    const q = (f) => { const v = res.map(f).filter((x) => x != null); return v.length ? quantil(v, 0.5) : null; };
+    out[profil] = {
+      laeufe, fertig: res.filter((x) => x.fertig).length,
+      ersteMuenzeSek: q((x) => x.ersteMuenze), ersteBoxMin: min(q((x) => x.ersteBox)), alleBoxenMin: min(q((x) => x.alleBoxen)),
+      dauerMin: min(q((x) => x.fertig)), dauerP90Min: (() => { const v = res.map((x) => x.fertig).filter(Boolean); return v.length ? min(quantil(v, 0.9)) : null; })(),
+      tag: q((x) => x.tag), tageOhneKauf: q((x) => x.tageOhneKauf), weggeschickt: q((x) => x.weg), geldBeiStufe1: q((x) => x.geld),
+    };
+  }
+  if (json) { console.log(JSON.stringify(out, null, 2)); return out; }
+  console.log('\nStufe 0 "Ein Poller am Strand" (Echtzeit bei 1x, Median; Ziel V28: 20 bis 30 min, V29: erster Euro in der ersten Minute)');
+  console.log('| Spielertyp | Läufe fertig | erster Euro | erste Box | alle Boxen | Stufe 0 fertig | 90 % fertig bis | an Tag | Tage ohne Kauf | weggeschickt | Geld bei Stufe 1 |');
+  console.log('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const profil of SPIELER) {
+    const o = out[profil];
+    console.log(`| ${profil} | ${o.fertig} von ${o.laeufe} | ${o.ersteMuenzeSek} s | ${o.ersteBoxMin} min | ${o.alleBoxenMin} min | ${o.dauerMin} min | ${o.dauerP90Min} min | ${o.tag} | ${o.tageOhneKauf} | ${o.weggeschickt} | ${o.geldBeiStufe1} € |`);
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ Aufruf
 // Nur wenn direkt gestartet, nicht beim Import aus den Tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -661,6 +736,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (HAFEN_ERGAENZT) console.warn(`Hinweis: harbor.js kennt nur Stufen bis ${HAFEN_STUFEN}, gerechnet wird dort mit den Plätzen der Stufe ${HAFEN_STUFEN}.`);
   if (args.includes('--pruefen')) {
     console.log(`Daten in Ordnung: ${HAFEN.plaetze.length} Plätze, ${E.stegprojekte.length} Stegprojekte, ${Object.keys(E.bauwerke).length} Bauwerke, ${Object.keys(E.services).length} Services.`);
+  } else if (args.includes('--stufe0')) {
+    stufe0(wert('--laeufe', 20), args.includes('--json'));
   } else if (args.includes('--langzeit')) {
     langzeit(wert('--laeufe', 12), wert('--langzeit', 4) || 4);
   } else if (args.includes('--verlauf')) {

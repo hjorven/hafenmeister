@@ -163,6 +163,9 @@ export function rulesFromEconomy(E = ECONOMY) {
     r.jettyProjects.push({ id: p.id, name: p.name, stage: p.stufe, cost: p.kosten });
   }
   for (const s of E.stufen || []) if (s.ausbau) r.berthProjects[s.ausbau.id] = [...(s.ausbau.plaetze || [])];
+  // Stufe 0 (P98, features/anfang-regeln.js): Die Startboxen fehlen, solange 'anfang:<Platz>' gebaut ist (wie eine
+  // Doppelbox ihre Einzelboxen ausblendet). Nur neue Spiele setzen diese Einträge; alte Stände haben sie nie.
+  r.berthWithout = Object.fromEntries((E.anfang ? r.startBerths : []).map((id) => [id, [`anfang:${id}`]]));
 
   // Versorgung (Bauwerke)
   r.facilities = {};
