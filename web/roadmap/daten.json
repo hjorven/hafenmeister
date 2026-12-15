@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "14.12.2026",
-  "commit": "eeb912b"
+  "commit": "d6e31c5"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1877,24 +1877,21 @@
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": [
-    144,
-    145
-   ]
+   "bilder": []
   },
   {
    "id": "P93",
    "titel": "Belegungsplan ab Stufe 4 und Entweder-oder-Ausbauten",
    "inhalt": "Belegungsplan schon mit der Leitstelle in Stufe 4 statt ab Stufe 7 (Regeln aus P70); Zählung, wie viele Zuweisungen der Spieler ab Stufe 4 selbst macht; kleines Zeichen, wenn die Leitstelle schlechter platziert hat als möglich; ab Stufe 7 je Stufe mindestens eine Entweder-oder-Wahl, im nächsten Winter für die Hälfte änderbar (Stufe 7 Markthalle oder Hafenbad, Stufe 8 Inselfähre oder Ausflugsschiffe, Stufe 9 Schiffslift für Großyachten oder Traditionssegler)",
-   "thread": "teilweise (PR 539, 14.12.): Teil 1 erledigt mit Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett der Leitstelle; Entweder-oder-Ausbauten ab Stufe 7 offen",
+   "thread": "erledigt (14.12.: PR 539 Belegungsplan mit der Leitstelle ab Stufe 4, Zählung wer einweist, Klemmbrett bei verpasstem Wunsch; PR 544 Teil 2 Wahlplätze Stufe 7 Hafenbad oder Markthalle, Stufe 8 Ausflugsfahrten oder Autodeck, Stufe 9 Traditionswerft oder Refit, Wechsel im Winter für die Hälfte; entweder-oder.md)",
    "welle": 7,
    "prs": [
-    14,
-    539
+    539,
+    544
    ],
    "abschnitt": "Welle 7: Spielidee vom 14.12.2026 (vor Stufe 10)",
    "punkte": [],
-   "status": "teilweise",
+   "status": "erledigt",
    "bilder": [
     142,
     143
@@ -1984,9 +1981,7 @@
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
    "status": "erledigt",
-   "bilder": [
-    146
-   ]
+   "bilder": []
   },
   {
    "id": "P101",
@@ -5093,8 +5088,8 @@
     "P94"
    ],
    "zaehler": {
-    "erledigt": 2,
-    "teilweise": 1,
+    "erledigt": 3,
+    "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
     "offen": 2,
@@ -5132,8 +5127,8 @@
   }
  ],
  "gesamt": {
-  "erledigt": 80,
-  "teilweise": 1,
+  "erledigt": 81,
+  "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
   "offen": 24,
@@ -6877,78 +6872,20 @@
    "datum": "2026-12-14",
    "quelle": "p93/handy-belegungsplan-stufe4.png",
    "nr": 143
-  },
-  {
-   "datei": "p92-pr535-pc-heute-stern-der-woche.jpg",
-   "pakete": [
-    "P92"
-   ],
-   "titel": "Zielbrett: Heute mit Stern der Woche",
-   "pr": 535,
-   "geraet": "pc",
-   "datum": "2026-12-14",
-   "quelle": "zielbrett/pc-3-heute-stern-der-woche.png",
-   "nr": 144
-  },
-  {
-   "datei": "p92-pr535-handy-auftrag-besucher.jpg",
-   "pakete": [
-    "P92"
-   ],
-   "titel": "Zielbrett: Auftrag Königsyacht am Handy",
-   "pr": 535,
-   "geraet": "handy",
-   "datum": "2026-12-14",
-   "quelle": "zielbrett/handy-3-auftrag-besucher.png",
-   "nr": 145
-  },
-  {
-   "datei": "p100-pr543-spektrum-vorher-nachher.jpg",
-   "pakete": [
-    "P100"
-   ],
-   "titel": "Hafenton vorher und nachher im Spektrum",
-   "pr": 543,
-   "geraet": "pc",
-   "datum": "2026-12-14",
-   "quelle": "hafenton-p100/spektrum-vorher-nachher.png",
-   "nr": 146
   }
  ],
  "neueBilder": [
-  146,
-  145,
   143,
   141,
   138,
   136,
   133,
   130,
-  129
+  129,
+  126,
+  125
  ],
  "merges": [
-  {
-   "datum": "2026-12-14",
-   "titel": "Zielbrett mit drei Plätzen: Hafenziel, Heute mit Stern der Woche, Auftrag (P92)",
-   "pr": 535,
-   "pakete": [
-    "P92"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Roadmap: P93 Teil 1 (PR 539) als teilweise, zwei Bilder Belegungsplan",
-   "pr": 542,
-   "pakete": [
-    "P93"
-   ]
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "README: Stufe 9 Werfthafen, 24 Services, 39 Erfolge",
-   "pr": 541,
-   "pakete": []
-  },
   {
    "datum": "2026-12-14",
    "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
@@ -7012,6 +6949,24 @@
    "datum": "2026-12-14",
    "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
    "pr": 531,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "README.de.md kurz, eine Spieladresse, Roadmap-Bilder begrenzt, Repo aufgeräumt",
+   "pr": 530,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Linter: ESLint für Spiel, Werkzeuge und Tests, Funde behoben",
+   "pr": 529,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "English README and architecture docs",
+   "pr": 528,
    "pakete": []
   }
  ]

@@ -127,7 +127,7 @@ test('F7: Tagesgäste großer Schiffe lassen Geld bei Café, Eisdiele und Fischh
 });
 
 test('F3: Wahlplätze, nur eine Option, Umbau statt Sperre', () => {
-  assert.ok(WAHLPLAETZE.length >= 3 && WAHLPLAETZE.length <= 4);
+  assert.ok(WAHLPLAETZE.length >= 6 && WAHLPLAETZE.length <= 7, 'drei Wahlplätze bis Stufe 6 (P23), je einer in Stufe 7 bis 9 (P93)');
   for (const w of WAHLPLAETZE) {
     assert.equal(w.optionen.length, 2, w.id);
     for (const o of w.optionen) assert.ok(SERVICE_BY_ID[o.id]?.stufen[o.stufe - 1], `${w.id}: ${o.id} Stufe ${o.stufe}`);

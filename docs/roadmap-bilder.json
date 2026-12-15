@@ -1617,6 +1617,39 @@
    "geraet": "pc",
    "datum": "2026-12-14",
    "quelle": "hafenton-p100/spektrum-vorher-nachher.png"
+  },
+  {
+   "datei": "p96-pr547-pc-leine-im-bogen.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Leine fliegt im Bogen zum Steg",
+   "pr": 547,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/pc-3-leine-im-bogen.png"
+  },
+  {
+   "datei": "p96-pr547-handy-kielwasser.jpg",
+   "pakete": [
+    "P96"
+   ],
+   "titel": "Anlegen: Kielwasser beim Einlaufen am Handy",
+   "pr": 547,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "anlegen-p96/handy-1-kielwasser.png"
+  },
+  {
+   "datei": "p93-pr544-pc-stufe7-hafenbad.jpg",
+   "pakete": [
+    "P93"
+   ],
+   "titel": "Entweder-oder in Stufe 7: Hafenbad",
+   "pr": 544,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "p93/pc-stufe7-hafenbad.png"
   }
  ]
 }

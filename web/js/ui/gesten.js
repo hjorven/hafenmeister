@@ -31,6 +31,7 @@
 import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { PIXEL, FARBE as PIXELFARBE } from './pixel-symbole.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
+import { haptic } from './touch-view.js';
 
 const TAP_SLOP = 10;          // px, ab hier wird aus einem Tipp ein Ziehen
 const SNAP_PX = 56;           // so nah muss der Finger am Platz sein, damit die Leine einrastet
@@ -74,7 +75,6 @@ export function init(game) {
     _v.copy(pos).project(game.camera.camera);
     return { x: (_v.x + 1) / 2 * game.camera.screenW, y: (1 - _v.y) / 2 * game.camera.screenH };
   };
-  const haptic = (ms) => { try { navigator.vibrate?.(ms); } catch { /* egal */ } };
 
   // ---------------------------------------------------------------- Liegeplätze als leuchtende Ringe
   const ringGroup = new THREE.Group();
@@ -328,7 +328,9 @@ export function init(game) {
     }
     const platz = ok ? t.ziel : null;
     game.emit('ui:tow-end', { boot: t.boot, platz, ...(t.umlegen ? { umlegen: true } : {}) });
-    if (platz) { sound.play('anlegen'); haptic(18); }
+    // Platz zugewiesen: Holzklopfen. Den dumpfen Fenderstoß "anlegen" gibt es erst, wenn das Boot
+    // wirklich am Steg ankommt (render/anlegen-gefuehl.js, P96)
+    if (platz) { sound.play('platz'); haptic(18); }
   }
 
   // Knopf "Einfahren" am angetippten Boot
@@ -341,7 +343,7 @@ export function init(game) {
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
       game.emit('ui:auto-einfahren', { boot });
-      sound.play('anlegen');
+      sound.play('platz');
       haptic(12);
       hideChip();
     });
@@ -663,7 +665,7 @@ export function init(game) {
   // Rückmeldung der Spielregeln an der Stelle des Boots: passgenau angelegt, verärgert abgefahren
   // nurImBild: Liegt das Boot außerhalb des Bildes (oder unter den Leisten), keinen Text zeigen,
   // statt ihn an den Rand zu kleben (Bojengeld: der Betrag steht ohnehin im Tagesabschluss)
-  const textAmBoot = (id, text, farbe, { nurImBild = false } = {}) => {
+  const textAmBoot = (id, text, farbe, { nurImBild = false, gross = false } = {}) => {
     const a = game.boatView?.boot?.(id);
     if (!a?.model) return;
     const s = toScreen(a.model.getWorldPosition(new THREE.Vector3()));
@@ -671,7 +673,7 @@ export function init(game) {
       const w = game.camera.screenW, h = game.camera.screenH;
       if (_v.z > 1 || s.x < 0 || s.x > w || s.y - 30 < 70 || s.y - 30 > h - 110) return;
     }
-    texte.push({ text, x: s.x, y: s.y - 30, t: 0, dauer: 1.8, klein: true, farbe });
+    texte.push({ text, x: s.x, y: s.y - 30, t: 0, dauer: gross ? 2.2 : 1.8, klein: !gross, farbe });
   };
   game.on('sim:moored', (e) => { if (e?.passgenau && e.hand) textAmBoot(e.boatId, 'Passgenau +¼ Anker', '#ffd76a'); });
   // Päckchen (P27): kurz sagen, was das bedeutet
@@ -744,7 +746,7 @@ export function init(game) {
     ctx.setLineDash([]);
   }
 
-  game.gesten = { sound, setSpeed, einfahrenAmBoot: true };
+  game.gesten = { sound, setSpeed, einfahrenAmBoot: true, textAmBoot };
 }
 
 export default init;
@@ -819,6 +821,7 @@ function createSound(game) {
       }
       case 'leine-greifen': tone(220, t, 0.12, { type: 'sine', vol: 0.15, slide: 1.6 }); break;
       case 'leine-einrasten': tone(1046, t, 0.05, { type: 'square', vol: 0.05 }); break;
+      case 'platz': tone(230, t, 0.12, { type: 'sine', vol: 0.2, slide: 0.65 }); break;
       case 'anlegen':
         tone(160, t, 0.18, { type: 'sine', vol: 0.22, slide: 0.7 });
         noise(t, 0.12, { from: 300, to: 180, vol: 0.08 });
