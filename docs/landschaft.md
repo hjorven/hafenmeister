@@ -237,7 +237,7 @@ Detailstufen nach Ausschnittbreite und Grafik-Stufe (`NAHBILD_STUFEN`):
 
 Mit einfachem Gelände (`niedrig`, Handy bei Ausgewogen) gilt gut die Hälfte der Mengen. Zwischen "voll" und "weg" bleibt nur ein Teil (Rang je Ding unter `behalten`, fällt mit dem Quadrat der Breite), die übrigen Büschel werden größer und flauer. Reicht die Menge nicht, dünnt das Nahbild gleichmäßig weiter aus, statt nur die nahen Zellen zu füllen. Alles wächst weich aus dem Boden oder sinkt hinein, auch am Rand des Umkreises.
 
-Gemessen (Software-Grafik, relativ, Stufe 1, iPhone 13 hochkant, Bodenshader plus Nahbild): Startansicht 55.000 auf 78.000 Dreiecke, nah 50.000 auf 74.000; Zeichenzeit nah 22 auf 40 ms, davon rund 6 ms Bodenshader. iPad und PC zeigen in der Startansicht (150 m) kein Nahbild, nur die Bodenstruktur. Abschalten zum Vergleich: `?nahbild=aus`. Bilder: `/mnt/project-files/nahbild-p102/`.
+Gemessen (Software-Grafik, relativ, Stufe 1, iPhone 13 hochkant, Bodenshader plus Nahbild): Startansicht 55.000 auf 78.000 Dreiecke, nah 50.000 auf 74.000; Zeichenzeit nah 22 auf 40 ms, davon rund 6 ms Bodenshader. iPad und PC zeigen in der Startansicht (150 m) kein Nahbild, nur die Bodenstruktur. Abschalten zum Vergleich: `?nahbild=aus`. Automatische Tests (`navigator.webdriver`) zeichnen das Nahbild nur mit `?nahbild=an`, sonst lief die Software-Grafik der CI so langsam, dass Spielabläufe zwischen zwei Bildern davonliefen (spielschleife.spec auf Tablet). Bilder: `/mnt/project-files/nahbild-p102/`.
 
 ## Leistung
 

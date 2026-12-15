@@ -1,6 +1,6 @@
 // P102 Nahbild (docs/landschaft.md, Abschnitt "Nahbild und Bodenstruktur"): Herausgezoomt kein Gras
 // (kein Zeichenaufruf), hineingezoomt Gras, Blumen und Steine; Menge bleibt in der Grenze der Grafik-Stufe;
-// nichts wächst unter Gebäuden; ?nahbild=aus schaltet ab.
+// nichts wächst unter Gebäuden; ?nahbild=aus schaltet ab. In Tests ist es nur mit ?nahbild=an da.
 import { test, expect, ohneEinstieg, kameraRuhig } from '../helpers.mjs';
 
 test.skip(({ projekt }) => projekt.startsWith('tablet') || projekt === 'handy-quer', 'Handy und PC reichen');
@@ -25,7 +25,7 @@ async function zeige(page, x, z, breite) {
 }
 
 test('Herausgezoomt kein Nahbild, hineingezoomt Gras, Blumen und Steine', async ({ page, problems }) => {
-  await starte(page, './?stufe=1');
+  await starte(page, './?stufe=1&nahbild=an');
   // Ganz heraus: Nahbild aus, kein Zeichenaufruf
   await page.evaluate(() => window.hafenmeister.camera.flyTo(0, 40, 400));
   await kameraRuhig(page, 20_000);
@@ -50,7 +50,7 @@ test('Herausgezoomt kein Nahbild, hineingezoomt Gras, Blumen und Steine', async 
 });
 
 test('Unter Gebäuden und Diensten wächst nichts', async ({ page, problems }) => {
-  await starte(page, './?stufe=6&services=alle');
+  await starte(page, './?stufe=6&services=alle&nahbild=an');
   await zeige(page, -60, 25, 40);
   // Mitte jedes Gebäudes am Boden ist belegt
   const pruefung = await page.evaluate(() => {
@@ -74,11 +74,16 @@ test('Unter Gebäuden und Diensten wächst nichts', async ({ page, problems }) =
   expect(problems).toEqual([]);
 });
 
-test('?nahbild=aus schaltet das Nahbild ab', async ({ page, problems }) => {
+test('?nahbild=aus und automatische Tests ohne ?nahbild=an: kein Nahbild', async ({ page, problems }) => {
   await starte(page, './?stufe=1&nahbild=aus');
   await page.evaluate(() => window.hafenmeister.camera.flyTo(-15, 30, 28));
   await kameraRuhig(page, 20_000);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await page.evaluate(() => window.hafenmeister.nahbild.gruppe.visible)).toBe(false);
+  await starte(page, './?stufe=1');
+  await page.evaluate(() => window.hafenmeister.camera.flyTo(-15, 30, 28));
+  await kameraRuhig(page, 20_000);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await page.evaluate(() => window.hafenmeister.nahbild.an)).toBe(false);
   expect(problems).toEqual([]);
 });

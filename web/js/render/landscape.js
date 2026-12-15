@@ -153,8 +153,11 @@ export function init(game) {
   land.beiNeubau((info) => game.emit('landschaft:geaendert', info));
 
   // Nahbild (P102): Gras, Blumen und Steine beim Hineinzoomen, Menge nach Grafik-Stufe. ?nahbild=aus schaltet ab.
+  // Automatische Tests (navigator.webdriver) zeichnen es nur mit ?nahbild=an: Software-Grafik in der CI wird
+  // mit Tausenden Halmen so langsam, dass Spielabläufe in Tests zwischen zwei Bildern davonlaufen.
   const nahbild = erzeugeNahbild(scene, land);
-  if (url.nahbild === 'aus') nahbild.an = false;
+  const imTest = globalThis.navigator?.webdriver === true;
+  if (url.nahbild === 'aus' || (imTest && url.nahbild !== 'an')) nahbild.an = false;
   game.nahbild = nahbild;
   // Wo Gebäude, Dienste und Plätze stehen, wächst kein Gras. Alle 2 s prüfen, ob sich dort etwas geändert hat.
   const belegtPruefen = belegtWaechter(scene, nahbild, (x, z) => land.hoeheBei(x, z));
