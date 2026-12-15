@@ -191,6 +191,11 @@ export function init(game) {
     const { w, h } = videoMass(c?.width, c?.height, touch() ? 1280 : 1920);
     if (!w) return false;
     leinwand.width = w; leinwand.height = h;
+    // Gleich ein erstes Bild (Wasserfarbe mit Stempel): Die Spur hat damit sofort ein Bild, auch wenn das nächste
+    // Bild der Spielschleife auf sich warten lässt
+    g2.fillStyle = '#2b5f7a';
+    g2.fillRect(0, 0, w, h);
+    stempel(g2, w, h);
     const stream = leinwand.captureStream(30);
     const a = aufnehmen(stream, 30);
     const abmelden = game.nachBild(() => {
