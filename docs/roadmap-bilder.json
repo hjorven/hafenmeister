@@ -1672,6 +1672,28 @@
    "geraet": "handy",
    "datum": "2026-12-15",
    "quelle": "musik-p101/handy-ton-feld-spielt.png"
+  },
+  {
+   "datei": "p91-pr540-pc-rot-reede.jpg",
+   "pakete": [
+    "P91"
+   ],
+   "titel": "Hafensignal Rot: Boote warten auf der Reede, Tafel mit Vorrang",
+   "pr": 540,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "hafensignal/pc-1-rot-reede.png"
+  },
+  {
+   "datei": "p91-pr540-handy-mast-nah.jpg",
+   "pakete": [
+    "P91"
+   ],
+   "titel": "Signalmast an der Mole am Handy",
+   "pr": 540,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "hafensignal/handy-4-mast-nah.png"
   }
  ]
 }
