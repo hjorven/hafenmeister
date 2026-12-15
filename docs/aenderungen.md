@@ -10,6 +10,7 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 ## 14.12.2026
 
+- Hafensignal ab Stufe 5: Ein Signalmast auf der Westmole zeigt Rot oder Grün. Bei Rot (Boote laufen aus, die Einfahrt ist voll oder ein großes Schiff fährt vorbei) warten ankommende Boote draußen an Boje oder Anker, ohne Geduld zu verlieren, und laufen bei Grün nacheinander ein. Mast oder wartendes Boot antippen zeigt die Tafel; dort bekommt ein Boot mit "Vorrang" als Nächstes freie Fahrt. Die Pulks vor der Einfahrt sind damit weg.
 - Mehr Hafen im Handy-Bild: Jahreszeit und Wetter stehen jetzt als kleines Symbol oben neben Geld und Ruf (an der Nordsee mit dem Pegel), kein eigenes Schild mehr. Tippen öffnet den Wetterbericht wie bisher. Am PC und Tablet steht dort weiter das Wort, zum Beispiel „Frühling“.
 - Am Handy hochkant liegen Ausbau, „Heute“ und Auftrag nebeneinander in einer Zeile statt in drei Zeilen untereinander. Ihre Tafeln klappen direkt darunter auf.
 - Die Zeitsteuerung am Handy hochkant ist flacher: oben die vier Tempo-Knöpfe, darunter klein „Tag 3“ und der Tagesbalken.
