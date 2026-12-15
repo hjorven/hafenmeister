@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "14.12.2026",
-  "commit": "5c55c01"
+  "datum": "15.12.2026",
+  "commit": "90df2a9"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -1925,12 +1925,12 @@
    "id": "P96",
    "titel": "Anlegen, das sich gut anfühlt",
    "inhalt": "V05 bis V11, V20, V85: Boot federt beim Festmachen, Fender drücken sich ein, kurzer Halt, Gischt am Bug, Leine fliegt im Bogen, Klang \"Passt!\" bei knapper Box, längeres Kielwasser, Einstellung \"Nah beim Anlegen\", am iPhone jede Rückmeldung mit Klang oder Bild statt nur Vibration",
-   "thread": "neu",
+   "thread": "erledigt (docs/anlegen.md)",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2023,7 +2023,7 @@
    "id": "P104",
    "titel": "Momente feiern und teilen",
    "inhalt": "V63 bis V67, V80: Momente erkennen (Stirnplatz frei gehalten, Regatta im Päckchen, Hafen voll), Serien-Akkord, Clip im Fotomodus, Tages-Zeitraffer als Clip, Vorher-Nachher beim Aufstieg, seltene Boote ab Ruf 4,5",
-   "thread": "neu",
+   "thread": "",
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
@@ -5116,22 +5116,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 12,
+    "offen": 11,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 80,
+  "erledigt": 81,
   "teilweise": 1,
   "arbeit": 0,
   "frage": 0,
-  "offen": 24,
+  "offen": 23,
   "entfaellt": 1,
   "alle": 106
  },
@@ -6887,6 +6887,52 @@
  ],
  "merges": [
   {
+   "datum": "2026-12-15",
+   "titel": "P96 Anlegen, das sich gut anfühlt",
+   "pr": 547,
+   "pakete": [
+    "P96"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Echter Hafenton (P100): Hafen aus CC0-Aufnahmen, Nordsee eigen, nah und fern",
+   "pr": 543,
+   "pakete": [
+    "P100"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Zielbrett mit drei Plätzen: Hafenziel, Heute mit Stern der Woche, Auftrag (P92)",
+   "pr": 535,
+   "pakete": [
+    "P92"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "Roadmap: P93 Teil 1 (PR 539) als teilweise, zwei Bilder Belegungsplan",
+   "pr": 542,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "README: Stufe 9 Werfthafen, 24 Services, 39 Erfolge",
+   "pr": 541,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-14",
+   "titel": "P93 Teil 1: Belegungsplan ab Stufe 4, Zählung wer einweist, Klemmbrett-Zeichen der Leitstelle",
+   "pr": 539,
+   "pakete": [
+    "P93"
+   ]
+  },
+  {
    "datum": "2026-12-14",
    "titel": "Welle 8: 90 Punkte aus der Recherche, ganz klein anfangen (P95 bis P107)",
    "pr": 538,
@@ -6930,44 +6976,6 @@
    "titel": "Spielidee überarbeitet und freigegeben (docs/spielidee.md)",
    "pr": 533,
    "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "boat-view.js in 13 Teile zerlegen, Verhalten unverändert",
-   "pr": 532,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Sicherheits-Header mit CSP für hafenmeister.jorven.de",
-   "pr": 531,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "README.de.md kurz, eine Spieladresse, Roadmap-Bilder begrenzt, Repo aufgeräumt",
-   "pr": 530,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Linter: ESLint für Spiel, Werkzeuge und Tests, Funde behoben",
-   "pr": 529,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "English README and architecture docs",
-   "pr": 528,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-14",
-   "titel": "Nordsee: Ereignis des Tages übersteht Speichern und Laden",
-   "pr": 523,
-   "pakete": [
-    "P90"
-   ]
   }
  ]
 }

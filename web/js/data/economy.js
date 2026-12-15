@@ -336,6 +336,9 @@ export const ECONOMY = {
     lockt: {
       grosseAb: 4, grosse: { L: 1.3, XL: 1.4 },
       seltenAb: 4.5,
+      // Ab seltenAb kommt ein seltenes Modell so viel öfter als ein gewöhnliches derselben Bootsart (P104, V80):
+      // Bei fünf Modellen, davon eins selten, 2 von 6 statt 1 von 5. Sonst fehlten sie bis zum Regionsabschluss.
+      seltenGewicht: 2,
       selten: ['S4-5', 'S5-3', 'M1-5', 'M2-5', 'M3-5', 'L1-5', 'L2-5', 'L3-4', 'XL1-4', 'XL2-4', 'XL2-5'],
     },
     // Wege (P19 B9): Liegt ein Gast weiter als weit Meter (Luftlinie Box bis Tür) vom nächsten

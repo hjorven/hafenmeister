@@ -4,6 +4,13 @@ Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen un
 
 **Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
 
+## 15.12.2026
+
+- Momente: Das Spiel merkt, wenn etwas Besonderes passiert, und feiert es kurz mit einem Band über dem Boot, ein paar Sternen und einem eigenen Klang: "Voll bis zur letzten Box", "Stirnplatz frei gehalten", wenn du für ein großes Schiff den Stegkopf freigehalten hast, "Regatta im Päckchen" und "6 passgenau in Folge" für zwei Serien-Akkorde hintereinander. Jeder Moment steht danach in der Chronik des Logbuchs.
+- Beim Aufstieg zeigt die Feier deinen Hafen am ersten Tag neben dem Hafen von heute, aus genau derselben Sicht.
+- Fotomodus: Mit "Clip" nimmst du 15 Sekunden als Video auf, mit "Tag" einen ganzen Spieltag als Zeitraffer in 20 Sekunden, morgens leer, abends mit Lichterketten. Am PC landet das Video als Datei, am Handy teilst du es über das Schild oben rechts.
+- Mit einem Ruf ab 4,5 Ankern kommen die seltenen Liebhaberboote doppelt so oft.
+
 ## 14.12.2026
 
 - Anlegen fühlt sich besser an: Beim Abbremsen spritzt Gischt am Bug, am Steg federt das Boot vom Fender zurück, die Fender drücken sich ein, und Wasser schwappt mit einem dumpfen Stoß. Die Leinen fliegen mit einem Wurfknoten im Bogen an Land, hängen kurz lose und werden dichtgeholt; eine Leine aus dem Wasser tropft. Nach einem kurzen Halt springt die Münze mit leisem Klang auf.

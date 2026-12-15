@@ -85,7 +85,7 @@ const HAEUFIG = {
   'leine-einrasten': 20, anlegen: 30, eintrag: 30, bewertung: 15, platsch: 40,
 };
 const HAEUFIG_LAUT = 0.75;
-const SELTEN = { stufe: 1.2, erfolg: 1.15, stufenziel: 1.15, stammgast: 1.1, fertig: 1.1 };
+const SELTEN = { stufe: 1.2, erfolg: 1.15, stufenziel: 1.15, moment: 1.1, stammgast: 1.1, fertig: 1.1 };
 
 const TAGESZEIT = {
   tag: { gull: 1, vol: 1 },
@@ -221,6 +221,7 @@ export const SOUNDS = {
   abendruhe: { label: 'Ruhiger Abend (Lichterketten an)', wet: 0.55, gap: 3 },
   stammgast: { label: 'Neuer Stammgast', wet: 0.4, gap: 1 },
   stufenziel: { label: 'Stufenziel erreicht', wet: 0.4, gap: 2 },
+  moment: { label: 'Moment im Hafen (P104: Voll, Stirnplatz, Päckchen, Serie)', wet: 0.5, gap: 2 },
   miau: { label: 'Hafenkatze miaut (antippen)', wet: 0.15, gap: 0.5 },
   wuff: { label: 'Hafenhund bellt (antippen)', wet: 0.2, gap: 0.5 },
   reiher: { label: 'Graureiher fliegt auf', wet: 0.3, gap: 0.8 },
@@ -1845,6 +1846,19 @@ HafenAudio.prototype._sfx = {
     this._tone(out, { type: 'triangle', f: mtof(79), t: t + 0.3, a: 0.01, d: 0.9, peak: 0.08 });
     this._tone(out, { f: mtof(91), t: t + 0.32, a: 0.002, d: 0.5, peak: 0.025 });
     return 1.3;
+  },
+
+  moment(t, out) {
+    // Moment im Hafen (P104): Glockenspiel steigt in einem Dur-Bogen auf, darunter ein weicher Schlussakkord und
+    // ein heller Schimmer. Festlicher als das Stufenziel, leiser als die Fanfare beim Ausbau.
+    [72, 76, 79, 84, 88].forEach((m, i) => {
+      const f = mtof(m);
+      this._tone(out, { f, t: t + i * 0.085, a: 0.003, d: 0.9, peak: 0.065 });
+      this._tone(out, { f: f * 3, t: t + i * 0.085, a: 0.002, d: 0.25, peak: 0.012 });
+    });
+    for (const m of [60, 64, 67, 72]) this._tone(out, { type: 'triangle', f: mtof(m), t: t + 0.42, a: 0.06, d: 1.8, hold: 0.2, peak: 0.035 });
+    this._tone(out, { f: mtof(96), t: t + 0.5, a: 0.01, d: 1.2, peak: 0.015 });
+    return 2.4;
   },
 
   eintrag(t, out) {
