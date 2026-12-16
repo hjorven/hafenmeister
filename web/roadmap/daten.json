@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "15.12.2026",
-  "commit": "7dcda4e"
+  "commit": "b56be7f"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2036,14 +2036,19 @@
   {
    "id": "P102",
    "titel": "Nahbild und Details",
-   "inhalt": "V54 bis V62: Spiegelung und Glitzern im Wasser, Schaum an Rumpf und Pfählen, Steg aus Planken mit Kleinkram, Häuser am Wasser mit Fenstern und Abendlicht, weiche Schatten, Boote mit Reling und Leuten, Stufe 0 und 1 füllen, Startkamera näher, Wiese und Sand mit Struktur",
-   "thread": "neu",
+   "inhalt": "V54 bis V62: Spiegelung und Glitzern im Wasser, Schaum an Rumpf und Pfählen, Steg aus Planken mit Kleinkram, Häuser am Wasser mit Fenstern und Abendlicht, weiche Schatten, Boote mit Reling und Leuten, Stufe 0 und 1 füllen, Startkamera näher, Wiese und Sand mit Struktur. Teil 1 erledigt (15.12.): V62 Bodenstruktur mit Detailstufen und Nahbild mit Gras, Blumen, Steinen (landschaft.md)",
+   "thread": "in Arbeit (PR 560 Teil 1)",
    "welle": 8,
-   "prs": [],
+   "prs": [
+    560
+   ],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
    "punkte": [],
-   "status": "offen",
-   "bilder": []
+   "status": "erledigt",
+   "bilder": [
+    164,
+    165
+   ]
   },
   {
    "id": "P103",
@@ -5162,22 +5167,22 @@
     "P107"
    ],
    "zaehler": {
-    "erledigt": 7,
+    "erledigt": 8,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 6,
+    "offen": 5,
     "entfaellt": 0,
     "alle": 13
    }
   }
  ],
  "gesamt": {
-  "erledigt": 89,
+  "erledigt": 90,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 16,
+  "offen": 15,
   "entfaellt": 1,
   "alle": 106
  },
@@ -7158,9 +7163,34 @@
    "datum": "2026-12-15",
    "quelle": "stufe0/4-planke-fuer-planke-handy.png",
    "nr": 163
+  },
+  {
+   "datei": "p102-pr560-pc-vorher-nachher.jpg",
+   "pakete": [
+    "P102"
+   ],
+   "titel": "Nahbild am PC: Wiese vorher glatt, nachher mit Gras und Blumen",
+   "pr": 560,
+   "geraet": "pc",
+   "datum": "2026-12-15",
+   "quelle": "nahbild-p102/pc-3-nah.png",
+   "nr": 164
+  },
+  {
+   "datei": "p102-pr560-handy-ganznah.jpg",
+   "pakete": [
+    "P102"
+   ],
+   "titel": "Ganz nah am Handy: Bodenstruktur vorher und nachher",
+   "pr": 560,
+   "geraet": "handy",
+   "datum": "2026-12-15",
+   "quelle": "nahbild-p102/handy-4-ganznah.png",
+   "nr": 165
   }
  ],
  "neueBilder": [
+  165,
   163,
   161,
   159,
@@ -7168,10 +7198,25 @@
   155,
   153,
   151,
-  150,
-  149
+  150
  ],
  "merges": [
+  {
+   "datum": "2026-12-15",
+   "titel": "Roadmap: P102 Nahbild mit PR 560 und zwei Bildern",
+   "pr": 562,
+   "pakete": [
+    "P102"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "titel": "Nahbild und Bodenstruktur mit Detailstufen (P102 Teil 1)",
+   "pr": 560,
+   "pakete": [
+    "P102"
+   ]
+  },
   {
    "datum": "2026-12-15",
    "titel": "Boote nicht über die Westmole und nicht hinter dem Kartenrand über Land",
@@ -7250,23 +7295,6 @@
    "pr": 555,
    "pakete": [
     "P91"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Hafensignal mit Reede ab Stufe 5 (P91)",
-   "pr": 540,
-   "pakete": [
-    "P91"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: Bilder für P95 Handy-Bild (PR 549) und P101 Musik (PR 550)",
-   "pr": 554,
-   "pakete": [
-    "P95",
-    "P101"
    ]
   }
  ]
