@@ -9,6 +9,7 @@ import { engpassArt } from './formen.js';
 import { setzeBewuchs } from './bewuchs.js';
 import { JAHRESZEIT_FARBEN, JAHRESZEIT_TYPEN, aktuellesBild } from './vielfalt.js';
 import { bodenArt, bodenMaterial } from './bodendetail.js';
+import { baueBruecken } from './bruecken.js';
 
 const U = PLAN_M;
 
@@ -506,6 +507,7 @@ export function baueGelaende(region, stufe, qualitaet, { tiefsterPegel = 0 } = {
 
   baueMolen(region, stufe, gruppe, q.schatten);
   baueKaimauern(region, stufe, gruppe, q.schatten);
+  gruppe.add(baueBruecken(region, stufe, q.schatten));   // W2-05: Landstraße über Flüsse, Durchlässe
   baueBuhnen(region, stufe, gruppe);
   const feuer = baueLeuchttuerme(region, stufe, gruppe, q.schatten);
   const bewuchs = setzeBewuchs(region, stufe, q, gruppe, q.schatten);

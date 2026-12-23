@@ -698,11 +698,14 @@ export function arrive(state, ctx, boat, events) {
  * Boot ist an der Warteboje fest (meldet die 3D-Ansicht). Erst ab jetzt zählt seine Geduld.
  * Zuweisen geht schon während der Anfahrt.
  */
-// Nach dem Laden eines Spielstands liegen alle wartenden Boote sofort an ihrer Boje.
-// Die Geduld zählt dann ab dem Ladezeitpunkt, falls das Boot noch auf der Anfahrt war.
+// Nach dem Laden eines Spielstands (W2-33, Welle 1 speichern C1): Wer schon an Boje oder Anker lag, liegt wieder
+// dort. Wer noch auf der Anfahrt war, fährt von See neu an (die Ansicht schickt es wie ein ankommendes Boot los,
+// render/bootsansicht/abgleich.js) und meldet die Boje wie sonst auch; Geduld und Selbst-Einfahren zählen erst
+// ab dort. Vorher lag es sofort an der Boje, sparte Anfahrt und Wartezeit und fuhr am Handy sichtbar ein.
+// Alte Stände ohne atBuoy behandelt queueStep (Wartezeit ab Ankunft).
 export function settleWaiting(state) {
   for (const b of Object.values(state.boats || {})) {
-    if (b.status === 'waiting' && !b.atBuoy) { b.atBuoy = true; b.atBuoySince = state.clock; }
+    if (b.status === 'waiting' && b.atBuoy === false) { b.waitingSince = state.clock; b.revierSeit = null; }
     if (b.held) b.held = false; // nach dem Laden ist nichts ausgewählt
     if (b.geduldRuht) { delete b.geduldRuht; b.geduldAb = state.clock; }   // Einstieg hält nach dem Laden neu fest
     if (b.spaetFest === false) b.spaetFest = true; // nach dem Laden liegt er gleich in der Box (P53)

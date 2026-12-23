@@ -59,7 +59,8 @@ export function angebote(state, ctx) {
   const sea = sim.season(state, ctx);
   const jahr = sea.year;
   const fuer = jahr + 1;
-  const i = Math.max(0, Math.min(5, (state.stage || 1) - 1));
+  // Preise je Stufe 1 bis 9 (W2-25); höhere Stufen nehmen den letzten Wert
+  const i = Math.max(0, Math.min(ARBEITEN.steg.kosten.length - 1, (state.stage || 1) - 1));
   const liste = [];
   const stege = gastStege(state, ctx);
   if (stege.length) {

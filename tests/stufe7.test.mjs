@@ -147,7 +147,9 @@ test('Alle Tabellen je Stufe in economy.js liefern für Stufe 7 bis 20 eine Zahl
     for (let s = 7; s <= 20; s++) {
       const v = stufenWert(t, s);
       assert.equal(typeof v, 'number', `${name} Stufe ${s}`);
-      assert.equal(v, t[7] ?? t[6], `${name} Stufe ${s} wie Stufe 7 (oder 6, wenn 7 nichts Eigenes hat)`);
+      // die höchste eingetragene Stufe bis s (Tagesziel-Geld wächst seit W2-25 bis Stufe 9)
+      const bis = Object.keys(t).map(Number).filter((k) => k <= s).sort((a, b) => b - a)[0];
+      assert.equal(v, t[bis], `${name} Stufe ${s} wie Stufe ${bis}`);
     }
   }
   // Nordsee (P57): die Zufahrt sucht selbst die höchste Stufe darunter

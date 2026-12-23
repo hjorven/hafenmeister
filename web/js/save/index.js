@@ -15,7 +15,8 @@
 //
 // Wechsel, Neues Spiel und Probe laden die Seite neu, damit jedes Modul sauber neu startet.
 
-import { hasSave, loadGame, rohText, SAVE_VERSION, requestPersistentStorage, storageAvailable } from './storage.js';
+import { hasSave, loadGame, rohText, SAVE_VERSION, requestPersistentStorage, storageAvailable, speicherFehler } from './storage.js';
+import { mitnehmen, appFrageFaellig, zeigeAppFrage, zeigeTabFremd, warnSchild } from './mitnehmen.js';
 import { startPwa } from './pwa.js';
 import {
   openSavePanel, openStart, ensureStyle, showExportReminderIfDue, showUpdateBanner, showKaputtMeldung, showOhneSpeicherMeldung,
@@ -34,6 +35,26 @@ import { codeLesen, codeVonStand, codeAus, weltSetzen, ausbauSetzen } from '../d
 import { isoWoche, wochenWelt, wochenhafenSetzen } from '../data/wochenhafen.js';
 import { regelnSetzen } from '../data/herausforderungen.js';
 import { wort } from '../core/geraet.js';
+
+// ?stufe=n in der Adresse (Testmodus): Nur ganze Zahlen 1 bis zur letzten Stufe gelten, größere werden zur
+// letzten Stufe, alles andere fällt weg (W2-33, Welle 1 tests C1: ?stufe=-3 warf in der Landschaft einen Fehler).
+// Läuft beim Import dieses Moduls, also bevor ein Modul seine init() ausführt und die Adresse liest (main.js).
+export function teststufeSaeubern(adresse = globalThis.location, verlauf = globalThis.history, max = RULES.maxStage) {
+  try {
+    if (!adresse?.search) return null;
+    const q = new URLSearchParams(adresse.search);
+    if (!q.has('stufe')) return null;
+    const roh = q.get('stufe');
+    const n = Number(roh);
+    const neu = Number.isFinite(n) && n >= 1 ? String(Math.min(max, Math.floor(n))) : null;
+    if (neu === roh) return neu;
+    if (neu) q.set('stufe', neu); else q.delete('stufe');
+    const rest = q.toString();
+    verlauf?.replaceState?.(verlauf.state, '', `${adresse.pathname}${rest ? `?${rest}` : ''}${adresse.hash ?? ''}`);
+    return neu;
+  } catch { return null; }
+}
+teststufeSaeubern();
 
 // Für den Fall, dass index.html die Zeilen noch nicht hat. Doppelt schadet nicht.
 function ensureHeadLinks() {
@@ -77,6 +98,9 @@ export function init(game) {
   ensureHeadLinks();
 
   plaetze.einrichten({ namensVorschlag });
+  // Tab-Sperre (W2-33): Ein echtes Spiel (kein ?stufe=n) übernimmt den Speicher, ältere Tabs speichern dann nicht mehr
+  const testAdresse = Number(new URLSearchParams(location.search).get('stufe')) >= 1;
+  if (!testAdresse) plaetze.tabAnmelden();
 
   const aktuell = () => game.state;
   // Testmodus ?stufe=n (state.testmodus, js/bridge.js) überschreibt den echten Spielstand nicht
@@ -90,24 +114,70 @@ export function init(game) {
     };
   }
 
-  // Merkt sich, ob das letzte Speichern geklappt hat (Privatmodus, Speicher voll oder gesperrt)
+  // Merkt sich, ob das letzte Speichern geklappt hat (Privatmodus, Speicher voll oder gesperrt).
+  // W2-33: Der Grund zählt (speicherFehler: 'voll' bekommt einen eigenen Text); je Grund einmal je Sitzung eine
+  // Meldung, danach bleibt das Schild "Nicht gespeichert" stehen, bis wieder gespeichert wurde.
   let speichernGeht = storageAvailable();
+  let grundJetzt = storageAvailable() ? null : 'kein-speicher';
+  const gemeldet = new Set();
   let ohneSpeicherGemeldet = false;
+  let zuletztGesichert = 0;   // performance.now() des letzten geglückten Speicherns
+  let geaendert = false;      // seit dem letzten Speichern hat sich etwas getan (sim:change)
   const speichern = (zustand = aktuell()) => {
     if (!zustand || zustand.testmodus) return false;
-    if (!plaetze.diesesTabAktiv()) return false; // anderer Tab spielt: kein Fehler
+    if (!plaetze.diesesTabAktiv()) { schild.zeigen(); return false; } // anderer Tab spielt: kein Fehler, aber Schild
     const ok = plaetze.speichernAktiv(zustand);
     speichernGeht = ok;
+    grundJetzt = ok ? null : (speicherFehler() ?? 'gesperrt');
+    if (ok) { zuletztGesichert = performance.now(); geaendert = false; game.emit('spielstand:gesichert', {}); }
+    schild.zeigen();
     // P57 Teil 5: besten Ostsee-Stand merken; wird die Nordsee dadurch frei, einmal Bescheid sagen
     try {
       if (reviere.merken(speicher(), zustand, game.sim?.reputation?.() ?? 0, plaetze.verzeichnis())) game.emit('revier:frei', { revier: 'nordsee' });
     } catch { /* ohne Speicher: Verzeichnis zählt */ }
-    if (!ok && !ohneSpeicherGemeldet && document.readyState !== 'loading') {
+    if (!ok && !gemeldet.has(grundJetzt) && document.readyState !== 'loading') {
+      gemeldet.add(grundJetzt);
       ohneSpeicherGemeldet = true;
-      showOhneSpeicherMeldung({ getGame: aktuell, ...anhalten() });
+      showOhneSpeicherMeldung({ getGame: aktuell, grund: grundJetzt, oeffnen: () => panel('liste'), ...anhalten() });
     }
     return ok;
   };
+
+  // Schild links unter den Schildern, solange nicht gespeichert wird (Speicher voll, gesperrt, anderer Tab).
+  // Ein Tipp öffnet die Spielstände oder, bei einem anderen Tab, die Frage "Hier weiterspielen".
+  const schild = warnSchild({
+    zustand: () => {
+      if (testmodus()) return null;
+      if (plaetze.tabFremd()) return 'tab';
+      return speichernGeht ? null : grundJetzt ?? 'gesperrt';
+    },
+    tippen: (art) => (art === 'tab' ? tabFrage() : panel('liste')),
+  });
+
+  // Ein anderer Tab hat diesen Hafen übernommen: anhalten und fragen (W2-33, speichern B2)
+  function tabFrage() {
+    zeigeTabFremd({
+      ...anhalten(),
+      hierWeiter: () => { plaetze.tabAnmelden(); neuStarten(); },
+    });
+    schild.zeigen();
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key !== plaetze.KEY_TAB || testmodus() || !plaetze.tabFremd()) return;
+    tabFrage();
+  });
+
+  // Speichertakt (W2-33, speichern B1): Kassieren, Zuweisen und Umlegen speicherten bisher erst abends.
+  // Jetzt nach 30 s Spielzeit mit Änderungen, aber höchstens alle 10 s echter Zeit (bei 8x nicht öfter).
+  let spielzeit = 0;
+  game.on('sim:change', () => { geaendert = true; });
+  game.onTick?.((dt) => {
+    spielzeit += dt;
+    if (spielzeit < TAKT_SPIELZEIT || !geaendert || testmodus()) return;
+    if (performance.now() - zuletztGesichert < TAKT_ECHTZEIT_MS) return;
+    spielzeit = 0;
+    speichern();
+  });
 
   // Laden mit derselben strengen Prüfung wie state.js. Ließ sich der Stand nicht laden,
   // wird sein Text aufgehoben und der Spieler bekommt nach dem Start eine Meldung.
@@ -130,6 +200,20 @@ export function init(game) {
       ladeMeldung = { art: zuNeu ? 'zu-neu' : r ? 'sicherung' : 'verloren', name, savedAt: r?.savedAt ?? null };
     }
     return r;
+  }
+
+  // Ersetzen beim Import (C6): der geladene Hafen ist der laufende. Neuer Platz, dorthin wechseln, der bisherige
+  // Stand kommt in den Papierkorb, dann neu starten.
+  function ersetzenLaufend(spiel) {
+    pruefeStand(spiel);
+    const alt = plaetze.aktiverPlatz();
+    if (!alt) throw new Error('Der laufende Hafen fehlt im Verzeichnis.');
+    const id = plaetze.importieren({ ...spiel }, alt.name);
+    if (testmodus()) plaetze.tabAnmelden();
+    plaetze.wechseln(id, testmodus() ? null : aktuell());
+    plaetze.loeschen(alt.id);
+    plaetze.umbenennen(id, alt.name);
+    neuStarten();
   }
 
   // Vorschaubild des laufenden Hafens: kleines JPEG aus dem 3D-Bild
@@ -209,10 +293,12 @@ export function init(game) {
       st.modules.gelaende = { nr: form, seed: neuerSeed(Math.random, form) };
     }
     if (!einstieg && !kreativ) st.modules.einstieg = { fertig: true, erledigt: [] };
-    // Stufe 0 "Ein Poller am Strand" (P98): neue Ostsee-Häfen ohne Hafen-Code beginnen am Strand
-    if (stufe0 && !kreativ && !code) starteStufe0(st);
+    // Stufe 0 "Ein Poller am Strand" (P98): neue Ostsee-Häfen beginnen am Strand. Mit Hafen-Code nur, wenn der
+    // geteilte Hafen selbst am Strand begann (Teil "strand" im Code, W2-33, Welle 1 kreativ B3)
+    if ((code ? code.strand : stufe0) && !kreativ) starteStufe0(st);
     const id = plaetze.platzAnlegen(st, { name });
     bildMachen();
+    if (testmodus()) plaetze.tabAnmelden();
     try { plaetze.wechseln(id, testmodus() ? null : aktuell()); } catch (err) {
       plaetze.loeschen(id);
       plaetze.endgueltigLoeschen(id);
@@ -229,6 +315,8 @@ export function init(game) {
     link: (code) => `${location.origin}${location.pathname}?code=${encodeURIComponent(code)}`,
   };
 
+  const TAKT_SPIELZEIT = 30;       // Sekunden Spielzeit
+  const TAKT_ECHTZEIT_MS = 10000;  // höchstens so oft (echte Zeit)
   const panel = (start, extra = {}) => openSavePanel({
     start,
     hafencode,
@@ -256,9 +344,13 @@ export function init(game) {
       if (!r) throw new Error('Dieser Hafen ist leer oder beschädigt.');
       pruefeStand(r.game);
       bildMachen();
+      if (testmodus()) plaetze.tabAnmelden();
       plaetze.wechseln(id, testmodus() ? null : aktuell());
       neuStarten();
     },
+    ersetzenLaufend,
+    speicherGrund: () => grundJetzt,
+    mitnehmen: (st) => mitnehmen(st),
     pruefeStand,
     probeKopie: () => probeKopie(),
     probeVerwerfen: () => { plaetze.probeVerwerfen(); neuStarten(); },
@@ -388,8 +480,17 @@ export function init(game) {
       if (e?.name) document.title = `${e.name} · Hafenmeister`;
     }
     zeigeProbe();
+    schild.zeigen();
     if (erinnert) return;
     erinnert = true;
+    // Beim Laden mussten Gäste umziehen oder abreisen (Box fehlt, Bauwerk beschädigt): sagen statt still (C2)
+    const rep = st.testmodus ? null : game.sim?.reparatur?.();
+    if (rep && (rep.umgezogen + rep.abgereist) > 0) {
+      const teile = [];
+      if (rep.umgezogen) teile.push(`${rep.umgezogen} ${rep.umgezogen === 1 ? 'Boot ist' : 'Boote sind'} in eine andere Box umgezogen`);
+      if (rep.abgereist) teile.push(`${rep.abgereist} ${rep.abgereist === 1 ? 'Gast ist' : 'Gäste sind'} ohne Rechnung abgereist, weil keine Box mehr passte`);
+      setTimeout(() => game.banner?.zeige?.('welle', 'Spielstand geprüft', `Beim Laden: ${teile.join(', ')}.`, 10), 1200);
+    }
     // Beschädigter Stand oder Browser ohne Speicher geht vor jeder anderen Frage
     if (ladeMeldung && !st.testmodus) {
       showKaputtMeldung({ ...ladeMeldung, kaputt: plaetze.kaputtLesen, ...anhalten() });
@@ -397,7 +498,13 @@ export function init(game) {
     }
     if (!storageAvailable() && !st.testmodus && !ohneSpeicherGemeldet) {
       ohneSpeicherGemeldet = true;
+      gemeldet.add('kein-speicher');
       showOhneSpeicherMeldung({ getGame: aktuell, ...anhalten() });
+      return;
+    }
+    // App vom Home-Bildschirm, erster Start ohne eigenen Hafen: Hafen aus Safari holen (W2-33, speichern A1)
+    if (!st.testmodus && appFrageFaellig({ verzeichnis: plaetze.verzeichnis(), state: st })) {
+      zeigeAppFrage({ ...anhalten(), einfuegen: () => panel('liste', { einfuegen: true }) });
       return;
     }
     // Safari-Erinnerung erst, wenn es den Hafen schon ein paar Tage gibt (nicht beim ersten Start)

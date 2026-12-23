@@ -165,13 +165,108 @@ export const BEDARF = {
       // Dienste (services.js) der Stufen 1 und 2 und alle außerhalb der Kaifläche
       [-126, -22, 12], [-127, -9, 8], [-228, -21, 12], [-56, -22, 10], [-24, -14, 12], [-163, -9, 10], [-196, -44, 16], [216, -10, 14],
     ],
+    // Die Landstraße (y -88) steht nicht hier: ihr Lauf hängt von der Küste ab (strassenLauf, W2-05)
     linien: [
-      { punkte: [[-300, -88], [250, -88]], halb: 10 },     // Landstraße
       { punkte: [[-105, -88], [-105, -10]], halb: 5 },     // Zugang A
       { punkte: [[-55, -88], [-55, -10]], halb: 5 },       // Zugang B
     ],
   },
 };
+/**
+ * Landstraße hinter dem Hafen (W2-05): liegt auf y STRASSE_Y und reicht höchstens von STRASSE_X[0] bis STRASSE_X[1].
+ * Bis Dezember 2026 erzwang die Natur dort auf ganzer Länge einen 20 Einheiten breiten Landstreifen: Wo die Küste
+ * zurückwich, lief die Straße als gerader Sanddamm ins Wasser, auf der Flussmündung quer über den Fluss
+ * (Welle 1, kuesten-1-5 A1: 356 von 600 Fällen). Jetzt folgt sie dem Land: Sie endet am Ufer (Wendeplatz),
+ * und nur wo hinter einer Lücke wieder genug Land kommt, führt eine Brücke hinüber (Wasser bleibt darunter).
+ */
+export const STRASSE_Y = -88;
+export const STRASSE_X = [-330, 340];
+/** Längste Brücke der Landstraße (Planeinheiten, rund 68 m); weiter endet die Straße am Ufer. */
+export const BRUECKE_MAX = 110;
+/** So viel Land muss hinter einer Lücke am Stück folgen, damit sich eine Brücke lohnt (oder bis zum Straßenende). */
+const BRUECKE_LAND = 40;
+const STRASSE_HALB = 9;
+/** Ortsteil der Landstraße: von den westlichsten Häusern (BEDARF.land, x -270) bis zum östlichsten Zugang (x 160). */
+const STRASSE_ORT = [-284, 170];
+
+/**
+ * Lauf der Landstraße aus einer Landigkeit ohne Straße: vom Ort (x -80) nach Westen und Osten, solange Land ist.
+ * @returns {{ x0: number, x1: number, land: number[][], bruecken: number[][] }}  land: Stücke [xa, xb] auf Land,
+ *   bruecken: Stücke [xa, xb] über Wasser; alles Planeinheiten auf y STRASSE_Y
+ */
+export function strassenLauf(landig, fluss = () => false) {
+  const Y = STRASSE_Y, S = 4;
+  // Land unter der ganzen Straße (9 Einheiten breit), nicht nur in der Mitte
+  const istLand = (x) => landig(x, Y) > 1.5 && landig(x, Y - 4) > 0 && landig(x, Y + 4) > 0;
+  // Im Ort (STRASSE_ORT) bleibt die Straße Pflicht-Land wie bisher: Häuser und Dienste stehen daran, Lagunen
+  // dahinter werden wie bisher aufgeschüttet. Nur ein Fluss bekommt eine Brücke.
+  const imOrt = (x) => x >= STRASSE_ORT[0] && x <= STRASSE_ORT[1];
+  const traegt = (x) => istLand(x) || (imOrt(x) && !(landig(x, Y) < 0 && fluss(x, Y)));
+  const lauf = (r) => {
+    const grenze = r < 0 ? STRASSE_X[0] : STRASSE_X[1];
+    const drin = (x) => (r < 0 ? x >= grenze : x <= grenze);
+    let x = start;
+    const bruecken = [];
+    for (;;) {
+      while (drin(x + r * S) && traegt(x + r * S)) x += r * S;
+      if (!drin(x + r * S)) break;
+      // Lücke: wo trägt es wieder, und folgt dahinter genug davon (oder der Ort, oder das Straßenende)?
+      let t = x + r * S, weiter = null;
+      while (drin(t) && Math.abs(t - x) <= BRUECKE_MAX) {
+        if (traegt(t)) {
+          let u = t;
+          while (drin(u + r * S) && traegt(u + r * S) && Math.abs(u - t) < BRUECKE_LAND && !imOrt(u)) u += r * S;
+          if (Math.abs(u - t) >= BRUECKE_LAND || !drin(u + r * S) || imOrt(u)) { weiter = t; break; }
+          t = u;
+        }
+        t += r * S;
+      }
+      // Im Ort führt die Straße immer weiter (notfalls als Damm wie früher), draußen endet sie am Ufer
+      if (weiter === null) {
+        if (!imOrt(x + r * S)) break;
+        x += r * S;
+        continue;
+      }
+      bruecken.push(r < 0 ? [weiter, x] : [x, weiter]);
+      x = weiter;
+    }
+    return { ende: x, bruecken };
+  };
+  // Anfang im Ort auf tragendem Grund (nicht mitten in einem Fluss)
+  let start = -80;
+  for (let k = 0; k < 60 && !traegt(start); k++) start = -80 + (k % 2 ? 1 : -1) * Math.ceil((k + 1) / 2) * S;
+  const w = lauf(-1), o = lauf(1);
+  // Im Ort über stehendem Wasser (Lagune, Bodden hinter dem Ort) bleibt die Straße ein Damm, aber mit Durchlass:
+  // eine kurze Brücke in der Mitte, damit das Wasser nicht in zwei Teile zerfällt (Welle 1, kuesten-1-5 C2)
+  const durchlaesse = [];
+  {
+    let a = null;
+    const x0 = Math.max(w.ende, STRASSE_ORT[0]), x1 = Math.min(o.ende, STRASSE_ORT[1]);
+    for (let x = x0; x <= x1 + S; x += S) {
+      // nur wo der Damm Wasser von Wasser trennt (beidseits nass), nicht am Ufer entlang
+      const nass = x <= x1 && !istLand(x) && landig(x, Y) < 0 && landig(x, Y + 18) < 0 && landig(x, Y - 18) < 0
+        && !w.bruecken.concat(o.bruecken).some(([p, q]) => x >= p && x <= q);
+      if (nass && a === null) a = x;
+      if (!nass && a !== null) {
+        const len = x - S - a;
+        if (len >= 24) { const m = (a + x - S) / 2, h = Math.min(len - 8, 20) / 2; durchlaesse.push([m - h, m + h]); }
+        a = null;
+      }
+    }
+  }
+  // Brücken mit nur einem schmalen Stück Land dazwischen (Sandbank, Insel im Fluss) werden eine
+  const bruecken = [];
+  for (const b of [...w.bruecken.reverse(), ...o.bruecken, ...durchlaesse].sort((p, q) => p[0] - q[0])) {
+    const vorige = bruecken[bruecken.length - 1];
+    if (vorige && b[0] - vorige[1] < 16) vorige[1] = b[1]; else bruecken.push([...b]);
+  }
+  const land = [];
+  let a = w.ende;
+  for (const [b0, b1] of bruecken) { land.push([a, b0]); a = b1; }
+  land.push([a, o.ende]);
+  return { x0: w.ende, x1: o.ende, land, bruecken };
+}
+
 /** Kaifläche ab Stufe 3 (gelaende.js schüttet sie auf, wo die Natur Wasser hat). */
 export const KAIFLAECHE = { x0: -150, x1: 202, y0: -92, y1: 6 };
 
@@ -185,11 +280,20 @@ function kasten(px, py, x0, x1, y0, y1, rund) {
 }
 
 /** Pflicht-Werte: Land erzwingen (max) und Wasser erzwingen (min) auf eine Landigkeit L. */
-function pflicht(px, py, L, route, seed, seeweg = null, landweg = null) {
+// Landstraße wie bis Dezember 2026 (ganze Länge Pflicht-Land): nur noch für Seeweg und Landweg, damit die Wahl
+// des Seewegs, des Damms zum Festland und der tauglichen Seeds gleich bleibt (seedTauglich, alte Spielstände)
+const STRASSE_ALT = [[-300, 250]];
+function pflicht(px, py, L, route, seed, seeweg = null, landweg = null, strasse = STRASSE_ALT) {
   const zack = 14 * (fbm(px / 40, py / 40, seed + 91) - 0.5);
   // Land für Gebäude, Dienste, Straße und Zugänge (weicher Rand, damit es nicht nach Kreisen aussieht)
   const welle = 10 * (fbm(px / 60, py / 60, seed + 93) - 0.5);
-  L = smax(L, landBedarf(px, py) + welle, 24);
+  L = smax(L, landBedarf(px, py, strasse === STRASSE_ALT) + welle, 24);
+  // Landstraße: Pflicht-Land nur auf ihren Landstücken (strassenLauf), nicht auf Brücken und nicht hinter dem Ende
+  if (strasse !== STRASSE_ALT && strasse.length && Math.abs(py - STRASSE_Y) < 30) {
+    let d = Infinity;
+    for (const [a, b] of strasse) d = Math.min(d, Math.hypot(px < a ? a - px : px > b ? px - b : 0, py - STRASSE_Y));
+    L = smax(L, STRASSE_HALB - d, 8);
+  }
   // Landweg: Damm vom Hafenort zum Festland, wenn der Ort sonst auf einer Insel läge (siehe bauen())
   if (landweg) L = smax(L, landweg.halb - abstandLinie(px, py, landweg.punkte) + welle * 0.6, 18);
   // Uferstreifen an den Stegwurzeln: Land bis zum Ufer, an den Enden weich in die freie Küste übergehend
@@ -221,6 +325,7 @@ function pflichtRahmen() {
   const land = [Infinity, Infinity, -Infinity, -Infinity], wasser = [Infinity, Infinity, -Infinity, -Infinity];
   for (const [x, y, r] of BEDARF.land.kreise) um(land, x - r, y - r, x + r, y + r);
   for (const l of BEDARF.land.linien) for (const [x, y] of l.punkte) um(land, x - l.halb, y - l.halb, x + l.halb, y + l.halb);
+  um(land, STRASSE_X[0] - 10, STRASSE_Y - 10, STRASSE_X[1] + 10, STRASSE_Y + 10);   // Landstraße
   for (const k of BEDARF.wasser.kaesten) um(wasser, k.x0, k.y0, k.x1, k.y1);
   for (const [x, y, r] of BEDARF.wasser.kreise) um(wasser, x - r, y - r, x + r, y + r);
   um(wasser, SEE_NORD.x0, SEE_NORD.y0, SEE_NORD.x1, SEE_NORD.y1);
@@ -249,8 +354,9 @@ function pflichtZeichen(px, py, L, route, seeweg, landweg = null) {
 }
 
 /** Wie weit (px, py) im Pflicht-Land liegt (positiv innen, Planeinheiten). */
-function landBedarf(px, py) {
+function landBedarf(px, py, mitStrasseAlt = false) {
   let best = -Infinity;
+  if (mitStrasseAlt) best = 10 - abstandLinie(px, py, [[STRASSE_ALT[0][0], STRASSE_Y], [STRASSE_ALT[0][1], STRASSE_Y]]);
   for (const [x, y, r] of BEDARF.land.kreise) {
     const dx = px - x, dy = py - y;
     if (Math.abs(dx) > r + 60 || Math.abs(dy) > r + 60) continue;
@@ -486,13 +592,22 @@ function steilkueste(r) {
     nah: (q) => {
       const s = vz(q);
       const bx = s * zw(q, 260, 320);
+      // Welle 1 (Küsten 6-10, C3): vorher lagen beide Kliffs fast fest, ab Stufe 3 sahen Seeds gleich aus.
+      // Jetzt wandern die Kliffkanten, eine Kliffnase ragt auf einer Seite vor, Findlingsriffe liegen davor.
+      const nase = vz(q), nx = zw(q, 420, 640), ny = zw(q, 90, 150);
+      const baender = [
+        { punkte: [[-1000, zw(q, -70, -20)], [-zw(q, 460, 580), zw(q, -10, 30)], [-zw(q, 260, 320), zw(q, 50, 90)], [-210, zw(q, 30, 50)]], halb: 80, duene: 0 },
+        { punkte: [[1000, zw(q, -70, -20)], [zw(q, 560, 680), zw(q, -10, 20)], [zw(q, 330, 400), zw(q, 30, 60)], [150, zw(q, 10, 24)]], halb: 60, duene: 0 },
+        { punkte: [[nase * (nx + 160), 0], [nase * nx, ny], [nase * (nx - zw(q, 40, 80)), ny + zw(q, 10, 30)]], halb: zw(q, 30, 45), duene: 0 },
+      ];
+      const riffe = Array.from({ length: 1 + Math.floor(zw(q, 0, 3)) }, () => {
+        const rx = vz(q) * zw(q, 420, 760), ry = zw(q, 60, 140);
+        return Array.from({ length: 5 }, () => ({ x: rx + zw(q, -40, 40), y: ry + zw(q, -15, 15), rx: zw(q, 3, 7), ry: zw(q, 3, 6), art: 'fels', rau: 0.3 }));
+      }).flat();
       return {
-        baender: [
-          { punkte: [[-1000, -40], [-520, 10], [-280, zw(q, 50, 80)], [-210, zw(q, 30, 50)]], halb: 80, duene: 0 },
-          { punkte: [[1000, -40], [620, 0], [360, zw(q, 30, 50)], [150, zw(q, 10, 24)]], halb: 60, duene: 0 },
-        ],
+        baender,
         kanaele: [{ punkte: gewunden([[bx, 40], [bx + zw(q, -40, 40), -200], [bx + zw(q, -80, 80), -600]], 30, 30, 63), halb: zw(q, 5, 8), tal: 50 }],
-        inseln: Array.from({ length: 8 }, () => ({ x: vz(q) * zw(q, 200, 600), y: zw(q, 120, 230), rx: zw(q, 4, 9), ry: zw(q, 3, 7), art: 'fels', rau: 0.3 })),
+        inseln: [...riffe, ...Array.from({ length: 8 }, () => ({ x: vz(q) * zw(q, 200, 600), y: zw(q, 120, 230), rx: zw(q, 4, 9), ry: zw(q, 3, 7), art: 'fels', rau: 0.3 }))],
       };
     },
     stil: { steil: zw(r, 16, 24), ufer: 'kliff' },
@@ -645,7 +760,11 @@ const ausKarte = (nr, stil, nah = null) => () => ({
 const shilsholeWall = (q) => {
   const y = zw(q, 212, 216), pts = [];
   for (let x = -600; x <= 631; x += 60) pts.push([x, y - 0.00003 * x * x - 0.2 * Math.max(0, -150 - x) + zw(q, -2, 2)]);
-  return { baender: [{ punkte: pts, halb: zw(q, 18, 20), duene: 0, fels: 2 }], leuchttuerme: [[610, y - 10]] };
+  // Steindamm vom Ostteil des Walls zum Ufer (W2-05, Welle 1 echte-kuesten A1): Sonst lag der Ostteil mit der
+  // Seenotretter-Station (Stufe 4 bis 8, x 224) als Insel im Wasser, kein Mensch kam hin. Weit im Osten (x 560),
+  // damit Becken Ost (Stufe 7) und Werft (Stufe 9) frei bleiben; das Wasser hinter dem Wall bleibt zum Hafen offen.
+  const damm = [[556, y - 0.00003 * 556 * 556], [560, 140], [566, 80]];
+  return { baender: [{ punkte: pts, halb: zw(q, 18, 20), duene: 0, fels: 2 }, { punkte: damm, halb: 12, duene: 0, fels: 2 }], leuchttuerme: [[610, y - 10]] };
 };
 
 export const TYPEN = [
@@ -914,9 +1033,12 @@ export function bauen(nr, seed = 1) {
   })();
   const ohneLandweg = !!landwegRoh?.fluss;
   const landweg = ohneLandweg ? null : landwegRoh;
-  if (landweg) {
+  // Landstraße nach dem Land legen (W2-05): erst ohne Straße messen, dann nur ihre Landstücke als Pflicht
+  const strasse = strassenLauf((px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, seeweg, landweg, []),
+    (px, py) => lies(gKanal, px, py) > 0.3);
+  {
     const sw = seeweg;
-    landig = (px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, sw, landweg);
+    landig = (px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, sw, landweg, strasse.land);
     masse = vermessen(landig, sw, landweg);
   }
   const { dL, dW, nichtOffen } = masse;
@@ -969,7 +1091,10 @@ export function bauen(nr, seed = 1) {
 
   return {
     nr: typ.nr, seed, name: typ.name, idee: typ.idee,
-    landig, probe, route, seeweg, landweg, ohneLandweg, nachNatur, vonNatur, anker: [ax, ay], dreh: d0,
+    landig, probe, route, seeweg, landweg, ohneLandweg, strasse, nachNatur, vonNatur, anker: [ax, ay], dreh: d0,
+    // Landigkeit ohne Landstraße und ohne Damm zum Festland: so lag das Wasser, bevor gebaut wurde (gelaende.js
+    // durchlaesse vergleicht damit, welches Wasser ein Bauwerk von der See abschneidet)
+    landigOhneBauten: (px, py) => pflicht(px, py, lies(gRoh, px, py), route, bseed, seeweg, null, []),
     leuchttuerme: lt.map(([x, y]) => [Math.round(x), Math.round(y)]),
     inseln: inseln.map(({ x, y, rx, ry, art }) => { const [lx, ly] = vonNatur(x, y); return { x: lx, y: ly, rx, ry, art }; }),
     stil,

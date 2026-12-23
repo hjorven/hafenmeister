@@ -51,8 +51,8 @@ test('Freie Plätze je Steg: frei zählt, fest vergebene Plätze zählen nicht a
   const plaetze = [{ id: 'A1', jetty: 'A' }, { id: 'A2', jetty: 'A' }, { id: 'A3', jetty: 'A' }, { id: 'S1', jetty: 'SK' }, { id: 'X', jetty: null }, { id: 'B1', jetty: 'B' }];
   const z = { A1: 'frei', A2: 'belegt', A3: 'ausflug', S1: 'reserviert', B1: 'aus' };
   const r = freiJeSteg(plaetze, (id) => z[id]);
-  assert.deepEqual(r.A, { frei: 1, gast: 3 });
-  assert.deepEqual(r.SK, { frei: 0, gast: 1 - 1 });
+  assert.deepEqual(r.A, { frei: 1, gast: 3, fest: 0 });
+  assert.deepEqual(r.SK, { frei: 0, gast: 1 - 1, fest: 0 });
   assert.equal(r.B, undefined);
 });
 

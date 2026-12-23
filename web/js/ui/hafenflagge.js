@@ -37,6 +37,31 @@ body:not(.hm-neu) .hm-fl-reiter .hm-sp-k[aria-selected=true]{background:var(--sp
   box-shadow:0 0 0 2px var(--sp-tinte,#24364a)}
 .hm-fl-hinweis{margin:0;font-size:13px;color:var(--hm-tinte-2,#5a6a7c)}
 .hm-fl-name-rest{font-size:12px;color:var(--hm-tinte-2,#5a6a7c);text-align:right;margin:2px 0 0}
+.hm-fl-info{margin-top:8px}
+/* Fuß mit "Übernehmen" klebt unten im rollenden Inhalt (W2-22); -16px gleicht das Polster von .hm-sp-inhalt aus */
+#hm-hafenflagge .hm-fl-fuss{position:sticky;bottom:-16px;z-index:1;margin:8px -16px -16px;padding:8px 16px 12px;
+  background:var(--sp-papier,#fffaf0);box-shadow:0 -6px 6px -4px rgba(36,54,74,.18)}
+#hm-hafenflagge .hm-fl-fuss .hm-sp-k.breit{margin-top:0}
+/* Handy quer (W2-22): breiteres Fenster, Name und Flagge nebeneinander, Vorschau links neben den Reitern */
+@media (max-height:499px) and (orientation:landscape){
+  #hm-hafenflagge{max-width:min(760px,100%)}
+  #hm-hafenflagge .hm-sp-kopf{padding:2px 6px 0 16px}
+  #hm-hafenflagge h2{font-size:18px}
+  #hm-hafenflagge h3{margin:2px 0 4px;font-size:14px}
+  #hm-hafenflagge .hm-sp-inhalt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 16px;align-content:start}
+  #hm-hafenflagge .hm-sp-inhalt>*,#hm-hafenflagge .hm-fl>*{grid-column:1/-1}
+  #hm-hafenflagge .hm-fl{display:contents}
+  #hm-hafenflagge .hm-sp-inhalt>.hm-sp-msg{grid-row:1}
+  #hm-hafenflagge .hm-sp-inhalt>.hm-fl-name{grid-column:1;grid-row:2}
+  #hm-hafenflagge .hm-fl-vorschau{grid-column:2;grid-row:2;align-self:end;margin-bottom:18px}
+  #hm-hafenflagge .hm-fl-vorschau canvas{width:96px;height:64px}
+  #hm-hafenflagge .hm-fl-titel{display:none}
+  #hm-hafenflagge .hm-fl-reiter{grid-row:3}
+  #hm-hafenflagge .hm-fl-feld{grid-row:4}
+  #hm-hafenflagge .hm-fl-hinweis{grid-row:5}
+  #hm-hafenflagge .hm-sp-inhalt>.hm-fl-info{grid-row:6;margin:0}
+  #hm-hafenflagge .hm-sp-inhalt>.hm-fl-fuss{grid-row:7}
+}
 `;
 
 function stil() {
@@ -246,11 +271,14 @@ export function init(game) {
     const bk = flaggenBaukasten({ flagge: startFlagge, beiAenderung: () => pruefe() });
     const ok = knopf('Übernehmen', () => uebernehmen(), 'hm-primaer breit');
     ok.id = 'hm-fl-ok';
+    // "Übernehmen" steht in einem Fuß, der unten am Fenster klebt (W2-22): so liegt er nie unter dem Falz,
+    // auch nicht in Safari hochkant oder am Handy quer, wo der Inhalt rollt.
     inhalt.append(msg,
-      el('h3', {}, el('label', { for: 'hm-hafen-name' }, 'Name des Hafens')), name.input, name.rest,
-      el('h3', {}, 'Flagge'), bk.element,
-      el('p', { class: 'hm-sp-info', style: 'margin-top:8px' }, 'Die Flagge weht am Mast beim Hafenmeister und am Schild an der Einfahrt.'),
-      ok);
+      el('div', { class: 'hm-fl-name' },
+        el('h3', {}, el('label', { for: 'hm-hafen-name' }, 'Name des Hafens')), name.input, name.rest),
+      el('h3', { class: 'hm-fl-titel' }, 'Flagge'), bk.element,
+      el('p', { class: 'hm-sp-info hm-fl-info' }, 'Die Flagge weht am Mast beim Hafenmeister und am Schild an der Einfahrt.'),
+      el('div', { class: 'hm-fl-fuss' }, ok));
     function pruefe() {
       const n = hafenNameSauber(name.wert(), startName);
       ok.disabled = n === startName && gleicheFlagge(bk.wert(), startFlagge);

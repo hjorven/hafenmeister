@@ -3,6 +3,9 @@
 //
 //   node tools/stegbilder/erzeugen.mjs            # bestehende Varianten pruefen, nur durchgefallene ersetzen
 //   node tools/stegbilder/erzeugen.mjs --pruefen  # nur pruefen, ob jede Variante der Datei alle Regeln haelt
+//   node tools/stegbilder/erzeugen.mjs --pruefen --kuesten 1-15 [--seeds 1-3]
+//                                                 # dasselbe auf jeder Kueste und jedem Seed (formSetzen); ohne
+//                                                 # --kuesten nur auf der Nehrung (Kueste 1, Seed 1) wie im Spiel ohne Browser
 //   node tools/stegbilder/erzeugen.mjs --alle-neu # alle Varianten neu suchen (aendert alte Spielstaende!)
 //   --protokoll                                   # jeden Startwert mit Grund ausgeben
 //
@@ -838,13 +841,27 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { STEGBILDER } = await import('../../web/js/data/stegbilder.js');
   if (process.argv.includes('--pruefen')) {
     let durch = 0;
-    STEGBILDER.varianten.forEach((v, i) => {
-      const fehler = variantePruefen(v);
-      if (fehler.length) { durch++; console.log(`Variante ${i + 1} (Startwert ${v.seed}) faellt durch:\n${zusammenfassen(fehler, 8)}`); }
-    });
+    // Welle 1 (kuesten-1-5 C2): die Pruefung kannte nur die Nehrung. Mit --kuesten laeuft sie je Kueste und Seed.
+    const bereich = (name, std) => {
+      const i = process.argv.indexOf(name);
+      if (i < 0) return std;
+      const [a, b = a] = process.argv[i + 1].split('-').map(Number);
+      return Array.from({ length: b - a + 1 }, (_, k) => a + k);
+    };
+    const kuesten = bereich('--kuesten', null), seeds = bereich('--seeds', [1]);
+    const { formSetzen } = await import('../../web/js/render/landschaft/formen.js');
+    for (const [k, s] of kuesten ? kuesten.flatMap((k) => seeds.map((s) => [k, s])) : [[null, null]]) {
+      if (k) formSetzen(k, s);
+      const wo = k ? ` auf Kueste ${k} Seed ${s}` : '';
+      STEGBILDER.varianten.forEach((v, i) => {
+        const fehler = variantePruefen(v);
+        if (fehler.length) { durch++; console.log(`Variante ${i + 1} (Startwert ${v.seed})${wo} faellt durch:\n${zusammenfassen(fehler, 8)}`); }
+      });
+      if (k) console.log(`Kueste ${k} Seed ${s} geprueft.`);
+    }
     if (STEGBILDER.varianten.length !== ANZAHL) { durch++; console.log(`${STEGBILDER.varianten.length} statt ${ANZAHL} Varianten.`); }
     if (durch) { console.log('Neu erzeugen mit: node tools/stegbilder/erzeugen.mjs'); process.exit(1); }
-    console.log(`web/js/data/stegbilder.js ist aktuell: alle ${ANZAHL} Varianten bestehen alle Pruefungen (Stufe 1 bis ${Math.max(...STUFEN, ...OBEN)}).`);
+    console.log(`web/js/data/stegbilder.js ist aktuell: alle ${ANZAHL} Varianten bestehen alle Pruefungen (Stufe 1 bis ${Math.max(...STUFEN, ...OBEN)})${kuesten ? ` auf ${kuesten.length} Kuesten mit ${seeds.length} Seeds` : ''}.`);
   } else if (process.argv.includes('--alle-neu')) {
     const daten = erzeugeAlle({ protokoll });
     fs.writeFileSync(ZIEL, alsModul(daten));
