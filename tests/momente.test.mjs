@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   momenteState, belegung, istVoll, vollFeiern, stirnplatzMoment, paeckchenAnzahl, serieKette, merkeMoment,
   VOLL_MIN, VOLL_PAUSE, STIRN_BELEGT, ARTEN, MOMENT_TEXTE, CHRONIK_MAX,
+  rahmenAus, bildStufen, ausschnittAus, bildWahl, BILD_ARTEN, AUSSCHNITT_MIN,
 } from '../web/js/features/momente-regeln.js';
 import { videoTyp, videoMass, rafferBild, RAFFER_BILDER, RAFFER_S, RAFFER_FPS } from '../web/js/ui/clip.js';
 import { pickModel } from '../web/js/sim.js';
@@ -138,4 +139,30 @@ test('V80: ab Ruf 4,5 kommen seltene Modelle öfter, sonst bleibt die Wahl wie v
   const s1 = { rng: 42, seed: 1 }, s2 = { rng: 42, seed: 1 };
   assert.equal(pickModel(s1, ohne, selten, 2).id, pickModel(s2, ohne, null, 1).id);
   assert.deepEqual(s1, s2);
+});
+
+// W2-27: Vorher-Nachher aus fester Sicht, Ausschnitt um die neuen Plätze, passendes Bild wählen
+test('Vorher-Nachher: Rahmen, Stufen je Bild, Ausschnitt und Bildwahl', () => {
+  assert.equal(rahmenAus([]), null);
+  const r = rahmenAus([{ x: 0, z: 0 }, { x: 100, z: -40 }]);
+  assert.equal(r.x, 50);
+  assert.ok(r.w >= 160, 'Plätze plus Ufer drumherum');
+  assert.deepEqual(bildStufen('bild', 6, 9), [1, 2]);
+  assert.deepEqual(bildStufen('bildWeit', 6, 9), [1, 2, 3, 4, 5, 6]);
+  assert.equal(bildStufen('bildSpaet', 6, 9).length, 9);
+  // Ein kleiner Bereich: Ausschnitt mindestens AUSSCHNITT_MIN, ganz im Bild, Seitenverhältnis bleibt (ein f)
+  const a = ausschnittAus([{ u: 0.9, v: 0.9 }, { u: 0.95, v: 0.92 }]);
+  assert.equal(a.f, AUSSCHNITT_MIN);
+  assert.ok(a.x >= 0 && a.x + a.f <= 1 && a.y >= 0 && a.y + a.f <= 1, JSON.stringify(a));
+  assert.equal(a.drin, 1);
+  // Teil außerhalb: drin < 1, Ausschnitt bleibt im Bild
+  const b = ausschnittAus([{ u: -0.5, v: 0.5 }, { u: 0.5, v: 0.5 }]);
+  assert.ok(b.drin < 1 && b.x >= 0);
+  const nah = { art: 'bild', ausschnitt: { drin: 0.5 } };
+  const weit = { art: 'bildWeit', ausschnitt: { drin: 1 } };
+  assert.equal(bildWahl([nah, weit]).art, 'bildWeit', 'das Neue muss ganz zu sehen sein');
+  assert.equal(bildWahl([{ art: 'bild', ausschnitt: { drin: 1 } }, weit]).art, 'bild', 'das engste Bild zuerst');
+  assert.equal(bildWahl([nah]).art, 'bild', 'altes Spiel ohne weites Bild: das beste vorhandene');
+  assert.equal(bildWahl([]), null);
+  assert.deepEqual(BILD_ARTEN, ['bild', 'bildWeit', 'bildSpaet']);
 });

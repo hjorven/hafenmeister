@@ -5,17 +5,22 @@
 //   ist ('boat:moored'), kurz nach dem "Passt!" von P96: ein Pixel-Band über dem Boot, ein paar Sterne, ein
 //   eigener Klang ('moment'). Danach steht der Moment als Satz in der Chronik des Logbuchs.
 //   Keine Meldung im Meldeplatz (Meldungsbudget P94), kein Geld, kein Ruf.
-// Vorher-Nachher (V67): Beim ersten Spielen merkt sich das Spiel ein kleines Bild des Hafens aus fester Sicht
-//   (state.modules.momente.bild). Beim Aufstieg zeigt die Feier dasselbe Bild aus derselben Sicht von heute
-//   daneben: "Tag 1" gegen "Heute" (features/aufstieg.js fragt game.momente.vorherNachher()).
+// Vorher-Nachher (V67, W2-27): Am ersten Tag merkt sich das Spiel Bilder des Hafens aus fester Sicht, mittags bei
+//   klarem Himmel (state.modules.momente.bild nah, .bildWeit bis zur Abschlussstufe, .bildSpaet ab der
+//   Abschlussstufe bis zur letzten Stufe). Beim Aufstieg zeigt die Feier aus dem passenden Bild den Ausschnitt um
+//   die neuen Plätze und denselben Ausschnitt von heute, groß, mit Schieber: "Tag 1" gegen "Heute"
+//   (features/aufstieg.js fragt game.momente.vorherNachher({ stufe })).
 //
-// Schnittstelle: game.momente = { feiere(art, daten, boatId?), liste(), vorherNachher(), bildJetzt(), startBild() }
+// Schnittstelle: game.momente = { feiere(art, daten, boatId?), liste(), vorherNachher({ stufe }), vergleichFuer(stufe),
+//   bildJetzt(rahmen?, opts?), startBild() }
 // Ereignis: 'moment' { art, tag, titel, text, boatId }
 
 import { pixelSvg, PIXEL } from '../ui/pixel-symbole.js';
+import { HAFEN } from '../data/harbor.js';
+import { bildStufe } from '../data/stufen-grenzen.js';
 import {
   momenteState, merkeMoment, istVoll, vollFeiern, belegung, stirnplatzMoment, paeckchenAnzahl,
-  serieKette, PAECKCHEN_MIN,
+  serieKette, PAECKCHEN_MIN, BILD_ARTEN, rahmenAus, bildStufen, ausschnittAus, bildWahl,
 } from './momente-regeln.js';
 
 export const BAND_S = 3.2;            // so lange steht das Band über dem Boot
@@ -35,11 +40,17 @@ const CSS = `
 .hm-moment-band img { width: 22px; height: 22px; image-rendering: pixelated; }
 .hm-moment-stern { position: absolute; left: 0; top: 0; width: 14px; height: 14px; image-rendering: pixelated; opacity: 0; will-change: transform, opacity; }
 @media (max-width: 599px) { .hm-moment-band { font-size: 16px; } }
-.hm-vorher-nachher { display: flex; gap: 8px; justify-content: center; margin: 6px 0 2px; }
-.hm-vorher-nachher figure { margin: 0; flex: 1 1 0; max-width: 200px; }
-.hm-vorher-nachher img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; image-rendering: auto; border: 3px solid #24364a; background: #62b4c2; }
-@media (max-width: 599px), (max-height: 500px) { .hm-vorher-nachher figure { max-width: 128px; } }
-.hm-vorher-nachher figcaption { font: 600 13px "Pixelify Sans", system-ui, sans-serif; text-align: center; margin-top: 3px; }
+.hm-vergleich { position: relative; width: 100%; aspect-ratio: 3 / 2; margin: 4px 0 2px; border: 3px solid #24364a; background: #62b4c2; overflow: hidden; box-sizing: border-box; touch-action: pan-y; }
+.hm-vergleich-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #62b4c2 center / cover no-repeat; object-fit: cover; }
+.hm-vergleich-heute { clip-path: inset(0 0 0 var(--teil, 50%)); opacity: 0; }
+.hm-vergleich.heute-da .hm-vergleich-heute { opacity: 1; }
+.hm-vergleich-griff { position: absolute; top: 0; bottom: 0; left: var(--teil, 50%); width: 3px; margin-left: -1px; background: #fffaf0; box-shadow: 0 0 0 1px #24364a; pointer-events: none; }
+.hm-vergleich-griff::after { content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; margin: -11px 0 0 -11px; background: #fffaf0; border: 2px solid #24364a; box-shadow: 0 2px 0 rgba(36, 54, 74, 0.4); }
+.hm-vergleich.ohne-heute .hm-vergleich-griff, .hm-vergleich.ohne-heute .rechts, .hm-vergleich:not(.heute-da) .hm-vergleich-griff { display: none; }
+.hm-vergleich-name { position: absolute; top: 6px; padding: 2px 6px; background: rgba(36, 54, 74, 0.82); color: #fffaf0; font: 600 13px "Pixelify Sans", system-ui, sans-serif; pointer-events: none; }
+.hm-vergleich-name.links { left: 6px; }
+.hm-vergleich-name.rechts { right: 6px; }
+.hm-vergleich input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 `;
 
 const sternBild = `data:image/svg+xml,${encodeURIComponent(pixelSvg(PIXEL.stern))}`;
@@ -253,12 +264,25 @@ export function init(game) {
     try { game.logbuch?.merken?.({ a: 'text', art: 'moment', text: eintrag.text }); } catch { /* ohne Logbuch */ }
   }
 
-  // ------------------------------------------------------------------ Vorher-Nachher (V67)
-  // Feste Sicht: der Ausschnitt der Startansicht beim ersten Bild, etwas weiter, von Süden, normale Neigung.
-  // Dieselbe Sicht beim Aufstieg zeigt, wie aus dem Strand ein Hafen geworden ist.
-  const bildKamera = new THREE.PerspectiveCamera(34, BILD_B / BILD_H, 1, 4000);
+  // ------------------------------------------------------------------ Vorher-Nachher (V67, W2-27)
+  // Feste Sicht: Kamera von Süden, Neigung wie die Startansicht, Bild 3:2. Die Breite des Rahmens ist im
+  // 3:2-Bild genau zu sehen, auf jedem Gerät gleich (alte Bilder vor W2-27 hatten dieselbe Sicht).
+  // Gezeichnet wird immer mittags bei klarem Himmel, ohne Bau-Geister, Markierungen, Hilfsringe und Wetterschleier.
+  const bildKamera = new THREE.PerspectiveCamera(34, 1.5, 1, 4000);
+  const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
+  const regionStufe = () => ctx()?.rules?.regionStage ?? 6;
+  const maxStufe = () => ctx()?.rules?.maxStage ?? 9;
+
+  /** Plätze einer Stufe aus den Hafendaten (Weltmeter), auch für Stufen, die noch nicht gebaut sind. */
+  function plaetzeBei(stufe) {
+    const s = String(bildStufe(stufe));
+    return HAFEN.plaetze.filter((p) => p.lage?.[s]).map((p) => ({ x: p.lage[s][0] * U, z: -p.lage[s][1] * U }));
+  }
+  function rahmenFuer(art) {
+    const pts = bildStufen(art, regionStufe(), maxStufe()).flatMap(plaetzeBei);
+    return rahmenAus(pts) ?? rahmenJetzt();
+  }
   function rahmenJetzt() {
-    // Alle Plätze der aktuellen Stufe (Stege, Bojen, Poller) und etwas Ufer drumherum
     const pts = [];
     try {
       for (const id of Object.keys(game.sim?.platzZustaende?.() ?? {})) {
@@ -266,90 +290,214 @@ export function init(game) {
         if (p && Number.isFinite(p.x + p.z)) pts.push(p);
       }
     } catch { /* ohne Plätze */ }
-    if (!pts.length) {
-      const t = game.camera?.target;
-      if (!t) return null;
-      return { x: t.x, z: t.z, w: Math.max(60, Math.min(220, game.camera.viewWidth || 120)) };
-    }
-    const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z);
-    const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
-    return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 + 6, w: Math.max(80, maxX - minX + 60, (maxZ - minZ + 50) * 1.5) };
+    const r = rahmenAus(pts);
+    if (r) return r;
+    const t = game.camera?.target;
+    return t ? { x: t.x, z: t.z, w: Math.max(60, Math.min(220, game.camera.viewWidth || 120)) } : null;
   }
-  function bildAus(rahmen) {
-    const renderer = game.renderer, canvas = game.canvas ?? renderer?.domElement;
-    if (!renderer || !canvas?.width || !canvas.height || !rahmen) return null;
-    const aspect = canvas.width / canvas.height;
+  function stelleKamera(rahmen) {
     const pitch = game.camera?.pitchStandard ?? 0.9;
-    const tan = Math.tan((34 * Math.PI) / 360);
-    // so weit weg, dass die Breite w in einem 3:2-Ausschnitt aus der Mitte des Bildes ganz zu sehen ist
-    const breiteImBild = Math.max(rahmen.w, (rahmen.w / 1.5) * aspect);
-    const dist = breiteImBild / 2 / (tan * aspect);
-    bildKamera.aspect = aspect;
+    const dist = rahmen.w / 2 / (Math.tan((34 * Math.PI) / 360) * 1.5);
+    bildKamera.aspect = 1.5;
     bildKamera.near = Math.max(0.5, dist * 0.12);
     bildKamera.far = Math.max(1100, dist * 3.2);
     bildKamera.position.set(rahmen.x, Math.sin(pitch) * dist, rahmen.z + Math.cos(pitch) * dist);
     bildKamera.lookAt(rahmen.x, 0, rahmen.z);
+    bildKamera.clearViewOffset();
     bildKamera.updateProjectionMatrix();
+    bildKamera.updateMatrixWorld();
+  }
+  // Ausschnitt um die Plätze einer Stufe in einem Bild mit diesem Rahmen
+  const _p = new THREE.Vector3();
+  function ausschnittFuer(rahmen, stufe) {
+    stelleKamera(rahmen);
+    const pts = plaetzeBei(stufe).map((p) => {
+      _p.set(p.x, 0, p.z).project(bildKamera);
+      return { u: (_p.x + 1) / 2, v: (1 - _p.y) / 2 };
+    });
+    return ausschnittAus(pts);
+  }
+
+  // Was im Bild nicht zum Hafen gehört: Bau-Geister, gelbe Markierungen, Bauplatz-Umrisse, Ringe, Wetterschleier
+  const HILFSFARBEN = new Set([0xffd23f, 0x7fe0c4]);
+  function hilfsteil(o) {
+    if (o.name === 'bauen-geist' || o.name === 'wetter-effekte' || o.userData?.bauplatz || o.userData?.ring) return true;
+    const m = o.material;
+    return !!(o.isMesh && m && !Array.isArray(m) && m.transparent && m.color && HILFSFARBEN.has(m.color.getHex()));
+  }
+  function ohneHilfen(fn) {
+    const weg = [];
+    game.scene?.traverse((o) => { if (o.visible && hilfsteil(o)) { o.visible = false; weg.push(o); } });
+    const licht = game.landscape?.licht;
+    const z = licht?.zustand;
+    const alt = z ? { uhr: z.uhrzeit, wolke: z.wetter?.bewoelkung } : null;
+    const fog = game.scene?.fog;
+    const nebel = fog ? { near: fog.near, far: fog.far } : null;
     try {
-      renderer.render(game.scene, bildKamera);
-      const c = document.createElement('canvas');
-      c.width = BILD_B; c.height = BILD_H;
-      const g = c.getContext('2d');
-      const hh = Math.min(canvas.height, canvas.width / 1.5), ww = hh * 1.5;
-      g.drawImage(canvas, (canvas.width - ww) / 2, (canvas.height - hh) / 2, ww, hh, 0, 0, BILD_B, BILD_H);
-      return c.toDataURL('image/jpeg', 0.72);
-    } catch { return null; }
-    // Das nächste Bild der Spielschleife zeichnet wieder mit der Spielkamera (ohne Flackern: wir sind im Tick)
+      if (alt) {
+        licht.setzeWetter?.({ bewoelkung: Math.min(alt.wolke ?? 0, 0.15) });
+        licht.setzeUhrzeit?.(13);
+      }
+      if (fog) { fog.near = 1e5; fog.far = 2e5; }
+      return fn();
+    } finally {
+      for (const o of weg) o.visible = true;
+      if (nebel) { fog.near = nebel.near; fog.far = nebel.far; }
+      if (alt) {
+        licht.setzeWetter?.({ bewoelkung: alt.wolke ?? 0 });
+        licht.setzeUhrzeit?.(alt.uhr);
+      }
+    }
+  }
+
+  /**
+   * Bild aus der festen Sicht zeichnen. ausschnitt { x, y, f } (Bildanteile) zeichnet nur diesen Teil, in voller
+   * Größe b x h. Gezeichnet wird in einen 3:2-Teil der Spielfläche, gleich danach zeichnet die Spielschleife
+   * wieder mit der Spielkamera darüber (wir sind im Tick, es flackert nichts).
+   */
+  function bildAus(rahmen, { b = BILD_B, h = BILD_H, ausschnitt = null } = {}) {
+    const renderer = game.renderer, canvas = game.canvas ?? renderer?.domElement;
+    if (!renderer || !canvas?.width || !canvas.height || !rahmen) return null;
+    const pr = renderer.getPixelRatio?.() ?? 1;
+    // 3:2-Teil der Leinwand in Gerätepixeln, höchstens b x h
+    const k = Math.min(1, canvas.width / b, canvas.height / h);
+    const vw = Math.max(3, Math.floor(b * k)), vh = Math.max(2, Math.floor(vw / 1.5));
+    stelleKamera(rahmen);
+    if (ausschnitt && ausschnitt.f < 1) {
+      bildKamera.setViewOffset(1000, 1000 / 1.5, ausschnitt.x * 1000, (ausschnitt.y * 1000) / 1.5, ausschnitt.f * 1000, (ausschnitt.f * 1000) / 1.5);
+      bildKamera.updateProjectionMatrix();
+    }
+    const groesse = renderer.getSize?.(new THREE.Vector2());
+    try {
+      return ohneHilfen(() => {
+        renderer.setViewport(0, 0, vw / pr, vh / pr);
+        renderer.setScissor(0, 0, vw / pr, vh / pr);
+        renderer.setScissorTest(true);
+        renderer.render(game.scene, bildKamera);
+        const c = document.createElement('canvas');
+        c.width = b; c.height = h;
+        // WebGL zählt von unten: der Teil liegt unten links in der Leinwand
+        c.getContext('2d').drawImage(canvas, 0, canvas.height - vh, vw, vh, 0, 0, b, h);
+        return c.toDataURL('image/jpeg', 0.72);
+      });
+    } catch { return null; } finally {
+      renderer.setScissorTest(false);
+      if (groesse) renderer.setViewport(0, 0, groesse.x, groesse.y);
+      bildKamera.clearViewOffset();
+    }
   }
   // licht.zustand.nacht ist ein Anteil (0 = Tag, 1 = tiefe Nacht)
   const nacht = () => Number(game.landscape?.licht?.zustand?.nacht) > 0.35 || st()?.phase === 'evening';
 
-  // Startbild: im ersten Tick am Tag, sobald der Überblick vorbei ist (alte Spielstände: beim ersten Laden)
+  // Gespeicherte Bilder: nah am ersten Tag, weit am ersten Tag (alte Spielstände: beim ersten Laden), spät beim
+  // Erreichen der Abschlussstufe. Nur am Tag, ohne Überblick, ohne offene Feier und nicht im Winter.
+  const GROESSE = { bild: [480, 320], bildWeit: [600, 400], bildSpaet: [600, 400] };
+  function fehlendesBild(s, m) {
+    if (!m.bild?.url) return 'bild';
+    if (!m.bildWeit?.url && s.stage < regionStufe()) return 'bildWeit';
+    if (!m.bildSpaet?.url && s.stage >= regionStufe() && maxStufe() > regionStufe()) return 'bildSpaet';
+    return null;
+  }
   let startVersucht = 0;
   game.onTick(() => {
     const s = st();
     if (!s) return;
     const m = momenteState(s);
-    if (m.bild?.url) return;
-    if (document.body.classList.contains('hm-ueberblick') || nacht() || s.winter) return;
+    const art = fehlendesBild(s, m);
+    if (!art) return;
+    const body = document.body.classList;
+    if (body.contains('hm-ueberblick') || body.contains('hm-feier-an') || nacht() || s.winter) return;
     const jetzt = performance.now();
     if (jetzt - startVersucht < 2000) return;
     startVersucht = jetzt;
-    const rahmen = rahmenJetzt();
-    const url = bildAus(rahmen);
-    if (url) m.bild = { tag: s.day, stufe: s.stage, url, rahmen };
+    const rahmen = rahmenFuer(art);
+    const [b, h] = GROESSE[art];
+    const url = bildAus(rahmen, { b, h });
+    if (url) m[art] = { tag: s.day, stufe: s.stage, url, rahmen, b, h };
   });
 
-  // Heutiges Bild aus derselben Sicht: wird im Tick gezeichnet (vor dem Bild der Spielschleife)
+  // Heutiges Bild: wird im Tick gezeichnet (vor dem Bild der Spielschleife)
   let heuteWunsch = null;
   game.onTick(() => {
     if (!heuteWunsch) return;
     const w = heuteWunsch;
     heuteWunsch = null;
-    w(bildAus(mstate()?.bild?.rahmen ?? rahmenJetzt()));
+    w.fertig(bildAus(w.rahmen ?? mstate()?.bild?.rahmen ?? rahmenJetzt(), w.opts));
   });
-  const bildJetzt = () => new Promise((fertig) => { heuteWunsch = fertig; setTimeout(() => { if (heuteWunsch === fertig) { heuteWunsch = null; fertig(null); } }, 1500); });
+  const bildJetzt = (rahmen = null, opts = {}) => new Promise((fertig) => {
+    const w = { fertig, rahmen, opts };
+    heuteWunsch = w;
+    setTimeout(() => { if (heuteWunsch === w) { heuteWunsch = null; fertig(null); } }, 4000);
+  });
 
-  /** Element für die Aufstiegsfeier: Tag 1 gegen heute, oder null ohne Startbild. */
-  function vorherNachher() {
+  /** Welches gespeicherte Bild und welcher Ausschnitt zum Aufstieg auf diese Stufe passen. */
+  function vergleichFuer(stufe) {
     const m = mstate();
-    if (!m?.bild?.url) return null;
-    const fig = (url, unter) => {
-      const f = document.createElement('figure');
-      const i = document.createElement('img');
-      i.alt = unter;
-      if (url) i.src = url;
-      const c = document.createElement('figcaption');
-      c.textContent = unter;
-      f.append(i, c);
-      return { f, i };
-    };
+    if (!m) return null;
+    const kand = BILD_ARTEN.filter((a) => m[a]?.url && m[a].rahmen).map((a) => ({ art: a, bild: m[a], ausschnitt: ausschnittFuer(m[a].rahmen, stufe) }));
+    return bildWahl(kand);
+  }
+
+  /**
+   * Element für die Aufstiegsfeier: großer Vergleich "Tag n" gegen "Heute" mit Schieber, oder null ohne Bild.
+   * stufe: die neue Stufe (Ausschnitt um ihre Plätze).
+   */
+  function vorherNachher({ stufe } = {}) {
+    const s = st();
+    const wahl = vergleichFuer(stufe ?? s?.stage ?? 1);
+    if (!wahl) return null;
+    const { bild, ausschnitt: a } = wahl;
     const box = document.createElement('div');
-    box.className = 'hm-vorher-nachher';
-    const vor = fig(m.bild.url, `Tag ${m.bild.tag}`);
-    const nach = fig(null, 'Heute');
-    box.append(vor.f, nach.f);
-    bildJetzt().then((url) => { if (url) nach.i.src = url; else nach.f.remove(); });
+    box.className = 'hm-vergleich';
+    box.style.setProperty('--teil', '100%');
+    const vor = document.createElement('div');
+    vor.className = 'hm-vergleich-bild hm-vergleich-vorher';
+    vor.style.backgroundImage = `url("${bild.url}")`;
+    if (a.f < 0.999) {
+      vor.style.backgroundSize = `${(100 / a.f).toFixed(2)}% auto`;
+      vor.style.backgroundPosition = `${((a.x / (1 - a.f)) * 100).toFixed(2)}% ${((a.y / (1 - a.f)) * 100).toFixed(2)}%`;
+    }
+    vor.setAttribute('role', 'img');
+    vor.setAttribute('aria-label', `Der Hafen an Tag ${bild.tag}`);
+    const nach = document.createElement('img');
+    nach.className = 'hm-vergleich-bild hm-vergleich-heute';
+    nach.alt = 'Der Hafen heute';
+    const name = (t, k) => { const e = document.createElement('span'); e.className = `hm-vergleich-name ${k}`; e.textContent = t; return e; };
+    const griff = document.createElement('i');
+    griff.className = 'hm-vergleich-griff';
+    griff.setAttribute('aria-hidden', 'true');
+    const schieber = document.createElement('input');
+    schieber.type = 'range';
+    schieber.min = '0'; schieber.max = '100'; schieber.value = '100';
+    schieber.setAttribute('aria-label', `Vergleich: links Tag ${bild.tag}, rechts heute`);
+    const setze = (v) => { box.style.setProperty('--teil', `${v}%`); };
+    schieber.addEventListener('input', () => { box.dataset.gezogen = '1'; setze(Number(schieber.value)); });
+    box.append(vor, nach, name(`Tag ${bild.tag}`, 'links'), name('Heute', 'rechts'), griff, schieber);
+    box.dataset.bild = wahl.art;
+    // Heute gleich groß wie das Bild (am Handy mit doppelter Pixeldichte schärfer, mehr braucht es nicht)
+    const [b, h] = [720, 480];
+    // Kurz warten: Bauen schließt sich, Markierungen sind weg
+    setTimeout(() => {
+      bildJetzt(bild.rahmen, { b, h, ausschnitt: a }).then((url) => {
+        if (!url) { box.classList.add('ohne-heute'); setze(100); return; }
+        nach.src = url;
+        box.classList.add('heute-da');
+        // Aufdecken: von Tag n zu heute, dann bleibt der Schieber in der Mitte stehen
+        if (game.ruhig?.() ?? ruhig()) { schieber.value = '50'; setze(50); return; }
+        const t0 = performance.now();
+        const lauf = (t) => {
+          if (box.dataset.gezogen || !box.isConnected) return;
+          const k = Math.min(1, (t - t0) / 1400);
+          // leicht über die Mitte hinaus und zurück (ease-out-back)
+          const z = k - 1;
+          const w = k < 1 ? 100 - 50 * (1 + 2.2 * z * z * z + 1.2 * z * z) : 50;
+          schieber.value = String(Math.round(w));
+          setze(w);
+          if (k < 1) requestAnimationFrame(lauf);
+        };
+        requestAnimationFrame(lauf);
+      });
+    }, 350);
     return box;
   }
 
@@ -363,6 +511,7 @@ export function init(game) {
     },
     liste: () => [...(mstate()?.liste ?? [])],
     vorherNachher,
+    vergleichFuer,
     bildJetzt,
     startBild: () => mstate()?.bild ?? null,
     get laeuft() { return !!laeuft || reihe.length > 0; },
