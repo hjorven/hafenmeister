@@ -1,0 +1,12 @@
+---
+datum: 23.12.2026
+---
+- Ab Stufe 3 gehen Crews von Steg A und B über einen Landgang an Land, statt sich am Stegkopf zu stapeln.
+- Läden, Fischhalle, Segelclub, Räucherei, Ausrüster, Segelmacher, Hafenbad, Seenotretter, Museumshafen und Werft sind echte Ziele für Leute aus dem Ort; Crews gehen dort bummeln.
+- Menschen am selben Ziel verteilen sich auf Steg, Kai und Wiese, statt auf einem Punkt zu stehen.
+- Auf den Nordsee-Küsten 11 und 15 führen Treppen und Uferwege vom Hafen ins Dorf.
+- Die Ladenzeile hat Türen und Schaufenster zur Promenade und einen gepflasterten Vorplatz.
+- Badegäste gehen abends heim, außer an einem Strandfest.
+- Am Tag der Seenotretter flaggt das Rettungsboot über die Toppen, Besucher kommen in Wellen, und mittags gibt es eine Vorführung mit Wasserfontäne.
+- Am Tag der offenen Tür am Marineanleger steht das Tor offen, der Pier ist beflaggt und Besucher sammeln sich davor.
+- Die Kamera folgt einem fliegenden Reiher zu seinem Ziel.

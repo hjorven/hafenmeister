@@ -24,6 +24,8 @@ const SLIPPEN = 0.035;     // Anteil der Fahrt für Ins-Wasser-Rollen und Aufsli
 // Fähre (P71): Fahrgäste gehen nach jedem Anlegen von Bord (render/services-besuch.js amPlatz)
 const TAGESGAESTE_SICHTBAR = { kreuzfahrtterminal: 120, marineanleger: 60, faehre: 40 };
 const BESUCH_PLATZ = { kreuzfahrtterminal: 'P01', marineanleger: 'MA01', faehre: 'FA01' };
+// Besuchertage (Welle 1 gross B4): Besucher je Welle, Zeitpunkt der Vorführung (Tagesanteil), Zuschauer
+const BESUCHERTAG = { seenotWelle: 8, vorfuehrung: 0.42, zuschauer: 14, offeneTuer: 16 };
 const FARBEN = [FARBE.white, FARBE.red, FARBE.navy, FARBE.yellow, FARBE.green, FARBE.coral];
 
 function trailerBoot(nr) {
@@ -235,14 +237,73 @@ export function initWirkung(game, services) {
     }
   }
 
+  // ------------------------------------------------------------------ Besuchertage im Bild (Welle 1 gross B4)
+  // Tag der Seenotretter (Station Stufe 2, Besuch 'tag-der-seenotretter'): Kreuzer über die Toppen geflaggt,
+  // über den Tag kommen Besucher aus dem Ort an die Station, gegen Mittag eine Vorführung mit Fontäne und
+  // Zuschauern an der Pier. Tag der offenen Tür (zweiter Tag des Flottenbesuchs): Stützpunkt geflaggt, Tor
+  // offen, Besucher stehen an der Marinepier. Die Ankündigung am Vorabend verspricht genau das.
+  const tag = { nr: -1, seenot: false, marine: false, besucher: 0, vorfuehrung: false, schlange: 0 };
+  const anlageVon = (id) => services.gruppe?.getObjectByName?.(`service-${id}`)?.userData?.anlage ?? null;
+  const weltVon = (id) => {
+    const o = services.gruppe?.getObjectByName?.(`service-${id}`);
+    return o?.visible ? { x: o.position.x, z: o.position.z } : null;
+  };
+  function istSeenotTag() {
+    if (winter() || !(services.stufeVon?.('seenotretter') >= 2)) return false;
+    const faellig = services.zustand?.()?.besuche?.seenotretter;
+    return faellig != null && faellig <= tagNr() && wetter() !== 'sturm';
+  }
+  function istOffeneTuer() {
+    if (winter() || !(services.stufeVon?.('marineanleger') >= 1)) return false;
+    const l = services.zustand?.()?.laufend?.marineanleger;
+    return !!l && tagNr() > l.von && tagNr() <= l.bis;
+  }
+  function besuchertagTick() {
+    if (tag.nr !== tagNr()) {
+      tag.nr = tagNr();
+      tag.seenot = istSeenotTag();
+      tag.marine = istOffeneTuer();
+      tag.besucher = 0; tag.vorfuehrung = false; tag.schlange = 0;
+      anlageVon('seenotretter')?.gala?.(tag.seenot);
+      anlageVon('marineanleger')?.gala?.(tag.marine);
+    }
+    if (!tag.seenot && !tag.marine) return;
+    const u = anteil();
+    if (tag.seenot) {
+      // Besucher in drei Wellen (Vormittag, Mittag, Nachmittag)
+      if (tag.besucher < 3 && u > 0.12 + tag.besucher * 0.18) {
+        tag.besucher++;
+        game.people?.besucher?.('seenotretter', BESUCHERTAG.seenotWelle, { abstand: 2 });
+      }
+      if (!tag.vorfuehrung && u > BESUCHERTAG.vorfuehrung) {
+        tag.vorfuehrung = true;
+        const a = anlageVon('seenotretter');
+        a?.vorfuehrung?.(game.time);
+        const p = weltVon('seenotretter');
+        if (p) game.people?.versammeln?.({ x: p.x, z: p.z + 6, anzahl: BESUCHERTAG.zuschauer, dauer: 50 });
+        game.emit('services:einsatz', { id: 'seenotretter', vorfuehrung: true });
+      }
+    }
+    if (tag.marine && tag.schlange < 3 && u > 0.15 + tag.schlange * 0.2) {
+      tag.schlange++;
+      const p = weltVon('marineanleger');
+      if (p) game.people?.versammeln?.({ x: p.x, z: p.z - 4, anzahl: BESUCHERTAG.offeneTuer, dauer: 60 });
+    }
+  }
+  game.on('day:start', () => { tag.nr = -1; });
+  game.on('services:gebaut', () => { tag.nr = -1; });
+
   game.onTick((dt) => {
     trailerTick(dt);
     abendTick();
     tagesgaesteTick();
+    besuchertagTick();
   });
 
   return {
     gruppe,
+    // Für Prüfungen: was der Besuchertag heute zeigt
+    besuchertag: () => ({ seenot: tag.seenot, marine: tag.marine, besucher: tag.besucher, vorfuehrung: tag.vorfuehrung }),
     trailer: () => boote.map((b, nr) => ({ nr, sichtbar: b.group.visible, x: b.group.position.x / U, y: -b.group.position.z / U })),
     tagesgaeste: () => [...anBord.keys()],
   };

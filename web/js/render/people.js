@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { HAFEN } from '../data/harbor.js';
 import { baueNetz } from '../people/netz.js';
+import { gebaeudeListe, hindernisListe } from './people-grundrisse.js';
 import * as P from '../data/people.js';
 import { crewFuer, figurenFuer } from '../people/crew.js';
 import { auslastungStufe } from '../ui/hafenzeichen.js';
@@ -143,61 +144,6 @@ export function init(game) {
   }
 
   // ---------------------------------------------------------------- Netz
-  function gebaeudeListe() {
-    const b = game.buildings;
-    if (!b?.items) return [];
-    const box = new THREE.Box3();
-    const out = [];
-    const grundriss = () => [box.min.x / U, -box.max.z / U, box.max.x / U, -box.min.z / U];
-    for (const it of b.items) {
-      if (!it.mesh || !it.mesh.parent || !it.mesh.visible) continue;
-      if (it.art === 'molenfeuer' || it.art === 'wellenbrecher' || it.art === 'bootsschuppen') continue;
-      const p = it.mesh.position;
-      box.setFromObject(it.mesh);
-      const e = b.eingang?.(it.id);
-      out.push({
-        id: it.id, art: it.art,
-        x: p.x / U, y: -p.z / U,
-        halbBreite: (box.max.x - box.min.x) / 2 / U,
-        box: it.art === 'seebruecke' || it.art === 'strandkoerbe' ? null : grundriss(),
-        dreh: it.mesh.rotation.y,
-        tuer: e && it.art !== 'strandkoerbe' ? { x: e.x / U, y: -e.z / U } : null,
-      });
-    }
-    // Angebote an Land aus den Services (Bäcker, Café, Eisdiele ...), sobald gebaut
-    for (const c of game.services?.gruppe?.children ?? []) {
-      const id = c.name?.startsWith('service-') ? c.name.slice(8) : null;
-      if (!id || !P.SERVICE_ZIELE.includes(id) || !c.visible) continue;
-      box.setFromObject(c);
-      out.push({ id: `service-${id}`, art: id, x: c.position.x / U, y: -c.position.z / U,
-        halbBreite: (box.max.x - box.min.x) / 2 / U, box: null, tuer: null });
-    }
-    // Bänke am Wasser (P60, features/verschoenern.js): Sitzplatz mit Blick (blick wie a.blick)
-    for (const b of game.verschoenern?.ziele?.() ?? []) out.push(b);
-    return out;
-  }
-
-  // Alles, was sonst an Land steht und im Weg ist: Teile der Gebaeude, Services und Anlagen (Werft, Winterlager,
-  // Fischhalle ...). Je Mesh der Grundriss, wenn es hoeher als 1 m ist; Flaches (Stege, Wege, Plaetze) zaehlt nicht,
-  // Riesiges (Gelaende, Wasserflaechen) auch nicht.
-  function hindernisListe() {
-    const out = [];
-    const box = new THREE.Box3();
-    for (const gruppe of [game.services?.gruppe, game.buildings?.group, game.scene?.getObjectByName?.('ziel-deko'), game.scene?.getObjectByName?.('verschoenern')]) {
-      if (!gruppe) continue;
-      gruppe.updateMatrixWorld?.(true);
-      gruppe.traverseVisible?.((o) => {
-        if (!o.isMesh || o.isInstancedMesh || !o.geometry) return;
-        box.setFromObject(o);
-        if (box.isEmpty() || box.max.y - box.min.y < 1) return;
-        const bx = box.max.x - box.min.x, bz = box.max.z - box.min.z;
-        if (bx > 45 || bz > 45 || bx * bz < 0.3) return;
-        out.push({ box: [box.min.x / U, -box.max.z / U, box.max.x / U, -box.min.z / U] });
-      });
-    }
-    return out;
-  }
-
   let netzStege = null;   // Stand der Stege (game.stege.gebaut().sig), aus dem das Netz gebaut ist
   function neuesNetz() {
     // Gelaende je Kuestentyp und Seed: das Netz liegt nur auf trockenem, freiem Boden (people/netz.js)
@@ -207,7 +153,7 @@ export function init(game) {
     const gb = game.stege?.gebaut?.();
     const gebaut = gb && gb.stufe === stufe ? gb : null;
     netzStege = gebaut?.sig ?? null;
-    netz = baueNetz({ hafen: HAFEN, stufe, region: region === 'nordsee' ? 'nordsee' : 'ostsee', gebaeude: gebaeudeListe(), hindernisse: hindernisListe(), gebaut });
+    netz = baueNetz({ hafen: HAFEN, stufe, region: region === 'nordsee' ? 'nordsee' : 'ostsee', gebaeude: gebaeudeListe(game), hindernisse: hindernisListe(game), gebaut });
     api.netz = netz;
   }
 
@@ -286,7 +232,11 @@ export function init(game) {
       const p0 = a.pfad[a.i], p1 = a.pfad[a.i + 1];
       start = p1.n;
       vorweg = { n: p0.n, x: a.x, y: a.y, z: a.z };
+    } else if (a.versetzt) {
+      // stand frei verteilt neben dem Zielpunkt (B2): von dort aus losgehen, nicht vom Punkt
+      vorweg = { n: a.node, x: a.x, y: a.y, z: a.z };
     }
+    a.versetzt = false;
     const k = netz.weg(start, zielNode);
     if (!k || k.length + (vorweg ? 1 : 0) < 2) { a.pfad = null; a.zustand = 'steht'; a.uhr = 1; return false; }
     a.pfad = (vorweg ? [vorweg] : []).concat(k.map((n) => ({ n, ...knotenWelt(n, a.klasse) })));
@@ -344,14 +294,19 @@ export function init(game) {
     const vorliebe = P.VORLIEBE[a.typ] ?? {};
     const standard = a.typ === 'strand' ? 0.2 : 1;
     // Bootsgeschichte (geschichten/geschichten.js): wer nur fürs WC kommt, geht zum WC
-    const landgang = a.boot != null ? game.geschichten?.landgang?.(game.sim?.state?.boats?.[a.boot]) : null;
+    const simBoot = a.boot != null ? game.sim?.state?.boats?.[a.boot] : null;
+    const landgang = simBoot ? game.geschichten?.landgang?.(simBoot) : null;
+    // Gästewunsch "Bummeln" (P70, Signalflagge U): diese Crew geht vor allem in die Läden
+    const wunsch = simBoot?.wishes?.includes?.('bummeln') ? P.WUNSCH_ZIELE.bummeln : null;
     const gewicht = (z) => {
       const def = P.ZIELE[z.art];
       if (!def || netz.komp[z.node] !== komp) return 0;
       if (def.nurBadewetter && !badewetter()) return 0;
       if (!imZeitfenster(def, a, z, u)) return 0;
       if (z.node === a.node) return 0;
-      let g = def.gewicht * (vorliebe[z.art] ?? standard) * (landgang?.[z.art] ?? 1);
+      if (!def.drinnen && amZiel(z.node) >= (P.ZIEL_PLAETZE[z.art] ?? P.ZIEL_PLAETZE.standard)) return 0;
+      if (abend && (z.art === 'strand' || z.art === 'baden') && !(festFaktor('strand') > 1)) return 0;
+      let g = def.gewicht * (vorliebe[z.art] ?? standard) * (landgang?.[z.art] ?? 1) * (wunsch?.[z.art] ?? 1);
       // Leute aus dem Ort bleiben meist in der Naehe des Hafens (dort, wo man hinschaut)
       if (a.typ === 'ort') {
         const n = netz.nodes[z.node];
@@ -476,6 +431,7 @@ export function init(game) {
       a.versammlung = null;
       a.zustand = 'verweilt';
       a.uhr = v?.dauer ?? 30;
+      verteilen(a);
       if (v) a.blick = Math.atan2(-(v.z - a.z), v.x - a.x);
       return;
     }
@@ -501,8 +457,52 @@ export function init(game) {
     // Angebot hat inzwischen zu (Weg war laenger als gedacht): kurz schauen, weitergehen
     if (art?.zeit) { const u = tagesAnteil(); if (u < art.zeit[0] || u >= art.zeit[1]) { a.uhr = zufall(2, 4); a.sitzt = false; } }
     if (abend && a.bleibtAbends && (z?.art === 'restaurant' || z?.art === 'grillplatz')) a.uhr = 1e9;
+    // Badegäste gehen abends heim (Welle 1 menschen C3): wer jetzt noch am Strand ankommt, bleibt nur kurz
+    if (abend && (z?.art === 'strand' || z?.art === 'baden') && !(festFaktor('strand') > 1)) a.uhr = Math.min(a.uhr, zufall(4, 12));
     // zum Wasser schauen (Norden ist -z)
     if (!art?.drinnen) a.blick = z?.blick ?? Math.PI / 2 + zufall(-0.8, 0.8);
+    if (!art?.drinnen && !z?.sitz) verteilen(a);
+  }
+
+  // Welle 1 menschen B2: Wer an einem Ziel draußen ankommt, stellt sich frei daneben statt genau auf den
+  // Knoten (Ring 0,6 bis 2,2 m, Abstand 0,75 m zu den anderen, nur auf begehbarem Grund). Auf Stegen und
+  // Piers nur so weit, wie das Deck breit ist.
+  const DECK_RADIUS = { holz: 0.7, schwimmsteg: 0.7, bruecke: 0.8, kai: 1.6, pier: 1.6, mole: 1.2, wasser: 2.0 };
+  function verteilen(a) {
+    const n = netz.nodes[a.node];
+    if (!n || n.art === 'boot') return;
+    const boden = n.art === 'land' || n.art === 'sand';
+    const rMax = boden ? P.VERTEILEN.max : DECK_RADIUS[n.art] ?? 0.6;
+    const rMin = Math.min(P.VERTEILEN.min, rMax * 0.5);
+    const nah = [];
+    for (const b of agenten) {
+      if (b === a || b.zustand === 'entfernt' || b.zustand === 'drinnen' || b.zustand === 'anbord' || b.zustand === 'geht') continue;
+      if (Math.abs(b.x - a.x) < rMax + 1 && Math.abs(b.z - a.z) < rMax + 1) nah.push(b);
+    }
+    if (!nah.length && Math.random() < 0.5) return;
+    const frei = (x, z) => nah.every((b) => Math.hypot(b.x - x, b.z - z) >= P.VERTEILEN.abstand);
+    const w0 = Math.random() * Math.PI * 2;
+    for (let ring = 0; ring < 4; ring++) {
+      const r = rMin + (rMax - rMin) * (ring / 3);
+      const schritte = 6 + ring * 3;
+      for (let k = 0; k < schritte; k++) {
+        const w = w0 + (k / schritte) * Math.PI * 2;
+        const x = a.x + Math.cos(w) * r, z = a.z + Math.sin(w) * r;
+        if (boden && !netz.frei(x / U, -z / U)) continue;
+        if (!frei(x, z)) continue;
+        a.x = x; a.z = z;
+        if (boden) a.y = hoeheLand(x, z);
+        a.versetzt = true;
+        return;
+      }
+    }
+  }
+
+  // Wie viele stehen schon an diesem Ziel oder sind dorthin unterwegs (B2: Höchstzahl je Ziel)
+  function amZiel(node) {
+    let n = 0;
+    for (const b of agenten) if (b.ziel?.node === node && b.zustand !== 'entfernt' && b.zustand !== 'anbord') n++;
+    return n;
   }
 
   // ---------------------------------------------------------------- Schlange vor der Versorgung (L2)
@@ -1255,10 +1255,19 @@ export function init(game) {
   // Leute aus dem Ort gehen gezielt zu einem Ziel (art wie in data/people.js ZIELE, z. B. 'raeucherei')
   // und danach wieder nach Hause. Nacheinander im Abstand von abstand Sekunden Spielzeit.
   // Liefert die Zahl der Figuren, die losgehen (0, wenn es das Ziel nicht gibt).
+  const erneuertFuer = new Map();   // art -> Netz, das schon einmal fuer diesen Dienst neu gebaut wurde
   function besucher(art, anzahl, { abstand = 2.5 } = {}) {
     if (!netz || !(anzahl > 0)) return 0;
-    const ziele = netz.ziele.filter((z) => z.art === art || z.id === `service-${art}`);
-    if (!ziele.length) return 0;
+    const zieleVon = () => netz.ziele.filter((z) => z.art === art || z.id === `service-${art}`);
+    let ziele = zieleVon();
+    const gebaut = !!game.services?.gruppe?.getObjectByName?.(`service-${art}`)?.visible;
+    // Gerade erst gebaut (Netz wird erst nach dem Ereignis erneuert): jetzt erneuern
+    if (!ziele.length && gebaut && erneuertFuer.get(art) !== netz) { netzErneuern(); erneuertFuer.set(art, netz); ziele = zieleVon(); }
+    if (!ziele.length) {
+      // Gebaut, aber kein Ziel im Wegenetz: früher fiel das still weg (Welle 1 menschen B1)
+      if (gebaut) console.warn(`[menschen] ${art} ist gebaut, aber kein Ziel im Wegenetz`);
+      return 0;
+    }
     platzMachen(anzahl);
     let n = 0;
     for (let k = 0; k < anzahl; k++) {
@@ -1287,6 +1296,8 @@ export function init(game) {
     rundgang: null,
     // Stand der Stege, aus dem das Wegenetz gebaut ist (gleich game.stege.gebaut().sig, sobald es passt)
     netzStand: () => netzStege,
+    // Für Prüfungen: Gebäude und Dienste, wie sie ins Wegenetz gehen (Ziele mit Tür oder Umriss)
+    gebaeude: () => gebaeudeListe(game),
     // Netz neu bauen, ohne dass jemand springt (P60: neue Bänke, Bäume, Laternen stehen an Land)
     netzErneuern: () => { if (netz) queueMicrotask(netzErneuern); },
     anzahl: () => {

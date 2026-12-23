@@ -25,7 +25,7 @@ Am ersten Spieltag (bei alten Spielständen beim ersten Laden am Tag) merkt sich
 
 Im Fotomodus gibt es zwei neue Knöpfe:
 
-- **Clip:** nimmt die nächsten 15 Sekunden als Video auf, ohne Leisten, mit Hafennamen unten rechts. Der Knopf zählt herunter ("Stopp 12 s"), ein zweites Tippen beendet früher. Rundflug und Hafen schauen laufen dabei weiter.
+- **Clip:** nimmt die nächsten 15 Sekunden als Video auf, ohne Leisten, mit Hafennamen unten rechts. Der Knopf zählt herunter ("Stopp 12 s"), ein zweites Tippen beendet früher. Früh beendet wird erst, wenn mindestens 24 Bilder im Video sind (`CLIP_MIN_BILDER`); bis dahin steht "Speichert …" auf dem Knopf. Auf einem ausgelasteten Gerät kam sonst nach ein bis zwei Sekunden noch kein Bild beim Recorder an und das Video blieb leer. Die Spuren der Leinwand schließen erst, wenn der Recorder fertig ist. Rundflug und Hafen schauen laufen dabei weiter.
 - **Tag:** nimmt einen ganzen Spieltag aus der Sicht auf, die gerade eingestellt ist, und macht daraus ein Video von 20 Sekunden (240 Bilder, 12 je Sekunde). Wer mittags drückt, bekommt den nächsten ganzen Tag ("Zeitraffer ab morgen"). Man spielt dabei normal weiter; ein kleines Schild oben rechts zeigt den Stand, das Kreuz bricht ab.
 
 Fertige Videos: am PC direkt als Datei (mp4, wo der Browser es kann, sonst webm), am Handy über "Teilen" im Schild (das braucht ein eigenes Tippen, so verlangen es die Browser). Ein neues Video ersetzt ein noch nicht geteiltes.

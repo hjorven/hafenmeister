@@ -12,9 +12,12 @@
 #   bash tests/pruefen.sh --project=pc
 # Nur die schnellen Pruefungen ohne Browser:
 #   bash tests/pruefen.sh --ohne-browser
-# Schnellmodus (rund 6 statt rund 20 Minuten): Browser-Tests nur auf Handy hochkant, Tests ohne
-# Browser ohne die langen Simulationen. Alles andere prueft der PR-Check auf GitHub parallel:
+# Schnellmodus (3 bis 6 Minuten statt rund einer Stunde im Container): Tests ohne Browser ohne die langen Simulationen
+# (tests/node-tests.sh), Browser-Tests nur auf Handy hochkant und nur der Kern (start, spielschleife) plus die
+# Specs, die zu den geaenderten Dateien passen (tests/schnell-auswahl.mjs). Alles andere prueft der PR-Check
+# auf GitHub parallel:
 #   bash tests/pruefen.sh --schnell
+# Alle Specs auf dem Handy wie vor dem 23.12.2026 (rund 20 Minuten): HM_SCHNELL_ALLE=1 bash tests/pruefen.sh --schnell
 # Reine Doku-Aenderungen gegenueber origin/main (tools/ci-bereiche.sh): Browser-Tests und die
 # langen Simulationen entfallen von selbst. Trotzdem alles: --alles
 set -euo pipefail
@@ -65,6 +68,14 @@ if [ "$ohne_browser" = 1 ]; then
 fi
 if [ "$schnell" = 1 ]; then
   echo "Schnellmodus: Browser-Tests nur auf Handy hochkant (alle fünf Geräte prüft der PR-Check)."
+  # Eigene Auswahl (eine Spec-Datei als Argument) geht vor; sonst Kern plus passende Specs
+  eigene=0
+  for a in ${args[@]+"${args[@]}"}; do case "$a" in -*) ;; *) eigene=1 ;; esac; done
+  if [ "$eigene" = 0 ] && [ "${HM_SCHNELL_ALLE:-0}" != 1 ]; then
+    mapfile -t specs < <(node tests/schnell-auswahl.mjs origin/main)
+    echo "Specs: ${specs[*]} (Auswahl tests/schnell-auswahl.mjs, alle mit HM_SCHNELL_ALLE=1)"
+    args=(${specs[@]+"${specs[@]}"} ${args[@]+"${args[@]}"})
+  fi
   args=(--project=handy ${args[@]+"${args[@]}"})
 fi
 
