@@ -58,10 +58,17 @@ test('Ruhe: Pause und offenes Logbuch zeichnen höchstens 30 Bilder, eine Eingab
   await expect.poll(ruhe, { timeout: 6000 }).toBe(30);
   await page.evaluate(() => window.hafenmeister.setPaused(false));
   expect(await ruhe()).toBe(0);
-  // Großes Fenster offen, Spiel läuft
+  // Großes Fenster offen, Spiel läuft. Die Maus ruht mitten im Bild: Chrome schickt dann nach jeder Änderung
+  // darunter eigene pointermove ohne Weg, die dürfen die Ruhe nicht aufheben (PR-Check pc, 23.12.)
+  const vp = page.viewportSize();
+  if (vp) await page.mouse.move(vp.width / 2, vp.height / 2);
   await page.waitForFunction(() => !!window.hafenmeister.logbuch, null, { timeout: 30_000 });
   await page.evaluate(() => window.hafenmeister.logbuch.oeffnen());
-  await expect.poll(ruhe, { timeout: 6000 }).toBe(30);
+  const lage = () => page.evaluate(() => {
+    const g = window.hafenmeister;
+    return { ruhe: g.ruheBilder, grund: g.grafik.ruheGrund(), logbuch: g.logbuch.offen, koerper: document.body.className };
+  });
+  await expect.poll(async () => { const l = await lage(); return l.ruhe === 30 ? 30 : JSON.stringify(l); }, { timeout: 6000 }).toBe(30);
   await page.evaluate(() => window.hafenmeister.logbuch.schliessen());
   await expect.poll(ruhe, { timeout: 2000 }).toBe(0);
   // Die gewählte Grafik-Stufe bleibt davon unberührt

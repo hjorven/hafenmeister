@@ -82,6 +82,7 @@ export function init(game) {
     get grundBildzeit() { return drossel.grund; },
     /** true, solange die Ruhe gilt (Pause oder großes Fenster, keine Eingabe seit 2 s) */
     get ruhe() { return game.ruheBilder > 0; },
+    ruheGrund: () => ruheGrund(),
     /** Gezeichnete Bilder je Sekunde, gemittelt über die letzten 5 s. */
     bildrate() {
       if (zeiten.length < 2) return 0;
@@ -115,12 +116,19 @@ export function init(game) {
     return !!(game.logbuch?.offen || game.statistik?.offen?.() || game.gaestebuch?.offen
       || sichtbar('#hm-einstellungen') || sichtbar('.pc-help'));
   }
-  function ruhe() {
-    if (performance.now() < freiBis) return false;
+  // Warum gilt die Ruhe (oder nicht)? Für Tests und die Fehlersuche: 'eingabe', 'foto', 'feier', 'fenster',
+  // 'pause', 'ueberblick' oder 'spiel' (läuft, nichts offen)
+  function ruheGrund() {
+    if (performance.now() < freiBis) return 'eingabe';
     const b = document.body.classList;
-    if (b.contains('foto') || b.contains('hm-feier-an') || b.contains('hm-ueberblick')) return false;
-    return !!game.paused || fensterOffen();
+    if (b.contains('foto')) return 'foto';
+    if (b.contains('hm-feier-an')) return 'feier';
+    // Ein offenes Fenster hält den Überblicksflug beim Laden an (main.js), dann gilt die Ruhe; sonst soll er flüssig sein
+    if (fensterOffen()) return 'fenster';
+    if (!game.paused) return 'spiel';
+    return b.contains('hm-ueberblick') ? 'ueberblick' : 'pause';
   }
+  const ruhe = () => ['fenster', 'pause'].includes(ruheGrund());
   const ruheAnwenden = () => {
     const ziel = ruhe() ? RUHE.bilder : 0;
     if (game.ruheBilder !== ziel) game.ruheBilder = ziel;
@@ -130,7 +138,10 @@ export function init(game) {
     if (game.ruheBilder) game.ruheBilder = 0;
   };
   if (typeof window !== 'undefined') {
-    for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown']) window.addEventListener(ev, eingabe, { capture: true, passive: true });
+    for (const ev of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(ev, eingabe, { capture: true, passive: true });
+    // Nur echte Bewegung: Chrome schickt nach Änderungen am Bild unter einer ruhenden Maus eigene pointermove
+    // ohne Weg (movementX/Y 0), sonst hielte das offene Logbuch die Ruhe am PC für immer fern (PR-Check pc 4/4)
+    window.addEventListener('pointermove', (e) => { if (e.buttons || e.movementX || e.movementY) eingabe(); }, { capture: true, passive: true });
   }
   game.uiTakt?.(ruheAnwenden, { alle: 0.25 });
   game.on('pause', () => ruheAnwenden());

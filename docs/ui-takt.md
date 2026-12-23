@@ -30,7 +30,7 @@ Regeln:
 
 ## Ruhe in der Pause (Welle 1 `leistung` B4)
 
-In der Pause und solange ein großes Fenster offen ist (Logbuch, Statistik, Gästebuch, Einstellungen, Tastenhilfe) setzt `render/grafik.js` `game.ruheBilder = 30`: höchstens 30 Bilder je Sekunde statt 60. Jede Eingabe (Finger, Maus, Rad, Taste) gibt für 2 s die volle Bildrate frei. Ausgenommen: Fotomodus (Clip braucht flüssige Bilder), Aufstiegsfeier, Überblicksflug beim Laden. `game.bildGrenze` (gewählte Grafik-Stufe, Hafen schauen, Drosselung) bleibt davon getrennt; die Hauptschleife nimmt die strengere der beiden Grenzen (`wirksameGrenze` in `core/game.js`). Zahlen: `RUHE` in `render/grafik-stufen.js`.
+In der Pause und solange ein großes Fenster offen ist (Logbuch, Statistik, Gästebuch, Einstellungen, Tastenhilfe) setzt `render/grafik.js` `game.ruheBilder = 30`: höchstens 30 Bilder je Sekunde statt 60. Jede Eingabe (Finger, Maus mit echtem Weg, Rad, Taste) gibt für 2 s die volle Bildrate frei; die eigenen pointermove ohne Weg, die Chrome nach Bildänderungen unter einer ruhenden Maus schickt, zählen nicht. `game.grafik.ruheGrund()` sagt, warum die Ruhe gilt oder nicht. Ausgenommen: Fotomodus (Clip braucht flüssige Bilder), Aufstiegsfeier, Pause während des Überblicksflugs beim Laden (ein offenes Fenster hält den Flug ohnehin an, dann gilt die Ruhe). `game.bildGrenze` (gewählte Grafik-Stufe, Hafen schauen, Drosselung) bleibt davon getrennt; die Hauptschleife nimmt die strengere der beiden Grenzen (`wirksameGrenze` in `core/game.js`). Zahlen: `RUHE` in `render/grafik-stufen.js`.
 
 ## Warmes Gerät (Welle 1 `leistung` C1)
 
