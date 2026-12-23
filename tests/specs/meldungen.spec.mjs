@@ -61,8 +61,12 @@ test('Meldungen: Kartenwahl wartet ausgeblendet hinter der Feier und kommt danac
     expect(await sichtbare(page)).toEqual(['#hm-feier']);
     await page.waitForTimeout(150);
   }
-  await page.locator('.hm-feier-weiter').click();
-  await expect(page.locator('#hm-feier')).toBeHidden({ timeout: 30_000 });
+  // Die Feier hat zwei Seiten (W2-27: Vorher-Nachher, dann was neu ist): Weiter, bis sie zu ist
+  await expect.poll(async () => {
+    if (await page.locator('#hm-feier').isHidden()) return true;
+    await page.locator('.hm-feier-weiter').click({ timeout: 2_000 }).catch(() => {});
+    return false;
+  }, { timeout: 30_000, intervals: [400] }).toBe(true);
   await expect.poll(() => sichtbare(page), { timeout: 30_000, intervals: [100] }).toEqual(['.hm-tafel > ul.tz-wahl']);
 });
 
