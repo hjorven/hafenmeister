@@ -8,6 +8,8 @@ import { HAFEN } from '../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
 import { ECONOMY } from '../web/js/data/economy.js';
 import { RULES } from '../web/js/data/rules.js';
+import { erstelleRegeln } from '../web/js/services/rules.js';
+import { WAHLPLAETZE, SERVICES } from '../web/js/data/services.js';
 import {
   KREATIV, STUECKE, START_STUFEN, istKreativ, kreativState, kreativStart, kasseAuffuellen,
   stueckSetzen, stueckEntfernen, stueckDrehen, stueckVerschieben, naechstesStueck,
@@ -54,6 +56,41 @@ test('Kreativ-Start: echter Spielstand (kein Testmodus), Stufe wie gewählt, all
   assert.equal(kreativ(10).state.stage, 1);
 });
 
+test('Kreativ-Start (Welle 1, kreativ B2): Hafenbüro und Services der früheren Stufen stehen, je Wahlplatz eine Option', () => {
+  const R = erstelleRegeln();
+  assert.equal(kreativ(1).state.office, 0);
+  assert.deepEqual(kreativ(1).state.modules.services?.gebaut ?? {}, {}, 'Stufe 1: noch nichts');
+  for (const n of START_STUFEN) {
+    const { state } = kreativ(n);
+    const z = state.modules.services ?? { gebaut: {}, besuche: {}, summe: {} };
+    // Büro: jede Büro-Stufe, die vor Stufe n baubar war
+    const buero = Object.keys(RULES.office.cost).map(Number).filter((k) => RULES.office.fromStage[k] < n);
+    assert.equal(state.office, buero.length ? Math.max(...buero) : 0, `Stufe ${n}: Büro`);
+    for (const s of SERVICES) {
+      const lvl = z.gebaut[s.id] ?? 0;
+      // nichts aus Stufe n oder später, außer Geschenken der Stufe (Fähre, Werft)
+      for (let k = 0; k < lvl; k++) {
+        const ab = s.stufen[k].abStufe ?? s.abStufe;
+        assert.ok(ab < n || (s.geschenkt && k === 0 && s.abStufe <= n), `Stufe ${n}: ${s.id} ${k + 1} zu früh`);
+      }
+      // was frei baubar war, steht (außer gesperrt durch die andere Option eines Wahlplatzes)
+      const p = R.pruefe(z, s.id, { stufe: n - 1, ruf: 5, immer: true });
+      assert.ok(!p.ok || p.umbau, `Stufe ${n}: ${s.id} fehlt`);
+    }
+    // Ein Wahlplatz trägt höchstens eine Option über ihrer Wahlstufe
+    for (const w of WAHLPLAETZE) {
+      const belegt = w.optionen.filter((o) => (z.gebaut[o.id] ?? 0) >= o.stufe);
+      assert.ok(belegt.length <= 1, `Stufe ${n}: Wahlplatz ${w.id} doppelt`);
+    }
+    if (n >= 3) assert.ok(z.gebaut.hafencafe >= 1 && !z.gebaut.eisdiele, 'Café statt Eisdiele');
+    if (n >= 8) assert.equal(z.gebaut.faehre >= 1, true, 'Fähre geschenkt');
+    if (n === 9) assert.equal(z.gebaut.werft, 1, 'Werft geschenkt');
+  }
+  // Der Stand übersteht Speichern und Laden
+  const { state } = kreativ(9);
+  assert.deepEqual(deserialize(serialize(state)).modules.services.gebaut, state.modules.services.gebaut);
+});
+
 test('Ein normales Spiel ist kein Kreativ-Hafen und braucht weiter Gäste und Ruf', () => {
   const ctx = ctxNeu();
   const state = createState({ seed: 3, rules: ctx.rules });
@@ -64,7 +101,7 @@ test('Ein normales Spiel ist kein Kreativ-Hafen und braucht weiter Gäste und Ru
   assert.ok(r.missing.includes('guests'));
 });
 
-test('Ausbau im Kreativmodus: ohne Gäste- und Rufziel, bis Stufe 6, Kasse bleibt voll', () => {
+test('Ausbau im Kreativmodus: ohne Gäste- und Rufziel, bis zur höchsten Stufe (9), Kasse bleibt voll', () => {
   const { ctx, state } = kreativ(1);
   state.ratings = state.ratings.map(() => 1);   // schlechter Ruf zählt nicht
   for (let n = 1; n < ctx.rules.maxStage; n++) {
