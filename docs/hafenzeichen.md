@@ -61,6 +61,23 @@ Datei: `web/js/ui/hafenzeichen.js` (Schilder, Zeiger, Tuten). Schnittstelle `gam
 
 Datei: `web/js/render/people.js` (Zustand `schlange`, `schlangenOrdnen`).
 
+## 6. Schilder lesbar (W2-24, Welle 2)
+
+Aus den Welle-1-Funden (handy-hochkant B4, C4, C9; barrierefreiheit C1, C6; kuesten-1-5 B3, B4; kuesten-6-bis-10 C1, C2; stufe-2-und-3 B3, C4, C6; anlegen-zuweisen C3; zeitraffer C3; leistung-akku C2; stufe0-und-1 F5).
+
+- **Größere Schrift** (`body.hm-gross`, `--hm-gross` 1,2) wirkt auf Stegschilder, Auslastungsschilder und die Zahl an den Zeigern; nie unter 12 px. Die Grün-Rot-Platzschilder (3D) werden dann um `GROSS_FAKTOR` 1,2 größer (`features/platzschilder.js`).
+- **Schilder mit Form** (`body.hm-formen`): Ein voller Steg zeigt ein rotes Pixel-Kreuz statt des Kästchens; der Geduldsring ist im letzten Drittel gestrichelt (`ringZustand(..., formen).gestrichelt`, `STRICHE` 6); knappe und volle Auslastungsschilder tragen ein "!". Dazu wie bisher der weiße Balken an roten Platzschildern und der Stern am empfohlenen Bau-Schild.
+- **Fischersteg**: Fest vergebene Plätze (`FESTE_ARTEN`, heute `fischer`) zählen nie als Gastplatz. Ein Steg nur mit solchen Plätzen zeigt einen Fisch statt "F 0".
+- **Stegschilder entzerren** (`platzSuchen`): Reihe für Reihe höher (bis 5 Reihen), dann ein Stück seitlich. Zwischen zwei Schildern bleibt `LUECKE` (Touch: `TIPP_RAND` 4 px). Die unsichtbare Tippfläche ragt je Seite bis zur halben Lücke zum Nachbarn (`tippRaender`, höchstens `TIPP_MAX`): Wer ein Schild sieht und tippt, trifft nie den Nachbarn. Landet beim Kneifen der zweite Finger auf einem anderen Schild, geht er ebenfalls an die Karte. Erst ohne Kreuzungen (Stiel durch ein anderes Schild, Schild über einem fremden Stiel), erst danach darf ein Stiel hinter anderen Schildern laufen. Schilder liegen nie unter Bedienelementen (Zeit, Bauen, Statuszeile, Tafeln) und rücken am linken und rechten Rand ganz ins Bild; der Stiel bleibt unter dem Schild.
+- **Auslastungsschilder** rücken am Rand ganz ins Bild, weichen den Stegschildern samt Stiel aus (`game.stegschilder.rechtecke()`) und bleiben unter Bedienelementen weg.
+- **Zeiger am Rand** bleiben samt Pfeil und Zahl im sichtbaren Teil der Leinwand (`sichtbarerBereich`, `ZEIGER_RAND`).
+- **Zeiger zu Orten**: `game.hafenzeichen.ziel(key, { x, z, label, beiTipp })` zeigt einen Ort in der Welt am Rand (Pfeil mit Ortsmarke), Antippen fährt hin; `ziel(key, null)` nimmt ihn weg; `game.hafenzeichen.orte()` liefert die sichtbaren. Gedacht für Stufe 0 (Steg-Schild, Gast, Münzen), eingebaut vom Halter von `features/anfang.js`.
+- **Wunschreihen** (`reiheImBild`): rechts und links ganz im Bild, oben nie über der Statuszeile (`.hm-status`); hat das Boot eine offene Münze (zwischen `sim:feeReady` und `sim:collected`), steht die Reihe über der Münze (`ueberMuenze`).
+- **Funk** ist während der Aufstiegsfeier aus (`body.hm-feier-an`).
+- **Zähler am Meldeplatz** ("+1") liegt über der Meldung und ganz im Bild (`css/oberflaeche/meldeplatz.css`).
+- **Bedienflächen** (`ui/bedienflaechen.js`): Ob an einem Bildpunkt ein Bedienelement liegt, merkt sich ein gemeinsamer Speicher je 8-px-Feld. Neu gefragt wird nach Fenstergröße, geänderten `hidden`/`class`/`open` außerhalb der Schilder-Ebenen (gleicher Wert zählt nicht) und spätestens nach 1,5 s; höchstens 40 neue Abfragen je Bild. Gemessen (Stufe 6, Startansicht, 6 s bei 3x): PC 670 statt 3.325 Aufrufe von `elementFromPoint`, Handy 600 statt 3.470. `features/leinen.js` und `features/momente.js` fragen noch selbst und können `belegt`/`rechteckBelegt` übernehmen.
+- Prüfung: `node --test tests/schilder-lesbar.test.mjs`.
+
 ## Nicht in diesem Paket
 
 - Zeiger für andere Aufgaben am Rand (liegen gebliebene Münzen, Dauerlieger): bewusst nicht, damit der Rand ruhig bleibt. Münzen holt abends der Rundgang.

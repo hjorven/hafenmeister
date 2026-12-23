@@ -6,6 +6,8 @@
 // und nur an Boxen (Platzart box und finger), nicht an Kai, Stirn, Fischer- oder Großschiffplätzen.
 // Die Tafel dreht sich mit der Kamera, damit man sie auch beim Drehen des Hafens sieht.
 //
+// "Größere Schrift" (P50, W2-24) macht auch diese Schilder größer (GROSS_FAKTOR), wie die Schilder über der Welt.
+//
 // Lesen: game.platzschilder.farbe(platzId) -> 'gruen' | 'rot' | null
 
 import * as sim from '../sim.js';
@@ -61,6 +63,9 @@ function abstandZuLinie(p, punkte) {
   return best;
 }
 
+// Tafel und Pfahl mit "Größere Schrift" so viel größer (wie --hm-gross in der Oberfläche)
+export const GROSS_FAKTOR = 1.2;
+
 const GRUEN = '#2fb24c';
 const ROT = '#e0453a';
 
@@ -84,6 +89,7 @@ export async function init(game) {
   const balkenGeo = new THREE.BoxGeometry(0.78, 0.18, 0.08);
   const balkenMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   const mitForm = () => !!game.einstellungen?.wert?.('formen');
+  const groesse = () => (game.einstellungen?.wert?.('gross') ? GROSS_FAKTOR : 1);
   const schilder = new Map();
   let stufe = null;
 
@@ -129,6 +135,8 @@ export async function init(game) {
       if (!s) { s = baue(berth); if (!s) continue; schilder.set(berth.id, s); }
       s.userData.tafel.material = mats[f];
       s.userData.balken.visible = f === 'rot' && mitForm();
+      const g = groesse();
+      if (s.scale.x !== g) s.scale.setScalar(g);
       s.userData.farbe = f;
     }
     for (const [id, s] of schilder) if (!da.has(id)) { gruppe.remove(s); schilder.delete(id); }
