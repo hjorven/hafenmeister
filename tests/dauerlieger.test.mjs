@@ -638,9 +638,10 @@ test('Stufenausbau: Dauerlieger wird nicht auf den Platz eines Dauerliegers gele
   assert.equal(state.berths[boot.berthId], boot.id);
   pruefeDauerplaetze(state);
   assert.ok(!events.some((e) => e.type === 'dauerAufgehoben'));
-  // Das Boot von B03 kommt wirklich zurück
-  for (let i = 0; i < 5; i++) sim.runDay(state, ctx);
-  assert.ok(!dauerState(state).plaetze.B03.boot, 'Boot von B03 ist zurück');
+  // Das Boot von B03 kommt wirklich zurück (danach darf es wieder auf Törn gehen, das hängt vom Zufall ab)
+  let zurueck = false;
+  for (let i = 0; i < 5 && !zurueck; i++) { sim.runDay(state, ctx); zurueck = !dauerState(state).plaetze.B03.boot; }
+  assert.ok(zurueck, 'Boot von B03 ist zurück');
   pruefeDauerplaetze(state);
 });
 

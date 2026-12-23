@@ -302,15 +302,24 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     // 1. Regelmaessige Besuche (Kreuzfahrtschiff, Flottenbesuch, Ausflugsfahrt ...) zuerst: ihre
     //    Tagesgaeste lassen heute auch bei Café, Eisdiele und Fischhalle Geld (F7)
     let tagesgaeste = 0;
+    // Kalender (W2-31, gross B5): Was im Winter oder bei Sturm fällig wäre, rückt weiter, aber gestaffelt,
+    // damit nach dem Winter nicht alle Besuche am ersten Frühlingstag zugleich kommen (verschoben, unten).
+    const verschoben = [];
     for (const id of Object.keys(z.gebaut)) {
       const s = byId[id];
       const b = aktiveStufe(z, id)?.wirkung?.besuch;
-      if (!s || !b || tag.winter) continue;
+      if (!s || !b) continue;
+      if (tag.winter) {
+        // Im Winter kein Besuch: fällige Termine rücken mit, auf den Tag nach diesem
+        if (z.besuche[id] != null && z.besuche[id] <= tag.tag + 1) { z.besuche[id] = tag.tag + 1; verschoben.push(id); }
+        continue;
+      }
       const w = aktiveStufe(z, id).wirkung;
       if (z.besuche[id] == null) z.besuche[id] = tag.tag + (b.ersterNach ?? b.alleTage);
       if (z.besuche[id] <= tag.tag) {
         if (wetter === 'sturm') {
           z.besuche[id] = tag.tag + 1;       // bei Sturm einen Tag spaeter, keine Strafe
+          verschoben.push(id);
           // Fähre nach Fahrplan (P71): fällt heute aus, morgen fährt sie wieder
           if (b.fahrten) (out.ausfall ??= []).push({ id, art: b.art, tag: tag.tag, fahrten: b.fahrten });
         } else {
@@ -328,6 +337,28 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
           z.anzahl[b.art] = (z.anzahl[b.art] ?? 0) + n;     // Zähler je Besuchsart (Stufenziel); Fähre: Abfahrten
         }
       }
+    }
+    // Verschobene Besuche: je Tag höchstens einer, in der Reihenfolge der Bauten; ein Tag, an dem schon ein
+    // anderer seltener Besuch fällig ist, ist belegt. Tägliche Fahrten (Ausflugsschiff, Fähre nach Fahrplan,
+    // alleTage 1) zählen nicht und werden nicht gestaffelt.
+    const selten = (id) => (aktiveStufe(z, id)?.wirkung?.besuch?.alleTage ?? 1) > 1;
+    if (verschoben.length) {
+      const belegt = new Set();
+      for (const id of Object.keys(z.besuche)) {
+        if (!verschoben.includes(id) && z.gebaut[id] && selten(id)) belegt.add(z.besuche[id]);
+      }
+      for (const id of verschoben) {
+        if (!selten(id)) continue;
+        let d = z.besuche[id];
+        while (belegt.has(d)) d++;
+        z.besuche[id] = d;
+        belegt.add(d);
+      }
+    }
+    // Ankündigung für morgen (nach dem Staffeln, damit sie stimmt)
+    for (const id of Object.keys(z.gebaut)) {
+      const b = aktiveStufe(z, id)?.wirkung?.besuch;
+      if (!byId[id] || !b || tag.winter) continue;
       if (z.besuche[id] === tag.tag + 1 && b.alleTage > 1) {
         out.angekuendigt.push({ id, art: b.art, tag: tag.tag + 1, text: b.text });
       }

@@ -10,13 +10,14 @@ export default {
   jahreszeiten: { fruehling: [1, 4], sommer: [5, 12], herbst: [13, 16] },
   // Jahreszeiten spürbar (P20, G5): Ankünfte und Bootsmischung je Jahreszeit, wie Modifikatoren
   // (arrivalFactor mal, sizeFactor/kindFactor je Größe oder Bootsart mal). Im Mittel über die Saison
-  // etwa 1, damit der Aufstieg gleich lang bleibt. wind: Zuschlag auf das Alltagswetter (0 bis 1).
+  // etwa 1,09 (W2-31: gleicht aus, dass Gäste keine Winternächte mehr zahlen; docs/winter.md), damit der
+  // Aufstieg gleich lang bleibt. wind: Zuschlag auf das Alltagswetter (0 bis 1).
   // Frühling ruhig (wenige Boote, kaum Jollen), Sommer Hochsaison (volle Stege, viele kleine Boote),
   // Herbst Wind und die letzten Fahrtensegler (mehr Segelyachten, weniger Jollen und kleine Boote).
   jahreszeitWirkung: {
-    fruehling: { arrivalFactor: 0.8, kindFactor: { jolle: 0.6 }, wind: 0.15 },
-    sommer:    { arrivalFactor: 1.2, sizeFactor: { S: 1.25 }, wind: 0 },
-    herbst:    { arrivalFactor: 0.9, sizeFactor: { S: 0.8 }, kindFactor: { segelyacht: 1.5, jolle: 0.5 }, wind: 0.3 },
+    fruehling: { arrivalFactor: 0.98, kindFactor: { jolle: 0.6 }, wind: 0.15 },
+    sommer:    { arrivalFactor: 1.2, sizeFactor: { S: 1.25 }, wind: 0.07 },
+    herbst:    { arrivalFactor: 0.99, sizeFactor: { S: 0.8 }, kindFactor: { segelyacht: 1.5, jolle: 0.5 }, wind: 0.24 },
   },
   erstesBootNach: 3,      // Sekunden: am ersten Tag eines neuen Spiels kommt gleich ein Boot
   // Tagesrhythmus wie im echten Hafen, als Anteile des Tages (0 = Morgen, 1 = Abend):
