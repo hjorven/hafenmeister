@@ -39,11 +39,42 @@ const bildKey = (id) => `hafenmeister.bild.${id}`;
 let meinPlatz = null;  // welcher Platz in diesem Tab läuft
 let gesperrt = false;  // nach einem Wechsel bis zum Neuladen nichts mehr speichern
 
+// Tab-Sperre (W2-33, Welle 1 speichern B2): Zwei Tabs mit demselben Hafen überschrieben sich gegenseitig.
+// Jeder Tab, der ein echtes Spiel öffnet, trägt sich unter KEY_TAB ein (tabAnmelden). Der zuletzt geöffnete
+// gewinnt; ein älterer Tab sieht eine fremde id und speichert nichts mehr, bis der Spieler dort "Hier
+// weiterspielen" wählt (meldet sich neu an und lädt den Stand des anderen Tabs).
+export const KEY_TAB = 'hafenmeister.tab';
+const meinTab = `t${Date.now().toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
+let tabAngemeldet = false;
+
 /** Nur für Tests: Tab-Zustand zurücksetzen. */
 export function _reset() {
   meinPlatz = null;
   gesperrt = false;
   kaputtImTab = null;
+  tabAngemeldet = false;
+}
+
+/** Dieser Tab übernimmt das Spielen (der zuletzt geöffnete Tab speichert). */
+export function tabAnmelden() {
+  tabAngemeldet = true;
+  try { speicher()?.setItem(KEY_TAB, JSON.stringify({ id: meinTab, zeit: jetzt() })); } catch { /* ohne Speicher egal */ }
+}
+
+/** id des Tabs, der gerade spielen darf, oder null (noch keiner angemeldet). */
+export function tabBesitzer() {
+  try { return JSON.parse(lesenText(KEY_TAB) ?? 'null')?.id ?? null; } catch { return null; }
+}
+
+/** true, wenn ein anderer Tab diesen Speicher übernommen hat (dieser Tab speichert dann nicht). */
+export function tabFremd() {
+  const b = tabBesitzer();
+  return tabAngemeldet ? b !== null && b !== meinTab : b !== null;
+}
+
+/** Diese Tab-id (für Tests und das Ereignis 'storage'). */
+export function tabId() {
+  return meinTab;
 }
 
 // ---------------------------------------------------------------------------
@@ -284,10 +315,11 @@ export function sperren() {
   gesperrt = true;
 }
 
-/** false, wenn ein anderer Tab inzwischen einen anderen Platz geöffnet hat. */
+/** false, wenn ein anderer Tab inzwischen einen anderen Platz oder denselben Hafen geöffnet hat. */
 export function diesesTabAktiv() {
+  if (gesperrt || tabFremd()) return false;
   const v = verzeichnisLesen();
-  return !gesperrt && (!v || !meinPlatz || v.aktiv === meinPlatz);
+  return !v || !meinPlatz || v.aktiv === meinPlatz;
 }
 
 // ---------------------------------------------------------------------------
@@ -592,6 +624,22 @@ export function probeVerwerfen() {
   wechseln(ziel, null);
   loeschen(probe.id);
   return ziel;
+}
+
+/**
+ * Gibt es diesen Hafen schon? Gleicher Startwert, gleiches Revier und gleiche Küste (Form und Küsten-Seed).
+ * Gibt den Eintrag des ersten passenden Platzes zurück oder null (W2-33, Welle 1 speichern C6).
+ */
+export function gleicherHafen(spiel) {
+  if (!spiel || typeof spiel !== 'object') return null;
+  const kennung = (g) => [Number(g?.seed) >>> 0, g?.region ?? 'ostsee', g?.modules?.gelaende?.nr ?? null, g?.modules?.gelaende?.seed ?? null].join('|');
+  const soll = kennung(spiel);
+  const v = verzeichnis();
+  for (const e of v.plaetze) {
+    const r = platzLesen(e.id);
+    if (r?.game && kennung(r.game) === soll) return { ...e };
+  }
+  return null;
 }
 
 /** Spielstand aus einer Datei als neuer Platz. Gibt die id zurück. */

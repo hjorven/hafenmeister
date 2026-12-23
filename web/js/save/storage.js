@@ -15,7 +15,8 @@ export const SAVE_FORMAT = 'hafenmeister-spielstand';
 // Version des Speicherformats (mit MIGRATIONS unten). In Welle 2 erhöht sie nur das Paket W2-33, damit
 // parallele Pakete keine zwei Sprünge auf dieselbe Nummer machen (docs/speichern.md). Die Kernversion
 // von state.js heißt seit W2-01 STAND_VERSION.
-export const SAVE_VERSION = 4;
+// Version 5 (W2-33, Dezember 2026): Boote verdichtet (save/verdichten.js). P73 (Hafenverbund) nimmt danach 6.
+export const SAVE_VERSION = 5;
 
 // Der Spielstand des gerade aktiven Speicherplatzes liegt immer unter KEY_SAVE (auch
 // data/stegbild.js liest ihn dort vor dem Start). Die anderen Plätze: save/plaetze.js.
@@ -45,7 +46,27 @@ const MIGRATIONS = {
   // Version 4 (November 2026, P44): eigene Hafenflagge in game.flagge. Ältere Häfen bekommen die
   // Flagge, die zu ihrem Seed gehört (jeder Hafen eine andere, immer dieselbe); änderbar im Spiel.
   3: (game) => ({ ...game, flagge: flaggeSauber(game.flagge, Number.isFinite(game.seed) ? game.seed : 0) }),
+  // Version 5 (Dezember 2026, W2-33): Boote dürfen verdichtet sein (Marke _v, save/verdichten.js). Ältere Stände
+  // haben alle Felder ausgeschrieben und brauchen keinen Umbau. Die Nummer steigt trotzdem, damit eine ältere
+  // Spielversion (zum Beispiel aus dem Offline-Vorrat) einen verdichteten Stand nicht falsch liest, sondern
+  // "Neuere Version" meldet und nichts überschreibt.
+  4: (game) => game,
 };
+
+// Verdichter (save/verdichten.js), angemeldet von bridge.js, sobald die Bootsdaten geladen sind.
+// Ohne Anmeldung (Werkzeuge, Tests, vor dem Start) wird alles ausgeschrieben gespeichert und nichts entpackt.
+let verdichterJetzt = null;
+
+/** Verdichter anmelden: { packen(spiel), entpacken(spiel) } oder null. */
+export function setzeVerdichter(v) {
+  verdichterJetzt = v && typeof v.packen === 'function' && typeof v.entpacken === 'function' ? v : null;
+}
+
+const packen = (game) => {
+  if (!verdichterJetzt) return game;
+  try { return verdichterJetzt.packen(game); } catch { return game; }
+};
+const entpacken = (game) => (verdichterJetzt ? verdichterJetzt.entpacken(game) : game);
 
 export class SaveError extends Error {
   constructor(code, message) {
@@ -103,7 +124,7 @@ export function wrap(game, now = new Date()) {
     format: SAVE_FORMAT,
     version: SAVE_VERSION,
     gespeichert: now.toISOString(),
-    spiel: game,
+    spiel: packen(game),
   };
 }
 
@@ -138,6 +159,7 @@ export function unwrap(data) {
     game = step(game);
     version += 1;
   }
+  game = entpacken(game);
   return { game, savedAt: typeof data.gespeichert === 'string' ? data.gespeichert : null };
 }
 
@@ -159,16 +181,47 @@ function parse(text) {
 export function saveGame(game) {
   const s = getStore();
   const text = JSON.stringify(wrap(game));
-  if (!s) return false;
+  if (!s) { letzterFehler = 'kein-speicher'; return false; }
   try {
     const previous = s.getItem(KEY_SAVE);
-    if (previous !== null) s.setItem(KEY_BACKUP, previous);
+    if (previous !== null) {
+      // Die Sicherung ist zweitrangig: passt sie nicht mehr, geht der laufende Stand vor (W2-33)
+      try { s.setItem(KEY_BACKUP, previous); } catch (err) {
+        if (!istVoll(err)) throw err;
+        try { s.removeItem(KEY_BACKUP); } catch { /* egal */ }
+      }
+    }
     s.setItem(KEY_SAVE, text);
     updateMeta({ zuletztGespeichert: new Date().toISOString() });
+    letzterFehler = null;
+    letzteGroesse = text.length;
     return true;
-  } catch {
-    return false; // QuotaExceededError oder gesperrt
+  } catch (err) {
+    letzterFehler = istVoll(err) ? 'voll' : 'gesperrt';
+    return false;
   }
+}
+
+// Warum das letzte saveGame scheiterte (W2-33, Welle 1 speichern B3): 'voll' (Speicher voll), 'gesperrt'
+// (Browser lehnt ab, privates Fenster), 'kein-speicher' (kein localStorage) oder null (hat geklappt).
+let letzterFehler = null;
+let letzteGroesse = 0;
+
+/** Grund des letzten Fehlschlags von saveGame oder null. */
+export function speicherFehler() {
+  return letzterFehler;
+}
+
+/** Zeichen des zuletzt gespeicherten Stands (für die Messung, 0 = noch nichts gespeichert). */
+export function letzteStandGroesse() {
+  return letzteGroesse;
+}
+
+/** Ist der Fehler "Speicher voll"? (QuotaExceededError, Firefox NS_ERROR_DOM_QUOTA_REACHED, alte Codes 22/1014) */
+export function istVoll(err) {
+  if (!err) return false;
+  return err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014
+    || (err instanceof SaveError && err.code === 'voll');
 }
 
 /**
@@ -403,6 +456,69 @@ export function importInhalt(text) {
   }
   const spiel = importText(t);
   return [{ name: typeof spiel.harborName === 'string' ? spiel.harborName : '', spiel }];
+}
+
+// ---------------------------------------------------------------------------
+// Hafen mitnehmen als Text (W2-33, Welle 1 speichern A1/I1)
+//
+// Auf dem iPhone hat die App vom Home-Bildschirm einen eigenen Speicher, getrennt von Safari (WebKit Bug
+// 181849). Damit der Hafen trotzdem umzieht, gibt es ihn als kurzen Text für die Zwischenablage:
+// "HM2:g" + Base64 des gzip-gepackten Umschlags (wie die Datei), ohne CompressionStream "HM2:j" + Base64 des
+// Umschlags. Kein Server. Der Text wird wie eine Datei gelesen (unwrap, Prüfung im Fenster).
+
+export const MITNEHMEN_PREFIX = 'HM2:';
+
+function zuBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function ausBase64(text) {
+  let bin;
+  try { bin = atob(text); } catch { throw new SaveError('ungueltig', 'Der Text ist unvollständig. Bitte noch einmal ganz kopieren.'); }
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+async function durchStrom(bytes, strom) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(strom)).arrayBuffer());
+}
+
+/** Spielstand als Text zum Mitnehmen (Zwischenablage). Gepackt, wo der Browser es kann. */
+export async function mitnehmenText(game) {
+  const bytes = new TextEncoder().encode(JSON.stringify(wrap(game)));
+  if (typeof CompressionStream === 'function') {
+    try { return `${MITNEHMEN_PREFIX}g${zuBase64(await durchStrom(bytes, new CompressionStream('gzip')))}`; } catch { /* ungepackt */ }
+  }
+  return `${MITNEHMEN_PREFIX}j${zuBase64(bytes)}`;
+}
+
+/** true, wenn der Text wie ein Mitnehmen-Text aussieht (auch mit Leerzeichen oder Zeilenumbrüchen dazwischen). */
+export function istMitnehmenText(text) {
+  return typeof text === 'string' && text.replace(/\s+/g, '').startsWith(MITNEHMEN_PREFIX);
+}
+
+/**
+ * Liest einen eingefügten Text: Mitnehmen-Text (HM2:), Inhalt einer Spielstand-Datei oder alter HM1-Text.
+ * Gibt wie importInhalt eine Liste [{ name, spiel }] zurück.
+ */
+export async function importInhaltText(text) {
+  if (typeof text !== 'string' || !text.trim()) throw new SaveError('ungueltig', 'Füge zuerst den kopierten Text ein.');
+  if (text.length > MAX_IMPORT_BYTES * 2) throw new SaveError('ungueltig', 'Der Text ist zu lang für einen Spielstand.');
+  if (!istMitnehmenText(text)) return importInhalt(text);
+  const t = text.replace(/\s+/g, '').slice(MITNEHMEN_PREFIX.length);
+  const art = t[0];
+  let bytes = ausBase64(t.slice(1));
+  if (art === 'g') {
+    if (typeof DecompressionStream !== 'function') {
+      throw new SaveError('ungueltig', 'Dieser Browser kann den Text nicht entpacken. Nimm den Hafen als Datei mit.');
+    }
+    try { bytes = await durchStrom(bytes, new DecompressionStream('gzip')); } catch {
+      throw new SaveError('ungueltig', 'Der Text ist unvollständig. Bitte noch einmal ganz kopieren.');
+    }
+  } else if (art !== 'j') throw new SaveError('ungueltig', 'Das ist kein Hafenmeister-Text.');
+  if (bytes.length > MAX_IMPORT_BYTES) throw new SaveError('ungueltig', 'Der Text ist zu lang für einen Spielstand.');
+  return importInhalt(new TextDecoder().decode(bytes));
 }
 
 /** Bietet einen fertigen Text als Datei an (Teilen-Menü oder Download), wie exportGame. */

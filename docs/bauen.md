@@ -6,7 +6,8 @@ Stand 13.11.2026 (Roadmap P18). Status: gebaut. Code: `web/js/ui/bauen/` (Oberfl
 
 1. **Bauen** öffnet den Baumodus. Die Spielzeit hält an, damit man in Ruhe plant. Am PC und Tablet zeigt die Kamera den ganzen Hafen neben der Karte, am Handy bleibt sie, wo sie ist.
 2. Über jedem freien Bauplatz steht ein Schild mit Name und Preis. Stege sind die hellen Umrisse im Wasser (`render/stege.js`), Angebote die Schilder mit Plus an Land (`render/services.js`). Versorgung und Hafenbüro, deren Gebäude noch fehlt, bekommen im Baumodus einen hellen Grundriss an Land.
-3. Die Bauliste hat vier Reiter: **Stege** (neue Stege und Nachrüsten bestehender Stege mit Fingerstegen und Laternen, [nachruesten.md](nachruesten.md)), **Versorgung** (WC, Dusche, Essen, Diesel, Strom), **Angebote** (Services) und **Hafen** (Hafenbüro, nächste Ausbaustufe). Was erst in der nächsten Ausbaustufe geht, steht gestrichelt mit „Ab Ausbaustufe n“ darunter.
+3. Die Bauliste hat die Reiter **Stege** (neue Stege oben, darunter je Steg eine Zeile „<Steg> nachrüsten“, die Fingerstege, Laternen, Wasser, Baggern und Doppelbox aufklappt, [nachruesten.md](nachruesten.md)), **Versorgung** (WC, Dusche, Essen, Diesel, Strom), **Angebote** (Services), **Hafen** (Hafenbüro, nächste Ausbaustufe), **Leitstelle** (nur mit Hafenleitstelle oder Belegungsplan: Automatik je Größe und Belegungsplan je Steg) und **Deko**. Was erst in der nächsten Ausbaustufe geht, steht gestrichelt mit „Ab Ausbaustufe n“ darunter.
+   Lesbar auf jedem Gerät (W2-15): Reiter in einer waagerecht wischbaren Zeile mit Pixel-Symbol, „Als Nächstes“ in einer Zeile (ganzer Satz im Titel, am PC ab 821 px Höhe zwei Zeilen), Liste füllt den Rest der Karte, geschlossen wird nur über das Kreuz oben. In der Vorschau steht die Knopfzeile („Bauen für …“, „Zurück“) unten fest. Reine Ordnung der Liste: `ordneListe()` in `ui/bauen/liste.js`, geprüft in `tests/bauen-liste.test.mjs`; Bedienung in `tests/specs/bauliste.spec.mjs`.
 4. Eintrag, Schild oder Umriss antippen öffnet die **Vorschau**: Die Kamera fährt hin, das Bauwerk steht als Geisterbild im Hafen (Stege gelb, Gebäude türkis, Strom färbt die Plätze des Stegs), die Karte zeigt Nutzen, was die Gäste zuletzt vermisst haben, Preis und Kasse danach. Erst **Bauen für … €** kauft.
 5. Nach dem Kauf wächst das Gebäude aus dem Boden bzw. der Steg steht da, eine Welle läuft über die Stelle, der Bauklang spielt und kurz steht „+8 Liegeplätze“ darüber. Die Karte bleibt klein mit **Weiter bauen** oder **Fertig**, damit das Neue zu sehen ist.
 
@@ -55,7 +56,7 @@ Passen nicht alle Schilder ins Bild (Handy hochkant, viele Bauplätze), wird ein
 Über dem Bauen-Knopf steht immer genau ein Hinweis, tippen öffnet die passende Vorschau. Der Knopf trägt einen gelben Punkt, wenn sich der Vorschlag gerade bezahlen lässt. Ein angeheftetes Sparziel geht allem vor. Sonst gilt die Reihenfolge (`waehleSchritt` in `bauen-rat.js`):
 
 1. Ausbaustufe bereit (Gäste und Ruf erreicht, Geld reicht für die Stufe oder den nächsten Bauabschnitt).
-2. Platzmangel: mindestens zwei Boote weitergefahren oder abends 85 % der Gastplätze belegt. Vorschlag ist der bezahlbare Steg mit den meisten Plätzen.
+2. Platzmangel: mindestens zwei Boote weitergefahren oder abends 85 % der Gastplätze belegt. Fuhren mindestens zwei Boote einer Größe weiter (`bedarf().wegGr`, gezählt in `ui/bauen/index.js` über die Größe bei der Ankunft), ist der Vorschlag ein Steg mit Plätzen für diese Größe („Zuletzt 7 M-Boote weitergefahren. Steg B bringt 8 Plätze für M.“, Feld `plaetzeFuer` der Stegeinträge: eine Box nimmt ihre Größe und kleinere auf). Sonst der bezahlbare Steg mit den meisten Plätzen.
 3. Offene Wünsche: mindestens zwei Gäste haben zuletzt etwas vermisst, dann die passende Versorgung.
 4. Fehlende Grundversorgung (zum Beispiel noch gar kein WC).
 5. Ziel der Ausbaustufe: wie viele Gäste, welcher Ruf oder wie viel Geld noch fehlt.
@@ -132,7 +133,7 @@ Seit W2-01 ist das frühere `ui/bauen.js` geteilt. Besitz in Welle 2 laut Planun
 ## Ausprobieren
 
 1. Spiel öffnen, ein paar Boote anlegen und kassieren.
-2. **Bauen** drücken: Schilder über den Bauplätzen, Liste mit vier Reitern.
+2. **Bauen** drücken: Schilder über den Bauplätzen, Liste mit Reitern in einer Zeile.
 3. „Toilettenhäuschen“ antippen: Kamera fährt an Land, Geisterbild, Preis. **Bauen für 35 €**: Das Häuschen wächst aus dem Boden.
 4. Baumodus schließen: Über dem Knopf steht der nächste Schritt, zum Beispiel „Noch 20 zufriedene Gäste bis zum Dorfhafen am See“.
 

@@ -14,6 +14,16 @@ import { U, RANG } from './hilfen.js';
 
 const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
 
+const GROESSEN = ['S', 'M', 'L', 'XL', 'XXL'];
+function plaetzeJeGroesse(plaetze) {
+  const n = {};
+  for (const k of GROESSEN) {
+    const r = GROESSEN.indexOf(k);
+    n[k] = plaetze.filter((b) => GROESSEN.indexOf(b.size) >= r && (!b.sizes || b.sizes.includes(k))).length;
+  }
+  return n;
+}
+
 export function eintraegeTeil(bau) {
   const { game, THREE, kreativ } = bau;
   function gastPlaetze() {
@@ -107,6 +117,9 @@ export function eintraegeTeil(bau) {
         key: `steg:${p.id}`, art: 'steg', id: p.id, name: p.name, kosten: p.cost,
         gesperrt: jetzt ? null : `ab Ausbaustufe ${p.stage}`,
         plaetzeNeu: plaetze.length,
+        // Neue Plätze je Bootsgröße, die dort liegen kann (eine Box nimmt ihre Größe und kleinere auf);
+        // der Rat "Als Nächstes" empfiehlt damit den Steg für die Größe, die zuletzt wegfuhr (W2-15)
+        plaetzeFuer: plaetzeJeGroesse(plaetze),
         kurz: plaetze.length === 1 ? '+1 Platz' : `+${plaetze.length} Plätze`,
         nutzen: [
           `${plaetze.length === 1 ? 'Ein neuer Liegeplatz' : `${plaetze.length} neue Liegeplätze`} für Boote der Größe ${groessen.join(', ')}${lang ? `, bis ${num1(lang)} m lang` : ''}.`,

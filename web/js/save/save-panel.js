@@ -7,7 +7,7 @@
 // steckt in save/plaetze.js, dieses Fenster zeigt sie nur.
 
 import {
-  exportGame, exportDatei, sammlungText, exportFileName, pickAndImport, SaveError, daysSinceExport,
+  exportGame, exportDatei, sammlungText, exportFileName, pickAndImport, SaveError, daysSinceExport, importInhaltText,
 } from './storage.js';
 import {
   installState, promptInstall, onInstallStateChange, exportReminderDue, IOS_INSTALL_TEXT,
@@ -21,6 +21,7 @@ import { FORMEN } from '../render/landschaft/formen.js';
 import { REVIERE } from '../data/regions.js';
 import { ohneGesperrte } from '../data/kuesten-sperre.js';
 import { REGELN, REGEL_BY_ID, regelnSauber, regelnText } from '../data/herausforderungen.js';
+import { ECONOMY } from '../data/economy.js';
 
 /** Küstenformen, die es im Revier gibt (P57 Teil 6: die Nordsee hat ihre eigene Auswahl). */
 export function formenFuer(revier) {
@@ -146,6 +147,9 @@ body:not(.hm-neu) .hm-sp-kueste .hm-sp-k[aria-checked=true]{background:var(--sp-
 .hm-neu .hm-banner button{border-radius:0;font-family:var(--hm-pixel);background:var(--hm-gold);color:var(--hm-tinte)}
 .hm-neu .hm-banner button.zu{background:transparent;color:#fff}
 .hm-neu #hm-seite .hm-probe-chip{border-image-source:var(--rahmen-gold)}
+.hm-neu #hm-seite .hm-speicher-chip{border-image-source:var(--rahmen-koralle)}
+.hm-sp .hm-sp-info.hm-sp-warn{color:#b3261e}
+.hm-sp textarea.hm-sp-code-ein{width:100%;min-height:72px;resize:vertical;font:500 13px/1.3 ui-monospace,monospace;word-break:break-all}
 `;
 
 export function ensureStyle() {
@@ -192,6 +196,9 @@ async function textKopieren(text, anzeige = null) {
 
 const OHNE_SPEICHER_TEXT = 'Dieser Browser speichert gerade nichts (privates Fenster oder Speicher gesperrt). '
   + 'Wenn du die Seite schließt, ist der Hafen weg. Sichere ihn mit "Als Datei sichern".';
+// Speicher voll (W2-33, Welle 1 speichern B3): eigener Text, denn hier hilft Aufräumen
+const SPEICHER_VOLL_TEXT = 'Der Speicher im Browser ist voll, dein Hafen wurde gerade nicht gespeichert. '
+  + 'Sichere alte Häfen als Datei und lösche sie, oder leere den Papierkorb. Danach speichert das Spiel wieder von selbst.';
 
 function datumText(iso) {
   const d = new Date(iso ?? '');
@@ -214,6 +221,8 @@ function exportInfo() {
 
 const geld = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 
+const SPEICHER_BYTES = 5 * 1024 * 1024;
+
 function mb(bytes) {
   if (bytes < 100 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
@@ -221,6 +230,13 @@ function mb(bytes) {
 
 function stufenName(n, revier) {
   return kuestenStufenName(n, revier);
+}
+
+// Stufennamen für einen Hafen, den es noch nicht gibt (Neues Spiel): ohne die Namen der gerade geladenen Küste
+// (kuestennamen.js liest die laufende Landschaft). Ostsee: allgemeine Namen aus ECONOMY.stufen. Welle 1 kreativ C4.
+function stufenNameNeu(n, revier) {
+  if (revier === 'nordsee') return kuestenStufenName(n, revier);
+  return (ECONOMY.stufen || []).find((x) => x.stufe === n)?.name ?? `Stufe ${n}`;
 }
 
 export const REVIER_NAME = { ostsee: 'Ostsee', nordsee: 'Nordsee' };
@@ -390,6 +406,8 @@ export function openSavePanel(opts) {
   let umbenennenId = null;
   let unsubInstall = () => {};
   let korbOffen = false;
+  let einfuegenOffen = !!opts.einfuegen;   // Feld "Hafen einfügen" offen (W2-33)
+  let importFrage = null;                 // { name, spiel, ziel }: gleicher Hafen schon da (C6)
 
   function zeichne() {
     unsubInstall();
@@ -414,7 +432,8 @@ export function openSavePanel(opts) {
     inhalt.append(msg);
     if (test) inhalt.append(el('p', { class: 'hm-sp-msg' }, 'Testansicht: Dieser Hafen wird nicht gespeichert. Ein Wechsel öffnet das normale Spiel.'));
     const ohneSpeicher = !test && opts.speichernGeht && !opts.speichernGeht();
-    if (ohneSpeicher) inhalt.append(el('p', { class: 'hm-sp-msg fehler', 'data-art': 'ohne-speicher' }, OHNE_SPEICHER_TEXT));
+    const voll2 = opts.speicherGrund?.() === 'voll';
+    if (ohneSpeicher) inhalt.append(el('p', { class: 'hm-sp-msg fehler', 'data-art': voll2 ? 'speicher-voll' : 'ohne-speicher' }, voll2 ? SPEICHER_VOLL_TEXT : OHNE_SPEICHER_TEXT));
     const kaputt = P.kaputtLesen?.();
     if (kaputt) inhalt.append(kaputtKarte(kaputt));
 
@@ -432,23 +451,13 @@ export function openSavePanel(opts) {
     );
     if (voll) inhalt.lastElementChild.previousElementSibling.disabled = true;
 
-    const laden = knopf('Aus Datei laden', sicher(async () => {
-      const liste = await pickAndImport();
-      const frei = P.MAX_PLAETZE - P.verzeichnis().plaetze.length;
-      const namen = [];
-      for (const { spiel } of liste) opts.pruefeStand?.(spiel); // erst alles prüfen, dann übernehmen
-      for (const { name, spiel } of liste.slice(0, frei)) {
-        const id = P.importieren(spiel, name);
-        namen.push(P.verzeichnis().plaetze.find((p) => p.id === id)?.name ?? 'Hafen');
-      }
-      offenId = null;
-      zeichne();
-      const rest = liste.length - namen.length;
-      say(namen.length === 1
-        ? `"${namen[0]}" ist jetzt unter Weitere Häfen. ${wort('Tippe', 'Klicke')} auf Spielen, um ihn zu öffnen.`
-        : `${namen.length} Häfen geladen, sie stehen unter Weitere Häfen.${rest > 0 ? ` ${rest} passten nicht mehr hinein (höchstens ${P.MAX_PLAETZE}).` : ''}`);
-    }, 'Die Datei konnte nicht gelesen werden.'));
+    const laden = knopf('Aus Datei laden', sicher(async () => uebernehmen(await pickAndImport()), 'Die Datei konnte nicht gelesen werden.'));
     laden.disabled = voll;
+    // Hafen mitnehmen (W2-33): Text aus der Zwischenablage einfügen, zum Beispiel aus Safari in die Home-App
+    const einfuegen = knopf('Hafen einfügen', () => { einfuegenOffen = !einfuegenOffen; zeichne(); });
+    einfuegen.id = 'hm-einfuegen-auf';
+    einfuegen.disabled = voll;
+    einfuegen.setAttribute('aria-expanded', String(einfuegenOffen));
     const alle = knopf('Alle als Datei sichern', sicher(async () => {
       opts.speichern();
       const liste = P.alleStaende();
@@ -456,7 +465,9 @@ export function openSavePanel(opts) {
       if (r !== 'abgebrochen') { zeichne(); say(`${liste.length} ${liste.length === 1 ? 'Hafen' : 'Häfen'} in einer Datei gesichert.`); }
     }, 'Sichern hat nicht geklappt.'));
     alle.disabled = v.plaetze.length < 2;
-    inhalt.append(el('div', { class: 'hm-sp-reihe' }, laden, alle));
+    inhalt.append(el('div', { class: 'hm-sp-reihe' }, laden, einfuegen, alle));
+    if (einfuegenOffen && !voll) inhalt.append(einfuegenBox());
+    if (importFrage) inhalt.append(importFrageBox());
 
     // Papierkorb
     const korb = v.papierkorb ?? [];
@@ -501,6 +512,78 @@ export function openSavePanel(opts) {
         'Ein anderes Gerät oder ein anderer Browser sieht deine Häfen nicht, und wer die Website-Daten löscht, löscht sie mit. ',
         exportInfo(), ' Sichere deine Häfen ab und zu als Datei, dann geht nichts verloren.'),
       speicherInfo());
+  }
+
+  // Übernimmt gelesene Häfen ([{ name, spiel }]) als neue Plätze. Gibt es einen einzelnen Hafen schon (gleicher
+  // Startwert, gleiches Revier, gleiche Küste), fragt das Fenster: ersetzen oder als Kopie (W2-33, speichern C6).
+  function uebernehmen(liste, { fragen = true } = {}) {
+    for (const { spiel } of liste) opts.pruefeStand?.(spiel); // erst alles prüfen, dann übernehmen
+    if (fragen && liste.length === 1) {
+      const gleich = P.gleicherHafen?.(liste[0].spiel);
+      if (gleich) {
+        importFrage = { ...liste[0], ziel: gleich };
+        einfuegenOffen = false;
+        zeichne();
+        return;
+      }
+    }
+    importFrage = null;
+    const frei = P.MAX_PLAETZE - P.verzeichnis().plaetze.length;
+    if (frei <= 0) throw new SaveError('voll', `Alle ${P.MAX_PLAETZE} Plätze sind belegt. Lösche zuerst einen Hafen.`);
+    const namen = [];
+    for (const { name, spiel } of liste.slice(0, frei)) {
+      const id = P.importieren(spiel, name);
+      namen.push(P.verzeichnis().plaetze.find((p) => p.id === id)?.name ?? 'Hafen');
+    }
+    offenId = null;
+    einfuegenOffen = false;
+    zeichne();
+    const rest = liste.length - namen.length;
+    say(namen.length === 1
+      ? `"${namen[0]}" ist jetzt unter Weitere Häfen. ${wort('Tippe', 'Klicke')} auf Spielen, um ihn zu öffnen.`
+      : `${namen.length} Häfen geladen, sie stehen unter Weitere Häfen.${rest > 0 ? ` ${rest} passten nicht mehr hinein (höchstens ${P.MAX_PLAETZE}).` : ''}`);
+  }
+
+  function importFrageBox() {
+    const { ziel, spiel, name } = importFrage;
+    const laeuft = ziel.id === P.verzeichnis().aktiv;
+    const tagNeu = Number.isFinite(spiel?.day) ? spiel.day : 1;
+    const tagAlt = ziel.info?.tag ?? 1;
+    const ersetzen = sicher(() => {
+      importFrage = null;
+      if (laeuft) { opts.ersetzenLaufend(spiel); return; }   // lädt die Seite neu
+      P.ueberschreiben(ziel.id, { ...spiel, harborName: ziel.name });
+      zeichne();
+      say(`"${ziel.name}" ist jetzt auf dem Stand der Datei (Tag ${tagNeu}). Der alte Stand liegt im Papierkorb.`);
+    });
+    const kopie = sicher(() => uebernehmen([{ name, spiel }], { fragen: false }));
+    return el('div', { class: 'hm-sp-frage', role: 'alertdialog', id: 'hm-import-frage' },
+      el('p', {}, `Diesen Hafen gibt es schon: "${ziel.name}" (Tag ${tagAlt}${laeuft ? ', läuft gerade' : ''}). Der geladene ist von Tag ${tagNeu}. Ersetzen? Der bisherige Stand kommt in den Papierkorb.`),
+      el('div', { class: 'hm-sp-reihe' },
+        knopf('Ersetzen', ersetzen, 'hm-primaer'),
+        knopf('Als Kopie', kopie),
+        knopf('Abbrechen', () => { importFrage = null; zeichne(); })));
+  }
+
+  // Feld für einen kopierten Hafen-Text (Hafen mitnehmen) oder den Inhalt einer Spielstand-Datei
+  function einfuegenBox() {
+    const feld = el('textarea', { id: 'hm-einfuegen-text', class: 'hm-sp-code-ein', rows: '3', spellcheck: 'false', autocomplete: 'off',
+      placeholder: 'HM2:...', 'aria-label': 'Kopierten Hafen einfügen' });
+    const ok = knopf('Hafen holen', sicher(async () => uebernehmen(await importInhaltText(feld.value)), 'Der Text konnte nicht gelesen werden.'), 'hm-primaer');
+    ok.id = 'hm-einfuegen-ok';
+    const reihe = el('div', { class: 'hm-sp-reihe' }, ok);
+    if (navigator.clipboard?.readText) {
+      reihe.append(knopf('Aus Zwischenablage', sicher(async () => {
+        feld.value = await navigator.clipboard.readText();
+        if (feld.value.trim()) uebernehmen(await importInhaltText(feld.value));
+      }, 'Die Zwischenablage ließ sich nicht lesen. Füge den Text von Hand ins Feld ein.')));
+    }
+    reihe.append(knopf('Abbrechen', () => { einfuegenOffen = false; zeichne(); }));
+    setTimeout(() => feld.focus(), 0);
+    return el('div', { class: 'hm-sp-codebox', id: 'hm-einfuegen' },
+      el('strong', {}, 'Hafen einfügen'),
+      el('p', { class: 'hm-sp-info' }, 'Füge hier den Text ein, den du mit "Hafen mitnehmen" kopiert hast (er beginnt mit HM2:). Der Hafen kommt als neuer Platz dazu.'),
+      feld, reihe);
   }
 
   function platzKarte(p, { laeuft, test, voll, v }) {
@@ -568,6 +651,17 @@ export function openSavePanel(opts) {
           if (r !== 'abgebrochen') { zeichne(); say('Gesichert. Die Datei kannst du auf jedem Gerät wieder laden.'); }
         }, 'Sichern hat nicht geklappt.')),
       );
+      // Hafen mitnehmen (W2-33): als Text in die Zwischenablage, zum Einfügen in der Home-App oder auf einem anderen Gerät
+      if (opts.mitnehmen && !test) {
+        const mit = knopf('Hafen mitnehmen', sicher(async () => {
+          opts.speichern();
+          const r = await opts.mitnehmen(opts.getGame());
+          say(r.ok ? 'Kopiert. Öffne das Spiel dort, wo der Hafen hin soll, und füge ihn unter Spielstände, "Hafen einfügen" ein.'
+            : 'Kopieren ging nicht. Nimm den Hafen mit "Als Datei sichern" mit.', !r.ok);
+        }, 'Mitnehmen hat nicht geklappt.'));
+        mit.id = 'hm-mitnehmen';
+        reihe.append(mit);
+      }
       if (!test && !p.probeVon) {
         const probeK = knopf('Probe-Kopie', sicher(() => opts.probeKopie()));
         probeK.title = 'Kopie anlegen und dort einen teuren Ausbau ausprobieren';
@@ -681,8 +775,11 @@ export function openSavePanel(opts) {
   function speicherInfo() {
     const n = P.belegt();
     if (n === null) return null;
-    return el('p', { class: 'hm-sp-info' },
-      `Deine Häfen belegen etwa ${mb(n)}. Browser erlauben meist etwa 5 MB, das reicht für alle ${P.MAX_PLAETZE} Plätze.`);
+    // localStorage hat meist 5 MB (Safari rechnet 2 Byte je Zeichen, wie P.belegt). Ab drei Vierteln warnen.
+    const anteil = Math.min(100, Math.round((n / SPEICHER_BYTES) * 100));
+    return el('p', { class: `hm-sp-info${anteil >= 75 ? ' hm-sp-warn' : ''}`, id: 'hm-speicher-info' },
+      `Deine Häfen belegen etwa ${mb(n)} von rund 5 MB (${anteil} %).`,
+      anteil >= 75 ? ' Der Speicher wird knapp: Sichere alte Häfen als Datei und lösche sie, oder leere den Papierkorb.' : '');
   }
 
   function frageBox(text, jaText, ja) {
@@ -726,6 +823,19 @@ export function openSavePanel(opts) {
   }
   if (opts.startCode) { codeEingabe = String(opts.startCode).slice(0, CODE_MAX + 400); if (!codeUebernehmen(codeEingabe)) codeFeldOffen = true; }
 
+  // Text unter der Spielart und beim Revier: wo das normale Spiel anfängt (Welle 1 s01 F10)
+  let stufe0Zeigen = () => {};
+  const strandStart = () => neuStufe0 && neuRevier === 'ostsee' && !neuCode && !neuKreativ && !neuWoche;
+  function spielartText() {
+    return `${strandStart() ? 'Vom Poller am Strand zum Seehafen' : 'Vom alten Steg zum Seehafen'}: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.`;
+  }
+  function texteNeu() {
+    const info = document.getElementById('hm-neu-spielart-info');
+    if (info && !neuKreativ && !neuWoche) info.textContent = spielartText();
+    const rev = document.getElementById('hm-neu-revier-info');
+    if (rev && neuRevier === 'ostsee') rev.textContent = `Ruhiges Wasser ohne Tide, Strand und Schären. ${strandStart() ? 'Du fängst ganz klein am Strand an, mit einem Poller.' : 'Der Hafen beginnt mit einem alten Steg.'}`;
+  }
+
   function zeichneNeu() {
     titel.textContent = 'Neues Spiel';
     const v = P.verzeichnis();
@@ -761,10 +871,10 @@ export function openSavePanel(opts) {
       ? 'Der Hafen dieser Kalenderwoche: für alle gleich, 30 Spieltage, dann kommt deine Ergebniskarte als Bild.'
       : neuKreativ
         ? 'Frei bauen und gestalten: Alles ist kostenlos, Ausbaustufen gehen jederzeit, Bänke, Bäume und mehr setzt du selbst. Erfolge zählen hier nicht.'
-        : 'Vom alten Steg zum Seehafen: Gäste einweisen, Liegegeld kassieren, sparen und ausbauen.'));
+        : spielartText()));
     if (neuWoche) inhalt.append(wocheTeil());
     if (neuKreativ && !neuCode) {
-      const stufen = START_STUFEN.map((n) => ({ name: `${n} ${stufenName(n, neuRevier)}`, wert: n }));   // bis Stufe 7 (P70)
+      const stufen = START_STUFEN.map((n) => ({ name: `${n} ${stufenNameNeu(n, neuRevier)}`, wert: n }));   // bis Stufe 7 (P70)
       const [kopf, reihe] = radioReihe('Startstufe', 'hm-neu-startstufe', stufen, neuStartStufe, (n) => {
         neuStartStufe = n;
         for (const k of reihe.children) k.setAttribute('aria-checked', String(k.dataset.wert === String(n)));
@@ -791,7 +901,7 @@ export function openSavePanel(opts) {
         } else if (neuRevier === 'nordsee') {
           hinweis.textContent = neuKreativ ? 'Ebbe und Flut, Watt und Kutter.' : `Ebbe und Flut, Watt und Kutter. Dein Ruf von der Ostsee bringt ${geld(rv.startgeld)} Startgeld mit.`;
         } else {
-          hinweis.textContent = 'Ruhiges Wasser ohne Tide, Strand und Schären. Der Hafen beginnt mit einem alten Steg.';
+          hinweis.textContent = `Ruhiges Wasser ohne Tide, Strand und Schären. ${neuStufe0 && !neuCode ? 'Du fängst ganz klein am Strand an, mit einem Poller.' : 'Der Hafen beginnt mit einem alten Steg.'}`;
         }
       };
       const karte = seekarte({ wahl: neuRevier, frei: rv.frei, beiWahl: (id) => {
@@ -800,8 +910,10 @@ export function openSavePanel(opts) {
         karte.markieren(id);
         zeigeHinweis();
         kuesteNeu?.();
+        stufe0Zeigen();
+        texteNeu();
         // Stufennamen hängen am Revier (Kreativ: Startstufe)
-        for (const k of document.querySelectorAll('#hm-neu-stufen .hm-sp-k')) k.textContent = `${k.dataset.wert} ${stufenName(Number(k.dataset.wert), neuRevier)}`;
+        for (const k of document.querySelectorAll('#hm-neu-stufen .hm-sp-k')) k.textContent = `${k.dataset.wert} ${stufenNameNeu(Number(k.dataset.wert), neuRevier)}`;
       } });
       zeigeHinweis();
       inhalt.append(el('h3', { id: 'hm-neu-revier' }, 'Revier'), karte.element, hinweis);
@@ -880,16 +992,22 @@ export function openSavePanel(opts) {
     } else kuesteNeu = null;
 
     // Einführung (nicht im Kreativmodus: dort gibt es nichts zu verdienen)
-    if (!neuKreativ) {
+    // Der Wochenhafen läuft für alle gleich ohne Einführung (data/wochenhafen.js, W2-34)
+    if (!neuKreativ && !neuWoche) {
       const haken = el('input', { type: 'checkbox', checked: neuEinstieg });
       haken.addEventListener('change', () => { neuEinstieg = haken.checked; });
       inhalt.append(el('label', { class: 'hm-sp-haken' }, haken, 'Einführung zeigen'));
     }
-    // Stufe 0 (P98): nur an der Ostsee, nicht mit Hafen-Code, Wochenhafen oder im Kreativmodus
-    if (!neuKreativ && !neuCode && !neuWoche && neuRevier !== 'nordsee') {
-      const haken0 = el('input', { type: 'checkbox', checked: neuStufe0 });
-      haken0.addEventListener('change', () => { neuStufe0 = haken0.checked; });
-      inhalt.append(el('label', { class: 'hm-sp-haken' }, haken0, 'Ganz klein am Strand anfangen'));
+    // Stufe 0 (P98): nur an der Ostsee, nicht mit Hafen-Code, Wochenhafen oder im Kreativmodus. Der Haken folgt
+    // dem Revier, ohne dass das Fenster neu gezeichnet wird (Welle 1 s01 F11).
+    stufe0Zeigen = () => {};
+    if (!neuKreativ && !neuCode && !neuWoche) {
+      const haken0 = el('input', { type: 'checkbox', checked: neuStufe0, id: 'hm-neu-stufe0' });
+      haken0.addEventListener('change', () => { neuStufe0 = haken0.checked; texteNeu(); });
+      const label0 = el('label', { class: 'hm-sp-haken', id: 'hm-neu-stufe0-zeile' }, haken0, 'Ganz klein am Strand anfangen');
+      stufe0Zeigen = () => { label0.hidden = neuRevier === 'nordsee'; };
+      stufe0Zeigen();
+      inhalt.append(label0);
     }
 
     const aktiv = v.plaetze.find((p) => p.id === v.aktiv);
@@ -902,7 +1020,7 @@ export function openSavePanel(opts) {
       const nr = neuStegbild || (anzahl ? 1 + Math.floor(Math.random() * anz) : 0);
       const auswahl = formenFuerNeu(neuRevier);
       const form = neuGelaende || auswahl[Math.floor(Math.random() * auswahl.length)]?.nr || 1;
-      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, stufe0: neuStufe0, flagge: neuFlagge, revier: neuRevier,
+      opts.neuesSpiel({ name: P.nameSauber(neuName), stegbild: nr, gelaende: form, einstieg: neuKreativ ? false : neuEinstieg, stufe0: neuStufe0 && neuRevier === 'ostsee', flagge: neuFlagge, revier: neuRevier,
         ...(neuKreativ ? { kreativ: true, startStufe: neuStartStufe } : {}), ...(neuCode ? { code: neuCode.code } : {}), regeln: neuKreativ ? [] : neuRegeln,
         ...(neuWoche ? { woche: opts.wochenhafen.jetzt(), kreativ: false } : {}) });
     }, 'Das neue Spiel konnte nicht angelegt werden.'), 'hm-primaer breit');
@@ -961,7 +1079,7 @@ export function openSavePanel(opts) {
       const besch = codeBeschreibung(h, { kuesteName: (nr) => formenFuer(h.revier).find((f) => f.nr === nr)?.name ?? null, stufenName });
       const erklaerung = neuKreativ
         ? `Ansicht im Kreativmodus: Der Hafen steht so ausgebaut wie im Code (Stufe ${h.stufe})${h.deko.length ? ', mit seiner Deko' : ''}. Alles kostenlos, du kannst weiterbauen.`
-        : `Dieselbe Küste, dasselbe Stegbild und dieselben Boote wie im Code. Du fängst wie immer mit dem alten Steg an.${h.stufe > 1 || h.ausbau ? ` Den Ausbau aus dem Code (Stufe ${h.stufe}) siehst du mit Spielart Kreativ.` : ''}`;
+        : `Dieselbe Küste, dasselbe Stegbild und dieselben Boote wie im Code. ${h.strand && h.revier === 'ostsee' ? 'Du fängst wie dort ganz klein am Strand an.' : 'Du fängst mit dem alten Steg an.'}${h.stufe > 1 || h.ausbau ? ` Den Ausbau aus dem Code (Stufe ${h.stufe}) siehst du mit Spielart Kreativ.` : ''}`;
       teil.append(el('div', { class: 'hm-sp-codebox' },
         el('strong', {}, 'Hafen aus Code'),
         el('output', { class: `hm-sp-code${neuCode.code.length > 80 ? ' lang' : ''}`, id: 'hm-neu-code-text' }, neuCode.code),
@@ -1092,7 +1210,7 @@ export function showUpdateBanner(apply) {
  * knoepfe: [{ text, fn, primaer }]; fn darf async sein. Liefert fn false, bleibt das Fenster offen;
  * liefert fn einen Text, bleibt es ebenfalls offen und zeigt den Text als Bestätigung.
  */
-function openHinweis({ art, titel, text, knoepfe, pause, weiter }) {
+export function openHinweis({ art, titel, text, knoepfe, pause, weiter }) {
   if (document.querySelector(`.hm-save-backdrop[data-art="${art}"]`)) return;
   ensureStyle();
   pause?.();
@@ -1153,8 +1271,27 @@ export function showKaputtMeldung({ art, name, savedAt, kaputt, pause, weiter })
   });
 }
 
-/** Meldung, wenn der Browser nichts speichern lässt (privates Fenster, gesperrt, voll). */
-export function showOhneSpeicherMeldung({ getGame, pause, weiter }) {
+/**
+ * Meldung, wenn der Browser nichts speichern lässt. grund 'voll' (W2-33): eigener Text mit "Spielstände öffnen";
+ * sonst privates Fenster oder gesperrt.
+ */
+export function showOhneSpeicherMeldung({ getGame, pause, weiter, grund = null, oeffnen = null }) {
+  if (grund === 'voll') {
+    openHinweis({
+      art: 'speicher-voll',
+      titel: 'Speicher voll',
+      text: SPEICHER_VOLL_TEXT,
+      pause,
+      weiter,
+      knoepfe: [
+        ...(oeffnen ? [{ text: 'Spielstände öffnen', primaer: true, fn: () => { setTimeout(oeffnen, 0); return true; } }] : []),
+        { text: 'Als Datei sichern', primaer: !oeffnen, fn: async () => ((await exportGame(getGame())) === 'abgebrochen' ? false
+          : 'Gesichert. Räume trotzdem auf, damit das Spiel wieder von selbst speichern kann.') },
+        { text: 'Später', fn: () => true },
+      ],
+    });
+    return;
+  }
   openHinweis({
     art: 'ohne-speicher',
     titel: 'Kein Speichern möglich',
