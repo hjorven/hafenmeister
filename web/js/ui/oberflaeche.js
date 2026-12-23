@@ -198,18 +198,19 @@ export function init(game) {
     // des Endlosspiels (features/aufstieg.js, P16)
     const nachRegion = sim.state.regionDone ? sim.canAdvanceStage?.() : null;
     const ausbauNachRegion = !!nachRegion?.goal;
-    const endlos = sim.state.regionDone && !ausbauNachRegion ? game.aufstieg?.zielDaten?.() : null;
-    if (endlos) return endlos;
+    // Kein Ausbau mehr: nur noch Saisonziele. Bevor sie angelegt sind, kein Schild (nicht kurz "Geschafft", W2-25)
+    if (sim.state.regionDone && !ausbauNachRegion) return game.aufstieg?.zielDaten?.() ?? null;
     const rg = ausbauNachRegion ? null : sim.regionGoal?.();
     if (rg?.active) {
       const g = rg.goal;
       const zeilen = [
-        { name: 'Große Schiffe zu Besuch', ist: Math.min(rg.visits, g.bigVisits), soll: g.bigVisits, text: `${Math.min(rg.visits, g.bigVisits)} von ${g.bigVisits}` },
+        // Es zählen nur Kreuzfahrtschiffe und Flottenbesuche (data/services.js GROSSSCHIFF_BESUCHE), nicht Windjammer oder Fähre
+        { name: 'Kreuzfahrt- und Flottenbesuche', ist: Math.min(rg.visits, g.bigVisits), soll: g.bigVisits, text: `${Math.min(rg.visits, g.bigVisits)} von ${g.bigVisits}` },
         { name: 'Ruf', ist: rg.reputation, soll: g.reputation, text: `${num1(rg.reputation)} von ${num1(g.reputation)}` },
       ];
       if (g.allBerths) zeilen.push({ name: 'Alle Plätze gebaut', ist: rg.openBerths ? 0 : 1, soll: 1, text: rg.openBerths ? `noch ${rg.openBerths}` : 'fertig' });
       const fertig = rg.done || rg.ok;
-      return { titel: fertig ? 'Geschafft' : 'Hafenziel', kopf: fertig ? 'Dein Hafen ist fertig ausgebaut.' : 'Letztes Ziel der Region', zeilen, fertig, aktion: null };
+      return { titel: fertig ? 'Geschafft' : 'Hafenziel', kopf: fertig ? 'Das Ziel der Region ist geschafft.' : 'Letztes Ziel der Region. Große Schiffe heißt: Kreuzfahrtschiffe und Flottenbesuche.', zeilen, fertig, aktion: null };
     }
     const adv = sim.canAdvanceStage?.();
     if (!adv?.goal) return null;
@@ -224,7 +225,7 @@ export function init(game) {
     const begonnen = abschnitte && (ab.fertig > 0 || ab.imBau);
     const preis = abschnitte ? ab.preis : g.cost;
     const nr = abschnitte ? Math.min(ab.n, ab.fertig + 1) : 1;
-    const kasse = { name: abschnitte ? `Kasse für Abschnitt ${nr}` : 'Kasse', ist: Math.min(geld, preis), soll: preis, text: `${euro(Math.min(geld, preis))} von ${euro(preis)}` };
+    const kasse = { name: 'Kasse', ist: Math.min(geld, preis), soll: preis, text: `${euro(Math.min(geld, preis))} von ${euro(preis)}` };
     const zeilen = begonnen
       ? [
         { name: 'Bauabschnitte', ist: ab.fertig, soll: ab.n, text: `${ab.fertig} von ${ab.n}${ab.imBau ? ', Baustelle läuft' : ''}` },
@@ -240,12 +241,14 @@ export function init(game) {
       ].filter(Boolean);
     const bereit = begonnen ? !ab.imBau && geld >= preis
       : abschnitte ? adv.missing.every((m) => m === 'money') && geld >= preis : adv.ok;
+    // Schild mit einer Bedeutung je Titel (W2-25, Welle 1 s23 C2, ziele C1): "Ausbau" mit Punkten für die
+    // erfüllten Bedingungen, "Baustelle 1/2" für fertige Abschnitte. Vorher hieß beides "Ausbau 1/3" bzw. "0/2".
     return {
-      titel: 'Ausbau',   // "Stufe 2" in Stufe 1 las sich wie die aktuelle Stufe
+      titel: begonnen ? 'Baustelle' : 'Ausbau',   // "Stufe 2" in Stufe 1 las sich wie die aktuelle Stufe
       kopf: `Nächster Ausbau: ${g.name ?? 'Hafen erweitern'}${abschnitte ? `, Abschnitt ${nr} von ${ab.n}` : ''}`,
       zeilen, fertig: bereit,
-      // Begonnener Ausbau: das Faehnchen zaehlt Abschnitte ("1/2"), nicht erfuellte Zeilen (las sich wie "nichts gebaut")
       zahl: begonnen && !bereit ? `${ab.fertig}/${ab.n}` : undefined,
+      punkte: !begonnen && !bereit ? zeilen.map((z) => z.ist >= z.soll) : undefined,
       zahlText: begonnen && !bereit ? `${ab.fertig} von ${ab.n} Bauabschnitten fertig` : undefined,
       aktion: game.bauen?.oeffnen ? { text: bereit ? 'Jetzt ausbauen' : 'Im Baumenü ansehen', tun: () => game.bauen.oeffnen('hafen') } : null,
     };
@@ -264,31 +267,66 @@ export function init(game) {
     const d = zielDaten();
     ziel.hidden = !d;
     if (!d) return;
-    const erfuellt = d.zeilen.filter((z) => z.ist >= z.soll).length;
-    const schluessel = JSON.stringify([d.titel, d.kopf, d.zahl, d.fertig, d.zeilen.map((z) => z.text), zielPanel.hidden]);
+    const gezaehlt = d.zeilen.filter((z) => !z.ohneBalken);
+    const erfuellt = gezaehlt.filter((z) => z.ok ?? z.ist >= z.soll).length;
+    const schluessel = JSON.stringify([d.titel, d.kopf, d.zahl, d.punkte, d.fertig, d.zeilen.map((z) => z.text), d.wahl?.karten?.map((k) => k.soll), zielPanel.hidden]);
     if (schluessel === zielSchluessel) return;
     zielSchluessel = schluessel;
     ziel.classList.toggle('fertig', d.fertig);
+    // Punkte statt "2/3": erfüllte Bedingungen des Ausbaus (eine Bedeutung, kein Verwechseln mit Abschnitten)
+    const zahl = d.punkte
+      ? el('span', { class: 'hm-chip-zahl hm-ziel-punkte', 'aria-hidden': 'true', style: 'display:inline-flex;gap:3px;align-items:center' },
+        d.punkte.map((an) => el('i', { style: `display:inline-block;width:6px;height:6px;background:${an ? 'currentColor' : 'transparent'};box-shadow:inset 0 0 0 1px currentColor` })))
+      : el('span', { class: 'hm-chip-zahl' }, d.zahl ?? (d.fertig ? 'bereit' : `${erfuellt}/${gezaehlt.length}`));
     zielKnopf.replaceChildren(
       el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-flagge)' }),
       el('span', { class: 'hm-chip-text' }, d.titel),
-      el('span', { class: 'hm-chip-zahl' }, d.zahl ?? (d.fertig ? 'bereit' : `${erfuellt}/${d.zeilen.length}`)),
+      zahl,
     );
-    zielKnopf.setAttribute('aria-label', `${d.kopf}. ${d.zahlText ?? `${erfuellt} von ${d.zeilen.length} erfüllt`}.`);
+    zielKnopf.setAttribute('aria-label', `${d.titel}. ${d.kopf}. ${d.zahlText ?? `${erfuellt} von ${gezaehlt.length} erfüllt`}.`);
     if (zielPanel.hidden) return;
     zielPanel.replaceChildren(
       el('p', { class: 'hm-klapp-kopf' }, d.kopf),
       ...d.zeilen.map((z) => {
+        // Zeilen ohne Balken (Vorschau im Winter): nur Name und Text
+        if (z.ohneBalken) return el('div', { class: 'hm-balken-zeile' }, el('span', { class: 'hm-balken-name', style: 'white-space:nowrap' }, z.name), el('span', { class: 'hm-balken-wert' }, z.text));
         const anteil = z.soll > 0 ? Math.max(0, Math.min(1, z.ist / z.soll)) : 1;
-        return el('div', { class: `hm-balken-zeile${anteil >= 1 ? ' ok' : ''}` },
-          el('span', { class: 'hm-balken-name' }, z.name),
-          el('span', { class: 'hm-balken-wert' }, z.text),
+        const ok = z.ok ?? anteil >= 1;
+        return el('div', { class: `hm-balken-zeile${ok ? ' ok' : ''}` },
+          // kein Umbruch in Name und Wert (s23 C3); die Kasse heißt nur "Kasse", der Abschnitt steht im Kopf
+          el('span', { class: 'hm-balken-name', style: 'white-space:nowrap' }, z.name),
+          el('span', { class: 'hm-balken-wert', style: 'white-space:nowrap' }, z.text),
           el('span', { class: 'hm-balken' }, el('i', { style: `width:${Math.round(anteil * 100)}%` })));
       }),
+      // Saisonkarten zur Wahl (W2-25, features/saisonziele-regeln.js): drei Knöpfe mit Titel, Satz und Soll
+      ...(d.wahl ? [el('p', { class: 'hm-klapp-kopf' }, d.wahl.titel), ...d.wahl.karten.map((k) =>
+        el('button', { type: 'button', class: 'hm-px hm-knopf hm-ziel-karte', style: `display:block;width:100%;text-align:left;white-space:normal;margin:${innerHeight < 500 ? 2 : 4}px 0;padding:${innerHeight < 500 ? '3px 8px' : '6px 8px'}`, 'data-karte': k.id,
+          onclick: (e) => { e.stopPropagation(); k.tun(); zielSchluessel = ''; zeichneZiel(); } },
+        el('b', { style: 'display:block' }, k.titel),
+        // quer am Handy (wenig Höhe) nur das Soll, damit alle drei Karten ohne Rollen passen
+        el('span', { style: 'display:block;font-size:0.9em' }, innerHeight < 500 ? k.soll : `${k.soll}. ${k.text}`)))] : []),
       // replaceChildren schreibt null als Text "null" (Stufe 6 hat keine Aktion): leere Liste statt null
       ...(d.aktion ? [el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer', onclick: () => { klappeZu(); d.aktion.tun(); } }, d.aktion.text)] : []),
     );
+    passeZielHoehe();
   }
+  // Quer am Handy (320 bis 342 px Höhe) lief die Tafel unter die Zeitsteuerung, der Knopf war weg (quer B5).
+  // Die Tafel endet über der Zeitsteuerung (oder dem Bildrand) und rollt, wenn der Inhalt nicht passt.
+  function passeZielHoehe() {
+    zielPanel.style.maxHeight = '';
+    zielPanel.style.overflowY = '';
+    const p = zielPanel.getBoundingClientRect();
+    const r = zeit.getBoundingClientRect();
+    const zeitDa = r.height > 0 && zeit.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) !== false;
+    const unterKante = zeitDa && r.left < p.right && r.right > p.left && r.top > p.top ? r.top : innerHeight;
+    const platz = Math.floor(unterKante - p.top - 6);
+    // Nur wenn die Tafel sonst unten anstößt (quer, kleine Fenster); sonst gilt die Höhe aus dem CSS
+    if (platz > 80 && (p.bottom > unterKante - 6 || innerHeight < 500)) {
+      zielPanel.style.maxHeight = `${platz}px`;
+      zielPanel.style.overflowY = 'auto';
+    }
+  }
+
   zielKnopf.addEventListener('click', (e) => {
     e.stopPropagation();
     const auf = zielPanel.hidden;
@@ -379,6 +417,7 @@ export function init(game) {
   const mehrUnten = () => menue.classList.toggle('hm-mehr', !menue.hidden && menue.scrollTop + menue.clientHeight < menue.scrollHeight - 4);
   menue.addEventListener('scroll', mehrUnten, { passive: true });
   window.addEventListener('resize', mehrUnten);
+  window.addEventListener('resize', () => { if (!zielPanel.hidden) passeZielHoehe(); });
   function menueAuf(auf) {
     menue.hidden = !auf;
     menueBtn.setAttribute('aria-expanded', String(auf));

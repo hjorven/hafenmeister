@@ -84,7 +84,7 @@ export const ERFOLGE = [
     id: `stufe-${n}`, gruppe: 'ausbau', ding: 'schild', stufeSchild: n, get titel() { return STUFEN_NAME[n]; }, text: `Ausbaustufe ${n} erreicht.`,
     stand: (s) => zahl(s.stage || 1, n),
   })),
-  { id: 'region', gruppe: 'ausbau', ding: 'pokal', get titel() { return aktuellesRevier() === 'nordsee' ? 'Hafenmeister der Nordsee' : 'Hafenmeister der Ostsee'; }, text: 'Das Ziel der letzten Stufe geschafft.',
+  { id: 'region', gruppe: 'ausbau', ding: 'pokal', get titel() { return aktuellesRevier() === 'nordsee' ? 'Hafenmeister der Nordsee' : 'Hafenmeister der Ostsee'; }, text: 'Das Ziel der Region geschafft.',
     stand: (s) => !!s.regionDone || !!z(s).region },
   // ---------------------------------------------------------------- Logbuch
   ...Z.logbuch.map((n, i) => ({
