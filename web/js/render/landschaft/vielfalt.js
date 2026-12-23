@@ -323,8 +323,13 @@ const seite = (px) => (px < 20 ? 'west' : 'ost');
 
 // ------------------------------------------------------------------ Dorf und Höfe
 
-/** Die Landstraße hinter dem Hafen (wie wegePlan in gelaende.js), für den Anschluss des Dorfes. */
+/** Die Landstraße hinter dem Hafen (wie wegePlan in gelaende.js), für den Anschluss des Dorfes. Sie endet,
+ *  wo das Land endet (natur().strasse, W2-05); ohne Natur die volle Länge. */
 const LANDSTRASSE = [[-330, -88], [340, -88]];
+function landstrasse() {
+  const s = gelaendeform()?.natur?.strasse;
+  return s ? [[s.x0, -88], [s.x1, -88]] : LANDSTRASSE;
+}
 
 function naechsterPunktAufStrecke(px, py, [[ax, ay], [bx, by]]) {
   const dx = bx - ax, dy = by - ay;
@@ -375,7 +380,7 @@ export function dorfPlan() {
   const { px: cx, py: cy } = ort;
   const R = bild.dorfRadius;
   // Dorfstraße: von der Landstraße durch die Mitte des Dorfes hindurch
-  const [qx, qy] = naechsterPunktAufStrecke(cx, cy, LANDSTRASSE);
+  const [qx, qy] = naechsterPunktAufStrecke(cx, cy, landstrasse());
   let dx = cx - qx, dy = cy - qy;
   let len = Math.hypot(dx, dy);
   if (len < 1) { dx = 0; dy = -1; len = 1; }
@@ -488,7 +493,7 @@ export function hoefe() {
     if (Math.hypot(px - ort.px, py - ort.py) < bild.dorfRadius + 40) continue;
     if (L && L(px, py) < 24) continue;   // nicht am Wasser (Fluss, Bodden, Sund)
     if (out.some((h) => Math.hypot(h.px - px, h.py - py) < 90)) continue;
-    if (abstandStrecke(px, py, ...LANDSTRASSE) < 14) continue;
+    if (abstandStrecke(px, py, ...landstrasse()) < 14) continue;
     out.push({ px, py, dreh: bild.feld.dreh + (r() < 0.5 ? 0 : Math.PI / 2), art: r() < 0.5 ? 'reet' : 'backstein' });
   }
   _hoefe = out;
@@ -569,7 +574,7 @@ export function land(px, py, h, typ, d, k = {}) {
   if (dd < bild.dorfRadius + 14) {
     const plan = dorfPlan();
     for (const [a, b] of plan.strassen) {
-      if (abstandStrecke(px, py, a, b) < 2.6 && (dd < bild.dorfRadius || abstandStrecke(px, py, ...LANDSTRASSE) < 60)) return { h: dorfHoehe(h, dd), typ: 'feldweg' };
+      if (abstandStrecke(px, py, a, b) < 2.6 && (dd < bild.dorfRadius || abstandStrecke(px, py, ...landstrasse()) < 60)) return { h: dorfHoehe(h, dd), typ: 'feldweg' };
     }
     if (dd < bild.dorfRadius) return { h: dorfHoehe(h, dd), typ: 'dorf' };
   }

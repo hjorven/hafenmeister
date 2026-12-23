@@ -11,7 +11,7 @@
 
 import * as vielfalt from './vielfalt.js';
 import { gelaendeform, natur, beiFormwechsel, engpassArt } from './formen.js';
-import { SEE_NORD, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
+import { SEE_NORD, KAIFLAECHE, wasserBedarf, stegUfer, STRASSE_X, STRASSE_Y } from './natur.js';
 import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { region as regionNach } from './regionen.js';
 import { SEE_RUNDE } from '../../data/verkehr.js';
@@ -95,7 +95,55 @@ export const SEEGATT_TIEFE = 2.2;
  */
 export const SCHWIMMWELLENBRECHER = { ab: 4, punkte: [[-150, 136], [-110, 147], [-80, 151]], breite: 4.2 };
 
+/**
+ * Molen und Wellenbrecher der Stufe; Wellenbrecher an Durchlässen (durchlaesse) unterbrochen: dort liegt eine
+ * kleine Brücke (bruecken) über flachem Wasser.
+ */
 export function molen(stufe) {
+  const roh = molenRoh(stufe);
+  const D = durchlaesse(stufe).filter((d) => d.ueber === 'mole');
+  if (!D.length) return roh;
+  const out = [];
+  for (const m of roh) {
+    // Nur Wellenbrecher bekommen Lücken; West- und Ostmole bleiben ganz und vorn (hafensignal.js, fahrwasser-karte.js
+    // lesen sie als molen(st)[0] und [1])
+    if (!m.name.startsWith('Wellenbrecher')) { out.push(m); continue; }
+    // Linienzug an jedem Durchlass auftrennen, der ihn quert (Lücke so breit wie der Durchlass)
+    let teile = [m.punkte];
+    for (const d of D) {
+      const neu = [];
+      for (const pts of teile) neu.push(...trenneAn(pts, d.mitte, d.halb + 1.5));
+      teile = neu;
+    }
+    teile.filter((pts) => pts.length >= 2 && linienLaenge(pts) >= 4).forEach((pts, i) => out.push({ ...m, name: i ? `${m.name} (${i + 1})` : m.name, punkte: pts }));
+  }
+  return out;
+}
+function linienLaenge(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return l; }
+/** Linienzug ohne das Stück, das näher als r an (mx, my) liegt (ein Schnitt, zwei Teile). */
+function trenneAn(pts, [mx, my], r) {
+  const teile = [];
+  let akt = [pts[0]];
+  const innen = (q) => Math.hypot(q[0] - mx, q[1] - my) < r;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const n = Math.max(1, Math.ceil(l / 1));
+    let warInnen = innen(a);
+    if (warInnen) akt = [];
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      const jetzt = innen(q);
+      if (jetzt && !warInnen) { akt.push(q); teile.push(akt); akt = []; }
+      else if (!jetzt && warInnen) akt = [q];
+      else if (!jetzt && k === n) akt.push(b);
+      warInnen = jetzt;
+    }
+  }
+  if (akt.length >= 2) teile.push(akt);
+  return teile;
+}
+
+function molenRoh(stufe) {
   const fest = stufe >= 5 ? [
     { name: 'Westmole', punkte: [[-2, 224], [-10, 282], [18, 312], [96, 320]], breite: 9 },
     { name: 'Ostmole', punkte: [[210, 222], [220, 280], [196, 306]], breite: 9 },
@@ -117,7 +165,8 @@ export function wellenbrecher(stufe) {
   const out = [];
   const wasser = (x, y) => N.landig(x, y) < 1;
   // Von der Molenwurzel nach außen: über Wasser ein Wall, auf Land (Insel, Landzunge) Pause, danach weiter
-  const zug = (name, start, richtung, ende, y) => {
+  // ohneSchenkel: der Wall schwenkt nicht zum Ufer (Westen ab Stufe 5: dort schließt der Straßendamm das Becken)
+  const zug = (name, start, richtung, ende, y, ohneSchenkel = false) => {
     let teil = [start, [start[0] + richtung * 10, y], [start[0] + richtung * 10, y]], x = start[0] + richtung * 10, nr = 1;
     const fertig = () => {
       if (teil && teil.length >= 2 && Math.abs(teil[teil.length - 1][0] - teil[0][0]) >= 24) out.push({ name: nr > 1 ? `${name} ${nr}` : name, punkte: teil, breite: 11 });
@@ -144,7 +193,7 @@ export function wellenbrecher(stufe) {
     // Ein Teilstück hinter einer Landzunge (nr > 1), deren Ufer den Wall berührt, schützt nur eine Bucht außerhalb
     // des Hafens: kein Schenkel (dort sucht die Seebrücke ihren Strand)
     const angebunden = nr > 1 && teil && (() => { const yu0 = ufer(teil[0][0]); return yu0 != null && y - yu0 <= 16; })();
-    if (teil && teil.length >= 2 && !angebunden) {
+    if (teil && teil.length >= 2 && !angebunden && !ohneSchenkel) {
       const ende0 = teil[teil.length - 1][0];
       // Ab Stufe 7 liegt der Yachthafen Ost (BECKEN7, x 226 bis 362) südlich des Walls: Der Ostwall schwenkt
       // erst östlich davon zum Ufer, sonst ginge er mitten durch das Becken
@@ -171,13 +220,17 @@ export function wellenbrecher(stufe) {
     fertig();
     if (anschluss) out.push(anschluss);
   };
-  if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
+  // Ab Stufe 5 läuft der Westwall bis über den Straßendamm (strasseNehrung, Ecke bei x -350 bis -370) und ist mit
+  // ihm zu einem Damm verfüllt (punkt, DAMM_KRONE). Früher schwenkte er bei x -260 als zweiter Damm zum Ufer, 100 m
+  // neben dem Straßendamm, dazwischen ein toter Wasserstreifen (Welle 1: kuesten-1-5 C1, kuesten-6-bis-10 B3)
+  if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : DAMM_KRONE.x0 - 4, 212, true);
   else zug('Wellenbrecher West', [146, 222], -1, -250, 212);
   zug('Wellenbrecher Ost', [210, 222], 1, 300, 212);
   return out;
 }
 
 const _wege = new Map();
+beiFormwechsel(() => { _wege.clear(); });
 function wegeCache(stufe) {
   if (!_wege.has(stufe)) _wege.set(stufe, wegePlan(stufe));
   return _wege.get(stufe);
@@ -203,12 +256,30 @@ function flaechenCache(stufe) {
  * Pieranlagen eine Insel ohne Zufahrt (Kartenprüfung 29.11.2026, docs/zusammenspiel.md).
  */
 /** Breite der Steinböschung neben dem Straßendamm (Planeinheiten). */
-const DAMM_BOESCHUNG = 4;
-/** Westliches Stück der Landstraße (wegePlan, id 'strasse'), an das der Straßendamm anschließt. */
-const DAMM_ANSCHLUSS = [[-330, -88], [-200, -88]];
+const DAMM_BOESCHUNG = 6;
+const KAI_FUELLUNG_Y = 4;
+
+/**
+ * Ab Stufe 5: Straßendamm (y 192) und Westwall (y 212) sind ein Damm. Das Wasser dazwischen wird verfüllt
+ * (Grünstreifen); sonst blieb ein wenige Meter breiter Riss (Welle 1: welt-grafik C3) und der Wall brauchte einen
+ * eigenen Schenkel zum Ufer.
+ */
+const DAMM_KRONE = { x0: -358, x1: -4, y0: 192, y1: 213 };
+
+/**
+ * Lauf der Landstraße (natur.js strassenLauf): Ende West und Ost, Brücken über Wasser. Ohne Natur (alte Werkzeuge)
+ * die volle Länge ohne Brücken.
+ * @returns {{ x0: number, x1: number, bruecken: number[][] }}  Planeinheiten auf y STRASSE_Y
+ */
+export function landstrasse() {
+  return natur()?.strasse ?? { x0: STRASSE_X[0], x1: STRASSE_X[1], land: [[...STRASSE_X]], bruecken: [] };
+}
 
 export function strasseNehrung() {
-  return { id: 'nehrungsstrasse', typ: 'strasse', punkte: [[-330, -88], [-366, -40], [-378, 100], [-370, 182], [-350, 192], [0, 192]], breite: 7 };
+  // Beginnt am Westende der Landstraße; endet die schon vor x -330 am Ufer, läuft der Damm schräg von dort
+  const x0 = landstrasse().x0;
+  const anfang = x0 > STRASSE_X[0] + 4 ? [[x0, STRASSE_Y]] : [[STRASSE_X[0], STRASSE_Y]];
+  return { id: 'nehrungsstrasse', typ: 'strasse', punkte: [...anfang, [-366, -40], [-378, 100], [-370, 182], [-350, 192], [0, 192]], breite: 7 };
 }
 
 const _molen = new Map();
@@ -232,7 +303,7 @@ function zufahrtFrei(region) {
   return _zufahrt.get(region);
 }
 function molenCache(stufe) {
-  if (!_molen.has(stufe)) _molen.set(stufe, molen(stufe));
+  if (!_molen.has(stufe)) _molen.set(stufe, molenRoh(stufe));
   return _molen.get(stufe);
 }
 
@@ -285,13 +356,21 @@ export function pricken(stufe) {
  * Die Landschaft zeichnet sie als helle Wege; wegeNetz() gibt sie in Metern heraus.
  */
 export function wegePlan(stufe) {
-  const w = [{ id: 'strasse', typ: 'strasse', punkte: [[-330, -88], [340, -88]], breite: 9 }];
+  // Landstraße nur so weit, wie Land ist (W2-05); am Ende ein Wendeplatz, über Wasser Brücken (bruecken())
+  const L = landstrasse();
+  const w = [{ id: 'strasse', typ: 'strasse', punkte: [[L.x0, STRASSE_Y], [L.x1, STRASSE_Y]], breite: 9 }];
+  // Wendeplatz am Ende, wenn die Straße vor dem alten Ende aufhört (im Westen nicht ab Stufe 5: dort geht es
+  // auf dem Straßendamm weiter)
+  if (L.x0 > STRASSE_X[0] + 4 && stufe < 5) w.push({ id: 'wendeplatz-west', typ: 'weg', punkte: [[L.x0 + 7.5, STRASSE_Y], [L.x0 + 8.5, STRASSE_Y]], breite: 15 });
+  if (L.x1 < STRASSE_X[1] - 4) w.push({ id: 'wendeplatz-ost', typ: 'weg', punkte: [[L.x1 - 8.5, STRASSE_Y], [L.x1 - 7.5, STRASSE_Y]], breite: 15 });
+  // Zugänge nur von der Straße aus, nicht von einer Brücke und nicht hinter dem Straßenende
+  const anStrasse = (x) => x >= L.x0 + 4 && x <= L.x1 - 4 && !L.bruecken.some(([a, b]) => x > a - 6 && x < b + 6);
   if (stufe <= 2) {
     w.push({ id: 'zugang-a', typ: 'weg', punkte: [[-105, -88], [-104, -40], [-105, suedufer(-105) - 3]], breite: 3 });
     if (stufe === 2) w.push({ id: 'zugang-b', typ: 'weg', punkte: [[-55, -88], [-55, suedufer(-55) - 3]], breite: 3 });
   } else {
     w.push({ id: 'promenade', typ: 'promenade', punkte: [[-150, -3], [202, -3]], breite: 19 });
-    for (const x of [-120, 20, 160]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
+    for (const x of [-120, 20, 160]) if (anStrasse(x)) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
   }
   if (stufe >= 5) w.push({ id: 'kai-aussenhafen', typ: 'promenade', punkte: [[2, 222], [150, 222]], breite: 13 });
   if (stufe >= 5) w.push(strasseNehrung());
@@ -299,7 +378,7 @@ export function wegePlan(stufe) {
     // Hafenpromenade Ost (P70) mit zwei Zugängen von der Landstraße
     // Stufe 9 (P72): die Promenade führt bis auf das Werftgelände
     w.push({ id: 'promenade-ost', typ: 'promenade', punkte: [[202, -3], [stufe >= 9 ? 376 : 358, -3]], breite: 19 });
-    for (const x of [262, 342]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
+    for (const x of [262, 342]) if (anStrasse(x)) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
   }
   return w;
 }
@@ -566,6 +645,200 @@ export function leuchttuerme() {
   return (gelaendeform().leuchttuerme || []).map(([x, y]) => [x, y]);
 }
 
+// ------------------------------------------------------------------ Durchlässe und Brücken (W2-05)
+
+/**
+ * Durchlässe: Schneidet ein Bauwerk (Kai, Straßendamm, Wall, Aufschüttung) Wasser ab, das vor dem Bau mit der
+ * offenen See verbunden war, bekommt es eine schmale, flache Öffnung mit kleiner Brücke darüber. Vorher endete ein
+ * Fluss ab Stufe 7 an der geraden Kante der Kaifläche, daneben lag ein See; Bodden-Dämme schnitten Lagunen ab
+ * (Welle 1: kuesten-1-5 B1, C2). Flach (0,35 m), damit nur Paddel- und Tretboote hindurch könnten; Wege der
+ * Gastboote führen nie hindurch.
+ */
+const DURCHLASS = { halb: 6, tiefe: 0.35, maxLaenge: 72, rohrLaenge: 200, G: 8, x0: -480, x1: 544, y0: -400, y1: 344, minM2: 1300 };
+/** Hier entsteht kein Durchlass, solange es einen anderen Weg gibt: Läden (Stufe 7), Werft (Stufe 9). */
+const DURCHLASS_MEIDEN = [{ ab: 7, x0: 270, x1: 324, y0: -52, y1: -4 }, { ab: 9, x0: 352, x1: 440, y0: 150, y1: 210 }];
+const _durch = new Map(), _rohre = new Map();
+beiFormwechsel(() => { _durch.clear(); _rohre.clear(); });
+let _ohneDurchlass = false;
+
+/**
+ * @param {number} stufe
+ * @returns {Array<{ lauf: number[][], mitte: number[], halb: number, tiefe: number, bb: number[], ueber: string }>}
+ *   lauf: Linie quer durch das Bauwerk (vom abgeschnittenen Wasser zur See), Planeinheiten; ueber: was darüber liegt
+ *   ('mole' Wall oder Mole, 'weg' Straße oder Damm, 'kai' Kai oder Promenade)
+ */
+export function durchlaesse(stufe) {
+  // Lage hängt nur von Küste und Stufe ab, nicht vom Revier (gerechnet mit der Ostsee): so kennen alle, die
+  // molen(stufe) ohne Revier fragen (Wind, Fahrwasser, Hafensignal), dieselben Lücken
+  const region = regionNach('ostsee');
+  const key = stufe;
+  if (_durch.has(key)) return _durch.get(key);
+  _durch.set(key, []);
+  _rohre.set(key, []);
+  const N = natur();
+  if (!N) return _durch.get(key);   // ab Stufe 0: Ortskern der Straße und Damm zum Festland stehen von Anfang an
+  const vorher = N.landigOhneBauten ?? N.landig;
+  const { G, x0, y0 } = DURCHLASS;
+  const nx = Math.round((DURCHLASS.x1 - x0) / G), ny = Math.round((DURCHLASS.y1 - y0) / G), n = nx * ny;
+  const nass = new Uint8Array(n), war = new Uint8Array(n), see = new Uint8Array(n), typen = new Array(n);
+  _ohneDurchlass = true;
+  try {
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, px = x0 + (i + 0.5) * G, py = y0 + (j + 0.5) * G;
+      const q = punkt(px, py, stufe, region);
+      nass[k] = q.h < 0 ? 1 : 0;
+      typen[k] = q.typ;
+      war[k] = vorher(px, py) < 0 ? 1 : 0;
+      see[k] = N.probe(px, py).offenAbstand < 1 ? 1 : 0;
+    }
+  } finally { _ohneDurchlass = false; }
+  const NB = [1, -1, nx, -nx];
+  const verbunden = new Map();   // Rohrdurchlässe: Zelle an einem Ende -> Zelle am anderen
+  const flut = (maske, mitRohren = false) => {
+    const r = new Uint8Array(n), st = [];
+    for (let k = 0; k < n; k++) if (maske[k] && see[k]) { r[k] = 1; st.push(k); }
+    while (st.length) {
+      const k = st.pop(), i = k % nx;
+      for (const d of NB) {
+        const m = k + d;
+        if (m < 0 || m >= n || (d === 1 && i === nx - 1) || (d === -1 && i === 0)) continue;
+        if (maske[m] && !r[m]) { r[m] = 1; st.push(m); }
+      }
+      const m = mitRohren && verbunden.get(k);
+      if (m !== undefined && m !== false && maske[m] && !r[m]) { r[m] = 1; st.push(m); }
+    }
+    return r;
+  };
+  const warSee = flut(war);
+  const liste = [];
+  const meiden = (px, py) => DURCHLASS_MEIDEN.some((z) => stufe >= z.ab && px > z.x0 && px < z.x1 && py > z.y0 && py < z.y1)
+    || flaechenCache(stufe).some((f) => px >= f.bb[0] && px <= f.bb[2] && py >= f.bb[1] && py <= f.bb[3]);
+  const rohre = [];
+  for (let runde = 0; runde < 4; runde++) {
+    const jetzt = flut(nass, true);
+    // abgeschnittene Gruppen: jetzt Wasser, vorher mit der See verbunden, jetzt nicht mehr
+    const gruppe = new Int32Array(n).fill(-1), gruppen = [];
+    for (let k0 = 0; k0 < n; k0++) {
+      if (!nass[k0] || jetzt[k0] || !warSee[k0] || gruppe[k0] >= 0) continue;
+      const zellen = [k0], st = [k0];
+      gruppe[k0] = gruppen.length;
+      while (st.length) {
+        const k = st.pop(), i = k % nx;
+        for (const d of NB) {
+          const m = k + d;
+          if (m < 0 || m >= n || (d === 1 && i === nx - 1) || (d === -1 && i === 0)) continue;
+          if (nass[m] && !jetzt[m] && gruppe[m] < 0) { gruppe[m] = gruppen.length; zellen.push(m); st.push(m); }
+        }
+      }
+      gruppen.push(zellen);
+    }
+    let neu = 0;
+    for (const zellen of gruppen) {
+      if (zellen.length * G * G * PLAN_M * PLAN_M < DURCHLASS.minM2) continue;
+      let best = null;
+      for (const k of zellen) {
+        const i = k % nx, j = (k - i) / nx;
+        // nur quer zu den Achsen: Bauwerke liegen achsparallel, und die Öffnung bleibt im Raster durchgehend
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          // nie längs unter der Landstraße entlang (Küste 3 Seed 16: Graben unter der Fahrbahn statt quer)
+          if (dj === 0 && Math.abs(y0 + (j + 0.5) * G - STRASSE_Y) < 20) continue;
+          const schritt = G;
+          for (let s = 1; s * schritt <= DURCHLASS.maxLaenge; s++) {
+            const a = i + di * s, b = j + dj * s;
+            if (a < 0 || b < 0 || a >= nx || b >= ny) break;
+            const m = b * nx + a;
+            if (nass[m]) {
+              if (jetzt[m] && s > 1) {
+                const ax = x0 + (i + 0.5) * G, ay = y0 + (j + 0.5) * G, bx = x0 + (a + 0.5) * G, by = y0 + (b + 0.5) * G;
+                let kosten = s * schritt;
+                for (let t = 1; t < s; t++) if (meiden(x0 + (i + di * t + 0.5) * G, y0 + (j + dj * t + 0.5) * G)) kosten += 400;
+                if (!best || kosten < best.kosten) best = { kosten, ax, ay, bx, by, di, dj, s, i, j };
+              }
+              break;
+            }
+            // nur durch Aufgeschüttetes: dort war vorher Wasser (kein Kanal durch natürliches Land)
+            if (!war[m]) break;
+          }
+        }
+      }
+      if (!best) {
+        // Kein offener Durchlass möglich (zu lang, oder der Weg führte längs unter dem Kai): Rohrdurchlass unter dem
+        // Gelände, wie ein verrohrter Bach. Kein Graben, kein Boot passt hindurch; am Ende je ein Mauerkopf.
+        let rohr = null;
+        for (const k of zellen) {
+          const i = k % nx, j = (k - i) / nx;
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            for (let s = 2; s * G <= DURCHLASS.rohrLaenge; s++) {
+              const a = i + di * s, b = j + dj * s;
+              if (a < 0 || b < 0 || a >= nx || b >= ny) break;
+              const m = b * nx + a;
+              if (!nass[m]) continue;
+              if (jetzt[m] && (!rohr || s < rohr.s)) rohr = { s, k, m, i, j, a, b };
+              break;
+            }
+          }
+        }
+        if (!rohr) continue;
+        verbunden.set(rohr.k, rohr.m); verbunden.set(rohr.m, rohr.k);
+        const mx = (q) => x0 + (q + 0.5) * G;
+        rohre.push({ von: [mx(rohr.i), y0 + (rohr.j + 0.5) * G], nach: [mx(rohr.a), y0 + (rohr.b + 0.5) * G] });
+        neu++;
+        continue;
+      }
+      // Was liegt darüber? (für die Brücke: Wall, Straße/Damm oder Kai)
+      const arten = [];
+      for (let t = 1; t < best.s; t++) {
+        const m = (best.j + best.dj * t) * nx + best.i + best.di * t;
+        arten.push(typen[m]);
+        nass[m] = 1;   // für die nächste Runde: der Durchlass ist offen
+      }
+      const ueber = arten.includes('mole') ? 'mole' : arten.includes('weg') ? 'weg' : 'kai';
+      // ein Stück ins Wasser verlängert, damit die Öffnung beidseits sicher anschließt
+      const lx = best.bx - best.ax, ly = best.by - best.ay, l = Math.hypot(lx, ly);
+      const lauf = [[best.ax - lx / l * 4, best.ay - ly / l * 4], [best.bx + lx / l * 4, best.by + ly / l * 4]];
+      const halb = DURCHLASS.halb;
+      liste.push({
+        lauf, mitte: [(best.ax + best.bx) / 2, (best.ay + best.by) / 2], halb, tiefe: DURCHLASS.tiefe, ueber,
+        bb: [Math.min(lauf[0][0], lauf[1][0]) - halb, Math.min(lauf[0][1], lauf[1][1]) - halb, Math.max(lauf[0][0], lauf[1][0]) + halb, Math.max(lauf[0][1], lauf[1][1]) + halb],
+      });
+      neu++;
+    }
+    if (!neu) break;
+  }
+  _durch.set(key, liste);
+  _rohre.set(key, rohre);
+  return liste;
+}
+
+/**
+ * Rohrdurchlässe (Rückfall von durchlaesse): Wasser, das ein Bauwerk abschneidet und für das kein offener Durchlass
+ * passt, ist über ein Rohr unter dem Gelände mit der See verbunden. Nur Bild (Mauerköpfe) und Prüfung, kein Weg.
+ * @param {number} stufe
+ * @returns {Array<{ von: number[], nach: number[] }>} Enden in Planeinheiten, je im Wasser
+ */
+export function rohrDurchlaesse(stufe) {
+  durchlaesse(stufe);
+  return _rohre.get(stufe) ?? [];
+}
+
+/**
+ * Brücken für das Bild (render/landschaft/bruecken.js) und das Wegenetz: Landstraße über Flüsse und Durchlässe
+ * im Ort (natur.js strassenLauf) und je Durchlass eines Bauwerks eine kurze Brücke (durchlaesse).
+ * @returns {Array<{ id: string, a: number[], b: number[], breite: number, art: 'strasse'|'durchlass', ueber?: string }>}
+ *   a, b: Enden der Fahrbahn in Planeinheiten; breite: Fahrbahnbreite in Planeinheiten
+ */
+export function bruecken(stufe, region) {
+  const out = [];
+  landstrasse().bruecken.forEach(([xa, xb], i) => out.push({ id: `strasse-${i + 1}`, a: [xa - 3, STRASSE_Y], b: [xb + 3, STRASSE_Y], breite: 9, art: 'strasse' }));
+  durchlaesse(stufe).forEach((d, i) => {
+    const [[ax, ay], [bx, by]] = d.lauf, l = Math.hypot(bx - ax, by - ay);
+    // Fahrbahn quer zum Wasserlauf, so lang wie die Öffnung plus Auflager; so breit wie das Bauwerk
+    const qx = -(by - ay) / l, qy = (bx - ax) / l, h = d.halb + 3;
+    out.push({ id: `durchlass-${i + 1}`, a: [d.mitte[0] - qx * h, d.mitte[1] - qy * h], b: [d.mitte[0] + qx * h, d.mitte[1] + qy * h], breite: Math.min(l - 6, d.ueber === 'mole' ? 9 : 14), art: 'durchlass', ueber: d.ueber });
+  });
+  return out;
+}
+
 // ------------------------------------------------------------------ Punktabfrage
 
 /**
@@ -759,6 +1032,13 @@ export function punkt(px, py, stufe, region) {
       if (stufe < 5) h = graben(h, px, py, RINNE34, 4.4, 6);
     }
     if (vorher >= 0 && h < 0) typ = 'wasser';
+    // Kaifläche reicht bis y 4 an die Kaimauer heran (terrain.js baueKaimauern, Mauer bei y 6). Vorher endete sie
+    // an der alten Uferlinie (stegUfer, y -7 bis 4): Die Wurzeln von Steg A und B (y 2) hingen im Wasser (Hinweis
+    // W2-07, Welle 1 menschen A1). Nicht bis y 6, sonst laufen schräge Boxgassen der Stegbilder 4, 7 und 8 auf
+    // Land (tools/stegbilder/erzeugen.mjs --pruefen). Lücke für die Slipanlage wie bei der Mauer.
+    if (py > 0 && py <= KAI_FUELLUNG_Y && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && !(px > SLIP.x0 && px < SLIP.x1)) {
+      h = 1.2; typ = 'pflaster';
+    }
     // Durchstich: gerade Kaimauern, innen zum Becken hin abgeschrägte Ecken (8 Planeinheiten)
     const halb = (DURCHSTICH[1] - DURCHSTICH[0]) / 2;
     const dx = Math.abs(px - ENGPASS_X);
@@ -845,8 +1125,8 @@ export function punkt(px, py, stufe, region) {
     // Der Damm reicht ein Stück unter den Kai (ab x -4), damit kein Wasserspalt an der Straßenspitze bleibt
     // (nur zur See hin, hafenseitig bleibt die Spitze bei x 0: dort fahren die Boote zu Steg C)
     const punkte = py >= 192 ? [...w.punkte.slice(0, -1), [6, 192]] : w.punkte;
-    // Damm bis an die Landstraße heran: ihr Westende bei x -330 liegt auf manchen Küsten noch im Wasser
-    const dw = Math.min(abstandZuLinie(px, py, punkte), py < -60 ? abstandZuLinie(px, py, DAMM_ANSCHLUSS) : Infinity);
+    // Der Damm beginnt am Westende der Landstraße (strasseNehrung)
+    const dw = abstandZuLinie(px, py, punkte);
     // Auf der Seeseite eine Einheit breiter als gezeichnet: schließt den Spalt zu den Anlagenflächen, die bei
     // y 196 beginnen. Zum Hafen hin bleibt es bei der gezeichneten Breite (dort liegen Gassen vor den Boxen)
     if (dw < w.breite / 2 + (py > 194 ? 1 : 0)) {
@@ -861,6 +1141,15 @@ export function punkt(px, py, stufe, region) {
     } else if (h < 0 && py > 194 && dw < w.breite / 2 + 9 && q.L > -5) {
       // Flache Wasserpfütze zwischen Straße und dem Naturland gleich dahinter: als Strand verfüllt
       h = 0.3; typ = 'sand';
+    }
+  }
+  // Damm aus Straße und Westwall ab Stufe 5 (DAMM_KRONE): Wasser dazwischen als Grünstreifen verfüllt
+  if (stufe >= 5 && h < 0 && py > DAMM_KRONE.y0 && py < DAMM_KRONE.y1 && px > DAMM_KRONE.x0 && px < DAMM_KRONE.x1) { h = 0.9; typ = 'gras'; }
+  // Durchlässe: wo ein Bauwerk Wasser von der See abschneidet, bleibt eine schmale, flache Öffnung (durchlaesse)
+  if (!_ohneDurchlass) {
+    for (const d of durchlaesse(stufe)) {
+      if (px < d.bb[0] || px > d.bb[2] || py < d.bb[1] || py > d.bb[3]) continue;
+      if (abstandZuLinie(px, py, d.lauf) < d.halb && h > -d.tiefe) { h = -d.tiefe - 0.1 * smooth(d.halb, 0, abstandZuLinie(px, py, d.lauf)); typ = 'wasser'; }
     }
   }
   // Reviere mit Gezeiten: Bauwerke und Hinterland liegen höher, der flache Strand nicht
@@ -1108,6 +1397,12 @@ export function warteplatzTiefe(o, stufe, region) {
   return min;
 }
 
+/** Höhe der Fahrbahn einer Brücke (Meter): etwas über dem höheren Ufer, mindestens 1,4 m über dem Wasser. */
+export function brueckenHoehe(b, stufe, region) {
+  const ha = punkt(b.a[0], b.a[1], stufe, region).h, hb = punkt(b.b[0], b.b[1], stufe, region).h;
+  return Math.max(1.4 + (region?.gelaende?.landPlus || 0), Math.max(ha, hb) + 0.15);
+}
+
 /**
  * Begehbare Wege in Weltmetern für Menschen und Fahrzeuge: Straße, Zugänge, Promenade, Kai, Molenwege.
  * Stege kommen nicht von hier, sondern aus web/js/data/harbor.js.
@@ -1117,6 +1412,8 @@ export function wegeNetz(stufe, region) {
   const plus = region.gelaende.landPlus || 0;
   const alle = wegePlan(stufe).map((w) => ({ ...w }));
   for (const m of molen(stufe)) alle.push({ id: `mole-${m.name.toLowerCase()}`, typ: 'mole', punkte: m.punkte, breite: m.breite * 0.36, hoehe: 1.45 + plus });
+  // Brücken: Fußgänger gehen darüber (Höhe wie die Fahrbahn in render/landschaft/bruecken.js)
+  for (const b of bruecken(stufe, region)) alle.push({ id: `bruecke-${b.id}`, typ: 'weg', punkte: [b.a, b.b], breite: Math.min(b.breite, 6), hoehe: brueckenHoehe(b, stufe, region) });
   return alle.map((w) => ({
     id: w.id,
     typ: w.typ,
