@@ -110,6 +110,8 @@ const MODULES = [
   // (W2-01). So stoßen parallele Pakete nicht in derselben Zeile zusammen. Die Module laden nach allen
   // älteren; wer früher laden muss, schreibt es mit Grund in seinen PR.
   './features/hafenprojekte.js',       // W2-25: Hafenprojekte nach dem Regionsabschluss (docs/hafenprojekte.md)
+  './render/boote-freigeben.js',      // W2-06: Netze weggefahrener Boote freigeben (Speicherleck Nordsee)
+  './ui/pruefleiste.js',              // W2-06: Prüfleiste mit Messwerten, nur mit ?pruefen=an
 ];
 
 async function loadModules(game) {
