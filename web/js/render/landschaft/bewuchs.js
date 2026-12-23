@@ -9,6 +9,7 @@ import { punkt, KERN, PLAN_M, hafenAbstand } from './gelaende.js';
 import { natur } from './formen.js';
 import { strandLagen } from './strand.js';
 import { verschmelze } from './terrain.js';
+import { lauf } from './schritte.js';
 import { aktuellesBild, waldBei, feldZeile, knickAn, dorfPlan, dorfWachstum, hafenortZeile, hoefe, freiAbstand, soelle, zufallAus, JAHRESZEIT_FARBEN } from './vielfalt.js';
 
 const U = PLAN_M;
@@ -171,7 +172,10 @@ const LAUB_JAHR = {
  * Setzt Pflanzen, Dorf und Höfe für Stufe und Revier und hängt sie an die Gruppe.
  * @returns {{ baeume: object[], faerbe: (jahreszeit: string) => void, aktualisiere: (dt: number) => void }}
  */
-export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
+export function setzeBewuchs(...a) { return lauf(bewuchsSchritte(...a)); }
+
+/** Wie setzeBewuchs, als Generator: hält nach jeder Baumreihe und jedem Abschnitt an (W2-36, schritte.js). */
+export function* bewuchsSchritte(region, stufe, q, gruppe, schatten) {
   const pf = region.pflanzen;
   const bild = aktuellesBild();
   const rnd = zufallAus(4711 + stufe * 31 + bild.seed);
@@ -208,8 +212,8 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
 
   // ---- Bäume: dicht im Wald, vereinzelt auf Wiesen und Weiden, nie auf Feldern, Wegen, Hafenflächen
   const zelle = 6.8 / Math.sqrt(menge * pf.dichte + 0.01);
-  const baumBereich = (x0, x1, y0, y1, weite, gross, fern = false) => {
-    for (let gy = y0; gy < y1; gy += weite) {
+  const baumBereich = function* (x0, x1, y0, y1, weite, gross, fern = false) {
+    for (let gy = y0; gy < y1; gy += weite, yield) {
       for (let gx = x0; gx < x1; gx += weite) {
         const px = gx + rnd() * weite, py = gy + rnd() * weite;
         if (hafenAbstand(px, py, stufe) < 6 || freiAbstand(px, py, stufe) < 3 || amStrand(px, py)) continue;
@@ -229,11 +233,11 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
       }
     }
   };
-  baumBereich(KERN.x0, KERN.x1, KERN.y0, KERN.y1, zelle, 1);
+  yield* baumBereich(KERN.x0, KERN.x1, KERN.y0, KERN.y1, zelle, 1);
   // Äußerer Ring dünner, damit der Horizont nicht leer ist
   const weit = zelle * (2.4 / Math.max(0.3, menge));
   for (const [x0, x1, y0, y1] of [[-1500, KERN.x0, -1500, 1400], [KERN.x1, 1500, -1500, 1400], [KERN.x0, KERN.x1, -1500, KERN.y0]]) {
-    baumBereich(x0, x1, y0, y1, weit, 1.15, true);
+    yield* baumBereich(x0, x1, y0, y1, weit, 1.15, true);
   }
 
   // ---- Knicks: Wallhecken an den Feldgrenzen, Büsche mit einzelnen Überhältern (Eichen)
@@ -247,7 +251,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
       return p.h >= 0.3 && FELDARTEN.has(p.typ) ? p : null;
     };
     const welt = (a, b) => [a * c - b * s, a * s + b * c];
-    for (let zeile = -30; zeile <= 30; zeile++) {
+    for (let zeile = -30; zeile <= 30; zeile++, yield) {
       const { versatz, laenge } = feldZeile(zeile);
       const b0 = zeile * f.breite;
       for (let spalte = -30; spalte <= 30; spalte++) {
@@ -285,6 +289,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     buesche.push({ x: x + (rnd() - 0.5), y: p.h - 0.15, z: z + (rnd() - 0.5), s, sy: s * (0.8 + rnd() * 0.5), rot: rnd() * 6.3, farbe: wahl(['#6f9f68', '#7aa86c', '#86b072', '#6a9862']), art: 'knick' });
   }
 
+  yield;
   // ---- Dünengras, Salzwiese, Heide
   const nGras = Math.round(1400 * menge * pf.duenengras);
   for (let k = 0; k < nGras; k++) {
@@ -295,6 +300,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     const s = 0.5 + rnd() * 0.5;
     gras.push({ x: px * U, y: p.h - 0.05, z: -py * U, s, sy: s * (1.2 + rnd()), rot: rnd() * 6.3, farbe: rnd() < 0.5 ? '#d2dca6' : '#c4d49a' });
   }
+  yield;
   // Heide: niedrige Polster mit Besenheide, auf Nehrung und an der Küste
   const nHeide = Math.round(900 * menge);
   for (let k = 0; k < nHeide; k++) {
@@ -306,6 +312,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     heide.push({ x: px * U, y: p.h - 0.1, z: -py * U, s, sy: s * 0.45, rot: rnd() * 6.3, farbe: wahl(['#a98aa8', '#b897b2', '#8f8a6a', '#9c7f9a']), art: 'heide' });
   }
 
+  yield;
   // ---- Schilf an den echten Ufern der Natur (Lagune, Bodden, Fluss), nicht an offener See und nicht in der Hafenzufahrt
   const N = natur();
   const art = N.stil?.ufer;
@@ -325,6 +332,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     schilf.push(schilfHalm(px, py, p));
     k++;
   }
+  yield;
   for (const so of soelle()) {
     const n = Math.round(40 * menge * pf.schilf);
     for (let k = 0; k < n; k++) {
@@ -340,6 +348,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     return { x: px * U, y: Math.min(0, p.h), z: -py * U, s, sy: s * (3.4 + rnd() * 1.6), rot: rnd() * 6.3, kx: (rnd() - 0.5) * 0.2, farbe: rnd() < 0.3 ? '#c8bc78' : rnd() < 0.5 ? '#8eb46e' : '#a2c07a' };
   }
 
+  yield;
   // ---- Steine am Ufer bei Fels-, Kliff- und Steinküsten, auch neben den Stegen (dort erkennt man den Küstentyp)
   if (art === 'fels' || art === 'kliff' || art === 'steine') {
     const nStein = Math.round((art === 'steine' ? 260 : 420) * menge);
@@ -356,6 +365,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     }
   }
 
+  yield;
   // ---- Findlinge: am Ufer, am Fuß der Steilküste und einzeln auf Feldrainen
   const nFels = Math.round(500 * menge * pf.findlinge);
   for (let k = 0; k < nFels; k++) {
@@ -371,6 +381,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     felsen.push({ x: px * U, y: p.h - s * 0.25, z: -py * U, s, sy: s * (0.5 + rnd() * 0.3), rot: rnd() * 6.3, kx: rnd() * 0.4, farbe: rnd() < 0.5 ? region.farben.fels : '#b0bcc4' });
   }
 
+  yield;
   // ---- Dorf und Höfe
   const waende = [], daecher = [], spitzen = [];
   let fluegel = null;
@@ -435,6 +446,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
     }
     // Das Dorf wächst mit dem Hafen (dorfWachstum in vielfalt.js): erst der alte Kern an der Kreuzung,
     // dann die Ränder; nahe der Mitte werden die Häuser höher (Aufstockung, später Stadthäuser).
+    yield;
     for (const h of dorfWachstum(plan, stufe)) {
       const art = h.geschosse >= 3 && h.art === 'reet' ? 'backstein' : h.art;
       haus(h.px, h.py, h.dreh, art, h.breite * U, h.laenge * U, 3.2 + (h.geschosse - 1) * 2.6);
@@ -447,6 +459,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
       }
     }
   }
+  yield;
   // ---- Hafenort: Häuserzeile an der Südseite der Landstraße (hinter der Allee), wächst mit der Hafenstufe von der
   // Hafenmitte nach außen (Stufe 1 keine, Stufe 6 eine durchgehende Zeile). Nah am Hafen höher und
   // dichter, außen kleine Häuser. Bauplätze der Services und Anlagen bleiben frei (freiAbstand).
@@ -469,6 +482,7 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
       baum(px, py, p, { kiefer: 0, gross: 1.15 });
     }
   }
+  yield;
   for (const hof of hoefe()) {
     const ok = haus(hof.px, hof.py, hof.dreh, hof.art, 9, 15);
     if (!ok) continue;
@@ -484,19 +498,22 @@ export function setzeBewuchs(region, stufe, q, gruppe, schatten) {
   // ---- Netze bauen
   const flach = { flatShading: true };
   const mKrone = new THREE.MeshLambertMaterial(flach);
-  const teile = [
-    backeKacheln(kronenKiefer, mKrone, kiefern, 'kiefern'),
-    backeKacheln(kronenLaub, new THREE.MeshLambertMaterial(flach), laub, 'laubbaeume'),
-    backeKacheln(busch, new THREE.MeshLambertMaterial(flach), buesche, 'knicks'),
-    backeKacheln(stamm, new THREE.MeshLambertMaterial(flach), staemme, 'staemme'),
-    backeKacheln(() => verschmelze([new THREE.ConeGeometry(0.5, 1, 4, 1, true).translate(0, 0.5, 0)]), new THREE.MeshLambertMaterial(flach), gras, 'duenengras'),
-    backeKacheln(busch, new THREE.MeshLambertMaterial(flach), heide, 'heide'),
-    backeKacheln(() => verschmelze([new THREE.ConeGeometry(0.12, 1, 3, 1, true).translate(0, 0.5, 0)]), new THREE.MeshLambertMaterial(flach), schilf, 'schilf'),
-    backe(stein(), new THREE.MeshLambertMaterial(flach), felsen, 'felsen'),
+  // Je Netz ein Schritt (W2-36); Reihenfolge wie vorher
+  const bauplan = [
+    () => backeKacheln(kronenKiefer, mKrone, kiefern, 'kiefern'),
+    () => backeKacheln(kronenLaub, new THREE.MeshLambertMaterial(flach), laub, 'laubbaeume'),
+    () => backeKacheln(busch, new THREE.MeshLambertMaterial(flach), buesche, 'knicks'),
+    () => backeKacheln(stamm, new THREE.MeshLambertMaterial(flach), staemme, 'staemme'),
+    () => backeKacheln(() => verschmelze([new THREE.ConeGeometry(0.5, 1, 4, 1, true).translate(0, 0.5, 0)]), new THREE.MeshLambertMaterial(flach), gras, 'duenengras'),
+    () => backeKacheln(busch, new THREE.MeshLambertMaterial(flach), heide, 'heide'),
+    () => backeKacheln(() => verschmelze([new THREE.ConeGeometry(0.12, 1, 3, 1, true).translate(0, 0.5, 0)]), new THREE.MeshLambertMaterial(flach), schilf, 'schilf'),
+    () => backe(stein(), new THREE.MeshLambertMaterial(flach), felsen, 'felsen'),
   ];
-  if (waende.length) teile.push(backeKacheln(wandKoerper, new THREE.MeshLambertMaterial(flach), waende, 'dorf-waende'));
-  if (daecher.length) teile.push(backeKacheln(satteldach, new THREE.MeshLambertMaterial({ ...flach, side: THREE.DoubleSide }), daecher, 'dorf-daecher'));
-  if (spitzen.length) teile.push(backeKacheln(pyramide, new THREE.MeshLambertMaterial(flach), spitzen, 'dorf-spitzen'));
+  if (waende.length) bauplan.push(() => backeKacheln(wandKoerper, new THREE.MeshLambertMaterial(flach), waende, 'dorf-waende'));
+  if (daecher.length) bauplan.push(() => backeKacheln(satteldach, new THREE.MeshLambertMaterial({ ...flach, side: THREE.DoubleSide }), daecher, 'dorf-daecher'));
+  if (spitzen.length) bauplan.push(() => backeKacheln(pyramide, new THREE.MeshLambertMaterial(flach), spitzen, 'dorf-spitzen'));
+  const teile = [];
+  for (const f of bauplan) { yield; teile.push(f()); }
   for (const t of teile) {
     if (!t.userData.anzahl) { t.geometry?.dispose(); continue; }
     const wirft = schatten && !['schilf', 'duenengras', 'heide'].includes(t.name);

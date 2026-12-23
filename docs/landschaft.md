@@ -289,6 +289,8 @@ So bleibt es schnell (Stand 12.11.2026):
 
 Gemessen mit Software-Grafik (relativ zu lesen), Stufe 6 mittags, nur Zeichnen: PC Weitansicht 256 auf 148 ms, Nahansicht 169 auf 82 ms; Handy Weitansicht 128 auf 67 ms, Nahansicht 78 auf 44 ms. Ein Stufenwechsel baut die Landschaft in etwa 0,2 s neu (PC).
 
+Seit W2-36 (23.12.2026) baut ein Wechsel von Stufe, Region oder Grafik das Gelände über mehrere Bilder verteilt; das Spiel steht dabei höchstens ein kurzes Stück (gemessen 30 bis 110 ms statt 0,9 bis 2,6 s), beim Aufstieg unter Seenebel. Ablauf und Schnittstellen (`land.fertig()`, `land.neubau`, `land.beiTausch`): [schneller-start.md](schneller-start.md).
+
 ## Tests
 
 ```bash

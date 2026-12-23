@@ -16,7 +16,19 @@
 //
 // Reines JavaScript ohne Three.js, damit Tests und Werkzeuge es in Node nutzen können.
 
-import { VORBILDER, VORBILD_WELT } from '../../data/kuesten-vorbilder.js';
+// Karten der echten Küsten 11 bis 15 (data/kuesten-vorbilder.js, 277 KB) laden erst, wenn eine davon gilt
+// (W2-36, Welle 1 code C10): formen.js wartet beim Start darauf, alle anderen Küsten sparen das Laden und Parsen.
+// Ohne Browserseite (Node: Tests, Werkzeuge) gleich laden, damit dort alles wie vorher synchron bleibt.
+let VORBILDER = null, VORBILD_WELT = null;
+/** Lädt die Karten der echten Küsten (nur einmal). */
+export async function ladeVorbilder() {
+  if (!VORBILDER) ({ VORBILDER, VORBILD_WELT } = await import('../../data/kuesten-vorbilder.js'));
+}
+/** Sind die Karten der echten Küsten geladen? */
+export const vorbilderGeladen = () => VORBILDER !== null;
+/** Küstentypen aus echten Karten: brauchen ladeVorbilder() vor dem ersten Bau. */
+export const VORBILD_NR = new Set([11, 12, 13, 14, 15]);
+if (typeof document === 'undefined') await ladeVorbilder();
 
 export const PLAN_M = 0.62;
 /** Ganze Welt in Planeinheiten (etwa 1,6 x 1,3 km). */
@@ -728,6 +740,7 @@ const _karten = new Map();
 /** Karte eines Vorbilds: Landigkeit L(px, py) und Höhe hoehe(px, py) in Metern (Spielmaßstab). */
 function karteVon(nr) {
   if (_karten.has(nr)) return _karten.get(nr);
+  if (!VORBILDER) throw new Error(`Küste ${nr}: Karten der echten Küsten noch nicht geladen (ladeVorbilder)`);
   const v = VORBILDER[nr], W = VORBILD_WELT;
   const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
   const bits = bytes(v.land), n = v.nx * v.ny;

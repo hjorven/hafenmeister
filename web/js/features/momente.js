@@ -328,7 +328,8 @@ export function init(game) {
     heuteWunsch = null;
     w(bildAus(mstate()?.bild?.rahmen ?? rahmenJetzt()));
   });
-  const bildJetzt = () => new Promise((fertig) => { heuteWunsch = fertig; setTimeout(() => { if (heuteWunsch === fertig) { heuteWunsch = null; fertig(null); } }, 1500); });
+  // Erst wenn das neue Gelände steht (W2-36: Neubau nach dem Aufstieg läuft über mehrere Bilder verteilt)
+  const bildJetzt = () => Promise.resolve(game.landscape?.fertig?.()).then(() => new Promise((fertig) => { heuteWunsch = fertig; setTimeout(() => { if (heuteWunsch === fertig) { heuteWunsch = null; fertig(null); } }, 1500); }));
 
   /** Element für die Aufstiegsfeier: Tag 1 gegen heute, oder null ohne Startbild. */
   function vorherNachher() {
