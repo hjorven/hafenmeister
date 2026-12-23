@@ -484,18 +484,18 @@ export function init(game) {
         box.classList.add('heute-da');
         // Aufdecken: von Tag n zu heute, dann bleibt der Schieber in der Mitte stehen
         if (game.ruhig?.() ?? ruhig()) { schieber.value = '50'; setze(50); return; }
+        // im gemeinsamen UI-Takt (W2-03), keine eigene Bildschleife
         const t0 = performance.now();
-        const lauf = (t) => {
-          if (box.dataset.gezogen || !box.isConnected) return;
-          const k = Math.min(1, (t - t0) / 1400);
+        const ab = game.uiTakt(() => {
+          if (box.dataset.gezogen || !box.isConnected) { ab(); return; }
+          const k = Math.min(1, (performance.now() - t0) / 1400);
           // leicht über die Mitte hinaus und zurück (ease-out-back)
           const z = k - 1;
           const w = k < 1 ? 100 - 50 * (1 + 2.2 * z * z * z + 1.2 * z * z) : 50;
           schieber.value = String(Math.round(w));
           setze(w);
-          if (k < 1) requestAnimationFrame(lauf);
-        };
-        requestAnimationFrame(lauf);
+          if (k >= 1) ab();
+        });
       });
     }, 350);
     return box;
