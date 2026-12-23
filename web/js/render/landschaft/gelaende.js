@@ -846,8 +846,9 @@ export function punkt(px, py, stufe, region) {
     }
   }
   // Damm aus Straße und Westwall ab Stufe 5 (DAMM_KRONE): Wasser dazwischen als Grünstreifen verfüllt
-  // nur wo der Westwall wirklich liegt (Nehrung: dort ist Strand, kein Wall)
-  if (stufe >= 5 && h < 0 && py > DAMM_KRONE.y0 && py < DAMM_KRONE.y1 && px > DAMM_KRONE.x0 && px < DAMM_KRONE.x1
+  // nur wo der Westwall liegt (Nehrung: Strand). Ab Stufe 6 auch an der Straßenecke: Fußweg an der Marine vorbei
+  const w6 = stufe >= 6 && px > -384 && px < -352;
+  if (stufe >= 5 && h < 0 && py > DAMM_KRONE.y0 - (w6 ? 8 : 0) && py < DAMM_KRONE.y1 && (w6 || px > DAMM_KRONE.x0) && px < DAMM_KRONE.x1
     && kroneStuecke(stufe).some(([a, b]) => px > a + 4 && px < b - 4)) { h = 0.9; typ = 'gras'; }
   // Durchlässe: wo ein Bauwerk Wasser von der See abschneidet, bleibt eine schmale, flache Öffnung (durchlaesse)
   if (!durchlassAus()) {
