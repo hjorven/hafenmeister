@@ -4,7 +4,7 @@ Stand: 28.11.2026. Status: gebaut. Jede Kalenderwoche ein fester Hafen für alle
 
 ## So spielt es sich
 
-- **Anlegen:** Menü, Spielstände, Neues Spiel, Spielart **Wochenhafen**. Der Kasten zeigt die Woche ("Wochenhafen KW 48 · 2026"), Küste, Stegbild und die Regel der Woche. Revier, Küste, Stegbild und Herausforderung sind festgelegt; Name, Flagge und Einführung wählt man selbst.
+- **Anlegen:** Menü, Spielstände, Neues Spiel, Spielart **Wochenhafen**. Der Kasten zeigt die Woche ("Wochenhafen KW 48 · 2026"), Küste, Stegbild und die Regel der Woche. Revier, Küste, Stegbild und Herausforderung sind festgelegt; Name und Flagge wählt man selbst. Die Einführung ist im Wochenhafen immer aus (`wochenhafenSetzen`, seit W2-34): sie hält die ersten Boote an, bis man sie einweist, und verschöbe so den Ablauf gegenüber allen anderen.
 - **Gleich für alle:** Startwert, Küste mit Seed, Stegbild und Regel folgen nur aus Jahr und Woche (`wochenWelt`). Wer in derselben Woche gründet, bekommt auf jedem Gerät denselben Hafen mit denselben Booten, solange er gleich spielt. Gegründet ist gegründet: Ein Wochenhafen aus KW 48 bleibt KW 48, auch wenn man ihn in KW 49 weiterspielt.
 - **Regel der Woche:** reihum nach Wochennummer: ohne Sonderregel, Nur Segler, Doppelte Ankünfte, Ohne Hafenbüro (docs/herausforderungen.md).
 - **Chip links:** "KW 48 · Tag 12/30" mit dem Symbol `abschluss` (Balken), damit er nicht wie der Tagesziele-Chip darunter aussieht. Antippen zeigt den Zwischenstand als Karte.
