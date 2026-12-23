@@ -75,7 +75,7 @@ Eine Spec, die am PC länger als rund 2 Minuten braucht, gehört in eine lange R
 cd tests && HM_ZUFALL=2654066624 npx playwright test specs/festmacher.spec.mjs:107 --project=pc; cd ..
 ```
 
-Ein Test, der echten Zufall braucht (zwei neue Spiele sollen sich unterscheiden): `test.use({ festerZufall: false })`. `?seed=` in der Adresse wirkt dagegen bis zum zweiten W2-35-PR nur mit `?gelaende=` auf das Gelände (Tabelle unten).
+Ein Test, der echten Zufall braucht (zwei neue Spiele sollen sich unterscheiden): `test.use({ festerZufall: false })`. `?seed=` in der Adresse legt den Zufall der Spielregeln fest (Ankünfte, Wünsche, Wetter), mit `?gelaende=` auch das Gelände (Tabelle unten). Ohne `?gelaende=` bleibt das Gelände wie bisher (im Test Küste 1, Seed 1).
 
 **Lange Reihen:** `auswahl(liste, n)` aus `tests/helpers.mjs` nimmt im PR-Check `n` gleichmäßig verteilte Einträge, nachts und per Run workflow alle (`HM_ALLES=1`, gesetzt in `tests.yml`). Lokal alle: `HM_ALLES=1 npx playwright test ...`. Heute so: die Küstenreihe in `leinen.spec.mjs` (6 von 15).
 
@@ -180,7 +180,7 @@ Die Tabelle prüft `tests/testschalter.test.mjs`: Jeder Zusatz, den `web/js/` au
 | `?wahl=2` | `2` | mit `?services=alle`: auf Wahlplätzen die zweite Option bauen (Modelle ansehen) | `render/services.js` |
 | `?stegbild=n` | 0 bis 12 | festes Stegbild (0 = Grundbild, das auch die Tests nutzen), siehe [stegbilder.md](stegbilder.md) | `data/stegbild.js` |
 | `?gelaende=n` | 1 bis 15 | feste Küste (1 bis 10 frei gebaut, 11 bis 15 echte Orte), sonst aus dem Spielstand; nur Ansicht, wird nicht gespeichert | `render/landschaft/formen.js` |
-| `?seed=s` | Zahl | Seed des Geländes, wirkt heute nur zusammen mit `?gelaende=`. Die Spielregeln (Ankünfte, Wünsche) nehmen ihn noch nicht: in Browser-Tests sorgt dafür der feste Zufall der Fixture (siehe "Fester Zufall") | `render/landschaft/formen.js` |
+| `?seed=s` | Zahl | Startwert des Zufalls der Spielregeln (Ankünfte, Wünsche, Wetter) für neue Spiele und Teststände (`?stufe=`), zusammen mit `?gelaende=` auch Seed des Geländes. Gleiche Adresse, gleiches Spiel | `bridge.js`, `render/landschaft/formen.js` |
 | `?landbild=n` | Zahl | festes Landbild (Felder, Wald, Dorf), sonst aus dem Seed des Spielstands; nur Ansicht | `render/landscape.js`, `render/landschaft/vielfalt.js` |
 | `?revier=nordsee` | `ostsee`, `nordsee` (statt `?revier=` geht auch `?region=`) | startet im Revier, im Testmodus auch mit den Regeln der Nordsee (Ebbe und Flut), siehe [regionen.md](regionen.md) | `bridge.js`, `world/region.js`, `render/landscape.js`, `render/buildings.js` |
 | `?uhrzeit=h` | Stunden, z. B. `6.5`, `19`, `22` | Licht und Himmel fest auf diese Uhrzeit, die Spielzeit läuft weiter | `render/landscape.js` |
@@ -191,6 +191,8 @@ Die Tabelle prüft `tests/testschalter.test.mjs`: Jeder Zusatz, den `web/js/` au
 | `?lod=aus` | `aus` | Detailstufen der Boote aus (Vergleich) | `render/boot-lod.js` |
 | `?sammeln=aus` | `aus` | Sammelzeichnen fester Teile aus (Vergleich) | `render/sammler.js` |
 | `?pruefen=an` | `an` | Prüfleiste oben rechts: Bilder je Sekunde, Bildzeit, Aufrufe, Dreiecke, Geometrien, Takte, Boote, Detailstufen, letzte Ereignisse, Knopf "Kopieren" ([pruefleiste.md](pruefleiste.md)) | `ui/pruefleiste.js` |
+| `?hafenprojekte=alle` | `alle`, `1` bis `4` | im Testmodus nach dem Regionsabschluss (etwa `?stufe=9`) alle oder n Abschnitte je Hafenprojekt gebaut ([hafenprojekte.md](hafenprojekte.md)) | `features/hafenprojekte.js` |
+| `?projektbau=leuchtturm` | `pavillon`, `museum`, `leuchtturm`, `museumsschiff` | zusammen mit `?hafenprojekte=`: dieses Projekt steht im Gerüst | `features/hafenprojekte.js` |
 | `?ueberblick=1` | `1`, `0` | Überblicksflug über die Küste beim Laden auch in Tests und in der Pixel-Fassung erzwingen (`1`) oder abschalten (`0`) | `main.js` |
 | `?ueberblickhalten=s` | Sekunden | mit `?ueberblick=1`: so lange über der Küste bleiben (Tests der Unterbrechung) | `main.js` |
 | `?einstieg=1` | `1` | Einstieg für neue Spieler beginnt von vorn ([einstieg.md](einstieg.md)) | `features/einstieg.js` |

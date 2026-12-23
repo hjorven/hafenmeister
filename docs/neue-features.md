@@ -112,13 +112,19 @@ Gebaut: `web/js/features/tagesziele.js` (Regeln und Tafel), `web/js/features/zie
 | Ein oder zwei L- bzw. XL-Schiffe einweisen | mittel, schwer | Stufe 3 bzw. 5 |
 | Einen Stammgast von Hand einweisen | leicht, mittel | Stammgäste vorhanden |
 | Den letzten freien Platz selbst belegen | schwer | bis 12 Plätze |
-| N € Liegegeld selbst einstreichen | alle | Stufe 1 |
+| N € Liegegeld selbst einstreichen (höchstens eine Karte am Tag) | alle | Stufe 1 |
+| N Booten die Leinen annehmen (Tau-Symbol, P48) | alle | Ankünfte |
+| N Boote passgenau umlegen (1/2/3) | alle | Stufe 2, Hafenbüro weist ein |
+| Einen Fotoauftrag erfüllen | leicht, mittel | offener Fotoauftrag |
+
+Seit W2-26 gibt es auch mit voller Büro-Automatik (Hafenbüro 4) drei verschiedene Karten: Leinen annehmen, Umlegen und Fotoaufträge bleiben Handgriffe des Spielers.
 
 Mengen richten sich nach den Booten, die der Spieler heute selbst einweisen kann, und dem Liegegeld mit allen Nächten (Zahlen in `ECONOMY.tagesziele.ziele`).
 
-**Belohnungen.** Leicht bringt Geld (10, 25, 50, 80, 120, 150 € je Stufe). Mittel: doppeltes Geld, ein halber Anker oder ein Gutschein. Schwer: 3,5-faches Geld, ein halber Anker, ein seltener Gast oder ein Deko-Stück.
+**Belohnungen.** Leicht bringt Geld (`ECONOMY.tagesziele.geld`, Stufe 0 am Strand 4 €, dann 10, 25, 50 … € je Stufe). Mittel: doppeltes Geld, „+½ Stern von allen Gästen“ oder ein Gutschein. Schwer: 3,5-faches Geld, „+½ Stern von allen Gästen“, ein seltener Gast oder ein Deko-Stück. Keine Belohnungsart liegt zweimal am selben Morgen (W2-26).
 
-- **Halber Anker:** Alle Gäste, die gerade liegen, bewerten bei der Abreise einen halben Anker besser.
+- **+½ Stern von allen Gästen** (bis W2-26 „Halber Anker“): Alle Gäste, die gerade liegen, bewerten bei der Abreise einen halben Stern besser.
+- **Stern der Woche voll:** Wird der Stern mit einem Tagesziel voll, nennt eine gemeinsame Notiz beide Belohnungen („Tagesziel 50 € · Stern der Woche 600 € und Blumenkübel“), dazu der Klang eines Erfolgs, nicht der des Aufstiegs.
 - **Gutschein:** 10 % zurück beim nächsten Bau (Stegprojekt, Versorgung, Hafenbüro, Anlage), höchstens das 15-fache des Grundgelds.
 - **Seltener Gast:** Am nächsten Tag wird ein ankommendes Boot zu einer der seltensten Arten aus den zwei größten Klassen, die heute kommen können (`boat.selten`). Beim Einlaufen erscheint ein Hinweis.
 - **Deko-Stück:** Blumenkübel, Bank am Wasser, Hafenlaterne, Rettungsring, Alter Anker, Fischkisten, Alte Tonne, Wimpelmast, in dieser Reihenfolge. Sie stehen auf der Wiese beim Hafenmeisterhaus und suchen sich selbst einen freien Platz: nie auf Wegen oder dem Wegenetz der Menschen, nie in Gebäuden (auch noch nicht gekauften) oder auf Bauplätzen von Anlagen, nie im Wasser oder am Hang. Neu verdiente Stücke hüpfen beim Aufstellen.

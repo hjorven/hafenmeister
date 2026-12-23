@@ -45,6 +45,8 @@ const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
 
 import { initEinstellungen, SCHALTER, WAHLEN } from './einstellungen.js';
+import { tastaturModus, fokusZurueck, pfeilWahl } from './fenster.js';
+import { LESBARKEIT_CSS } from './lesbarkeit-stil.js';
 import { initZielbrett } from './zielbrett.js';
 
 function el(tag, attrs = {}, ...kids) {
@@ -79,7 +81,10 @@ export function init(game) {
     ...Object.entries(RAHMEN).map(([k, v]) => `--rahmen-${k}: ${url(v)};`),
   ].join('\n  ');
   document.head.append(el('style', { id: 'hm-oberflaeche-grafik' }, `:root {\n  ${vars}\n}`));
+  // Lesbarkeit und Barrierefreiheit (W2-23): Fokus nur bei Tastatur, Tippflächen 44 px, Schrift ab 12 px, Kontrast
+  document.head.append(el('style', { id: 'hm-lesbarkeit' }, LESBARKEIT_CSS));
   document.body.classList.add('hm-neu');
+  tastaturModus();
 
   // Symbol vor den Text eines Knopfs setzen (Text bleibt für Bildschirmleser und PC-Beschriftung)
   const symbol = (knopf, name) => {
@@ -198,18 +203,19 @@ export function init(game) {
     // des Endlosspiels (features/aufstieg.js, P16)
     const nachRegion = sim.state.regionDone ? sim.canAdvanceStage?.() : null;
     const ausbauNachRegion = !!nachRegion?.goal;
-    const endlos = sim.state.regionDone && !ausbauNachRegion ? game.aufstieg?.zielDaten?.() : null;
-    if (endlos) return endlos;
+    // Kein Ausbau mehr: nur noch Saisonziele. Bevor sie angelegt sind, kein Schild (nicht kurz "Geschafft", W2-25)
+    if (sim.state.regionDone && !ausbauNachRegion) return game.aufstieg?.zielDaten?.() ?? null;
     const rg = ausbauNachRegion ? null : sim.regionGoal?.();
     if (rg?.active) {
       const g = rg.goal;
       const zeilen = [
-        { name: 'Große Schiffe zu Besuch', ist: Math.min(rg.visits, g.bigVisits), soll: g.bigVisits, text: `${Math.min(rg.visits, g.bigVisits)} von ${g.bigVisits}` },
+        // Es zählen nur Kreuzfahrtschiffe und Flottenbesuche (data/services.js GROSSSCHIFF_BESUCHE), nicht Windjammer oder Fähre
+        { name: 'Kreuzfahrt- und Flottenbesuche', ist: Math.min(rg.visits, g.bigVisits), soll: g.bigVisits, text: `${Math.min(rg.visits, g.bigVisits)} von ${g.bigVisits}` },
         { name: 'Ruf', ist: rg.reputation, soll: g.reputation, text: `${num1(rg.reputation)} von ${num1(g.reputation)}` },
       ];
       if (g.allBerths) zeilen.push({ name: 'Alle Plätze gebaut', ist: rg.openBerths ? 0 : 1, soll: 1, text: rg.openBerths ? `noch ${rg.openBerths}` : 'fertig' });
       const fertig = rg.done || rg.ok;
-      return { titel: fertig ? 'Geschafft' : 'Hafenziel', kopf: fertig ? 'Dein Hafen ist fertig ausgebaut.' : 'Letztes Ziel der Region', zeilen, fertig, aktion: null };
+      return { titel: fertig ? 'Geschafft' : 'Hafenziel', kopf: fertig ? 'Das Ziel der Region ist geschafft.' : 'Letztes Ziel der Region. Große Schiffe heißt: Kreuzfahrtschiffe und Flottenbesuche.', zeilen, fertig, aktion: null };
     }
     const adv = sim.canAdvanceStage?.();
     if (!adv?.goal) return null;
@@ -224,7 +230,7 @@ export function init(game) {
     const begonnen = abschnitte && (ab.fertig > 0 || ab.imBau);
     const preis = abschnitte ? ab.preis : g.cost;
     const nr = abschnitte ? Math.min(ab.n, ab.fertig + 1) : 1;
-    const kasse = { name: abschnitte ? `Kasse für Abschnitt ${nr}` : 'Kasse', ist: Math.min(geld, preis), soll: preis, text: `${euro(Math.min(geld, preis))} von ${euro(preis)}` };
+    const kasse = { name: 'Kasse', ist: Math.min(geld, preis), soll: preis, text: `${euro(Math.min(geld, preis))} von ${euro(preis)}` };
     const zeilen = begonnen
       ? [
         { name: 'Bauabschnitte', ist: ab.fertig, soll: ab.n, text: `${ab.fertig} von ${ab.n}${ab.imBau ? ', Baustelle läuft' : ''}` },
@@ -240,12 +246,14 @@ export function init(game) {
       ].filter(Boolean);
     const bereit = begonnen ? !ab.imBau && geld >= preis
       : abschnitte ? adv.missing.every((m) => m === 'money') && geld >= preis : adv.ok;
+    // Schild mit einer Bedeutung je Titel (W2-25, Welle 1 s23 C2, ziele C1): "Ausbau" mit Punkten für die
+    // erfüllten Bedingungen, "Baustelle 1/2" für fertige Abschnitte. Vorher hieß beides "Ausbau 1/3" bzw. "0/2".
     return {
-      titel: 'Ausbau',   // "Stufe 2" in Stufe 1 las sich wie die aktuelle Stufe
+      titel: begonnen ? 'Baustelle' : 'Ausbau',   // "Stufe 2" in Stufe 1 las sich wie die aktuelle Stufe
       kopf: `Nächster Ausbau: ${g.name ?? 'Hafen erweitern'}${abschnitte ? `, Abschnitt ${nr} von ${ab.n}` : ''}`,
       zeilen, fertig: bereit,
-      // Begonnener Ausbau: das Faehnchen zaehlt Abschnitte ("1/2"), nicht erfuellte Zeilen (las sich wie "nichts gebaut")
       zahl: begonnen && !bereit ? `${ab.fertig}/${ab.n}` : undefined,
+      punkte: !begonnen && !bereit ? zeilen.map((z) => z.ist >= z.soll) : undefined,
       zahlText: begonnen && !bereit ? `${ab.fertig} von ${ab.n} Bauabschnitten fertig` : undefined,
       aktion: game.bauen?.oeffnen ? { text: bereit ? 'Jetzt ausbauen' : 'Im Baumenü ansehen', tun: () => game.bauen.oeffnen('hafen') } : null,
     };
@@ -264,31 +272,66 @@ export function init(game) {
     const d = zielDaten();
     ziel.hidden = !d;
     if (!d) return;
-    const erfuellt = d.zeilen.filter((z) => z.ist >= z.soll).length;
-    const schluessel = JSON.stringify([d.titel, d.kopf, d.zahl, d.fertig, d.zeilen.map((z) => z.text), zielPanel.hidden]);
+    const gezaehlt = d.zeilen.filter((z) => !z.ohneBalken);
+    const erfuellt = gezaehlt.filter((z) => z.ok ?? z.ist >= z.soll).length;
+    const schluessel = JSON.stringify([d.titel, d.kopf, d.zahl, d.punkte, d.fertig, d.zeilen.map((z) => z.text), d.wahl?.karten?.map((k) => k.soll), zielPanel.hidden]);
     if (schluessel === zielSchluessel) return;
     zielSchluessel = schluessel;
     ziel.classList.toggle('fertig', d.fertig);
+    // Punkte statt "2/3": erfüllte Bedingungen des Ausbaus (eine Bedeutung, kein Verwechseln mit Abschnitten)
+    const zahl = d.punkte
+      ? el('span', { class: 'hm-chip-zahl hm-ziel-punkte', 'aria-hidden': 'true', style: 'display:inline-flex;gap:3px;align-items:center' },
+        d.punkte.map((an) => el('i', { style: `display:inline-block;width:6px;height:6px;background:${an ? 'currentColor' : 'transparent'};box-shadow:inset 0 0 0 1px currentColor` })))
+      : el('span', { class: 'hm-chip-zahl' }, d.zahl ?? (d.fertig ? 'bereit' : `${erfuellt}/${gezaehlt.length}`));
     zielKnopf.replaceChildren(
       el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-flagge)' }),
       el('span', { class: 'hm-chip-text' }, d.titel),
-      el('span', { class: 'hm-chip-zahl' }, d.zahl ?? (d.fertig ? 'bereit' : `${erfuellt}/${d.zeilen.length}`)),
+      zahl,
     );
-    zielKnopf.setAttribute('aria-label', `${d.kopf}. ${d.zahlText ?? `${erfuellt} von ${d.zeilen.length} erfüllt`}.`);
+    zielKnopf.setAttribute('aria-label', `${d.titel}. ${d.kopf}. ${d.zahlText ?? `${erfuellt} von ${gezaehlt.length} erfüllt`}.`);
     if (zielPanel.hidden) return;
     zielPanel.replaceChildren(
       el('p', { class: 'hm-klapp-kopf' }, d.kopf),
       ...d.zeilen.map((z) => {
+        // Zeilen ohne Balken (Vorschau im Winter): nur Name und Text
+        if (z.ohneBalken) return el('div', { class: 'hm-balken-zeile' }, el('span', { class: 'hm-balken-name', style: 'white-space:nowrap' }, z.name), el('span', { class: 'hm-balken-wert' }, z.text));
         const anteil = z.soll > 0 ? Math.max(0, Math.min(1, z.ist / z.soll)) : 1;
-        return el('div', { class: `hm-balken-zeile${anteil >= 1 ? ' ok' : ''}` },
-          el('span', { class: 'hm-balken-name' }, z.name),
-          el('span', { class: 'hm-balken-wert' }, z.text),
+        const ok = z.ok ?? anteil >= 1;
+        return el('div', { class: `hm-balken-zeile${ok ? ' ok' : ''}` },
+          // kein Umbruch in Name und Wert (s23 C3); die Kasse heißt nur "Kasse", der Abschnitt steht im Kopf
+          el('span', { class: 'hm-balken-name', style: 'white-space:nowrap' }, z.name),
+          el('span', { class: 'hm-balken-wert', style: 'white-space:nowrap' }, z.text),
           el('span', { class: 'hm-balken' }, el('i', { style: `width:${Math.round(anteil * 100)}%` })));
       }),
+      // Saisonkarten zur Wahl (W2-25, features/saisonziele-regeln.js): drei Knöpfe mit Titel, Satz und Soll
+      ...(d.wahl ? [el('p', { class: 'hm-klapp-kopf' }, d.wahl.titel), ...d.wahl.karten.map((k) =>
+        el('button', { type: 'button', class: 'hm-px hm-knopf hm-ziel-karte', style: `display:block;width:100%;text-align:left;white-space:normal;margin:${innerHeight < 500 ? 2 : 4}px 0;padding:${innerHeight < 500 ? '3px 8px' : '6px 8px'}`, 'data-karte': k.id,
+          onclick: (e) => { e.stopPropagation(); k.tun(); zielSchluessel = ''; zeichneZiel(); } },
+        el('b', { style: 'display:block' }, k.titel),
+        // quer am Handy (wenig Höhe) nur das Soll, damit alle drei Karten ohne Rollen passen
+        el('span', { style: 'display:block;font-size:0.9em' }, innerHeight < 500 ? k.soll : `${k.soll}. ${k.text}`)))] : []),
       // replaceChildren schreibt null als Text "null" (Stufe 6 hat keine Aktion): leere Liste statt null
       ...(d.aktion ? [el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer', onclick: () => { klappeZu(); d.aktion.tun(); } }, d.aktion.text)] : []),
     );
+    passeZielHoehe();
   }
+  // Quer am Handy (320 bis 342 px Höhe) lief die Tafel unter die Zeitsteuerung, der Knopf war weg (quer B5).
+  // Die Tafel endet über der Zeitsteuerung (oder dem Bildrand) und rollt, wenn der Inhalt nicht passt.
+  function passeZielHoehe() {
+    zielPanel.style.maxHeight = '';
+    zielPanel.style.overflowY = '';
+    const p = zielPanel.getBoundingClientRect();
+    const r = zeit.getBoundingClientRect();
+    const zeitDa = r.height > 0 && zeit.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) !== false;
+    const unterKante = zeitDa && r.left < p.right && r.right > p.left && r.top > p.top ? r.top : innerHeight;
+    const platz = Math.floor(unterKante - p.top - 6);
+    // Nur wenn die Tafel sonst unten anstößt (quer, kleine Fenster); sonst gilt die Höhe aus dem CSS
+    if (platz > 80 && (p.bottom > unterKante - 6 || innerHeight < 500)) {
+      zielPanel.style.maxHeight = `${platz}px`;
+      zielPanel.style.overflowY = 'auto';
+    }
+  }
+
   zielKnopf.addEventListener('click', (e) => {
     e.stopPropagation();
     const auf = zielPanel.hidden;
@@ -321,6 +364,12 @@ export function init(game) {
   const touch = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
   const schalterKnopf = {};
   einstTafel.append(el('div', { class: 'hm-karte-kopf' }, el('p', { class: 'hm-klapp-kopf' }, 'Einstellungen'), einstZu));
+  // Zwei Spalten (W2-23, quer C2): links die Schalter, rechts die Wahlen mit der Grafik zuerst. Am Handy hochkant
+  // sind die Spalten unsichtbar (display: contents), dort bleibt es eine Liste; ab 700 px Breite und quer
+  // stehen sie nebeneinander, damit die Grafik-Wahl auf Tablet und PC ohne Rollen zu sehen ist.
+  const spalteSchalter = el('div', { class: 'hm-einst-spalte hm-einst-schalter' });
+  const spalteWahlen = el('div', { class: 'hm-einst-spalte hm-einst-wahlen' });
+  einstTafel.append(spalteSchalter, spalteWahlen);
   for (const sch of SCHALTER) {
     if (sch.nurTouch && !touch) continue;
     const k = el('button', {
@@ -328,20 +377,24 @@ export function init(game) {
       onclick: () => einst.setze(sch.name, !einst.wert(sch.name)),
     }, el('span', { class: 'hm-schalter-text' }, el('strong', {}, sch.titel), el('span', {}, sch.text)), el('i', { class: 'hm-schalter-griff', 'aria-hidden': 'true' }));
     schalterKnopf[sch.name] = k;
-    einstTafel.append(k);
+    spalteSchalter.append(k);
   }
   const wahlKnoepfe = [];
-  for (const w of WAHLEN) {
+  const grafikZuerst = [...WAHLEN.filter((w) => w.name === 'grafik'), ...WAHLEN.filter((w) => w.name !== 'grafik')];
+  for (const w of grafikZuerst) {
     const gruppe = el('div', { class: 'hm-wahl-stufen', role: 'radiogroup', 'aria-label': w.titel });
     for (const [id, name] of w.stufen) {
-      const k = el('button', { type: 'button', role: 'radio', 'aria-checked': String(einst.wert(w.name) === id), onclick: () => einst.setze(w.name, id) }, name);
+      // Ein Tab-Halt je Wahl (der gewählte Knopf), Pfeiltasten wechseln die Stufe (barriere C4, Roving Tabindex)
+      const an = einst.wert(w.name) === id;
+      const k = el('button', { type: 'button', role: 'radio', 'aria-checked': String(an), tabindex: an ? '0' : '-1', onclick: () => einst.setze(w.name, id) }, name);
       wahlKnoepfe.push([w.name, id, k]);
       gruppe.append(k);
     }
+    pfeilWahl(gruppe, (k) => k.click());
     const textTeile = [el('strong', {}, w.titel), el('span', {}, w.text)];
     // P103: unter der Grafik-Wahl steht, wie viele Bilder das Gerät gerade schafft (für Messungen am echten Handy)
     if (w.name === 'grafik') textTeile.push(el('span', { id: 'hm-grafik-info', class: 'hm-grafik-info' }));
-    einstTafel.append(el('div', { class: 'hm-wahl' }, el('span', { class: 'hm-schalter-text' }, ...textTeile), gruppe));
+    spalteWahlen.append(el('div', { class: 'hm-wahl' }, el('span', { class: 'hm-schalter-text' }, ...textTeile), gruppe));
   }
   function grafikInfo() {
     const info = $('hm-grafik-info');
@@ -363,28 +416,56 @@ export function init(game) {
   root.append(einstTafel);
   game.on('einstellungen', () => {
     for (const [n, k] of Object.entries(schalterKnopf)) k.setAttribute('aria-checked', String(einst.wert(n)));
-    for (const [n, id, k] of wahlKnoepfe) k.setAttribute('aria-checked', String(einst.wert(n) === id));
+    for (const [n, id, k] of wahlKnoepfe) {
+      k.setAttribute('aria-checked', String(einst.wert(n) === id));
+      k.tabIndex = einst.wert(n) === id ? 0 : -1;
+    }
     grafikInfo();
   });
-  function einstAuf(auf) {
+  // Verlauf unten, solange noch Zeilen unter dem Rand liegen (CSS in ui/lesbarkeit-stil.js)
+  const einstMehr = () => einstTafel.classList.toggle('hm-mehr', !einstTafel.hidden && einstTafel.scrollTop + einstTafel.clientHeight < einstTafel.scrollHeight - 4);
+  einstTafel.addEventListener('scroll', einstMehr, { passive: true });
+  window.addEventListener('resize', einstMehr);
+  // Fokus beim Schließen zurück auf den Menü-Knopf (barriere C4): die Tafel kam aus dem Menü
+  const einstFokus = fokusZurueck(einstTafel, () => menueBtn);
+  function einstAuf(auf, perTastatur = false) {
+    const war = !einstTafel.hidden;
     einstTafel.hidden = !auf;
     clearInterval(grafikUhr);
     grafikUhr = null;
     if (auf) { grafikInfo(); grafikUhr = setInterval(grafikInfo, 1000); }
     einstBtn.setAttribute('aria-expanded', String(auf));
-    if (auf) einstTafel.querySelector('.hm-schalter')?.focus({ preventScroll: true });
+    // Fokus in die Tafel nur bei Tastatur (C4, quer C8): nach einem Fingertipp stand sonst ein gelber Rahmen
+    // um "Schilder mit Form", der wie eine Auswahl aussah
+    if (auf) { einstTafel.scrollTop = 0; einstMehr(); }
+    if (auf && perTastatur) einstTafel.querySelector('.hm-schalter')?.focus({ preventScroll: true });
+    if (!auf && war) einstFokus();
   }
-  einstBtn.addEventListener('click', (e) => { e.stopPropagation(); klappeAndereZu('einstellungen'); einstAuf(einstTafel.hidden); });
+  einstBtn.addEventListener('click', (e) => { e.stopPropagation(); klappeAndereZu('einstellungen'); einstAuf(einstTafel.hidden, e.detail === 0); });
   // Passt das Menü nicht ganz ins Bild (Handy quer), zeigt ein Streifen unten, dass weitere Zeilen folgen
   const mehrUnten = () => menue.classList.toggle('hm-mehr', !menue.hidden && menue.scrollTop + menue.clientHeight < menue.scrollHeight - 4);
   menue.addEventListener('scroll', mehrUnten, { passive: true });
   window.addEventListener('resize', mehrUnten);
-  function menueAuf(auf) {
+  window.addEventListener('resize', () => { if (!zielPanel.hidden) passeZielHoehe(); });
+  const menueFokus = fokusZurueck(menue, () => menueBtn);
+  function menueAuf(auf, perTastatur = false) {
+    const war = !menue.hidden;
     menue.hidden = !auf;
     menueBtn.setAttribute('aria-expanded', String(auf));
     if (auf) { menue.scrollTop = 0; mehrUnten(); }
+    // Per Tastatur geöffnet: erster Eintrag hat den Fokus, Pfeiltasten wandern (Menü-Muster)
+    if (auf && perTastatur) menue.querySelector('button:not([hidden])')?.focus({ preventScroll: true });
+    if (!auf && war) menueFokus();
   }
-  menueBtn.addEventListener('click', (e) => { e.stopPropagation(); const auf = menue.hidden; klappeAndereZu('menue'); menueAuf(auf); });
+  menueBtn.addEventListener('click', (e) => { e.stopPropagation(); const auf = menue.hidden; klappeAndereZu('menue'); menueAuf(auf, e.detail === 0); });
+  menue.addEventListener('keydown', (e) => {
+    const knoepfe = [...menue.querySelectorAll('button:not([hidden])')];
+    const i = knoepfe.indexOf(document.activeElement);
+    const ziel = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: knoepfe.length - 1 }[e.key];
+    if (ziel === undefined || !knoepfe.length) return;
+    e.preventDefault();
+    knoepfe[(ziel + knoepfe.length) % knoepfe.length].focus();
+  });
   // Capture: Knöpfe anderer Module (Ton) stoppen ihren Klick, das Menü soll trotzdem zuklappen und nichts verdecken
   menue.addEventListener('click', (e) => { if (e.target.closest('button')) setTimeout(() => menueAuf(false), 0); }, true);
 
@@ -416,6 +497,20 @@ export function init(game) {
     if (e.target.closest('#weather-chip')) setTimeout(() => klappeAndereZu('wetter'), 0);
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') klappeZu(); });
+  // Wetterbericht quer: Höhe bis über die Zeitsteuerung (quer B2), wie die Ziel-Tafel
+  const wetterHoehe = () => {
+    const wp = $('weather-panel');
+    if (!wp) return;
+    wp.style.maxHeight = '';
+    if (wp.hidden || innerHeight >= 500 || innerWidth <= innerHeight) return;
+    const p = wp.getBoundingClientRect();
+    const r = zeit.getBoundingClientRect();
+    const unten = r.height > 0 && r.top > p.top ? r.top : innerHeight;
+    const platz = Math.floor(unten - p.top - 6);
+    if (platz > 80) wp.style.maxHeight = `${platz}px`;
+  };
+  status.addEventListener('click', (e) => { if (e.target.closest('#weather-chip')) setTimeout(wetterHoehe, 0); });
+  window.addEventListener('resize', wetterHoehe);
 
   // ---------------------------------------------------------------- Einräumen
   function ordnen() {
@@ -458,6 +553,11 @@ export function init(game) {
     if (soll.some((x, i) => menue.children[i] !== x)) soll.forEach((x) => menue.append(x));
     const leer = !menue.querySelector('button:not([hidden])');
     if (menueBtn.hidden !== leer) menueBtn.hidden = leer;
+
+    // Tab-Reihenfolge folgt dem Bild (barriere C7): oben (Kasse, Ruf, Wetter, Übersicht, Menü), dann die linke
+    // Spalte (Ziel, Heute, Auftrag), dann unten (Zeit, Kassieren, Bauen). Vorher kam die Spalte nach Bauen.
+    // Die Spalte hat ihre eigene Ebene (z-index 15, offen 36, kein Geschwister teilt sie): Verschieben ändert die Überdeckung nicht.
+    if (top.parentNode === seite.parentNode && top.nextElementSibling !== seite) top.after(seite);
 
     const wetterPanel = $('weather-panel');
     const tafel = document.querySelector('.hm-tafel');

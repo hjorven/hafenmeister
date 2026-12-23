@@ -380,10 +380,22 @@ export function init(game) {
     const werkzeuge = rechteck('.hm-werkzeuge');
     const unteres = ['#hm-zeit', '#btn-collect', '#btn-build'].map(rechteck).filter(Boolean);
     if (quer && istHandy()) {
-      // Neben Kasse und Zeit (links) und vor die Knöpfe rechts. Die Schilder (Wetter, Tagesziele,
-      // Ausbau) darf die offene Karte überdecken, wie am Handy hochkant auch: sie zeigen nur etwas an.
-      for (const r of [status, rechteck('#hm-zeit')]) if (r) links = Math.max(links, r.right - huelle.left + rand);
-      for (const r of [werkzeuge, rechteck('#btn-build')]) if (r) rechts = Math.min(rechts, r.left - huelle.left - rand);
+      // Rechts neben die Zeitsteuerung und vor Bauen (W2-22). Statuszeile und Schilder (Wetter, Tagesziele,
+      // Ausbau) darf die offene Karte überdecken: sie zeigen nur etwas an. Früher galt die Statuszeile als
+      // linke Grenze; dann blieben auf iPhone quer 230 px und "Weiter" fiel aus der Karte.
+      const zeit = rechteck('#hm-zeit');
+      if (zeit) links = Math.max(links, zeit.right - huelle.left + rand);
+      const bauen = rechteck('#btn-build');
+      if (bauen) rechts = Math.min(rechts, bauen.left - huelle.left - rand);
+      // Knöpfe oben rechts (Vollbild, Menü): entweder die Karte endet links davor (volle Höhe)
+      // oder sie beginnt darunter (volle Breite). Genommen wird, was mehr Fläche gibt.
+      if (werkzeuge && werkzeuge.left - huelle.left - rand < rechts) {
+        const nutz = (b, h) => Math.min(b, 560) * h;
+        const rechtsA = werkzeuge.left - huelle.left - rand;
+        const obenB = werkzeuge.bottom - huelle.top + rand;
+        if (nutz(rechtsA - links, unten - oben) >= nutz(rechts - links, unten - obenB)) rechts = rechtsA;
+        else oben = obenB;
+      }
       const kassieren = rechteck('#btn-collect');
       if (kassieren && kassieren.right - huelle.left > links && kassieren.left - huelle.left < rechts) unten = Math.min(unten, kassieren.top - huelle.top - rand);
     } else {
@@ -393,8 +405,11 @@ export function init(game) {
       for (const r of [status, werkzeuge, ...spalte]) if (r) oben = Math.max(oben, r.bottom - huelle.top + rand);
       for (const r of unteres) unten = Math.min(unten, r.top - huelle.top - rand);
     }
-    const breite = Math.max(220, Math.min(quer && istHandy() ? 560 : 380, rechts - links));
-    karte.style.left = `${Math.round(links + (rechts - links - breite) / 2)}px`;
+    // Höchstens die freie Breite; nur wenn gar kein Platz bleibt (sehr schmale Fenster), mindestens 200 px
+    const breite = Math.max(Math.min(200, W - 2 * rand), Math.min(quer && istHandy() ? 560 : 380, rechts - links));
+    // Unter 300 px passen die zwei Spalten (Handy quer) nicht nebeneinander
+    karte.classList.toggle('schmal', breite < 300);
+    karte.style.left = `${Math.round(Math.min(W - rand - breite, Math.max(rand, links + (rechts - links - breite) / 2)))}px`;
     karte.style.top = `${Math.round(oben)}px`;
     karte.style.width = `${Math.round(breite)}px`;
     karte.style.maxHeight = `${Math.max(160, Math.round(unten - oben))}px`;

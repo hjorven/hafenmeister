@@ -819,7 +819,7 @@ Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, 
 | P120 | Startansicht und gewähltes Boot im Bild (W2-13) | Hafen in der Startansicht auf Handy, Tablet und ab Stufe 7 sichtbar, gewähltes Boot nie unter Karte oder Statuszeile | P109, P110 |  |
 | P121 | Kamera-Gesten und Kamerafahrten (W2-14) | Doppeltipp ohne Pumpen, Rückfahrt überschreibt keine Eingabe, Drehen ohne Überschießen, Nah beim Anlegen bis fest, Rundflug über dem Hafen | P120 |  |
 | P122 | Baumenü auf Handy und Tablet lesbar (W2-15) | Liste am Handy und Tablet lesbar, wischbare Reiter, Bestätigen sichtbar, Nachrüstungen je Steg gebündelt, Rat mit richtiger Bootsgröße | P109, P110 |  |
-| P123 | Bauen zeigt, was entsteht (W2-16) | Neubauten im Bestätigungsmoment sichtbar, Geist für Zapfsäule und Stufenausbau, Kamera kehrt zurück, Doppelklick nimmt nichts zurück | P122 |  |
+| P123 | Bauen zeigt, was entsteht (W2-16) | Neubauten im Bestätigungsmoment sichtbar, Geist für Zapfsäule und Stufenausbau, Kamera kehrt zurück, Doppelklick nimmt nichts zurück | P122 | erledigt (PR 588) |
 | P124 | Anlegen, Zuweisen und Kassieren (W2-17) | Münzsymbol bleibt, Rand-Mitlaufen am Handy ruhiger, Wertschild mit Gesamtbetrag, Gold nur für beste Plätze, Strich-Magnet, Bojengeld als Summe | P109, P110 |  |
 | P125 | Hafenbüro, Leitstelle, Belegungsplan (W2-18) | Belegungsplan Dauer mit Obergrenze, Kassenautomat und Leitstelle mit Modell, Automatik aus heißt selbst zuweisen, Wahlplatz-Wechsel im Winter | P115 |  |
 | P126 | Stufe 0: Begrüßung und Strand (W2-19) | Begrüßung quer schließbar und mit Pause, keine Meldung darüber, Box-Schild richtig, Gastboote nur bei freien Boxen, Stufe 0 ohne falsche Wünsche | P109, P110 |  |

@@ -70,6 +70,7 @@ import fotoauftraege from './zahlen/fotoauftraege.js';
 import naturecke from './zahlen/naturecke.js';
 import nordsee from './zahlen/nordsee.js';
 import endlos from './zahlen/endlos.js';
+import hafenprojekte from './zahlen/hafenprojekte.js';
 
 export const ECONOMY = {
   format: 1,
@@ -184,8 +185,11 @@ export const ECONOMY = {
   // ---------------------------------------------------------------- Nordsee (P57)
   nordsee,
 
-  // ---------------------------------------------------------------- Endlosspiel (P16)
+  // ---------------------------------------------------------------- Endlosspiel (P16, W2-25)
   endlos,
+
+  // ---------------------------------------------------------------- Hafenprojekte nach dem Regionsabschluss (W2-25)
+  hafenprojekte,
 };
 
 export default ECONOMY;

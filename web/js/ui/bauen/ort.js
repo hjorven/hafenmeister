@@ -12,19 +12,42 @@ export function ortTeil(bau) {
     if (!rig) return;
     fahrt = { x, z, w: Math.max(rig.minWidth ?? 15, Math.min(rig.maxWidth ?? 420, breite)) };
   }
-  // Stelle so anfahren, dass sie mitten im freien Bereich neben bzw. ueber der Karte liegt
-  function zeigeOrt(ort) {
-    if (!rig?.screenToWorld || !ort) return;
-    const w = Math.max(ort.nah ? 36 : 80, Math.min(160, (ort.breite ?? 20) * 2.6));   // nah: Anstrich (P60), Wände sehen
+  // Freie Bildfläche neben bzw. über der Karte: Mitte (fx, fy) und Größe (Pixel). Handy quer auch über der
+  // Zeitleiste unten links und unter der oberen Leiste (W2-16, Welle 1 bauen C5: Ring lag unter der Zeitleiste).
+  function freieFlaeche() {
     const sw = rig.screenW, sh = rig.screenH;
     const r = card.hidden ? null : card.getBoundingClientRect();
     const c = game.canvas.getBoundingClientRect();
-    let fx = sw / 2, fy = sh / 2;
-    if (r && r.width < sw * 0.6) fx = (r.left - c.left) / 2;                 // Karte rechts (PC, Tablet quer)
-    else if (r) fy = Math.max(60, (r.top - c.top) / 2 + 30);                 // Karte unten (Handy)
-    const a = rig.screenToWorld(sw / 2, sh / 2), b = rig.screenToWorld(fx, fy);
+    const obenLeiste = Math.max(0, (document.getElementById('hud-top')?.getBoundingClientRect().bottom ?? 0) - c.top + 4);
+    let l = 0, t = 0, rr = sw, b = sh;
+    if (r && r.width < sw * 0.6) {
+      rr = r.left - c.left - 8;                                              // Karte rechts (PC, Tablet quer, Handy quer)
+      if (sh < 500) {
+        t = obenLeiste;
+        const zeit = document.getElementById('hm-zeit')?.getBoundingClientRect();
+        if (zeit?.height) b = Math.min(b, zeit.top - c.top - 6);
+      }
+    } else if (r) {
+      t = obenLeiste;
+      b = r.top - c.top;                                                     // Karte unten (Handy hochkant)
+    }
+    const w = Math.max(80, rr - l), h = Math.max(80, b - t);
+    return { fx: l + w / 2, fy: t + h / 2, w, h };
+  }
+  // Stelle so anfahren, dass sie mitten im freien Bereich neben bzw. ueber der Karte liegt.
+  // ort.sicht (Meter, optional): so viel soll ins Bild (Stufenausbau, W2-16); ort.mitte: Bildmitte dafür.
+  function zeigeOrt(ort) {
+    if (!rig?.screenToWorld || !ort) return;
+    const sw = rig.screenW, sh = rig.screenH;
+    const fl = freieFlaeche();
+    let w = Math.max(ort.nah ? 36 : 80, Math.min(160, (ort.breite ?? 20) * 2.6));   // nah: Anstrich (P60), Wände sehen
+    // Was im freien Teil stehen soll, braucht im ganzen Bild entsprechend mehr Breite
+    if (ort.sicht) w = Math.max(w, ort.sicht * Math.max(sw / fl.w, (sh / fl.h) * Math.sin(rig.pitch || 0.873) * (sw / sh)));
+    w = Math.min(rig.maxWidth ?? 420, w);
+    const m = ort.mitte ?? ort;
+    const a = rig.screenToWorld(sw / 2, sh / 2), b = rig.screenToWorld(fl.fx, fl.fy);
     const k = w / rig.viewWidth;
-    fahre(ort.x + (a.x - b.x) * k, ort.z + (a.z - b.z) * k, w);
+    fahre(m.x + (a.x - b.x) * k, m.z + (a.z - b.z) * k, w);
   }
   // Rechteck um alle freien Bauplaetze (Stege, Angebote, Versorgung), um es ins Bild zu holen
   function bauplatzRahmen() {
@@ -88,28 +111,57 @@ export function ortTeil(bau) {
     }
     if (r && r.width < rig.screenW * 0.6) rig.insetRight = Math.max(rechts, c.right - r.left + 8);
     else if (r) rig.insets = { top: ins.top, bottom: Math.max(ins.bottom, c.bottom - r.top + 8) };
+    // rig.reset() setzt die Standardneigung; eine eigene steile Neigung (ab 35 Grad) bleibt (W2-16, Welle 1 kamera C3)
+    const altPitch = rig.pitch;
     rig.reset();
     rig.insets = ins;
     rig.insetRight = rechts;
     const ziel = { x: rig.target.x, z: rig.target.z, w: rig.viewWidth };
     rig.yaw = alt.yaw;
+    if (altPitch >= STEIL) rig.pitch = altPitch;
     rig.target.x = alt.x; rig.target.z = alt.z; rig.viewWidth = alt.w;
     rig._apply?.();
     fahrt = ziel;
   }
-  game.canvas.addEventListener('pointerdown', () => { fahrt = null; }, { passive: true });
-  game.canvas.addEventListener('wheel', () => { fahrt = null; }, { passive: true });
+  // Selbst bewegt (Finger, Maus, Rad): die Fahrt endet, und beim Schließen bleibt die Kamera, wo sie ist
+  game.canvas.addEventListener('pointerdown', () => { fahrt = null; if (bau.offen) bau.selbstBewegt = true; }, { passive: true });
+  game.canvas.addEventListener('wheel', () => { fahrt = null; if (bau.offen) bau.selbstBewegt = true; }, { passive: true });
+
+  // ------------------------------------------------------------------ Eigene Ansicht merken (W2-16)
+  // Welle 1 kamera C3, pc C9, s45 C1: Bauen schob die Kamera weit heraus und flach Gestelltes auf 50 Grad,
+  // nach dem Schließen blieb sie dort. Jetzt: beim Öffnen die Ansicht merken; ist sie flacher als STEIL, im
+  // Baumodus auf die Standardneigung (Bauplätze von oben), sonst die eigene Neigung behalten. Beim Schließen
+  // ohne Bau und ohne eigenes Bewegen weich zurück; nach einem Bau bleibt die Kamera beim Neuen.
+  const STEIL = 35 * Math.PI / 180;
+  let gemerkt = null;
+  function ansichtMerken() {
+    if (!rig) return;
+    gemerkt = { x: rig.target.x, z: rig.target.z, w: rig.viewWidth, yaw: rig.yaw, pitch: rig.pitch };
+    bau.selbstBewegt = false;
+    bau.gebautSeitOffen = false;
+    if (rig.pitch < STEIL && rig.setPitch) rig.setPitch(Math.max(rig.pitchStandard ?? 0.873, STEIL) * 180 / Math.PI);
+  }
+  function ansichtZurueck() {
+    const g = gemerkt;
+    gemerkt = null;
+    if (!g || !rig || bau.selbstBewegt || bau.gebautSeitOffen) return;
+    fahrt = { x: g.x, z: g.z, w: g.w };
+    if (rig.setPitch && Math.abs(rig.pitch - g.pitch) > 0.01) rig.setPitch(g.pitch * 180 / Math.PI);
+  }
 
   // ------------------------------------------------------------------ Preisschilder ueber Bauplaetzen
   const schilder = el('div', { class: 'bau-schilder', 'aria-hidden': 'true' });
   root.append(schilder);
   let schildListe = [];
+  // Nur Schilder des offenen Reiters (W2-16, Welle 1 bauen I2/C6, quer C6): ab Stufe 6 lagen sonst 15 bis 20
+  // Preisschilder übereinander. Was "Als Nächstes" empfiehlt, steht immer da.
   function zeigeSchilder(liste) {
     schilder.replaceChildren();
     schildListe = [];
     const geld = game.sim?.state?.money ?? 0;
     for (const e of liste) {
       if (e.gesperrt || !e.ort) continue;
+      if (e.art !== bau.reiter && e.key !== bau.tippZiel) continue;
       // Nachruesten bekommt kein eigenes Schild und weitet den Rahmen nicht auf den ganzen Hafen
       // (sonst steht der Hafen voller Schilder), ausser es ist gerade der empfohlene naechste Schritt
       if (e.ohneSchild && e.key !== bau.tippZiel) continue;
@@ -144,14 +196,18 @@ export function ortTeil(bau) {
     return { f, hindernisse };
   }
 
+  const WEIT = 90;
   const schneidet = (a, o) => a.l < o.r && a.r > o.l && a.t < o.b && a.b > o.t;
 
   // Ein Schild in einer Groesse (voll, klein = nur Preis, punkt) setzen; null, wenn kein Platz frei ist
   function platziereSchild(x, art, f, hindernisse, belegt) {
     const { sx, sy, pfeil } = x.bild;
     const [w, h] = x.groesse[art];
+    // Höchstens WEIT Pixel vom Bauplatz (W2-16, Welle 1 s7 B2: "Kopf an Steg E" stand 250 bis 400 px daneben,
+    // nahe Steg C); sonst lieber kleiner oder als Punkt. Schilder am Rand (Pfeil) dürfen weiter weg.
+    const nah = (bx) => pfeil || Math.hypot(Math.max(bx.l - sx, 0, sx - bx.r), Math.max(bx.t - sy, 0, sy - bx.b)) <= WEIT;
     const frei = (bx) => bx.l >= f.l - 1 && bx.r <= f.r + 1 && bx.t >= f.t - 1 && bx.b <= f.b + 1
-      && !hindernisse.some((o) => schneidet(bx, o)) && !belegt.some((o) => schneidet(bx, o));
+      && nah(bx) && !hindernisse.some((o) => schneidet(bx, o)) && !belegt.some((o) => schneidet(bx, o));
     let l = sx - w / 2, t = art === 'punkt' ? sy - h / 2 : sy - h;
     l = Math.max(f.l, Math.min(f.r - w, l));
     t = Math.max(f.t, Math.min(f.b - h, t));
@@ -287,5 +343,5 @@ export function ortTeil(bau) {
     schilder.replaceChildren();
     schildListe = [];
   }
-  Object.assign(bau, { fahre, zeigeOrt, bauplatzRahmen, uebersicht, zeigeSchilder, freierBereich, schneidet, platziereSchild, setzeSchilder, setzeSparSchild, rechteck, grenzeZurueck, kameraTakt, schilderLeeren, schilder });
+  Object.assign(bau, { ansichtMerken, ansichtZurueck, freieFlaeche, fahre, zeigeOrt, bauplatzRahmen, uebersicht, zeigeSchilder, freierBereich, schneidet, platziereSchild, setzeSchilder, setzeSparSchild, rechteck, grenzeZurueck, kameraTakt, schilderLeeren, schilder });
 }

@@ -14,9 +14,9 @@ Stand: 14.11.2026. Status: gebaut (Paket P22, Roadmap: I6 Erfolge als Dinge im H
 
 - **Erfolgsmast**: weißer Mast mit zwei Flaggenleinen; je Wimpel-Erfolg ein Wimpel in der Farbe seiner Gruppe, die im Wind flattern.
 - **Pokaltreppe**: Holzpodest mit drei Stufen, je Pokal-Erfolg ein goldener Pokal.
-- **Ehrentafel**: Tafel mit fünf Plätzen, je Ausbaustufe 2 bis 6 ein Messingschild.
+- **Ehrentafel**: Tafel mit acht Plätzen, je Ausbaustufe 2 bis 9 ein Messingschild.
 
-Jedes Stück erscheint mit seinem ersten Ding; ein neuer Erfolg lässt sein Ding hüpfen.
+Jedes Stück erscheint mit seinem ersten Ding; ein neuer Erfolg lässt sein Ding hüpfen. Seit W2-26 stehen die drei als **Ehrenecke** zusammen: ein Plattenplatz mit Bank, Tafel links, Pokale in der Mitte, Mast rechts (`erfolg-ecke` in `game.zielDeko`). Findet die Ecke keinen freien Platz, stellen sich die Stücke einzeln auf wie vorher.
 
 ## Die Erfolge
 
@@ -27,7 +27,7 @@ Schwellen stehen in `data/economy.js` unter `erfolge` (Zahlenregel). Seit P43 ko
 | Hafenbetrieb | Erste Leine fest, Maßarbeit (25 passgenau), Ausgebucht (jede Gastbox abends belegt, ab 12 Boxen), Zuverlässig (10 Tagesziele), Gute Woche (Stern der Woche voll) |
 | Gäste und Ruf | Volles Gästebuch (100 Gäste), Beliebter Hafen (1.000, Pokal), Kommt gern wieder (1. Stammgast), Bekannte Gesichter (25 Stammgäste), Ein Abend mit 5 Sternen (mindestens 2 Abreisen, alle 5 Sterne, Pokal), Bester Ruf an der Küste (Ruf 4,5), Eine Woche nur Lob (7 Tage in Folge jeder Abreisende 4 Sterne oder mehr; Tage ohne Abreise unterbrechen nicht) |
 | Kasse | Guter Tag (1.000 € an einem Tag), Großer Zahltag (10.000 €, Pokal), Gut gewirtschaftet (100.000 € insgesamt), Hafenmillionär (1.000.000 €, Pokal) |
-| Ausbau | Grundstein (erstes Bauwerk), Schilder Stufe 2 bis 6 (Dorfhafen, Zur Ostsee, Marina, Küstenmarina, Seehafen), Hafenmeister der Ostsee (Ziel der letzten Stufe, Pokal) |
+| Ausbau | Grundstein (erstes Bauwerk), Schilder Stufe 2 bis 6 (Dorfhafen, Zur Ostsee, Marina, Küstenmarina, Seehafen), Hafenmeister der Ostsee (Ziel der Region, Pokal) |
 | Logbuch | Bootskenner (10 Modelle), Hafenkieker (30), Wandelndes Bootslexikon (60, Pokal), Von klein bis groß (S, M, L, XL), Großer Bahnhof (2 Traditionssegler zugleich) |
 | Jahreslauf | Erste Saison (der erste Winter beginnt), Sturmerprobt (einen Sturm überstanden) |
 

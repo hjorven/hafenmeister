@@ -490,15 +490,23 @@ export async function initBridge(game) {
   const testStufe = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('stufe')) : 0;
   // Mit ?revier=nordsee (oder ?region=) gilt das Revier im Testmodus auch für die Spielregeln (Ebbe und Flut, P57)
   const testRevier = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('revier') ?? new URLSearchParams(location.search).get('region')) : null;
+  // ?seed=s legt auch den Zufall der Spielregeln fest (Ankünfte, Wünsche, Wetter), nicht nur mit ?gelaende= das
+  // Gelände: gleiche Adresse, gleiches Spiel (W2-35). Ohne ?seed= wie bisher zufällig.
+  const testSeed = (() => {
+    if (typeof location === 'undefined') return undefined;
+    const roh = new URLSearchParams(location.search).get('seed');
+    const n = roh === null || roh === '' ? NaN : Number(roh);
+    return Number.isInteger(n) && n >= 0 ? n : undefined;
+  })();
   const testState = () => {
-    const st = sim.applyTestStage(createState({ rules: ctx.rules }), ctx, testStufe);
+    const st = sim.applyTestStage(createState({ seed: testSeed, rules: ctx.rules }), ctx, testStufe);
     if (testRevier === 'ostsee' || testRevier === 'nordsee') st.region = testRevier;
     return st;
   };
   // Erster Start ohne Spielstand: neues Spiel ab Stufe 0 (P98). ?stufe0=aus startet wie früher mit dem fertigen
   // Steg, automatische Tests auch (features/anfang-regeln.js stufe0Standard, mit ?stufe0=an doch Stufe 0).
   const neuesSpiel = () => {
-    const st = createState();
+    const st = createState({ seed: testSeed });
     if (stufe0Standard()) starteStufe0(st);
     return st;
   };
