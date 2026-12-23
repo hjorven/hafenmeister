@@ -654,7 +654,7 @@ export function leuchttuerme() {
  * (Welle 1: kuesten-1-5 B1, C2). Flach (0,35 m), damit nur Paddel- und Tretboote hindurch könnten; Wege der
  * Gastboote führen nie hindurch.
  */
-const DURCHLASS = { halb: 6, tiefe: 0.35, maxLaenge: 72, rohrLaenge: 200, G: 8, x0: -480, x1: 544, y0: -400, y1: 344, minM2: 1300 };
+const DURCHLASS = { halb: 6, tiefe: 0.35, maxLaenge: 72, rohrLaenge: 200, G: 8, x0: -640, x1: 640, y0: -480, y1: 480, minM2: 1000 };
 /** Hier entsteht kein Durchlass, solange es einen anderen Weg gibt: Läden (Stufe 7), Werft (Stufe 9). */
 const DURCHLASS_MEIDEN = [{ ab: 7, x0: 270, x1: 324, y0: -52, y1: -4 }, { ab: 9, x0: 352, x1: 440, y0: 150, y1: 210 }];
 const _durch = new Map(), _rohre = new Map();
@@ -680,7 +680,7 @@ export function durchlaesse(stufe) {
   const vorher = N.landigOhneBauten ?? N.landig;
   const { G, x0, y0 } = DURCHLASS;
   const nx = Math.round((DURCHLASS.x1 - x0) / G), ny = Math.round((DURCHLASS.y1 - y0) / G), n = nx * ny;
-  const nass = new Uint8Array(n), war = new Uint8Array(n), see = new Uint8Array(n), typen = new Array(n);
+  const nass = new Uint8Array(n), war = new Uint8Array(n), see = new Uint8Array(n), seeVorher = new Uint8Array(n), typen = new Array(n);
   _ohneDurchlass = true;
   try {
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -689,14 +689,15 @@ export function durchlaesse(stufe) {
       nass[k] = q.h < 0 ? 1 : 0;
       typen[k] = q.typ;
       war[k] = vorher(px, py) < 0 ? 1 : 0;
-      see[k] = N.probe(px, py).offenAbstand < 1 ? 1 : 0;
+      see[k] = q.h < 0 && q.see > 0.98 ? 1 : 0;   // offene See jetzt, wie im Prüfwerkzeug (tools/kuesten/daemme-pruefen.mjs)
+      seeVorher[k] = war[k] && N.probe(px, py).offenAbstand < 1 ? 1 : 0;   // offene See der Natur, vor dem Bau
     }
   } finally { _ohneDurchlass = false; }
   const NB = [1, -1, nx, -nx];
   const verbunden = new Map();   // Rohrdurchlässe: Zelle an einem Ende -> Zelle am anderen
-  const flut = (maske, mitRohren = false) => {
+  const flut = (maske, mitRohren = false, start = see) => {
     const r = new Uint8Array(n), st = [];
-    for (let k = 0; k < n; k++) if (maske[k] && see[k]) { r[k] = 1; st.push(k); }
+    for (let k = 0; k < n; k++) if (maske[k] && start[k]) { r[k] = 1; st.push(k); }
     while (st.length) {
       const k = st.pop(), i = k % nx;
       for (const d of NB) {
@@ -709,7 +710,7 @@ export function durchlaesse(stufe) {
     }
     return r;
   };
-  const warSee = flut(war);
+  const warSee = flut(war, false, seeVorher);
   const liste = [];
   const meiden = (px, py) => DURCHLASS_MEIDEN.some((z) => stufe >= z.ab && px > z.x0 && px < z.x1 && py > z.y0 && py < z.y1)
     || flaechenCache(stufe).some((f) => px >= f.bb[0] && px <= f.bb[2] && py >= f.bb[1] && py <= f.bb[3]);
@@ -834,7 +835,12 @@ export function bruecken(stufe, region) {
     const [[ax, ay], [bx, by]] = d.lauf, l = Math.hypot(bx - ax, by - ay);
     // Fahrbahn quer zum Wasserlauf, so lang wie die Öffnung plus Auflager; so breit wie das Bauwerk
     const qx = -(by - ay) / l, qy = (bx - ax) / l, h = d.halb + 3;
-    out.push({ id: `durchlass-${i + 1}`, a: [d.mitte[0] - qx * h, d.mitte[1] - qy * h], b: [d.mitte[0] + qx * h, d.mitte[1] + qy * h], breite: Math.min(l - 6, d.ueber === 'mole' ? 9 : 14), art: 'durchlass', ueber: d.ueber });
+    const neu = { id: `durchlass-${i + 1}`, a: [d.mitte[0] - qx * h, d.mitte[1] - qy * h], b: [d.mitte[0] + qx * h, d.mitte[1] + qy * h], breite: Math.min(l - 6, d.ueber === 'mole' ? 9 : 14), art: 'durchlass', ueber: d.ueber };
+    // Durchlass unter der Landstraße, der eine Straßenbrücke berührt: eine Brücke über beides statt zwei übereinander
+    const aufStrasse = Math.abs(neu.a[1] - STRASSE_Y) < 1 && Math.abs(neu.b[1] - STRASSE_Y) < 1;
+    const xa = Math.min(neu.a[0], neu.b[0]), xb = Math.max(neu.a[0], neu.b[0]);
+    const nachbar = aufStrasse && out.find((b) => b.art === 'strasse' && b.a[0] <= xb + 2 && b.b[0] >= xa - 2);
+    if (nachbar) { nachbar.a[0] = Math.min(nachbar.a[0], xa); nachbar.b[0] = Math.max(nachbar.b[0], xb); } else out.push(neu);
   });
   return out;
 }

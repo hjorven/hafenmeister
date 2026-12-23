@@ -36,7 +36,9 @@ for (const k of L(K)) for (const seed of L(S)) {
     // Durchlassbrücken quer unter der Straße (gelaende.bruecken, beide Enden bei y -88) tragen sie auch
     const quer = (gelaende.bruecken?.(st, REV) ?? []).filter((b) => b.art === 'durchlass' && Math.abs(b.a[1] - STRASSE_Y) < 4 && Math.abs(b.b[1] - STRASSE_Y) < 4)
       .map((b) => [Math.min(b.a[0], b.b[0]), Math.max(b.a[0], b.b[0])]);
-    const aufBruecke = (x) => [...LS.bruecken, ...quer].some(([a, b]) => x >= a - 2 && x <= b + 2);
+    // Enden der Straßenbrücken, wie gelaende.bruecken sie baut (mit angrenzenden Durchlässen zusammengelegt)
+    const enden = gelaende.bruecken ? gelaende.bruecken(st, REV).filter((b) => b.art === 'strasse').map((b) => [b.a[0] + 3, b.b[0] - 3]) : LS.bruecken;
+    const aufBruecke = (x) => [...enden, ...quer].some(([a, b]) => x >= a - 2 && x <= b + 2);
     // 1. Straße im Wasser
     let nass = 0, damm = 0, dammAb = null;
     for (let x = sx0; x <= sx1; x += 4) {
@@ -48,9 +50,10 @@ for (const k of L(K)) for (const seed of L(S)) {
     }
     if (nass) funde.push(`Straße ${nass * 4} Einheiten über Wasser`);
     // 3. Brücken mit Land an beiden Enden
-    for (const [a, b] of LS.bruecken) if (p(a - 2, STRASSE_Y).h < 0 || p(b + 2, STRASSE_Y).h < 0) funde.push(`Brücke ${a}..${b} ohne Land am Ende`);
+    for (const [a, b] of enden) if (p(a - 2, STRASSE_Y).h < 0 || p(b + 2, STRASSE_Y).h < 0) funde.push(`Brücke ${a}..${b} ohne Land am Ende`);
     // 2. Abgeschnittenes Wasser
-    const G = 8, X0 = -800, X1 = 800, Y0 = -700, Y1 = 700, W = (X1 - X0) / G, H = (Y1 - Y0) / G;
+    // Raster wie gelaende.js durchlaesse (Mitten bei 4 mod 8), sonst trennen sich schmale Rinnen verschieden
+    const G = 8, X0 = -800, X1 = 800, Y0 = -704, Y1 = 704, W = (X1 - X0) / G, H = (Y1 - Y0) / G;
     const wet = new Uint8Array(W * H), bau = new Uint8Array(W * H), offen = new Uint8Array(W * H);
     const N = gelaendeform().natur, vorher = N.landigOhneBauten ?? N.landig;
     const war = new Uint8Array(W * H), warOffen = new Uint8Array(W * H);
