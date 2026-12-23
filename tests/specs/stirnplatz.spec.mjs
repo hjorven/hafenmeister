@@ -35,7 +35,14 @@ test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page,
     await page.evaluate(() => { window.hafenmeister.speed = 3; });
     // fest am zugewiesenen Platz (nicht erst an der Warteboje, an der es vorher kurz festmachen kann)
     const start = await page.evaluate(() => window.hafenmeister.time);
-    await page.waitForFunction(([id, p]) => { const a = window.hafenmeister.boatView.boot(id); return a?.moored && a.berth?.id === p; }, [boot, platz], { timeout: 240_000, polling: 200 })
+    // Ab Stufe 5 wartet ein Gast bei rotem Hafensignal draussen an Boje oder Anker (P91), bis er an der Reihe
+    // ist; bei vielen Wartenden dauerte das laenger als der Test (Boot lag an anker-0 statt an B35). Der Test
+    // gibt ihm Vorrang wie ein Spieler, der den Mast antippt: geprueft wird das Anlegen am Stirnplatz.
+    await page.waitForFunction(([id, p]) => {
+      const g = window.hafenmeister, a = g.boatView.boot(id);
+      if (g.hafensignal?.zustand?.wartend?.some((w) => String(w.id) === String(id) && !w.vorrang)) g.hafensignal.vorrang(id);
+      return a?.moored && a.berth?.id === p;
+    }, [boot, platz], { timeout: 240_000, polling: 200 })
       .catch(async (err) => {
         const lage = await page.evaluate(({ id, start }) => {
           const g = window.hafenmeister, a = g.boatView.boot(id), b = g.sim.state.boats[id];
