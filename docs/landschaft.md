@@ -203,6 +203,37 @@ Für Molenfeuer und andere Lichtpunkte gibt es `erzeugeLeuchtfeuer({ farbe, kenn
 
 Höhen für Bauten: Promenade 1,2 m, Kai Außenhafen 1,3 m, Molenkrone 1,4 m. In der Nordsee liegen Bauwerke 1,8 m höher, weil der Pegel bis etwa ±1,7 m schwankt.
 
+## Landstraße, Brücken und Durchlässe (W2-05, 23.12.2026)
+
+Welle 1 (Küsten 1-5 A1, B1, C1-C3) fand die Dorfstraße bei y -88 auf 356 von 600 Fällen als geraden Damm im
+Wasser, ab Stufe 7 schnitt die Kaifläche Flussmündung oder Bucht ab, auf Küste 3 und 10 lagen Wellenbrecher und
+Straßendamm parallel mit totem Wasser dazwischen.
+
+- `natur().strasse = { x0, x1, land, bruecken }` (natur.js `strassenLauf`): Im Ortskern (x -284 bis 170) ist
+  die Straße Pflicht-Land, Lagunen werden aufgefüllt, Flüsse überbrückt. Außerhalb folgt sie dem Land und endet
+  am Wasser; setzt das Land nach höchstens `BRUECKE_MAX` (110) wieder ein, führt eine Brücke hinüber. Die alte
+  volle Straße bleibt nur für `seeweg`, `landweg` und `seedTauglich`, damit kein Seed seine Tauglichkeit ändert.
+- `natur().landigOhneBauten(px, py)`: Land vor allen Dämmen und Aufschüttungen, für die Durchlassplanung.
+- `durchlaesse(stufe)` (durchlaesse.js, über gelaende.js erreichbar): vergleicht auf einem 8er-Raster, welches Wasser vor dem Bau von der offenen
+  See erreichbar war und jetzt nicht mehr. Jede abgeschnittene Fläche ab 1.300 m² bekommt einen geraden Durchlass
+  (halbe Breite 6, mindestens 0,35 m tief) quer durch den Damm, nie längs unter der Landstraße, möglichst nicht
+  durch die Läden (Stufe 7), den Schiffslift (Stufe 9) oder Anlagenflächen. Bis zu vier Runden, ab Stufe 0.
+  Passt kein offener Durchlass (länger als 72 oder nicht nur durch Aufgeschüttetes), verbindet ein Rohr unter dem
+  Gelände (`rohrDurchlaesse(stufe)`, Mauerköpfe an beiden Enden). Raster x -640 bis 640, y -480 bis 480, Mitten
+  bei 4 mod 8 wie im Prüfwerkzeug. Ergebnis 23.12.2026: 600 Fälle (Küste 1-5, Seeds 1-40, Stufe 1/5/7) vorher
+  385 mit Fund, jetzt 0. Rechenzeit: `punkt` nur für Wasser der Natur und Land nahe Ufer, Molen, Dämmen und
+  Landstraße; außerhalb der Bauzone (x -440 bis 530, y -140 bis 360) einmal je Küste für alle Stufen gemerkt
+  (gleiches Ergebnis in 270 Vergleichen auf 15 Küsten, CI-Node-Tests 10 statt über 15 Minuten).
+- `bruecken(stufe, region)` liefert Straßenbrücken und Durchlassbrücken (`{ id, a, b, breite, art }`),
+  `brueckenHoehe(b, …)` ihre Deckhöhe. Gebaut werden sie in `bruecken.js` (Deck, Geländer, Pfeiler alle 12 m),
+  Wege darüber stehen in `wegeNetz` als `bruecke-<id>`.
+- Wellenbrecher West läuft ab Stufe 5 ohne eigenen Landschenkel bis auf die Dammkrone (`DAMM_KRONE`), der
+  Straßendamm ist der einzige Damm. Ab Stufe 6 ist auch die Straßenecke (x -384 bis -352) zum Wall hin verfüllt:
+  Fußweg auf den Wall an der Marine vorbei, deren Gelände die Ecke sperrt (Menschen-Test Küste 7). Kaifläche ab Stufe 3 bis y 4 aufgeschüttet (Steg A/B wurzeln an Land).
+- Küste 13: Felsdamm von der Ostmole zum Ufer (natur.js `shilsholeWall`).
+- Prüfen: `node tools/kuesten/daemme-pruefen.mjs 1-5 1-40 1,5,7` (Straße im Wasser, abgeschnittenes Wasser,
+  Brücke ohne Land) und `node tools/stegbilder/erzeugen.mjs --pruefen --kuesten 1-15 --seeds 1-3`.
+
 ## Nahbild und Bodenstruktur (P102, 15.12.2026)
 
 Jorven 15.12.: Der Boden war "nur grün angemalt". Jetzt gibt es Detailstufen (LOD): weit heraus wenig, nah Gras, Blumen und Steine.

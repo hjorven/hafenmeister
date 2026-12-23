@@ -56,6 +56,34 @@ export function waehleThema(lage) {
   return { meer, id: THEMEN[meer][tz] ? tz : 'mittag', ruhig: false };
 }
 
+/**
+ * Knoten trennen, sobald alle Klangquellen darunter verklungen sind (ohne Quelle gleich). Für Musik und Hafenklang
+ * (W2-30, Welle-1-Fund ton B4): ohne das blieben Hüllkurven, Filter und Panner hängen, die Zahl lebender Knoten wuchs.
+ */
+export function abbauen(knoten) {
+  if (!knoten || !knoten.length) return;
+  const quellen = knoten.filter((n) => typeof n.stop === 'function');
+  let offen = quellen.length;
+  const weg = () => { for (const n of knoten) try { n.disconnect(); } catch (e) { /* egal */ } };
+  if (!offen) { weg(); return; }
+  for (const q of quellen) q.onended = () => { if (--offen === 0) weg(); };
+}
+
+const TAGESZEITEN = ['morgen', 'mittag', 'abend', 'nacht'];
+
+/**
+ * Vorspulen (3x, 8x): der Abend dauert dann nur wenige Sekunden, ein Stück aber 25 bis 70. Statt nach der
+ * Uhrzeit beim Start wählt das nächste Stück unter den Tageszeiten, die seit dem letzten Stück vorbeikamen,
+ * die am längsten nicht gespielte. So kommen Abend und Nacht reihum dran (W2-30, Welle-1-Fund ton B3).
+ * gesehen: Tageszeiten seit dem letzten Stück, zuletzt: { tageszeit: Zeitpunkt des letzten Stücks }
+ */
+export function tageszeitReihum(aktuell, gesehen = [], zuletzt = {}) {
+  const kandidaten = [aktuell, ...TAGESZEITEN.filter((tz) => tz !== aktuell && gesehen.includes(tz))];
+  let beste = aktuell;
+  for (const tz of kandidaten) if ((zuletzt[tz] ?? -Infinity) < (zuletzt[beste] ?? -Infinity)) beste = tz;
+  return beste;
+}
+
 /** Stimmung für Vergleiche: ändert sie sich, ist es ein Wechsel der Lage (Pause wird kürzer). */
 export function stimmungsSchluessel(lage) {
   const w = waehleThema(lage);
@@ -248,15 +276,30 @@ export class MusikMaschine {
     this._saiten = new Map();
     this._akkord = null;
     this._gegen = null;
+    this.tempo = 1;                 // Spieltempo (1, 3, 8): ab 3x wechselt die Tageszeit kein Stück mehr
+    this._gesehen = new Set(['morgen']);
+    this._zuletzt = {};
+  }
+
+  /** Spieltempo aus dem Spiel (game.speed). Pause zählt nicht als Tempo. */
+  setTempo(tempo) {
+    this.tempo = Number.isFinite(tempo) && tempo > 0 ? tempo : 1;
   }
 
   /** Lage setzen (Teilwerte). Ändert sich die Stimmung, endet das Stück am nächsten Abschnitt und die Pause wird kürzer. */
   setLage(teil) {
     Object.assign(this.lage, teil);
+    if (TAGESZEITEN.includes(this.lage.tageszeit)) this._gesehen.add(this.lage.tageszeit);
     const neu = stimmungsSchluessel(this.lage);
     if (neu === this._schluessel) return false;
     const alt = this._schluessel;
     this._schluessel = neu;
+    // Vorspulen: nur Sturm und Fest beenden ein Stück; die Tageszeit holt das nächste Stück reihum nach
+    const nurTageszeit = (k) => TAGESZEITEN.includes(k.split('/')[1]);
+    if (this.tempo > 1 && nurTageszeit(alt) && nurTageszeit(neu)) {
+      if (alt.replace('/ruhig', '') === neu.replace('/ruhig', '')) { this._ruhigWechsel = true; return true; }
+      return false;
+    }
     // Mittag nach Morgen und Nacht nach Abend sind kein Wechsel: das nächste Stück nimmt einfach das neue Thema,
     // das laufende Abendstück spielt zu Ende
     if ((/\/morgen$/.test(alt) && /\/mittag$/.test(neu)) || (/\/abend$/.test(alt) && /\/nacht$/.test(neu))) return false;
@@ -317,7 +360,15 @@ export class MusikMaschine {
   _neuesStueck(t) {
     this.wechsel = false;
     this._ruhigWechsel = false;
-    this.stueck = planeStueck(this.lage, this.rng);
+    const aktuell = this.lage.tageszeit;
+    let lage = this.lage;
+    if (this.tempo > 1 && TAGESZEITEN.includes(aktuell) && TAGESZEITEN.includes(waehleThema(lage).id)) {
+      lage = { ...lage, tageszeit: tageszeitReihum(aktuell, [...this._gesehen], this._zuletzt) };
+    }
+    this._zuletzt[lage.tageszeit] = this.ctx.currentTime;
+    this._gesehen = new Set(TAGESZEITEN.includes(aktuell) ? [aktuell] : []);
+    this.stueck = planeStueck(lage, this.rng);
+    this.stueck.lage = lage;
     this.idx = 0;
     this.naechster = t;
     this._gegen = null;
@@ -325,8 +376,12 @@ export class MusikMaschine {
 
   _ruhigUmstellen() {
     this._ruhigWechsel = false;
-    // Rest des Stücks in der neuen Fassung neu planen, ohne Vorspiel
-    const neu = planeStueck(this.lage, this.rng);
+    // Rest des Stücks in der neuen Fassung neu planen, ohne Vorspiel. Beim Vorspulen kann gerade ein Stück
+    // einer anderen Tageszeit laufen: dann bleibt es, wie es ist.
+    const basis = { ...(this.stueck.lage ?? this.lage), ruhig: !!this.lage.ruhig };
+    if (waehleThema(basis).id !== this.stueck.thema.id) return;
+    const neu = planeStueck(basis, this.rng);
+    neu.lage = basis;
     const rest = neu.takte.filter((x) => x.rolle !== 'intro');
     this.stueck = { ...neu, takte: [...this.stueck.takte.slice(0, this.idx), ...rest] };
   }
@@ -345,7 +400,24 @@ export class MusikMaschine {
 
   // ---- ein Takt ------------------------------------------------------------
 
+  /** Neuer Knoten der laufenden Stimme: wird abgebaut, wenn alle Klangquellen des Takts verklungen sind. */
+  _neu(n) {
+    this._stimme?.push(n);
+    return n;
+  }
+
   _spieleTakt(t, t0) {
+    this._stimme = [];
+    try {
+      this._spieleTaktKnoten(t, t0);
+    } finally {
+      const knoten = this._stimme;
+      this._stimme = null;
+      abbauen(knoten);
+    }
+  }
+
+  _spieleTaktKnoten(t, t0) {
     const e = t.e;
     const hat = (id) => t.instrumente.includes(id);
     const daten = t.daten;
@@ -458,16 +530,15 @@ export class MusikMaschine {
       s = saitePuffer(ctx, mtof(midi), art === 'bass' ? { dauer: 2.2, hell: 0.12, daempf: 0.9975 } : { dauer: 2.6, hell: 0.45, daempf: 0.996 });
       this._saiten.set(key, s);
     }
-    const src = ctx.createBufferSource();
+    const src = this._neu(ctx.createBufferSource());
     src.buffer = s.puffer;
     src.playbackRate.value = s.rate;
-    const g = ctx.createGain();
+    const g = this._neu(ctx.createGain());
     g.gain.value = vol;
     src.connect(g);
     g.connect(this.ziel);
     src.start(t);
     src.stop(t + s.puffer.duration / s.rate);
-    src.onended = () => { try { g.disconnect(); } catch (e) { /* egal */ } };
   }
 
   _melodieNote(instr, t, len, midi) {
@@ -478,7 +549,7 @@ export class MusikMaschine {
   }
 
   _env(dest, t, a, peak, d, hold = 0) {
-    const g = this.ctx.createGain();
+    const g = this._neu(this.ctx.createGain());
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(peak, t + a);
     if (hold > 0) g.gain.setValueAtTime(peak, t + a + hold);
@@ -488,7 +559,7 @@ export class MusikMaschine {
   }
 
   _filter(dest, type, freq, q = 1, gain = 0) {
-    const f = this.ctx.createBiquadFilter();
+    const f = this._neu(this.ctx.createBiquadFilter());
     f.type = type;
     f.frequency.value = freq;
     f.Q.value = q;
@@ -498,7 +569,7 @@ export class MusikMaschine {
   }
 
   _osc(dest, type, f, t, stop, detune = 0) {
-    const o = this.ctx.createOscillator();
+    const o = this._neu(this.ctx.createOscillator());
     o.type = type;
     o.frequency.setValueAtTime(f, t);
     if (detune) o.detune.value = detune;
@@ -509,9 +580,9 @@ export class MusikMaschine {
   }
 
   _vibrato(t, end, f, rate, tiefe, verzoegerung, ziele) {
-    const lfo = this.ctx.createOscillator();
+    const lfo = this._neu(this.ctx.createOscillator());
     lfo.frequency.value = rate;
-    const d = this.ctx.createGain();
+    const d = this._neu(this.ctx.createGain());
     d.gain.setValueAtTime(0, t);
     d.gain.linearRampToValueAtTime(f * tiefe, t + verzoegerung);
     lfo.connect(d);
@@ -527,7 +598,7 @@ export class MusikMaschine {
     const g = this._env(this.ziel, t, 0.06, LAUT.floete, 0.22, hold);
     const end = t + hold + 0.35;
     const o1 = this._osc(g, 'sine', f, t, end);
-    const tri = this.ctx.createGain();
+    const tri = this._neu(this.ctx.createGain());
     tri.gain.value = 0.22;
     tri.connect(g);
     const o2 = this._osc(tri, 'triangle', f, t, end);
@@ -535,7 +606,7 @@ export class MusikMaschine {
     if (this.rauschen?.white) {
       const atem = this._env(this.ziel, t, 0.02, LAUT.floete * 0.18, 0.12);
       const bp = this._filter(atem, 'bandpass', f * 2, 1.5);
-      const src = this.ctx.createBufferSource();
+      const src = this._neu(this.ctx.createBufferSource());
       src.buffer = this.rauschen.white;
       src.connect(bp);
       src.start(t, this.rng() * 2);
@@ -565,19 +636,19 @@ export class MusikMaschine {
     const lp = this._filter(dest, 'lowpass', 2000, 0.8);
     const g = this._env(lp, t, 0.04, peak, 0.15, hold);
     const end = t + hold + 0.25;
-    const amp = ctx.createGain();
+    const amp = this._neu(ctx.createGain());
     amp.gain.value = 0.85;
     amp.connect(g);
-    const lfo = ctx.createOscillator();
+    const lfo = this._neu(ctx.createOscillator());
     lfo.frequency.value = 5.4;
-    const tiefe = ctx.createGain();
+    const tiefe = this._neu(ctx.createGain());
     tiefe.gain.value = 0.12;
     lfo.connect(tiefe);
     tiefe.connect(amp.gain);
     lfo.start(t);
     lfo.stop(end);
     this._osc(amp, 'square', f, t, end, -6);
-    const saw = ctx.createGain();
+    const saw = this._neu(ctx.createGain());
     saw.gain.value = 0.6;
     saw.connect(amp);
     this._osc(saw, 'sawtooth', f, t, end, 6);
@@ -638,7 +709,7 @@ export class MusikMaschine {
     const end = ta + len + 0.8;
     this._osc(g, 'sine', mtof(m), ta, end);
     // Oberton, damit man ihn auch aus kleinen Handy-Lautsprechern ahnt
-    const o = this.ctx.createGain();
+    const o = this._neu(this.ctx.createGain());
     o.gain.value = 0.35;
     o.connect(g);
     this._osc(o, 'triangle', mtof(m + 12), ta, end);
@@ -654,7 +725,7 @@ export class MusikMaschine {
       const tt = t0 + s * e;
       const g = this._env(this.ziel, tt, 0.004, v, 0.07);
       const hp = this._filter(g, 'highpass', 7000, 0.7);
-      const src = this.ctx.createBufferSource();
+      const src = this._neu(this.ctx.createBufferSource());
       src.buffer = this.rauschen.white;
       src.connect(hp);
       src.start(tt, this.rng() * 2);

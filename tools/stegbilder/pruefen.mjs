@@ -16,6 +16,7 @@
 //                 naeher als eine halbe Breite plus Abstand an Land, Steg, Boot oder Pfahl zu kommen.
 import { punkt, warteplaetze } from '../../web/js/render/landschaft/gelaende.js';
 import { region } from '../../web/js/render/landschaft/regionen.js';
+import { beiFormwechsel } from '../../web/js/render/landschaft/formen.js';
 import {
   K, rechteck, streckenFlaeche, kreis, schneiden, begrenzung, punktInPolygon, richtungsVektor, aufLinie,
 } from './geometrie.mjs';
@@ -112,7 +113,10 @@ export function stegFlaechen(st) {
   return out;
 }
 
+// Der Speicher gilt für eine Küste: beim Wechsel (formSetzen) leert er sich, sonst prüft eine zweite Küste mit den
+// Tiefen der ersten (erzeugen.mjs --pruefen --kuesten).
 const tiefeCache = new Map();
+beiFormwechsel(() => tiefeCache.clear());
 function tiefeBei(x, y, stufe, reg) {
   const key = `${stufe}|${reg}|${Math.round(x * 2)}|${Math.round(y * 2)}`;
   let v = tiefeCache.get(key);

@@ -25,6 +25,9 @@ export function abgleichen(v) {
     // nach dem Laden eines Spielstands sind sie weg (PR 108).
     for (const [id, e] of [...boats]) if (!ids.has(id) && (sprung || (!e.faehrt && !e.draussen)) && (laden || !e.abgerechnet)) entferne(id);
     for (const info of liste) {
+      // Nach dem Laden: Wer noch auf der Anfahrt war, fährt von See neu an statt an der Boje aufzutauchen
+      // (W2-33, Welle 1 speichern C1). Die Spielregeln haben es nicht an die Boje gesetzt (sim.settleWaiting).
+      if (laden && !sprung && info.anfahrt && !info.platz && !boats.has(info.id)) { game.emit('boot-kommt', info); continue; }
       const e = erzeuge(info);
       e.info = { ...e.info, ...info };
       e.faehrt = false;

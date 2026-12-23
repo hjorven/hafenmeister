@@ -28,6 +28,15 @@ const FLUG_MAX = 48;           // so viele Münzen fliegen höchstens gleichzeit
 const FLUG_R = 0.42;           // Halbmesser einer fliegenden Münze in Metern
 const MUENZE_PX = 15;          // so viele Bildpunkte breit ist eine fliegende Münze mindestens
 const jetzt = () => performance.now() / 1000;
+const KASSE_WEG_ABSTAND = 1.6;   // so viele Meter bleiben Kasse und Schlange vom Rand eines Wegs weg
+
+// Abstand eines Punkts (x, z) zur Strecke w.a - w.b (Weltmeter)
+function abstandStrecke(x, z, w) {
+  const ax = w.a.x, az = w.a.z, dx = w.b.x - ax, dz = w.b.z - az;
+  const l2 = dx * dx + dz * dz;
+  const k = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
+  return Math.hypot(x - ax - k * dx, z - az - k * dz);
+}
 
 // Meter je Bildpunkt an einem Weltpunkt (orthografisch: überall gleich, Perspektive: nach Abstand)
 function meterJePixel(cam, p, bildH) {
@@ -189,6 +198,10 @@ export function init(game) {
   let anzeige = 0;     // gezeigte Füllung (läuft der echten weich nach)
   let ziel = 0;
   let wackeln = 0;     // Stärke des Wackelns, klingt ab
+  let leuchtet = 0;    // Aufleuchten statt Wackeln bei "Weniger Bewegung"
+  const ruhig = () => !!game.ruhig?.();
+  // Materialien des Gehäuses (nicht Gold und Haut: Münzen und Figuren leuchten nicht mit)
+  const LEUCHT = [M.holz, M.holzDunkel, M.blech, M.band, M.gruen, M.gruenHell, M.stahl, M.stahlHell, M.messing];
   let erscheinen = 1;  // 0 bis 1 beim Wechsel der Kasse
   let text = null;     // { sp, t0 }
 
@@ -199,6 +212,16 @@ export function init(game) {
   function trocken(x, z, versuche) {
     for (const [dx, dz] of versuche) if (!wasser(x + dx, z + dz)) return { x: x + dx, z: z + dz };
     return null;
+  }
+  // Wegstücke der Landschaft (game.landschaft.wege, Weltmeter) als Strecken mit halber Breite
+  function wegStuecke() {
+    const liste = [];
+    for (const w of game.landschaft?.wege ?? []) {
+      if (w?.typ === 'mole' || !Array.isArray(w?.punkte)) continue;
+      const r = (w.breite || 2) / 2;
+      for (let i = 1; i < w.punkte.length; i++) liste.push({ a: w.punkte[i - 1], b: w.punkte[i], r });
+    }
+    return liste;
   }
   function ortSuchen() {
     if (ortFn) { try { return ortFn(); } catch { return null; } }
@@ -212,8 +235,15 @@ export function init(game) {
       const andere = items.filter((i) => i !== it && i.mesh?.parent && i.p).map((i) => new THREE.Box3().setFromObject(i.mesh).expandByScalar(1.5));
       const frei = (x, z) => !wasser(x, z) && !andere.some((bx) => x > bx.min.x && x < bx.max.x && z > bx.min.z && z < bx.max.z);
       const vorn = _box.min.z + 0.9;
-      for (const [x, z] of [[_box.max.x + 1.8, vorn], [_box.min.x - 1.8, vorn], [_box.max.x + 1.8, vorn + 2], [_box.min.x - 1.8, vorn + 2]]) {
-        if (frei(x, z) && frei(x, z + 4)) return { x, z, y: hoehe(x, z), gebaeude: id };
+      // Nicht auf einen Weg (Welle 1 buero C3: der Tresor stand mitten auf dem Zugang zwischen Büro und Mast):
+      // Kasse samt Schlange der Figuren (landeinwärts bis 7 m) hält Abstand zu jedem Weg der Landschaft.
+      const wege = wegStuecke();
+      const neben = (x, z) => wege.some((w) => abstandStrecke(x, z, w) < w.r + KASSE_WEG_ABSTAND);
+      const passt = (x, z, wegFrei) => frei(x, z) && frei(x, z + 4) && (!wegFrei || (!neben(x, z) && !neben(x - 1.3, z + 3.5)));
+      const orte = [[_box.max.x + 1.8, vorn], [_box.min.x - 1.8, vorn], [_box.max.x + 1.8, vorn + 2], [_box.min.x - 1.8, vorn + 2],
+        [_box.max.x + 1.8, vorn + 4], [_box.min.x - 1.8, vorn + 4], [_box.max.x + 1.2, _box.min.z - 1.6], [_box.min.x - 1.2, _box.min.z - 1.6]];
+      for (const wegFrei of [true, false]) {
+        for (const [x, z] of orte) if (passt(x, z, wegFrei)) return { x, z, y: hoehe(x, z), gebaeude: id };
       }
     }
     // Stufe 1 ohne Bude: an der Wurzel der Stege, wo auch der Rundgang des Hafenmeisters beginnt
@@ -353,7 +383,21 @@ export function init(game) {
     wackeln = Math.max(wackeln, 0.6);
     if (!f.erste) return;
     const el = geldEl();
-    if (el) { el.classList.remove('kasse-klimper'); void el.offsetWidth; el.classList.add('kasse-klimper'); }
+    if (el) {
+      const klasse = ruhig() ? 'kasse-leuchten' : 'kasse-klimper';
+      el.classList.remove('kasse-klimper', 'kasse-leuchten');
+      void el.offsetWidth;
+      el.classList.add(klasse);
+      if (!el.dataset.kasseEnde) {
+        el.dataset.kasseEnde = '1';
+        el.addEventListener('animationend', (ev) => {
+          if (ev.animationName === 'kasse-klimper' || ev.animationName === 'kasse-leuchten') el.classList.remove('kasse-klimper', 'kasse-leuchten');
+        });
+      }
+      // ohne Bewegung (Animation abgeschaltet) kommt kein animationend: dann nach der Dauer entfernen
+      clearTimeout(el.kasseUhr);
+      el.kasseUhr = setTimeout(() => el.classList.remove('kasse-klimper', 'kasse-leuchten'), 600);
+    }
     const s = aufSchirm(einwurf(_v));
     if (s && jetzt() - letzterTon > 0.25) {
       letzterTon = jetzt();
@@ -434,9 +478,16 @@ export function init(game) {
     wackeln = Math.max(0, wackeln - dt * 2.5);
     erscheinen = Math.min(1, erscheinen + dt * 1.6);
     const e = erscheinen < 1 ? 1 - Math.pow(1 - erscheinen, 3) * Math.cos(erscheinen * 9) : 1;
-    const w = Math.sin(t * 38) * wackeln;
+    // "Weniger Bewegung" (game.ruhig(), Welle 1 barriere B1/N3): kein Wackeln, die Kasse leuchtet kurz auf
+    const still = ruhig();
+    const w = still ? 0 : Math.sin(t * 38) * wackeln;
     koerper.scale.set(GROESSE * e * (1 + w * 0.06), GROESSE * e * (1 - w * 0.08), GROESSE * e * (1 + w * 0.06));
     koerper.rotation.z = w * 0.06;
+    const glanz = still ? Math.ceil(wackeln * 3) / 3 * 0.45 : 0;   // in drei Stufen, Pixel-Stil
+    if (glanz !== leuchtet) {
+      leuchtet = glanz;
+      for (const m of LEUCHT) m.emissive.setRGB(glanz, glanz * 0.8, glanz * 0.3);
+    }
 
     // Fliegende Münzen: mindestens MUENZE_PX groß auf dem Bildschirm, sonst sieht man sie
     // herausgezoomt (Handy, ganzer Hafen) nicht; nah dran behalten sie ihre echte Größe
@@ -504,14 +555,19 @@ export function init(game) {
     if (figKoerper.instanceColor) figKoerper.instanceColor.needsUpdate = true;
   }
 
-  // Klimpern an der Geldanzeige, wenn Münzen in der Kasse landen
+  // Klimpern an der Geldanzeige, wenn Münzen in der Kasse landen. Kein display in der Regel: die Statuszeile
+  // setzt #money auf flex, sonst hat das Münzsymbol (#money::before) keine Fläche und verschwand nach der ersten
+  // Einnahme bis zum Neuladen (Welle 1 anlegen B1, cozy B1). Die Klasse geht nach der Bewegung wieder weg.
+  // "Weniger Bewegung" (game.ruhig()): Aufleuchten statt Hüpfen.
   if (!document.getElementById('kasse-stil')) {
     const s = document.createElement('style');
     s.id = 'kasse-stil';
     s.textContent = `
       @keyframes kasse-klimper { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
-      #money.kasse-klimper { animation: kasse-klimper 0.28s ease-out; display: inline-block; }
-      @media (prefers-reduced-motion: reduce) { #money.kasse-klimper { animation: none; } }
+      @keyframes kasse-leuchten { 0% { filter: none; } 30% { filter: brightness(1.25) drop-shadow(0 0 3px #f5c542); } 100% { filter: none; } }
+      #money.kasse-klimper { animation: kasse-klimper 0.28s ease-out; }
+      #money.kasse-leuchten { animation: kasse-leuchten 0.4s steps(3, end); }
+      @media (prefers-reduced-motion: reduce) { #money.kasse-klimper { animation: kasse-leuchten 0.4s steps(3, end); } }
     `;
     document.head.append(s);
   }

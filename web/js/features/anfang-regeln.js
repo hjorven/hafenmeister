@@ -294,9 +294,23 @@ function strandSchritt(state, events) {
 
 // ---------------------------------------------------------------- Gastboote nur mit Box
 
-/** Boote, die gerade Platz an den Boxen brauchen (liegend, wartend, an der Boje). */
-function gaesteDa(state) {
-  return Object.values(state.boats).filter((b) => !b.stationed && (b.status === 'moored' || b.status === 'waiting')).length;
+/**
+ * Boxen, die gerade nicht frei sind, plus Boote, die noch auf eine warten (an der Boje). Eine Box zählt auch als
+ * belegt, solange ihr Gast noch ablegt (state.leaving, sim.isFree): departBoat löscht den abreisenden Gast schon aus
+ * state.boats, die Box wird aber erst frei, wenn das Boot heraus ist (W2-19, Welle 1 s01 F3). Sonst kam am Morgen
+ * ein Boot zu viel herein und fuhr nach einer Weile wieder weg.
+ */
+export function gaesteDa(state) {
+  const s = m(state);
+  const inBoxen = (s?.boxen ?? []).filter((id) => !sim.isFree(state, id)).length;
+  const imBoxen = new Set(s?.boxen ?? []);
+  let sonst = 0;
+  for (const b of Object.values(state.boats)) {
+    if (b.stationed) continue;
+    if (b.status === 'waiting') sonst++;
+    else if (b.status === 'moored' && !imBoxen.has(b.berthId)) sonst++;
+  }
+  return inBoxen + sonst;
 }
 
 /** Holt das nächste Boot des Tages nach vorn, wenn eine Box frei ist (Box gekauft, Gast abgereist). */
@@ -335,6 +349,12 @@ export function haengeEin(addHook) {
     strandSchritt(state, events);
     autoMuenzen(state, events);
     if (ziel(state).fertig) events.push(...abschliessen(state));
+  });
+  // In Stufe 0 gibt es kein Baumenü: Gäste wünschen sich nichts, was man nicht bauen kann (W2-19, s01 F16).
+  // Verbraucht keinen Zufall, ändert nur die Wünsche des neuen Boots.
+  addHook('arrival', ({ state, boat }) => {
+    if (!aktiv(state) || !boat?.wishes?.length) return;
+    boat.wishes = [];
   });
   addHook('eveningTick', ({ state, events }) => {
     if (!aktiv(state)) return;

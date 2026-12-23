@@ -37,7 +37,7 @@ function waitingBoat(s, props = {}) {
 }
 
 test('Ring: Farbe nach Dritteln, nie leer solange Geduld bleibt, ruht grau', () => {
-  assert.deepEqual(ringZustand(30, 30), { anteil: 1, schritt: RING_SCHRITTE, farbe: 'gruen', eilig: false });
+  assert.deepEqual(ringZustand(30, 30), { anteil: 1, schritt: RING_SCHRITTE, farbe: 'gruen', eilig: false, gestrichelt: false });
   assert.equal(ringZustand(20.5, 30).farbe, 'gruen');
   assert.equal(ringZustand(20, 30).farbe, 'gelb', 'genau zwei Drittel ist schon gelb');
   assert.equal(ringZustand(10.5, 30).farbe, 'gelb');

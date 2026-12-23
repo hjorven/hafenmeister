@@ -90,9 +90,11 @@ export async function promptInstall() {
   return outcome === 'accepted' ? 'angenommen' : 'abgelehnt';
 }
 
+// W2-33 (Welle 1 speichern A1): Die App vom Home-Bildschirm hat auf iPhone und iPad einen eigenen Speicher,
+// getrennt von Safari (WebKit Bug 181849). Der Text verspricht darum keine Mitnahme, sondern sagt den Weg.
 export const IOS_INSTALL_TEXT =
-  'Im Safari unten auf Teilen tippen, dann "Zum Home-Bildschirm". ' +
-  'Als App bleibt dein Spielstand erhalten, auch wenn du länger nicht spielst.';
+  'Als App: In Safari unten auf Teilen tippen, dann "Zum Home-Bildschirm". Die App hat einen eigenen Speicher. '
+  + 'Tippe vorher hier auf "Hafen mitnehmen" und in der App auf "Hafen einfügen", dann zieht dein Hafen mit um.';
 
 // ---------------------------------------------------------------------------
 // Service Worker

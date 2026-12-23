@@ -1,0 +1,12 @@
+---
+datum: 23.12.2026
+---
+- Die Begrüßung "Ein Poller am Strand" liegt am Rand statt über den Schildern, ist auch am Handy quer ganz zu sehen und hält die Zeit an, bis man "Los geht's" tippt. Enter, Esc, Leertaste oder ein Tipp daneben schließen sie, und solange sie steht, kommt keine andere Meldung dazwischen.
+- Kleine Fähnchen zeigen beim ersten Mal, wo der Steg entsteht, dass der Verleih Geld bringt und wo Kanus anlegen.
+- Der erste Spieltag ist immer freundlich: kein Regen.
+- Das Steg-Schild zeigt wieder "Box 12 €" ohne "null". Ist es aus dem Bild gerutscht, steht am Rand ein Zeiger "Steg" (auch für den wartenden Gast), ein Tipp fährt hin.
+- Münzen am Strand lassen sich wie im ganzen Spiel auch mit einem Strich einsammeln.
+- Der Laden am Bollerwagen liegt am Handy quer rechts am Rand und hochkant über der Zeitsteuerung; ist alles gekauft, verschwindet das Schild "Kaufen".
+- Das zweite Ruderboot liegt im Wasser statt an Land, Schilder weichen sich zur Seite aus, die Preisflugzahl verdeckt den Preis nicht mehr.
+- In Stufe 0 kommen keine Gastboote mehr, für die keine Box frei ist, und Gäste wünschen sich nichts, was man dort noch nicht bauen kann.
+- Nach Stufe 0 rudern die Ruderboote zum neuen Bootsverleih hinüber, und der Bollerwagen rollt davon, sobald die Bude des Hafenmeisters steht.

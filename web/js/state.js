@@ -147,6 +147,21 @@ function tiefPruefen(data) {
     hoechste = Math.max(hoechste, b.id);
   }
   if (!Number.isInteger(data.nextId) || data.nextId <= hoechste) data.nextId = Math.floor(hoechste) + 1;
+  // Bauwerke (W2-33, Welle 1 speichern C2): Stufen sind ganze Zahlen 0 bis 20. Eine kaputte Stufe ('x', -1, 2.5)
+  // warf vorher still Gäste aus ihren Boxen (die Bauten galten als nicht gebaut). Lesbare Zahlen werden
+  // gerundet und begrenzt, Unlesbares gilt als gebaut (Stufe 1): lieber ein Steg zu viel als Gäste ohne Box.
+  for (const [id, stufe] of Object.entries(data.buildings)) {
+    if (Number.isInteger(stufe) && stufe >= 0 && stufe <= 20) continue;
+    const n = typeof stufe === 'boolean' ? Number(stufe) : Number(stufe);
+    data.buildings[id] = Number.isFinite(n) && typeof stufe !== 'object' ? Math.max(0, Math.min(20, Math.round(n))) : 1;
+    if (typeof console !== 'undefined') console.info(`Spielstand geprüft: Bauwerk ${id} hatte die Stufe ${JSON.stringify(stufe)}, jetzt ${data.buildings[id]}`);
+  }
+  // Module (C3): jedes Modul hat ein eigenes Objekt; was kein Objekt ist, startet leer (das Modul legt neu an)
+  for (const [name, wert] of Object.entries(data.modules)) {
+    if (istObjekt(wert) || wert == null) continue;
+    data.modules[name] = {};
+    if (typeof console !== 'undefined') console.info(`Spielstand geprüft: Modul ${name} war beschädigt und startet neu`);
+  }
   for (const [platz, id] of Object.entries(data.berths)) {
     if (!data.boats[id]) delete data.berths[platz];
   }

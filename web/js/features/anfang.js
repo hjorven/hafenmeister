@@ -17,6 +17,7 @@
 //   einstiegWartet()   true, solange noch keine Box steht (features/einstieg.js)
 //   kaufen(), verleihen(), muenze(nr), ding(id)   wie ein Antippen (auch für Tests)
 //   lage()             Weltpunkte: { poller, wagen, ruderboote, stegEnde } (Tests, Vorschaubilder)
+//   grussOffen(), grussZu()  Begrüßung "Ein Poller am Strand" (hält die Zeit an, bis sie zu ist)
 // Zum Ausprobieren: neues Spiel an der Ostsee, oder ?stufe0=aus für den alten Start mit fertigem Steg.
 import * as R from './anfang-regeln.js';
 import { regelnBereit } from './regeln-bereit.js';
@@ -46,11 +47,23 @@ body.hm-stufe0 #btn-build, body.hm-stufe0 #bau-tipp { display: none !important; 
   font: 15px/18px var(--hm-pixel, 'Pixelify Sans', monospace); color: #24364a; background: #f4efe2;
   box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); }
 .hm-af[hidden] { display: none; }
-.hm-af::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -5px; border: 5px solid transparent; border-top-color: #24364a; border-bottom: 0; }
+.hm-af::after { content: ''; position: absolute; left: calc(50% + var(--hm-af-pfeil, 0px)); bottom: -8px; margin-left: -5px; border: 5px solid transparent; border-top-color: #24364a; border-bottom: 0; }
 .hm-af small { font-size: 12px; color: #5a6a7c; }
 .hm-af.knapp { color: #8a95a3; }
 .hm-af.knapp .hm-pixelbild { opacity: .55; }
-.hm-af.muenze { background: #fde49a; animation: hm-af-wippen 1s steps(4, jump-none) infinite; }
+.hm-af.muenze { background: #fde49a; animation: hm-af-wippen 1s steps(4, jump-none) infinite; touch-action: none; }
+.hm-af-fahne { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; padding: 1px 6px 2px;
+  font: 12px/15px var(--hm-pixel, 'Pixelify Sans', monospace); color: #fffaf0; background: rgba(36, 54, 74, .9); }
+.hm-af-fahne[hidden] { display: none; }
+.hm-af-fahne.frei::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -4px; border: 4px solid transparent; border-top-color: rgba(36, 54, 74, .9); border-bottom: 0; }
+.hm-af-zeiger { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 4px;
+  min-height: 36px; min-width: 44px; padding: 2px 8px 3px 6px; border: 0; border-radius: 0; white-space: nowrap; touch-action: manipulation;
+  font: 13px/16px var(--hm-pixel, 'Pixelify Sans', monospace); color: #24364a; background: #fffaf0;
+  box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); transform: translate(-50%, -50%); }
+.hm-af-zeiger[hidden] { display: none; }
+.hm-af-zeiger .spitze { display: block; flex: none; width: 12px; height: 12px; background: #24364a;
+  clip-path: polygon(0 8%, 100% 50%, 0 92%, 22% 50%); transform: rotate(var(--hm-af-winkel, 0deg)); }
+.hm-af-zeiger:focus-visible { outline: 3px dashed #f2c14e; outline-offset: 2px; }
 .hm-af.gast { background: #fffaf0; animation: hm-af-wippen 1.2s steps(4, jump-none) infinite; }
 .hm-af.steg { background: #fffaf0; box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); }
 .hm-af.steg.knapp { box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); }
@@ -59,7 +72,7 @@ body.hm-stufe0 #btn-build, body.hm-stufe0 #bau-tipp { display: none !important; 
 .hm-af:focus-visible { outline: 3px dashed #f2c14e; outline-offset: 2px; }
 @keyframes hm-af-wippen { 0%, 100% { margin-top: 0; } 50% { margin-top: -3px; } }
 @keyframes hm-af-nein { 0%, 100% { margin-left: 0; } 25% { margin-left: -5px; } 75% { margin-left: 5px; } }
-.hm-af-laden { position: absolute; pointer-events: auto; z-index: 8; min-width: 220px; padding: 8px 10px 10px; background: #fffaf0;
+.hm-af-laden { position: absolute; pointer-events: auto; z-index: 8; min-width: 220px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 8px 10px 10px; background: #fffaf0;
   color: #24364a; font: 14px/18px var(--hm-pixel, 'Pixelify Sans', monospace); box-shadow: 0 0 0 2px #24364a, 3px 4px 0 2px rgba(20,32,48,.3); }
 .hm-af-laden[hidden] { display: none; }
 .hm-af-laden h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
@@ -69,19 +82,28 @@ body.hm-stufe0 #btn-build, body.hm-stufe0 #bau-tipp { display: none !important; 
 .hm-af-laden button span small { display: block; font-size: 12px; color: #5a6a7c; }
 .hm-af-laden button:disabled { cursor: default; color: #8a95a3; }
 .hm-af-laden button.gekauft { background: #e6f1e4; }
-.hm-af-gruss { position: absolute; left: 50%; top: max(18%, 210px); transform: translateX(-50%); pointer-events: auto; z-index: 9;
-  width: min(360px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 14px 10px; background: var(--hm-papier, #fffaf0);
+/* Begrüßung: Lage rechnet grussLegen() (oben unter der Statuszeile, Handy quer rechts am Rand), nie über den Schildern;
+   wird sie zu niedrig, rollt der Text und "Los geht's" bleibt immer sichtbar (W2-19) */
+.hm-af-gruss { position: absolute; left: 50%; top: 64px; pointer-events: auto; z-index: 9; display: flex; flex-direction: column;
+  width: min(360px, calc(100% - 24px)); box-sizing: border-box; padding: 10px 14px 10px; background: var(--hm-papier, #fffaf0);
   color: #24364a; font: var(--hm-s, 15px)/1.4 var(--hm-pixel, 'Pixelify Sans', monospace); box-shadow: 0 0 0 2px #24364a, 3px 4px 0 2px rgba(20,32,48,.3); }
 .hm-af-gruss[hidden] { display: none; }
+.hm-af-gruss .text { overflow-y: auto; overscroll-behavior: contain; min-height: 0; flex: 1 1 auto; }
+.hm-af-gruss .knoepfe { flex: none; }
+.hm-af-gruss .klein { font-size: 13px; color: #5a6a7c; }
+.hm-af-gruss.eng { padding: 6px 12px 8px; line-height: 1.3; }
+.hm-af-gruss.eng .titel { margin: 0 0 3px; }
+.hm-af-gruss.eng .knoepfe { margin-top: 6px; }
 .hm-af-gruss .ober { font-size: 13px; color: #5a6a7c; }
 .hm-af-gruss .titel { font-size: calc(var(--hm-s, 15px) + 3px); font-weight: 600; margin: 2px 0 6px; }
 .hm-af-gruss p { margin: 0; }
-.hm-af-gruss .knoepfe { display: flex; justify-content: flex-end; margin-top: 10px; }
+.hm-af-gruss .knoepfe { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
 .hm-af-gruss button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 0; cursor: pointer; font: inherit;
   background: var(--hm-meer, #23897d); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); }
 .hm-af-flug { position: absolute; pointer-events: none; transform: translate(-50%, -50%); padding: 1px 5px 2px;
   font: 14px/16px var(--hm-pixel, 'Pixelify Sans', monospace); color: #24364a; background: #fde49a;
   box-shadow: 0 0 0 2px #24364a; animation: hm-af-steigen 1.4s steps(14, jump-none) forwards; }
+.hm-af-flug.seitlich { transform: translate(0, -50%); }
 @keyframes hm-af-steigen { 0% { opacity: 0; margin-top: 4px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; margin-top: -24px; } 100% { opacity: 0; margin-top: -32px; } }
 @media (prefers-reduced-motion: reduce) { .hm-af.muenze, .hm-af.gast { animation: none; } }
 body.hm-ruhig .hm-af.muenze, body.hm-ruhig .hm-af.gast { animation: none; }
@@ -99,6 +121,10 @@ function el(tag, attrs = {}, ...kids) {
   return e;
 }
 const bild = (name, g = 20) => { try { return pixelBild(name, g); } catch { return null; } };
+/** Wie replaceChildren, aber ohne leere Teile (null/undefined/false würden sonst als Text erscheinen). */
+export function kinder(e, ...teile) {
+  e.replaceChildren(...teile.flat().filter((t) => t != null && t !== false));
+}
 
 // ---------------------------------------------------------------- Steglinie (Planeinheiten)
 export function aufLinie(pts, x, y) {
@@ -207,7 +233,14 @@ export async function init(game) {
     const poller = [anLand(quer2(w0, 3.2)), anLand(quer2(w0, 7.4))].map((p) => vor(p, -0.4));
     const wagen = anLand(vor(quer2(w0, 5.2), -3.5));
     const wagenLand = vor(wagen, -1.2);
-    const ruderHeim = [0, 1].map((b) => vor(anLand(quer2(w0, 11 + b * 3.2)), 1.4));
+    // Von Land bis an die Wasserkante (höchstens 30 m), dann ein Stück hinein: so liegt jedes Boot im Flachwasser,
+    // auch wenn das Ufer neben dem Steg weiter draußen liegt (W2-19, s01 F6: zweites Ruderboot lag an Land)
+    const insWasser = (p, m) => {
+      let q = anLand(p);
+      for (let i = 0; i < 120 && !wasser(q.x, q.z); i++) q = vor(q, 0.25);
+      return vor(q, m);
+    };
+    const ruderHeim = [0, 1].map((b) => insWasser(quer2(w0, 11 + b * 3.2), 1.4));
     // Runde auf dem See: Mittelpunkt und Halbmesser, die ganz im Wasser liegen
     const runden = ruderHeim.map((h) => {
       for (const [weit, r] of [[16, 6], [12, 5], [9, 4], [6, 2.5]]) {
@@ -217,7 +250,7 @@ export async function init(game) {
       }
       return { c: vor(h, 4), r: 1.5 };
     });
-    const kanuPlatz = poller.map((p) => vor(p, 2.4));
+    const kanuPlatz = poller.map((p) => { const k = vor(p, 2.4); return wasser(k.x, k.z) ? k : insWasser(p, 1.2); });
     lage = { pts, gesamt, s0, sBox, ins, quer, seite, poller, wagen: wagenLand, ruderHeim, runden, kanuPlatz };
     return lage;
   }
@@ -364,10 +397,15 @@ export async function init(game) {
     teile.gast = figur(2);
     gruppe.add(teile.gast);
     for (const k of kanus.values()) gruppe.add(k.obj);
-    sichtbarkeit();
+    sichtbarkeit(true);
   }
 
-  function sichtbarkeit() {
+  // Nach Stufe 0 (W2-19, s01 F17): Der Bollerwagen ist das erste Hafenbüro und rollt davon, sobald die Bude des
+  // Hafenmeisters steht. Die Ruderboote sind der Bootsverleih der Stufe 0 ("Ruderboote am Strand"): wird der
+  // Bootsverleih gebaut, rudern sie hinüber (oder aufs Wasser hinaus, wenn der Weg über Land ginge) und sind weg.
+  let wagenWeg = null;   // Sekunden seit dem Wegrollen
+  let umzug = null;      // { t, wege: [[Punkte] je Boot], dauer }
+  function sichtbarkeit(sofort = false) {
     const s = st();
     const a = s?.modules?.anfang;
     const war = !!a;
@@ -376,13 +414,78 @@ export async function init(game) {
     const d = a.dinge ?? {};
     teile.poller[1].visible = !!d.poller2;
     // Der Bollerwagen ist das erste Hafenbüro: er bleibt, bis die Bude des Hafenmeisters steht (Stufe 2)
-    teile.wagen.visible = (s.office ?? 0) < 1;
+    const wagenSoll = (s.office ?? 0) < 1;
+    if (wagenSoll) { teile.wagen.visible = true; wagenWeg = null; }
+    else if (wagenWeg == null) {
+      if (!sofort && teile.wagen.visible && !R.aktiv(s)) wagenWeg = 0;   // rollt im Bild davon
+      else teile.wagen.visible = false;
+    }
+    if (!R.aktiv(s) && !a.umzug && (game.services?.stufeVon?.('bootsverleih') ?? 0) >= 1) {
+      if (sofort) a.umzug = true; else ruderUmzug();
+    }
     // Gibt es die Kasse aus P97, ist sie die Blechdose (eigene Münzen, Füllung); unsere bleibt dann weg
     const dose = teile.wagen.getObjectByName('blechdose');
     if (dose) dose.visible = !game.kasse;
     teile.ring.visible = !!d.rettungsring;
     teile.laterne.visible = !!d.laterne;
-    teile.ruder[1].visible = !!d.ruderboot2;
+    teile.ruder[0].visible = !a.umzug || !!umzug;
+    teile.ruder[1].visible = !!d.ruderboot2 && (!a.umzug || !!umzug);
+  }
+  function ruderUmzug() {
+    const s = st();
+    const a = s?.modules?.anfang;
+    const l = berechneLage();
+    if (!a || a.umzug || !l) return;
+    a.umzug = true;
+    baldSichern();
+    const verleih = game.scene?.getObjectByName?.('service-bootsverleih');
+    const wege = l.ruderHeim.map((h) => {
+      const raus = { x: h.x + l.ins.x * 6, z: h.z + l.ins.z * 6 };
+      if (verleih) {
+        // Wasserstelle am Verleih: von dort Richtung Strand, bis Wasser kommt
+        const v = verleih.getWorldPosition(new THREE.Vector3());
+        let t = { x: v.x, z: v.z };
+        const d = Math.hypot(raus.x - v.x, raus.z - v.z) || 1;
+        for (let i = 0; i < 80 && !wasser(t.x, t.z); i++) t = { x: t.x + (raus.x - v.x) / d * 0.5, z: t.z + (raus.z - v.z) / d * 0.5 };
+        if (wasser(t.x, t.z) && wegFrei(raus, t)) return [h, raus, t];
+      }
+      return [h, raus, { x: h.x + l.ins.x * 45, z: h.z + l.ins.z * 45 }];
+    });
+    const laenge = (w) => w.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - w[i].x, p.z - w[i].z), 0);
+    umzug = { t: 0, wege, dauer: Math.min(40, Math.max(8, Math.max(...wege.map(laenge)) / 2.2)) };
+    sichtbarkeit();
+  }
+  function umzugSchritt(dt, jetzt) {
+    if (!umzug) return;
+    umzug.t += dt;
+    const u = Math.min(1, umzug.t / umzug.dauer);
+    umzug.wege.forEach((w, b) => {
+      const o = teile.ruder[b];
+      if (!o?.visible) return;
+      const ganz = w.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - w[i].x, p.z - w[i].z), 0);
+      let rest = u * ganz;
+      let p = w[w.length - 1], r = { x: 1, z: 0 };
+      for (let i = 0; i < w.length - 1; i++) {
+        const len = Math.hypot(w[i + 1].x - w[i].x, w[i + 1].z - w[i].z) || 1e-6;
+        r = { x: w[i + 1].x - w[i].x, z: w[i + 1].z - w[i].z };
+        if (rest <= len) { p = { x: w[i].x + r.x * rest / len, z: w[i].z + r.z * rest / len }; break; }
+        rest -= len;
+      }
+      o.position.set(p.x, 0, p.z);
+      blickAufs(o, r);
+      const ruderer = o.getObjectByName('ruderer');
+      if (ruderer) ruderer.visible = true;
+      animateBoat(o, jetzt, { speed: 1.2, moored: false });
+    });
+    if (u >= 1) { umzug = null; sichtbarkeit(); }
+  }
+  function wagenSchritt(dt) {
+    if (wagenWeg == null || !teile.wagen?.visible || !lage) return;
+    wagenWeg += dt;
+    const m = Math.min(16, wagenWeg * 2.2);
+    const p = { x: lage.wagen.x - lage.ins.x * m, z: lage.wagen.z - lage.ins.z * m };
+    aufBoden(teile.wagen, p);
+    if (m >= 16) { teile.wagen.visible = false; wagenWeg = null; }
   }
 
   // Ruderboot: am Strand oder auf seiner Runde (Fortschritt aus der Spieluhr der Regeln)
@@ -489,29 +592,101 @@ export async function init(game) {
     return { x: rc.left - rr.left + (_v.x + 1) / 2 * rc.width, y: rc.top - rr.top + (1 - _v.y) / 2 * rc.height };
   }
   const belegt = [];   // Schilder dieses Bildes (setze)
-  function setze(knopf, p, hoehe = 2) {
-    if (!p) { knopf.hidden = true; return; }
-    const s = aufSchirm(p.x, (p.y ?? 0) + hoehe, p.z);
-    const drin = !!s && s.x > -20 && s.y > 10 && s.x < (rr?.width ?? 0) + 20 && s.y < (rr?.height ?? 0) + 40;
-    knopf.hidden = !drin;
-    if (!drin) return;
-    // Schilder dürfen sich nicht verdecken (Handy, weit herausgezoomt): das spätere rückt nach oben
-    const w = knopf.offsetWidth || 100, h = knopf.offsetHeight || 30;
-    let y = s.y;
-    for (let i = 0; i < 4; i++) {
-      const stoss = belegt.find((b) => Math.abs(b.x - s.x) < (b.w + w) / 2 + 4 && y > b.y - h - 4 && y - h < b.y + 4);
-      if (!stoss) break;
-      y = stoss.y - stoss.h - 6;
-    }
-    belegt.push({ x: s.x, y, w, h });
-    knopf.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+  // Freier Rahmen für Randzeiger (ohne Statuszeile oben und Zeitsteuerung unten), alle ZWISCHEN_MS neu
+  let rahmen = { l: 12, r: 400, o: 70, u: 500 };
+  let hindernisse = [];
+  function rahmenMessen() {
+    const h = ebene.getBoundingClientRect();
+    const rechtecke = (sel) => [...document.querySelectorAll(sel)].filter((e) => !e.hidden && e.offsetParent !== null).map((e) => e.getBoundingClientRect());
+    const oben = Math.max(8, ...rechtecke('#hud-top .hm-status, #hud-top .hm-werkzeuge').map((r) => r.bottom - h.top));
+    const unten = Math.min(h.height - 8, ...rechtecke('#hm-zeit').map((r) => r.top - h.top));
+    rahmen = { l: 8, r: h.width - 8, o: oben + 24, u: Math.max(oben + 80, unten - 24) };
+    // Blasen des Einstiegs liegen über der Schilder-Ebene: Randzeiger weichen ihnen aus
+    hindernisse = rechtecke('.hm-tipp').map((r) => ({ x: (r.left + r.right) / 2 - h.left, y: (r.top + r.bottom) / 2 - h.top, zw: r.width / 2 + 4, zh: r.height / 2 + 4 }));
   }
-  function flug(p, text) {
-    const s = p && aufSchirm(p.x, (p.y ?? 0) + 2, p.z);
-    if (!s) return;
+  /**
+   * Schild an einen Weltpunkt setzen. Liegt der Punkt außerhalb des Bildes und gibt es einen zeiger, steht der am
+   * Bildrand und zeigt hin (W2-19, s01 F5: das Steg-Schild war ab Planke 15 einfach weg). Überlappen sich zwei
+   * Schilder, weicht das spätere zur Seite aus, der Pfeil zeigt weiter auf sein Ding (s01 F13).
+   */
+  function setze(knopf, p, hoehe = 2, zeiger = null) {
+    knopf._xy = null;
+    if (!p) { knopf.hidden = true; if (zeiger) zeiger.hidden = true; return; }
+    const s = aufSchirm(p.x, (p.y ?? 0) + hoehe, p.z);
+    // Mit Zeiger muss das ganze Schild unter der Statuszeile stehen (sonst halb abgeschnitten, nicht antippbar)
+    const oben = zeiger ? rahmen.o - 24 + (knopf.offsetHeight || 30) : 10;
+    const drin = !!s && s.x > -20 && s.y > oben && s.x < (rr?.width ?? 0) + 20 && s.y < (rr?.height ?? 0) + 40;
+    knopf.hidden = !drin;
+    if (zeiger) randZeiger(zeiger, drin ? null : s, p);
+    if (!drin) return;
+    const w = knopf.offsetWidth || 100, h = knopf.offsetHeight || 30;
+    let x = s.x;
+    for (let i = 0; i < 4; i++) {
+      const stoss = belegt.find((b) => Math.abs(b.x - x) < (b.w + w) / 2 + 4 && s.y > b.y - h - 4 && s.y - h < b.y + 4);
+      if (!stoss) break;
+      const rechts = s.x >= stoss.x;
+      x = stoss.x + (rechts ? 1 : -1) * ((stoss.w + w) / 2 + 6);
+      // Am Bildrand lieber zur anderen Seite
+      if (x - w / 2 < 4 || x + w / 2 > (rr?.width ?? 9999) - 4) x = stoss.x + (rechts ? -1 : 1) * ((stoss.w + w) / 2 + 6);
+    }
+    belegt.push({ x, y: s.y, w, h });
+    const pfeil = Math.max(-(w / 2 - 8), Math.min(w / 2 - 8, s.x - x));
+    knopf.style.setProperty('--hm-af-pfeil', `${Math.round(pfeil)}px`);
+    knopf.style.transform = `translate(${Math.round(x)}px, ${Math.round(s.y)}px) translate(-50%, -100%)`;
+    knopf._xy = { x, y: s.y, w, h };
+  }
+  // Randzeiger: steht am Rand in Richtung des Schilds; Antippen fährt die Kamera hin
+  const zeigerBelegt = [];   // Randzeiger dieses Bildes: zwei in dieselbe Richtung liegen nebeneinander
+  function randZeiger(zeiger, s, p) {
+    if (!s) { zeiger.hidden = true; return; }
+    zeiger.hidden = false;
+    const zw = (zeiger.offsetWidth || 80) / 2 + 4, zh = (zeiger.offsetHeight || 36) / 2 + 4;
+    const l = rahmen.l + zw, r = rahmen.r - zw, o = rahmen.o - 24 + zh, u = rahmen.u + 24 - zh;
+    const cx = (l + r) / 2, cy = (o + u) / 2;
+    const dx = s.x - cx, dy = s.y - cy;
+    const f = Math.min((r - cx) / Math.max(1e-6, Math.abs(dx)), (u - cy) / Math.max(1e-6, Math.abs(dy)), 1);
+    let x = cx + dx * f, y = cy + dy * f;
+    const seitlich = Math.abs(x - l) < 1 || Math.abs(x - r) < 1;   // am linken/rechten Rand: ausweichen nach unten
+    const stoesst = (px, py) => [...hindernisse, ...zeigerBelegt].find((b) => Math.abs(b.x - px) < b.zw + zw && Math.abs(b.y - py) < b.zh + zh);
+    for (let i = 0; i < 6; i++) {
+      const stoss = stoesst(x, y);
+      if (!stoss) break;
+      // Zur Seite mit Platz: erst weg von der Mitte des Hindernisses, sonst auf die andere Seite
+      const wahl = seitlich
+        ? [[x, stoss.y + stoss.zh + zh], [x, stoss.y - stoss.zh - zh]].filter(([, py]) => py >= o && py <= u)
+        : [[stoss.x + (x >= stoss.x ? 1 : -1) * (stoss.zw + zw), y], [stoss.x - (x >= stoss.x ? 1 : -1) * (stoss.zw + zw), y]].filter(([px]) => px >= l && px <= r);
+      const frei = wahl.find(([px, py]) => !stoesst(px, py)) ?? wahl[0];
+      if (!frei) break;
+      [x, y] = frei;
+    }
+    zeigerBelegt.push({ x, y, zw, zh });
+    zeiger.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
+    zeiger.style.setProperty('--hm-af-winkel', `${Math.round(Math.atan2(dy, dx) * 180 / Math.PI)}deg`);
+    zeiger._ziel = p;
+  }
+  // Fähnchen über einem Schild (Hinweis beim ersten Mal, verschwindet nach der ersten Benutzung)
+  function fahneUeber(fahne, knopf, zeigen) {
+    const xy = knopf._xy;
+    fahne.hidden = !zeigen || !xy || knopf.hidden;
+    if (fahne.hidden) return;
+    fahne.style.transform = `translate(${Math.round(xy.x)}px, ${Math.round(xy.y - xy.h - 4)}px) translate(-50%, -100%)`;
+    belegt.push({ x: xy.x, y: xy.y - xy.h - 4, w: fahne.offsetWidth || 120, h: fahne.offsetHeight || 18 });
+  }
+  /** Flugzahl: neben dem Schild, damit sie den Preis nicht verdeckt (s01 F14), sonst über dem Weltpunkt. */
+  function flug(p, text, knopf = null) {
     const f = el('div', { class: 'hm-af-flug', text });
-    f.style.left = `${Math.round(s.x)}px`;
-    f.style.top = `${Math.round(s.y)}px`;
+    if (knopf?._xy && !knopf.hidden) {
+      f.classList.add('seitlich');
+      const rechts = knopf._xy.x + knopf._xy.w / 2 + 10;
+      const links = rechts + 70 > (rr?.width ?? 9999);
+      f.style.left = `${Math.round(links ? knopf._xy.x - knopf._xy.w / 2 - 70 : rechts)}px`;
+      f.style.top = `${Math.round(knopf._xy.y - knopf._xy.h / 2)}px`;
+    } else {
+      const s = p && aufSchirm(p.x, (p.y ?? 0) + 2, p.z);
+      if (!s) return;
+      f.style.left = `${Math.round(s.x)}px`;
+      f.style.top = `${Math.round(s.y)}px`;
+    }
     ebene.append(f);
     setTimeout(() => f.remove(), 1500);
   }
@@ -526,7 +701,16 @@ export async function init(game) {
   const gastKnopf = el('button', { type: 'button', class: 'hm-af gast', 'data-af': 'gast', hidden: true, onclick: () => verleihKnopf() });
   const wagenKnopf = el('button', { type: 'button', class: 'hm-af wagen', 'data-af': 'wagen', hidden: true, 'aria-expanded': 'false', onclick: () => ladenUmschalten() });
   const laden = el('div', { class: 'hm-af-laden', hidden: true, role: 'dialog', 'aria-label': 'Am Bollerwagen kaufen' });
-  ebene.append(stegKnopf, gastKnopf, wagenKnopf, laden);
+  const zeigerFahrt = (z) => { const p = z._ziel; if (p) game.camera?.flyTo?.(p.x, p.z); };
+  const stegZeiger = el('button', { type: 'button', class: 'hm-af-zeiger', 'data-af': 'steg-zeiger', hidden: true, 'aria-label': 'Zum Steg-Schild',
+    onclick: () => zeigerFahrt(stegZeiger) }, el('span', { class: 'spitze' }), bild('bauen', 16), 'Steg');
+  const gastZeiger = el('button', { type: 'button', class: 'hm-af-zeiger', 'data-af': 'gast-zeiger', hidden: true, 'aria-label': 'Zum wartenden Gast',
+    onclick: () => zeigerFahrt(gastZeiger) }, el('span', { class: 'spitze' }), bild('holzboot', 16), 'Gast');
+  // Fähnchen beim ersten Mal (cozy I8: erklären am Ding); weg, sobald das Ding einmal benutzt ist
+  const fahneSteg = el('div', { class: 'hm-af-fahne', hidden: true, text: 'Hier entsteht dein Steg' });
+  const fahneGast = el('div', { class: 'hm-af-fahne', hidden: true, text: 'Verleih bringt Geld' });
+  const fahnePoller = el('div', { class: 'hm-af-fahne frei', hidden: true, text: 'Hier legen Kanus an' });
+  ebene.append(fahneSteg, fahneGast, fahnePoller, stegKnopf, gastKnopf, wagenKnopf, stegZeiger, gastZeiger, laden);
   const muenzKnoepfe = new Map();   // nr -> button
 
   let speichernT = null;
@@ -553,7 +737,7 @@ export async function init(game) {
     const r = kaufen();
     if (!r.ok) { nein(stegKnopf); return; }
     const p = r.art === 'box' ? boxPunkt(r.platz) : stegEnde();
-    flug(p, `-${euro(k.kosten)}`);
+    flug(p, `-${euro(k.kosten)}`, stegKnopf);
   }
   function verleihen() {
     const r = R.verleihen(st());
@@ -630,7 +814,7 @@ export async function init(game) {
     if (!s) return;
     document.body.classList.toggle('hm-stufe0', R.aktiv(s));
     if (!R.aktiv(s)) {
-      for (const k of [stegKnopf, gastKnopf, wagenKnopf]) k.hidden = true;
+      for (const k of [stegKnopf, gastKnopf, wagenKnopf, stegZeiger, gastZeiger, fahneSteg, fahneGast, fahnePoller]) k.hidden = true;
       laden.hidden = true;
       document.body.classList.remove('hm-af-laden-auf');
       for (const b of muenzKnoepfe.values()) b.remove();
@@ -646,7 +830,8 @@ export async function init(game) {
     if (k) {
       const bis = R.plankenBis(a.boxen.length, s);
       const vorher = a.boxen.length ? R.plankenBis(a.boxen.length - 1, s) : 0;
-      stegKnopf.replaceChildren(bild(k.art === 'planke' ? 'bauen' : 'holzboot', 20),
+      // replaceChildren schreibt null als Text ("Box 12 €null", s01 F2): leere Teile vorher herausnehmen
+      kinder(stegKnopf, bild(k.art === 'planke' ? 'bauen' : 'holzboot', 20),
         k.art === 'planke' ? `Planke ${euro(k.kosten)}` : `Box ${euro(k.kosten)}`,
         k.art === 'planke' ? el('small', { text: ` ${a.planken - vorher}/${bis - vorher}` }) : null);
       stegKnopf.classList.toggle('knapp', s.money < k.kosten);
@@ -654,11 +839,13 @@ export async function init(game) {
         ? `Planke legen für ${euro(k.kosten)}, ${bis - a.planken} bis zur nächsten Box`
         : `Box ${k.platz} bauen für ${euro(k.kosten)}`);
     }
-    gastKnopf.replaceChildren(bild('holzboot', 20), `Rudern? ${euro(R.A().verleih.preis)}`);
+    kinder(gastKnopf, bild('holzboot', 20), `Rudern? ${euro(R.A().verleih.preis)}`);
     gastKnopf.setAttribute('aria-label', `Ruderboot verleihen, ${euro(R.A().verleih.preis)} je Runde`);
-    wagenKnopf.replaceChildren(bild('rettungsring', 16), 'Kaufen');
+    kinder(wagenKnopf, bild('rettungsring', 16), 'Kaufen');
+    // Alles gekauft: kein Schild "Kaufen" mehr (keine toten Knöpfe, s01 F9); der Tick blendet es dann aus
     const offen = R.dinge(s).filter((d) => !d.gekauft);
     wagenKnopf.dataset.leer = offen.length ? '' : '1';
+    if (!offen.length && !laden.hidden) ladenUmschalten(false);
     if (!laden.hidden) zeichneLaden();
     // Münzen
     const da = new Set(a.muenzen.map((m) => m.nr));
@@ -691,27 +878,100 @@ export async function init(game) {
   }
 
   // ---------------------------------------------------------------- Gruß beim ersten Start
-  const gruss = el('div', { class: 'hm-af-gruss', hidden: true, role: 'dialog', 'aria-label': 'Stufe 0' },
-    el('div', { class: 'ober', text: 'Stufe 0' }),
-    el('div', { class: 'titel', text: 'Ein Poller am Strand' }),
-    el('p', { text: 'Noch gibt es hier nur einen Poller, ein Ruderboot und eine Blechdose. Verleih das Boot, leg Planke für Planke einen Steg und kauf jede Box selbst. Dann kommen die ersten Gäste.' }),
-    el('div', { class: 'knoepfe' }, el('button', { type: 'button', 'data-af': 'los', onclick: () => grussZu() }, 'Los geht’s')));
+  // W2-19 (cozy A1/B2/I8, hoch A1, s01 F1/F15, zr B4, pc C1, einstieg B7): Die Karte liegt am Rand statt über den
+  // Schildern (oben unter der Statuszeile, Handy quer rechts), "Los geht's" ist immer zu sehen, die Zeit steht, bis
+  // man loslegt, Enter, Esc und Leertaste schließen sie, ebenso ein Tipp daneben oder auf ein Schild. Solange sie
+  // steht, warten alle anderen Meldungen (ui/meldungen.js zählt .hm-af-gruss wie die Feier).
+  const losKnopf = el('button', { type: 'button', 'data-af': 'los', onclick: () => grussZu() }, 'Los geht’s');
+  const gruss = el('div', { class: 'hm-af-gruss', hidden: true, role: 'dialog', 'aria-label': 'Stufe 0: Ein Poller am Strand' },
+    el('div', { class: 'text' },
+      el('div', { class: 'ober', text: 'Stufe 0' }),
+      el('div', { class: 'titel', text: 'Ein Poller am Strand' }),
+      el('p', { text: 'Noch gibt es hier nur einen Poller, ein Ruderboot und eine Blechdose. Die Schilder im Hafen zeigen, was geht: Ruderboot verleihen, Planke für Planke einen Steg legen, jede Box selbst kaufen. Dann kommen die ersten Gäste.' })),
+    el('div', { class: 'knoepfe' }, el('span', { class: 'klein', text: 'Die Zeit steht, bis du loslegst.' }), losKnopf));
   ebene.append(gruss);
+  let grussPause = false;   // hat die Begrüßung die Zeit angehalten?
+  const grussOffen = () => !gruss.hidden;
   function grussZu() {
+    if (gruss.hidden) return;
     gruss.hidden = true;
     const a = st()?.modules?.anfang;
     if (a) a.gegruesst = true;
+    // Nur weiterlaufen lassen, wenn wir angehalten haben und der Spieler nicht inzwischen selbst etwas gedrückt hat
+    if (grussPause && game.paused) game.setPaused?.(false);
+    grussPause = false;
+    game.emit('meldungen:wechsel', {});
+    baldSichern();
+  }
+  // Freie Fläche: oben zwischen Statuszeile/Zielbrett und Zeitsteuerung; Handy quer rechts neben dem Hafen
+  function grussLegen() {
+    if (gruss.hidden) return null;
+    const h = ebene.getBoundingClientRect();
+    const W = h.width, H = h.height;
+    if (!(W > 0 && H > 0)) return null;
+    const quer = W > H && H < 560;
+    // Quer rechts neben Statuszeile und Zielbrett (die enden bei rund 290 px), sonst mittig
+    const breite = quer ? Math.max(260, Math.min(360, W - 300)) : Math.min(360, W - 24);
+    const x = quer ? W - breite - 12 : Math.round((W - breite) / 2);
+    const rechtecke = (sel) => [...document.querySelectorAll(sel)].filter((e) => !e.hidden && e.offsetParent !== null)
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.right - h.left > x - 4 && r.left - h.left < x + breite + 4);
+    const oben = Math.max(8, ...rechtecke('#hud-top .hm-status, #hud-top .hm-werkzeuge, #hud-top button, #hm-zielbrett, #hm-seite > *').map((r) => r.bottom - h.top + 8));
+    const unten = Math.min(H - 8, ...rechtecke('#hm-zeit, #btn-collect, #btn-build').map((r) => r.top - h.top - 8));
+    gruss.classList.toggle('eng', unten - oben < 260);
+    gruss.style.left = `${x}px`;
+    gruss.style.top = `${Math.round(oben)}px`;
+    gruss.style.maxHeight = `${Math.max(120, Math.round(unten - oben))}px`;
+    gruss.style.transform = 'none';
+    gruss.style.width = `${breite}px`;
+    const r = gruss.getBoundingClientRect();
+    // Freie Fläche für den Strand: links neben der Karte (quer) oder darunter
+    return quer
+      ? { x: Math.max(0, r.left - h.left) / 2, y: (oben + H) / 2, W, H }
+      : { x: W / 2, y: (r.bottom - h.top + Math.min(H, unten + 8)) / 2, W, H };
   }
   function grussZeigen() {
     const a = st()?.modules?.anfang;
     if (!a || !a.an || a.gegruesst || a.planken > 0 || /[?&]stufe0gruss=aus\b/.test(location.search)) return;
+    if (document.body.classList.contains('hm-ueberblick')) return;   // kommt mit 'ueberblick:ende' wieder
     gruss.hidden = false;
-    // Kamera an den Strand: die Startansicht zeigt den ganzen späteren Hafen, Poller und Dose wären winzig
+    if (!game.paused) { game.setPaused?.(true); grussPause = !!game.paused; }
+    game.emit('meldungen:wechsel', {});
+    const frei = grussLegen();
+    // Kamera an den Strand: die Startansicht zeigt den ganzen späteren Hafen, Poller und Dose wären winzig.
+    // Der Strand kommt in die Mitte der freien Fläche, nicht unter die Karte.
     const l = berechneLage();
-    // Hochformat: viewWidth ist die schmale Seite, also enger
     const hoch = (game.camera?.aspect ?? 1.6) < 1;
-    if (l) game.camera?.flyTo?.(l.wagen.x + l.ins.x * 8, l.wagen.z + l.ins.z * 8, hoch ? 24 : 45);
+    const breite = hoch ? 24 : 45;
+    if (l) {
+      const e = punktAuf(l.pts, l.s0 + 2), ew = W(e.x, e.y);
+      const dinge = [l.wagen, l.poller[0], l.ruderHeim[0], ew];
+      const mitte = { x: dinge.reduce((n, p) => n + p.x, 0) / dinge.length, z: dinge.reduce((n, p) => n + p.z, 0) / dinge.length };
+      let ziel = mitte;
+      const cam = game.camera;
+      if (frei && cam?.screenToWorld && cam.viewWidth > 0) {
+        const a0 = cam.screenToWorld(frei.W / 2, frei.H / 2), a1 = cam.screenToWorld(frei.x, frei.y);
+        if (a0 && a1) {
+          const k = breite / cam.viewWidth;
+          ziel = { x: mitte.x + (a0.x - a1.x) * k, z: mitte.z + (a0.z - a1.z) * k };
+        }
+      }
+      cam?.flyTo?.(ziel.x, ziel.z, breite);
+    }
+    // Fokus für Tastatur (PC); am Handy nicht, sonst steht ein Fokusrahmen um den Knopf
+    if (globalThis.matchMedia?.('(pointer: fine)')?.matches) { try { losKnopf.focus({ preventScroll: true }); } catch { /* ohne Fokus */ } }
   }
+  // Tasten: Enter, Esc und Leertaste schließen die Begrüßung (vor allen anderen Tastenkürzeln)
+  document.addEventListener('keydown', (e) => {
+    if (gruss.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      grussZu();
+    }
+  }, true);
+  // Ein Tipp auf ein Schild schließt die Begrüßung und tut, was das Schild sagt
+  ebene.addEventListener('pointerdown', (e) => { if (!gruss.hidden && e.target?.closest?.('.hm-af, .hm-af-zeiger')) grussZu(); }, true);
+  window.addEventListener('resize', () => { if (!gruss.hidden) grussLegen(); });
 
   // ---------------------------------------------------------------- Ereignisse
   game.on('sim:anfangKanu', (e) => { if (lage) neuesKanu(e.nr, e.modell, e.poller); });
@@ -719,7 +979,10 @@ export async function init(game) {
   game.on('sim:anfangZurueck', () => { zeichne(); });
   game.on('sim:anfangVerleihGast', () => zeichne());
   game.on('sim:anfangVerleihWeg', () => zeichne());
+  const hinweisFertig = (k) => { const a = st()?.modules?.anfang; if (a) (a.hinweise ||= {})[k] = true; };
+  game.on('sim:anfangRunde', () => hinweisFertig('verleih'));
   game.on('sim:anfangMuenze', (e) => {
+    if (e.quelle === 'strand') hinweisFertig('kanu');
     zeichne();
     if (!e.hand && e.quelle) {
       const p = muenzOrt({ wo: e.wo });
@@ -730,7 +993,7 @@ export async function init(game) {
   game.on('sim:stageUp', (e) => {
     if (!e?.anfang) return;
     for (const k of kanus.values()) if (k.geht == null) k.geht = 0;
-    gruss.hidden = true;
+    grussZu();
     zeichne();
     sichtbarkeit();
     // Jetzt erst die Bauplätze der Dienste zeigen (render/services.js blendet sie in Stufe 0 aus)
@@ -740,17 +1003,67 @@ export async function init(game) {
   });
   game.on('sim:dayStart', () => { zeichne(); sichtbarkeit(); });
   game.on('sim:built', () => sichtbarkeit());
+  game.on('services:gebaut', (e) => { if (e?.id === 'bootsverleih') setTimeout(() => sichtbarkeit(), 0); });
   game.on('stege', () => { const alt = lageSig; berechneLage(); if (lageSig !== alt) baueTeile(); });
   game.on('region', () => setTimeout(() => { lage = null; lageSig = ''; baueTeile(); }, 0));
   game.on('ueberblick:ende', () => setTimeout(grussZeigen, 400));
   try { game.landscape?.beiNeubau?.(() => { lage = null; lageSig = ''; baueTeile(); }); } catch { /* ohne Landschaft */ }
   // Antippen ins Leere schließt den Laden
-  game.on('tap', () => { if (!laden.hidden) ladenUmschalten(false); });
+  game.on('tap', () => {
+    if (!laden.hidden) ladenUmschalten(false);
+    grussZu();   // Tipp neben die Begrüßung schließt sie
+  });
+
+  // Münzen auch per Strich (W2-19, anlegen C7): wie ab Stufe 1 mit einem Strich über mehrere Münzen. Wer den Finger
+  // oder die gedrückte Maus über eine Münze zieht, streicht sie ein; Antippen geht weiter.
+  let strich = null;   // Zeiger-id, solange gedrückt
+  window.addEventListener('pointerdown', (e) => { strich = aktiv() && muenzKnoepfe.size ? e.pointerId : null; }, true);
+  const strichEnde = (e) => { if (e.pointerId === strich) strich = null; };
+  window.addEventListener('pointerup', strichEnde, true);
+  window.addEventListener('pointercancel', strichEnde, true);
+  window.addEventListener('pointermove', (e) => {
+    if (strich == null || e.pointerId !== strich || !muenzKnoepfe.size) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.hm-af.muenze');
+    if (t && !t.hidden && t.dataset.nr) muenze(Number(t.dataset.nr));
+  }, { capture: true, passive: true });
 
   function ladeKanus() {
     for (const k of kanus.values()) gruppe.remove(k.obj);
     kanus.clear();
     for (const b of st()?.modules?.anfang?.strand?.boote ?? []) neuesKanu(b.nr, b.modell, b.poller, true);
+  }
+
+  /**
+   * Laden am Bollerwagen: am PC und Tablet über dem Wagen; Handy quer als Blatt am rechten Rand unter den Knöpfen,
+   * Handy hochkant als Blatt von unten über der Zeitsteuerung (W2-19, hoch B6: lag quer unter Zeit und Statuszeile).
+   */
+  function ladenLegen(l) {
+    const W = rr?.width ?? 400, H = rr?.height ?? 600;
+    const quer = W > H && H < 560;
+    const hoch = W < H && W < 560;
+    const w = laden.offsetWidth || 240;
+    laden.style.maxHeight = '';
+    if (quer) {
+      laden.style.left = `${Math.round(W - w - 12)}px`;
+      laden.style.top = `${Math.round(rahmen.o - 16)}px`;
+      laden.style.maxHeight = `${Math.round(H - rahmen.o + 16 - 8)}px`;
+      return;
+    }
+    if (hoch) {
+      const unten = rahmen.u + 24;   // Oberkante der Zeitsteuerung
+      const hh = Math.min(laden.offsetHeight || 220, unten - rahmen.o);
+      laden.style.left = `${Math.round((W - w) / 2)}px`;
+      laden.style.top = `${Math.round(unten - 8 - hh)}px`;
+      laden.style.maxHeight = `${Math.round(unten - 8 - (rahmen.o - 16))}px`;
+      return;
+    }
+    const sp = aufSchirm(l.wagen.x, boden(l.wagen.x, l.wagen.z) + 2.6, l.wagen.z);
+    if (!sp) return;
+    const hh = laden.offsetHeight || 200;
+    const x = Math.max(8, Math.min(W - w - 8, sp.x - w / 2));
+    const y = Math.max(rahmen.o - 16, Math.min(H - hh - 8, sp.y - hh - 44));
+    laden.style.left = `${Math.round(x)}px`;
+    laden.style.top = `${Math.round(y)}px`;
   }
 
   // ---------------------------------------------------------------- Jedes Bild
@@ -761,8 +1074,10 @@ export async function init(game) {
     if (!teile.wagen) { baueTeile(); ladeKanus(); zeichne(); }
     const jetzt = performance.now() / 1000;
     rc = null; rr = null;
-    if (performance.now() - pruefT > ZWISCHEN_MS) { pruefT = performance.now(); zeichne(); }
-    for (let b = 0; b < teile.ruder.length; b++) if (teile.ruder[b].visible) ruderStellen(b, jetzt);
+    if (performance.now() - pruefT > ZWISCHEN_MS) { pruefT = performance.now(); zeichne(); rahmenMessen(); if (!gruss.hidden) grussLegen(); }
+    if (umzug) umzugSchritt(dt, jetzt);
+    else for (let b = 0; b < teile.ruder.length; b++) if (teile.ruder[b].visible) ruderStellen(b, jetzt);
+    wagenSchritt(dt);
     for (const [nr, k] of [...kanus]) if (kanuStellen(k, dt, jetzt) === 'weg') kanus.delete(nr);
     // Gast am Bollerwagen
     const a = s.modules.anfang;
@@ -783,20 +1098,18 @@ export async function init(game) {
     // Schilder an ihre Stelle
     const k = R.naechsterKauf(s);
     belegt.length = 0;
+    zeigerBelegt.length = 0;
     const gastP = teile.gast?.visible ? { x: teile.gast.position.x, y: teile.gast.position.y, z: teile.gast.position.z } : null;
-    setze(gastKnopf, gastP, 3.2);
-    setze(stegKnopf, k ? (k.art === 'box' ? boxPunkt(k.platz) : stegEnde()) : null, 1.6);
-    setze(wagenKnopf, { x: l.wagen.x, y: boden(l.wagen.x, l.wagen.z), z: l.wagen.z }, 2.6);
-    if (!laden.hidden) {
-      const sp = aufSchirm(l.wagen.x, boden(l.wagen.x, l.wagen.z) + 2.6, l.wagen.z);
-      if (sp) {
-        const w = laden.offsetWidth || 240, h = laden.offsetHeight || 200;
-        const x = Math.max(8, Math.min((rr?.width ?? 400) - w - 8, sp.x - w / 2));
-        const y = Math.max(8, Math.min((rr?.height ?? 600) - h - 8, sp.y - h - 44));
-        laden.style.left = `${Math.round(x)}px`;
-        laden.style.top = `${Math.round(y)}px`;
-      }
-    }
+    const h = a.hinweise ?? {};
+    const neu = (a.boxen?.length ?? 0) === 0;   // Fähnchen nur am Anfang (alte Stände mit Fortschritt ohne)
+    setze(stegKnopf, k ? (k.art === 'box' ? boxPunkt(k.platz) : stegEnde()) : null, 1.6, stegZeiger);
+    fahneUeber(fahneSteg, stegKnopf, neu && a.planken === 0);
+    setze(gastKnopf, gastP, 3.2, gastZeiger);
+    fahneUeber(fahneGast, gastKnopf, neu && !h.verleih);
+    setze(wagenKnopf, wagenKnopf.dataset.leer === '1' ? null : { x: l.wagen.x, y: boden(l.wagen.x, l.wagen.z), z: l.wagen.z }, 2.6);
+    const pol = l.poller[0];
+    setze(fahnePoller, neu && !h.kanu ? { x: pol.x, y: boden(pol.x, pol.z), z: pol.z } : null, 1.4);
+    if (!laden.hidden) ladenLegen(l);
     // Münzen über Ruderboot und Kanu
     for (const m of a.muenzen) {
       const b = muenzKnoepfe.get(m.nr);
@@ -816,6 +1129,7 @@ export async function init(game) {
     zielDaten,
     einstiegWartet: () => aktiv() && (st().modules.anfang.boxen?.length ?? 0) === 0,
     kaufen, verleihen, muenze, ding,
+    grussOffen, grussZu,
     naechsterKauf: () => R.naechsterKauf(st()),
     ziel: () => (st()?.modules?.anfang ? R.ziel(st()) : null),
     lage: () => {

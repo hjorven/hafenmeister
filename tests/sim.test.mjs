@@ -582,13 +582,19 @@ test('Geduld zählt erst an der Boje: Meldung der 3D-Ansicht oder Rückfallzeit'
   assert.ok(s.boats[202], '202 kam später an der Boje an');
 });
 
-test('Nach dem Laden liegen wartende Boote an der Boje', async () => {
+test('Nach dem Laden fahren Boote auf der Anfahrt neu an, Boote an der Boje bleiben dort (W2-33)', async () => {
   const sim = await import('../web/js/sim.js');
-  const state = { clock: 100, boats: { 1: { status: 'waiting', atBuoy: false, atBuoySince: null }, 2: { status: 'moored' } } };
+  const state = { clock: 100, boats: {
+    1: { status: 'waiting', atBuoy: false, atBuoySince: null, waitingSince: 20, revierSeit: 60 },
+    2: { status: 'moored' },
+    3: { status: 'waiting', atBuoy: true, atBuoySince: 40, waitingSince: 10 },
+  } };
   sim.settleWaiting(state);
-  assert.equal(state.boats[1].atBuoy, true);
-  assert.equal(state.boats[1].atBuoySince, 100);
+  assert.equal(state.boats[1].atBuoy, false, 'noch auf der Anfahrt');
+  assert.equal(state.boats[1].waitingSince, 100, 'Anfahrt beginnt beim Laden neu');
+  assert.equal(state.boats[1].revierSeit, null);
   assert.equal(state.boats[2].atBuoy, undefined);
+  assert.equal(state.boats[3].atBuoySince, 40, 'an der Boje: Geduld läuft weiter wie vorher');
 });
 
 test('Box bleibt belegt, bis das abreisende Boot heraus ist (Meldung oder Rückfallzeit)', () => {
