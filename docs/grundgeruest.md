@@ -8,7 +8,7 @@ Stand: 12.11.2026, abgeglichen mit `main` nach PR 144. Status: gebaut. Das Spiel
 |---|---|
 | `web/index.html`, `web/js/main.js`, `web/js/core/*`, `web/css/base.css` | Grundgerüst |
 | `web/css/oberflaeche/`, `web/css/ui-*.css`, `web/js/ui/oberflaeche.js`, `input-pc.js`, `input-touch.js` | Oberfläche ([ui/oberflaeche.md](ui/oberflaeche.md)) |
-| `web/js/ui/hud.js`, `web/js/sim.js`, `web/js/state.js`, `web/js/bridge.js` | Spielregeln ([spielregeln.md](spielregeln.md)) |
+| `web/js/ui/hud.js`, `web/js/sim.js`, `web/js/regeln/*`, `web/js/state.js`, `web/js/bridge.js` | Spielregeln ([spielregeln.md](spielregeln.md), Dateiplan unten) |
 | `web/js/ui/bauen/`, `bauen-rat.js` | Bauen ([bauen.md](bauen.md)) |
 | `web/js/ui/gesten.js` | Gesten |
 | `web/js/core/camera.js` (Drehen, Neigen) | gemeinsam mit dem Kamera-Thread |
@@ -28,6 +28,38 @@ Stand: 12.11.2026, abgeglichen mit `main` nach PR 144. Status: gebaut. Das Spiel
 
 Seit der Roadmap ([roadmap.md](roadmap.md), Abschnitt "Pakete und Reihenfolge") steht bei jedem Paket, welche Dateien es ändert; das geht dieser Tabelle vor.
 | `web/js/render/placeholder.js` | Platzhalter. Nach dem Laden entfernt `main.js` die Bänder und Lichter, sobald es `game.landscape` gibt, und den Steg bei `game.stege`. Ein Platzhalter-Boot gibt es nicht mehr. Die Module setzen diese Felder in `init(game)` |
+
+
+## Dateiplan der Spielregeln
+
+Seit W2-02 (23.12.2026) ist `web/js/sim.js` (vorher 3.823 Zeilen) in Teile unter `web/js/regeln/` zerlegt, wie die Bootsansicht in PR 532. Die Funktionen sind wörtlich verschoben, das Verhalten ist gleich (Nachweis im PR: alle Node-Tests, Balancing-Läufe und Tagesprotokolle byte-gleich).
+
+- **Von außen nur `sim.js`.** `sim.js` reicht jede Schnittstelle der Teile weiter (`export { ... } from './regeln/...'`). `game.sim.*`, `import * as sim from './sim.js'` und die Importe in `tests/*.test.mjs` bleiben gleich. Die Exportliste von `sim.js` ist genau die alte (159 Namen); was ein Teil nur für andere Teile exportiert, reicht `sim.js` nicht weiter.
+- **Teile importieren sich gegenseitig direkt**, nie `sim.js` (keine Schleife über `sim.js`). Gegenseitige Importe zwischen Teilen sind erlaubt, weil sie nur Funktionen und Konstanten mit festen Werten sind; oben in einem Teil darf kein Code stehen, der beim Laden eine Funktion eines anderen Teils aufruft.
+- **Neue Regel eines Pakets:** eigene Datei `web/js/regeln/<thema>.js`, Schnittstelle in `sim.js` in den Block "Teile der Regeln" eintragen (eine `export { ... } from`-Zeile). Kopf jeder Datei: was sie regelt.
+- **Ohne Grafik und DOM** wie bisher; Zahlen nur aus den Regeln (`ctx.rules`), kein `Math.random` (Zufall über `random.js` und den Spielstand).
+
+| Datei | Inhalt | Wichtige Schnittstellen |
+|---|---|---|
+| `sim.js` | Kontext, Haken, Services, Zeit, Zusammenbau | `createContext`, `addHook`, `addService`, `berthsFromHarbor`, `tick`, `runDay`, `rulesFromEconomy` |
+| `regeln/modifikatoren.js` | Modifikatoren aus Jahreszeit, Herausforderung und Modulen | `DEFAULT_MODIFIERS`, `modifiers` |
+| `regeln/hilfen.js` | kleine gemeinsame Hilfen | `range` (nur für Teile) |
+| `regeln/ankuenfte.js` | Boote erzeugen, Tagesbeginn, Ankunftszeiten, Boje, Geduld, Wegschicken, selbst Einfahren | `rollBoat`, `startDay`, `placeArrivals`, `preview`, `season`, `selfEnter`, `markAtBuoy`, `patienceLeft`, `dismiss` |
+| `regeln/zuweisen.js` | Festmachen, Wunschplätze, Platzwert, Hafenbüro, Umlegen | `assign`, `wishBerths`, `berthValue`, `officeProposals`, `autoAssign`, `holdBoat`, `relocateGuest` |
+| `regeln/liegeplaetze.js` | Passregel, Tiefe, frei, Ablegen, Platz-Haken, Grün-Rot-Schild | `fits`, `whyNotFit`, `fittingBerths`, `berthMaxLength` (nur für Teile), `berthCleared`, `berthState(s)` |
+| `regeln/hafengeld.js` | Liegegeld, Bojengeld, Einnahmen, Abend, Wünsche prüfen, Kassieren | `nightlyFee`, `addIncome`, `collect`, `collectOnRound`, `collectAll`, `mooredBoats` |
+| `regeln/ruf.js` | Ruf, Auszeichnung, Teile einer Bewertung | `reputation`, `award`, `ratingParts`, `rateBoat`, `windRating`, `priceRating` |
+| `regeln/abreise.js` | Abreise mit Bewertung, Kurzhalter, Nachtwechsel | (nur für Teile: `departBoat`, `night`) |
+| `regeln/tagesabschluss.js` | Tagesabschluss je Quelle | `QUELLEN`, `heute`, `tagesbericht` |
+| `regeln/ausbau.js` | Ausgaben, Bauten, Services, Hafenbüro, Stufenausbau, Stegprojekte | `spend`, `build`, `advanceStage`, `canAdvanceStage`, `regionGoal`, `buildJettyProject` |
+| `regeln/tagestoern.js` | Tagestörn, Fangfahrt, stationierte Boote | `stationBoat`, `unstationBoat` |
+| `regeln/flottillen.js` | Flottillen (P32) | `flotillaMembers`, `flotillaState`, `reserveFlotilla` |
+| `regeln/paeckchen.js` | Päckchen (P27) | `RAFT`, `isRaftBerth`, `raftTargets` |
+| `regeln/funk-anmeldung.js` | Anmeldung per Funk (P28) | `announcedBoats`, `reserveBerth`, `releaseBerth` |
+| `regeln/spaetankoemmling.js` | Spätankömmling (P53), Abendende | `eveningEnd`, `lateArrivalPending`, `lateDocked` |
+| `regeln/baggern.js` | Baggern (P29) | `DREDGE_PREFIX`, `syncDredge`, `dredgeWouldHelp` |
+
+Entscheidungen W2-02: Modifikatoren, `range` und `berthMaxLength` liegen in Teilen statt in `sim.js`, damit kein Teil `sim.js` importieren muss. Umlegen (`relocate*`) gehört zu `zuweisen.js`, Abreise und Nacht bekamen eine eigene Datei `abreise.js` (sonst wäre der Tagesabschluss mit 550 Zeilen wieder eine Sammelstelle), Kasse und Ausbau liegen in `ausbau.js`, Hafengeld und Kassieren in `hafengeld.js`.
 
 ## Neue Module einhängen
 

@@ -4,7 +4,7 @@ Stand: 23.12.2026, geschnitten auf `main` bei `efa38fb` aus den 36 Berichten unt
 
 Jorvens Auftrag (22.12.2026): Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, Welle 3 testet mit 40 Threads, danach Welle 2 und 3 im Wechsel.
 
-Kurzübersicht, Reihenfolge und Startbedingungen stehen in [arbeitsplan.md](arbeitsplan.md) Abschnitt W. Hier steht je Paket der ganze Auftrag.
+In [roadmap.md](roadmap.md) heißen die Pakete P108 bis P147 (P108 = W2-01, P147 = W2-40). Kurzübersicht, Reihenfolge und Startbedingungen stehen in [arbeitsplan.md](arbeitsplan.md) Abschnitt W. Hier steht je Paket der ganze Auftrag.
 
 ## Regeln für alle Welle-2-Pakete
 

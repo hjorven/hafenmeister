@@ -13,7 +13,7 @@ Stand: 12.11.2026. Status: gebaut; offen sind C4 bis C6 aus [echter-hafen.md](ec
 1. Ein Boot kommt über den See und macht an einer gelben **Warteboje** fest (Bug zur Boje, liegt im Wind und schwojt langsam). Segelboote bergen die Segel vor der Boje.
 2. Wird es zugewiesen (Schleppleine, Antippen oder „Automatisch einfahren“), wirft es die Leine los, fährt in die Gasse, dreht in die Box, Fender gehen raus, vier Leinen fliegen nacheinander an Steg und Heckpfähle.
 3. Abends schwebt über jedem Boot mit offenem Hafengeld eine Münze (`userData.pick = { type: 'coin', id: bootId }`), die sich mit dem Kassierstrich einstreichen lässt.
-4. Bei der Abreise holt das Boot die Leinen ein, setzt rückwärts aus der Box, dreht, setzt (Segelboot) die Segel und fährt aus dem Bild.
+4. Bei der Abreise holt das Boot die Leinen ein, setzt rückwärts aus der Box, dreht und fährt unter Motor aus dem Hafen; ein Segelboot setzt die Segel erst draußen und nie hoch am Wind (Regeln in [segeln.md](segeln.md)).
 
 Sobald ein Boot an der Boje fest ist, sendet `boat-view.js` `boot:an-boje` `{ id, boje }`; ab dann zählen die Spielregeln seine Geduld.
 

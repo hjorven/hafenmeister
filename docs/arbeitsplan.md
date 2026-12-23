@@ -15,7 +15,7 @@ Stand: 23.12.2026, 01:30 UTC: Welle 2 der Großschleife geschnitten (Abschnitt W
 
 ## W. Großschleife: Welle 2 baut (ab 23.12.2026)
 
-Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, Welle 3 testet mit 40 Threads, dann Welle 2 und 3 im Wechsel. Welle 1 ist fertig (36 Berichte unter `/mnt/project-files/welle1/`, Stand `efa38fb`; Abschnitt 4 der Zeitraffer-Serie folgt noch). Daraus sind 40 Bau-Pakete W2-01 bis W2-40 geschnitten: Prio A zuerst, Doppelfunde zusammengefasst, jedes Paket hält eigene Dateien. Ganze Aufträge, Dateilisten und Fund-Nummern: [welle2-pakete.md](welle2-pakete.md).
+Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, Welle 3 testet mit 40 Threads, dann Welle 2 und 3 im Wechsel. Welle 1 ist fertig (36 Berichte unter `/mnt/project-files/welle1/`, Stand `efa38fb`; Abschnitt 4 der Zeitraffer-Serie folgt noch). Daraus sind 40 Bau-Pakete W2-01 bis W2-40 geschnitten: Prio A zuerst, Doppelfunde zusammengefasst, jedes Paket hält eigene Dateien. Ganze Aufträge, Dateilisten und Fund-Nummern: [welle2-pakete.md](welle2-pakete.md). In [roadmap.md](roadmap.md) stehen die Pakete als Welle 9 mit den Nummern P108 bis P147 (P108 = W2-01, P147 = W2-40), damit die Roadmap-Seite Status und Bilder zeigen kann.
 
 **Reihenfolge:**
 
