@@ -797,6 +797,53 @@ Aus der Recherche vom 14.12.2026 ([verbesserungen.md](verbesserungen.md), 90 Pun
 | P106 | Englisch | V75, V76: alle Texte je Sprache in einer Datei, Sprache nach Browser vorgewählt und umschaltbar | P99 | neu |
 | P107 | Hafen besuchen und Abweichen belohnen | V78, V79: Hafen eines Freundes über Hafen als Code ansehen und ein Boot vorbeischicken, eigene Dinge für ungewöhnliche Spielweisen | P42, vor P58 | neu |
 
+### Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)
+
+Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, Welle 3 testet, dann Welle 2 und 3 im Wechsel. Die 40 Bau-Pakete der Welle 2 heißen im Arbeitsplan W2-01 bis W2-40; hier stehen sie als P108 bis P147 (P108 = W2-01 bis P147 = W2-40). Ganze Aufträge mit Fund-Nummern und gehaltenen Dateien: [welle2-pakete.md](welle2-pakete.md), Reihenfolge: [arbeitsplan.md](arbeitsplan.md) Abschnitt W.
+
+| Paket | Titel (Thread) | Inhalt | Startet nach | Thread |
+|---|---|---|---|---|
+| P108 | Andockstellen schaffen, Sammeldateien teilen (W2-01) | Sammelstellen entschärfen: `economy.js` in `data/zahlen/`, `game.bauen.anbieten`, `ui/bauen/` und `css/oberflaeche/` geteilt, `game.meldungen.art`, MODULES-Block, Änderungsnotizen als Einzeldateien | allein vorweg | erledigt (PR 564) |
+| P109 | `sim.js` in `regeln/` zerlegen (W2-02) | `sim.js` in `web/js/regeln/` zerlegt, Verhalten gleich | P108 | erledigt (PR 565) |
+| P110 | Ein Takt für alles, Ruhe in der Pause, Taste M (W2-03) | Gemeinsamer UI-Takt statt Neben-Schleifen und Dauer-Intervallen, Pause zeichnet gedrosselt, Tipp mit Rang, `game.ruhig()`, Taste M macht Münzklänge nicht stumm | P108 |  |
+| P111 | Segeln wie echt (W2-04) | Großbaum richtig zum Wind, kein Segeln direkt gegen den Wind, Segel erst draußen, S-Boote mit Fendern, Krängung, Schraubenwasser rückwärts | P108 | erledigt (PR 568) |
+| P112 | Dämme, Straßen, Kaiflächen an Land (W2-05) | Dorfstraße nicht als Damm ins Wasser, Kaifläche schneidet keine Bucht ab, Dämme mit Durchlass, Küste 13 Ostmole mit Landweg | P108 |  |
+| P113 | Boot-Detailstufen ohne Speicherleck, Prüfleiste (W2-06) | Nordsee-Speicherleck, leere Sammelnetze, Gezeiten-Ruckler, Detailstufen auf Retina, Prüfleiste `?pruefen=an` | P108 |  |
+| P114 | Menschen kommen an Land (W2-07) | Steg A und B am Wegnetz, Läden und Dienste als Ziel, Menschen verteilen sich, Nordsee-Dorf verbunden, Tag der Seenotretter im Bild | P108 |  |
+| P142 | Tests verlässlich (W2-35) | Nachtlauf auf gleichem Stand grün, fester Seed, kürzere Browser-Jobs, Zeitraffer-Bot spielt Stufe 0, Liste der Test-Schalter | P108 (Seed-Teil nach P109, P140) |  |
+| P115 | Hafensignal, Reede, Warteplätze (W2-08) | Signal ab Stufe 5 öfter grün, Reede klein, Gäste kommen in ihre Box, Reede und Wartebojen seitlich der Bahnen, Barkasse zählt nicht als Großschiff | P109, P110, P112 |  |
+| P116 | Engstellen ohne Verkeilen (W2-09) | Zyklen in der Vorfahrt lösen, Durchstich-Ampel, eine Boje je Boot, Bodden und Küste 13/15 ohne Stapel, Großschiffe draußen in Marschfahrt | P111, P109, P110 |  |
+| P117 | Wege nie über Land (W2-10) | Tagestörn nicht über den Kai, K02 nicht rückwärts über Land, Großschiffe nicht durch das Ankerfeld, keine Abkürzung über die Mole | P109, P110 (K02-Teil nach P116) |  |
+| P118 | Großschiffe und Besucher kommen richtig an (W2-11) | Königsyacht nicht auf belegtem Ehrenplatz, fest erst am Platz, kein Stau nach Winter und Sturm, Seenotretter bis an den Platz | P117 |  |
+| P119 | Große Ankünfte zum Mitfahren (W2-12) | Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn | P118, P121 |  |
+| P120 | Startansicht und gewähltes Boot im Bild (W2-13) | Hafen in der Startansicht auf Handy, Tablet und ab Stufe 7 sichtbar, gewähltes Boot nie unter Karte oder Statuszeile | P109, P110 |  |
+| P121 | Kamera-Gesten und Kamerafahrten (W2-14) | Doppeltipp ohne Pumpen, Rückfahrt überschreibt keine Eingabe, Drehen ohne Überschießen, Nah beim Anlegen bis fest, Rundflug über dem Hafen | P120 |  |
+| P122 | Baumenü auf Handy und Tablet lesbar (W2-15) | Liste am Handy und Tablet lesbar, wischbare Reiter, Bestätigen sichtbar, Nachrüstungen je Steg gebündelt, Rat mit richtiger Bootsgröße | P109, P110 |  |
+| P123 | Bauen zeigt, was entsteht (W2-16) | Neubauten im Bestätigungsmoment sichtbar, Geist für Zapfsäule und Stufenausbau, Kamera kehrt zurück, Doppelklick nimmt nichts zurück | P122 |  |
+| P124 | Anlegen, Zuweisen und Kassieren (W2-17) | Münzsymbol bleibt, Rand-Mitlaufen am Handy ruhiger, Wertschild mit Gesamtbetrag, Gold nur für beste Plätze, Strich-Magnet, Bojengeld als Summe | P109, P110 |  |
+| P125 | Hafenbüro, Leitstelle, Belegungsplan (W2-18) | Belegungsplan Dauer mit Obergrenze, Kassenautomat und Leitstelle mit Modell, Automatik aus heißt selbst zuweisen, Wahlplatz-Wechsel im Winter | P115 |  |
+| P126 | Stufe 0: Begrüßung und Strand (W2-19) | Begrüßung quer schließbar und mit Pause, keine Meldung darüber, Box-Schild richtig, Gastboote nur bei freien Boxen, Stufe 0 ohne falsche Wünsche | P109, P110 |  |
+| P127 | Einstieg erklärt Anlegen und Liegegeld (W2-20) | Einstieg erklärt in Stufe 0 Anlegen und Liegegeld, nichts hakt sich bei 8x selbst ab, Hilfe kennt Stufe 0, Leinen-Schild im Bild | P126 |  |
+| P128 | Bootskarte und Statuszeile am Handy (W2-21) | Statuszeile hochkant ganz, Bootskarte quer und mit Größerer Schrift lesbar, keine gestapelten Flugtexte | P109, P110 |  |
+| P129 | Tafeln passen quer und auf dem Tablet (W2-22) | Tagesabschluss-Knopf quer sichtbar, Logbuch-Reiter erreichbar, Spielstand- und Flaggen-Tafel quer nutzbar | P109, P110 |  |
+| P130 | Einstellungen, Lesbarkeit, Barrierefreiheit (W2-23) | Einstellungen beim Laden geprüft, Fokus und Tab-Reihenfolge, Kontrast, Tippflächen 44 px, Wetter-Tafel quer, Ziffern unterscheidbar | P132 |  |
+| P131 | Schilder im Hafen lesbar (W2-24) | Größere Schrift und Form auf Hafenschildern, Stegschilder ohne Überlappen, Wunschsymbole im Bild, Fischersteg ohne rotes F 0 | P109, P110 |  |
+| P132 | Endlosspiel mit Sinn, Saisonziele sichtbar (W2-25) | Saisonziele nie unsichtbar, Saisonkarten nach Stufe 9, Geld mit Aufgabe, Belohnungen wachsen mit, Hafenziel-Zeile eindeutig | P109, P110 |  |
+| P133 | Zielbrett und Tagesziele (W2-26) | Brett-Schild springt nicht, verschiedene Tageskarten mit Hafenbüro 4, Halber Anker eindeutig, Fotoauftrag nicht sofort erfüllt | P132 |  |
+| P134 | Aufstiegsfeier zeigt das Neue (W2-27) | Neu im Hafen und nächstes Ziel sichtbar, Vorher-Nachher bei Tag, Feier übersteht Neuladen, Regionsfeier nennt die Nordsee | P132 |  |
+| P135 | Fotomodus und Clip sauber (W2-28) | Taste P in der Feier, Hilfsringe nicht im Foto, Clip stoppt beim Verlassen, schmalere Leiste am Handy | P121, P123, P134 |  |
+| P136 | PC mit Maus und Tastatur (W2-29) | Leertaste pausiert immer, Tastenhilfe passend zur Stufe, gehaltene Tasten flackern nicht, Menü per Tastatur erreichbar | P127, P129 |  |
+| P137 | Ton und Musik (W2-30) | Sperrbildschirm-Pause macht nicht stumm, Ton-Tafel mit Kreuz, Abendmusik auch bei 3x und 8x, Audio-Knoten wachsen nicht | P109, P110 |  |
+| P138 | Sturm, Winter und Wetterberichte (W2-31) | Sturm bremst Ankünfte wirklich, Texte passen zu den Zahlen, keine Gäste über den Winter, Wetterbericht quer, Mond in der Nacht | P126, P132 |  |
+| P139 | Licht, Wasser und Wetter im Bild (W2-32) | Flachwasser nicht weiß, Ankerfeld nachts dunkel, Regen in der Welt, Mittsommer hell, Feuerwerk und Nebel sichtbar, längere Nacht | P113, P137 |  |
+| P140 | Spielstand sicher (W2-33) | Home-Bildschirm-App ohne falsches Versprechen, Absturz kostet wenig, zwei Tabs überschreiben sich nicht, Speicher voll richtig gemeldet | P109, P110 |  |
+| P141 | Kreativmodus und Spielarten (W2-34) | Kreativ-Start mit Büro und Services, Gestalten quer, Stücke sichtbar, Wochenhafen gleich für alle | P109, P110 |  |
+| P143 | Schneller Start, Gelände ohne Hänger (W2-36) | Ladebild mit Fortschritt, große Daten nur bei Bedarf, Gelände-Neubau ohne Einfrieren | P112, P129, P139 |  |
+| P144 | Kreuzen gegen den Wind (W2-37) | Segelboote kreuzen draußen gegen den Wind, Reffen, sichtbare Ausweichregeln | P116, P117 |  |
+| P145 | Abrechnung als Belohnung (W2-38) | Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot | P129, P137 |  |
+| P146 | Ungehörte Ereignisse anschließen (W2-39) | Ungehörte Ereignisse an Ton, Erfolge und Logbuch anschließen oder löschen, Möwen bei niedriger Bildrate | P121, P136, P137 |  |
+| P147 | Aufräumen am Schluss (W2-40) | Querschnitt zum Schluss: Weniger Bewegung über die Einstellung, Ebenen-Variablen, unnötige Exporte, gemeinsame Helfer | alle anderen |  |
+
 ### Zusätzliche Pakete aus den Detailpunkten
 
 | Paket | Titel (Thread) | Inhalt | Welle | Thread |
