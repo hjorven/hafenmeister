@@ -8,7 +8,7 @@
 //   buildBoat(modelOrId, { palette = 0, sails = false, number, id }) -> THREE.Group
 //                                 id: Boot-id aus sim.js, setzt userData.pick = { type: 'boat', id }
 //   setSails(group, on)           Segel setzen (true) oder bergen (false)
-//   animateBoat(group, time, state = { speed, moored, sway })
+//   animateBoat(group, time, state = { speed, moored, sway, gemeinsam })
 //                                 nur die Teile dieses Moduls (Riemen, Paddel, Rad, Motor kippen,
 //                                 Kielwasser). Schaukeln und Wege macht web/js/render/boat-anim.js.
 //   init(game)                    meldet die Größe S in game.boatTypes.s an
@@ -1344,21 +1344,26 @@ export function animateBoat(group, time, state = {}) {
     const target = state.moored ? -0.9 : 0;
     ob.rotation.z += (target - ob.rotation.z) * Math.min(1, dt * 2);
   }
-  // Fender nur beim Liegen
-  for (const n of ['fender-stbd', 'fender-port']) {
-    const f = group.getObjectByName(n);
-    if (f) f.visible = !!state.moored;
+  // Fender, Baum und Flagge stellt im Spiel die gemeinsame Animation (render/boat-anim.js, state.gemeinsam):
+  // Baum nach dem Wind, Fender schon vor dem Anlegen und eingedrückt, Flagge nach Lee (W2-04 B2).
+  // Nur ohne sie (Stufe-0-Strand features/anfang.js, Vorschauen) macht das Modell es selbst.
+  if (!state.gemeinsam) {
+    // Fender nur beim Liegen
+    for (const n of ['fender-stbd', 'fender-port']) {
+      const f = group.getObjectByName(n);
+      if (f) f.visible = !!state.moored;
+    }
+    // Baum pendelt leicht, Segel killt im Stand
+    const boom = group.getObjectByName('boom');
+    if (boom) {
+      const target = ud.sailsUp && moving ? 0.35 : Math.sin(time * 0.7 + ph) * 0.03;
+      boom.rotation.y += (target - boom.rotation.y) * Math.min(1, dt * 1.5);
+      const main = group.getObjectByName('sail-main');
+      if (main && ud.sailsUp && !moving) main.rotation.y = Math.sin(time * 6 + ph) * 0.04;
+    }
+    const flag = group.getObjectByName('flag');
+    if (flag) flag.rotation.y = Math.sin(time * 5 + ph) * 0.35;
   }
-  // Baum pendelt leicht, Segel killt im Stand
-  const boom = group.getObjectByName('boom');
-  if (boom) {
-    const target = ud.sailsUp && moving ? 0.35 : Math.sin(time * 0.7 + ph) * 0.03;
-    boom.rotation.y += (target - boom.rotation.y) * Math.min(1, dt * 1.5);
-    const main = group.getObjectByName('sail-main');
-    if (main && ud.sailsUp && !moving) main.rotation.y = Math.sin(time * 6 + ph) * 0.04;
-  }
-  const flag = group.getObjectByName('flag');
-  if (flag) flag.rotation.y = Math.sin(time * 5 + ph) * 0.35;
   // Heck- und Bugwelle
   const wake = group.getObjectByName('wake');
   if (wake) {

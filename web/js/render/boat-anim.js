@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { Engstellen } from './boat-channel.js';
 import { liegeGeometrie, liegeVersatz } from '../data/liegelage.js';
 import { ECONOMY } from '../data/economy.js';
+import { SegelRegel, HAFEN_ABSTAND_M, scheinWind, baumWinkel, fockWinkel, kraengungsFaktor, kurvenNeigung, flaggenWinkel, leeSeite } from './segeln.js';
 
 const U = 0.62;               // Meter je Planeinheit (wie main.js und harbor.js)
 const TAU = Math.PI * 2;
@@ -147,6 +148,9 @@ function collectParts(model) {
     for (let p = o.parent; cat && p && p !== model; p = p.parent) if (taken.get(p) === cat) return;
     if (cat) taken.set(o, cat);
     const rec = { o, s: o.scale.clone(), r: o.rotation.clone(), p: o.position.clone() };
+    // Segel, die geborgen gebaut wurden (L-Modelle stauchen sie dafür auf 0), haben gesetzt das Maß 1:
+    // sonst bliebe ein gesetztes Segel unsichtbar (W2-04)
+    if (n.startsWith('sail')) for (const k of ['x', 'y', 'z']) if (!(Math.abs(rec.s[k]) > 1e-3)) rec.s[k] = 1;
     if (n.startsWith('sail')) parts.sails.push(rec);
     else if (n.startsWith('boom')) parts.booms.push(rec);
     else if (n.startsWith('cover')) parts.covers.push(rec);
@@ -614,6 +618,8 @@ class PathTask {
   start(b) {
     this.pivot = false;
     this.eng = null;
+    this.einfahrt = null;
+    b.dreht = false;
     // Fahrweg aus der Karte (world/fahrwasser.js): vom jetzigen Ort bis zum ersten festen Punkt,
     // erst jetzt berechnet, weil das Boot erst jetzt weiss, wo es nach dem Ablegen steht.
     if (this.opts.route && b.mgr.router && this.points.length) {
@@ -629,6 +635,8 @@ class PathTask {
         const L = b.info.length;
         this.eng = (r.engstellen ?? []).filter((e) => e.ein > L).map((e) => ({ ...e, frei: false, epoche: b.mgr.engstellen.epoche }));
         if (!this.eng.length) this.eng = null;
+        // Hafeneinfahrt auf diesem Weg (Segeln, W2-04): wer hinausfaehrt, setzt erst hinter ihr Segel
+        this.einfahrt = (r.engstellen ?? []).find((e) => e.einfahrt) ?? null;
       }
     }
     const first = this.points[0];
@@ -730,7 +738,11 @@ class PathTask {
       // fast auf der Stelle drehen, damit Bug und Heck nicht in die Nachbarboxen schwenken
       b.setSpeed(0.08 * b.cfg.harbor, dt);
       b.advance(b.speed * dt);
-      if (Math.abs(diff) < 0.35) { this.pivot = false; this.build(b); }
+      // W2-04 (B5): ab M arbeitet dabei das Bugstrahlruder (Schaum am Bug und Heck), kleine Boote drehen
+      // mit Ruder und kurzem Schraubenwasser am Heck
+      b.dreht = true;
+      b.thrusters = b.info.size !== 'S' ? 1 : 0;
+      if (Math.abs(diff) < 0.35) { this.pivot = false; b.dreht = false; b.thrusters = 0; this.build(b); }
       return false;
     }
     if (!this.curve) return true;
@@ -1139,6 +1151,15 @@ class BoatAnim {
     this.sail = opts.sails ?? model.userData.sailsUp ?? (info.kind === 'sail' && this.parts.sails.length ? 1 : 0);
     this.sail = this.sail ? 1 : 0;
     this.sailTarget = this.sail;
+    // Segeln wie echt (W2-04, render/segeln.js): segelWunsch sagt der Auftrag (undock/hold/sailTo),
+    // sailTarget ist, was das Boot wirklich fuehrt (im Hafen und hoch am Wind unter Motor)
+    this.segelWunsch = this.sail;
+    this.segelRegel = new SegelRegel();
+    this.draussen = null;
+    this.draussenUhr = 0;
+    this.leeBaum = 0;
+    this.fock = 0;
+    this.dreht = false;
     this.fender = 0;
     this.fenderTarget = 0;
     this.boom = 0;
@@ -1205,7 +1226,7 @@ class BoatAnim {
     this.berth = b;
     const f = this.finalPose(b);
     this.x = f.x; this.z = f.z; this.heading = b.heading; this.speed = 0;
-    this.sail = this.sailTarget = 0;
+    this.sail = this.sailTarget = this.segelWunsch = 0;
     this.fender = this.fenderTarget = b.kind === 'buoy' ? 0 : 1;
     this.makeLines();
     for (const l of this.lines) { l.p = 1; l.straff = 1; }
@@ -1375,8 +1396,46 @@ class BoatAnim {
 
   setSails(up) {
     if (!this.parts.sails.length && this.info.kind !== 'sail') return;
-    const t = up ? 1 : 0;
-    if (t !== this.sailTarget) { this.sailTarget = t; this.emit('boat:sails', { up: !!up }); }
+    this.segelWunsch = up ? 1 : 0;
+    this.segelZiel();
+  }
+
+  // Was das Boot wirklich fuehrt: Wunsch des Auftrags und Erlaubnis der Segelregel (W2-04)
+  segelZiel() {
+    const t = this.segelWunsch && this.segelRegel.erlaubt ? 1 : 0;
+    if (t !== this.sailTarget) { this.sailTarget = t; this.emit('boat:sails', { up: !!t }); }
+  }
+
+  // W2-04 (A2, B1): Auf Ueberfahrten (Ablegen hinaus, Anfahrt von See) Segel erst draussen setzen und vor
+  // dem Hafen bergen, unter 40 Grad zum Wind unter Motor; mit 4 s Nachlauf. Regatta, Tagestoern-Runden und
+  // Warten (sailTo ohne Fahrweg, hold) behalten ihre Segel.
+  segelRegeln(dt) {
+    if (!this.parts.sails.length && this.info.kind !== 'sail') return;
+    const t = this.task;
+    const auto = this.segelWunsch > 0 && t instanceof PathTask && !!(t.opts?.route || t.opts?.see);
+    let draussen = true;
+    if (auto) {
+      this.draussenUhr -= dt;
+      if (this.draussen === null || !this.segelRegel.auto || this.draussenUhr <= 0) {
+        this.draussenUhr = 0.5;
+        this.draussen = this.istDraussen(t);
+      }
+      draussen = this.draussen;
+    } else this.draussen = null;
+    this.segelRegel.schritt(dt, { auto, rel: this.mgr.wind.from - this.heading, draussen });
+    this.segelZiel();
+  }
+
+  // Frei draussen: hinter der Hafeneinfahrt (wer hinausfaehrt) und rundum HAFEN_ABSTAND_M freies Wasser
+  istDraussen(t) {
+    const L = this.info.length;
+    const e = t.einfahrt;
+    if (e && this.state === 'leaving' && (t.s ?? 0) < e.aus + L) return false;
+    const fr = this.game.fahrwasser?.freiRadius;
+    if (typeof fr !== 'function') return true;
+    let r = Infinity;
+    try { r = Number(fr(this.x, this.z, (this.info.draft ?? 1) + 0.3)); } catch { r = Infinity; }
+    return !(r < HAFEN_ABSTAND_M);
   }
 
   /** Aus der Szene nehmen und Speicher freigeben. */
@@ -1387,6 +1446,7 @@ class BoatAnim {
     this.mgr.root.remove(this.wake, this.lineObj);
     if (this.knoten) this.mgr.root.remove(this.knoten);
     if (this.foam) this.mgr.root.remove(...this.foam);
+    if (this.schraube) this.mgr.root.remove(...this.schraube);
     this.lineGeo.dispose();
   }
 
@@ -1405,6 +1465,7 @@ class BoatAnim {
     this.task = null;
     this.thrusters = 0;
     this.reverse = false;
+    this.dreht = false;
     this.finish(false);
   }
 
@@ -1940,7 +2001,8 @@ class BoatAnim {
       this.lodRuht = false;
     }
     this.prevSpeed = this.speed;
-    this.turnRate *= 0.9;
+    // je Zeit, nicht je Bild (bei 30 Bildern sonst halb so schnell, W2-04 C1)
+    this.turnRate *= Math.pow(0.9, Math.max(0, dt) * 60);
     // Zeitraffer: ausserhalb des Bildes faehrt ein Boot auf freier Strecke viermal so schnell,
     // damit An- und Abfahrt auf der Spieluhr nicht Stunden dauern
     const offen = this.task instanceof PathTask && !this.task.pivot && !this.mgr.inView(this.x, this.z, this.info.length);
@@ -1969,6 +2031,7 @@ class BoatAnim {
         if (this.task.step(this, dt)) { this.task = null; dt = 0; continue; }
         break;
       }
+      this.segelRegeln(dt);
       if (!this.task && !this.tasks.length && !this.moored) {
         this.setSpeed(0, dt);
         this.advance(this.speed * dt);
@@ -2011,8 +2074,9 @@ class BoatAnim {
     const rel = wind.from - this.heading;
     const lee = Math.sin(rel) >= 0 ? 1 : -1;       // +1 = Lee an Steuerbord
     const sailing = this.sail * clamp(this.speed / 1.2, 0, 1);
-    roll += lee * sailing * wind.strength * 0.22 * Math.abs(Math.sin(rel));
-    roll -= clamp(this.turnRate * this.speed * 0.08, -0.12, 0.12);
+    // W2-04 (B3): am Wind am staerksten, vor dem Wind kaum; in Kurven Verdraenger nach aussen, Gleiter nach innen
+    roll += lee * sailing * wind.strength * 0.22 * kraengungsFaktor(rel);
+    roll += kurvenNeigung(this.turnRate, this.speed, info);
     const acc = step > 0 ? (this.speed - this.prevSpeed) / step : 0;
     if (info.kind === 'motor') pitch += cfg.trim * clamp(this.speed / cfg.cruise, 0, 1) + clamp(acc, -1, 1) * cfg.trim * 0.4;
     let feder = 0, federQuer = 0;
@@ -2095,14 +2159,20 @@ class BoatAnim {
     }
     for (const r of P.sails) {
       const axis = r.o.userData.furl === 'x' ? 'x' : 'y';
+      r.fock ??= /jib|fock/.test(r.o.name.toLowerCase());
       r.o.visible = this.sail > 0.01;
       r.o.scale[axis] = r.s[axis] * (0.03 + 0.97 * e);
       // beim Bergen und Setzen killt das Tuch ein wenig
       r.o.rotation.y = r.r.y + (this.sail > 0.02 && this.sail < 0.98 ? Math.sin(t * 9) * 0.06 : 0);
     }
-    const boomTarget = this.sail > 0.5 && !this.moored ? lee * (0.25 + 0.55 * (1 + Math.cos(rel)) / 2) : 0;
-    this.boom = approach(this.boom, boomTarget, dt * 0.6);
+    // W2-04 (A1, C3): Baum und Fock nach dem Scheinwind, am Wind dicht, vor dem Wind weit offen
+    const schein = scheinWind(rel, this.mgr.wind.strength, this.reverse ? 0 : this.speed);
+    this.leeBaum = leeSeite(this.leeBaum, rel);
+    const offen = this.sail > 0.5 && !this.moored;
+    this.boom = approach(this.boom, offen ? this.leeBaum * baumWinkel(schein) : 0, dt * 0.6);
+    this.fock = approach(this.fock, offen ? this.leeBaum * fockWinkel(schein) : 0, dt * 0.8);
     for (const r of P.booms) r.o.rotation.y = r.r.y + this.boom;
+    for (const r of P.sails) if (r.fock) r.o.rotation.y += this.fock;
 
     // Persenning nur am Liegeplatz; eingerollte Fock (cover-jib) immer, wenn die Segel unten sind
     const furled = this.sail < 0.05;
@@ -2123,16 +2193,18 @@ class BoatAnim {
 
     if (this.animateFn) {
       // das Modell bewegt Riemen, Schrauben und eigenes Kielwasser selbst
-      this.animateFn(this.model, t, { speed: this.speed * (this.reverse ? -1 : 1), moored: this.moored, sway: 1 });
+      // gemeinsam: Baum, Fender und Flagge stellt diese Animation (W2-04 B2), das Modell nur Riemen, Schraube, Kielwasser
+      this.animateFn(this.model, t, { speed: this.speed * (this.reverse ? -1 : 1), moored: this.moored, sway: 1, gemeinsam: true });
     } else {
       this.applyMovers(dt);
     }
     for (const r of P.radars) r.o.rotation.y += dt * 2.4;
 
     if (P.flags.length) {
-      // Flagge weht nach Lee (Ruhestellung: Flagge zeigt nach achtern, -x)
+      // Flagge weht nach Lee, ganz mit dem Scheinwind (Ruhestellung: Flagge zeigt nach achtern, -x; W2-04 C2)
       const ws = this.mgr.wind.strength;
-      for (const r of P.flags) r.o.rotation.y = r.r.y + rel * 0.15 + Math.sin(t * (5 + ws * 6) + this.ph[1]) * (0.08 + ws * 0.12);
+      const fw = flaggenWinkel(scheinWind(rel, ws, this.reverse ? -this.speed : this.speed));
+      for (const r of P.flags) r.o.rotation.y = r.r.y + fw + Math.sin(t * (5 + ws * 6) + this.ph[1]) * (0.08 + ws * 0.12);
     }
 
     const smokeOn = this.speed > 0.05 || this.thrusters > 0 || this.state === 'casting-off';
@@ -2172,6 +2244,12 @@ class BoatAnim {
       this.wake.rotation.y = this.heading;
       this.wake.scale.set(len, 1, wid * (0.95 + Math.sin(t * 2.3 + this.ph[0]) * 0.05));
     }
+    // Querstrahler-Schaum ab M (W2-04 B5: auch beim Drehen auf der Stelle), erst bei Bedarf angelegt
+    if (!this.foam && this.info.size !== 'S' && this.thrusters > 0.05) {
+      this.foam = [new THREE.Mesh(this.mgr.foamGeo, this.mgr.foamMat), new THREE.Mesh(this.mgr.foamGeo, this.mgr.foamMat)];
+      for (const f of this.foam) { f.visible = false; f.renderOrder = 2; this.mgr.root.add(f); }
+    }
+    this.applySchraube(t, ch, sh);
     if (this.foam) {
       const on = this.thrusters > 0.05 && this.model.visible !== false;
       for (let i = 0; i < 2; i++) {
@@ -2184,6 +2262,36 @@ class BoatAnim {
         const r = this.info.beam * (0.45 + 0.25 * Math.sin(t * 5 + i * 2)) * this.thrusters;
         f.scale.set(r, 1, r);
       }
+    }
+  }
+
+  // Schraubenwasser (W2-04 B4): rueckwaerts ein unruhiger Schaumfleck am Heck, der am Rumpf nach vorn zieht
+  // (Eindampfen); beim Drehen auf der Stelle ein kurzer Schwall am Heck. Zwei Flecken, erst bei Bedarf angelegt.
+  applySchraube(t, ch, sh) {
+    const rueck = this.reverse && this.speed > 0.12;
+    const on = (rueck || (this.dreht && this.info.size !== 'XXL')) && !this.parts.ownWake && this.model.visible !== false && !this.versteckt;
+    if (!on) {
+      if (this.schraube) for (const f of this.schraube) f.visible = false;
+      return;
+    }
+    if (!this.schraube) {
+      this.schraube = [new THREE.Mesh(this.mgr.foamGeo, this.mgr.foamMat), new THREE.Mesh(this.mgr.foamGeo, this.mgr.foamMat)];
+      for (const f of this.schraube) { f.visible = false; f.renderOrder = 2; this.mgr.root.add(f); }
+    }
+    const L = this.info.length, B = this.info.beam;
+    const k = rueck ? clamp(this.speed / 1.2, 0.35, 1) : 0.6;
+    const y = 0.05 + (this.pegelY ?? 0);
+    for (let i = 0; i < 2; i++) {
+      const f = this.schraube[i];
+      // Phase 0..1: der Fleck entsteht am Heck und zieht rueckwaerts fahrend am Rumpf entlang nach vorn
+      const ph = (t * 0.9 + i * 0.5 + this.ph[2]) % 1;
+      const along = rueck ? -L * (0.5 - 0.35 * ph) : -L * (0.5 + 0.1 * ph);
+      const quer = Math.sin(t * 7 + i * 3 + this.ph[0]) * B * 0.12;
+      f.position.set(this.x + ch * along + sh * quer, y, this.z - sh * along + ch * quer);
+      const r = B * k * (0.55 + 0.25 * Math.sin(t * 6 + i * 2)) * (1 - ph * 0.6);
+      f.scale.set(r * 1.3, 1, r);
+      f.rotation.y = this.heading;
+      f.visible = true;
     }
   }
 
