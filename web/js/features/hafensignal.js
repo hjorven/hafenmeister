@@ -73,6 +73,8 @@ export function signalSatz(z) {
 const zeit = (s) => { const m = Math.floor(s / 60); return m ? `${m}:${String(Math.floor(s % 60)).padStart(2, '0')} min` : `${Math.max(1, Math.floor(s))} s`; };
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'hafensignal', rang: VORRANG.hafensignal ?? 54 });
   const steuerung = new Signalsteuerung(CFG);
   const brauchen = new WeakMap();      // boot -> { key, braucht }
   const drin = new WeakSet();          // hereingelassen und schon in der Einfahrt

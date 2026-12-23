@@ -58,6 +58,8 @@ const anzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const zahlText = (n) => (n >= 10000 ? n.toLocaleString('de-DE') : String(n));
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'erfolg', rang: VORRANG.erfolg ?? 30 });
   const st = () => game.sim?.state ?? null;
   const ctx = () => game.sim?.ctx ?? null;
 

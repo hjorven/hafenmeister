@@ -72,6 +72,8 @@ const CSS = `
 `;
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'hafenwissen', rang: VORRANG.wissen ?? 21 });
   if (typeof document === 'undefined') return;
   document.head.append(Object.assign(document.createElement('style'), { id: 'hm-hafenwissen-css', textContent: CSS }));
 

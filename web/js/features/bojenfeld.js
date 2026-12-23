@@ -20,6 +20,8 @@ import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { BOJENFELD, bojenLagen } from '../data/bojenfeld.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { RANG } from '../ui/bauen/hilfen.js';
+import { gewaesserIm } from '../data/kuestennamen.js';
 
 export const REGELN = ECONOMY.bojenfeld ?? null;
 
@@ -71,6 +73,36 @@ export function ohneLage(berth, lagen = bojenLagen().length) {
 // Im Browser
 
 export async function init(game) {
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen.js)
+  game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
+    // Bojenfeld (P36): Muringbojen im See, für kleine Boote, billig und billiger im Liegegeld
+    return (game.bojenfeld?.angebote?.() ?? []).map((a) => {
+      const bf = ECONOMY.bojenfeld ?? {};
+      const anteil = Math.round((bf.liegegeld ?? 1) * 100);
+      const gebaut = (game.bojenfeld.bojen?.() ?? []).length;
+      const watt = !!game.gezeiten?.aktiv?.() && !!ECONOMY.nordsee?.trockenfallen;
+      return {
+        key: `bojenfeld:${a.id}`, art: 'steg', id: a.id, ueberlauf: true,
+        name: watt ? (a.erweitern ? 'Trockenfallplätze erweitern' : 'Trockenfallplätze im Watt') : a.erweitern ? 'Bojenfeld erweitern' : `Bojenfeld ${gewaesserIm()}`, kosten: a.kosten,
+        gesperrt: a.gesperrt, plaetzeNeu: a.bojen.length, ohneSchild: true,
+        kurz: `+${a.bojen.length} Bojen`,
+        nutzen: watt ? [
+          // Nordsee (P57, Trockenfallplätze): das Bojenfeld liegt auf einer Plate, die bei Ebbe trockenfällt
+          `${a.bojen.length} Muringbojen auf einer Plate im Watt${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Bei Ebbe liegen die Boote dort auf dem Schlick. Nur für Boote ohne tiefen Kiel bis ${String(bf.maxLaenge ?? 9).replace('.', ',')} m: Kutter, Motorboote, Jollen, Ruder- und Paddelboote.`,
+          `Gäste dort zahlen ${anteil} % vom Hafengeld. Kutter liegen gern trocken und bewerten besser. Hin und weg geht es nur, wenn über der Plate genug Wasser steht.`,
+          'Büro und Gäste nehmen eine Boje erst, wenn keine Box passt. Strom und Wasser gibt es dort nicht.',
+        ] : [
+          `${a.bojen.length} Muringbojen ${gewaesserIm()}${gebaut ? `, dazu die ${gebaut}, die schon liegen` : ''}: Plätze für Boote bis ${String(bf.maxLaenge ?? 9).replace(".", ",")} m lang. Strom und Wasser gibt es dort nicht.`,
+          `Gäste an der Boje zahlen ${anteil} % vom Hafengeld. Büro und Gäste nehmen eine Boje erst, wenn keine Box passt.`,
+          `Die Bojen liegen offen ${gewaesserIm()}: Bei Sturm und Starkwind schaukelt es dort.`,
+        ],
+        bedarf: () => null,
+        ort: () => game.bojenfeld.ort(a.id),
+        geist: () => game.bojenfeld.geist(a.id),
+        kaufen: () => game.bojenfeld.kaufen(a.id),
+      };
+    });
+  }, { rang: RANG.bojenfeld });
   const schnittstelle = game.bojenfeld = { angebote: () => [], kaufen: () => ({ ok: false }), geist: () => null, ort: () => null, bojen: () => [] };
   const api = await regelnBereit(game);
   const st = () => api.state;

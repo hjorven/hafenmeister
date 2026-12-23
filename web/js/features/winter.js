@@ -186,6 +186,8 @@ function el(tag, attrs = {}, ...kinder) {
 }
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'winter', rang: VORRANG.winter ?? 75 });
   const schnittstelle = game.winter = { oeffnen() {}, schliessen() {}, offen: () => false, springt: false, angebote: () => [], auftraege: () => [] };
   const api = await regelnBereit(game);
   const st = () => api.state;

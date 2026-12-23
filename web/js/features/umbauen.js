@@ -17,6 +17,8 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { RANG } from '../ui/bauen/hilfen.js';
+import { num1 } from '../ui/bauen-rat.js';
 
 export const REGELN = ECONOMY.doppelbox ?? null;
 
@@ -112,6 +114,33 @@ export function bauen(state, ctx, art, steg, bezahle = (k) => sim.spend(state, k
 // Im Browser
 
 export async function init(game) {
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen.js)
+  game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
+    // Stege umbauen (P59): zwei Boxen zur Doppelbox und zurueck
+    return (game.umbauen?.angebote?.() ?? []).map((a) => {
+      const sname = HAFEN.stege?.[a.steg] ?? `Steg ${a.steg}`;
+      const umbau = a.art === 'umbau';
+      const neu = umbau ? game.umbauen.neuePassende(a.platz) : [];
+      const namen = [...new Set(neu.map((t) => t.name))];
+      const breit = Math.max(0, ...neu.map((t) => t.beam?.[1] ?? 0));
+      return {
+        key: `umbauen:${a.art}:${a.steg}`, art: 'steg', nachruesten: 'umbau', steg: a.steg, id: `${a.art}-${a.steg}`,
+        name: umbau ? `Doppelbox an ${sname}` : `Doppelbox an ${sname} zurückbauen`, kosten: a.kosten,
+        gesperrt: a.gesperrt, ohneSchild: true, keinRat: !umbau,
+        kurz: umbau ? 'breite Box' : '+1 Box',
+        bedarf: () => null,
+        nutzen: umbau
+          ? [`Zwei Boxen werden eine breite Box${namen.length ? `: Hier passt dann auch ein ${namen.join(' oder ein ')}${breit ? ` (bis ${num1(breit)} m breit)` : ''}` : ''}.`,
+            `Dafür fällt eine Box weg. ${a.gebaut ? `Schon ${a.gebaut} von ${a.moeglich} Doppelboxen an diesem Steg.` : `Möglich sind ${a.moeglich} an diesem Steg.`}`,
+            'Umgebaut wird nur, wenn beide Boxen frei sind.']
+          : ['Die breite Box wird wieder zu zwei Boxen: eine Box mehr für Boote ihrer Größe.',
+            'Geht nur, wenn die Doppelbox frei ist.'],
+        ort: () => plaetzeOrt(a.teile),
+        geist: () => game.umbauen.geist(umbau ? [a.platz] : a.teile),
+        kaufen: () => (umbau ? game.umbauen.umbauen(a.steg) : game.umbauen.rueckbauen(a.steg)),
+      };
+    });
+  }, { rang: RANG.umbauen });
   const schnittstelle = game.umbauen = { angebote: () => [], umbauen: () => ({ ok: false }), rueckbauen: () => ({ ok: false }), geist: () => null, neuePassende: () => [] };
   const api = await regelnBereit(game);
   const st = () => api.state;

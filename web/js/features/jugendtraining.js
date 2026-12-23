@@ -25,6 +25,7 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { VORRANG } from '../ui/meldungen.js';
 
 export const JT = ECONOMY.jugendtraining ?? null;
 export const TRAINER_ID = 'jugend-trainer';
@@ -286,6 +287,8 @@ export const AUSFALL = {
 // ------------------------------------------------------------------ Browser
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'jugend', rang: VORRANG.jugend ?? 58 });
   if (!JT) return;
   await regelnBereit(game);
   const api = game.sim;

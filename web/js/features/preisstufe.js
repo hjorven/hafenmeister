@@ -39,6 +39,8 @@ function el(tag, attrs = {}, ...kids) {
 const bild = (name, g = 24) => { try { return pixelBild(name, g); } catch { return null; } };
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'preisstufe', rang: MELDUNG_VORRANG });
   if (typeof document === 'undefined') return;
   const api = await regelnBereit(game);
   P.haengeEin(api.addHook);

@@ -23,6 +23,7 @@ import { heimathaefen } from '../data/bootsnamen.js';
 import { freierName, stammState } from './stammgaeste.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { stufenWert } from '../data/stufen-werte.js';
+import { VORRANG } from '../ui/meldungen.js';
 
 export const HAV = ECONOMY.havarie;
 
@@ -302,6 +303,8 @@ export function grundText(grund) {
 // ------------------------------------------------------------------ Browser
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'havarie', rang: VORRANG.havarie ?? 62 });
   await regelnBereit(game);
   const api = game.sim;
   // Werft: Reparatur nach der aktiven Stufe der Werft (Dienst 'travellift' aus economy.services)

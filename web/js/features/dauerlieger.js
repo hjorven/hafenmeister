@@ -724,6 +724,8 @@ const GRUND = {
 };
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'dauer', rang: VORRANG.dauer });
   await regelnBereit(game);
   const api = game.sim;
   haengeEin(api.addHook);

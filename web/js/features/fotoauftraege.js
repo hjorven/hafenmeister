@@ -134,6 +134,8 @@ body.foto #hm-fa-zettel.da { display: flex; }
 `;
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'fotoauftrag', rang: VORRANG.fotoauftrag ?? 26 });
   if (typeof document === 'undefined') return;
   start(game).catch((e) => console.error('Fotoaufträge (P43):', e));
 }

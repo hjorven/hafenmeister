@@ -60,6 +60,8 @@ body.card-open #hm-funk-anmeldung { display: none !important; }
 `;
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'funk', rang: VORRANG.funk });
   if (typeof document === 'undefined') return;
   await regelnBereit(game);
   const sim = game.sim;

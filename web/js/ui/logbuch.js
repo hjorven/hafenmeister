@@ -57,6 +57,8 @@ const MELDUNG_ID = 'logbuch';
 const MELDUNG_DAUER = 3800;
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'logbuch', rang: VORRANG.logbuch ?? 22 });
   if (typeof document === 'undefined') return;
 
   const link = document.createElement('link');

@@ -203,6 +203,8 @@ body.card-open #hm-besucher { display: none !important; }
 `;
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'besucher', rang: VORRANG.besucher ?? 58 });
   // Modelle sofort einhängen, bevor das erste Boot gebaut wird (boat-view fragt game.boatTypes beim Bauen)
   modelleInit(game);
   if (typeof document === 'undefined') return;

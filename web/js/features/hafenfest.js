@@ -47,6 +47,8 @@ const teilNamen = (teile) => F.ordne(teile).map((t) => F.TEIL_TEXTE[t].name);
 const wannText = (tage) => (tage <= 0 ? 'Heute' : tage === 1 ? 'Morgen' : tage === 2 ? 'Übermorgen' : `In ${tage} Tagen`);
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'hafenfest', rang: MELDUNG_VORRANG });
   if (typeof document === 'undefined') return;
   const api = await regelnBereit(game);
   // Der Ereignisplaner (events/events.js) ist ein Modul vor uns, steht aber erst nach dem Laden sicher

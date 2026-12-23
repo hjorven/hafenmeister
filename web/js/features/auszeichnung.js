@@ -81,6 +81,8 @@ export function wimpelSvg(level) {
 }
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'auszeichnung', rang: VORRANG.auszeichnung ?? 60 });
   const api = await regelnBereit(game).catch(() => null);
   if (!api) return;
   const stand = () => game.sim?.auszeichnung?.() ?? null;

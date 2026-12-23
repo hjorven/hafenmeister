@@ -72,6 +72,8 @@ const sym = (name, cls = '') => el('i', { class: `hm-gb-sym ${cls}`.trim(), 'ari
 const BUERO = new Set(['hafenmeister', 'hafenbuero']);
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'gaestebuch', rang: VORRANG.gaestebuch });
   if (typeof document === 'undefined') return;
 
   // Aussehen

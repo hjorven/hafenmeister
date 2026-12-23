@@ -127,6 +127,8 @@ body.foto #hm-ankunft { display: none !important; }
 `;
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'ankunft', rang: VORRANG.ankunft ?? 53 });
   if (typeof document === 'undefined') return;
   const params = new URLSearchParams(location.search);
   const cam = () => game.camera;

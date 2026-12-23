@@ -11,6 +11,8 @@ const STEHT_SEKUNDEN = 20;     // Ankündigung mit Knopf: so lange (echte Sekund
 const ERGEBNIS_SEKUNDEN = 9;
 
 export async function initVorbereiten(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'ereignis', rang: VORRANG.ereignis });
   await regelnBereit(game);
   const api = game.sim;
   const ctx = api.ctx;

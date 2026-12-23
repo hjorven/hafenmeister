@@ -37,7 +37,7 @@ const MODULES = [
   './ui/gesten.js',
   './ui/kamera.js',
   './ui/hud.js',
-  './ui/bauen.js',
+  './ui/bauen/index.js',
   './ui/fotomodus.js',
   './ui/vorschau.js',
   './ui/meldungen.js',                 // Meldungs-Ordnung: höchstens eine schwebende Meldung zugleich
