@@ -126,14 +126,18 @@
 }
 .hm-neu .hm-status #weather-chip > span:not(.hm-chip-zahl) { max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
 .hm-neu .hm-status #weather-chip[aria-expanded="true"] { background: var(--hm-mulde); }
+/* Das "!" sitzt als kleine Ecke oben rechts am Symbol; das Symbol rückt dafür vom Text ab, damit das Zeichen weder
+ * das halbe Symbol noch den ersten Buchstaben verdeckt (W2-21, Welle 1 `s7` C5). */
+.hm-neu .hm-status #weather-chip.has-news > svg { margin-right: 6px; }
 .hm-neu .hm-status #weather-chip.has-news::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 22px;
-  width: 14px;
-  height: 14px;
-  background: var(--px-hinweis) center / 10px 10px no-repeat, var(--hm-gold);
+  top: calc(50% - 17px);
+  left: 25px;
+  width: 12px;
+  height: 12px;
+  background: var(--px-hinweis) center / 8px 8px no-repeat, var(--hm-gold);
   box-shadow: 0 0 0 2px var(--hm-tinte);
+  pointer-events: none;
 }
 .hm-neu .hm-status #weather-chip .wp-tide-chip { padding: 0 4px; font-size: 0.85em; }
