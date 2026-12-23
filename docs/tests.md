@@ -191,6 +191,8 @@ Die Tabelle prüft `tests/testschalter.test.mjs`: Jeder Zusatz, den `web/js/` au
 | `?lod=aus` | `aus` | Detailstufen der Boote aus (Vergleich) | `render/boot-lod.js` |
 | `?sammeln=aus` | `aus` | Sammelzeichnen fester Teile aus (Vergleich) | `render/sammler.js` |
 | `?pruefen=an` | `an` | Prüfleiste oben rechts: Bilder je Sekunde, Bildzeit, Aufrufe, Dreiecke, Geometrien, Takte, Boote, Detailstufen, letzte Ereignisse, Knopf "Kopieren" ([pruefleiste.md](pruefleiste.md)) | `ui/pruefleiste.js` |
+| `?hafenprojekte=alle` | `alle`, `1` bis `4` | im Testmodus nach dem Regionsabschluss (etwa `?stufe=9`) alle oder n Abschnitte je Hafenprojekt gebaut ([hafenprojekte.md](hafenprojekte.md)) | `features/hafenprojekte.js` |
+| `?projektbau=leuchtturm` | `pavillon`, `museum`, `leuchtturm`, `museumsschiff` | zusammen mit `?hafenprojekte=`: dieses Projekt steht im Gerüst | `features/hafenprojekte.js` |
 | `?ueberblick=1` | `1`, `0` | Überblicksflug über die Küste beim Laden auch in Tests und in der Pixel-Fassung erzwingen (`1`) oder abschalten (`0`) | `main.js` |
 | `?ueberblickhalten=s` | Sekunden | mit `?ueberblick=1`: so lange über der Küste bleiben (Tests der Unterbrechung) | `main.js` |
 | `?einstieg=1` | `1` | Einstieg für neue Spieler beginnt von vorn ([einstieg.md](einstieg.md)) | `features/einstieg.js` |

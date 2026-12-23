@@ -294,6 +294,7 @@ function naechsteFreie(k, x, z, r, t, maxM = 80) {
 }
 
 // Von s aus erreichbare Zelle, die (x, z) am naechsten liegt (Flutfuellung).
+// Gibt die Zelle zurueck; erreichbare.anzahl ist danach die Groesse der Flaeche um s (Tasche oder offenes Wasser).
 function naechsteErreichbare(k, s, x, z, r, t) {
   const { nx, nz, frei, tiefe } = k;
   const seen = new Uint8Array(nx * nz);
@@ -311,8 +312,13 @@ function naechsteErreichbare(k, s, x, z, r, t) {
     if (j > 0 && !seen[c - nx] && frei[c - nx] >= r && tiefe[c - nx] >= t) { seen[c - nx] = 1; q.push(c - nx); }
     if (j < nz - 1 && !seen[c + nx] && frei[c + nx] >= r && tiefe[c + nx] >= t) { seen[c + nx] = 1; q.push(c + nx); }
   }
+  naechsteErreichbare.anzahl = q.length;
   return best;
 }
+// So viele Zellen (zu 1,5 m) hat hoechstens eine Tasche, aus der ein Boot nur knapp herauskommt (Boxengasse)
+const TASCHE_ZELLEN = 400;
+// So viel enger als rMin darf der Weg aus einer solchen Tasche werden (Rumpf plus 5 cm statt Handbreit)
+const TASCHE_ENGER_M = 0.3;
 
 /** Zusammenhaengende befahrbare Flaeche ab (x, z) fuer Radius r und Tiefgang t, als Uint8Array je Zelle. */
 export function erreichbar(k, x, z, r, t = 0) {
@@ -412,6 +418,14 @@ function routeMit(k, a, b, o) {
     // Ziel liegt in einer abgeschnittenen Tasche (zwischen Stegen, hinter einer Mole): zur
     // naechsten vom Start erreichbaren Zelle fahren, den Rest erledigt das Anlegen.
     const g2 = naechsteErreichbare(k, s, b.x, b.z, rMin, t);
+    // Sitzt dagegen der Start in einer kleinen Tasche (enge Boxengasse, Stegbild 8 ab Stufe 7: das Raster
+    // schliesst die Gasse an einer schraegen Engstelle um wenige Zentimeter), noch einmal mit etwas
+    // engerem Mindestabstand. Sonst endete der Weg in der Gasse, und das Boot fuhr von dort gerade
+    // zum Ziel, quer ueber Stege, Kai und Land (Welle 1, Kuesten 6-10 A1).
+    if (naechsteErreichbare.anzahl < TASCHE_ZELLEN && !o.tasche && rMin > TASCHE_ENGER_M + 0.5) {
+      const eng = routeMit(k, a, b, { ...o, rMin: rMin - TASCHE_ENGER_M, tasche: true });
+      if (eng.ok && eng.amZiel) return eng;
+    }
     if (g2 >= 0) zellen = astern(k, s, g2, r, t, o.mitte ?? 1, rMin, extra);
   }
   if (!zellen) return { punkte: [{ x: b.x, z: b.z }], engstellen: [], ok: false, laenge: Math.hypot(b.x - a.x, b.z - a.z) };

@@ -81,10 +81,10 @@ node --test tests/*.test.mjs
 
 | Service | Stufe | Kosten | Voraussetzung | Besuch |
 |---|---|---|---|---|
-| Kreuzfahrtterminal | Kreuzfahrtpier | 60.000 € | Fahrgastanleger | Kreuzfahrtschiff etwa alle 7 Tage |
-| | Terminal mit Busplatz | 120.000 € | | etwa alle 4 Tage |
-| Marineanleger | Anleger | 50.000 € | Seenotretter | Flottenbesuch etwa alle 10 Tage |
-| | Stützpunkt | 100.000 € | | häufiger |
+| Kreuzfahrtterminal | Kreuzfahrtpier | 27.000 € | Fahrgastanleger | Kreuzfahrtschiff etwa alle 7 Tage |
+| | Terminal mit Busplatz | 54.000 € | | etwa alle 4 Tage |
+| Marineanleger | Anleger | 22.500 € | Seenotretter | Flottenbesuch etwa alle 10 Tage |
+| | Stützpunkt | 45.000 € | | häufiger |
 | Seenotretter | Seenotkreuzer | ab Stufe 6 | | stationiert, schützt bei Sturm |
 
 **Ausbaustufen**
@@ -95,7 +95,7 @@ node --test tests/*.test.mjs
 | 2 Dorfhafen am See | 18 | 90 Gäste, Ruf 3,0 | Durchstich zur Ostsee | 1.500 € (bis 29.11.: 2.200 €) |
 | 3 Durchstich zur Ostsee | 25 | 340 Gäste, Ruf 3,5 | Schwimmsteg D | 9.000 € |
 | 4 Marina | 29 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai | 19.000 € |
-| 5 Küstenmarina | 31 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe (P01, MA01, MA02, SK01) | 31.500 € |
+| 5 Küstenmarina | 31 | 680 Gäste, Ruf 4,2 (bis 23.12.: 740) | Pier für Großschiffe (P01, MA01, MA02, SK01) | 45.000 € (bis 23.12.: 31.500 €) |
 | 6 Seehafen | 31 (Yachtsteg als letzte Gastplätze) | Abschluss: 6 Besuche großer Schiffe, Ruf 4,5, alle Plätze gebaut | | |
 
 Das Abschlussziel benutzt nur Dinge, die der Spieler im Hafen sieht: Geld, Ruf und die großen Schiffe, die einlaufen. Eine eigene Zahl für Tagesgäste gibt es nicht (Entscheidung Jorven, 11.11.2026). Gezählt werden Besuche von Kreuzfahrtschiffen und Flottenbesuche in Stufe 6.
@@ -108,10 +108,10 @@ Das Abschlussziel benutzt nur Dinge, die der Spieler im Hafen sieht: Geld, Ruf u
 
 | Stufe | Name | Ab Ausbaustufe | Kosten | Schaltet frei |
 |---|---|---|---|---|
-| 1 | Hafenmeister mit Funk | 2 | 600 € | Knopf „Kassieren“ (alle Münzen auf einmal), Vorschau der nächsten Boote (`vorschau`; die Anzeige und ihr Text im Bauen-Menü kommen mit P11); vorher streicht man jede Münze selbst |
-| 2 | Kassenautomat | 2 | 1.800 € | Liegegeld von S und M kommt beim Anlegen von selbst in die Kasse (`klassen`); L, XL, XXL zahlen persönlich und geben beim Abholen 15 % Trinkgeld (`trinkgeld`) |
-| 3 | Hafenbüro | 3 | 3.800 € | Vorschlag: Das Büro zeigt für jedes Boot die beste Box (goldene Raute, nach Wünschen, Komfort und knappem Platz), „Vorschlag annehmen“ fährt hin. Ohne Büro nimmt „Einfahren lassen“ die Box, die sich das Boot selbst suchen würde (nur nach Wünschen und Weg, seit PR 176). Nebenkosten: Das Büro rechnet Strom, Wasser und Duschen ab, auf jedes kassierte Liegegeld kommen 10 % (`nebenkosten.anteil`), nicht beim Rundgang und nicht für liegengebliebene Münzen |
-| 4 | Hafenleitstelle | 4 | 9.500 € | volle Automatik: wartende Standardboote bekommen sofort die Box mit den meisten erfüllten Wünschen, je Größe S, M, L abschaltbar (Bauen, Reiter Hafen); Sonderfälle bleiben beim Spieler |
+| 1 | Hafenmeister mit Funk | 2 | 270 € | Knopf „Kassieren“ (alle Münzen auf einmal), Vorschau der nächsten Boote (`vorschau`; die Anzeige und ihr Text im Bauen-Menü kommen mit P11); vorher streicht man jede Münze selbst |
+| 2 | Kassenautomat | 2 | 810 € | Liegegeld von S und M kommt beim Anlegen von selbst in die Kasse (`klassen`); L, XL, XXL zahlen persönlich und geben beim Abholen 15 % Trinkgeld (`trinkgeld`) |
+| 3 | Hafenbüro | 3 | 1.700 € | Vorschlag: Das Büro zeigt für jedes Boot die beste Box (goldene Raute, nach Wünschen, Komfort und knappem Platz), „Vorschlag annehmen“ fährt hin. Ohne Büro nimmt „Einfahren lassen“ die Box, die sich das Boot selbst suchen würde (nur nach Wünschen und Weg, seit PR 176). Nebenkosten: Das Büro rechnet Strom, Wasser und Duschen ab, auf jedes kassierte Liegegeld kommen 10 % (`nebenkosten.anteil`), nicht beim Rundgang und nicht für liegengebliebene Münzen |
+| 4 | Hafenleitstelle | 4 | 4.300 € | volle Automatik: wartende Standardboote bekommen sofort die Box mit den meisten erfüllten Wünschen, je Größe S, M, L abschaltbar (Bauen, Reiter Hafen); Sonderfälle bleiben beim Spieler |
 
 Von Hand eingewiesene Gäste (Ziehen, Ring, „Einfahren lassen“, „Vorschlag annehmen“) bewerten um `vonHandBonus` = 0,25 Anker besser; selbst eingefahrene und von der Leitstelle zugewiesene nicht.
 
@@ -362,6 +362,35 @@ Messung `node tools/balance.mjs --langzeit 6 --laeufe 6` (6 Läufe je Spielertyp
 | Saisontage ohne Kauf | 80 von 96 | 74 von 96 |
 
 Zwischen Stufe 8 und 9 liegen 25 bis 26 Spieltage (Plan: 10 bis 20 je Stufe). Gästeziel und Fährabfahrten bremsen etwa gleich stark; das Geld (260.000 € = rund 10 Tageseinnahmen) ist da, bevor das Ziel steht. Die Werftausbauten kosten zusammen rund 4 Tageseinnahmen der Stufe 9. Danach ist wieder viel Geld da (1,8 bis 2,1 Mio. € nach 6 Saisons); Stufe 10 (P73) bringt den nächsten großen Posten.
+
+## Endlosspiel mit Sinn (W2-25, 23.12.2026)
+
+Gemessen mit `node tools/balance.mjs --langzeit 10 --laeufe 10` (geschickt) und `--laeufe 6` (beide Spielertypen), vorher auf main a298ad7.
+
+| | vorher (geschickt) | nachher geschickt | nachher gemütlich |
+|---|---|---|---|
+| Abschluss der Region | Tag 102 | Tag 102 | Tag 128 |
+| Saisontage ohne Kauf nach dem Abschluss | 144 von 160 | 126 von 160 | 123 von 160 |
+| Geld nach 10 Saisons | 4,27 Mio. € | 2,97 bis 3,20 Mio. € | 2,60 Mio. € |
+| Gäste-Ziel erreicht | 44 % | 58 bis 63 % | 60 % |
+| Ruf-Ziel erreicht | 98 % | 58 bis 65 % | 54 % |
+| Großschiffe erreicht | 100 % | 100 % (nur 2 bis 4 Saisons mit dieser Karte) | 50 % |
+| XL erreicht | 53 % | 44 bis 60 % | 50 % |
+| Einnahmen erreicht | 100 % | 58 bis 61 % | 55 % |
+| Ohne Abweisung (neu) | - | 55 bis 67 % | 67 % |
+| Alle Ziele einer Saison | - | 14 bis 22 % | 17 % |
+
+Was sich geändert hat (Regeln in `features/saisonziele-regeln.js`, Zahlen in `data/zahlen/endlos.js`):
+
+- Saisonziele beginnen erst, wenn kein Ausbau mehr wartet (in der Ostsee ab Stufe 9). Vorher liefen sie ab dem Regionsabschluss in Stufe 6 bis 8 unsichtbar.
+- Zwei feste Ziele (Gäste, Ruf) und eine Saisonkarte aus drei zur Wahl (XL, Einnahmen, Großschiffe, ohne Abweisung). Das Soll wächst mit dem Ergebnis der Vorsaison (Gäste: Gastplätze x Saisontage x 0,24; Ruf: Ruf der Vorsaison, mindestens 4,5, höchstens 5).
+- Belohnung in Tageswerten der Stufe (`endlos.tageswert`): je Ziel ein halber Tageswert, für alle drei ein ganzer dazu.
+- Hafenprojekte (`data/zahlen/hafenprojekte.js`, [hafenprojekte.md](hafenprojekte.md)) kosten 1,5 bis 4 Tageswerte je Abschnitt, zusammen rund 45 Tageswerte, und geben je Abschnitt 0,02 Anker. Der Bot baut sie nur, wenn die nächste Stufe trotzdem bezahlbar bleibt.
+- Tagesziel-Geld und Zuschauergeld wachsen bis Stufe 9, Winterarbeiten haben Preise bis Stufe 9.
+- Ladenzeile Stufe 1 kostet 14.000 € und nimmt 20 € je Gast, Ausbau Stufe 2 und Markthalle/Hafenbad 20.000 €: beide zahlen sich in einer Stufe ab.
+- Stufe 5: Gästeziel 680 statt 740, Pier 45.000 statt 31.500 €. Abschluss bleibt bei Tag 102 (geschickt) und 123 (gemütlich), Stufe 5 wird 2 Tage kürzer, Stufe 6 2 Tage länger.
+
+Offen: Der Leerlauf nach Stufe 9 ist kleiner, aber nicht weg (rund 125 von 160 Tagen ohne Kauf). Die Hafenprojekte sind nach rund 16 Abschnitten fertig; danach bleiben Saisonziele und Tagesziele. Mehr Geldsenken plant P73 (Stufe 10, [ausbau-stufe-7-20.md](ausbau-stufe-7-20.md)).
 
 ## Was noch auffällt
 

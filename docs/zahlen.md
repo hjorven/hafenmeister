@@ -22,7 +22,7 @@ Zahlen in der Teildatei `web/js/data/zahlen/<abschnitt>.js` ändern und die Date
 | 2 | Dorfhafen am See | 18 | S 0,45, M 0,55 | 90 Gäste, Ruf 3 | Durchstich zur Ostsee, 1.500 € |
 | 3 | Durchstich zur Ostsee | 25 | S 0,32, M 0,4, L 0,28 | 340 Gäste, Ruf 3,5 | Schwimmsteg D, 9.000 € |
 | 4 | Marina | 29 | S 0,24, M 0,34, L 0,42 | 530 Gäste, Ruf 3,8 | Außenhafen mit Kai, 19.000 € |
-| 5 | Küstenmarina | 31 | S 0,2, M 0,33, L 0,41, XL 0,06 | 740 Gäste, Ruf 4,2 | Pier für Großschiffe, 31.500 € |
+| 5 | Küstenmarina | 31 | S 0,2, M 0,33, L 0,41, XL 0,06 | 680 Gäste, Ruf 4,2 | Pier für Großschiffe, 45.000 € |
 | 6 | Seehafen | 31 | S 0,18, M 0,32, L 0,42, XL 0,08 | 6 Großschiffbesuche, Ruf 4,5, alle Plätze | Yachthafen Ost, 120.000 € |
 | 7 | Hafenstadt | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | 600 Gäste, Ruf 4,5 | Fähranleger, 230.000 € |
 | 8 | Fährhafen | 36 | S 0,15, M 0,29, L 0,46, XL 0,1 | 700 Gäste, Ruf 4,5 | Werftgelände mit Schiffslift, 260.000 € |
@@ -173,7 +173,7 @@ Am Hafenbüro ab Hafenbüro-Stufe 1, eine Wahl je Saison (im Winter für die kom
 | museumsschiff | ab Stufe 3, 2 Nächte, Gewicht 1, Wünsche ehrenplatz, wasser, 12 Tagesgäste |
 | forschungsschiff | ab Stufe 4, 2 Nächte, Gewicht 1, Wünsche ehrenplatz, strom, wlan |
 | koenigsyacht | ab Stufe 5, 1 Nacht, Gewicht 0,7, Wünsche ehrenplatz, strom, wasser, essen |
-| Schaulustige am Ehrenplatz | je Abend Stufe 1: 0 €, Stufe 2: 30 €, Stufe 3: 60 €, Stufe 4: 110 €, Stufe 5: 180 €, Stufe 6: 260 €; koenigsyacht ×2, museumsschiff ×1,5; 10 Leute |
+| Schaulustige am Ehrenplatz | je Abend Stufe 1: 0 €, Stufe 2: 30 €, Stufe 3: 60 €, Stufe 4: 110 €, Stufe 5: 180 €, Stufe 6: 260 €, Stufe 7: 380 €, Stufe 8: 470 €, Stufe 9: 580 €; koenigsyacht ×2, museumsschiff ×1,5; 10 Leute |
 | schwaene | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 13, 0,1 bis 0,55 des Tages, 160 s im Bild |
 | schweinswal | ab Stufe 3, an 12 % der Tage, Saisontag 1 bis 16, 0,1 bis 0,6 des Tages, 100 s im Bild |
 | seehunde | ab Stufe 1, an 15 % der Tage, Saisontag 2 bis 15, 0,1 bis 0,5 des Tages, 240 s im Bild |
@@ -233,9 +233,9 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 |  | 2 | Kreuzfahrtterminal | 6 | 54.000 € | 4,5 | freischalten [kreuzfahrtschiff]; ruf 0,1; Besuch alle 2 Tage, 9.500 € |
 | Marineanleger | 1 | Marineanleger | 6 | 22.500 € | 4 | freischalten [marine]; sturmschutz 0,1; Besuch alle 5 Tage, 3.600 € |
 |  | 2 | Marinestützpunkt | 6 | 45.000 € | 4,6 | proTag 450; freischalten [marine]; sturmschutz 0,2; ruf 0,08; Besuch alle 3 Tage, 4.200 € |
-| Läden an der Promenade | 1 | Ladenzeile | 7 | 14.000 € | - | kunden {anteil:0.45, preis:9, wetter:{regen:0.7, sturm:0.3}}; tagesgaeste 30; ruf 0,05 |
-|  | 2 | Ladenzeile mit Markthalle | 7 | 32.000 € | 4,4 | kunden {anteil:0.7, preis:11, wetter:{regen:0.85, sturm:0.4}}; tagesgaeste 60; ruf 0,1; synergie [{id:fischhalle, faktor:1.1}] |
-| Hafenbad | 1 | Hafenbad | 7 | 32.000 € | 4,4 | proTag 700; wetter {regen:0.2, sturm:0}; ruf 0,15; gaeste {S:1.1, M:1.05}; hafenfest 1,2 |
+| Läden an der Promenade | 1 | Ladenzeile | 7 | 14.000 € | - | kunden {anteil:0.45, preis:20, wetter:{regen:0.7, sturm:0.3}}; tagesgaeste 30; ruf 0,05 |
+|  | 2 | Ladenzeile mit Markthalle | 7 | 20.000 € | 4,4 | kunden {anteil:0.75, preis:28, wetter:{regen:0.85, sturm:0.4}}; tagesgaeste 60; ruf 0,1; synergie [{id:fischhalle, faktor:1.1}] |
+| Hafenbad | 1 | Hafenbad | 7 | 20.000 € | 4,4 | proTag 1250; wetter {regen:0.2, sturm:0}; ruf 0,15; gaeste {S:1.1, M:1.05}; hafenfest 1,2 |
 | Fährlinie | 1 | Inselfähre | 8 | 0 € | - | wetter {regen:0.8, sturm:0}; Besuch alle 1 Tage, 650 € |
 |  | 2 | Fährterminal mit Wartehalle | 8 | 30.000 € | - | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |
 |  | 3 | Sommerfahrplan | 8 | 40.000 € | 4,6 | wetter {regen:0.85, sturm:0}; ruf 0,05; Besuch alle 1 Tage, 850 € |

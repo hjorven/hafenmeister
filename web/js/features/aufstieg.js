@@ -4,20 +4,23 @@
 //   Stufe (Tage, Gäste, Einnahmen, bester Tag, Ruf) und was neu ist (Plätze, Bootsgrößen, Bauten).
 // - Abschluss der Region: größere Feier mit Titel "Hafenmeister der Ostsee", Zahlen der ganzen
 //   Region, Chronik aller Stufen und "Weiterspielen".
-// - Danach Endlosspiel: jede Saison vier Saisonziele (Gäste, Ruf, große Schiffe und abwechselnd
-//   Einnahmen oder XL-Gäste). Am Saisonende Bilanz mit Sternen, Belohnung und Rang.
+// - Endlosspiel, sobald kein Ausbau mehr wartet (W2-25, heute ab Stufe 9): jede Saison drei Ziele, die mit
+//   dem Hafen wachsen (Gäste, Ruf, eine Saisonkarte zur Wahl). Am Saisonende Bilanz mit Sternen, Belohnung
+//   und Rang. Regeln in features/saisonziele-regeln.js.
 //
 // Die Regeln (ohne init) laufen ohne Browser: tests/aufstieg.test.mjs.
 // Spielstand: state.modules.aufstieg = {
 //   chronik: { [stufe]: { abTag, gaeste, einnahmen, besterTag, besterRuf } }   Stand bei Stufenbeginn
 //   stufen: [{ stufe, abTag, bisTag, gaeste, einnahmen, besterTag, ruf }]        abgeschlossene Stufen
 //   xl: abgereiste XL-Gäste insgesamt
-//   endlos: null | { saison, jahr, wartet, anteil, start, ziele: [{ art, soll }], sterne, bilanz: [] }
+//   endlos: null | { saison, jahr, wartet, anteil, start, ziele, karten, karte, zaehler, vorsaison, sterne, bilanz, beste }
+//   geparkt: null | { saison, sterne, bilanz, beste }   Endlosspiel ruht, solange ein Ausbau wartet
 // }
 // Ereignisse (über game.sim.dispatch, also als 'sim:<type>'):
-//   'seasonEnd' { jahr, saison, ziele: [{ art, soll, ist, ok }], sterne, belohnung, rang, neuerRang }
-//   'seasonStart' { jahr, saison, ziele }
-// Zahlen: ECONOMY.endlos (web/js/data/economy.js).
+//   'seasonEnd' { jahr, saison, ziele: [{ art, soll, ist, ok }], sterne, belohnung, rang, neuerRang, karte, neueBeste }
+//   'seasonStart' { jahr, saison, ziele, karten }
+//   'seasonCard' { saison, karte, auto }   Saisonkarte vom Hafenbüro gewählt (auto) oder im Brett ('aufstieg:karte')
+// Zahlen: ECONOMY.endlos (web/js/data/zahlen/endlos.js).
 
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
@@ -25,28 +28,16 @@ import { stufenName as kuestenStufenName } from '../data/kuestennamen.js';
 import { SERVICES } from '../data/services.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { pixelBild } from '../ui/pixel-symbole.js';
+import {
+  aufstiegState, ZIEL_NAMEN, KARTEN, pruefeEndlos, saisonStand, endlosNacht, waehleKarte, wahlBisTag, ruf2, endlosDran, sollFuer,
+} from './saisonziele-regeln.js';
 
-const E = () => ECONOMY.endlos || {};
-
-export const ZIEL_NAMEN = {
-  gaeste: 'Gäste in dieser Saison',
-  ruf: 'Ruf am Saisonende',
-  grossschiffe: 'Besuche großer Schiffe',
-  einnahmen: 'Einnahmen in dieser Saison',
-  xl: 'Gäste der Größe XL',
-};
+export {
+  aufstiegState, ZIEL_NAMEN, KARTEN, starteEndlos, pruefeEndlos, saisonStand, werteSaison, rang, waehleKarte,
+  kartenFuer, sollFuer, hafenwert, tageswert, ausbauWartet, endlosDran, ruf2,
+} from './saisonziele-regeln.js';
 
 export const REGION_NAMEN = { ostsee: 'Ostsee', nordsee: 'Nordsee' };
-
-export function aufstiegState(state) {
-  state.modules ||= {};
-  const m = (state.modules.aufstieg ||= {});
-  m.chronik ||= {};
-  m.stufen ||= [];
-  m.xl ||= 0;
-  if (m.endlos === undefined) m.endlos = null;
-  return m;
-}
 
 function stand(state) {
   return {
@@ -111,125 +102,10 @@ export function stufeAbschliessen(state, from, to) {
 }
 
 // ---------------------------------------------------------------------------- Endlosspiel
-
-function zahlenAb(state) {
-  const m = aufstiegState(state);
-  return {
-    gaeste: state.guests || 0,
-    einnahmen: state.stats?.totalIncome || 0,
-    grossschiffe: state.bigVisits || 0,
-    xl: m.xl || 0,
-  };
-}
-
-const rund = (x, auf) => Math.max(1, Math.ceil(x / auf) * auf);
-
-/** Saisonziele für die n-te Saison des Endlosspiels (n ab 1), anteil < 1 bei spätem Beginn. */
-export function zieleFuer(n, anteil = 1) {
-  const z = E().ziele || {};
-  const wert = (k) => {
-    const d = z[k];
-    if (!d) return null;
-    return Math.min(d.max ?? Infinity, d.start + (d.jeSaison || 0) * (n - 1));
-  };
-  const liste = [];
-  if (z.gaeste) liste.push({ art: 'gaeste', soll: rund(wert('gaeste') * anteil, 10) });
-  if (z.ruf) liste.push({ art: 'ruf', soll: Math.round(wert('ruf') * 100) / 100 });
-  if (z.grossschiffe) liste.push({ art: 'grossschiffe', soll: rund(wert('grossschiffe') * anteil, 1) });
-  const vierte = n % 2 === 1 ? 'einnahmen' : 'xl';
-  if (z[vierte]) liste.push({ art: vierte, soll: rund(wert(vierte) * anteil, vierte === 'einnahmen' ? 1000 : 5) });
-  return liste;
-}
-
-/** Rang zu einer Zahl Sterne. */
-export function rang(sterne) {
-  const liste = E().raenge || [{ sterne: 0, titel: 'Hafenmeister' }];
-  let r = liste[0];
-  for (const x of liste) if (sterne >= x.sterne) r = x;
-  const i = liste.indexOf(r);
-  return { titel: r.titel, naechster: liste[i + 1] || null };
-}
-
-function beginneSaison(state, ctx, e, anteil, events) {
-  e.saison = (e.saison || 0) + 1;
-  e.jahr = sim.season(state, ctx).year + (e.wartet ? 1 : 0);
-  e.wartet = false;
-  e.anteil = anteil;
-  e.start = zahlenAb(state);
-  e.ziele = zieleFuer(e.saison, anteil);
-  events?.push({ type: 'seasonStart', jahr: e.jahr, saison: e.saison, ziele: e.ziele.map((z) => ({ ...z })) });
-}
+// Regeln der Saisonziele in features/saisonziele-regeln.js (W2-25); hier nur weitergereicht.
 
 /**
- * Region abgeschlossen: Endlosspiel beginnt. Mitten in der Saison gelten die Zählziele anteilig;
- * bleiben weniger als ECONOMY.endlos.mindestTage, beginnen sie mit der nächsten Saison.
- */
-export function starteEndlos(state, ctx) {
-  const m = aufstiegState(state);
-  if (m.endlos) return m.endlos;
-  const sea = sim.season(state, ctx);
-  const tage = ctx.rules.seasonDays;
-  const rest = sea.winter ? 0 : tage - sea.day + 1;
-  const e = { saison: 0, jahr: sea.year, wartet: false, anteil: 1, start: null, ziele: [], sterne: 0, bilanz: [] };
-  m.endlos = e;
-  if (rest >= (E().mindestTage ?? 8)) beginneSaison(state, ctx, e, Math.min(1, rest / tage));
-  else e.wartet = true;
-  return e;
-}
-
-/** Stand der laufenden Saisonziele: { aktiv, wartet, ziele: [{ art, soll, ist, ok }], tageRest, ... } */
-export function saisonStand(state, ctx) {
-  const m = aufstiegState(state);
-  const e = m.endlos;
-  if (!e) return { aktiv: false };
-  const sea = sim.season(state, ctx);
-  const tage = ctx.rules.seasonDays;
-  const winter = ctx.rules.winterDays || 0;
-  const r = rang(e.sterne || 0);
-  const basis = { aktiv: true, saison: e.saison, jahr: e.jahr, sterne: e.sterne || 0, rang: r.titel, naechsterRang: r.naechster, letzte: e.bilanz[e.bilanz.length - 1] || null };
-  if (e.wartet || !e.start) {
-    // Tage bis zum ersten Tag der nächsten Saison
-    const bis = sea.winter ? tage + winter - sea.day + 1 : tage + winter - sea.day + 1;
-    return { ...basis, wartet: true, ziele: [], tageBisStart: bis, winter: sea.winter };
-  }
-  const jetzt = zahlenAb(state);
-  const ziele = e.ziele.map((z) => {
-    const ist = z.art === 'ruf' ? sim.reputation(state) : jetzt[z.art] - (e.start[z.art] || 0);
-    return { ...z, ist, ok: ist >= z.soll };
-  });
-  return { ...basis, wartet: false, winter: sea.winter, ziele, tageRest: sea.winter ? 0 : tage - sea.day + 1 };
-}
-
-/** Saisonende (Abend des letzten Saisontags): Ziele werten, Sterne und Belohnung geben. */
-export function werteSaison(state, ctx, events = []) {
-  const m = aufstiegState(state);
-  const e = m.endlos;
-  if (!e || e.wartet || !e.start) return null;
-  const st = saisonStand(state, ctx);
-  const erreicht = st.ziele.filter((z) => z.ok).length;
-  const b = E().belohnung || {};
-  const belohnung = erreicht * (b.jeZiel || 0) + (erreicht === st.ziele.length && erreicht > 0 ? (b.alleZiele || 0) : 0);
-  const vorher = rang(e.sterne || 0).titel;
-  e.sterne = (e.sterne || 0) + erreicht;
-  const nachher = rang(e.sterne).titel;
-  // Über addIncome, damit die Belohnung im Tagesabschluss als eigene Zeile steht (docs/tagesabschluss.md)
-  if (belohnung) sim.addIncome(state, belohnung, 'saisonziele');
-  const eintrag = {
-    type: 'seasonEnd', jahr: e.jahr, saison: e.saison, ziele: st.ziele, erreicht, sterne: e.sterne,
-    belohnung, rang: nachher, neuerRang: nachher !== vorher ? nachher : null,
-  };
-  e.bilanz.push({ jahr: e.jahr, saison: e.saison, erreicht, von: st.ziele.length, belohnung });
-  if (e.bilanz.length > 50) e.bilanz.shift();
-  e.start = null;
-  e.ziele = [];
-  e.wartet = true;
-  events.push(eintrag);
-  return eintrag;
-}
-
-/**
- * Nacht-Hook: XL-Gäste zählen, besten Tag merken, am letzten Saisontag werten,
- * am letzten Wintertag die nächste Saison beginnen.
+ * Nacht-Hook: XL-Gäste zählen, besten Tag merken, dann das Endlosspiel (Saisonziele, Karte, Wertung).
  */
 export function nacht({ state, ctx, events }) {
   const m = aufstiegState(state);
@@ -238,15 +114,7 @@ export function nacht({ state, ctx, events }) {
     if (ctx.typeById?.[ev.typeId]?.size === 'XL') m.xl++;
   }
   merkeTag(state);
-  if (!m.endlos) {
-    if (state.regionDone) starteEndlos(state, ctx);
-    return;
-  }
-  const sea = sim.season(state, ctx);
-  const tage = ctx.rules.seasonDays;
-  const letzterTag = tage + (ctx.rules.winterDays || 0);
-  if (sea.day === tage) werteSaison(state, ctx, events);
-  if (sea.day === letzterTag && m.endlos.wartet) beginneSaison(state, ctx, m.endlos, 1, events);
+  endlosNacht(state, ctx, events);
 }
 
 // ---------------------------------------------------------------------------- Was ist neu
@@ -299,7 +167,6 @@ function kurzListe(liste, n) {
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const num1 = (n) => (Math.round(n * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const num2 = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
 function el(tag, attrs = {}, ...kinder) {
   const e = document.createElement(tag);
@@ -313,21 +180,27 @@ function el(tag, attrs = {}, ...kinder) {
   return e;
 }
 
-function zielText(z) {
+// Ruf mit zwei Stellen, abgerundet wie beim Vergleich (4,49 bleibt 4,49 und wird nicht 4,5)
+const ruf2Text = (n) => ruf2(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** "ist von soll" mit dem echten Wert, auch wenn er über dem Soll liegt (Übererfüllung sichtbar). */
+export function zielText(z) {
   switch (z.art) {
-    case 'ruf': return `${num1(Math.min(z.ist, 5))} von ${num2(z.soll)}`;
-    case 'einnahmen': return `${euro(Math.min(z.ist, z.soll))} von ${euro(z.soll)}`;
-    default: return `${ganz(Math.min(z.ist, z.soll))} von ${ganz(z.soll)}`;
+    case 'ruf': return `${ruf2Text(Math.min(z.ist, 5))} von ${ruf2Text(z.soll)}`;
+    case 'einnahmen': return `${euro(z.ist)} von ${euro(z.soll)}`;
+    default: return `${ganz(z.ist)} von ${ganz(z.soll)}`;
   }
 }
 
-function sollText(z) {
+/** Soll in Worten (Vorschau im Winter, Kartenwahl). */
+export function sollText(z) {
   switch (z.art) {
     case 'gaeste': return `${ganz(z.soll)} Gäste`;
-    case 'ruf': return `Ruf ${num2(z.soll)} am Saisonende`;
-    case 'grossschiffe': return `${ganz(z.soll)} Besuche großer Schiffe`;
+    case 'ruf': return `Ruf ${ruf2Text(z.soll)} am Saisonende`;
+    case 'grossschiffe': return `${ganz(z.soll)} Kreuzfahrt- und Flottenbesuche`;
     case 'einnahmen': return `${euro(z.soll)} einnehmen`;
     case 'xl': return `${ganz(z.soll)} Gäste der Größe XL`;
+    case 'ohneAbweisung': return `${ganz(z.soll)} Tage ohne abgewiesenen Gast`;
     default: return String(z.soll);
   }
 }
@@ -457,10 +330,16 @@ export async function init(game) {
   });
   let letzterAbschluss = null;
   sichereChronik(st());
-  if (st().regionDone) starteEndlos(st(), ctx());
+  // Endlosspiel nur, wenn kein Ausbau mehr wartet; alte Spielstände mit Saisonzielen in Stufe 6 bis 8 ruhen (W2-25)
+  pruefeEndlos(st(), ctx());
   // Neuer oder anderer Spielstand ohne Neuladen der Seite (game.sim.newGame meldet sim:change mit reason 'load').
   // Ein Wechsel über das Spielstand-Menü lädt die Seite neu, dann beginnt alles von vorn.
-  const neuerStand = () => { sichereChronik(st()); if (st().regionDone) starteEndlos(st(), ctx()); };
+  const neuerStand = () => { sichereChronik(st()); pruefeEndlos(st(), ctx()); };
+  // Letzter Ausbau fertig (Stufe 9): Saisonziele gleich zeigen, nicht erst in der Nacht (vorher stand kurz "Geschafft")
+  game.on('sim:stageUp', () => {
+    const vorher = aufstiegState(st()).endlos;
+    if (!vorher && pruefeEndlos(st(), ctx())) game.emit('sim:seasonStart', { type: 'seasonStart', ...saisonStand(st(), ctx()) });
+  });
   game.on('sim:change', (e) => { if (e?.reason === 'load') neuerStand(); });
 
   // ------------------------------------------------------------------ Feier-Fenster
@@ -557,6 +436,8 @@ export async function init(game) {
       if (rg.allBerths) teile.push('alle Plätze gebaut');
       return `Letztes Ziel der Region: ${teile.join(', ')}.`;
     }
+    // Letzter Ausbau (W2-25, I9): ab jetzt Saisonziele und Hafenprojekte statt eines weiteren Ausbaus
+    if (endlosDran(st(), ctx())) return 'Letzte Ausbaustufe erreicht. Ab jetzt wächst dein Hafen mit Saisonzielen (oben links) und Hafenprojekten im Baumenü.';
     return null;
   }
 
@@ -597,7 +478,7 @@ export async function init(game) {
   // Abschluss der Region
   game.on('sim:regionDone', (ev) => {
     const s = st();
-    if (!ev?.vorschau) starteEndlos(s, ctx());
+    if (!ev?.vorschau) pruefeEndlos(s, ctx());
     merkeTag(s);
     const m = aufstiegState(s);
     const region = REGION_NAMEN[s.region] || 'Ostsee';
@@ -620,9 +501,13 @@ export async function init(game) {
           el('span', { class: 'hm-feier-wert' }, x.abTag != null ? `Tag ${ganz(x.abTag)}` : ''),
           el('span', { class: 'hm-feier-wert' }, x.gaeste != null ? `${ganz(x.gaeste)} Gäste` : ''))))) : null;
     const endlos = saisonStand(s, ctx());
-    const weiter = endlos.wartet
-      ? 'Der Hafen läuft weiter. Mit der nächsten Saison beginnen die Saisonziele: Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.'
-      : `Der Hafen läuft weiter. Ab jetzt gibt es jede Saison neue Saisonziele (oben links unter "Saison ${endlos.saison}"). Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.`;
+    // Saisonziele erst, wenn kein Ausbau mehr wartet (W2-25): vorher sagt die Feier, wann sie kommen
+    const weiter = !endlos.aktiv
+      ? `Der Hafen läuft weiter. Saisonziele mit Sternen und Rang beginnen, wenn dein Hafen ganz ausgebaut ist (Stufe ${ctx().rules.maxStage}). Bis dahin zeigt das Hafenziel oben links den nächsten Ausbau.`
+      : endlos.wartet
+        ? 'Der Hafen läuft weiter. Mit der nächsten Saison beginnen die Saisonziele: Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.'
+        : `Der Hafen läuft weiter. Ab jetzt gibt es jede Saison neue Saisonziele (oben links unter "Saison ${endlos.saison}"). Erreichte Ziele bringen Sterne, Geld und einen höheren Rang.`;
+    const projekte = game.hafenprojekte?.feierText?.() ?? null;
     // Nach der Regionsfeier wartet noch ein Ausbau (Stufe 7 Hafenstadt, P70): er steht vor den Saisonzielen
     const nach = ctx().rules.stageGoals?.[s.stage];
     const ausbauText = nach?.project
@@ -633,7 +518,8 @@ export async function init(game) {
       ober: `${stufenName(s.stage)} fertig ausgebaut`,
       titel: `Hafenmeister der ${region}`,
       unter: `Vom Badesteg zum Seehafen in ${ganz(s.day)} ${s.day === 1 ? 'Tag' : 'Tagen'}.`,
-      inhalt: [zahlen, chronik, ausbauText ? el('p', { class: 'hm-feier-ziel' }, ausbauText) : null, el('p', { class: 'hm-feier-ziel' }, weiter)],
+      inhalt: [zahlen, chronik, ausbauText ? el('p', { class: 'hm-feier-ziel' }, ausbauText) : null,
+        projekte ? el('p', { class: 'hm-feier-ziel' }, projekte) : null, el('p', { class: 'hm-feier-ziel' }, weiter)],
       knopf: 'Weiterspielen',
       fahrt: { dauer: 12, drehung: 1.6, zoom: 0.8 },
     });
@@ -646,16 +532,16 @@ export async function init(game) {
         el('i', { class: 'hm-feier-haken', 'aria-hidden': 'true' }, pixelBild(z.ok ? 'haken' : 'zu', 12)),
         el('span', {}, ZIEL_NAMEN[z.art] || z.art),
         el('span', { class: 'hm-feier-wert' }, zielText(z)),
-        el('span', { class: 'hm-leise' }, z.ok ? 'erreicht' : 'nicht erreicht'))));
+        el('span', { class: 'hm-leise' }, z.ok ? (ev.neueBeste?.includes(z.art) ? 'Bestwert' : 'erreicht') : 'nicht erreicht'))));
     const neu = saisonStand(st(), ctx());
     zeige({
       art: 'saison',
-      ober: `Saison ${ev.saison} vorbei`,
+      ober: `Saison ${ev.saison} vorbei${ev.karte && KARTEN[ev.karte] ? ` · ${KARTEN[ev.karte].titel}` : ''}`,
       titel: ev.neuerRang ? `Neuer Rang: ${ev.neuerRang}` : `${ev.erreicht} von ${ev.ziele.length} Zielen`,
       unter: ev.belohnung ? `Belohnung: ${euro(ev.belohnung)} · ${ev.erreicht === 1 ? 'ein Stern' : `${ev.erreicht} Sterne`} dazu, ${ev.sterne} insgesamt` : `Keine Sterne dazu, ${ev.sterne} insgesamt`,
       inhalt: [
         liste,
-        el('p', { class: 'hm-feier-ziel' }, `Rang: ${ev.rang}.${neu.naechsterRang ? ` Nächster Rang "${neu.naechsterRang.titel}" ab ${neu.naechsterRang.sterne} Sternen.` : ''} Nach dem Winter beginnt die nächste Saison mit neuen Zielen.`),
+        el('p', { class: 'hm-feier-ziel' }, `Rang: ${ev.rang}.${neu.naechsterRang ? ` Nächster Rang "${neu.naechsterRang.titel}" ab ${neu.naechsterRang.sterne} Sternen.` : ''} Die neuen Ziele wachsen mit diesem Ergebnis.`),
       ],
       knopf: 'Weiter',
       fahrt: null,
@@ -667,21 +553,53 @@ export async function init(game) {
   function zielDaten() {
     const s = saisonStand(st(), ctx());
     if (!s.aktiv) return null;
-    const kopfRang = `Rang: ${s.rang} · ${s.sterne} Sterne`;
+    const kopfRang = `Rang ${s.rang}, ${s.sterne} ${s.sterne === 1 ? 'Stern' : 'Sterne'}`;
     if (s.wartet) {
+      // Winter (C3, I7): Ergebnis der letzten Saison mit Namen, dazu die Ziele der nächsten als Vorschau
+      const l = s.letzte;
+      const bis = `${s.tageBisStart} ${s.tageBisStart === 1 ? 'Tag' : 'Tagen'}`;
       return {
-        titel: 'Saisonziele', kopf: `${kopfRang}. Neue Saisonziele ab der nächsten Saison.`,
-        zeilen: [{ name: s.winter ? 'Winter, nächste Saison' : 'Nächste Saison', ist: 0, soll: 1, text: `in ${s.tageBisStart} ${s.tageBisStart === 1 ? 'Tag' : 'Tagen'}` }],
-        fertig: false, aktion: null, zahl: s.letzte ? `${s.letzte.erreicht}/${s.letzte.von}` : '–',
+        titel: l ? `Saison ${l.saison}` : 'Saisonziele',
+        kopf: l ? `Saison ${l.saison} vorbei: ${l.erreicht} von ${l.von} Zielen. ${kopfRang}.` : `Die Saisonziele beginnen mit der nächsten Saison. ${kopfRang}.`,
+        zeilen: [
+          { name: s.winter ? 'Nächste Saison' : 'Erste Saison', text: `in ${bis}`, ohneBalken: true },
+          ...(s.vorschau || []).map((z) => ({ name: 'Dann', text: sollText(z), ohneBalken: true })),
+          { name: 'Dazu', text: 'eine Saisonkarte zur Wahl', ohneBalken: true },
+        ],
+        fertig: false, aktion: null,
+        zahl: l ? `${l.erreicht}/${l.von}` : '–',
+        zahlText: l ? `Saison ${l.saison}: ${l.erreicht} von ${l.von} Zielen erreicht, nächste Saison in ${bis}` : `Saisonziele ab der nächsten Saison, in ${bis}`,
       };
     }
+    const karte = s.karte && KARTEN[s.karte];
+    const zeilen = s.ziele.map((z) => ({ name: ZIEL_NAMEN[z.art] || z.art, ist: z.art === 'ruf' ? ruf2(z.ist) : Math.min(z.ist, z.soll), soll: z.soll, text: zielText(z), ok: z.ok }));
+    const wahl = s.wahlOffen ? {
+      titel: `Saisonkarte wählen (bis Saisontag ${wahlBisTag()})`,
+      karten: s.karten.map((id) => ({
+        id, titel: KARTEN[id]?.titel ?? id, text: KARTEN[id]?.text ?? '',
+        soll: sollText({ art: id, soll: game.aufstieg?.sollKarte?.(id) ?? 0 }),
+        tun: () => karteWaehlen(id),
+      })),
+    } : null;
+    const alle = s.ziele.length >= 3 && s.ziele.every((z) => z.ok);
     return {
       titel: `Saison ${s.saison}`,
-      kopf: `${kopfRang}. Noch ${s.tageRest} ${s.tageRest === 1 ? 'Tag' : 'Tage'} in dieser Saison.`,
-      zeilen: s.ziele.map((z) => ({ name: ZIEL_NAMEN[z.art] || z.art, ist: z.art === 'ruf' ? z.ist : Math.min(z.ist, z.soll), soll: z.soll, text: zielText(z) })),
-      fertig: s.ziele.every((z) => z.ok), aktion: null,
-      zahl: s.ziele.every((z) => z.ok) ? 'alle' : undefined,
+      kopf: `${karte ? `${karte.titel}. ` : ''}Noch ${s.tageRest} ${s.tageRest === 1 ? 'Tag' : 'Tage'} in dieser Saison. ${kopfRang}.`,
+      zeilen, wahl,
+      fertig: alle, aktion: null,
+      zahl: wahl ? 'Karte' : alle ? 'alle' : undefined,
+      zahlText: wahl ? 'Saisonkarte wählen' : undefined,
     };
+  }
+
+  function karteWaehlen(id) {
+    const r = waehleKarte(st(), ctx(), id);
+    if (r.ok) {
+      game.audio?.sfx?.('klick');
+      game.emit('aufstieg:karte', { karte: id });
+      game.emit('sim:change', { reason: 'saisonkarte' });
+    }
+    return r;
   }
 
   const api = {
@@ -692,6 +610,9 @@ export async function init(game) {
     zeigeStufe: (n) => game.emit('sim:stageUp', { type: 'stageUp', stage: n ?? st().stage }),
     zeigeRegion: () => game.emit('sim:regionDone', { type: 'regionDone', region: st().region, day: st().day, vorschau: true }),
     sollTexte: (ziele) => ziele.map(sollText),
+    // Saisonkarten (W2-25): Soll einer Karte für die laufende Saison, Karte wählen
+    sollKarte: (id) => { const e = aufstiegState(st()).endlos; return e ? sollFuer(st(), ctx(), id, e.vorsaison, e.anteil) : 0; },
+    waehleKarte: karteWaehlen,
   };
   game.aufstieg = api;
   return api;

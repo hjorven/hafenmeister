@@ -10,7 +10,7 @@
 // woche (Zielbrett, P92): Stern der Woche auf dem Platz "Heute": sterne erfüllte Tagesziele in tage
 // Saisontagen (Winter zählt nicht), Belohnung geld mal geld[stufe] plus Deko. gutschein.hoechstens mal geld[stufe].
 export default {
-  geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 120, 6: 150, 7: 180 },
+  geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 150, 6: 220, 7: 300, 8: 380, 9: 480 },   // W2-25: ab Stufe 5 mitgewachsen
   schwere: {
     leicht: { soll: 1, geld: 1 },
     mittel: { soll: 1.6, geld: 2 },

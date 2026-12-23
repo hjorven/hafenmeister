@@ -177,8 +177,17 @@ export function seewege(v) {
     const sek = f.sektoren.filter(([n]) => !n.startsWith('see-'));
     if (sek.length < 2) return null;
     const plaetze = plaetzeWelt();
-    const nah = (p, d) => plaetze.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < d);
     const L = info.length ?? 8;
+    // Wartebojen, Ankerplaetze und Bojenfeld: dort liegen Boote. Der Vorbeifahrer bleibt ausserhalb ihres
+    // Schwoikreises (Welle 1, Kuesten 1-5 B2: ein XXL-Vorbeifahrer fuhr im Bodden Stufe 6 durch ankernde Gaeste)
+    const wp = game.landscape?.warteplaetze ?? {};
+    const halb = (info.beam ?? L * 0.3) / 2 + 6;
+    const liegen = [
+      ...(wp.bojen ?? []).map((q) => ({ x: q.x, z: q.z, r: 6 + halb })),
+      ...(wp.ankerplaetze ?? []).map((q) => ({ x: q.x, z: q.z, r: (q.schwoikreisM ?? 8) + halb })),
+      ...(game.landscape?.bojenfeld ?? []).map((q) => ({ x: q.x, z: q.z, r: 6 + halb })),
+    ];
+    const nah = (p, d) => plaetze.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < d) || liegen.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r);
     for (let versuch = 0; versuch < 10; versuch++) {
       const i = Math.floor(Math.random() * sek.length);
       let j = Math.floor(Math.random() * (sek.length - 1));

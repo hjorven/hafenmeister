@@ -5,11 +5,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formSetzen, natur, seedTauglich } from '../web/js/render/landschaft/formen.js';
 
-/** Hängt (0, -88) über Land (Landigkeit > 4) mit dem Südrand y -560 zusammen? */
+/**
+ * Hängt (0, -88) über Land (Landigkeit > 4) mit dem Südrand y -560 zusammen? Brücken der Landstraße (W2-05,
+ * natur.js strassenLauf) zählen als Land: Unter ihnen fließt Wasser, über sie geht der Weg.
+ */
 function amFestland(N) {
   const S = 6, X0 = -900, X1 = 900, Y0 = -560, Y1 = 200;
   const W = Math.round((X1 - X0) / S) + 1, H = Math.round((Y1 - Y0) / S) + 1;
-  const land = (i, j) => N.landig(X0 + i * S, Y0 + j * S) > 4;
+  const bruecke = (x, y) => Math.abs(y + 88) <= 6 && (N.strasse?.bruecken ?? []).some(([a, b]) => x >= a - 4 && x <= b + 4);
+  const land = (i, j) => N.landig(X0 + i * S, Y0 + j * S) > 4 || bruecke(X0 + i * S, Y0 + j * S);
   const gesehen = new Uint8Array(W * H);
   const i0 = Math.round((0 - X0) / S), j0 = Math.round((-88 - Y0) / S);
   const stapel = [[i0, j0]]; gesehen[j0 * W + i0] = 1;

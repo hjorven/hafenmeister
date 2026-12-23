@@ -1,0 +1,12 @@
+---
+datum: 23.12.2026
+---
+- Saisonziele beginnen erst, wenn kein Ausbau mehr wartet. Bis dahin zeigt das Ziel-Schild immer den nächsten Ausbau.
+- Jede Saison: Gäste und Ruf, dazu eine Saisonkarte aus drei zur Wahl (Traditionssegler-Sommer, Gute Kasse, Große Pötte, Niemand bleibt draußen). Die Ziele wachsen mit dem Ergebnis der Vorsaison.
+- Neu im Baumenü nach dem Regionsabschluss: Hafenprojekte. Musikpavillon, Hafenmuseum, Leuchtturm und Museumsschiff wachsen Abschnitt für Abschnitt beim Hafenmeisterhaus.
+- Saisonbelohnung, Tagesziel-Geld, Zuschauergeld und Winterarbeiten wachsen bis Stufe 9 mit.
+- Ladenzeile und Markthalle zahlen sich jetzt in einer Stufe ab.
+- Stufe 5 braucht 680 statt 740 Gäste, die Pier für Großschiffe kostet dafür 45.000 €.
+- Ruf-Ziel zeigt zwei Nachkommastellen, "4,5 von 4,5 nicht erreicht" gibt es nicht mehr; übertroffene Ziele zeigen den echten Wert.
+- Quer am Handy passt die Hafenziel-Tafel samt Knopf "Im Baumenü ansehen" aufs Bild.
+- Der Erfolg "Hafenmeister der Ostsee" heißt jetzt "Das Ziel der Region geschafft".

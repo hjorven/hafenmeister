@@ -8,8 +8,8 @@ Stand: 13.11.2026. Paket P16 der [Roadmap](roadmap.md) (Ü23, D10, I8, I9). Code
 |---|---|
 | Aufstieg zur nächsten Stufe | Das Spiel pausiert, die Kamera fährt auf den ganzen Hafen und kreist langsam. Eine Karte zeigt die neue Stufe, die Zahlen der alten Stufe (Tage, Gäste, Einnahmen, bester Tag, Ruf), "Neu im Hafen" und das nächste Ziel. "Weiter" (oder Enter, Escape) schließt, die Kamera fährt zurück, das Spiel läuft im alten Tempo weiter. |
 | Region fertig ausgebaut (`sim:regionDone`) | Größere Feier mit Wimpeln und Feuerwerk, Titel "Hafenmeister der Ostsee", Zahlen der ganzen Region, Chronik aller Stufen, Knopf "Weiterspielen". |
-| Endlosspiel | Das Ziel-Schild links zeigt "Saison n" mit vier Saisonzielen, Rang und Sternen. |
-| Saisonende im Endlosspiel | Saisonbilanz: jedes Ziel mit Haken oder Kreuz, Belohnung, Sterne, neuer Rang. |
+| Endlosspiel | Sobald kein Ausbau mehr wartet (Ostsee: Stufe 9), zeigt das Ziel-Schild links "Saison n" mit zwei festen Zielen und einer Saisonkarte, Rang und Sternen. Im Winter steht dort die Bilanz und eine Vorschau der nächsten Saison. |
+| Saisonende im Endlosspiel | Saisonbilanz: jedes Ziel mit Haken oder Kreuz und echtem Wert (Übererfüllung sichtbar), Karte der Saison, Belohnung, Sterne, Bestwert, neuer Rang. |
 
 "Hafen ansehen" macht die Karte klein, damit man die Kamerafahrt sieht. Greift der Spieler selbst zur Kamera (Ziehen, Mausrad), endet die Fahrt und er behält seine Ansicht. Bei "Bewegung reduzieren" springt die Kamera ohne Fahrt.
 
@@ -17,25 +17,34 @@ Stand: 13.11.2026. Paket P16 der [Roadmap](roadmap.md) (Ü23, D10, I8, I9). Code
 
 ## Saisonziele
 
-Nach dem Abschluss der Region bekommt jede Saison vier Ziele:
+Stand 23.12.2026 (W2-25). Regeln: `web/js/features/saisonziele-regeln.js`, Zahlen: `ECONOMY.endlos` in `web/js/data/zahlen/endlos.js`, Messung in [balancing.md](balancing.md#endlosspiel-mit-sinn-w2-25-23122026).
 
-| Ziel | Wert in Saison 1 | je weitere Saison | höchstens |
-|---|---|---|---|
-| Gäste in dieser Saison | 450 | +30 | 600 |
-| Ruf am Saisonende | 4,5 | +0,05 | 4,8 |
-| Besuche großer Schiffe | 5 | +1 | 8 |
-| Einnahmen (ungerade Saisons) | 300.000 € | +10.000 € | 360.000 € |
-| Gäste der Größe XL (gerade Saisons, auf 5 gerundet) | 15 (also 20) | +1 | 25 |
+**Wann:** Saisonziele beginnen erst, wenn die Region abgeschlossen ist und kein Ausbau mehr wartet (`ausbauWartet`). Solange ein Ausbau wartet, zeigt das Ziel-Schild den Ausbau. Ein laufendes Endlosspiel aus einem alten Spielstand ruht dann (`geparkt`, Sterne und Rang bleiben). Beginnt das Endlosspiel mitten in der Saison, gelten die Zählziele anteilig; bei weniger als 4 Resttagen (`mindestTage`) beginnen sie mit der nächsten Saison.
 
-Stand 29.11.2026, gemessen mit `node tools/balance.mjs --langzeit 5` ([balancing.md](balancing.md#langzeitspiel-stufe-7-und-saisonziele-29112026)): In Stufe 6 und 7 kommen in einer Saison 500 bis 650 Gäste, 9 bis 11 große Schiffe, 15 bis 28 XL-Gäste und 300.000 bis 400.000 €. Ein geschickter Spieler schafft jedes Ziel in zwei Dritteln bis allen Saisons, ein gemütlicher das Einnahmen-Ziel nur in jeder fünften. Beginnt das Endlosspiel mitten in der Saison, gelten die Zählziele anteilig; bei weniger als 4 Resttagen (`endlos.mindestTage`) beginnen die Ziele mit der nächsten Saison. Gewertet wird in der Nacht des letzten Saisontags, die nächste Saison beginnt nach dem Winter.
+**Was:** Zwei feste Ziele und eine Saisonkarte. Bis Saisontag 3 (`wahlBisTag`) wählt der Spieler eine von drei Karten im Ziel-Schild; sonst nimmt das Hafenbüro die erste. Die Karte der Vorsaison wird nicht wieder angeboten.
 
-Belohnung: 7.000 € je erreichtem Ziel, 14.000 € dazu, wenn alle vier erreicht sind (`endlos.belohnung`). Jedes erreichte Ziel gibt einen Stern. Ränge: Hafenmeister (0), Leitender Hafenmeister (4), Hafenkapitän (10), Hafendirektor (18), Ehrenhafenmeister (28 Sterne).
+| Ziel | Soll |
+|---|---|
+| Gäste in dieser Saison | größer von Hafenwert (Gastplätze x Saisontage x 0,24) und Ergebnis der Vorsaison |
+| Ruf am Saisonende | Ruf der Vorsaison, mindestens 4,50, höchstens 5,00 (zwei Nachkommastellen, abgerundet wie angezeigt) |
+| Karte Traditionssegler-Sommer | Gäste der Größe XL: XL-Plätze x Saisontage x 0,18 oder Vorsaison |
+| Karte Gute Kasse | Einnahmen: 13 Tageswerte oder Vorsaison |
+| Karte Große Pötte | Kreuzfahrt- und Flottenbesuche: mindestens 8, sonst Vorsaison + 1 |
+| Karte Niemand bleibt draußen | Tage ohne abgewiesenen Gast: mindestens 4, sonst Vorsaison |
+
+Die Vorsaison zählt nur, wenn sie zu mindestens drei Vierteln gespielt wurde. Übererfüllung zeigt das Brett mit dem echten Wert ("4,62 von 4,50").
+
+**Belohnung** in Tageswerten der Stufe (`tageswert`, Stufe 9: 32.000 €): je erreichtes Ziel ein halber Tageswert, für alle drei ein ganzer dazu. Jedes erreichte Ziel gibt einen Stern. Ränge: Hafenmeister (0), Leitender Hafenmeister (4), Hafenkapitän (10), Hafendirektor (18), Ehrenhafenmeister (28 Sterne).
+
+**Preise:** Läuft das Endlosspiel, rät die Faustregel der Preisstufe (`klugeWahl`) zu "normal", weil "gehoben" Ankünfte und damit das Gäste-Ziel kostet; die Preistafel sagt es in einem Satz.
+
+**Geld danach:** Hafenprojekte im Baumenü, Reiter Hafen ([hafenprojekte.md](hafenprojekte.md)).
 
 ## Schnittstellen
 
 - Hooks: `night` (XL-Gäste zählen, besten Tag merken, Saison werten und beginnen), `stageUp` (Zahlen der alten Stufe festhalten).
-- Ereignisse: `sim:seasonEnd` `{ jahr, saison, ziele, erreicht, sterne, belohnung, rang, neuerRang }`, `sim:seasonStart` `{ jahr, saison, ziele }`, `feier:auf` und `feier:zu` `{ art: 'stufe' | 'region' | 'saison' }`.
-- `game.aufstieg`: `zielDaten()` (für das Ziel-Schild in `ui/oberflaeche.js`), `saisonStand()`, `offen`, zum Ausprobieren `zeigeStufe(n)` und `zeigeRegion()` (ohne Wirkung auf den Spielstand).
+- Ereignisse: `sim:seasonEnd` `{ jahr, saison, ziele, erreicht, sterne, belohnung, rang, neuerRang, karte, neueBeste }`, `sim:seasonStart` `{ jahr, saison, ziele, karten }`, `sim:seasonCard` `{ saison, karte, auto }`, `feier:auf` und `feier:zu` `{ art: 'stufe' | 'region' | 'saison' }`.
+- `game.aufstieg`: `zielDaten()` (für das Ziel-Schild in `ui/oberflaeche.js`), `saisonStand()`, `waehleKarte(id)`, `sollKarte(id)`, `offen`, zum Ausprobieren `zeigeStufe(n)` und `zeigeRegion()` (ohne Wirkung auf den Spielstand).
 - Spielstand: `state.modules.aufstieg` = `{ chronik, stufen, xl, endlos }`, übersteht Speichern und Laden. Ein alter Stand ohne Chronik zählt die laufende Stufe ab dem Laden.
 - Spielstandwechsel: Über das Spielstand-Menü lädt die Seite neu, eine offene Feier verschwindet damit. Ein neues Spiel ohne Neuladen (`game.sim.newGame`, meldet `sim:change` mit `reason: 'load'`) schließt eine offene Feier und leert die Warteschlange (Browsertest `tests/specs/aufstieg.spec.mjs`).
 - Kamerafahrt: setzt `target`, `viewWidth`, `yaw`, `pitch` des Kamera-Rigs und ruft `_apply()`, wie `ui/bauen/`. Die Startansicht kommt aus `rig.reset()`.

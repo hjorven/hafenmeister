@@ -28,10 +28,10 @@ export default [
     ausbau: { id: 'aussenhafen', name: 'Außenhafen mit Kai', kosten: 19000, bautage: 3,
       plaetze: ['K01', 'FK01', 'FK02'] } },
   { stufe: 5, name: 'Küstenmarina', ankuenfte: 31, mix: { S: 0.20, M: 0.33, L: 0.41, XL: 0.06 },
-    ziel: { gaeste: 740, ruf: 4.2 },
+    ziel: { gaeste: 680, ruf: 4.2 },
     // Die Pier bringt die Plätze der Großschiffe: Kreuzfahrtpier, Marineanleger, Liegeplatz des
     // Seenotrettungskreuzers. Sie sind fest vergeben, Gastboote legen dort nicht an.
-    ausbau: { id: 'grossschiffpier', name: 'Pier für Großschiffe', kosten: 31500, bautage: 4,
+    ausbau: { id: 'grossschiffpier', name: 'Pier für Großschiffe', kosten: 45000, bautage: 4,
       plaetze: ['P01', 'MA01', 'MA02', 'SK01'] } },
   // Stufe 6: Großschiffe (XXL) zahlen kein Liegegeld, sie kommen als Besuche über die Services
   // kreuzfahrtterminal, marineanleger und seenotretter und bringen Geld je Besuch.

@@ -142,8 +142,16 @@ export function haengeEin(addHook) {
  * Fehlt Ruf, günstig (bessere Noten). Ab der Küstenmarina gehoben: für den Seehafen (alle Plätze, Großschiffe)
  * wird gespart. Davor günstig, solange für den Ausbau Gäste fehlen, sonst gehoben.
  */
+/** Läuft das Endlosspiel mit Saisonzielen (features/saisonziele-regeln.js)? Dann zählt jede Saison ein Gästeziel. */
+export function saisonzielGaeste(state) {
+  const e = state?.modules?.aufstieg?.endlos;
+  return !!(e && e.saison >= 1);
+}
+
 export function klugeWahl(state, ctx) {
   const max = sim.regionStage(ctx);   // Seehafen = Abschlussstufe der Region (P67), heute 6
+  // Endlosspiel (W2-25): jede Saison hat ein Gästeziel, gehoben kostet Ankünfte. Normal hält beides.
+  if (saisonzielGaeste(state)) return 'normal';
   if ((state.stage ?? 1) >= max) return 'gehoben';
   const c = sim.canAdvanceStage(state, ctx);
   if (c.missing.includes('reputation')) return 'guenstig';
