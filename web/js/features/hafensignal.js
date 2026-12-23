@@ -48,8 +48,8 @@ body.card-open #hm-hafensignal { display: none !important; }
 #hm-hafensignal strong { display: block; font-weight: 600; }
 #hm-hafensignal .hs-satz { display: block; font-size: max(13px, .8125rem); }
 #hm-hafensignal .hs-zu { margin-left: auto; align-self: flex-start; min-height: 32px; padding: 2px 10px; font: 600 13px/1 var(--hm-text, inherit); cursor: pointer; }
-#hm-hafensignal ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
-#hm-hafensignal li { display: flex; gap: 8px; align-items: center; font-size: max(13px, .8125rem); }
+#hm-hafensignal ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+#hm-hafensignal li { display: flex; gap: 8px; align-items: center; min-width: 0; font-size: max(13px, .8125rem); }
 #hm-hafensignal li.gewaehlt { font-weight: 600; }
 #hm-hafensignal li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #hm-hafensignal li .hm-knopf { flex: none; min-height: 36px; padding: 2px 10px; font: 600 13px/1 var(--hm-text, inherit); cursor: pointer; }
@@ -73,7 +73,17 @@ export function signalSatz(z) {
   return n ? `Frei: Die Boote laufen nacheinander ein.${warten}` : 'Frei: Boote dürfen einlaufen.';
 }
 
-const zeit = (s) => { const m = Math.floor(s / 60); return m ? `${m}:${String(Math.floor(s % 60)).padStart(2, '0')} min` : `${Math.max(1, Math.floor(s))} s`; };
+// Wartezeit in Spieluhr-Zeit (W2-08, Welle 1 reede C1): ein Spieltag (rules.dayLength) sind 12,5 Stunden
+// von 6:30 bis 19:00 (render/landschaft/zeit.js), also gut 2,5 Minuten Uhr je Spielsekunde.
+export const zeit = (s, tagS = 270) => {
+  const min = Math.max(0, s) * (12.5 * 60) / tagS;
+  if (min < 55) return `${Math.max(10, Math.round(min / 10) * 10)} Min.`;
+  const std = Math.round(min / 30) / 2;
+  return `${String(std).replace('.', ',')} Std.`;
+};
+// Vorrang der Tafel am Meldeplatz, wenn der Spieler sie selbst öffnet (Mast oder wartendes Boot angetippt):
+// vor Funk, Besuch, Havarie und Dauerliegern, hinter Zettel, Tagesabschluss und Feier (Welle 1 reede B1)
+const VORRANG_HAND = 66;
 
 export function init(game) {
   // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
@@ -319,6 +329,9 @@ export function init(game) {
   // Liegegeld beim Festmachen, Bojengeld auf der Reede (W2-08, Regeln in regeln/hafengeld.js)
   const inBox = (sb, a) => !!(a?.moored && a.berth && sb.berthId != null && String(sb.berthId).startsWith(String(a.berth.id)));
   let eingehaengt = null;
+  const bojenAnzeige = {};
+  let bojenZuletzt = -Infinity;
+  const BOJEN_ANZEIGE_S = 8;
   function einhaengen() {
     const sim = game.sim;
     if (!sim?.ctx || eingehaengt === sim.ctx) return;
@@ -343,6 +356,19 @@ export function init(game) {
       if (!a || inBox(sb, a)) ev.push(...reedeFest(st, sim.ctx, sb.id));
       else if (a.moored && steuerung.wartet(a)) ev.push(...reedeWartet(st, sim.ctx, sb.id));
     }
+    // Bojengeld: Geld sofort in der Kasse, die Anzeige gesammelt alle BOJEN_ANZEIGE_S als ein Ereignis
+    // (ui/gesten.js zeigt ab drei Booten eine Summe statt vieler Schriften übereinander)
+    for (const e of ev) if (e.type === 'buoyFee') Object.assign(bojenAnzeige, e.perBoat);
+    const rest = ev.filter((e) => e.type !== 'buoyFee');
+    const jetzt = game.time ?? 0;
+    if (Object.keys(bojenAnzeige).length && (jetzt - bojenZuletzt > BOJEN_ANZEIGE_S || jetzt < bojenZuletzt)) {
+      const perBoat = { ...bojenAnzeige };
+      for (const k of Object.keys(bojenAnzeige)) delete bojenAnzeige[k];
+      bojenZuletzt = jetzt;
+      // nur zum Zeigen: amount 0, damit niemand es ein zweites Mal bucht
+      rest.push({ type: 'buoyFee', amount: 0, anzeige: true, boats: Object.keys(perBoat).length, perBoat, reede: true });
+    }
+    ev.splice(0, ev.length, ...rest);
     if (ev.length) sim.dispatch?.(ev);
   }
 
@@ -361,13 +387,13 @@ export function init(game) {
     game.on('meldungen:wechsel', () => { if (offen) box.classList.toggle('zurueck', !darf()); });
   }
   const darf = () => (game.meldungen ? game.meldungen.darf('hafensignal') : true);
-  function oeffnen(bootId = null) {
+  function oeffnen(bootId = null, { hand = false } = {}) {
     if (!box || !aktiv()) return;
     gewaehlt = bootId;
     offen = true;
     gezeichnet = '';
     box.hidden = false;
-    game.meldungen?.wunsch?.('hafensignal', VORRANG.hafensignal ?? 54);
+    game.meldungen?.wunsch?.('hafensignal', hand ? VORRANG_HAND : VORRANG.hafensignal ?? 54);
     zeichne();
   }
   function schliessen() {
@@ -393,7 +419,8 @@ export function init(game) {
     box.classList.toggle('zurueck', !darf());
     const z = steuerung.zustand;
     const liste = wartende();
-    const sig = `${z.farbe}|${z.grund}|${z.einPhase}|${liste.map((w) => `${w.id}${w.vorrang ? '!' : ''}${Math.floor(w.seit / 10)}`).join(',')}|${gewaehlt}`;
+    const tagS = game.sim?.ctx?.rules?.dayLength ?? 270;
+    const sig = `${z.farbe}|${z.grund}|${z.einPhase}|${liste.map((w) => `${w.id}${w.vorrang ? '!' : ''}${zeit(w.seit, tagS)}`).join(',')}|${gewaehlt}`;
     if (sig === gezeichnet) return;
     gezeichnet = sig;
     box.classList.toggle('rot', z.farbe === FARBE.rot);
@@ -416,11 +443,12 @@ export function init(game) {
     ul.setAttribute('aria-label', 'Auf der Reede');
     const jemandVorrang = liste.some((w) => w.vorrang);
     // Handy hochkant: drei Zeilen, damit die Tafel wenig vom Hafen verdeckt
-    const zeilen = (typeof innerWidth === 'number' && innerWidth < 700) || (typeof innerHeight === 'number' && innerHeight < 500) ? 3 : 4;
+    // (W2-08: zwei Zeilen hochkant und quer, damit sie nicht mitten im Bild über der Einfahrt steht)
+    const zeilen = (typeof innerWidth === 'number' && innerWidth < 700) || (typeof innerHeight === 'number' && innerHeight < 500) ? 2 : 4;
     for (const w of liste.slice(0, zeilen)) {
       const li = el('li', w.id === gewaehlt ? 'gewaehlt' : '');
-      li.append(el('span', '', `${w.name} (${w.groesse}), wartet ${zeit(w.seit)}`));
-      if (w.vorrang) li.append(el('em', '', 'läuft als Nächstes ein'));
+      li.append(el('span', '', `${w.name} (${w.groesse}), seit ${zeit(w.seit, tagS)}`));
+      if (w.vorrang) li.append(el('em', '', 'als Nächstes'));
       else if (!jemandVorrang) {
         const k = el('button', 'hm-px hm-knopf', 'Vorrang');
         k.type = 'button';
@@ -447,11 +475,11 @@ export function init(game) {
 
   game.on('tap', ({ pick } = {}) => {
     if (!pick || !aktiv()) return;
-    if (pick.type === 'building' && pick.id === 'hafensignal') { oeffnen(); return; }
+    if (pick.type === 'building' && pick.id === 'hafensignal') { oeffnen(null, { hand: true }); return; }
     if (pick.type !== 'boat') return;
     const id = Number(String(pick.id).replace(/^b/, ''));
     const b = game.boatView?.boot?.(id);
-    if (b && steuerung.wartet(b)) oeffnen(id);
+    if (b && steuerung.wartet(b)) oeffnen(id, { hand: true });
   });
 
   // Neue Stufe, neue Karte, neuer Spielstand: Mast an die neue Mole, Wartende neu sortieren
