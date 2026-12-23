@@ -48,8 +48,10 @@ test.describe('Detailstufen der Boote', () => {
     await page.evaluate(() => { const g = window.hafenmeister; g.setPaused(true); g.camera.reset(); });
     await warte(page, 1500);
     const messe = async (an) => {
-      await page.evaluate((an) => { window.hafenmeister.bootLod.an = an; }, an);
+      await page.evaluate((an) => { window.hafenmeister.bootLod.an = an; window.__alt = -1; }, an);
       await warte(page, 800);
+      // Backen hat ein Zeitbudget je Durchgang (W2-06): warten, bis sich die Zahl der gesammelten Boote nicht mehr ändert
+      if (an) await page.waitForFunction(() => { const n = window.hafenmeister.bootLod.stand().gesammelt; const ok = n === window.__alt; window.__alt = n; return ok; }, null, { timeout: 30_000, polling: 1000 });
       return page.evaluate(() => {
         const g = window.hafenmeister, ren = g.renderer;
         ren.render(g.scene, g.camera.camera);
@@ -172,7 +174,9 @@ test.describe('Detailstufen der Boote', () => {
       window.__lodBoot = a;
       const d = g.bootLod.pruefDaten(a);
       let teil = null;
-      a.model.traverse((o) => { if (!teil && o.isMesh && o.visible && o.name !== 'lod-treffer' && o.material?.isMeshLambertMaterial) teil = o; });
+      // Ein Teil, das wirklich zu sehen ist: auch alle Eltern sichtbar (Segelboote haben z. B. versteckte gesetzte Segel)
+      const sichtbar = (o) => { for (let p = o; p && p !== a.model; p = p.parent) if (!p.visible) return false; return true; };
+      a.model.traverse((o) => { if (!teil && o.isMesh && sichtbar(o) && o.name !== 'lod-treffer' && o.material?.isMeshLambertMaterial) teil = o; });
       teil.visible = false;
       return d.teile;
     });
