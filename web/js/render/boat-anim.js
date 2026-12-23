@@ -18,7 +18,11 @@ import { Engstellen, wartePlatz } from './boat-channel.js';
 import { seeEngen } from './see-engen.js';
 import { liegeGeometrie, liegeVersatz } from '../data/liegelage.js';
 import { ECONOMY } from '../data/economy.js';
-import { SegelRegel, HAFEN_ABSTAND_M, scheinWind, baumWinkel, fockWinkel, kraengungsFaktor, kurvenNeigung, flaggenWinkel, leeSeite } from './segeln.js';
+import {
+  SegelRegel, HAFEN_ABSTAND_M, scheinWind, baumWinkel, fockWinkel, kraengungsFaktor, kurvenNeigung, flaggenWinkel, leeSeite,
+  KREUZ_GRAD, FLAUTE_UNTER, polare, segelHoehe, kraengungsGrenze, schlagKurs, segelVorrang,
+} from './segeln.js';
+import { Kreuzen, kreuzBreite, kreuzEnde, WENDE_PAUSE_S } from './kreuzen.js';
 
 const U = 0.62;               // Meter je Planeinheit (wie main.js und harbor.js)
 const TAU = Math.PI * 2;
@@ -50,6 +54,7 @@ function alleStraff(lines) { for (const l of lines) if ((l.straff ?? 1) < 1) ret
 const easeOutBack = (t) => { const c = 1.4; const u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
 const wrapAngle = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
 const approach = (v, target, step) => (v < target ? Math.min(v + step, target) : Math.max(v - step, target));
+const GRAD = Math.PI / 180;
 
 // ---------------------------------------------------------------------------------------------
 // Liegeplatz aus harbor.js umrechnen
@@ -314,6 +319,14 @@ class BoatAnimManager {
       b.laneWant = clamp(lane, -laneMax, laneMax);
       b.room = room;
       b.hinderer = hinderer ?? (b.blocked ? (b.hitsAt?.(b.x, b.z, b.heading) ?? b.stoesstAn ?? null) : null);
+      // Kreuzen ohne Stau (W2-37): haelt ein kreuzendes Boot ein anderes 3 s auf, oder steht es selbst, laesst es
+      // das Kreuzen eine Weile und faehrt auf seiner Bahn weiter (unter Motor, wenn sie gegen den Wind fuehrt)
+      const hk = b.hinderer instanceof BoatAnim ? b.hinderer.movingTask()?.kz : null;
+      if (hk?.kreuzt && y < 0.5) {
+        b.kreuzHinter = (b.kreuzHinter ?? 0) + dt;
+        if (b.kreuzHinter > 3) { hk.pause(this.game.time ?? 0); b.kreuzHinter = 0; this.kreuzPausen = (this.kreuzPausen ?? 0) + 1; }
+      } else b.kreuzHinter = 0;
+      if (mv.kz?.kreuzt && (b.blockedFor ?? 0) > 3) { mv.kz.pause(this.game.time ?? 0); this.kreuzPausen = (this.kreuzPausen ?? 0) + 1; }
       // nie ewig blockieren: nach 12 s Stillstand kurz ohne Verkehrsregeln weiter, aber nur bei echter
       // gegenseitiger Blockade. Steht das Boot nur in einer Schlange hinter Booten, die selbst warten
       // (Engstelle, Box noch belegt) oder fahren, wartet es weiter und schiebt sich nie hinein.
@@ -551,6 +564,8 @@ export function addBoat(game, model, opts) {
 
 const _v = new THREE.Vector3();
 const _t = new THREE.Vector3();
+const _ka = new THREE.Vector3();
+const _kb = new THREE.Vector3();
 
 // Fremdes Schiff, das ein anderes Modul bewegt. Verhaelt sich fuer den Verkehr wie ein Boot ohne Auftrag.
 let hindernisNr = 0;
@@ -645,6 +660,10 @@ class PathTask {
     this.eng = null;
     this.einfahrt = null;
     b.dreht = false;
+    // Kreuzen gegen den Wind (W2-37, render/kreuzen.js): nur Segelboote, je Fahrt neu (die Bahn beginnt am Boot)
+    this.kz = b.info.kind === 'sail' && b.parts.sails.length ? new Kreuzen(this.opts.kreuzBreite ?? kreuzBreite(b.info.length)) : null;
+    this.kreuzUhr = 0;
+    this.kreuzDarf = false;
     // Fahrweg aus der Karte (world/fahrwasser.js): vom jetzigen Ort bis zum ersten festen Punkt,
     // erst jetzt berechnet, weil das Boot erst jetzt weiss, wo es nach dem Ablegen steht.
     if (this.opts.route && b.mgr.router && this.points.length) {
@@ -753,6 +772,15 @@ class PathTask {
     }
     return max;
   }
+  // Richtung der Bahn voraus (ueber einige Bootslaengen gemittelt, nicht die Tangente einer Kurve)
+  bahnKurs(b) {
+    if (!this.curve || !(this.len > 0)) return b.heading;
+    const look = Math.max(15, b.info.length * 2);
+    this.curve.getPointAt(clamp(this.s / this.len, 0, 1), _ka);
+    this.curve.getPointAt(clamp((this.s + look) / this.len, 0, 1), _kb);
+    if (Math.hypot(_kb.x - _ka.x, _kb.z - _ka.z) < 0.5) return b.heading;
+    return Math.atan2(-(_kb.z - _ka.z), _kb.x - _ka.x);
+  }
   step(b, dt) {
     const o = this.opts;
     // Neue Karte (Steg gekauft, neue Stufe, Gelaende umgebaut): Weg ab hier neu planen
@@ -802,6 +830,25 @@ class PathTask {
       const hafenAb = o.rein ? remaining : this.s;
       target *= 1 + (SEE_TEMPO - 1) * clamp((hafenAb - 40) / 150, 0, 1);
     }
+    // Kreuzen und Fahrt nach Kurs unter Segeln (W2-37): halbe Sekunde Takt fuer die Lage, Wende je Schritt
+    const kz = this.kz;
+    if (kz) {
+      this.kreuzUhr -= dt;
+      if (this.kreuzUhr <= 0) {
+        this.kreuzUhr = 0.5;
+        this.kreuzDarf = b.darfKreuzen(this, remaining);
+        this.bahnK = this.bahnKurs(b);
+      }
+      const w = kz.schritt(dt, { jetzt: b.game.time ?? 0, darf: this.kreuzDarf, windVon: b.mgr.wind.from, bahnKurs: this.bahnK ?? b.heading,
+        kurs: b.heading, frei: (seite) => b.kreuzFrei(seite) });
+      if (w === 'wende') b.emit('boat:wende', { seite: kz.seite });
+    }
+    if (b.segelt()) {
+      const rel = b.mgr.wind.from - b.heading;
+      target *= polare(rel, b.mgr.wind.strength);
+      // in der Wende (Bug durch den Wind) verliert das Boot Fahrt
+      if (kz?.kreuzt && Math.abs(wrapAngle(rel)) < (KREUZ_GRAD - 6) * GRAD) target *= 0.55;
+    }
     if (this.eng) target = Math.min(target, this.engstelle(b, dt));
     if (o.stop !== false) {
       const brake = Math.max(0.05, b.cfg.accel * 0.6 * (o.brake ?? 1));
@@ -818,18 +865,38 @@ class PathTask {
     const trennt = hp && Math.hypot(b.x + Math.cos(b.heading) * weg - hp.x, b.z - Math.sin(b.heading) * weg - hp.z) > Math.hypot(b.x - hp.x, b.z - hp.z) + weg * 0.3;
     if (weg > platz && !trennt) { weg = Math.max(0, platz); b.speed = Math.min(b.speed, weg / Math.max(dt, 1e-3)); }
     const s0 = this.s;
-    this.s = Math.min(this.len, this.s + weg);
+    // Kreuzen (W2-37): auf einem Schlag kommt das Boot nur mit cos(d) auf der Bahn voran, der Rest geht seitlich
+    const q0 = kz ? kz.q : 0;
+    let entlang = weg;
+    if (kz?.aktiv()) {
+      this.curve.getTangentAt(this.len > 0 ? s0 / this.len : 1, _t);
+      const m = kz.bewegen(weg, b.heading, Math.atan2(-_t.z, _t.x));
+      entlang = m.entlang;
+      kz.q += m.dq;
+    }
+    this.s = Math.min(this.len, this.s + entlang);
     const u = this.len > 0 ? this.s / this.len : 1;
     this.curve.getPointAt(u, _v);
     this.curve.getTangentAt(u, _t);
     const hd = Math.atan2(-_t.z, _t.x);
+    let q = kz ? kz.q : 0;
     // Ausweichen: seitlicher Versatz zur Bahn, am Anfang und vor dem Ziel wieder null
     const L = b.info.length;
     const start = clamp(0.5 + this.s / L, 0, 1);
     const fade = o.stop === false ? start : clamp(remaining / (L * 2.5) - 0.2, 0, 1) * start;
     const lane0 = b.lane;
     b.lane = approach(b.lane, b.laneWant * fade, (0.8 + b.info.beam * 0.3) * dt);
-    let nx = _v.x + Math.sin(hd) * b.lane, nz = _v.z + Math.cos(hd) * b.lane;
+    let nx = _v.x + Math.sin(hd) * (b.lane + q), nz = _v.z + Math.cos(hd) * (b.lane + q);
+    // Kreuzen nur ueber freies Wasser: laege der neue Schlagversatz an Land oder in einem Liegeplatz, bleibt der
+    // alte, und das Boot wendet beim naechsten Schritt (kreuzFrei sieht das sonst schon vorher)
+    if (kz && q !== q0 && b.mgr.frei) {
+      const r = b.info.beam / 2 + 0.3, t = Math.min((b.info.draft ?? 1) + 0.2, 9);
+      if (!b.mgr.frei(nx, nz, r, t) || rumpfAnLand(b.mgr.wasser, nx, nz, b.heading, L, b.info.beam, true)) {
+        kz.q = q = q0;
+        kz.anstoss = true;
+        nx = _v.x + Math.sin(hd) * (b.lane + q); nz = _v.z + Math.cos(hd) * (b.lane + q);
+      }
+    }
     // Ausweichen nur ueber freies Wasser: nie seitlich auf Land, Steg oder in einen Liegeplatz
     // (der Weg selbst ist frei, der Versatz nicht unbedingt). Sonst Versatz kleiner, notfalls null.
     const frei = b.mgr.frei;
@@ -845,9 +912,9 @@ class PathTask {
       const ok = (x, z) => frei(x, z, rw, t) && !rumpfAnLand(wasser, x, z, hd, L, b.info.beam, true);
       for (let i = 0; i < 4 && Math.abs(b.lane) > 0.05 && !ok(nx, nz); i++) {
         b.lane = Math.abs(lane0) < Math.abs(b.lane) && i === 0 ? lane0 : b.lane * 0.5;
-        nx = _v.x + Math.sin(hd) * b.lane; nz = _v.z + Math.cos(hd) * b.lane;
+        nx = _v.x + Math.sin(hd) * (b.lane + q); nz = _v.z + Math.cos(hd) * (b.lane + q);
       }
-      if (!ok(nx, nz) && frei(_v.x, _v.z, r, t)) { b.lane = 0; nx = _v.x; nz = _v.z; }
+      if (!ok(nx, nz) && frei(_v.x + Math.sin(hd) * q, _v.z + Math.cos(hd) * q, r, t)) { b.lane = 0; nx = _v.x + Math.sin(hd) * q; nz = _v.z + Math.cos(hd) * q; }
     }
     // Kurswaechter Ufer: Bug und Heck schwenken in Kurven ueber die Bahn hinaus (an Mole und Muendung
     // auch ueber die Kante). Laege eine Rumpfecke an Land, rueckt das Boot seitlich davon weg, so weit
@@ -864,11 +931,11 @@ class PathTask {
         let gefunden = false;
         for (let k = 0.5; k <= Math.abs(b.lane) + b.info.beam * 1.5 + 1; k += 0.5) {
           const lane = b.lane - ecke * k;
-          const qx = _v.x + Math.sin(hd) * lane, qz = _v.z + Math.cos(hd) * lane;
+          const qx = _v.x + Math.sin(hd) * (lane + q), qz = _v.z + Math.cos(hd) * (lane + q);
           if (frei(qx, qz, r, t) && !rumpfAnLand(wasser, qx, qz, hNeu, L, b.info.beam)) { b.lane = lane; nx = qx; nz = qz; gefunden = true; break; }
         }
         // nichts frei: zurueck auf die Bahn selbst (sie haelt Abstand zum Ufer)
-        if (!gefunden && Math.abs(b.lane) > 0.05) { b.lane = approach(b.lane, 0, b.info.beam * dt * 2); nx = _v.x + Math.sin(hd) * b.lane; nz = _v.z + Math.cos(hd) * b.lane; }
+        if (!gefunden && Math.abs(b.lane) > 0.05) { b.lane = approach(b.lane, 0, b.info.beam * dt * 2); nx = _v.x + Math.sin(hd) * (b.lane + q); nz = _v.z + Math.cos(hd) * (b.lane + q); }
       }
     }
     // harte Regel: ein fahrendes Boot schiebt sich nie in ein anderes hinein (nicht im Notfall-Durchlass)
@@ -883,12 +950,14 @@ class PathTask {
       const nachher = b.hitsAt(nx, nz, hd);
       if (rein(nachher, nx, nz)) {
         b.lane = lane0;
-        nx = _v.x + Math.sin(hd) * b.lane; nz = _v.z + Math.cos(hd) * b.lane;
+        if (kz) kz.q = q = q0;
+        nx = _v.x + Math.sin(hd) * (b.lane + q); nz = _v.z + Math.cos(hd) * (b.lane + q);
         let n2 = b.hitsAt(nx, nz, hd);
         // der alte Versatz laege an Land (der Kurswaechter hatte ihn verschoben): auf die Bahnmitte,
         // wenn dort kein Boot ist (die Bahn haelt Abstand zum Ufer), sonst warten
         let anLand = !n2 && this.s > (this.wachAb ?? L * 0.5) && remaining > L * 0.8 && !!rumpfAnLand(wasser, nx, nz, hd, L, b.info.beam);
-        if (anLand && !b.hitsAt(_v.x, _v.z, hd)) { b.lane = 0; nx = _v.x; nz = _v.z; anLand = false; n2 = null; }
+        const mx = _v.x + Math.sin(hd) * q, mz = _v.z + Math.cos(hd) * q;
+        if (anLand && !b.hitsAt(mx, mz, hd)) { b.lane = 0; nx = mx; nz = mz; anLand = false; n2 = null; }
         if (rein(n2, nx, nz) || anLand) {
           b.stoesstAn = n2 || nachher;   // fuer traffic(): wer im Weg ist, auch wenn es kein Boot vorn ist
           this.s = s0; b.speed = 0;
@@ -901,7 +970,9 @@ class PathTask {
     b.blocked = false;
     b.x = nx;
     b.z = nz;
-    b.steer(hd, dt, 6);
+    // auf einem Schlag den Kurs am Wind halten; in der Wende dreht das Boot langsamer durch den Wind
+    if (kz?.aktiv()) b.steer(kz.sollKurs(b.mgr.wind.from, hd), dt, kz.kreuzt && kz.seitWende < WENDE_PAUSE_S ? 1.3 : 3);
+    else b.steer(hd, dt, 6);
     b.thrusters = o.thrusters ? clamp(1 - remaining / (b.info.length * 1.2), 0, 1) : 0;
     if (remaining < 0.02) {
       if (o.stop !== false) b.speed = 0;
@@ -1113,13 +1184,46 @@ class LinesTask {
 
 // Vor den Stegen warten: langsame Kreise (kleine Boote) oder treiben (grosse Schiffe).
 class HoldTask {
-  constructor(center, radius, speed) { this.c = center; this.r = radius; this.v = speed; }
+  constructor(center, radius, speed, opts = {}) { this.c = center; this.r = radius; this.v = speed; this.opts = opts; }
   start(b) {
     this.a = Math.atan2(b.z - this.c.z, b.x - this.c.x);
     this.dir = Math.random() < 0.5 ? 1 : -1;
     this.drift = !this.v && (b.info.size === 'XL' || b.info.size === 'XXL');
+    // W2-37: Segelboote auf einer Toern-Runde fahren keinen Kreis (der fuehrt mitten durch den Wind), sondern
+    // kreuzen zur Luvmarke hinauf und laufen raumschots zurueck, jede Runde auf der anderen Seite
+    this.runde = !!this.opts.runde && b.info.kind === 'sail' && b.segelWunsch > 0 && this.r >= 12 && !this.drift;
+    this.leg = null;
+    this.nr = (Math.random() * 4) | 0;
+  }
+  // naechster Schenkel der Runde: gerade Nummern hinauf (kreuzen), ungerade hinunter
+  schenkel(b) {
+    const W = b.mgr.wind.from, R = this.r, c = this.c;
+    const w = { x: Math.cos(W), z: -Math.sin(W) }, quer = { x: Math.sin(W), z: Math.cos(W) };
+    const n = this.nr++;
+    const seite = (n >> 1) % 2 ? 1 : -1;
+    const v = this.v ?? b.cfg.cruise * 0.6;
+    if (n % 2 === 0) {
+      const luv = { x: c.x + w.x * R * 0.7 + quer.x * seite * R * 0.15, z: c.z + w.z * R * 0.7 + quer.z * seite * R * 0.15 };
+      return new PathTask([luv], { stop: false, kreuzen: true, kreuzBreite: clamp(R * 0.5, 8, kreuzBreite(b.info.length)), speed: v });
+    }
+    const seit = { x: c.x + quer.x * seite * R * 0.7, z: c.z + quer.z * seite * R * 0.7 };
+    const lee = { x: c.x - w.x * R * 0.7, z: c.z - w.z * R * 0.7 };
+    return new PathTask([seit, lee], { stop: false, speed: v });
   }
   step(b, dt) {
+    // Flaute: kein Kreuzen, gemuetlich im Kreis (Segel haengen)
+    if (this.runde && !this.leg && b.mgr.wind.strength < FLAUTE_UNTER) { this.runde = false; this.a = Math.atan2(b.z - this.c.z, b.x - this.c.x); }
+    if (this.runde) {
+      if (!this.leg) { this.leg = this.schenkel(b); this.leg.start(b); this.legZeit = 0; this.legStand = 0; }
+      this.legZeit += dt;
+      // steht der Schenkel (ein Boot liegt im Weg), nach einer Weile den naechsten nehmen
+      this.legStand = b.blocked || b.speed < 0.05 ? this.legStand + dt : 0;
+      // darf es hinauf gerade nicht kreuzen (haelt andere auf, kein Platz), nicht gegen den Wind: gleich hinunter
+      const kz = this.leg.kz;
+      const gesperrt = this.leg.opts.kreuzen && kz && !kz.kreuzt && kz.pauseBis > (b.game.time ?? 0) && this.legZeit > 1;
+      if (this.leg.step(b, dt) || gesperrt || this.legStand > 8 || this.legZeit > 300) this.leg = null;
+      return false;
+    }
     if (this.drift) {
       b.setSpeed(0, dt);
       b.advance(b.speed * dt);
@@ -1128,6 +1232,17 @@ class HoldTask {
     const v = this.v ?? Math.min(0.6, b.cfg.harbor * 0.5);
     b.setSpeed(v, dt);
     this.a += (this.dir * b.speed * dt) / this.r;
+    // W2-37: kleiner Kreis unter Segeln (Warten an der Startlinie, enge Toern-Runde): nie mit vollen Segeln durch
+    // den Wind kreisen, sondern am Rand des Windkegels wenden (der Bug geht zuegig auf den anderen Bug)
+    if (b.segelt()) {
+      const K = (KREUZ_GRAD - 5) * GRAD;
+      const h = wrapAngle(-(this.a + (this.dir * Math.PI) / 2));
+      const d = wrapAngle(h - b.mgr.wind.from);
+      if (Math.abs(d) < K) {
+        this.a += d + this.dir * K;
+        b.emit('boat:wende', { kreis: true });
+      }
+    }
     const tx = this.c.x + Math.cos(this.a) * this.r;
     const tz = this.c.z + Math.sin(this.a) * this.r;
     // Richtung = Tangente an den Kreis, sanft auf die Kreisbahn ziehen
@@ -1286,13 +1401,14 @@ class BoatAnim {
     return this;
   }
 
-  /** Einen Kurs abfahren. points: [{ x, z }, ...] in Metern. opts: speed, harbor, sails (true/false), hold, stop. */
+  /** Einen Kurs abfahren. points: [{ x, z }, ...] in Metern. opts: speed, harbor, sails (true/false), hold, stop, kreuzen. */
   sailTo(points, opts = {}) {
     const p = this.begin();
     if (this.moored) this.pushUndock(opts);
     if (opts.sails !== undefined) this.push(new CallTask((b) => b.setSails(opts.sails)));
     this.push(new CallTask((b) => { b.state = 'sailing'; }));
-    this.push(new PathTask(points, { speed: opts.speed, harbor: opts.harbor, stop: opts.stop, route: opts.route }));
+    // opts.kreuzen (W2-37): Segelboot kreuzt auf diesem Kurs gegen den Wind, wo draussen Platz ist
+    this.push(new PathTask(points, { speed: opts.speed, harbor: opts.harbor, stop: opts.stop, route: opts.route, kreuzen: opts.kreuzen }));
     const last = points[points.length - 1];
     this.push(new CallTask((b) => { b.emit('boat:arrive'); }));
     if (opts.hold && last) {
@@ -1309,7 +1425,7 @@ class BoatAnim {
     const p = this.begin();
     if (opts.sails !== undefined) this.push(new CallTask((b) => b.setSails(opts.sails)));
     this.push(new CallTask((b) => { b.state = opts.state ?? 'waiting'; b.emit('boat:hold'); b.finish(true); }));
-    this.push(new HoldTask(point, opts.radius ?? Math.max(3, this.info.length * 1.1), opts.speed));
+    this.push(new HoldTask(point, opts.radius ?? Math.max(3, this.info.length * 1.1), opts.speed, { runde: opts.runde }));
     return p;
   }
 
@@ -1453,8 +1569,13 @@ class BoatAnim {
 
   // Was das Boot wirklich fuehrt: Wunsch des Auftrags und Erlaubnis der Segelregel (W2-04)
   segelZiel() {
-    const t = this.segelWunsch && this.segelRegel.erlaubt ? 1 : 0;
-    if (t !== this.sailTarget) { this.sailTarget = t; this.emit('boat:sails', { up: !!t }); }
+    // W2-37: bei Starkwind gerefft (Segel nur zum Teil gesetzt), sonst voll
+    const t = this.segelWunsch && this.segelRegel.erlaubt ? segelHoehe(this.mgr.wind.strength, ECONOMY.wind?.stark ?? 0.55) : 0;
+    if (t !== this.sailTarget) {
+      const neu = (t > 0) !== (this.sailTarget > 0);
+      this.sailTarget = t;
+      if (neu) this.emit('boat:sails', { up: !!t });
+    }
   }
 
   // W2-04 (A2, B1): Auf Ueberfahrten (Ablegen hinaus, Anfahrt von See) Segel erst draussen setzen und vor
@@ -1463,9 +1584,12 @@ class BoatAnim {
   segelRegeln(dt) {
     if (!this.parts.sails.length && this.info.kind !== 'sail') return;
     const t = this.task;
-    const auto = this.segelWunsch > 0 && t instanceof PathTask && !!(t.opts?.route || t.opts?.see);
+    // W2-37: auch Kurse mit kreuzen (Vorbeifahrer): kann das Boot dort gerade nicht kreuzen (kein Platz, haelt
+    // andere auf, ausserhalb des Bildes), faehrt es nicht mit vollen Segeln in den Wind, sondern unter Motor
+    const auto = this.segelWunsch > 0 && t instanceof PathTask && !!(t.opts?.route || t.opts?.see || t.opts?.kreuzen);
     let draussen = true;
-    if (auto) {
+    if (auto && t.opts.kreuzen && !t.opts.route && !t.opts.see) this.draussen = null;
+    else if (auto) {
       this.draussenUhr -= dt;
       if (this.draussen === null || !this.segelRegel.auto || this.draussenUhr <= 0) {
         this.draussenUhr = 0.5;
@@ -1473,8 +1597,69 @@ class BoatAnim {
       }
       draussen = this.draussen;
     } else this.draussen = null;
-    this.segelRegel.schritt(dt, { auto, rel: this.mgr.wind.from - this.heading, draussen });
+    // W2-37: wer kreuzt, behaelt die Segel auch in der Wende; bei Flaute auf Ueberfahrten unter Motor
+    const kreuzt = !!this.movingTask()?.kz?.kreuzt;
+    this.segelRegel.schritt(dt, { auto, rel: this.mgr.wind.from - this.heading, draussen, kreuzt, flaute: this.mgr.wind.strength < FLAUTE_UNTER });
     this.segelZiel();
+  }
+
+  /** Faehrt das Boot gerade unter Segeln (gesetzt, nicht fest)? */
+  segelt() {
+    return this.info.kind === 'sail' && this.sail > 0.5 && this.sailTarget > 0 && !this.moored;
+  }
+
+  /** Draussen auf freiem Wasser (fuer die Ausweichregeln unter Segeln, W2-37), je Sekunde neu. */
+  aufSee() {
+    const j = this.game.time ?? 0;
+    if (this._seeT !== undefined && Math.abs(j - this._seeT) < 1) return this._see;
+    this._seeT = j;
+    const fr = this.game.fahrwasser?.freiRadius;
+    let r = Infinity;
+    if (typeof fr === 'function') { try { r = Number(fr(this.x, this.z, (this.info.draft ?? 1) + 0.3)); } catch { r = Infinity; } }
+    this._see = !(r < HAFEN_ABSTAND_M);
+    return this._see;
+  }
+
+  /**
+   * Darf das Boot auf dieser Fahrt kreuzen (W2-37)? Segelboot mit Segelwunsch, genug Wind, im Bild, draussen
+   * (Ueberfahrten wie die Segelregel) oder auf einer Toern-Runde, genug Weg bis zum Ziel und vor keiner
+   * Engstelle. Im Hafen bleibt es beim Motor (W2-04).
+   */
+  darfKreuzen(t, rest) {
+    if (this.info.kind !== 'sail' || !(this.segelWunsch > 0)) return false;
+    const o = t.opts ?? {};
+    if (!(o.route || o.see || o.kreuzen)) return false;
+    if (this.zeitraffer) return false;                     // ausserhalb des Bildes gerade durch (Zeitraffer)
+    if (this.mgr.wind.strength < FLAUTE_UNTER) return false;
+    if ((this.kreuzStoertBis ?? -1e9) > (this.game.time ?? 0)) return false;
+    const ende = kreuzEnde(this.info.length, t.kz?.breite);
+    if (o.stop !== false && rest < ende) return false;
+    // vor einer Engstelle (Hafeneinfahrt, Rinne auf See) wieder auf der Bahn
+    const s = t.s ?? 0;
+    if (t.eng) for (const e of t.eng) if (!e.fertig && e.aus > s - this.info.length && e.ein - s < ende + 30) return false;
+    if (t.einfahrt && t.einfahrt.aus > s - this.info.length && t.einfahrt.ein - s < ende + 30) return false;
+    // Runden und Vorbeifahrer (kreuzen: true): rundum freies Wasser wie draussen; Ueberfahrten: wie die Segelregel
+    if (o.kreuzen) return this.aufSee();
+    return this.draussen === true;
+  }
+
+  /** Liegt voraus auf diesem Bug freies Wasser ohne Boote (W2-37)? Kurz gemerkt (0,3 s je Bug). */
+  kreuzFrei(seite) {
+    const j = this.game.time ?? 0;
+    const c = (this._kf ||= {});
+    const m = c[seite];
+    if (m && Math.abs(j - m.t) < 0.3) return m.v;
+    const h = schlagKurs(this.mgr.wind.from, seite);
+    const r = this.info.beam / 2 + 1.5, tief = Math.min((this.info.draft ?? 1) + 0.3, 9);
+    const L = this.info.length;
+    let v = true;
+    for (const f of [0.5, 1]) {
+      const d = (L + 6 + this.speed * 2) * f;
+      const x = this.x + Math.cos(h) * d, z = this.z - Math.sin(h) * d;
+      if ((this.mgr.frei && !this.mgr.frei(x, z, r, tief)) || rumpfAnLand(this.mgr.wasser, x, z, h, L, this.info.beam, true) || this.hitsAt(x, z, h)) { v = false; break; }
+    }
+    c[seite] = { t: j, v };
+    return v;
   }
 
   // Frei draussen: hinter der Hafeneinfahrt (wer hinausfaehrt) und rundum HAFEN_ABSTAND_M freies Wasser
@@ -1914,6 +2099,8 @@ class BoatAnim {
   movingTask() {
     const t = this.task;
     if (t instanceof PathTask) return t.pivot ? null : t;
+    // Toern-Runde unter Segeln (W2-37): der Schenkel ist eine Fahrt wie jede andere (Verkehr, Ausweichen)
+    if (t instanceof HoldTask && t.runde && t.leg && !t.leg.pivot) return t.leg;
     if (t instanceof StraightTask && !t.opts.sideways) return t;
     return null;
   }
@@ -2022,6 +2209,12 @@ class BoatAnim {
   }
 
   priorityOver(o) {
+    // Draussen (W2-37): Segel vor Motor, zwei Segler: Steuerbordbug vor Backbordbug (KVR). Nur, wo beide auf
+    // freiem Wasser sind: im Hafen und in der Einfahrt zaehlt weiter, wer hinaus will (sonst Staus)
+    if (o instanceof BoatAnim && (this.segelt() || o.segelt()) && this.aufSee() && o.aufSee()) {
+      const r = segelVorrang({ segelt: this.segelt(), kurs: this.heading }, { segelt: o.segelt(), kurs: o.heading }, this.mgr.wind.from);
+      if (r) { this.mgr.segelVorrang = (this.mgr.segelVorrang ?? 0) + 1; return r > 0; }
+    }
     // Hafenregel: Auslaufende haben Vorrang vor Einlaufenden (wer hinaus will, macht Platz frei)
     const raus = (b) => (b.state === 'leaving' ? 1 : 0);
     if (raus(this) !== raus(o)) return raus(this) > raus(o);
@@ -2126,7 +2319,7 @@ class BoatAnim {
     const lee = Math.sin(rel) >= 0 ? 1 : -1;       // +1 = Lee an Steuerbord
     const sailing = this.sail * clamp(this.speed / 1.2, 0, 1);
     // W2-04 (B3): am Wind am staerksten, vor dem Wind kaum; in Kurven Verdraenger nach aussen, Gleiter nach innen
-    roll += lee * sailing * wind.strength * 0.22 * kraengungsFaktor(rel);
+    roll += lee * sailing * wind.strength * 0.22 * kraengungsFaktor(rel) * kraengungsGrenze(wind.strength, ECONOMY.wind?.stark ?? 0.55);
     roll += kurvenNeigung(this.turnRate, this.speed, info);
     const acc = step > 0 ? (this.speed - this.prevSpeed) / step : 0;
     if (info.kind === 'motor') pitch += cfg.trim * clamp(this.speed / cfg.cruise, 0, 1) + clamp(acc, -1, 1) * cfg.trim * 0.4;
@@ -2203,6 +2396,9 @@ class BoatAnim {
   applyParts(dt, t, lee, rel) {
     const P = this.parts;
     const e = ease(this.sail);
+    // W2-37: Bug durch den Wind (Wende, oder zu hoch am Wind) mit gesetzten Segeln: das Tuch schlaegt
+    const killt = this.sail > 0.3 && !this.moored && Math.abs(wrapAngle(rel)) < 34 * GRAD;
+    const flaute = this.mgr.wind.strength < FLAUTE_UNTER;
     // Segel-Umschalter des Modells: an, sobald gesetzt wird, aus, wenn ganz geborgen
     if (this.setSailsFn) {
       const on = this.sail > 0.001 || this.sailTarget > 0;
@@ -2213,15 +2409,18 @@ class BoatAnim {
       r.fock ??= /jib|fock/.test(r.o.name.toLowerCase());
       r.o.visible = this.sail > 0.01;
       r.o.scale[axis] = r.s[axis] * (0.03 + 0.97 * e);
-      // beim Bergen und Setzen killt das Tuch ein wenig
-      r.o.rotation.y = r.r.y + (this.sail > 0.02 && this.sail < 0.98 ? Math.sin(t * 9) * 0.06 : 0);
+      // beim Bergen und Setzen killt das Tuch ein wenig, in der Wende (Bug im Wind) stark
+      r.o.rotation.y = r.r.y + (killt ? Math.sin(t * 13 + this.ph[2]) * 0.14 : this.sail > 0.02 && this.sail !== this.sailTarget ? Math.sin(t * 9) * 0.06 : 0);
     }
     // W2-04 (A1, C3): Baum und Fock nach dem Scheinwind, am Wind dicht, vor dem Wind weit offen
     const schein = scheinWind(rel, this.mgr.wind.strength, this.reverse ? 0 : this.speed);
     this.leeBaum = leeSeite(this.leeBaum, rel);
     const offen = this.sail > 0.5 && !this.moored;
-    this.boom = approach(this.boom, offen ? this.leeBaum * baumWinkel(schein) : 0, dt * 0.6);
-    this.fock = approach(this.fock, offen ? this.leeBaum * fockWinkel(schein) : 0, dt * 0.8);
+    // in der Wende kommt der Baum mittschiffs und schlaegt dann auf die neue Seite; bei Flaute pendelt er schlaff
+    const schlaff = offen && flaute ? Math.sin(t * 0.6 + this.ph[1]) * 0.18 : 0;
+    const baumSoll = offen ? (killt ? Math.sin(t * 5 + this.ph[0]) * 0.05 : this.leeBaum * baumWinkel(schein) + schlaff) : 0;
+    this.boom = approach(this.boom, baumSoll, dt * (killt ? 1.2 : 0.6));
+    this.fock = approach(this.fock, offen ? (killt ? 0 : this.leeBaum * fockWinkel(schein)) : 0, dt * (killt ? 1.6 : 0.8));
     for (const r of P.booms) r.o.rotation.y = r.r.y + this.boom;
     for (const r of P.sails) if (r.fock) r.o.rotation.y += this.fock;
 

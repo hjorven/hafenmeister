@@ -22,6 +22,7 @@ import { HAFEN } from '../data/harbor.js';
 import { FARBE, mat } from './services-models.js';
 import { JT, TRAINER_ID } from '../features/jugendtraining.js';
 import { availableBerths } from '../sim.js';
+import { kreuzPunkte } from './segeln.js';
 
 const TEMPO = { opti: 2.6, jolle: 3.0, slip: 0.9, max: 4.5 };   // m/s auf dem Wasser, am Slip (Wagen schieben), höchstens
 const ABSTAND = { opti: 7, jolle: 9 };               // Abstand in der Reihe (Bugspitze zu Bugspitze, Meter)
@@ -351,14 +352,12 @@ export function initJugendBild(game) {
     }
     if (!marken) return null;
     const { a, b, c } = marken;
-    // Kreuzen von c nach a: Schläge 45 Grad zum Wind, abwechselnd links und rechts der Linie c-a
-    const kreuz = [];
-    const n = 4;
-    const seit = dreh(quelle, Math.PI / 2);
-    for (let i = 1; i < n; i++) {
-      const t = i / n;
-      const s = (i % 2 ? 1 : -1) * r * 0.32;
-      kreuz.push({ x: c.x + (a.x - c.x) * t + seit.x * s, z: c.z + (a.z - c.z) * t + seit.z * s });
+    // Kreuzen von c nach a: Schläge 47 Grad zum Wind (render/segeln.js, W2-37), abwechselnd Steuerbord- und
+    // Backbordbug, nur über freies Wasser; früher lag ein Schlag nur 26 Grad am Wind
+    let kreuz = [];
+    for (const f of [0.5, 0.35, 0.25]) {
+      const pts = kreuzPunkte(c, a, von, r * f, 1).slice(0, -1);
+      if (pts.every((q) => frei(q.x, q.z, 3, 0.6))) { kreuz = pts; break; }
     }
     // Um die Bojen außen herum (ein Stück vorbei, nicht durch die Boje)
     const aussen = (q) => { const f = (r + 6) / r; return { x: m.x + (q.x - m.x) * f, z: m.z + (q.z - m.z) * f }; };
