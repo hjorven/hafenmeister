@@ -16,6 +16,12 @@
 //    Stelle stehen und zeigt zum nächsten wartenden Boot ("2/5"). Ein zweites Tippen fährt dorthin,
 //    jedes weitere zum übernächsten, reihum nach Geduld (eiligstes zuerst).
 //
+// W2-24 (Abschnitt 6): Schrift folgt "Größere Schrift" (nie unter 12 px); mit "Schilder mit Form" trägt ein
+//    knappes oder volles Auslastungsschild ein Ausrufezeichen. Auslastungsschilder bleiben ganz im Bild,
+//    weichen den Stegschildern aus (game.stegschilder.rechtecke) und liegen nie über ihnen. Zeiger bleiben
+//    samt Zahl und Pfeil im sichtbaren Bild. game.hafenzeichen.ziel(key, ...) zeigt beliebige Orte in der
+//    Welt am Rand an (z. B. Steg-Schild in Stufe 0). Bedienelemente über ui/bedienflaechen.js.
+//
 // Liest nur (game.sim, game.boatView, game.buildings, game.camera), schreibt nichts in den Spielstand.
 // Meldet 'hafenzeichen:voll' { key } beim ersten Vollwerden einer Versorgung am Tag (Hinweis beim
 // ersten Mal über den Einstieg und die Meldungs-Ordnung) und 'horn' für das kurze Tuten.
@@ -23,6 +29,7 @@
 import { SCHILD_VOLL_BIS, SCHILD_KLEIN_BIS, wunschName } from './vorschau.js';
 import { VORRANG } from './meldungen.js';
 import { ringZustand, ringBild } from './geduldsring.js';
+import { eigeneEbene, belegt as bedienBelegt, rechteckBelegt } from './bedienflaechen.js';
 
 // ------------------------------------------------------------------ Reine Regeln (auch für Node-Tests)
 
@@ -131,13 +138,28 @@ export function naechstesImRundgang(reihe, aktuell, besucht = []) {
 // Wie lange der angetippte Zeiger als "Weiter"-Zeiger stehen bleibt (ms)
 export const RUNDGANG_MS = 6000;
 
+/**
+ * Sichtbarer Bereich: Leinwand geschnitten mit dem Fenster (die Leinwand kann über den Rand ragen,
+ * z. B. bei Safe-Area oder eingeblendeter Adressleiste). rc = Rechteck der Leinwand, fenster = { w, h }.
+ */
+export function sichtbarerBereich(rc, fenster) {
+  return { l: Math.max(rc.left, 0), t: Math.max(rc.top, 0), r: Math.min(rc.right, fenster.w), b: Math.min(rc.bottom, fenster.h) };
+}
+
+/** Schild mit Breite w in den Bereich [0, breite] rücken (2 px Rand): -> x der Mitte. */
+export function insBild(x, w, breite) {
+  const halb = w / 2;
+  if (breite < w + 4) return breite / 2;
+  return Math.max(halb + 2, Math.min(breite - halb - 2, x));
+}
+
 // ------------------------------------------------------------------ Aussehen
 const CSS = `
 #hm-auslastung-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
 body.foto #hm-auslastung-ebene { display: none !important; }
 .hm-ausl { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; padding: 2px 5px 2px 2px;
   background: #f4efe2; box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); will-change: transform;
-  font: 600 13px/1 var(--hm-pixel); color: #24364a; white-space: nowrap; }
+  font: 600 calc(13px * var(--hm-gross, 1))/1 var(--hm-pixel); color: #24364a; white-space: nowrap; }
 .hm-ausl .hm-wunsch { --hm-wunsch: 12px; box-shadow: none; }
 .hm-ausl .hm-ausl-balken { position: absolute; left: 2px; right: 2px; bottom: -6px; height: 3px; background: #c9c0ab; box-shadow: 0 0 0 1px #24364a; }
 .hm-ausl .hm-ausl-balken > i { display: block; height: 100%; width: var(--anteil, 0%); background: #3b9a4a; }
@@ -147,7 +169,9 @@ body.foto #hm-auslastung-ebene { display: none !important; }
 @keyframes hm-ausl-blink { 0% { background: #f6b25a; } 100% { background: #e0812c; color: #fff; } }
 .hm-ausl.voll { background: #c8452f; color: #fff; }
 .hm-ausl.voll .hm-ausl-balken > i { background: #c8452f; }
-.hm-ausl.klein { font-size: 11px; padding: 1px 3px 1px 1px; box-shadow: 0 0 0 1px #24364a, 1px 2px 0 1px rgba(20,32,48,.3); }
+.hm-ausl .hm-ausl-form { display: none; font-weight: 700; }
+body.hm-formen .hm-ausl.knapp .hm-ausl-form, body.hm-formen .hm-ausl.voll .hm-ausl-form { display: inline; }
+.hm-ausl.klein { font-size: max(12px, calc(11px * var(--hm-gross, 1))); padding: 1px 3px 1px 1px; box-shadow: 0 0 0 1px #24364a, 1px 2px 0 1px rgba(20,32,48,.3); }
 .hm-ausl.klein .hm-ausl-balken { bottom: -5px; height: 2px; }
 @media (prefers-reduced-motion: reduce) { .hm-ausl.knapp.blinkt { animation: none; } }
 body.hm-ruhig .hm-ausl.knapp.blinkt { animation: none; }
@@ -166,10 +190,11 @@ body.foto #hm-zeiger-ebene, body.building #hm-zeiger-ebene, body.hm-ueberblick #
   box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); image-rendering: pixelated; }
 .hm-zeiger.eilig .hm-zeiger-ring { animation: hm-geduld-blink 1s steps(2, jump-none) infinite; }
 .hm-zeiger .hm-zeiger-zahl { position: absolute; right: -6px; top: -6px; min-width: 14px; height: 14px; padding: 0 2px;
-  background: #24364a; color: #fff; font: 600 11px/14px var(--hm-pixel); text-align: center; }
+  background: #24364a; color: #fff; font: 600 max(12px, calc(11px * var(--hm-gross, 1)))/14px var(--hm-pixel); text-align: center; }
 .hm-zeiger .hm-zeiger-zahl:empty { display: none; }
 .hm-zeiger.weiter .hm-zeiger-ring { box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); }
 .hm-zeiger.weiter .hm-zeiger-zahl { right: -10px; background: #f2c14e; color: #24364a; box-shadow: 0 0 0 1px #24364a; }
+.hm-zeiger.hm-zeiger-ort .hm-zeiger-ring { background: #f2c14e var(--px-zeigerort) center / 100% 100% no-repeat; }
 .hm-zeiger:focus-visible { outline: 3px dashed var(--hm-gold, #f2c14e); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .hm-zeiger { transition: none; } .hm-zeiger.eilig .hm-zeiger-ring { animation: none; } }
 body.hm-ruhig .hm-zeiger { transition: none; }
@@ -185,12 +210,23 @@ function pfeilSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="5" height="7" viewBox="0 0 5 7" shape-rendering="crispEdges">${r}</svg>`;
 }
 
+// Ortsmarke 12 x 12 für Zeiger zu Orten (game.hafenzeichen.ziel): kleiner Pin
+const ORT = ['............', '....kkkk....', '...kwwwwk...', '..kwwkkwwk..', '..kwk..kwk..', '..kwwkkwwk..', '...kwwwwk...', '....kwwk....', '.....kk.....', '.....kk.....', '............', '............'];
+function ortSvg() {
+  let r = '';
+  const farbe = { k: '#24364a', w: '#fffaf0' };
+  ORT.forEach((z, y) => [...z].forEach((c, x) => { if (farbe[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${farbe[c]}"/>`; }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">${r}</svg>`;
+}
+
 // Gebäude zu einer Versorgung: Gebäude-ids aus render/buildings.js (KAUF) über game.buildings.fuerKauf,
 // die Tankstelle aus render/services.js
 const TANKSTELLE = 'service-tankstelle';
 
 // Abstand der Zeiger vom Bildrand und voneinander (Pixel)
 const RAND = 36;
+// Pfeil (halb 29 px) und Zahl (bis 30 px rechts oben) müssen ganz ins Bild: so weit bleibt die Mitte mindestens vom Rand
+const ZEIGER_RAND = 34;
 const ZEIGER_ABSTAND = 44;
 
 export function init(game) {
@@ -200,7 +236,7 @@ export function init(game) {
 
   const style = el('style');
   style.id = 'hm-hafenzeichen-stil';
-  style.textContent = CSS + `\n:root { --px-zeigerpfeil: url("data:image/svg+xml,${encodeURIComponent(pfeilSvg())}"); }`;
+  style.textContent = CSS + `\n:root { --px-zeigerpfeil: url("data:image/svg+xml,${encodeURIComponent(pfeilSvg())}"); --px-zeigerort: url("data:image/svg+xml,${encodeURIComponent(ortSvg())}"); }`;
   document.head.append(style);
 
   const sim = () => game.sim;
@@ -213,7 +249,7 @@ export function init(game) {
     if (!b || b.status !== 'waiting') return null;
     const rest = sim().geduld?.(id) ?? voll();
     const laeuft = !sim().geduldRuht?.(id);
-    return ringZustand(rest, voll(), laeuft);
+    return ringZustand(rest, voll(), laeuft, !!game.einstellungen?.wert?.('formen'));
   }
 
   // ================================================================ Kurzes Tuten im letzten Drittel
@@ -242,6 +278,7 @@ export function init(game) {
   auslEbene.id = 'hm-auslastung-ebene';
   auslEbene.setAttribute('aria-hidden', 'true');
   root.append(auslEbene);
+  eigeneEbene(auslEbene);
   const schilder = new Map();   // key -> { node, zahl, balken, ziel, hoehe, stufe }
   const vollGemeldet = new Set();
   let vollTag = null;
@@ -272,9 +309,10 @@ export function init(game) {
     const sym = el('i', 'hm-wunsch');
     sym.dataset.w = key;
     const zahl = el('span', 'hm-ausl-zahl');
+    const form = el('span', 'hm-ausl-form', '!');
     const balken = el('b', 'hm-ausl-balken');
     balken.append(el('i'));
-    node.append(sym, zahl, balken);
+    node.append(sym, zahl, form, balken);
     node.style.visibility = 'hidden';
     auslEbene.append(node);
     s = { node, zahl, balken, ziel: null, hoehe: 4, stufe: null, text: null };
@@ -318,6 +356,7 @@ export function init(game) {
   const zeigerEbene = el('div');
   zeigerEbene.id = 'hm-zeiger-ebene';
   root.append(zeigerEbene);
+  eigeneEbene(zeigerEbene);
   const zeigerKnoten = [];   // wiederverwendete Knöpfe
   let zeigerDaten = [];      // je sichtbarem Zeiger: { ids, ziel, pos }
   // Rundgang (P69): { knopf, pos (Bildpunkt), aktuell (zuletzt angefahrenes Boot), besucht, bis }
@@ -376,17 +415,13 @@ export function init(game) {
     return k;
   }
 
-  // Liegt an diesem Bildpunkt etwas Bedienbares (Knopf, Tafel)? Spielfläche und eigene Ebenen zählen nicht.
-  function belegt(x, y, stage, canvas) {
-    const e = document.elementFromPoint(x, y);
-    if (!e || e === stage || e === canvas || e === document.body || e === document.documentElement || e === root) return false;
-    if (e.closest('#hm-zeiger-ebene')) return false;
-    return true;
-  }
-  function frei(x, y, stage, canvas) {
+  // Liegt an diesem Bildpunkt etwas Bedienbares (Knopf, Tafel)? Spielfläche und Schilder-Ebenen zählen nicht.
+  // Aus dem gemeinsamen Zwischenspeicher (ui/bedienflaechen.js), kein elementFromPoint je Bild.
+  const DURCH_ZEIGER = ['#hm-zeiger-ebene', '#hm-wunsch-ebene', '#hm-auslastung-ebene'];
+  function frei(x, y) {
     const h = 26;   // Zeiger samt Pfeil und etwas Luft zu Knöpfen
-    return !belegt(x, y, stage, canvas) && !belegt(x - h, y - h, stage, canvas) && !belegt(x + h, y - h, stage, canvas)
-      && !belegt(x - h, y + h, stage, canvas) && !belegt(x + h, y + h, stage, canvas);
+    return !bedienBelegt(x, y, DURCH_ZEIGER) && !bedienBelegt(x - h, y - h, DURCH_ZEIGER) && !bedienBelegt(x + h, y - h, DURCH_ZEIGER)
+      && !bedienBelegt(x - h, y + h, DURCH_ZEIGER) && !bedienBelegt(x + h, y + h, DURCH_ZEIGER);
   }
 
   function zeigerVerbergen() {
@@ -457,8 +492,11 @@ export function init(game) {
     const rc = canvas.getBoundingClientRect();
     const rr = zeigerEbene.getBoundingClientRect();
     if (!rc.width || !rc.height) return zeigerVerbergen();
-    const stage = document.getElementById('stage');
-    const r = { l: rc.left + RAND, t: rc.top + RAND, r: rc.right - RAND, b: rc.bottom - RAND };
+    // Nur der sichtbare Teil der Leinwand zählt, damit Pfeil und Zahl nie halb abgeschnitten sind (Welle 1, hoch C9)
+    const sb = sichtbarerBereich(rc, { w: innerWidth, h: innerHeight });
+    const rand = Math.max(RAND, ZEIGER_RAND);
+    const r = { l: sb.l + rand, t: sb.t + rand, r: sb.r - rand, b: sb.b - rand };
+    if (r.r <= r.l || r.b <= r.t) return zeigerVerbergen();
     const umfang = 2 * ((r.r - r.l) + (r.b - r.t));
     const genutzt = [];
     const stehend = rundgangZeichnen(s, cam, rc, rr);
@@ -491,7 +529,7 @@ export function init(game) {
         for (const vz of k ? [1, -1] : [1]) {
           const p = punktAmRand(sMitte + vz * k * 12, r);
           if (genutzt.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < ZEIGER_ABSTAND - 4)) continue;
-          if (frei(p.x, p.y, stage, canvas)) { pos = p; break; }
+          if (frei(p.x, p.y)) { pos = p; break; }
         }
       }
       if (!pos) continue;
@@ -516,29 +554,95 @@ export function init(game) {
     zeigerDaten.length = ende;
   }
 
+  // ================================================================ Zeiger zu Orten (W2-24, für andere Module)
+  // game.hafenzeichen.ziel(key, { x, z, label, beiTipp }) setzt einen Ort in Weltkoordinaten; liegt er
+  // außerhalb des Bildes, zeigt ein Pfeil am Rand mit Ortsmarke dorthin. Antippen fährt die Kamera hin.
+  // ziel(key, null) nimmt ihn weg. Gedacht für Stufe 0 (Steg-Schild, Gast, Münzen; features/anfang.js).
+  const orte = new Map();   // key -> { x, z, label, beiTipp, node, pfeil, pos, w }
+  function ortKnopf(key, o) {
+    const node = el('button', 'hm-zeiger hm-zeiger-ort');
+    node.type = 'button';
+    node.dataset.ort = key;
+    const pfeil = el('i', 'hm-zeiger-pfeil');
+    node.append(pfeil, el('i', 'hm-zeiger-ring'));
+    node.hidden = true;
+    node.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    node.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const z = orte.get(key);
+      if (!z) return;
+      game.camera?.flyTo?.(z.x, z.z);
+      try { z.beiTipp?.(); } catch (e) { console.warn('hafenzeichen ziel', e); }
+    });
+    zeigerEbene.append(node);
+    o.node = node; o.pfeil = pfeil;
+  }
+  function orteAbgleichen() {
+    if (!orte.size) return;
+    const cam = game.camera?.camera;
+    const canvas = game.renderer?.domElement;
+    const stand = game.meldungen?.stand?.();
+    const aus = !cam || !canvas || (stand && stand.vorrang >= VORRANG.winter);
+    const rc = aus ? null : canvas.getBoundingClientRect();
+    const rr = aus ? null : zeigerEbene.getBoundingClientRect();
+    const sb = aus ? null : sichtbarerBereich(rc, { w: innerWidth, h: innerHeight });
+    const rand = Math.max(RAND, ZEIGER_RAND);
+    const r = sb && { l: sb.l + rand, t: sb.t + rand, r: sb.r - rand, b: sb.b - rand };
+    const genutzt = zeigerDaten.filter(Boolean).map((d) => d.pos);
+    for (const [, o] of orte) {
+      let pos = null, winkel = 0;
+      if (r && r.r > r.l && r.b > r.t) {
+        const v = new game.THREE.Vector3(o.x, 1, o.z).project(cam);
+        const hinten = v.z > 1;
+        let px = rc.left + (v.x + 1) / 2 * rc.width, py = rc.top + (1 - v.y) / 2 * rc.height;
+        if (hinten) { px = 2 * (rc.left + rc.width / 2) - px; py = 2 * (rc.top + rc.height / 2) - py; }
+        const drin = !hinten && px >= sb.l && px <= sb.r && py >= sb.t && py <= sb.b;
+        if (!drin) {
+          const rp = randPunkt({ x: px, y: py }, r);
+          winkel = rp.winkel;
+          for (let k = 0; k <= 40 && !pos; k++) {
+            for (const vz of k ? [1, -1] : [1]) {
+              const p = punktAmRand(rp.s + vz * k * 12, r);
+              if (genutzt.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < ZEIGER_ABSTAND - 4)) continue;
+              if (frei(p.x, p.y)) { pos = p; break; }
+            }
+          }
+        }
+      }
+      if (!pos) { if (!o.node.hidden) o.node.hidden = true; o.sichtbar = false; continue; }
+      genutzt.push(pos);
+      const tr = `translate(${Math.round(pos.x - rr.left)}px, ${Math.round(pos.y - rr.top)}px)`;
+      if (o.pos !== tr) { o.node.style.transform = tr; o.pos = tr; }
+      const w = Math.round(winkel);
+      if (o.w !== w) { o.pfeil.style.setProperty('--w', `${w}deg`); o.w = w; }
+      const label = o.label || 'Dorthin fahren';
+      if (o.node.getAttribute('aria-label') !== label) { o.node.setAttribute('aria-label', label); o.node.title = label; }
+      if (o.node.hidden) o.node.hidden = false;
+      o.sichtbar = true;
+    }
+  }
+  function ziel(key, ort) {
+    const alt = orte.get(key);
+    if (!ort) { alt?.node.remove(); orte.delete(key); return; }
+    const o = alt ?? {};
+    Object.assign(o, { x: ort.x, z: ort.z, label: ort.label, beiTipp: ort.beiTipp });
+    if (!alt) { ortKnopf(key, o); orte.set(key, o); }
+    orteAbgleichen();
+  }
+
   // ================================================================ Takt
   let takt = 0, zeigerTakt = 0;
   game.onTick?.((dt) => {
     takt += dt || 0.016;
     zeigerTakt += dt || 0.016;
-    if (takt > 0.25 || dt === 0) { takt = 0; schilderAbgleichen(); tutenPruefen(); verdeckungPruefen(); }
-    if (zeigerTakt > 0.1 || dt === 0) { zeigerTakt = 0; zeigerAbgleichen(); }
+    if (takt > 0.25 || dt === 0) { takt = 0; schilderAbgleichen(); tutenPruefen(); }
+    if (zeigerTakt > 0.1 || dt === 0) { zeigerTakt = 0; zeigerAbgleichen(); orteAbgleichen(); }
     schilderSetzen();
   });
 
-  // Steht ein Schild unter Bedienelementen? Mitte und beide Seiten des Schilds prüfen.
-  function verdeckungPruefen() {
-    const stage = document.getElementById('stage');
-    const canvas = game.renderer?.domElement;
-    for (const sch of schilder.values()) {
-      if (!sch.sollXY) { sch.verdeckt = false; continue; }
-      const [x, y] = sch.sollXY;
-      const w = (sch.node.offsetWidth || 60) / 2;
-      const h = sch.node.offsetHeight || 20;
-      sch.verdeckt = belegt(x, y - h / 2, stage, canvas) || belegt(x - w, y - h / 2, stage, canvas) || belegt(x + w, y - h / 2, stage, canvas)
-        || belegt(x, y - h, stage, canvas) || belegt(x, y + 6, stage, canvas);
-    }
-  }
+  // Steht ein Schild unter Bedienelementen? Das ganze Rechteck samt Balken prüfen (ui/bedienflaechen.js).
+  // Die Stegschilder-Ebene zählt hier nicht als frei: über einem Stegschild steht nie ein Auslastungsschild.
+  const DURCH_AUSL = ['#hm-auslastung-ebene', '#hm-wunsch-ebene', '#hm-zeiger-ebene'];
 
   function schilderSetzen() {
     if (!schilder.size) return;
@@ -549,7 +653,12 @@ export function init(game) {
     const rr = auslEbene.getBoundingClientRect();
     const breiteM = game.camera?.viewWidth ?? 100;
     const klein = breiteM > SCHILD_VOLL_BIS;
+    const gross = document.body.classList.contains('hm-gross');
     const belegtRechtecke = [];   // schon gesetzte Schilder: { l, r, o, u } in Pixeln der Ebene
+    // Stegschilder samt Stiel (P69) zählen als belegt: Dienstschilder rücken darunter oder bleiben weg
+    for (const q of game.stegschilder?.rechtecke?.() ?? []) belegtRechtecke.push({ l: q.l - rr.left, r: q.r - rr.left, o: q.t - rr.top, u: q.b - rr.top, steg: true });
+    const sb = sichtbarerBereich(rc, { w: innerWidth, h: innerHeight });
+    const breite = sb.r - rr.left, hoehe = sb.b - rr.top, links = sb.l - rr.left, oben = sb.t - rr.top;
     for (const sch of schilder.values()) {
       const ziel = sch.ziel;
       // Normale Schilder nur aus der Nähe, Warnungen (knapp, voll) auch aus der Ferne
@@ -563,24 +672,35 @@ export function init(game) {
         x = Math.round(rc.left - rr.left + (v.x + 1) / 2 * rc.width);
         y = Math.round(rc.top - rr.top + (1 - v.y) / 2 * rc.height);
       }
-      // Unter einem Knopf oder einer Tafel bleibt das Schild weg (geprüft im langsamen Takt)
-      if (sichtbar && sch.verdeckt) sichtbar = false;
       if (sch.klein !== klein) { sch.klein = klein; sch.node.classList.toggle('klein', klein); }
+      // Maße nur nach Text-, Größen- oder Schriftwechsel messen (versteckt hat das Schild trotzdem Maße: visibility)
+      const masz = `${sch.text}|${klein}|${gross}|${sch.stufe}`;
+      if (sichtbar && (sch.masz !== masz || !sch.w)) { sch.masz = masz; sch.w = sch.node.offsetWidth || 60; sch.h = sch.node.offsetHeight || 20; }
+      if (sichtbar) {
+        // Am linken und rechten Rand ganz ins Bild rücken (Welle 1, k6-10 C1: WC-Schild halb draußen);
+        // liegt das Gebäude selbst weit draußen, bleibt das Schild weg
+        const xIn = links + insBild(x - links, sch.w, breite - links);
+        if (Math.abs(xIn - x) > sch.w) sichtbar = false;
+        x = Math.round(xIn);
+      }
+      // Stehen zwei Gebäude dicht beieinander (Sanitär, Restaurant, Laden) oder ein Stegschild darüber,
+      // rückt das spätere darunter, bis es frei steht. Unter einem Knopf oder einer Tafel bleibt es weg.
+      const abstand = 8;   // Platz für den Balken unter dem Schild
+      if (sichtbar) {
+        let frei = false;
+        for (let versuch = 0; versuch < 6; versuch++) {
+          const l = x - sch.w / 2, r = x + sch.w / 2, o = y - sch.h, u = y + abstand;
+          const stoss = belegtRechtecke.find((b) => l < b.r && r > b.l && o < b.u && u > b.o);
+          if (stoss) { y = stoss.u + sch.h + 2; continue; }
+          frei = o >= oben && u <= hoehe
+            && !rechteckBelegt({ l: l + rr.left, r: r + rr.left, t: o + rr.top, b: u + rr.top }, DURCH_AUSL);
+          break;
+        }
+        if (!frei) sichtbar = false;
+      }
       sch.node.style.visibility = sichtbar ? '' : 'hidden';
       sch.xy = sichtbar ? [x + rr.left, y + rr.top] : null;
-      sch.sollXY = [x + rr.left, y + rr.top];
       if (!sichtbar) continue;
-      // Stehen zwei Gebäude dicht beieinander (Sanitär, Restaurant, Laden), überlagern sich ihre Schilder.
-      // Dann rückt das spätere darunter, bis es frei steht (nach oben stieße es an die Stegschilder) (Maße nur nach Text- oder Größenwechsel messen).
-      const masz = `${sch.text}|${klein}`;
-      if (sch.masz !== masz || !sch.w) { sch.masz = masz; sch.w = sch.node.offsetWidth || 60; sch.h = sch.node.offsetHeight || 20; }
-      const abstand = 8;   // Platz für den Balken unter dem Schild
-      for (let versuch = 0; versuch < 6; versuch++) {
-        const l = x - sch.w / 2, r = x + sch.w / 2, o = y - sch.h, u = y + abstand;
-        const stoss = belegtRechtecke.find((b) => l < b.r && r > b.l && o < b.u && u > b.o);
-        if (!stoss) break;
-        y = stoss.u + sch.h + 2;
-      }
       belegtRechtecke.push({ l: x - sch.w / 2, r: x + sch.w / 2, o: y - sch.h, u: y + abstand });
       sch.xy = [x + rr.left, y + rr.top];
       const tr = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
@@ -608,6 +728,10 @@ export function init(game) {
     /** Schilder der Versorgung: { key: { text, stufe, sichtbar } } */
     schilder: () => Object.fromEntries([...schilder].map(([k, s]) => [k, { text: s.text, stufe: s.stufe, sichtbar: s.node.style.visibility !== 'hidden' }])),
     ring: ringFuer,
+    /** Zeiger zu einem Ort in der Welt (W2-24): ziel(key, { x, z, label, beiTipp }) oder ziel(key, null) */
+    ziel,
+    /** Sichtbare Orts-Zeiger: [key] */
+    orte: () => [...orte].filter(([, o]) => o.sichtbar).map(([k]) => k),
     aktualisieren() { schilderAbgleichen(); zeigerAbgleichen(); schilderSetzen(); },
   };
 }

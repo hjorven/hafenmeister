@@ -62,7 +62,7 @@ export {
   RAFT, isRaftBerth, raftInner, raftOuter, raftBlocked, raftWhyNot, raftTargets, raftPenalty,
 } from './regeln/paeckchen.js';
 export {
-  assign, isSnug, berthWishesMet, wishBerths, berthValue, autoEnter, officeProposals,
+  assign, isSnug, berthWishesMet, wishBerths, besteWunschPlaetze, BESTE_GOLD, berthValue, autoEnter, officeProposals,
   officeProposal, setOfficeAuto, handAssignFor, handCollectFor, officeAutoFor, officeSpecialCase,
   officeAutomatic, autoAssign, holdBoat, relocatePenalty, canRelocate, relocateTargets,
   relocateGuest,

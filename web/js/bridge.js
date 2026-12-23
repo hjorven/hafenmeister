@@ -11,6 +11,9 @@ import { GROSSSCHIFF_BESUCHE } from './data/services.js';
 import { besuchModelle } from './data/besuchswege.js';
 import { FLOTTILLEN_ARTEN } from './data/flottillen.js';
 import { haengeEin as anfangEinhaengen, starteStufe0, stufe0Standard } from './features/anfang-regeln.js';
+import { setzeVerdichter } from './save/storage.js';
+import { verdichter } from './save/verdichten.js';
+import { makeBoat } from './regeln/ankuenfte.js';
 
 const BOAT_FILES = ['./data/boats/s.js', './data/boats/m.js', './data/boats/l.js', './data/boats/xl.js', './data/boats/xxl.js'];
 
@@ -158,6 +161,8 @@ export async function initBridge(game) {
       id: b.id, groesse: b.size, art: b.typeId, modell: b.modelId, palette: b.flotte ? b.flotte.palette ?? b.flotte.id % 4 : b.id % 4, name: b.name, herkunft: b.origin ?? null,
       flotte: b.flotte ? { id: b.flotte.id, nr: b.flotte.nr, n: b.flotte.n, name: b.flotte.name } : null,
       platz: b.berthId, boje: b.waitSpot, zustand: b.status === 'moored' ? 'liegt' : b.status === 'waiting' ? 'wartet' : 'kommt',
+      // noch auf der Anfahrt (nicht an Boje oder Anker): nach dem Laden fährt es von See neu an (W2-33)
+      anfahrt: b.status === 'waiting' && !b.atBuoy,
       bezahlt: b.status === 'moored' ? (b.stationed ? true : b.paid !== false && !(b.pendingFee > 0)) : false, offen: b.pendingFee || 0,
     };
   }
@@ -445,6 +450,10 @@ export async function initBridge(game) {
   };
   game.sim = api;
 
+  // Schlanker Spielstand (W2-33, save/verdichten.js): Werte, die aus Bootsart und Modell folgen, stehen nicht im
+  // Speicher und kommen beim Laden zurück. Vor dem ersten Laden anmelden, damit save/ beide Richtungen kennt.
+  setzeVerdichter(verdichter(ctx, makeBoat));
+
   // Spielstand des aktiven Speicherplatzes (game.spielstand, web/js/save/), sonst neu
   function loadSaved() {
     try {
@@ -455,12 +464,27 @@ export async function initBridge(game) {
     }
     return null;
   }
-  // Alte Stände: Gäste in Boxen, die es nicht mehr gibt oder die zu flach sind, legen um (sim.repairBerths)
+  // Alte Stände: Gäste in Boxen, die es nicht mehr gibt oder die zu flach sind, legen um (sim.repairBerths).
+  // W2-33: Uhr über dem Ende der Nacht (Spätankömmling eingerechnet) auf das Ende der Nacht; wer umziehen oder
+  // abreisen musste, steht nach dem Start in einer Meldung ('spielstand:repariert', save/index.js).
   function pruefen(st) {
+    const r = ctx.rules;
+    const halt = Math.max(0, Math.min(Number(st.nachtHalt) || 0, r.lateArrival?.holdMax ?? 0));
+    if (st.nachtHalt != null) st.nachtHalt = halt;
+    const ende = r.dayLength + r.eveningLength + halt;
+    if (!(st.clock >= 0) || st.clock > ende) {
+      console.info('Spielstand geprüft, Uhr außerhalb des Tages:', st.clock);
+      st.clock = Number.isFinite(st.clock) && st.clock > 0 ? ende : 0;
+    }
     const changes = sim.repairBerths(st, ctx);
-    if (changes.length) console.info('Spielstand geprüft, Boote umgelegt:', changes);
+    if (changes.length) {
+      console.info('Spielstand geprüft, Boote umgelegt:', changes);
+      reparatur = { umgezogen: changes.filter((c) => c.to).length, abgereist: changes.filter((c) => !c.to).length };
+    }
     return st;
   }
+  let reparatur = null;
+  api.reparatur = () => reparatur;
   // Testmodus ?stufe=n: frischer Spielstand dieser Stufe (alles bis dahin gebaut), der echte
   // gespeicherte Spielstand wird weder geladen noch überschrieben. Ohne Parameter wie gehabt.
   const testStufe = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('stufe')) : 0;
@@ -604,5 +628,8 @@ export async function initBridge(game) {
   game.onTick((dt) => dispatch(sim.tick(state, ctx, dt)));
   game.on('ready', announce);
   announce();
+  // Alle Module, die mit regelnBereit() auf game.sim warten, hängen jetzt ihre Hooks ein (features/regeln-bereit.js),
+  // noch bevor das nächste Bild den ersten Spielschritt rechnet (W2-33, Zeitraffer A1).
+  game.emit('sim:bereit', api);
   return api;
 }

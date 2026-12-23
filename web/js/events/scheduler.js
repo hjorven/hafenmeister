@@ -421,6 +421,9 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       // Frühling und Herbst etwas windiger und trüber als der Sommer, der Herbst am windigsten (P20 G5)
       const rough = season.part === 'sommer' ? 0 : 0.15;
       const wind = year.wind?.[season.part] ?? rough;
+      // Der erste Tag eines Spiels ist immer freundlich: kein Regen, viel Sonne (W2-19, cozy C1). Gleiche Rechnung,
+      // nur die Grenzen; Regen wirkt nur auf Bilder, Fotoaufträge und Naturecke, nicht auf Ankünfte oder Geld.
+      if ((day || 1) <= 1) return { wind: Math.min(1, 0.15 + wind + r * 0.35), fog: 0, rain: 0, snow: 0, sun: Math.max(0.8, 0.5 + (1 - r) * 0.5 - rough), event: null, part: season.part, richtung };
       return { wind: Math.min(1, 0.15 + wind + r * 0.35), fog: 0, rain: r > 0.85 ? 0.4 : 0, snow: 0, sun: 0.5 + (1 - r) * 0.5 - rough, event: null, part: season.part, richtung };
     },
 

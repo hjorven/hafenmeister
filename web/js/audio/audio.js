@@ -22,7 +22,7 @@
 //
 // Details und Liste aller Klänge: web/js/audio/README.md
 
-import { MusikMaschine, tageszeitAus } from './musik.js';
+import { MusikMaschine, tageszeitAus, abbauen } from './musik.js';
 
 const STORAGE_KEY = 'hafenmeister.audio.v1';
 const DEFAULTS = Object.freeze({ master: 0.8, musik: 0.5, atmo: 0.7, effekte: 0.8, stumm: false });
@@ -30,7 +30,10 @@ const VOLUME_KEYS = ['master', 'musik', 'atmo', 'effekte'];
 const BUSES = ['musik', 'atmo', 'effekte'];
 const MAX_VOICES = 24;
 const SFX_GAIN = 2.2; // Effekte sind leise gebaut, hier auf Spielniveau angehoben
-const MUSIC_GAIN = 4;
+// Musik im Mittel nicht lauter als der Hafen (Welle-1-Fund ton C3: gemessen lag sie rund 9 dB darüber):
+// Musik 5 dB leiser (vorher 4), Hafen 4 dB lauter. Gemessen im PR zu W2-30.
+const MUSIC_GAIN = 2.25;
+const ATMO_GAIN = 1.58;
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -149,7 +152,7 @@ export const SOUNDS = {
   feuerwerk: { label: 'Feuerwerk (Rakete, Knall, Knistern)', wet: 0.5, gap: 0.35 },
   donner: { label: 'Donner zum Blitz', wet: 0.3, gap: 4 },
   austernfischer: { label: 'Austernfischer rufen (Nordsee)', wet: 0.3, gap: 1.5 },
-  kutter: { label: 'Krabbenkutter tuckert (Nordsee)', wet: 0.2, gap: 3 },
+  kutter: { label: 'Fischkutter tuckert (Fangfahrt, an Ost- und Nordsee)', wet: 0.2, gap: 3 },
 };
 
 // Schiffshörner: kleine Boote hoch und kurz, große tief und lang
@@ -250,9 +253,16 @@ class HafenAudio {
     this._voiceEnds = this._voiceEnds.filter((e) => e > now);
     if (this._voiceEnds.length >= MAX_VOICES + (def.queue ? 12 : 0)) return false;
     this._lastPlayed.set(name, t);
+    const dur = this._gruppe(() => this._spiele(name, def, t, opts));
+    this._voiceEnds.push(t + dur);
+    return true;
+  }
 
+  /** Baut einen Effekt auf (Teil von play, in einer Knoten-Gruppe). Gibt die Dauer zurück. */
+  _spiele(name, def, t, opts) {
+    const ctx = this.ctx;
     const bus = this.bus.effekte;
-    const out = ctx.createGain();
+    const out = this._neu(ctx.createGain());
     // V52: häufige Klänge leiser und jedes Mal ein wenig anders hoch, seltene etwas lauter
     const streu = HAEUFIG[name];
     const art = streu ? HAEUFIG_LAUT : (SELTEN[name] || 1);
@@ -262,7 +272,7 @@ class HafenAudio {
     const fern = clamp(Number(opts.fern) || 0, 0, 1);
     let lp = null;
     if (fern > 0.05 && ctx.createBiquadFilter) {
-      lp = ctx.createBiquadFilter();
+      lp = this._neu(ctx.createBiquadFilter());
       lp.type = 'lowpass';
       lp.frequency.value = 900 + 17000 * (1 - fern) * (1 - fern);
       lp.connect(pan || bus.dry);
@@ -274,21 +284,19 @@ class HafenAudio {
     if (wetAmount > 0) wetAmount += 0.25 * fern;
     let send = null;
     if (wetAmount > 0) {
-      send = ctx.createGain();
+      send = this._neu(ctx.createGain());
       send.gain.value = wetAmount;
       (pan || lp || out).connect(send);
       send.connect(bus.wet);
     }
     this._streu = streu ? rand(-streu, streu) : 0;
-    let dur;
+    this._klangTonart = this._tonart();
     try {
-      dur = this._sfx[name].call(this, t, out, opts) || 1;
+      return this._sfx[name].call(this, t, out, opts) || 1;
     } finally {
       this._streu = 0;
+      this._klangTonart = null;
     }
-    this._voiceEnds.push(t + dur);
-    this._cleanup([out, pan, send, lp], dur + (t - now));
-    return true;
   }
 
   /** Gleiche Funktion wie play(), Name für die Gesten-Module. */
@@ -398,8 +406,9 @@ class HafenAudio {
     this.settings.stumm = !!muted;
     saveSettings(this.settings);
     this._applyVolumes();
-    // Ein Knopfdruck auf "Ton an" ist eine Nutzeraktion, also gleich freischalten.
-    if (!muted) this.unlock();
+    // Ein Knopfdruck auf "Ton an" ist eine Nutzeraktion, also gleich freischalten (hebt auch "angehalten" auf).
+    if (!muted) { this._angehalten = false; this.unlock(); }
+    this._playbackState();
     this._emit();
   }
 
@@ -426,15 +435,34 @@ class HafenAudio {
    * Fertiges Bedienfeld: Stummschalter und vier Regler.
    * Klassen beginnen mit hm-audio-, Aussehen in web/audio/audio.css.
    */
-  // takt: game.uiTakt (gemeinsamer UI-Takt, W2-03); ohne ihn (Tests) ein eigenes Intervall
-  createPanel(takt = null) {
+  // takt: game.uiTakt (gemeinsamer UI-Takt, W2-03); ohne ihn (Tests) ein eigenes Intervall.
+  // schliessen: wird das Feld als Fenster gezeigt, bekommt es oben ein Kreuz wie die anderen Tafeln (W2-30).
+  createPanel(takt = null, { schliessen = null } = {}) {
     const el = document.createElement('div');
     el.className = 'hm-audio-panel';
+    // Kopf: Schalter mit Zustand ("Ton: an", Tippen schaltet), daneben das Kreuz
+    const kopf = document.createElement('div');
+    kopf.className = 'hm-audio-kopf';
     const mute = document.createElement('button');
     mute.type = 'button';
     mute.className = 'hm-audio-mute';
+    mute.setAttribute('role', 'switch');
     mute.addEventListener('click', () => this.toggleMute());
-    el.appendChild(mute);
+    kopf.appendChild(mute);
+    if (schliessen) {
+      const zu = document.createElement('button');
+      zu.type = 'button';
+      zu.className = 'hm-zu hm-audio-zu';
+      zu.setAttribute('aria-label', 'Ton-Fenster schließen');
+      zu.title = 'Schließen';
+      zu.textContent = 'Schließen';
+      zu.addEventListener('click', (ev) => { ev.stopPropagation(); schliessen(); });
+      kopf.appendChild(zu);
+    }
+    el.appendChild(kopf);
+    const regler = document.createElement('div');
+    regler.className = 'hm-audio-regler';
+    el.appendChild(regler);
     const rows = [['master', 'Gesamt'], ['musik', 'Musik'], ['atmo', 'Hafen'], ['effekte', 'Effekte']];
     const inputs = {};
     for (const [key, text] of rows) {
@@ -447,12 +475,18 @@ class HafenAudio {
       input.min = '0';
       input.max = '100';
       input.step = '1';
-      input.addEventListener('input', () => {
-        this.setVolume(key, Number(input.value) / 100);
-        if (key === 'effekte' || key === 'master') this.play('klick');
+      input.addEventListener('input', () => this.setVolume(key, Number(input.value) / 100));
+      // Probeklang erst beim Loslassen, nicht bei jedem Schritt (Welle-1-Fund ton C1): eine Münze, damit man
+      // hört, wie laut die Effekte im Spiel sind. Pfeiltasten lösen change je Druck aus, darum gedrosselt.
+      input.addEventListener('change', () => {
+        if (key !== 'effekte' && key !== 'master') return;
+        const jetzt = Date.now();
+        if (jetzt - (this._probeZeit || 0) < 250) return;
+        this._probeZeit = jetzt;
+        this.play('muenze', { volume: 0.8 });
       });
       label.append(span, input);
-      el.appendChild(label);
+      regler.appendChild(label);
       inputs[key] = input;
     }
     // Was die Musik gerade spielt (P101): Stück und Instrumente, sonst wie lange der Hafen noch allein klingt
@@ -481,8 +515,10 @@ class HafenAudio {
     zeigeMusik();
     const update = () => {
       zeigeMusik();
-      mute.textContent = this.settings.stumm ? 'Ton an' : 'Ton aus';
-      mute.setAttribute('aria-pressed', String(this.settings.stumm));
+      // Zustand statt Handlung (Welle-1-Fund ton C4): "Ton: an" heißt, es klingt
+      mute.textContent = this.settings.stumm ? 'Ton: aus' : 'Ton: an';
+      mute.setAttribute('aria-checked', String(!this.settings.stumm));
+      mute.title = this.settings.stumm ? 'Tippen schaltet den Ton an' : 'Tippen schaltet den Ton aus';
       el.classList.toggle('hm-audio-stumm', this.settings.stumm);
       for (const key of Object.keys(inputs)) {
         const v = String(Math.round(this.settings[key] * 100));
@@ -563,7 +599,7 @@ class HafenAudio {
       else param.setTargetAtTime(v, now, 0.05);
     };
     set(this.master.gain, s.stumm ? 0 : perceptual(s.master));
-    for (const name of BUSES) set(this.bus[name].node.gain, perceptual(s[name]) * (name === 'effekte' ? 1 : duck));
+    for (const name of BUSES) set(this.bus[name].node.gain, perceptual(s[name]) * (name === 'effekte' ? 1 : duck) * (name === 'atmo' ? ATMO_GAIN : 1));
   }
 
   _makeNoise(kind, seconds) {
@@ -610,12 +646,15 @@ class HafenAudio {
   _tick() {
     if (!this.ready) return;
     const now = this.ctx.currentTime;
-    this._ambTick(now);
+    this._gruppe(() => this._ambTick(now));
     this._musTick(now);
   }
 
   _onGesture() {
-    if (this.ready || (typeof document !== 'undefined' && document.hidden)) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    // Zurück im Spiel nach "Pause" auf dem Sperrbildschirm: die erste Berührung lässt den Ton weiterlaufen
+    if (this._angehalten) { this._schauWeiter(); return; }
+    if (this.ready) return;
     if (this.settings.stumm && !this.ctx) return; // stumm: Kontext erst bei "Ton an" anlegen
     this.unlock();
   }
@@ -629,7 +668,7 @@ class HafenAudio {
         this._hiddenSuspended = true;
         this.ctx.suspend().catch(() => {});
       }
-    } else if (this._hiddenSuspended) {
+    } else if (this._hiddenSuspended && !this._angehalten) {
       this._hiddenSuspended = false;
       // Kann auf iOS scheitern, dann springt der Ton bei der nächsten Berührung an.
       this.ctx.resume().then(() => this._emit()).catch(() => {});
@@ -647,22 +686,37 @@ class HafenAudio {
 
   _panner(pan) {
     if (typeof pan !== 'number' || !isFinite(pan) || !this.ctx.createStereoPanner) return null;
-    const p = this.ctx.createStereoPanner();
+    const p = this._neu(this.ctx.createStereoPanner());
     p.pan.value = clamp(pan, -1, 1);
     return p;
   }
 
-  _cleanup(nodes, after) {
-    setTimeout(() => {
-      for (const n of nodes) {
-        if (n) try { n.disconnect(); } catch (e) { /* egal */ }
-      }
-    }, (after + 1.5) * 1000);
+  /** Neuer Knoten der laufenden Gruppe (ein Effekt oder ein Takt des Hafenklangs). */
+  _neu(n) {
+    this._stimme?.push(n);
+    return n;
+  }
+
+  /**
+   * fn baut Klänge auf; alle Knoten, die dabei entstehen, werden getrennt, sobald die letzte Klangquelle der
+   * Gruppe endet (W2-30, Welle-1-Fund ton B4). Vorher trennte ein Zeitgeber nur den Ausgang, Hüllkurven,
+   * Filter und Panner blieben hängen und die Zahl lebender Knoten wuchs stetig.
+   */
+  _gruppe(fn) {
+    const vorher = this._stimme;
+    this._stimme = [];
+    try {
+      return fn();
+    } finally {
+      const knoten = this._stimme;
+      this._stimme = vorher;
+      abbauen(knoten);
+    }
   }
 
   /** Lautstärke-Hüllkurve: 0 -> peak in a, halten, dann abklingen in d. */
   _env(dest, t, a, peak, d, hold = 0) {
-    const g = this.ctx.createGain();
+    const g = this._neu(this.ctx.createGain());
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(peak, t + a);
     if (hold > 0) g.gain.setValueAtTime(peak, t + a + hold);
@@ -672,7 +726,7 @@ class HafenAudio {
   }
 
   _filter(dest, type, freq, q = 1) {
-    const f = this.ctx.createBiquadFilter();
+    const f = this._neu(this.ctx.createBiquadFilter());
     f.type = type;
     f.frequency.value = freq;
     f.Q.value = q;
@@ -681,7 +735,7 @@ class HafenAudio {
   }
 
   _osc(dest, type, freq, t, stop, detune = 0) {
-    const o = this.ctx.createOscillator();
+    const o = this._neu(this.ctx.createOscillator());
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     const cent = detune + (this._streu || 0);
@@ -710,7 +764,7 @@ class HafenAudio {
       fl.frequency.exponentialRampToValueAtTime(fTo, t + (fToT || a + hold + d));
     }
     const end = t + a + hold + d + 0.05;
-    const src = this.ctx.createBufferSource();
+    const src = this._neu(this.ctx.createBufferSource());
     src.buffer = this._noise[kind];
     src.loop = true;
     if (this._streu) src.playbackRate.value = Math.pow(2, this._streu / 1200);
@@ -730,13 +784,12 @@ class HafenAudio {
   }
 
   /** Ausgang für Atmosphäre-Ereignisse, wird nach dur wieder abgebaut. */
-  _ambVoice(pan, vol, dur) {
-    const g = this.ctx.createGain();
+  _ambVoice(pan, vol) {
+    const g = this._neu(this.ctx.createGain());
     g.gain.value = vol;
     const p = this._panner(pan);
     g.connect(p || this.bus.atmo.dry);
     if (p) p.connect(this.bus.atmo.dry);
-    this._cleanup([g, p], dur + 0.5);
     return g;
   }
 
@@ -824,17 +877,15 @@ class HafenAudio {
     const a = this._aufn && this._aufn[name];
     if (!a || !a.teile || !a.teile.length) return 0;
     const p = a.teile[Math.floor(Math.random() * a.teile.length)];
-    const g = this.ctx.createGain();
+    const g = this._neu(this.ctx.createGain());
     g.gain.value = vol;
     g.connect(dest);
-    const s = this.ctx.createBufferSource();
+    const s = this._neu(this.ctx.createBufferSource());
     s.buffer = a.buf;
     s.playbackRate.value = rate;
     s.connect(g);
     s.start(t, p.start, p.dur);
-    const len = p.dur / rate;
-    this._cleanup([s, g], len + Math.max(0, t - this.ctx.currentTime));
-    return len;
+    return p.dur / rate;
   }
 
   // ---- Atmosphäre -------------------------------------------------------------
@@ -1125,6 +1176,8 @@ class HafenAudio {
       this._musWarStumm = false;
       m.pauseBis = Math.min(m.pauseBis, now + 2);
     }
+    // Spieltempo: ab 3x holt die Musik Abend und Nacht reihum nach (W2-30)
+    if (this._tempoQuelle) m.setTempo(this._tempoQuelle());
     // Im Hintergrund (Hafen schauen mit gesperrtem Bildschirm) laufen Zeitgeber nur etwa einmal je Sekunde
     const hinten = typeof document !== 'undefined' && document.hidden;
     m.tick(now, hinten ? 2.5 : 0.35);
@@ -1154,21 +1207,54 @@ class HafenAudio {
     try {
       if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = an ? 'playback' : 'ambient';
     } catch (e) { /* egal */ }
+    // Ende von Hafen schauen: auf dem Sperrbildschirm angehaltenen Ton weiterlaufen lassen
+    if (!an && this._angehalten) this._schauWeiter();
     const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null;
     if (!ms) return;
     const setze = (aktion, fn) => { try { ms.setActionHandler(aktion, fn); } catch (e) { /* nicht unterstützt */ } };
     if (an) {
       this._mediaTitel = null;
       this._mediaAktualisieren();
-      setze('play', () => { this.setMuted(false); this.unlock(); ms.playbackState = 'playing'; });
-      setze('pause', () => { this.setMuted(true); ms.playbackState = 'paused'; });
-      setze('stop', () => { this.setMuted(true); ms.playbackState = 'paused'; });
+      // Pause und Stopp auf dem Sperrbildschirm halten den Ton nur an und merken sich nichts (Welle-1-Fund
+      // ton B1: vorher schalteten sie dauerhaft stumm, auch nach dem Neuladen). Ende von Hafen schauen,
+      // Abspielen oder die nächste Berührung im Spiel lassen ihn wieder klingen.
+      setze('play', () => { this.setMuted(false); this._schauWeiter(); });
+      setze('pause', () => this._schauPause());
+      setze('stop', () => this._schauPause());
       setze('nexttrack', () => { this.musikJetzt(); });
       ms.playbackState = this.settings.stumm ? 'paused' : 'playing';
     } else {
       for (const a of ['play', 'pause', 'stop', 'nexttrack']) setze(a, null);
       try { ms.metadata = null; ms.playbackState = 'none'; } catch (e) { /* egal */ }
     }
+  }
+
+  /** Sperrbildschirm "Pause": Ton vorübergehend anhalten, ohne die Einstellung "stumm" zu ändern. */
+  _schauPause() {
+    this._angehalten = true;
+    if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+    this._playbackState();
+    this._emit();
+  }
+
+  /** Angehaltenen Ton weiterlaufen lassen (Abspielen, Ende von Hafen schauen, Berührung im Spiel). */
+  _schauWeiter() {
+    const war = this._angehalten;
+    this._angehalten = false;
+    if (war && !this.settings.stumm) this.unlock();
+    this._playbackState();
+    this._emit();
+  }
+
+  /** Sperrbildschirm zeigt, ob Ton läuft (auch nach "Ton an/aus" im Ton-Feld). */
+  _playbackState() {
+    if (!this._schauen || typeof navigator === 'undefined' || !navigator.mediaSession) return;
+    try { navigator.mediaSession.playbackState = this.settings.stumm || this._angehalten ? 'paused' : 'playing'; } catch (e) { /* egal */ }
+  }
+
+  /** true, solange der Ton auf dem Sperrbildschirm angehalten ist (Hafen schauen) */
+  get angehalten() {
+    return !!this._angehalten;
   }
 
   /** Titel auf dem Sperrbildschirm: das laufende Stück, in der Pause "Hafen" */
@@ -1190,6 +1276,42 @@ class HafenAudio {
         ],
       });
     } catch (e) { /* egal */ }
+  }
+
+  /**
+   * Klänge in der Tonart der Musik (Welle-1-Idee cozy I1): solange ein Stück spielt, der Akkord, den es gerade
+   * spielt, als { grund (Tonklasse 0..11), toene (Abstände), v (Verschiebung von C in Halbtönen, -5..+6), moll };
+   * sonst null, dann klingt alles wie bisher.
+   */
+  _tonart() {
+    const m = this._mus;
+    if (!m || !m.stueck || !this._musAudible()) return null;
+    const a = m.aktuellerAkkord();
+    if (!a) return null;
+    const [grund, toene] = a;
+    const pc = ((grund % 12) + 12) % 12;
+    return { grund: pc, toene, v: pc > 6 ? pc - 12 : pc, moll: toene[1] === 3 };
+  }
+
+  /** Frequenz eines Tons, der für C-Dur geschrieben ist, in der Tonart der Musik (ohne Musik unverändert). */
+  _ton(midi) {
+    const k = this._klangTonart;
+    if (!k) return mtof(midi);
+    const stufe = (((midi - 60) % 12) + 12) % 12;
+    return mtof(midi + k.v - (k.moll && stufe === 4 ? 1 : 0));
+  }
+
+  /** Nächster Akkordton zur MIDI-Nummer midi (ohne Musik midi selbst). */
+  _akkordTon(midi) {
+    const k = this._klangTonart;
+    if (!k) return midi;
+    let beste = midi, abst = Infinity;
+    for (let m = midi - 6; m <= midi + 6; m++) {
+      const iv = (((m - k.grund) % 12) + 12) % 12;
+      if (!k.toene.slice(0, 3).includes(iv)) continue;
+      if (Math.abs(m - midi) < abst) { abst = Math.abs(m - midi); beste = m; }
+    }
+    return beste;
   }
 
   /** Akkord für die Serie (P46): der, den die Musik gerade spielt, eine Lage über der Melodie; ohne Musik D-Dur. */
@@ -1245,9 +1367,13 @@ HafenAudio.prototype._sfx = {
     this._burst(out, { t: t + 0.11, d: 0.04, peak: 0.3, f: 1300, q: 4 });
     this._tone(out, { f: 392, glide: 262, t: t + 0.11, a: 0.002, d: 0.08, peak: 0.22 });
     const hoch = o && o.letzte ? 2 : 0;
-    this._tone(out, { type: 'triangle', f: mtof(79 + hoch), t: t + 0.24, a: 0.004, d: 0.35, peak: 0.12 });
-    this._tone(out, { type: 'triangle', f: mtof(84 + hoch), t: t + 0.33, a: 0.004, d: 0.6, peak: 0.13 });
-    if (hoch) this._tone(out, { type: 'sine', f: mtof(91), t: t + 0.42, a: 0.01, d: 0.7, peak: 0.06 });
+    // mit Musik: Quinte und Grundton des Akkords, den sie gerade spielt (I1)
+    const k = !!this._klangTonart;
+    const f1 = k ? this._ton(hoch ? 84 : 79) : mtof(79 + hoch);
+    const f2 = k ? this._ton(hoch ? 88 : 84) : mtof(84 + hoch);
+    this._tone(out, { type: 'triangle', f: f1, t: t + 0.24, a: 0.004, d: 0.35, peak: 0.12 });
+    this._tone(out, { type: 'triangle', f: f2, t: t + 0.33, a: 0.004, d: 0.6, peak: 0.13 });
+    if (hoch) this._tone(out, { type: 'sine', f: k ? this._ton(91) : mtof(91), t: t + 0.42, a: 0.01, d: 0.7, peak: 0.06 });
     return 1.1;
   },
 
@@ -1271,11 +1397,29 @@ HafenAudio.prototype._sfx = {
   muenze(t, out, o) {
     // opts.combo: Nummer der Münze in einem Strich (1, 2, 3, ...). Jede klingt eine
     // Stufe höher auf der Pentatonik, nach zwei Oktaven fängt es eine Oktave tiefer neu an.
+    // Spielt Musik, steigen die Münzen auf der Pentatonik ihres Akkords und landen auf Akkordtönen (I1).
+    const k = this._klangTonart;
+    if (k) {
+      // Zielton (zweiter Ton, sonst E7 = 100) auf einen Akkordton, der erste Ton ist der Akkordton darunter
+      let ziel;
+      if (o.combo > 1) {
+        const penta = k.moll ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9];
+        const n = (Math.round(o.combo) - 1) % 10;
+        let wurzel = 88 + ((k.grund - 88) % 12 + 12) % 12;
+        if (wurzel > 93) wurzel -= 12;
+        ziel = wurzel + Math.floor(n / 5) * 12 + penta[n % 5];
+      } else ziel = this._akkordTon(100 + Math.round(o.pitch || 0));
+      const vor = this._akkordTon(ziel - 4) < ziel ? this._akkordTon(ziel - 4) : ziel - 5;
+      const det2 = rand(-4, 4);
+      this._tone(out, { f: mtof(vor), t, a: 0.001, d: 0.08, peak: 0.12, detune: det2 });
+      this._tone(out, { type: 'triangle', f: mtof(ziel), t: t + 0.07, a: 0.001, d: 0.12, peak: 0.05, detune: det2 });
+      return 0.07 + this._tone(out, { f: mtof(ziel), t: t + 0.07, a: 0.001, d: 0.4, peak: 0.12, detune: det2 });
+    }
     let det = (o.pitch || 0) * 100 + rand(-10, 10);
     if (o.combo > 1) {
       const PENTA = [0, 200, 400, 700, 900];
-      const k = (Math.round(o.combo) - 1) % 10;
-      det = Math.floor(k / 5) * 1200 + PENTA[k % 5] - 500 + rand(-5, 5);
+      const n = (Math.round(o.combo) - 1) % 10;
+      det = Math.floor(n / 5) * 1200 + PENTA[n % 5] - 500 + rand(-5, 5);
     }
     this._tone(out, { f: 1975.5, t, a: 0.001, d: 0.08, peak: 0.12, detune: det });
     this._tone(out, { type: 'triangle', f: 2637, t: t + 0.07, a: 0.001, d: 0.12, peak: 0.05, detune: det });
@@ -1285,14 +1429,14 @@ HafenAudio.prototype._sfx = {
   'strich-ende'(t, out, o) {
     // Akkord zum Abschluss eines Münzstrichs: je mehr Münzen, desto voller und heller
     const n = Math.max(1, Math.round(o.anzahl || 1));
-    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+    const notes = [72, 76, 79, 84, 88, 91].map((m) => this._ton(m));
     const count = clamp(1 + Math.floor(Math.log2(n + 1)), 2, notes.length);
     const peak = 0.07 / Math.sqrt(count) * 1.6;
     for (let i = 0; i < count; i++) {
       this._tone(out, { type: 'triangle', f: notes[i], t: t + i * 0.03, a: 0.005, d: 0.9, peak });
       this._tone(out, { f: notes[i] * 2, t: t + i * 0.03, a: 0.002, d: 0.4, peak: peak * 0.3 });
     }
-    if (n >= 10) this._tone(out, { f: 2093, t: t + 0.2, a: 0.001, d: 1.0, peak: 0.08 });
+    if (n >= 10) this._tone(out, { f: this._ton(96), t: t + 0.2, a: 0.001, d: 1.0, peak: 0.08 });
     return 1.4;
   },
 
@@ -1306,7 +1450,7 @@ HafenAudio.prototype._sfx = {
     // Platz gefunden: hölzernes Klacken und ein kleiner heller Ton
     this._burst(out, { t, d: 0.04, peak: 0.22, f: 1400, q: 4 });
     this._tone(out, { f: 330, glide: 260, t, a: 0.002, d: 0.07, peak: 0.16 });
-    return this._tone(out, { type: 'triangle', f: 1318.51, t: t + 0.04, a: 0.003, d: 0.25, peak: 0.07 });
+    return this._tone(out, { type: 'triangle', f: this._ton(88), t: t + 0.04, a: 0.003, d: 0.25, peak: 0.07 });
   },
 
   'vorspulen-start'(t, out) {
@@ -1328,8 +1472,8 @@ HafenAudio.prototype._sfx = {
       this._tone(out, { f: 1975.5, t: tt, a: 0.001, d: 0.06, peak: 0.07, detune: det });
       this._tone(out, { f: 2637, t: tt + 0.05, a: 0.001, d: 0.25, peak: 0.07, detune: det });
     }
-    this._tone(out, { f: 2093, t: t + 0.38, a: 0.001, d: 0.9, peak: 0.12 });
-    this._tone(out, { f: 4186, t: t + 0.38, a: 0.001, d: 0.5, peak: 0.04 });
+    this._tone(out, { f: this._ton(96), t: t + 0.38, a: 0.001, d: 0.9, peak: 0.12 });
+    this._tone(out, { f: this._ton(108), t: t + 0.38, a: 0.001, d: 0.5, peak: 0.04 });
     return 1.4;
   },
 
@@ -1343,7 +1487,7 @@ HafenAudio.prototype._sfx = {
   },
 
   fertig(t, out) {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
+    const notes = [72, 76, 79, 84].map((m) => this._ton(m));
     notes.forEach((f, i) => this._tone(out, { type: 'triangle', f, t: t + i * 0.08, a: 0.004, d: 0.45, peak: 0.1 }));
     return 0.9;
   },
@@ -1356,13 +1500,14 @@ HafenAudio.prototype._sfx = {
       this._osc(lp, 'sawtooth', f, tt, tt + len + 0.4, -5);
       this._osc(lp, 'sawtooth', f, tt, tt + len + 0.4, 5);
     };
-    play(392, t, 0.12, 0.07);
-    play(523.25, t + 0.16, 0.12, 0.07);
-    play(659.25, t + 0.32, 0.12, 0.07);
-    play(783.99, t + 0.48, 0.7, 0.08);
-    play(523.25, t + 0.48, 0.7, 0.05);
-    play(392, t + 0.48, 0.7, 0.05);
-    [1568, 2093, 2637, 3136].forEach((f, i) => this._tone(out, { f, t: t + 0.5 + i * 0.07, a: 0.002, d: 0.5, peak: 0.04 }));
+    const ton = (m) => this._ton(m);
+    play(ton(67), t, 0.12, 0.07);
+    play(ton(72), t + 0.16, 0.12, 0.07);
+    play(ton(76), t + 0.32, 0.12, 0.07);
+    play(ton(79), t + 0.48, 0.7, 0.08);
+    play(ton(72), t + 0.48, 0.7, 0.05);
+    play(ton(67), t + 0.48, 0.7, 0.05);
+    [91, 96, 100, 103].forEach((m, i) => this._tone(out, { f: ton(m), t: t + 0.5 + i * 0.07, a: 0.002, d: 0.5, peak: 0.04 }));
     return 2;
   },
 
@@ -1449,7 +1594,7 @@ HafenAudio.prototype._sfx = {
     lp.frequency.linearRampToValueAtTime(900, t + len);
     const end = t + len + 0.8;
     for (const [f, vol] of [[146.83, 1], [220, 0.7], [293.66, 0.55]]) {
-      const v = this.ctx.createGain();
+      const v = this._neu(this.ctx.createGain());
       v.gain.value = vol;
       v.connect(lp);
       for (const det of [-6, 6]) {
@@ -1542,7 +1687,7 @@ HafenAudio.prototype._sfx = {
       const g = this._env(out, tt, 0.005, peak, len);
       const osc = this._osc(g, 'sine', f * 1.15, tt, tt + len + 0.05);
       osc.frequency.exponentialRampToValueAtTime(f * 0.78, tt + len);
-      const h = this.ctx.createGain();
+      const h = this._neu(this.ctx.createGain());
       h.gain.value = 0.25;
       h.connect(g);
       const o2 = this._osc(h, 'triangle', f * 2.2, tt, tt + len + 0.05);
@@ -1553,7 +1698,8 @@ HafenAudio.prototype._sfx = {
   },
 
   kutter(t, out) {
-    // Krabbenkutter (Nordsee, P89): tiefes, gleichmäßiges Diesel-Tuckern, das ausklingt
+    // Fischkutter auf Fangfahrt (P89, an beiden Meeren; an der Nordsee der Krabbenkutter): tiefes, gleichmäßiges
+    // Diesel-Tuckern, das ausklingt
     let len = 0;
     for (let i = 0; i < 14; i++) {
       const tt = t + i * 0.16;
@@ -1816,6 +1962,8 @@ export function init(game, options = {}) {
     const lo = Math.log(rig.minWidth), hi = Math.log(rig.maxWidth);
     return clamp(1 - (Math.log(Math.max(w, 1)) - lo) / (hi - lo), 0, 1);
   };
+  // Spieltempo für die Musik (3x, 8x), Pause zählt als 1x
+  audio._tempoQuelle = () => (game.paused ? 1 : Number(game.speed) || 1);
   game.on('harbor', (h) => audio.setHarbor(h || {}));
   // Revier (P89): Spielstand vor Adresse, wie die Ereignisse
   const revierJetzt = () => game.state?.region ?? game.region?.id ?? 'ostsee';
@@ -1942,14 +2090,15 @@ function addSoundButton(game) {
   btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', 'false');
 
-  const panel = audio.createPanel(game.uiTakt);
-  panel.id = 'hm-audio-popover';
-  panel.hidden = true;
-
   const close = () => {
     panel.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
   };
+  const panel = audio.createPanel(game.uiTakt, { schliessen: close });
+  panel.id = 'hm-audio-popover';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Ton und Musik');
+  panel.hidden = true;
   btn.addEventListener('click', (ev) => {
     ev.stopPropagation();
     panel.hidden = !panel.hidden;

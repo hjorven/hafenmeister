@@ -1,0 +1,13 @@
+---
+datum: 23.12.2026
+---
+- Das Münzsymbol vor dem Geld bleibt nach der ersten Einnahme stehen.
+- Beim Ziehen an den Bildrand läuft die Karte am Handy so ruhig mit wie am PC, erst nach einem kurzen Moment und nicht, solange die Leine an einer Box eingerastet ist.
+- Das Schild an der Box nennt, was das Boot beim Anlegen zahlt: "32 € · 2 Nächte".
+- Ein Begriff "Passt": Der Viertelanker für die passende Box steht beim Festmachen am Boot, nicht schon beim Zuweisen.
+- Leuchten fast alle Boxen gold, bleiben nur die drei besten gold.
+- Ein Kassierstrich darf knapp neben einer Münze beginnen, wenn er auf sie zuläuft.
+- Nach dem Zuweisen zeigt eine gestrichelte Linie kurz den Weg zur Box, das Boot sagt "Kurs B14", große Schiffe geben einen leisen Hornstoß.
+- Bojengeld ab drei Booten als ein Betrag statt vieler Schriften; lange Texte am Boot bleiben ganz im Bild.
+- Der Tresor steht nicht mehr auf dem Weg; mit "Weniger Bewegung" leuchtet die Kasse auf statt zu wackeln.
+- Die Münze über einem frisch angelegten Boot steht über den Wunsch-Symbolen statt dahinter.

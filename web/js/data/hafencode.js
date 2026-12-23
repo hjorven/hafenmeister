@@ -49,7 +49,8 @@ export const DEKO_MAX = ECONOMY.kreativ?.maxStuecke ?? 150;
 const TEIL_AUSBAU = 1;
 const TEIL_DEKO = 2;
 const TEIL_REGELN = 4;      // Herausforderung (P42 F21, data/herausforderungen.js): Sonderregeln als Bitmaske
-const TEILE_BEKANNT = TEIL_AUSBAU | TEIL_DEKO | TEIL_REGELN;
+const TEIL_STRAND = 8;      // W2-33 (Welle 1 kreativ B3): Hafen begann in Stufe 0 am Strand (nur das Bit, keine Felder)
+const TEILE_BEKANNT = TEIL_AUSBAU | TEIL_DEKO | TEIL_REGELN | TEIL_STRAND;
 
 // Bitbreiten
 const B = { version: 4, teile: 4, revier: 2, form: 4, gseed: 20, stegbild: 4, seed: 32, muster: 5, farbe: 4, zeichen: 5,
@@ -194,6 +195,9 @@ export function hafenAusStand(state, { mitDeko = false } = {}) {
     ausbau: hatAusbau && !ausbauFehler(stufe, ausbau) ? ausbau : null,
     deko,
     regeln: regelnVon(state),
+    // Begann der Hafen in Stufe 0 (P98)? Dann startet ein neues Spiel aus dem Code auch am Strand, sonst wären
+    // die Boote nicht dieselben. Nur an der Ostsee und nicht im Kreativmodus.
+    strand: revier === 'ostsee' && istObjekt(m.anfang) && !m.kreativ?.an,
   };
 }
 
@@ -201,7 +205,8 @@ export function hafenAusStand(state, { mitDeko = false } = {}) {
 export function codeAus(h) {
   const w = new Schreiber();
   const regelBits = regelnMaske(h.regeln ?? []);
-  const teile = (h.ausbau ? TEIL_AUSBAU : 0) | (h.deko?.length ? TEIL_DEKO : 0) | (regelBits ? TEIL_REGELN : 0);
+  const teile = (h.ausbau ? TEIL_AUSBAU : 0) | (h.deko?.length ? TEIL_DEKO : 0) | (regelBits ? TEIL_REGELN : 0)
+    | (h.strand && h.revier === 'ostsee' ? TEIL_STRAND : 0);
   w.zahl(CODE_VERSION, B.version);
   w.zahl(teile, B.teile);
   w.zahl(REVIERE_V1.indexOf(h.revier), B.revier);
@@ -378,7 +383,9 @@ function lesen(eingabe) {
   const regeln = regelnAusMaske(regelBits);
   if (!regeln) throw new CodeFehler('neuer');
   if (teile & TEIL_REGELN && !regeln.length) throw new CodeFehler('wert');
-  return { version, seed, revier, form, gseed, stegbild, flagge, stufe, ausbau: a, deko, regeln };
+  const strand = !!(teile & TEIL_STRAND);
+  if (strand && revier !== 'ostsee') throw new CodeFehler('wert');
+  return { version, seed, revier, form, gseed, stegbild, flagge, stufe, ausbau: a, deko, regeln, strand };
 }
 
 // ---------------------------------------------------------------------------
@@ -430,6 +437,7 @@ export function codeBeschreibung(h, { kuesteName, stufenName } = {}) {
     if (n) extra.push(`${n} ${n === 1 ? 'Bauwerk' : 'Bauwerke'}`);
   }
   if (h.deko.length) extra.push(`${h.deko.length} Deko-${h.deko.length === 1 ? 'Stück' : 'Stücke'}`);
+  if (h.strand) extra.push('Start am Strand');
   const hf = h.regeln?.length ? ` · Herausforderung: ${regelnText(h.regeln)}` : '';
   return `${teile.join(' · ')} · ${stufe}${extra.length ? ` · ${extra.join(', ')}` : ''}${hf}`;
 }

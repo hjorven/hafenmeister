@@ -47,6 +47,7 @@ Beim Fest spielt immer die ganze Kapelle (mindestens Stufe 6). Nachts kein Schla
 - **Boote:** unter 6 liegende Boote spielt die Gitarre licht, bis 25 normal, darüber dicht (nachts eine Stufe weniger, Stufe 0 und 1 nie dicht).
 - **Großschiff im Hafen:** Liegt ein XXL-Schiff (Kreuzfahrtschiff, ab Stufe 6), klingt unter der Musik ein tiefer Grundton mit Oberton (auch aus Handy-Lautsprechern zu ahnen). Nachts nicht.
 - **Wechsel:** Beginnt der Abend, ein Sturm, ein Fest oder ein neuer Morgen, endet ein laufendes Stück am Ende des Abschnitts und das passende kommt nach etwa 12 Sekunden. In einer Pause kommt es nach 5 bis 10 Sekunden. Mittag nach Morgen und Nacht nach Abend sind kein Wechsel (der Abend dauert im Spiel nur 30 Sekunden, das Abendstück soll zu Ende spielen). Der ruhige Abend schaltet ohne Pause am nächsten Abschnitt in die warme Fassung.
+- **Vorspulen (3x, 8x, W2-30):** Der Abend dauert bei 8x nur rund 4 Sekunden, ein Stück aber 25 bis 70. Darum beendet beim Vorspulen nur ein Sturm oder ein Fest ein laufendes Stück; die Tageszeit nicht. Das nächste Stück nimmt unter den Tageszeiten, die seit dem letzten Stück vorbeikamen, die am längsten nicht gespielte (`tageszeitReihum`). So kommen Abend- und Nachtthema reihum dran, auch wenn gerade schon wieder Morgen ist. Bei 1x bleibt alles wie oben. Das Tempo liest `audio.js` im Ton-Takt aus `game.speed` (`MusikMaschine.setTempo`).
 - **Musik wieder an** (Regler oder Ton an): das nächste Stück kommt nach 2 Sekunden statt nach der Pause.
 
 ## Hafen schauen (V53)
@@ -64,6 +65,8 @@ game.audio.setSchauen(true)       // kommt sonst aus 'schauen:an' / 'schauen:aus
 ```
 
 Das Ton-Feld (Knopf "Ton") zeigt, was gerade spielt oder wie lange noch Pause ist.
+
+**Knoten abbauen (W2-30):** Alle Knoten eines Takts (Saiten, Hüllkurven, Filter, Zungen) werden getrennt, sobald die letzte Klangquelle des Takts endet (`abbauen`). Messweg und Ergebnis im PR zu W2-30.
 
 ## Neues Thema schreiben
 

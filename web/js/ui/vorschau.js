@@ -9,12 +9,17 @@
 //    Hafenmeister den Funk ab. Rechts am Rand stehen die nächsten drei Boote des Tages als
 //    Umriss mit Länge, ungefährer Uhrzeit und Wünschen (game.sim.preview()).
 //
+// W2-24 (docs/hafenzeichen.md Abschnitt 6): Reihen bleiben ganz im Bild und unter der Statuszeile, weichen
+// einer offenen Münze nach oben aus; Geduldsring mit "Schilder mit Form" im letzten Drittel gestrichelt;
+// Funk während der Aufstiegsfeier aus; Bedienelemente über ui/bedienflaechen.js (kein elementFromPoint je Bild).
+//
 // Liest nur: game.sim (state, ctx, preview, selected), game.boatView.boot(id) und die
 // Ereignisse 'sim:moored', 'sim:feeReady', 'boat:moored', 'sim:select'. Schreibt nichts in
 // den Spielstand. Schnittstelle: game.vorschau = { wunschSymbole, funkAn(), aktualisieren() }.
 import { uhrzeitAusUhr } from '../render/landschaft/zeit.js';
 import { ringZustand, ringBild } from './geduldsring.js';
 import { ANGEBOT_BILDER, NEUE_BILDER } from './wunsch-bilder.js';
+import { eigeneEbene, belegt as bedienBelegt, rechteckVon } from './bedienflaechen.js';
 
 // ------------------------------------------------------------------ Pixel-Grafik
 // '#' ist die Glyphe (weiß auf farbigem Schild), '.' ist leer. 12 x 12 wie die Oberfläche.
@@ -283,7 +288,7 @@ body.hm-ruhig .hm-wunsch.hm-geduld.eilig { animation: none; background-color: #f
 
 #hm-funk { position: absolute; z-index: 14; right: var(--hm-rechts, 12px); top: calc(var(--hm-oben, 12px) + var(--hm-knopf, 48px) + 8px);
   display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 124px; font-family: var(--hm-pixel); pointer-events: auto; }
-#hm-funk[hidden], body.foto #hm-funk, body.building #hm-funk, body.card-open #hm-funk { display: none !important; }
+#hm-funk[hidden], body.foto #hm-funk, body.building #hm-funk, body.card-open #hm-funk, body.hm-feier-an #hm-funk { display: none !important; }
 #hm-funk.verdeckt { visibility: hidden; pointer-events: none; }
 /* Liegt ein wartendes Boot unter der Liste (Tablet quer: Bojen am rechten Rand), wird sie durchlässig:
    blass und ohne Zeiger, das Boot lässt sich durch sie hindurch antippen. Der Kopf "Funk" bleibt bedienbar. */
@@ -334,6 +339,24 @@ body.hm-ruhig .hm-wunsch.hm-geduld.eilig { animation: none; background-color: #f
 export const SCHILD_VOLL_BIS = 160;
 export const SCHILD_KLEIN_BIS = 420;
 
+/**
+ * Wunschreihe ins Bild legen (reine Rechnung, W2-24). x = Mitte, y = Unterkante, w/h = Maße der Reihe,
+ * bereich = { l, t, r, b } (Ebene, ohne Statuszeile oben). Seitlich wird die Reihe ins Bild geschoben,
+ * oben unter die Statuszeile (sie rückt dann über das Boot). Liegt der Fußpunkt weiter als eine
+ * Reihenbreite draußen, gehört die Reihe zu einem Boot außerhalb des Bildes: -> null.
+ */
+export function reiheImBild(x, y, w, h, bereich) {
+  const halb = w / 2;
+  if (x < bereich.l - w || x > bereich.r + w || y > bereich.b + h) return null;
+  const nx = bereich.r - bereich.l < w + 4 ? (bereich.l + bereich.r) / 2 : Math.max(bereich.l + halb + 2, Math.min(bereich.r - halb - 2, x));
+  const ny = Math.max(bereich.t + h + 2, y);
+  if (ny > bereich.b) return null;
+  return { x: Math.round(nx), y: Math.round(ny) };
+}
+
+/** Höhe (Meter über dem Wasser) über der Münze eines Boots (render/bootsansicht/muenzen.js: Mitte bei max(2,2, iconHeight + 0,8)). */
+export const ueberMuenze = (iconHoehe) => Math.max(2.2, iconHoehe + 0.8) + 0.9;
+
 // Funkgerät 12 x 12 für den Kopf
 const FUNK_RASTER = ['.........#..', '........#...', '.......#....', '..########..', '.#........#.', '.#.##.###.#.', '.#.##.....#.', '.#....###.#.', '.#.##.....#.', '.#........#.', '..########..', '............'];
 
@@ -363,6 +386,7 @@ export function init(game) {
   ebene.id = 'hm-wunsch-ebene';
   ebene.setAttribute('aria-hidden', 'true');
   root.append(ebene);
+  eigeneEbene(ebene);
 
   const reihen = new Map();      // bootId -> { node, key, art: 'warten' | 'ergebnis', bis, pos }
   const ergebnisse = new Map();  // bootId -> { wuensche, erfuellt } (Liegegeld beim Anlegen, wartet auf das sichtbare Festmachen)
@@ -473,7 +497,12 @@ export function init(game) {
     reihen.set(id, { node, key: 'ergebnis', art: 'ergebnis', bis: performance.now() + 4200 });
   }
   game.on('sim:select', (d) => { gewaehlt = d?.boatId ?? null; });
-  const aufraeumen = () => { for (const id of [...reihen.keys()]) entferneReihe(id); ergebnisse.clear(); frischAngelegt.clear(); };
+  // Offene Münzen (Liegegeld, render/bootsansicht/muenzen.js): die Reihe dieses Boots steht über der Münze
+  const muenzeOffen = new Set();
+  game.on('sim:feeReady', (e) => { if (e?.boatId != null) muenzeOffen.add(e.boatId); });
+  game.on('sim:collected', (e) => { if (e?.boatId == null) muenzeOffen.clear(); else muenzeOffen.delete(e.boatId); });
+  for (const ev of ['sim:castOff', 'sim:departed']) game.on(ev, (e) => { if (e?.boatId != null) muenzeOffen.delete(e.boatId); });
+  const aufraeumen = () => { for (const id of [...reihen.keys()]) entferneReihe(id); ergebnisse.clear(); frischAngelegt.clear(); muenzeOffen.clear(); };
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') aufraeumen(); });
 
   // Jedes Bild: Symbole über die Boote setzen (Bildschirmkoordinaten, ganze Pixel)
@@ -496,12 +525,9 @@ export function init(game) {
   }
   // Liegt eine Reihe unter Bedienelementen (Leiste oben, Zeit, Tafeln)? Dann bleibt sie weg, statt
   // halb hinter einem Knopf zu stecken. Die Ebenen ohne Zeiger-Ereignisse zählen nicht.
-  function bedienelement(x, y) {
-    const e = document.elementFromPoint(x, y);
-    const stage = game.renderer?.domElement;
-    if (!e || e === stage || e === document.body || e === document.documentElement || e === root || e.id === 'stage') return false;
-    return !e.closest('#hm-zeiger-ebene');
-  }
+  // Aus dem gemeinsamen Zwischenspeicher (ui/bedienflaechen.js), kein elementFromPoint je Bild.
+  const DURCH = ['#hm-zeiger-ebene'];
+  const bedienelement = (x, y) => bedienBelegt(x, y, DURCH);
   function verdeckungPruefen() {
     for (const r of reihen.values()) {
       if (!r.sollXY) { r.verdeckt = false; continue; }
@@ -509,6 +535,11 @@ export function init(game) {
       const w = (r.breite ?? 40) / 2, h = r.klein ? 20 : 34;
       r.verdeckt = bedienelement(x, y - h / 2) || bedienelement(x - w, y - h / 2) || bedienelement(x + w, y - h / 2);
     }
+  }
+  // Oberkante, unter der Reihen stehen dürfen: Unterkante der Statuszeile (Geld, Ruf, Wetter)
+  function obenFrei(rr) {
+    const s = rechteckVon('.hm-status');
+    return s ? Math.max(0, s.b - rr.top + 4) : 0;
   }
   // Funk-Liste über einem wartenden Boot (Schichttest F4, Tablet quer): durchlässig machen, damit das Boot
   // antippbar bleibt. Gemessen wird der Rumpf (knapp über dem Wasser), mit 10 px Rand um die Liste.
@@ -539,7 +570,7 @@ export function init(game) {
     const voll = game.sim?.ctx?.rules?.queue?.patience ?? 30;
     const rest = game.sim?.geduld?.(id) ?? voll;
     const laeuft = !game.sim?.geduldRuht?.(id);
-    const z = ringZustand(rest, voll, laeuft);
+    const z = ringZustand(rest, voll, laeuft, !!game.einstellungen?.wert?.('formen'));
     const bild = ringBild(z);
     if (r.ringBild !== bild) { ring.style.setProperty('--ring', bild); r.ringBild = bild; }
     if (r.eilig !== z.eilig) { ring.classList.toggle('eilig', z.eilig); r.eilig = z.eilig; }
@@ -576,7 +607,10 @@ export function init(game) {
       }
       const a = game.boatView?.boot?.(id);
       if (!a) { entferneReihe(id); continue; }
-      let h = Math.max(1.4, (a.model?.userData?.iconHeight ?? (a.info?.length ?? 6) * 0.35) + (r.art === 'ergebnis' ? 1.2 : 0.3));
+      const iconH = a.model?.userData?.iconHeight ?? (a.info?.length ?? 6) * 0.35;
+      let h = Math.max(1.4, iconH + (r.art === 'ergebnis' ? 1.2 : 0.3));
+      // Offene Münze über dem Boot: Reihe darüber, damit beide ganz zu sehen sind (Welle 1, anlegen C3)
+      if (muenzeOffen.has(id)) h = Math.max(h, ueberMuenze(iconH));
       // Sonderfall mit Leitstelle: über der Mastspitze schwebt die orange Raute (ui/hud.js), die Schilder stehen darüber
       if (r.art === 'warten' && raute(id)) {
         if (r.mast == null && game.THREE) {
@@ -596,8 +630,16 @@ export function init(game) {
       const klein = breiteM > SCHILD_VOLL_BIS;
       let sichtbar = !!p && breiteM <= SCHILD_KLEIN_BIS && Math.abs(p.x) < 1.2 && Math.abs(p.y) < 1.2;
       if (r.klein !== klein) { r.klein = klein; r.node.classList.toggle('klein', klein); r.breite = null; }
-      const x = sichtbar ? Math.round(rc.left - rr.left + (p.x + 1) / 2 * rc.width) : 0;
-      const y = sichtbar ? Math.round(rc.top - rr.top + (1 - p.y) / 2 * rc.height) - (r.art === 'ergebnis' ? (klein ? 12 : 22) : (klein ? 3 : 6)) : 0;
+      let x = sichtbar ? Math.round(rc.left - rr.left + (p.x + 1) / 2 * rc.width) : 0;
+      let y = sichtbar ? Math.round(rc.top - rr.top + (1 - p.y) / 2 * rc.height) - (r.art === 'ergebnis' ? (klein ? 12 : 22) : (klein ? 3 : 6)) : 0;
+      if (sichtbar) {
+        // Ganz ins Bild: rechts nicht abgeschnitten (Welle 1, s23 C6), oben nicht über der Statuszeile (zr C3)
+        const w = (r.breite ??= r.node.children.length * (klein ? 16 : 30) + 8), hh = klein ? 20 : 34;
+        const sb = { l: Math.max(0, rc.left - rr.left), r: Math.min(rr.width, innerWidth - rr.left, rc.right - rr.left), t: obenFrei(rr), b: Math.min(rr.height, rc.bottom - rr.top) };
+        const im = reiheImBild(x, y, w, hh, sb);
+        if (!im) sichtbar = false;
+        else { x = im.x; y = im.y; }
+      }
       // unter Knöpfen und Tafeln keine Reihe (geprüft im langsamen Takt, siehe verdeckungPruefen)
       r.sollXY = sichtbar ? [x + rr.left, y + rr.top] : null;
       if (sichtbar && r.verdeckt) sichtbar = false;

@@ -131,7 +131,11 @@ export function init(game) {
   // Spielregeln vorhanden? Dann gilt deren Tag. sim.js zählt state.day nachts hoch und fragt
   // morgens modifiers() ab, bevor es 'day:start' sendet; deshalb hier selbst nachziehen.
   const simDay = () => (typeof game.state?.day === 'number' ? game.state.day : null);
+  let knownState = null;   // Spielstand, dessen Plan übernommen ist
   function syncSim() {
+    // Neuer oder geladener Spielstand: erst den gespeicherten Plan übernehmen. Sonst legt ein früher
+    // Aufruf (modifiers() aus einem Regel-Hook vor dem ersten Takt) einen frischen Plan über den gespeicherten.
+    if (game.state && game.state !== knownState) { knownState = game.state; restore(); return simDay() !== null; }
     const d = simDay();
     if (d === null) return false;
     external = true;
@@ -249,9 +253,9 @@ export function init(game) {
   // Tag und Tageszeit: von den Spielregeln, sonst Ersatzuhr.
   // Die Spielregeln legen game.state asynchron an und ersetzen es beim Laden; ein neuer
   // Spielstand wird deshalb hier im Takt erkannt und übernommen.
-  let knownState = null;
+  // Die Spielregeln stehen (bridge.js): Plan übernehmen, bevor Regel-Hooks den ersten Takt rechnen
+  game.on('sim:bereit', () => syncSim());
   game.onTick(() => {
-    if (game.state && game.state !== knownState) { knownState = game.state; restore(); }
     if (syncSim()) {
       setPhase(game.state.phase === 'evening' ? 'abend' : 'tag');
       return;

@@ -178,7 +178,8 @@ export const HINWEISE = {
   // kann es nicht selbst anbieten, darum der Weg über Teilen; Android/Chrome: Knopf mit dem Dialog des Browsers.
   homescreen: {
     titel: 'Hafen auf den Home-Bildschirm',
-    text: 'Tipp in Safari unten auf Teilen, dann auf „Zum Home-Bildschirm“. Dann startet dein Hafen wie eine App, im ganzen Bild und auch ohne Netz, und Safari löscht den Spielstand nicht nach ein paar Tagen Pause.',
+    // W2-33: Die App vom Home-Bildschirm hat einen eigenen Speicher (WebKit Bug 181849), der Hafen zieht nicht von selbst mit
+    text: 'Tipp in Safari unten auf Teilen, dann auf „Zum Home-Bildschirm“. Dann startet das Spiel wie eine App, im ganzen Bild und auch ohne Netz. Die App hat einen eigenen Speicher: Nimm deinen Hafen unter Spielstände mit „Hafen mitnehmen“ mit und füge ihn in der App ein.',
     kurz: 'Teilen, dann „Zum Home-Bildschirm“: startet wie eine App, auch ohne Netz.',
   },
   // Tagesziele (P95, V02): Stufe 1 bekommt sie erst an Tag 3, nach dem Einstieg; dann erklärt sie dieser Tipp einmal
