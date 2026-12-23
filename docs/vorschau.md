@@ -43,7 +43,7 @@ Wozu: Man sieht, wer gleich kommt, und kann entscheiden, ob man die große Box m
 ## Schnittstelle
 
 - Liest: `game.sim.state` (`queue`, `boats`, `office`, `clock`, `phase`), `game.sim.ctx.rules` (`office.preview`, `dayLength`, `eveningLength`), `game.sim.preview()`, `game.sim.season()`, `game.boatView.boot(id)` (Modell, `berth.kind`), `game.camera.camera`, `game.renderer`.
-- Hört auf: `sim:moored`, `sim:feeReady` (Liste `wishesMet`), `boat:moored` (sichtbar fest), `sim:select`, `sim:turnedAway`, `sim:dismissed`, `sim:selfEntered`, `sim:arrived`, `sim:change`, `spielstand-geladen`.
+- Hört auf: `sim:moored`, `sim:feeReady` (Liste `wishesMet`), `boat:moored` (sichtbar fest), `sim:select`, `sim:turnedAway`, `sim:dismissed`, `sim:selfEntered`, `sim:arrived`, `sim:change`.
 - Schreibt nichts in den Spielstand.
 - `game.vorschau = { wunschSymbole, funkAn(), aktualisieren() }`.
 - Ein neuer Wunsch (Paket P31) bekommt sein Schild als Eintrag in `WUNSCH` (Name, Farbe, Raster 12 x 12, `#` ist die weiße Glyphe). Ohne Eintrag erscheint ein Fragezeichen.

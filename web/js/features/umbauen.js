@@ -114,7 +114,7 @@ export function bauen(state, ctx, art, steg, bezahle = (k) => sim.spend(state, k
 // Im Browser
 
 export async function init(game) {
-  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen.js)
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
   game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
     // Stege umbauen (P59): zwei Boxen zur Doppelbox und zurueck
     return (game.umbauen?.angebote?.() ?? []).map((a) => {

@@ -26,7 +26,7 @@ Die Prüfung läuft in `scene.onBeforeRender`: nachdem alle Module ihr Bild fert
 - **Neue Gruppe direkt in der Szene:** `game.sammler?.anmelden(gruppe)` oder den Namen in `WURZELN` eintragen. Alles darunter wird von selbst gesammelt, sobald es ruhig ist.
 - **Nie sammeln:** `userData.nichtSammeln = true` an einem Teil oder einer Gruppe.
 - **Verstecken** geht über Ebenen: Ein gesammeltes Teil liegt auf Ebene 30 (`VERSTECKT`), die keine Kamera zeigt. `.visible`, Lage, Material und Form schalten Module weiter wie gewohnt.
-- **Klonen:** Ein Klon (`clone()`) übernimmt die Ebene. Wer ein stehendes Gebäude für eine Vorschau klont, setzt `o.layers.set(0)` an jedem Teil (so in `ui/bauen.js` für den Bau-Geist).
+- **Klonen:** Ein Klon (`clone()`) übernimmt die Ebene. Wer ein stehendes Gebäude für eine Vorschau klont, setzt `o.layers.set(0)` an jedem Teil (so in `ui/bauen/` für den Bau-Geist).
 - **Eigene Strahlen** (Raycaster) brauchen `ray.layers.enable(30)`, sonst treffen sie gesammelte Teile nicht (so in `core/game.js` für `game.pick` und in `ui/hafengesten.js` für die Dachhöhe der Möwen). Die Sammelnetze selbst sind für Strahlen unsichtbar.
 - **Pixel-Fassung** (`pixel/`): kein Sammeln, sie baut ihre Materialien selbst um.
 

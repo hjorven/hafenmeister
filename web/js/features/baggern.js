@@ -273,7 +273,7 @@ export function haengeEin(addHook, wetter = null) {
 const FARBE = { tief: '#123a66', geist: '#2a6fd1', rand: '#ffffff', ponton: '#5b5f66', deck: '#8a6d3b', kabine: '#e0b12c', arm: '#d39a1c', dach: '#3c3f45', schlamm: '#6b5a3a', schute: '#40464f' };
 
 export async function init(game) {
-  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen.js)
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
   game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
     // Stege ausbaggern (P29): tieferes Wasser fuer Boote mit mehr Tiefgang
     const liste = (w) => (w.length <= 1 ? w.join('') : `${w.slice(0, Math.min(w.length, 3) - 1).join(', ')} und ${w[Math.min(w.length, 3) - 1]}`);

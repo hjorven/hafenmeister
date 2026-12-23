@@ -42,6 +42,12 @@ if [ -f tools/roadmap.mjs ] && [ -d _site/roadmap ] && command -v node >/dev/nul
   node tools/roadmap.mjs --json > _site/roadmap/daten.json
 fi
 
+# "Was ist neu im Spiel" (W2-01): docs/aenderungen.md plus alle Einzeldateien aus
+# docs/aenderungen/neu/ zu einer Liste zusammensetzen (/aenderungen.md). Kaputte Dateien halten den Bau an.
+if [ -f tools/aenderungen.mjs ] && [ -f _site/index.html ] && command -v node >/dev/null 2>&1; then
+  node tools/aenderungen.mjs --seite _site/aenderungen.md
+fi
+
 # Liste aller Spieldateien für den Offline-Start (Service Worker lädt sie vorab, P61)
 if [ -f _site/index.html ] && [ -d _site/js ] && command -v node >/dev/null 2>&1; then
   node tools/offline-liste.mjs _site

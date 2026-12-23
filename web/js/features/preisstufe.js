@@ -233,7 +233,6 @@ export async function init(game) {
   game.on('stufe', () => setTimeout(vielleichtFragen, 6000));
   game.on('sim:preisstufe', () => { karteZu(); tafel3d?.aktualisiere(); });
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') { karteZu(); setTimeout(() => tafel3d?.aktualisiere(), 50); } });
-  game.on('spielstand-geladen', () => setTimeout(() => tafel3d?.aktualisiere(), 50));
 
   // ------------------------------------------------------------ Tafel im Hafen (3D)
   let tafel3d = null;

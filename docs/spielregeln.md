@@ -137,7 +137,6 @@ Ein Boot: `{ id, typeId, modelId, name, size, kind, length, beam, draft, motor, 
 | `boot:an-boje` | `{ id }` Boot ist an der Warteboje fest, ab jetzt zählt seine Geduld |
 | `boot:aus-box` | `{ id }` oder `{ platz }` abreisendes Boot ist aus der Box heraus, der Platz ist wieder frei. Ohne Meldung nach 20 s (`rules.leaveMax`) |
 | `services:abrechnung` | `{ summe }` wird gutgeschrieben |
-| `spielstand-geladen` | Spielstand neu übernehmen |
 
 ## Wartende Boote im HUD
 

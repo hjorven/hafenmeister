@@ -12,6 +12,9 @@ import { aufbauenAusAltstand } from '../ui/logbuch-daten.js';
 import { flaggeSauber } from '../data/hafenflagge.js';
 
 export const SAVE_FORMAT = 'hafenmeister-spielstand';
+// Version des Speicherformats (mit MIGRATIONS unten). In Welle 2 erhöht sie nur das Paket W2-33, damit
+// parallele Pakete keine zwei Sprünge auf dieselbe Nummer machen (docs/speichern.md). Die Kernversion
+// von state.js heißt seit W2-01 STAND_VERSION.
 export const SAVE_VERSION = 4;
 
 // Der Spielstand des gerade aktiven Speicherplatzes liegt immer unter KEY_SAVE (auch

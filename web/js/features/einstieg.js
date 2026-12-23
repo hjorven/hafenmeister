@@ -113,7 +113,7 @@ export const TEXTE = {
       : 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Das erste Bauwerk, ein Toilettenhäuschen, ist geschenkt. Klick auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“.',
     kurz: 'Das erste Bauwerk ist geschenkt: „Bauen“, Vorschau ansehen, dann „Bauen für …“.',
   },
-  // Wie "bauen", wenn das geschenkte erste Bauwerk schon vorher gebaut wurde (ui/bauen.js, Roadmap J4)
+  // Wie "bauen", wenn das geschenkte erste Bauwerk schon vorher gebaut wurde (ui/bauen/, Roadmap J4)
   bauenOhneGeschenk: {
     titel: 'Hafen ausbauen',
     text: TOUCH

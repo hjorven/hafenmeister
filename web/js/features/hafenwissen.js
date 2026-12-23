@@ -211,7 +211,6 @@ export function init(game) {
     else { rafAn = false; game.meldungen?.fertig(MELDUNG_ID); }
   }
   game.on('meldungen:wechsel', () => { if ((jetzt || offen.length) && !rafAn) { rafAn = true; letzter = performance.now(); requestAnimationFrame(takt); } });
-  game.on('spielstand-geladen', () => { offen.length = 0; schliesse(); });
   game.on('sim:change', (d) => {
     if (d?.reason === 'load' || d?.reason === 'new') { offen.length = 0; schliesse(); const s = st(); if (s) wissenState(s); }
   });

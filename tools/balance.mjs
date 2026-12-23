@@ -353,7 +353,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     return o;
   };
 
-  // Ausbau in Bauabschnitten wie im Bauen-Menü (ui/bauen.js, P18): bautage Abschnitte (höchstens drei),
+  // Ausbau in Bauabschnitten wie im Bauen-Menü (ui/bauen/, P18): bautage Abschnitte (höchstens drei),
   // jeder einzeln bezahlt und am nächsten Morgen fertig; der nächste lässt sich erst dann beauftragen.
   // Bei einem Abschnitt geht der Ausbau sofort (wie sim.advanceStage im Spiel).
   let bau = null;   // { stufe, fertig, imBau, seit, teile }

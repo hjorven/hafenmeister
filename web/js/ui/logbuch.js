@@ -208,7 +208,6 @@ export function init(game) {
     else { rafAn = false; game.meldungen?.fertig(MELDUNG_ID); }
   }
   game.on('meldungen:wechsel', () => { if ((jetzt || offeneMeldungen.length) && !rafAn) { rafAn = true; letzterTakt = performance.now(); requestAnimationFrame(takt); } });
-  game.on('spielstand-geladen', () => { offeneMeldungen.length = 0; schliesseMeldung(); });
 
   // ---------------------------------------------------------------- Logbuch-Fenster
   const backdrop = el('div', { class: 'hm-lb-backdrop', hidden: true });

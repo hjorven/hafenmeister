@@ -623,10 +623,6 @@ export function crewOf(model) {
   return model.crew ?? getType(model.typeId)?.crew ?? [1, 3];
 }
 
-export function modelsOfType(typeId) {
-  return MODELS.filter((m) => m.typeId === typeId);
-}
-
 // Modelle, die in einer Ausbaustufe einlaufen können. `maxPriority` begrenzt auf die
 // zuerst gebauten Modelle (1 = je Art zwei Modelle laut Bauplan, 3 = alle).
 export function modelsForStage(stage, maxPriority = 3) {

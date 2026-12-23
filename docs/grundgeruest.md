@@ -7,9 +7,9 @@ Stand: 12.11.2026, abgeglichen mit `main` nach PR 144. Status: gebaut. Das Spiel
 | Datei | Gehört |
 |---|---|
 | `web/index.html`, `web/js/main.js`, `web/js/core/*`, `web/css/base.css` | Grundgerüst |
-| `web/css/oberflaeche.css`, `web/css/ui-*.css`, `web/js/ui/oberflaeche.js`, `input-pc.js`, `input-touch.js` | Oberfläche ([ui/oberflaeche.md](ui/oberflaeche.md)) |
+| `web/css/oberflaeche/`, `web/css/ui-*.css`, `web/js/ui/oberflaeche.js`, `input-pc.js`, `input-touch.js` | Oberfläche ([ui/oberflaeche.md](ui/oberflaeche.md)) |
 | `web/js/ui/hud.js`, `web/js/sim.js`, `web/js/state.js`, `web/js/bridge.js` | Spielregeln ([spielregeln.md](spielregeln.md)) |
-| `web/js/ui/bauen.js`, `bauen-rat.js` | Bauen ([bauen.md](bauen.md)) |
+| `web/js/ui/bauen/`, `bauen-rat.js` | Bauen ([bauen.md](bauen.md)) |
 | `web/js/ui/gesten.js` | Gesten |
 | `web/js/core/camera.js` (Drehen, Neigen) | gemeinsam mit dem Kamera-Thread |
 | `web/js/data/harbor.js`, `stegbild.js`, `stegbilder.js` | Liegeplätze und Stegbilder ([stegbilder.md](stegbilder.md)) |
@@ -53,7 +53,7 @@ web/js/ui/input-pc.js
 web/js/ui/input-touch.js
 web/js/ui/gesten.js
 web/js/ui/hud.js
-web/js/ui/bauen.js
+web/js/ui/bauen/index.js
 web/js/ui/fotomodus.js
 web/js/audio/audio.js
 web/js/state.js
@@ -74,6 +74,18 @@ Die Module werden parallel geladen, `init(game)` wird aber in der Reihenfolge de
 ```bash
 bash tools/check-modules.sh
 ```
+
+**Seit Welle 2 (W2-01):** Neue Module kommen nur noch in den Block `// Welle 2` am Ende von `MODULES`, je Modul eine Zeile, die Zeilen alphabetisch nach Pfad. Parallele Pakete stoßen so nicht in derselben Zeile zusammen. Ein Modul, das früher laden muss, schreibt den Grund in seinen PR; `tests/code-gesundheit.test.mjs` prüft die Reihenfolge im Block.
+
+## Laden startet die Seite neu
+
+Entscheidung (W2-01, 23.12.2026): Ein anderer Spielstand kommt nie in ein laufendes Spiel. Wechsel des Hafens, Neues Spiel, Hafen aus Datei oder Code und Probe-Kopie legen den Stand als Speicherplatz an, machen ihn zum aktiven Platz und starten die Seite neu (`neuStarten()` in `web/js/save/index.js`). Beim Start liest `bridge.js` den aktiven Platz (`game.spielstand.laden()`), danach meldet er wie bei jedem Start `stufe`, `region` und `sim:change` mit `reason: 'load'` oder `'new'`.
+
+Folgen für Module:
+
+- Ein Modul baut seinen Zustand in `init` und bei `sim:change` mit `reason: 'load'`/`'new'` aus `game.state` auf. Ein eigenes Lade-Ereignis gibt es nicht.
+- Das frühere Ereignis `spielstand-geladen` sendete seit der Umstellung auf Speicherplätze nur noch ein Test. Die rund 55 Zuhörer darauf sind in W2-01 entfernt; `tests/code-gesundheit.test.mjs` verhindert, dass neue dazukommen.
+- Tests prüfen Laden auf dem echten Weg: Stand speichern oder als Platz anlegen (`save/plaetze.js` `importieren`, `wechseln`), dann `page.reload()` (Beispiel `tests/specs/erfolge.spec.mjs`), in Node-Tests eine neue Anbindung mit `game.spielstand.laden` (`tests/harbor-sim.test.mjs`).
 
 ## Das Spielobjekt `game`
 

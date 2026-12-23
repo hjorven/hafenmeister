@@ -88,7 +88,6 @@ export async function init(game) {
   game.on('event:end', () => setTimeout(pruefeAufbau, 0));
   game.on('sim:evening', () => setTimeout(pruefeAufbau, 0));
   game.on('sim:dayStart', () => setTimeout(pruefeAufbau, 0));
-  game.on('spielstand-geladen', () => setTimeout(pruefeAufbau, 50));
   game.on('sim:change', (e) => { if (e?.reason === 'load') setTimeout(pruefeAufbau, 50); });
   setInterval(pruefeAufbau, 1500);
 
@@ -363,7 +362,6 @@ export async function init(game) {
 
   game.on('sim:change', () => { if (!panel.hidden) zeichne(); });
   game.on('sim:dayStart', () => { if (!panel.hidden) zeichne(); });
-  game.on('spielstand-geladen', schliessen);
   game.on('foto', schliessen);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) schliessen(); });
   panel.addEventListener('pointerdown', (e) => e.stopPropagation());

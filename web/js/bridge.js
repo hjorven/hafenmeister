@@ -481,15 +481,6 @@ export async function initBridge(game) {
   if (testStufe >= 1) setState(testState());
   else setState(loadSaved() ?? neuesSpiel());
 
-  game.on('spielstand-geladen', (next) => {
-    try {
-      setState(pruefen(deserialize(JSON.stringify(next))));
-      announce();
-    } catch (err) {
-      console.error('Geladener Spielstand passt nicht zu den Regeln', err);
-    }
-  });
-
   // Absichten aus den Eingabe-Modulen
   game.on('tap', ({ pick } = {}) => {
     if (!pick) return;
@@ -588,7 +579,6 @@ export async function initBridge(game) {
   game.on('services:gebaut', (e = {}) => { if (e.id === 'seenotretter') seenotKreuzer(); });
   game.on('ready', () => setTimeout(seenotKreuzer, 0));
   game.on('sim:dayStart', seenotKreuzer);
-  game.on('spielstand-geladen', () => setTimeout(seenotKreuzer, 0));
   // Hafenmeister-Rundgang am Abend (render/people.js): Wer noch nicht bezahlt hat, zahlt jetzt (vier Fünftel kommen an)
   game.on('hafenmeister:halt', (d = {}) => {
     const id = boatIdOf(d.boot ?? d.id);

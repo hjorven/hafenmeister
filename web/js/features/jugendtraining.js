@@ -274,16 +274,6 @@ export function haengeEin(addHook, opts = {}) {
   ];
 }
 
-/** Text zum Grund eines Ausfalls. */
-export const AUSFALL = {
-  sturm: 'Sturm: Das Jugendtraining fällt heute aus.',
-  wind: 'Zu viel Wind für die Optis: Das Jugendtraining fällt heute aus.',
-  regatta: 'Heute ist Regatta, der Club hat kein Training.',
-  keineBox: 'Das Trainerboot hatte keine Box: Das Training ist ausgefallen.',
-  abgesagt: 'Das Jugendtraining ist für heute abgesagt.',
-  spaet: 'Das Jugendtraining ist ausgefallen.',
-};
-
 // ------------------------------------------------------------------ Browser
 
 export async function init(game) {

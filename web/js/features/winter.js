@@ -435,7 +435,6 @@ export async function init(game) {
     takt();
   });
   game.on('sim:change', () => { if (offen) zeichne(); });
-  game.on('spielstand-geladen', () => { schliessen(); takt(); });
 
   Object.assign(schnittstelle, {
     oeffnen: () => oeffnen(),

@@ -232,7 +232,7 @@ export async function init(game) {
   let kartePending = false;
   game.on('tagesabschluss:fertig', () => { if (kartePending) { kartePending = false; setTimeout(karte, 300); } });
 
-  for (const ev of ['ready', 'spielstand-geladen']) game.on(ev, zeigeChip);
+  game.on('ready', zeigeChip);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') zeigeChip(); });
   game.on('sim:dayStart', zeigeChip);
   zeigeChip();

@@ -49,7 +49,7 @@ Vorher und nachher (Handy, Morgen und Kassieren): `/mnt/project-files/handy-ui/r
 | Tipp beim ersten Mal (Einstieg) | features/einstieg.js | 45 |
 | Dauerplatz-Meldungen | features/dauerlieger.js | 40 |
 | Bewertung eines Boots außerhalb des Bildes | ui/gaestebuch.js | 20 |
-| "Als Nächstes" (Bau-Rat) | ui/bauen.js | 10, zählt nicht im Zähler |
+| "Als Nächstes" (Bau-Rat) | ui/bauen/ | 10, zählt nicht im Zähler |
 
 Fenster (Feier 100, Kartenwahl 90, Tagesabschluss 80, Winter 75) gehen allem vor; solange sie stehen,
 wartet der Meldeplatz.

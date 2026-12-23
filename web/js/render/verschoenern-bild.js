@@ -669,7 +669,7 @@ export function bildInit(game, { st, ctx, wahl }) {
     spaeter(id.startsWith('deko:') && id !== 'deko:anstrich' && id !== 'deko:test' ? id.slice(5) : null);
     if (id === 'deko:anstrich' || id === 'deko:test') setzeAnstrich();
   });
-  for (const ev of ['stufe', 'stege', 'region', 'spielstand-geladen', 'ready']) game.on(ev, () => { spaeter(); setTimeout(setzeAnstrich, 0); });
+  for (const ev of ['stufe', 'stege', 'region', 'ready']) game.on(ev, () => { spaeter(); setTimeout(setzeAnstrich, 0); });
   game.on('sim:change', (e) => { if (e?.reason === 'load' || e?.reason === 'new' || e?.reason === 'undo') { spaeter(); setTimeout(setzeAnstrich, 0); } });
   game.on('verschoenern:neu', () => { spaeter(); setTimeout(setzeAnstrich, 0); });
   game.landschaft?.beiNeubau?.(() => { signatur = ''; spaeter(); });
@@ -685,7 +685,7 @@ export function bildInit(game, { st, ctx, wahl }) {
     else if (e.grund === 'weg') { freiSig = ''; aufbauenFrei(); }
     else aufbauenFrei();
   });
-  for (const ev of ['ready', 'spielstand-geladen']) game.on(ev, () => setTimeout(() => aufbauenFrei(), 0));
+  game.on('ready', () => setTimeout(() => aufbauenFrei(), 0));
   game.landschaft?.beiNeubau?.(() => { freiSig = ''; setTimeout(() => aufbauenFrei(), 0); });
   aufbauen();
   aufbauenFrei();

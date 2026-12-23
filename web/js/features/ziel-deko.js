@@ -306,7 +306,6 @@ export function init(game) {
   game.on('services:gebaut', () => setTimeout(aufbauen, 50));
   game.landschaft?.beiNeubau?.(() => setTimeout(aufbauen, 50));
   game.on('ready', aufbauen);
-  game.on('spielstand-geladen', aufbauen);
   game.on('sim:change', (e) => { if (e?.reason === 'load') aufbauen(); });
   aufbauen();
 

@@ -1,6 +1,6 @@
 # Bauen mit Vorschau
 
-Stand 13.11.2026 (Roadmap P18). Status: gebaut. Code: `web/js/ui/bauen.js` (Oberfläche, 3D) und `web/js/ui/bauen-rat.js` (Rechenteile ohne Browser, getestet in `tests/bauen.test.mjs`).
+Stand 13.11.2026 (Roadmap P18). Status: gebaut. Code: `web/js/ui/bauen/` (Oberfläche, 3D) und `web/js/ui/bauen-rat.js` (Rechenteile ohne Browser, getestet in `tests/bauen.test.mjs`).
 
 ## Ablauf im Spiel
 
@@ -82,6 +82,44 @@ game.bauen.schliessen();
 Ereignisse: `bauen:offen`, `bauen:zu`, `bauen:vorschau { key }`, `bauen:gebaut { key, name, kosten }`, `bauen:abschnitt { stufe, abschnitt, von, kosten }`, `bauen:abschnittFertig { stufe, abschnitt, von }`, `bauen:zurueck { key, kosten }`, `bauen:sparziel { key }`.
 
 Gekauft wird nur über `game.sim` (Stege, Versorgung, Hafenbüro, Ausbaustufe) und `game.services.bauen(id)`. Preise und Wirkungen kommen aus `web/js/data/economy.js`, dieses Modul rechnet keine eigenen Zahlen.
+
+## Eigene Bau-Einträge anmelden (`game.bauen.anbieten`, seit W2-01)
+
+Features melden ihre Einträge im Baumenü selbst an, statt dass `ui/bauen/` jedes Feature kennt. So ändert ein Paket nur seine eigene Datei.
+
+```js
+import { RANG } from '../ui/bauen/hilfen.js';
+
+// in init(game), vor dem ersten Öffnen des Baumenüs
+const weg = game.bauen?.anbieten?.(({ stufe, bedarf, plaetzeOrt, gastPlaetze }) => {
+  return (game.meinFeature?.angebote?.() ?? []).map((a) => ({
+    key: `mein:${a.id}`, art: 'hafen', id: a.id, name: a.name, kosten: a.kosten,
+    gesperrt: a.grund ?? null, kurz: a.kurz, nutzen: [a.nutzen],
+    ort: () => plaetzeOrt(a.plaetze), kaufen: () => game.meinFeature.kaufen(a.id),
+  }));
+}, { rang: RANG.neu });
+// weg() meldet die Einträge wieder ab
+```
+
+- Die Funktion läuft bei jedem Zeichnen der Liste und gibt eine Liste von Einträgen zurück (alle Felder im Kopf von `ui/bauen/index.js`). Wirft sie, fehlen nur ihre Einträge.
+- `rang` legt die Stelle in der Liste fest (`RANG` in `ui/bauen/hilfen.js`: steg 100, nachruesten 200, baggern 300, umbauen 400, bojenfeld 500, verschoenern 600, versorgung 700, angebot 800, buero 900, naturecke 950, neu 990, stufe 1000). Bei gleichem Rang gilt die Reihenfolge der Anmeldung.
+- `hilfe` liefert `stufe`, `bedarf()` (wie `game.bauen.bedarf()`), `plaetzeOrt(ids)` (Mitte mehrerer Plätze für Kamera und Schild) und `gastPlaetze()`.
+- Seit W2-01 so angemeldet: Nachrüsten, Baggern, Umbauen, Bojenfeld, Verschönern, Naturecke.
+
+## Dateien
+
+Seit W2-01 ist das frühere `ui/bauen.js` geteilt. Besitz in Welle 2 laut Planung: `index.js`, `eintraege.js`, `vorschau.js`, `ort.js`, `ausbau.js` (W2-16), `liste.js`, `stil.js` (W2-15).
+
+| Datei | Inhalt |
+|---|---|
+| `ui/bauen/index.js` | Einstieg, gemeinsamer Zustand `bau`, `game.bauen`, Andockstelle `anbieten` |
+| `ui/bauen/eintraege.js` | Einträge der Kernbauten (Stege, Versorgung, Angebote, Büro, Stufe) und Zusammenführen der angemeldeten |
+| `ui/bauen/liste.js` | Reiter, Liste, Layout, Schalter Automatik und Belegungsplan |
+| `ui/bauen/vorschau.js` | Vorschau, Geisterbild, Umrisse, Kaufen, Rückgängig, Fertig-Anzeige |
+| `ui/bauen/ort.js` | Kamera beim Bauen, Ort zeigen, Preisschilder, Sparschild |
+| `ui/bauen/ausbau.js` | Ausbau in Bauabschnitten, Baustelle |
+| `ui/bauen/stil.js` | CSS des Baumenüs |
+| `ui/bauen/hilfen.js` | kleine Helfer und `RANG` |
 
 ## Andockstellen in anderen Dateien
 

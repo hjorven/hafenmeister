@@ -51,7 +51,7 @@ export const VORRANG = {
   logbuch: 22,         // ui/logbuch.js, neues Bootsmodell im Logbuch (kurz)
   wissen: 21,          // features/hafenwissen.js, neu im Hafenwissen: Signalflagge, Seezeichen, Licht, Knoten (kurz, P49)
   gaestebuch: 20,      // ui/gaestebuch.js, Bewertung eines Boots außerhalb des Bildes (kurz)
-  bautipp: 10,         // ui/bauen.js, "Als Nächstes" (hält dieses Modul selbst, solange #bau-tipp nicht hidden ist)
+  bautipp: 10,         // ui/bauen/, "Als Nächstes" (hält dieses Modul selbst, solange #bau-tipp nicht hidden ist)
 };
 
 /**
@@ -226,7 +226,7 @@ export function init(game) {
     const knoepfe = [...document.querySelectorAll('#hm-zeit, #btn-build, #btn-collect')]
       .filter((e) => (e.id === 'hm-zeit' ? liegt(e) : sichtbar(e))).map((e) => e.getBoundingClientRect())
       .sort((x, y) => x.left - y.left);
-    // Oberkante der unteren Knöpfe für andere Tafeln (Bootskarte am Tablet hochkant steht darüber, oberflaeche.css)
+    // Oberkante der unteren Knöpfe für andere Tafeln (Bootskarte am Tablet hochkant steht darüber, oberflaeche/*.css)
     if (knoepfe.length) document.documentElement.style.setProperty('--hm-knopfkante', `${Math.round(h.bottom - Math.min(...knoepfe.map((r) => r.top)))}px`);
     let luecke = null;
     for (let i = 0; i + 1 < knoepfe.length; i++) {

@@ -101,6 +101,9 @@ const MODULES = [
   './render/schleuse.js',             // P57 Teil 4: Schleuse im Durchstich an der Nordsee (docs/nordsee.md)
   './features/kreativ.js',            // P45: Kreativmodus, frei bauen und gestalten (docs/kreativ.md)
   './features/wochenhafen.js',        // P42: Wochenhafen, 30 Tage, Ergebniskarte (docs/wochenhafen.md)
+  // Welle 2: neue Module nur in diesem Block, je Modul eine Zeile, Zeilen alphabetisch nach Pfad
+  // (W2-01). So stoßen parallele Pakete nicht in derselben Zeile zusammen. Die Module laden nach allen
+  // älteren; wer früher laden muss, schreibt es mit Grund in seinen PR.
 ];
 
 async function loadModules(game) {

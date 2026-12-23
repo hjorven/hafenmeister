@@ -763,7 +763,6 @@ export function initJugendBild(game) {
 
   game.onTick((dt) => { if (dt > 0) takt(Math.min(dt, 0.5)); });
   const zuruecksetzen = () => { laufWeg(); trainerWeg(); zuletzt = null; };
-  game.on('spielstand-geladen', zuruecksetzen);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') zuruecksetzen(); });
   game.on('fahrwasser:karte', () => { if (!lauf) rampe = null; });
   game.on('services:gebaut', (e) => { if (e?.id === 'slip' && !lauf) rampe = null; });

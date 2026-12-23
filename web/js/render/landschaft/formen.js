@@ -235,14 +235,6 @@ export function init(game) {
   game.on?.('ready', merken);
   // Der Spielstand entsteht erst nach 'ready' (js/bridge.js); jeder neue Stand meldet zuerst 'stufe'
   game.on?.('stufe', merken);
-  game.on?.('spielstand-geladen', (neu) => {
-    const nr = neu?.modules?.gelaende?.nr, gseed = seedGueltig(neu?.modules?.gelaende?.seed) ? neu.modules.gelaende.seed : 1;
-    if (aktiv.quelle === 'url' || !gueltig(nr) || (nr === form.nr && gseed === form.seed)) { merken(); return; }
-    // Andere Form: Küsten und Inseln liegen woanders, also mit dem neuen Stand neu starten
-    try { speicher()?.setItem(KEY, JSON.stringify({ nr, gseed, seed: neu.seed ?? null })); } catch { /* egal */ }
-    try { game.spielstand?.speichern?.(neu); } catch { /* egal */ }
-    globalThis.location?.reload?.();
-  });
   game.gelaende = {
     aktuell: () => ({ nr: form.nr, name: form.name, idee: form.idee, seed: form.seed, dreh: form.natur.dreh, leuchttuerme: form.leuchttuerme, quelle: aktiv.quelle }),
     weltRect: () => rechteckM(WELT),

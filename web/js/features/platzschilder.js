@@ -138,7 +138,6 @@ export async function init(game) {
   game.on('sim:change', zeichne);
   game.on('stufe', zeichne);
   game.on('einstellungen', zeichne);
-  game.on('spielstand-geladen', () => { alleWeg(); stufe = null; zeichne(); });
 
   // Tafeln zur Kamera drehen
   let letzteYaw = null;

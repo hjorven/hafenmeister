@@ -67,7 +67,7 @@ export function listeTeil(bau) {
       el('div', { class: 'bau-kopf' },
         el('h2', {}, 'Bauen'),
         el('span', { class: 'bau-kasse' }, kasseText(geld)),
-        // Am Handy ersetzt das Kreuz die Zeile "Schließen" unten (oberflaeche.css), die Liste bekommt den Platz
+        // Am Handy ersetzt das Kreuz die Zeile "Schließen" unten (oberflaeche/*.css), die Liste bekommt den Platz
         el('button', { type: 'button', class: 'hm-zu bau-zu', 'aria-label': 'Baumenü schließen', title: 'Schließen', onclick: bau.schliessen }, 'Schließen')),
       n ? el('button', { type: 'button', class: 'bau-rat', onclick: () => n.ziel && bau.vorschau(n.ziel) },
         el('span', { class: 'bau-tipp-titel' }, 'Als Nächstes'), el('span', {}, n.text)) : null,

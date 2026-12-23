@@ -65,6 +65,6 @@ Die Bots kaufen Steg B für 340 bis 480 € um Tag 22 bis 34. Gemütlich erreich
 | `web/js/features/baggern.js` | Regeln ohne Browser (Angebote, Kauf, Niedrigwasser, Hooks) und Modul im Spiel (Vorschau, Bagger, Flächen, Schlick, Banner) |
 | `web/js/sim.js` | `berthDepth`, `naturalDepth`, `dredgeTarget`, `syncDredge`, `dredgeWouldHelp`, `zuFlach` bei Abweisen |
 | `web/js/data/rules.js` | `rules.dredge` |
-| `web/js/ui/bauen.js`, `ui/bauen-rat.js` | Eintrag im Bauen-Menü, „Als Nächstes“ |
+| `web/js/ui/bauen/`, `ui/bauen-rat.js` | Eintrag im Bauen-Menü, „Als Nächstes“ |
 | `web/js/ui/hud.js` | Hinweis beim Ziehen, Satz auf der Bootskarte |
 | `web/js/ui/gaestebuch-daten.js` | Grund `schlick` |

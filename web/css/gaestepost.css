@@ -1,5 +1,5 @@
 /* Gästepost und Stammgäste (Roadmap P25). Wird von web/js/ui/gaestepost.js geladen.
- * Pixel-Rahmen und Farben aus oberflaeche.css (--rahmen-*, --hm-*). Beschreibung: docs/stammgaeste.md
+ * Pixel-Rahmen und Farben aus oberflaeche/*.css (--rahmen-*, --hm-*). Beschreibung: docs/stammgaeste.md
  */
 
 .hm-post-sym {

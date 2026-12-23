@@ -992,7 +992,6 @@ export async function init(game) {
   game.on('services:gebaut', (e) => gebaut(e?.kosten));
 
   game.on('sim:dayStart', neuerMorgen);
-  game.on('spielstand-geladen', () => { pruefeTag(); zeichne(); });
   game.on('sim:change', (e) => { if (e?.reason !== 'ziel') { pruefeTag(); zeichne(); } });
   pruefeTag();
   zeichne();

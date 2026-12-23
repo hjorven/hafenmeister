@@ -325,7 +325,7 @@ export function init(game) {
     game.oberflaeche?.ordnen?.();
   }
   pruefe();
-  for (const ev of ['ready', 'spielstand-geladen']) game.on(ev, () => setTimeout(pruefe, 0));
+  game.on('ready', () => setTimeout(pruefe, 0));
   game.on('kreativ:deko', () => { zeigeAuswahl(); if (offen()) zeichne(); });
 
   return { auf, offen, tippe };

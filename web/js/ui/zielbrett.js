@@ -171,7 +171,7 @@ export function initZielbrett(game, { ziel, klappeAndereZu = () => {} }) {
 
   // Billig genug für jede Sekunde; dazu sofort bei den Ereignissen, die einen Auftrag ändern
   setInterval(zeichne, 1000);
-  for (const ev of ['sim:change', 'sim:dayStart', 'event:announce', 'postkarte:neu', 'fotoauftrag:neu', 'funk:freigehalten', 'spielstand-geladen']) {
+  for (const ev of ['sim:change', 'sim:dayStart', 'event:announce', 'postkarte:neu', 'fotoauftrag:neu', 'funk:freigehalten']) {
     game.on(ev, () => setTimeout(zeichne, 0));
   }
 

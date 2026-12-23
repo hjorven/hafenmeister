@@ -59,7 +59,7 @@ Gemessen auf allen 15 Küsten (Seed 1 und 2, Stufe 1 bis 6): Jede Küste hat fü
 | Regeln, Kauf, Spielstand (`state.modules.verschoenern`) | `web/js/features/verschoenern.js` |
 | Modelle, Plätze, Geisterbild, Licht, Jahreszeit | `web/js/render/verschoenern-bild.js` |
 | Anstrich der Gebäude | `web/js/render/buildings.js` (`anstrich`, `anstrichFuer`) |
-| Baumenü, Reiter Deko, Farbwahl | `web/js/ui/bauen.js` |
+| Baumenü, Reiter Deko, Farbwahl | `web/js/ui/bauen/` |
 | Bewertung | `web/js/sim.js` (`ratingParts().schoen`, Hook `schoen`) |
 | Gästebuch | `web/js/ui/gaestebuch-daten.js` (`PLUS.schoen`, `SATZ.schoen`) |
 | Bank als Ziel | `web/js/data/people.js` (`ZIELE.bank`), `web/js/render/people.js`, `web/js/people/netz.js` (`blick`) |

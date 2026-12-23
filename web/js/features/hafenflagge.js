@@ -399,7 +399,6 @@ export async function init(game) {
 
   game.on('spielstand-name', allesMalen);
   game.on('hafenflagge', allesMalen);
-  game.on('spielstand-geladen', () => { allesMalen(); einfahrtStellen(); });
   game.on('sim:change', (e) => { if (e?.reason === 'load') allesMalen(); });
   game.on('ready', () => { allesMalen(); einfahrtStellen(); });
   game.on('stufe', () => setTimeout(einfahrtStellen, 80));

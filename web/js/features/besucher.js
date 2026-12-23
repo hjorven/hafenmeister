@@ -179,7 +179,7 @@ body.card-open #hm-besucher { display: none !important; }
 .hm-foto-leiste button.hm-bs-foto.bereit { background: ${GOLD} !important; color: #24364a !important; }
 .hm-foto-leiste button.hm-bs-foto.fertig { background: #9fd8a8 !important; color: #24364a !important; }
 .hm-foto-leiste button.hm-bs-foto .bs-kurz { display: none; }
-/* Pixel-Oberfläche (css/oberflaeche.css): Rahmen statt Hintergrund */
+/* Pixel-Oberfläche (css/oberflaeche/): Rahmen statt Hintergrund */
 .hm-neu .hm-foto-leiste button.hm-bs-foto.bereit { border-image-source: var(--rahmen-gold); background: none !important; color: var(--hm-tinte, #24364a) !important; }
 .hm-neu .hm-foto-leiste button.hm-bs-foto.fertig { border-image-source: var(--rahmen-meer); background: none !important; color: #fff !important; }
 @media (max-width: 599px) {

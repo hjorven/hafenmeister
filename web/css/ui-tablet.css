@@ -2,7 +2,7 @@
   Hafenmeister: Tablet-Oberfläche
   ================================
 
-  Aussehen und Anordnung für alle Geräte stehen in oberflaeche.css. Hier nur, was das Tablet
+  Aussehen und Anordnung für alle Geräte stehen in oberflaeche/*.css. Hier nur, was das Tablet
   anders braucht: größere Tippflächen und Schrift, Linkshänder-Spiegelung.
 
   Abgrenzung (siehe base.css):

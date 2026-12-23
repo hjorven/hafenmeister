@@ -1,4 +1,4 @@
-// Reine Rechenteile fuer ui/bauen.js (ohne DOM und Three.js, damit tests/bauen.test.mjs sie pruefen kann):
+// Reine Rechenteile fuer ui/bauen/ (ohne DOM und Three.js, damit tests/bauen.test.mjs sie pruefen kann):
 // Wirkung eines Services als Satz und die Wahl des naechsten sinnvollen Schritts.
 import { ECONOMY } from '../data/economy.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
@@ -53,7 +53,7 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   // keinRat: nie als naechsten Schritt vorschlagen (Rueckbau einer Doppelbox, P59)
   const offen = eintraege.filter((e) => !e.gesperrt && !e.keinRat);
   // geschenk: Schluessel des ersten Bauwerks, dessen Geld beim Oeffnen des Baumenues geschenkt wird
-  // (ui/bauen.js startGeschenk, Roadmap J4). Es gilt als leistbar, sonst raet die Tafel zum Sparen.
+  // (ui/bauen/ startGeschenk, Roadmap J4). Es gilt als leistbar, sonst raet die Tafel zum Sparen.
   const leistbar = (e) => e.key === geschenk || e.kosten <= geld;
   const guenstigste = (liste) => [...liste].sort((a, b) => (leistbar(b) - leistbar(a)) || a.kosten - b.kosten)[0];
   // Bei Platzmangel: von dem, was sich leisten laesst, das mit den meisten Plaetzen
@@ -121,7 +121,7 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   }
   // Letzte Stufe: das Abschlussziel der Region geht Kleinkram vor
   // (geschafft: kein Hinweis hier, damit Neues wie die Läden der Hafenstadt noch vorgeschlagen wird;
-  // ui/bauen.js zeigt "fertig ausgebaut" nur, wenn es sonst nichts gibt)
+  // ui/bauen/ zeigt "fertig ausgebaut" nur, wenn es sonst nichts gibt)
   const rs = region?.done || region?.ok ? null : regionsSchritt(region);
   if (rs) return rs;
   // 6. Etwas Neues, das sich leisten laesst

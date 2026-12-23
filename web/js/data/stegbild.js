@@ -141,13 +141,5 @@ export function init(game) {
   game.on?.('ready', merken);
   // Der Spielstand entsteht erst nach 'ready' (js/bridge.js); jeder neue Stand meldet zuerst 'stufe'
   game.on?.('stufe', merken);
-  game.on?.('spielstand-geladen', (neu) => {
-    const nr = neu?.modules?.stegbild?.nr;
-    if (aktiv.quelle === 'url' || !gueltig(nr) || nr === aktiv.nr) { merken(); return; }
-    // Anderes Stegbild: die Stege liegen dann woanders, also mit dem neuen Stand neu starten
-    try { speicher()?.setItem(KEY, JSON.stringify({ nr, seed: neu.seed ?? null })); } catch { /* egal */ }
-    try { game.spielstand?.speichern?.(neu); } catch { /* egal */ }
-    globalThis.location?.reload?.();
-  });
   game.stegbild = { aktuell: aktuellesStegbild, anzahl: STEGBILDER.varianten.length };
 }

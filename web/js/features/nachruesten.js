@@ -127,7 +127,7 @@ const FARBE = { finger: '#e3e0d8', fingerRand: '#b9b4a8', pfahl: '#4f4852', mast
 const TEXT = { finger: 'Fingersteg', licht: 'Licht', wasser: 'Wasser' };
 
 export async function init(game) {
-  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen.js)
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
   game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
     // Stege nachruesten (P30): Fingerstege und Laternen an Stegen, die schon stehen
     return (game.nachruesten?.angebote?.() ?? []).map((a) => {
@@ -329,7 +329,7 @@ export async function init(game) {
     schein.opacity = 0.32 * nacht;
   }
 
-  // Geisterbild für die Vorschau im Baumenü (ui/bauen.js): art 'finger', 'licht' oder 'strom'
+  // Geisterbild für die Vorschau im Baumenü (ui/bauen/): art 'finger', 'licht' oder 'strom'
   function geist(art, stege) {
     const liste = Array.isArray(stege) ? stege : [stege];
     const g = new THREE.Group();
@@ -368,7 +368,6 @@ export async function init(game) {
   game.on('build', () => aufbauen());
   game.on('sim:change', () => aufbauen());
   game.on('nachruesten:neu', () => aufbauen(true));
-  game.on('spielstand-geladen', () => aufbauen(true));
   game.on('licht', licht);
   aufbauen(true);
 }

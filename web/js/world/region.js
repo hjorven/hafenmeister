@@ -22,11 +22,6 @@ export function istFrei(r, stufen = {}) {
   return (stufen[f.nach] ?? 0) >= (ECONOMY.nordsee?.start?.abStufe ?? 5);
 }
 
-/** Küstentypen (natur.js), aus denen ein neuer Hafen in diesem Revier wählt; null heißt alle. */
-export function kuestenFuer(id) {
-  return revier(id).kuesten ?? null;
-}
-
 function revierAusAdresse() {
   try {
     const q = new URLSearchParams(window.location.search);

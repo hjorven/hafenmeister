@@ -422,7 +422,6 @@ export async function init(game) {
   }
   game.on('sim:dayStart', () => { neuerTag(); naechste(); });
   game.on('sim:announced', () => naechste());
-  game.on('spielstand-geladen', () => { schliessen(); tag = null; });
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') { schliessen(); tag = null; } });
 
   // Bonus über dem Boot, sobald es in seiner Box fest ist

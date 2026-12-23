@@ -808,7 +808,6 @@ export function initBesuche(game, services) {
 
   game.on('day:start', () => { heute = besucheHeute(); });
   game.on('services:gebaut', () => { heute = besucheHeute(); });
-  game.on('spielstand-geladen', () => { heute = besucheHeute(); });
 
   // Ankuendigung am Vorabend im Schild der Ereignisse (js/events/banner.js)
   game.on('services:besuch-angekuendigt', (b) => {

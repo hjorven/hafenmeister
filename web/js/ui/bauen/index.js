@@ -28,7 +28,7 @@
 //   bedarf?: () => Satz|null, kaufen: () => { ok, geldFehlt? }, ohneSchild?, keinRat?, endgueltig?, knopf?,
 //   warnung?, fertigTitel?, fertigText?, auswahl?, wunsch?, stufeNeu?, plaetzeNeu?, hebtNote?, vermisst? }
 //
-// Dateien (Welle 2: ui/bauen.js geteilt, W2-01):
+// Dateien (Welle 2: die frühere Datei ui/bauen.js geteilt, W2-01):
 //   index.js      Einstieg, Zustand, Andockstelle anbieten, Bedarf, Sparziel, Hinweis "Als Nächstes",
 //                 Öffnen und Schließen, Geschenk, Ereignisse, Takt                       (W2-16)
 //   eintraege.js  Einträge des Kerns und Sammeln der angemeldeten Einträge                (W2-16)

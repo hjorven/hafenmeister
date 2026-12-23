@@ -239,7 +239,6 @@ export function init(game) {
     lampe = null;
   }
   const neu = () => { weg(); schliesse(); angesagt.clear(); imRevier.clear(); wartetAufRevier = null; scheinPlatz = null; schein.visible = false; };
-  game.on('spielstand-geladen', neu);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') neu(); });
 
   let letzteEcht = performance.now();

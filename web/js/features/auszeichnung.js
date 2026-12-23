@@ -61,7 +61,7 @@ const CSS = `
 #hm-auszeichnung p { margin: 0; font: 500 13px/1.35 var(--hm-text); }
 #hm-auszeichnung button { grid-column: 1 / -1; justify-self: end; min-height: 40px; }
 @keyframes hm-az-rein { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
-/* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */
+/* Steht die Karte, ruht "Als Nächstes" (ui/bauen/) */
 .hm-neu:has(#hm-auszeichnung:not([hidden])) .bau-tipp { display: none; }
 .hm-gb-auszeichnung { display: flex; gap: 8px; align-items: flex-start; }
 .hm-gb-auszeichnung .hm-az-wimpel { flex: none; width: 20px; height: 20px; image-rendering: pixelated; }
@@ -119,7 +119,7 @@ export async function init(game) {
     const t = performance.now() / 1000;
     for (const m of wimpel.values()) if (m.visible) m.rotation.y = Math.sin(t * 2.1) * 0.25;
   });
-  for (const ev of ['build', 'stufe', 'region', 'ready', 'sim:awardUp', 'sim:awardDown', 'spielstand-geladen']) game.on(ev, () => setTimeout(wimpelSetzen, 0));
+  for (const ev of ['build', 'stufe', 'region', 'ready', 'sim:awardUp', 'sim:awardDown']) game.on(ev, () => setTimeout(wimpelSetzen, 0));
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') setTimeout(wimpelSetzen, 0); });
   setTimeout(wimpelSetzen, 500);
 

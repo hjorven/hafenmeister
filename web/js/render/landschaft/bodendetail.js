@@ -21,9 +21,6 @@ export function bodenArt(typ) {
   return [GRAS.has(typ) ? 1 : 0, SAND.has(typ) ? 1 : 0, FELD.has(typ) ? 1 : 0, PFLASTER.has(typ) ? 1 : 0];
 }
 
-/** Bodenarten, auf denen Gras wächst (auch für das Nahbild). */
-export const GRAS_ARTEN = GRAS;
-
 const NOISE = /* glsl */`
 varying vec3 vBodenWelt;
 varying vec4 vBodenArt;

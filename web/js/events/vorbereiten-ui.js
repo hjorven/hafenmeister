@@ -396,7 +396,6 @@ export async function initVorbereiten(game) {
   game.on('sim:ereignisErgebnis', (e) => zeigeErgebnis(e));
   // Neuer Tag: alte Karten (auch das Ergebnis vom Vorabend, falls es noch wartet) gehen
   game.on('sim:dayStart', () => { if (gezeigt && gezeigtTag !== st()?.day) schliesse(); });
-  game.on('spielstand-geladen', () => { danach = null; schliesse(); });
   game.on('foto', () => { danach = null; schliesse(); });
 
   // Wetterbericht: Knopf unter dem Ereignis (banner.js ruft zeile(entry) auf)
@@ -443,7 +442,7 @@ export async function initVorbereiten(game) {
     #weather-panel .evv-zeile { grid-column: 1 / -1; padding: 2px 4px 8px; text-align: left; }
     #weather-panel .evv-zeile small { display: block; }
     #weather-panel .evv-zeile .hm-knopf { min-height: 44px; }
-    /* Steht die Karte, ruht "Als Nächstes" (ui/bauen.js) */
+    /* Steht die Karte, ruht "Als Nächstes" (ui/bauen/) */
     .hm-neu:has(#ev-vorbereiten:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }
   `;
   document.head.appendChild(stil);

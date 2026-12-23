@@ -1,0 +1,194 @@
+/* Hafenmeister Oberfläche: Grundlagen: Schrift, Farben (:root), Pixel-Rahmen, Symbole, Knöpfe allgemein, Bewegung.
+ * Teil von web/css/oberflaeche/ (seit Welle 2, W2-01); Reihenfolge der Dateien in web/index.html. */
+
+/* Hafenmeister: Oberfläche im Pixel-Stil, für alle Geräte gleich
+ *
+ * Seit Welle 2 (W2-01) in Bereiche geteilt, web/css/oberflaeche/*.css, geladen in dieser Reihenfolge
+ * (web/index.html): grundlagen, statuszeile, tafeln, zeit, knoepfe, karte, baukarte, meldeplatz, fotomodus.
+ * Jeder Bereich trägt seine Handy-Kompaktregeln selbst (@media am Ende des Bereichs). Neue Regeln kommen in
+ * die Datei ihres Bereichs; Pakete ändern nur ihre Bereichsdatei.
+ *
+ * Von Grund auf neu (12.11.2026). Gerüst und Pixel-Grafiken baut web/js/ui/oberflaeche.js,
+ * hier stehen Aussehen und Anordnung. ui-pc.css, ui-tablet.css, ui-phone.css stellen nur Größen ein.
+ * Konzept, Daumenzonen und Quellen: docs/ui/oberflaeche.md.
+ *
+ *   oben links    .hm-status     Kasse, Ruf, Wetter (P95)
+ *   oben rechts   .hm-werkzeuge  Übersicht, Menü
+ *   links         #hm-seite      Wetter, Tagesziele, Ziel der nächsten Stufe
+ *   unten links   #hm-zeit       Tag, Tagesbalken, Tempo (Pause, 1x, 3x, 8x)
+ *   unten Mitte   #btn-collect   Kassieren
+ *   unten rechts  #btn-build     Bauen
+ *
+ * Alle Regeln beginnen mit .hm-neu (Klasse am body), damit sie die Stile schlagen, die einzelne
+ * Module zur Laufzeit in den <head> schreiben.
+ */
+
+/* Alles in Pixelify Sans, auch Ziffern und Euro (Jorven 14.11.: "Rückgängig 8 s" stand in der Systemschrift).
+ * Vorher kamen Ziffern über unicode-range aus der Systemschrift; das sah wie ein Ladefehler aus.
+ * Damit Zahlen lesbar bleiben, stehen sie nie unter 14 px (Regeln unten bei "Ziffern").
+ * index.html lädt die drei Schnitte vorab (preload), main.js wartet kurz auf sie, bevor Module
+ * Texte in Canvas zeichnen; font-display: block statt swap, damit nie kurz die Systemschrift erscheint. */
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../../fonts/pixelify-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../../fonts/pixelify-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../../fonts/pixelify-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --hm-tinte: #24364a;
+  --hm-tinte-2: #5a6a7c;
+  --hm-papier: #fffaf0;
+  --hm-mulde: #e9dfca;
+  --hm-meer: #23897d;
+  --hm-koralle: #ee6454;
+  --hm-gold: #f2c14e;
+  --hm-pixel: "Pixelify Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --hm-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Größen: Geräte-Dateien überschreiben sie */
+  --hm-px: 2px;               /* ein Pixel der Rahmen */
+  --hm-knopf: 48px;           /* Knöpfe oben, Statusleiste */
+  --hm-tempo: 44px;           /* Tempo-Knöpfe */
+  --hm-chip: 40px;
+  --hm-bauen: 60px;
+  --hm-schrift: 15px;
+  --hm-rand: 12px;
+  --hm-luecke: 8px;
+  --hm-symbol: 24px;          /* Vielfaches von 12 bleibt scharf */
+  --hm-karte-breite: 380px;
+  --hm-oben: calc(var(--hm-safe-top) + var(--hm-rand));
+  --hm-links: calc(var(--hm-safe-left) + var(--hm-rand));
+  --hm-rechts: calc(var(--hm-safe-right) + var(--hm-rand));
+  --hm-unten: calc(var(--hm-safe-bottom) + var(--hm-rand));
+  --hm-rahmen-breite: calc(var(--hm-px) * 3) calc(var(--hm-px) * 3) calc(var(--hm-px) * 4);
+}
+
+/* Schriftgröße mit Faktor aus den Einstellungen (P50): body.hm-gross */
+body.hm-neu { --hm-s: calc(var(--hm-schrift) * var(--hm-gross, 1)); }
+body.hm-neu.hm-gross { --hm-gross: 1.2; }
+html:has(body.hm-gross) { font-size: 118%; }
+body.hm-neu { font: 400 var(--hm-s)/1.4 var(--hm-pixel); color: var(--hm-tinte); letter-spacing: 0.01em; }
+/* Alles in Pixelschrift, auch Fließtext und was Module mit system-ui in den <head> schreiben.
+ * Ziffern und Euro gehören dazu (siehe @font-face). */
+.hm-neu, .hm-neu *:not(canvas) { font-family: var(--hm-pixel) !important; }
+.hm-neu button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hm-neu button:focus-visible { outline: 3px dashed var(--hm-gold); outline-offset: 3px; }
+.hm-neu .spacer { display: none; }
+
+/* ------------------------------------------------------------ Pixel-Rahmen */
+.hm-neu .hm-px,
+.hm-neu #hm-seite .hm-px,
+.hm-neu #card,
+.hm-neu .hm-tipp,
+.hm-neu #event-banner,
+.hm-neu #hud-goal.done,
+.hm-neu .hm-einfahren,
+.hm-neu .bau-schild,
+.hm-neu .bau-tipp,
+.hm-neu #hm-audio-popover .hm-audio-panel,
+.hm-neu #hm-audio-popover.hm-audio-panel,
+.hm-neu #card .hud-btn,
+.hm-neu .hm-knopf,
+.hm-neu .hm-tempo-knopf {
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--hm-rahmen-breite);
+  border-image-source: var(--rahmen-papier);
+  border-image-slice: 3 3 4 3 fill;
+  border-image-width: var(--hm-rahmen-breite);
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.hm-neu button.hm-px:active, .hm-neu #card .hud-btn:active:not(:disabled), .hm-neu .hm-knopf:active, .hm-neu .hm-tempo-knopf:active { transform: translateY(var(--hm-px)); }
+.hm-neu button.hm-px { cursor: pointer; }
+
+/* Pixel-Symbol: Maske in der Textfarbe */
+.hm-neu .hm-sym {
+  display: inline-block;
+  flex: none;
+  width: var(--hm-symbol);
+  height: var(--hm-symbol);
+  background: currentColor;
+  -webkit-mask: var(--sym) center / contain no-repeat;
+  mask: var(--sym) center / contain no-repeat;
+  font-style: normal;
+}
+
+.hm-neu .hm-rund {
+  display: grid;
+  place-items: center;
+  width: var(--hm-knopf);
+  height: var(--hm-knopf);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: var(--hm-tinte);
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
+}
+.hm-neu .hm-rund::after { content: none !important; }
+.hm-neu .hm-zeile {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--hm-tinte);
+  font-family: var(--hm-pixel);
+  font-size: calc(var(--hm-s) + 2px);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  opacity: 1;
+  box-shadow: none;
+  cursor: pointer;
+}
+.hm-neu .hm-zeile::after { content: none !important; }
+.hm-neu .hm-zeile:hover, .hm-neu .hm-zeile:active { background: var(--hm-mulde); }
+@keyframes hm-auf { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes hm-hupf { 0%, 85%, 100% { transform: none; } 90% { transform: translateY(calc(var(--hm-px) * -2)); } }
+@keyframes hm-blink { 50% { background: #fff3cf; } }
+
+.hm-neu .hm-leise { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* Weniger Bewegung: nichts springt, blinkt oder gleitet */
+.hm-neu.hm-ruhig *, .hm-neu.hm-ruhig *::before, .hm-neu.hm-ruhig *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* ------------------------------------------------------------ Reste im Pixel-Stil (Symbole neu, Runde 3)
+ * Alles, was andere Module mit eigener Schrift, runden Ecken oder Zeichen wie ✓ ← zeichnen,
+ * bekommt hier Pixelrahmen und Pixel-Symbole aus ui/pixel-symbole.js. IDs und Klassen bleiben.
+ */
+
+/* Wetter- und Ereignisbilder: Pixelraster bleiben scharf (nur ganze Vielfache von 12 px) */
+.hm-neu .hm-pixelbild { image-rendering: pixelated; flex: none; }

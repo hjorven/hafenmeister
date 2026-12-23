@@ -66,7 +66,6 @@ function abstandLinie(px, py, punkte) {
   return d;
 }
 
-
 // Strandsachen (strand.js) je Stufe kosten einmal rund 0,2 s. Stufe 1 liegt auf allen 15 Küsten (Seeds 1, 2)
 // wie 2, 3 oder 6, Stufe 5 wie 4 (gemessen 22.11.); darum nur diese vier.
 const STRAND_STUFEN = [2, 3, 4, 6];
@@ -336,12 +335,6 @@ export function imNeuenHafen(lage, neu, alt) {
   const pts = [...lage.schilf, lage.mitte, lage.ufer, ...(lage.weg ?? [])];
   if (lage.flaeche?.mitte) pts.push(lage.flaeche.mitte);
   return pts.some(([px, py]) => hafenAbstand(px, py, neu) < MASS.hafenAbstand && hafenAbstand(px, py, alt) >= 0);
-}
-
-/** Schon gerechnet? Dann die Lage (oder null für "kein Platz"), sonst undefined. */
-export function naturLageFertig(region, stufe = 6) {
-  const key = schluesselVon(regionAus(region)) + KEY[lageStufeVon(stufe)];
-  return _cache.has(key) ? _cache.get(key) : undefined;
 }
 
 /**

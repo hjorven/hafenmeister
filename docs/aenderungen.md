@@ -1,8 +1,8 @@
 # Was ist neu im Spiel
 
-Stand: 15.11.2026 (bis PR 340, dazu P20). Status: gepflegt. Für Spielerinnen und Spieler: was sich im Spiel unter https://hafenmeister.jorven.de/ geändert hat, neueste Einträge oben. Technische Einzelheiten stehen in den Pull Requests (Nummer in Klammern), offene Arbeit in der [Roadmap](roadmap.md).
+Stand: 15.12.2026. Status: gepflegt. Für Spielerinnen und Spieler: was sich im Spiel unter https://hafenmeister.jorven.de/ geändert hat, neueste Einträge oben. Technische Einzelheiten stehen in den Pull Requests (Nummer in Klammern), offene Arbeit in der [Roadmap](roadmap.md).
 
-**Regel für alle Threads:** Wer etwas mergt, das man im Spiel sieht oder hört, trägt hier im selben PR eine Zeile unter dem heutigen Datum ein. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen.
+**Regel für alle Threads (seit Welle 2):** Wer etwas mergt, das man im Spiel sieht oder hört, legt im selben PR eine eigene Datei `docs/aenderungen/neu/<thema>.md` an, nicht hier in dieser Datei. Eine Zeile pro Änderung, in Spielersprache, ohne Dateinamen. Aufbau und Werkzeug: [aenderungen/neu/LIESMICH.md](aenderungen/neu/LIESMICH.md). Beim Deploy setzt `node tools/aenderungen.mjs` diese Datei und alle neuen Einträge zusammen (`_site/aenderungen.md`); fest hierher übernimmt sie nur ein Aufräum-Paket mit `node tools/aenderungen.mjs --schreiben`. Die Zeile „Stand“ rechnet das Werkzeug aus dem neuesten Datum aus.
 
 ## 15.12.2026
 

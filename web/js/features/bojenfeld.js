@@ -73,7 +73,7 @@ export function ohneLage(berth, lagen = bojenLagen().length) {
 // Im Browser
 
 export async function init(game) {
-  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen.js)
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
   game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
     // Bojenfeld (P36): Muringbojen im See, für kleine Boote, billig und billiger im Liegegeld
     return (game.bojenfeld?.angebote?.() ?? []).map((a) => {

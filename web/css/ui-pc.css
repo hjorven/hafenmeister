@@ -1,5 +1,5 @@
 /* PC-Oberfläche: Maus, Trackpad, Tastatur, große Bildschirme.
-   Aussehen und Anordnung für alle Geräte stehen in oberflaeche.css; hier nur PC-Größen und Maus.
+   Aussehen und Anordnung für alle Geräte stehen in oberflaeche/*.css; hier nur PC-Größen und Maus.
    Gilt nur für (min-width: 1024px) and (pointer: fine), siehe base.css.
    Ausnahme: Tooltip und Tastenhilfe stammen aus js/ui/input-pc.js und sind deshalb immer gestylt. */
 

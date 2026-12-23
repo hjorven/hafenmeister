@@ -2777,7 +2777,7 @@ export function heute(state) {
 export function tagesbericht(state, ctx) {
   const h = heute(state);
   const s = state.stats;
-  // Geschenke (das erste Bauwerk, ui/bauen.js) stehen unter "Sonstiges", zählen aber nicht als verdient
+  // Geschenke (das erste Bauwerk, ui/bauen/) stehen unter "Sonstiges", zählen aber nicht als verdient
   const geschenkt = h.details?.sonstiges?.startgeschenk || 0;
   const summe = Object.values(h.einnahmen).reduce((a, b) => a + b, 0) - geschenkt;
   const ausgaben = Object.values(h.ausgaben).reduce((a, b) => a + b, 0);
@@ -3584,7 +3584,7 @@ export function applyTestStage(state, ctx, stage) {
 
 export function advanceStage(state, ctx, opts = {}) {
   syncDredge(state, ctx);   // P29: ausgebaggerte Stege des Spielstands zählen (auch direkt nach dem Laden)
-  // prepaid: Ausbau in Bauabschnitten (ui/bauen.js, Roadmap P18) ist schon abschnittsweise bezahlt
+  // prepaid: Ausbau in Bauabschnitten (ui/bauen/, Roadmap P18) ist schon abschnittsweise bezahlt
   // und begonnen; der letzte Abschnitt schliesst ihn ab, ohne Ziel und Kasse erneut zu pruefen.
   const goal = ctx.rules.stageGoals[state.stage];
   if (opts.prepaid) {

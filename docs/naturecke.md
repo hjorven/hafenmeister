@@ -39,7 +39,7 @@ Die Suche dauert am PC 0,3 bis 3 s. Im Spiel läuft sie 1,2 s nach dem Start in 
 - **Strand (Seebrücke, Strandkörbe):** Ihre Lagen werden für die Stufen 2, 3, 4 und 6 gerechnet. Stufe 1 liegt auf allen Küsten (Seeds 1, 2) wie 2, 3 oder 6, Stufe 5 wie 4 (Messung 22.11.). Ändert P59 oder ein späteres Paket die Strandlagen je Stufe, `STRAND_STUFEN` prüfen.
 - **Hafentiere (P51):** Reiherplätze aus `game.naturecke.reiherPlaetze()`; neu gesetzt bei `naturecke:lage` und `naturecke:wahl`.
 - **Gästebuch, Bewertung:** Der Bonus läuft über den Hook `rating` und `ratingParts.natur` (`sim.js`). Im Gästebuch zieht `gaestebuch-daten.js` ihn vom "bequemen Platz" ab, damit er nicht doppelt zählt.
-- **Bauen:** `ui/bauen.js` hat drei neue Felder für Einträge: `endgueltig` (kein Rückgängig, roter Hinweis), `knopf` (Text statt "Bauen") und `warnung`.
+- **Bauen:** `ui/bauen/` hat drei neue Felder für Einträge: `endgueltig` (kein Rückgängig, roter Hinweis), `knopf` (Text statt "Bauen") und `warnung`.
 - **Zeitraffer-Bots:** Die Bots wählen nichts; die Naturecke bleibt im Zeitraffer neutral. Ein Bot, der schützt oder bebaut, ist ein mögliches Extra.
 - **Leistung Handy:** Schilf als ein Mesh mit Wind im Shader, Vögel klein. Nach dem Bauen fasst die Naturecke Weg und Parkplatz je Material zu einem Mesh zusammen (Parkplatz rund 80 auf 16 Zeichenaufrufe).
 - **Querformat Handy:** Die Vorschau-Karte ist wie bei Hafencafé und Hafenbüro etwas höher als der Platz; der Knopf ist mit einem kurzen Wisch erreichbar.
@@ -62,7 +62,7 @@ Die Suche dauert am PC 0,3 bis 3 s. Im Spiel läuft sie 1,2 s nach dem Start in 
 | Regeln ohne Browser | `web/js/features/naturecke-regeln.js` |
 | Lage im Gelände | `web/js/render/landschaft/naturecke-lage.js` |
 | Bild, Vögel, Töne, Schnittstelle `game.naturecke` | `web/js/features/naturecke.js` |
-| Baumenü | `web/js/ui/bauen.js` |
+| Baumenü | `web/js/ui/bauen/` |
 | Tagesabschluss, Gästebuch | `web/js/ui/tagesabschluss.js`, `web/js/ui/gaestebuch-daten.js` |
 | Töne `rohrsaenger`, `froesche` | `web/js/audio/audio.js` |
 | Tests | `tests/naturecke.test.mjs` |

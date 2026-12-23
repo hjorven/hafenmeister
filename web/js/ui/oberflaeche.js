@@ -1,5 +1,5 @@
 // Oberfläche: von Grund auf neu, ein Pixel-Stil für PC, Tablet und Handy.
-// Aussehen: web/css/oberflaeche.css. Konzept und Begründung: docs/ui/oberflaeche.md.
+// Aussehen: web/css/oberflaeche/. Konzept und Begründung: docs/ui/oberflaeche.md.
 //
 // Anordnung nach Daumenzonen (Recherche in docs/ui/oberflaeche.md):
 //   oben links    .hm-status    Kasse, Ruf und Jahreszeit/Wetter (#weather-chip, P95)
@@ -218,7 +218,7 @@ export function init(game) {
     if (zielVerborgen(sim.state, adv)) return null;
     const g = adv.goal;
     const geld = sim.state.money;
-    // Ausbau in Bauabschnitten (ui/bauen.js, Roadmap P18): die Kasse zaehlt gegen den naechsten Abschnitt
+    // Ausbau in Bauabschnitten (ui/bauen/, Roadmap P18): die Kasse zaehlt gegen den naechsten Abschnitt
     const ab = game.bauen?.ausbau?.();
     const abschnitte = ab && ab.n > 1;
     const begonnen = abschnitte && (ab.fertig > 0 || ab.imBau);
@@ -258,7 +258,6 @@ export function init(game) {
     if ((adv.guests ?? 0) > 0 || adv.ok) { zielGezeigt = true; return false; }
     return true;
   }
-  game.on('spielstand-geladen', () => { zielGezeigt = false; });
 
   let zielSchluessel = '';
   function zeichneZiel() {
@@ -502,7 +501,6 @@ export function init(game) {
   game.on('sim:regionDone', () => { zielSchluessel = ''; plane(); });
   game.on('sim:seasonEnd', () => { zielSchluessel = ''; plane(); });
   game.on('sim:seasonStart', () => { zielSchluessel = ''; plane(); });
-  game.on('spielstand-geladen', plane);
   for (const ev of ['bauen:abschnitt', 'bauen:abschnittFertig', 'bauen:zurueck']) game.on(ev, plane);
   game.on('ready', () => { ordnen(); plane(); zeigeTempo(); setTimeout(ordnen, 600); });
   game.on('tap', () => klappeZu());

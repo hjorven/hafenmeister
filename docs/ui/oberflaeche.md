@@ -143,7 +143,7 @@ Fernglas, Hafenhorn, Wellenring, Möwen und Glocke sind gebaut (P26, [hafengeste
 
 ## Dateien
 
-- `web/css/oberflaeche.css`: Aussehen und Anordnung für alle Geräte. Alle Regeln beginnen mit `.hm-neu` (Klasse am `body`), damit sie die Stile schlagen, die Module zur Laufzeit einfügen. Schrift Pixelify Sans liegt in `web/fonts/` (OFL).
+- `web/css/oberflaeche/`: Aussehen und Anordnung für alle Geräte, seit W2-01 nach Bereichen geteilt und in dieser Reihenfolge geladen: `grundlagen.css` (Schrift, Farben, Rahmen, Knöpfe allgemein), `statuszeile.css`, `tafeln.css` (Tafeln und Fenster), `zeit.css` (Zeitsteuerung), `knoepfe.css` (Knöpfe am Rand), `karte.css` (Bootskarte), `baukarte.css`, `meldeplatz.css`, `fotomodus.css`. Jeder Bereich trägt seine Handy-Kompaktregeln selbst; ein Paket ändert nur die Datei seines Bereichs. Ebenen (z-index): [ebenen.md](ebenen.md). Alle Regeln beginnen mit `.hm-neu` (Klasse am `body`), damit sie die Stile schlagen, die Module zur Laufzeit einfügen. Schrift Pixelify Sans liegt in `web/fonts/` (OFL).
 - `web/css/ui-pc.css`, `ui-tablet.css`, `ui-phone.css`: nur Größen (`--hm-px`, `--hm-knopf`, `--hm-tempo`, `--hm-chip`, `--hm-bauen`, `--hm-schrift`, `--hm-rand`, `--hm-karte-breite`) und was ein Gerät anders braucht.
 - `web/js/ui/oberflaeche.js`: zeichnet Pixelrahmen (`--rahmen-*`) und Pixelsymbole (`--px-*`) als SVG, baut das Gerüst und räumt die Knöpfe anderer Module ein (IDs bleiben).
 - `web/js/ui/pixel-symbole.js`: der eine Symbolsatz (Raster, Farben, `pixelSvg`, `pixelBild`). Kein Eintrag in `MODULES`, wird importiert (Oberfläche, Wetter- und Ereignisschilder in `events/banner.js`). Vorschau: `node tools/pixel-symbole-vorschau.mjs bild.png`.
@@ -178,7 +178,7 @@ Dazu ein Knopf "Ton und Musik einstellen", der das Ton-Fenster mit getrennten Re
 - Module dürfen `game.speed` nicht selbst ändern.
 - PC: <kbd>F</kbd> 3x an und aus, <kbd>G</kbd> 8x an und aus, <kbd>K</kbd> Kassieren, <kbd>Leertaste</kbd> Pause.
 
-Schrift: alles in Pixelify Sans, auch Fließtext, Ziffern, Euro und Modul-Stile (`.hm-neu *` mit `!important` in `oberflaeche.css`); seit PR 282 ohne `unicode-range`, das Euro-Zeichen ist neu gezeichnet ([ruhe.md](ruhe.md)). Kleine Texte nicht unter etwa 13 px.
+Schrift: alles in Pixelify Sans, auch Fließtext, Ziffern, Euro und Modul-Stile (`.hm-neu *` mit `!important` in `oberflaeche/*.css`); seit PR 282 ohne `unicode-range`, das Euro-Zeichen ist neu gezeichnet ([ruhe.md](ruhe.md)). Kleine Texte nicht unter etwa 13 px.
 
 Schriftgrößen in Regeln immer als `var(--hm-s)` schreiben, nicht `var(--hm-schrift)`, sonst wirkt "Größere Schrift" nicht.
 

@@ -101,7 +101,7 @@ function kugel(farbe, sx, sy, sz, x = 0, y = 0, z = 0) {
 }
 
 export async function init(game) {
-  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen.js)
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
   game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
     // Naturecke am Schilf (P52): schützen oder bebauen, einmal und endgültig (kein Rückgängig)
     const nr = ECONOMY.naturecke ?? {};
@@ -689,7 +689,6 @@ export async function init(game) {
     if (e?.reason === 'load' || e?.reason === 'new') { neuLegen(); return; }
     zeichne();
   });
-  game.on('spielstand-geladen', neuLegen);
   game.on('stufe', () => {
     // Stufe 7 (P70): zieht die Naturecke für den Yachthafen Ost um, liegt sie danach an der neuen Stelle
     if (lageFuer && lageFuer !== schluessel()) { neuLegen(); return; }

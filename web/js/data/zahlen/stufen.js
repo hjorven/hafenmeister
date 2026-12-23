@@ -5,7 +5,7 @@
 // ziel: was man in dieser Stufe erreichen muss, um das Bauprojekt der nächsten Stufe zu
 // kaufen (gaeste = abgereiste Gäste in dieser Stufe, ruf = Mindestruf).
 // ausbau: das große Bauprojekt, das zur nächsten Stufe führt, mit den Plätzen, die es selbst
-// bringt. bautage: Nächte Bauzeit, zugleich Zahl der Bauabschnitte (höchstens drei, ui/bauen.js):
+// bringt. bautage: Nächte Bauzeit, zugleich Zahl der Bauabschnitte (höchstens drei, ui/bauen/):
 // jeder Abschnitt wird einzeln bezahlt und ist am nächsten Morgen fertig; 0 = sofort fertig. Ersatz für umgebaute Plätze steckt im jeweiligen Stegprojekt (siehe unten).
 export default [
   { stufe: 1, name: 'Bootssteg am See', ankuenfte: 8, mix: { S: 1 },

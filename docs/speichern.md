@@ -73,7 +73,7 @@ Prüfung beim Laden: `sim.repairBerths` legt Gäste um, die in einer Box liegen,
 ## Was andere Threads am Spielstandformat beachten müssen
 
 1. Neues Feld in `game.state` oder in `state.modules.<name>`: Startwert in `createState` (oder das Modul setzt ihn beim Laden), alte Stände ohne Feld müssen weiter laden.
-2. Ändert sich die Bedeutung eines Felds: `SAVE_VERSION` in `web/js/save/storage.js` erhöhen und in `MIGRATIONS` den Umbau eintragen, mit Test in `tests/speicherplaetze.test.mjs`.
+2. Ändert sich die Bedeutung eines Felds: `SAVE_VERSION` in `web/js/save/storage.js` erhöhen und in `MIGRATIONS` den Umbau eintragen, mit Test in `tests/speicherplaetze.test.mjs`. In Welle 2 erhöht nur das Paket W2-33 diese Version; andere Pakete legen neue Felder so an, dass ein fehlendes Feld beim Laden leer angelegt wird (Regel 1), oder sprechen sich mit W2-33 ab. `STAND_VERSION` in `web/js/state.js` (bis W2-01 ebenfalls `SAVE_VERSION` genannt) ist die Kernversion von `deserialize` und bleibt 1.
 3. Nichts im Spielstand, was sich nicht mit `JSON.stringify` speichern lässt; keine Zufallsquelle außerhalb von `seed`/`rng`.
 4. Die Schlüssel `hafenmeister.spielstand` und `hafenmeister.plaetze` nicht umbenennen. Wer vor dem Start etwas aus dem Stand braucht (wie Stegbild und Geländeform), liest `hafenmeister.spielstand` und bekommt dort den aktiven Hafen.
 5. Zustand je Gerät (Einstellungen) gehört nicht in den Spielstand, Zustand je Hafen schon.
@@ -108,7 +108,7 @@ Das reicht. `init(game)` meldet den Service Worker an, ergänzt fehlende Manifes
 | `game.spielstand.platz()` | `{ id, name, probeVon? }` des laufenden Hafens |
 | `game.spielstand.plaetze()` | Verzeichnis aller Plätze |
 
-Ereignis `spielstand-geladen`: wird nicht mehr vom Speichermodul gesendet (ein geladener Hafen kommt als eigener Platz, ein Wechsel lädt die Seite neu). Module dürfen weiter darauf hören.
+Ein Ereignis `spielstand-geladen` gibt es nicht mehr (seit W2-01 auch keine Zuhörer): ein geladener Hafen kommt als eigener Platz, ein Wechsel lädt die Seite neu. Entscheidung und Folgen für Module: [grundgeruest.md](grundgeruest.md#laden-startet-die-seite-neu).
 
 Automatisch gespeichert wird `game.state`, wenn die Seite verlassen oder das Handy gesperrt wird. Das Speichern nach jedem Abend ruft `state.js` selbst auf.
 

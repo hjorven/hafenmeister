@@ -274,7 +274,6 @@ export function initHavarieMeldung(game) {
   game.on('meldungen:wechsel', () => { if (art) box.classList.toggle('zurueck', !game.meldungen.darf('havarie')); });
   for (const ev of ['sim:berthState', 'sim:arrived']) game.on(ev, () => { if (art === 'frage') requestAnimationFrame(() => zeichne()); });
   const zuruecksetzen = () => { schliessen(); zuletzt = null; };
-  game.on('spielstand-geladen', zuruecksetzen);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') zuruecksetzen(); });
 
   // In der Box fest: Schlepplohn über dem Boot, mit Werft auch die Reparatur

@@ -53,7 +53,7 @@ Die Wartebojen und Ankerfelder der Stufen 3 bis 6 liegen auf allen 15 Küsten (S
 | Zahlen | `ECONOMY.bojenfeld` in `web/js/data/economy.js` |
 | Plätze BF01 bis BF12 | `web/js/data/bojenfeld.js` (läuft am Ende von `stegbildSetzen`) |
 | Lage im Gelände | `web/js/render/landschaft/bojenfeld-lage.js` |
-| Baumenü, Kauf, Vorschau | `web/js/features/bojenfeld.js`, `web/js/ui/bauen.js` |
+| Baumenü, Kauf, Vorschau | `web/js/features/bojenfeld.js`, `web/js/ui/bauen/` |
 | Regeln | `web/js/data/rules.js` (`berthKinds.boje`, `buoyField`), `web/js/sim.js` |
 | Zeichnen | `web/js/render/stege.js` (`muringboje`) |
 | Tests | `tests/bojenfeld.test.mjs` |

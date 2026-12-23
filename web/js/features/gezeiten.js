@@ -177,6 +177,6 @@ export async function init(game) {
     warte = 0.5;
     melde();
   });
-  for (const ev of ['region', 'spielstand-geladen', 'ready', 'stufe']) game.on(ev, () => setTimeout(melde, 0));
+  for (const ev of ['region', 'ready', 'stufe']) game.on(ev, () => setTimeout(melde, 0));
   melde();
 }

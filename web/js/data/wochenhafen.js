@@ -81,8 +81,6 @@ export function wochenhafenVon(state) {
   };
 }
 
-export const istWochenhafen = (state) => wochenhafenVon(state) !== null;
-
 /** Setzt einen neuen Spielstand als Wochenhafen der Woche (Welt setzt der Aufrufer mit hafencode.weltSetzen). */
 export function wochenhafenSetzen(state, jahr, woche) {
   state.modules ||= {};

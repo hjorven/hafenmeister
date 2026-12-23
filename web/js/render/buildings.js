@@ -622,7 +622,7 @@ const KAUF = {
 // ------------------------------------------------------------------ Modul
 export function init(game) {
   const regionStart = new URLSearchParams(location.search).get('region');
-  // Fruehere Namen (daenemark, schweden) zaehlen zur Ostsee
+  // Nur zwei Reviere: alles außer 'nordsee' zählt zur Ostsee
   const regionKey = (r) => (r === 'nordsee' ? 'nordsee' : r ? 'ostsee' : null);
   let regionName = regionKey(regionStart) ?? regionKey(game.state?.region) ?? 'ostsee';
   const F = mats(FEST);
@@ -692,7 +692,7 @@ export function init(game) {
     if (zeigen && it.mesh.parent) { mo.m.scale.set(1, 0.02, 1); wachsen.push({ m: mo.m, t: 0 }); }
   }
 
-  // Versorgungsgebaeude stehen erst, wenn der Spieler sie gekauft hat (Bauen, ui/bauen.js).
+  // Versorgungsgebaeude stehen erst, wenn der Spieler sie gekauft hat (Bauen, ui/bauen/).
   // Ansicht mit ?stufe=n (ohne Kaufen) zeigt alles, was zur Stufe gehoert.
   const ansicht = new URLSearchParams(location.search).has('stufe');
   function gekauft(it) {

@@ -5,7 +5,7 @@
 //   frei gewählter Startstufe 1 bis 7 und beiden Revieren.
 // - Die Kasse steht immer auf ECONOMY.kreativ.kasse: Alles im Baumenü ist kostenlos, nichts muss angespart werden.
 // - Ausbaustufen gehen jederzeit, ohne Gäste- und Rufziel und ohne Bauabschnitte über Nacht (sim.canAdvanceStage,
-//   ui/bauen.js).
+//   ui/bauen/).
 // - Erfolge zählen nicht, Tagesziele gibt es nicht, der Hafen schaltet die Nordsee nicht frei (save/reviere.js).
 // - Gäste kommen trotzdem: Der Hafen lebt, man sieht, wie die Boote das Gebaute nutzen.
 // - "Gestalten": Bänke, Bäume, Kübel, Laternen und Hafenkram einzeln frei auf das Land setzen, drehen und wieder
@@ -165,7 +165,7 @@ export async function init(game) {
   zeige();
   // Kasse nach jedem Kauf wieder auffüllen, im nächsten Bild (Käufe rechnen im selben Zug mit dem Preis)
   game.onTick?.(() => { if (an() && st().money !== KREATIV.kasse) { kasseAuffuellen(st()); game.emit('sim:change', { reason: 'kreativ' }); } });
-  for (const ev of ['ready', 'spielstand-geladen']) game.on(ev, zeige);
+  game.on('ready', zeige);
   game.on('sim:change', (e) => { if (e?.reason === 'load' || e?.reason === 'new') zeige(); });
 
   // Ziel-Fähnchen links (ui/oberflaeche.js): statt Gäste, Ruf und Kasse nur "jederzeit ausbauen"

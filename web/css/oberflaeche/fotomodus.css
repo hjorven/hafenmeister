@@ -1,0 +1,19 @@
+/* Hafenmeister Oberfläche: Fotomodus-Leiste.
+ * Teil von web/css/oberflaeche/ (seit Welle 2, W2-01); Reihenfolge der Dateien in web/index.html. */
+
+/* Fotomodus-Leiste (ui/fotomodus.js) */
+.hm-neu .hm-foto-leiste {
+  border-style: solid; border-color: transparent; border-radius: 0; box-shadow: none; background: none;
+  border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-papier) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch;
+  padding: 4px;
+}
+.hm-neu .hm-foto-leiste button {
+  border-style: solid; border-color: transparent; border-radius: 0;
+  border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-tinte) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch;
+  background: none; color: #fff; font-family: var(--hm-pixel); font-weight: 600; font-size: var(--hm-s);
+}
+.hm-neu .hm-foto-leiste button[aria-pressed="true"] { border-image-source: var(--rahmen-koralle); background: none; }
+.hm-neu .hm-foto-leiste button:active { transform: translateY(var(--hm-px)); }
+

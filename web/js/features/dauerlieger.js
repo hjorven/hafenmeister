@@ -130,22 +130,6 @@ export function tageBisSaisonende(state, ctx) {
   return sea.winter ? 0 : ctx.rules.seasonDays - sea.day;
 }
 
-
-/** Bootsarten, die als Dauerlieger an diesen Platz passen (kleinste Maße der Art). */
-export function passendeArten(state, ctx, platzId) {
-  const berth = ctx.berthById[platzId];
-  if (!berth) return [];
-  return ctx.types.filter((t) => {
-    if (t.stationed || t.special || t.unlock || t.dayVisitors || t.minStage > state.stage) return false;
-    const m = t.models?.[0];
-    const probe = {
-      size: t.size, stationed: true,
-      length: m?.length ?? t.length[0], beam: m?.beam ?? t.beam[0], draft: m?.draft ?? t.draft[0],
-    };
-    return sim.fits(probe, berth, ctx.rules, state.stage);
-  });
-}
-
 /** Bootsart als Probe mit kleinsten Maßen (für die Passregel). */
 function probeVon(t, modell) {
   return {
@@ -761,7 +745,7 @@ export async function init(game) {
       padding: 10px 12px; color: var(--hm-tinte, #283648); cursor: pointer; line-height: 1.35; }
     #dauer-hinweis:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
     #dauer-hinweis[hidden], body.card-open #dauer-hinweis, #dauer-hinweis.zurueck { display: none; }
-    /* Steht der Hinweis, ruht "Als Nächstes" (ui/bauen.js): hochkant nimmt er dessen Platz unten ein */
+    /* Steht der Hinweis, ruht "Als Nächstes" (ui/bauen/): hochkant nimmt er dessen Platz unten ein */
     .hm-neu:has(#dauer-hinweis:not([hidden]):not(.zurueck)) .bau-tipp { display: none; }
     #dauer-hinweis img, #dauer-hinweis svg { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
     #dauer-hinweis strong { display: block; font-weight: 600; }
@@ -1211,7 +1195,6 @@ export async function init(game) {
   });
   game.on('sim:select', ({ boatId }) => { if (boatId != null) { umlegen = null; offen = null; leuchtet = false; } });
   game.on('ui:cancel', schliessen);
-  game.on('spielstand-geladen', () => { alteErgaenzen(); schliessen(); schlange.length = 0; hinweisArt = null; ruht = null; erinnertTag = null; wartetSichtbar = 0; hinweis.hidden = true; game.meldungen?.fertig('dauer'); setTimeout(wartendeZeigen, 300); });
 
   game.dauerlieger = {
     machDauerplatz: (id) => api.dispatch(machDauerplatz(api.state, api.ctx, id).events),
