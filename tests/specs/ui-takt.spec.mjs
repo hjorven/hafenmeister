@@ -17,11 +17,12 @@ test('uiTakt: läuft im Takt, auch in der Pause, und lässt sich abmelden', asyn
       aus();
       const n = aufrufe.length;
       setTimeout(() => { g.setPaused(false); fertig({ n, danach: aufrufe.length - n, dts: aufrufe.map((a) => a.dt), pause: aufrufe.every((a) => a.pause) }); }, 600);
-    }, 2000);
+    }, 3000);
   }));
-  // Software-Grafik in der CI zeichnet oft nur wenige Bilder je Sekunde: mindestens 3 Aufrufe in 2 s
+  // Software-Grafik in der CI zeichnet unter Last teils nur ein Bild je Sekunde (Nachtlauf 23.12.: 2 Aufrufe in 2 s):
+  // 3 s warten, mindestens 3 Aufrufe; höchstens 3 s / 0,2 s plus Rand
   expect(r.n).toBeGreaterThanOrEqual(3);
-  expect(r.n).toBeLessThanOrEqual(11);
+  expect(r.n).toBeLessThanOrEqual(16);
   expect(r.pause).toBe(true);
   expect(r.danach).toBe(0);
   for (const dt of r.dts.slice(1)) { expect(dt).toBeGreaterThanOrEqual(0.19); expect(dt).toBeLessThanOrEqual(1); }
@@ -53,8 +54,11 @@ test('Ruhe: Pause und offenes Logbuch zeichnen höchstens 30 Bilder, eine Eingab
   await page.evaluate(() => window.hafenmeister.setPaused(true));
   await expect.poll(ruhe, { timeout: 6000 }).toBe(30);
   // Eine Eingabe gibt sofort frei, nach 2 s ohne Eingabe gilt die Ruhe wieder
-  await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
-  expect(await ruhe()).toBe(0);
+  // Antippen und Nachsehen in einem Schritt: unter CI-Last liegen zwischen zwei Abfragen sonst mehr als die 2 s Freigabe
+  expect(await page.evaluate(() => {
+    window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    return window.hafenmeister.ruheBilder;
+  })).toBe(0);
   await expect.poll(ruhe, { timeout: 6000 }).toBe(30);
   await page.evaluate(() => window.hafenmeister.setPaused(false));
   expect(await ruhe()).toBe(0);
@@ -75,7 +79,7 @@ test('Ruhe: Pause und offenes Logbuch zeichnen höchstens 30 Bilder, eine Eingab
   // darum großzügig warten, msSeitBewegung zeigt im Fehlerfall, ob wirklich 2 s ohne Eingabe vergangen sind
   await expect.poll(async () => { const l = await lage(); return l.ruhe === 30 ? 30 : JSON.stringify(l); }, { timeout: 20_000 }).toBe(30);
   await page.evaluate(() => window.hafenmeister.logbuch.schliessen());
-  await expect.poll(ruhe, { timeout: 2000 }).toBe(0);
+  await expect.poll(ruhe, { timeout: 10_000 }).toBe(0);
   // Die gewählte Grafik-Stufe bleibt davon unberührt
   expect(await page.evaluate(() => window.hafenmeister.bildGrenze)).toBe(0);
 });
