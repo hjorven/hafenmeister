@@ -1255,12 +1255,17 @@ export function init(game) {
   // Leute aus dem Ort gehen gezielt zu einem Ziel (art wie in data/people.js ZIELE, z. B. 'raeucherei')
   // und danach wieder nach Hause. Nacheinander im Abstand von abstand Sekunden Spielzeit.
   // Liefert die Zahl der Figuren, die losgehen (0, wenn es das Ziel nicht gibt).
+  const erneuertFuer = new Map();   // art -> Netz, das schon einmal fuer diesen Dienst neu gebaut wurde
   function besucher(art, anzahl, { abstand = 2.5 } = {}) {
     if (!netz || !(anzahl > 0)) return 0;
-    const ziele = netz.ziele.filter((z) => z.art === art || z.id === `service-${art}`);
+    const zieleVon = () => netz.ziele.filter((z) => z.art === art || z.id === `service-${art}`);
+    let ziele = zieleVon();
+    const gebaut = !!game.services?.gruppe?.getObjectByName?.(`service-${art}`)?.visible;
+    // Gerade erst gebaut (Netz wird erst nach dem Ereignis erneuert): jetzt erneuern
+    if (!ziele.length && gebaut && erneuertFuer.get(art) !== netz) { netzErneuern(); erneuertFuer.set(art, netz); ziele = zieleVon(); }
     if (!ziele.length) {
       // Gebaut, aber kein Ziel im Wegenetz: früher fiel das still weg (Welle 1 menschen B1)
-      if (game.services?.gruppe?.getObjectByName?.(`service-${art}`)?.visible) console.warn(`[menschen] ${art} ist gebaut, aber kein Ziel im Wegenetz`);
+      if (gebaut) console.warn(`[menschen] ${art} ist gebaut, aber kein Ziel im Wegenetz`);
       return 0;
     }
     platzMachen(anzahl);
