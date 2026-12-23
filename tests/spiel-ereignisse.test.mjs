@@ -39,3 +39,42 @@ test('Abmelden und Ereignisse ohne Zuhörer', () => {
   ev.emit('niemand-hoert', 1);
   assert.equal(n, 1);
 });
+
+// W2-03 (Welle 1 code B4): Rang und erledigt für 'tap'
+test('Rang: höherer Rang hört zuerst, gleicher Rang in Reihenfolge des Anmeldens', () => {
+  const ev = createEmitter();
+  const reihe = [];
+  ev.on('tap', () => reihe.push('a0'));
+  ev.on('tap', () => reihe.push('b10'), { rang: 10 });
+  ev.on('tap', () => reihe.push('c0'));
+  ev.on('tap', () => reihe.push('d10'), { rang: 10 });
+  ev.on('tap', () => reihe.push('e-5'), { rang: -5 });
+  ev.emit('tap', {});
+  assert.deepEqual(reihe, ['b10', 'd10', 'a0', 'c0', 'e-5']);
+});
+
+test('erledigt: wer den Tipp nimmt, setzt es; spätere Zuhörer sehen es', () => {
+  const ev = createEmitter();
+  const getan = [];
+  ev.on('tap', (e) => { if (!e.erledigt) getan.push('kasse'); });
+  ev.on('tap', (e) => { e.erledigt = true; getan.push('glocke'); }, { rang: 10 });
+  ev.on('tap', () => getan.push('tafel zu'));   // schließt bei jedem Tipp, fragt nicht
+  ev.emit('tap', { erledigt: false });
+  assert.deepEqual(getan, ['glocke', 'tafel zu']);
+});
+
+test('Dieselbe Funktion zweimal zählt einmal; im Zuhören Abgemeldete hören nicht mehr', () => {
+  const ev = createEmitter();
+  let n = 0;
+  const f = () => n++;
+  ev.on('x', f);
+  ev.on('x', f);
+  ev.emit('x');
+  assert.equal(n, 1);
+  let spaeter = 0;
+  let ab2 = null;
+  ev.on('y', () => ab2());
+  ab2 = ev.on('y', () => spaeter++);
+  ev.emit('y');
+  assert.equal(spaeter, 0);
+});

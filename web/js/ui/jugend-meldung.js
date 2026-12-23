@@ -290,7 +290,7 @@ export function initJugendMeldung(game) {
     if (!game.paused && !(game.speed === 0)) sichtbar += dt;
     if (art !== 'frage' && sichtbar >= KURZ_S + (art === 'auto' ? 3 : 0)) schliessen();
   }
-  setInterval(takt, 250);
+  game.uiTakt(() => takt(), { alle: 0.25 });
   game.on('meldungen:wechsel', () => { if (art) box.classList.toggle('zurueck', !game.meldungen.darf('jugend')); });
   for (const ev of ['sim:berthState', 'sim:arrived']) game.on(ev, () => { if (art === 'frage') requestAnimationFrame(() => zeichne()); });
   const zuruecksetzen = () => { schliessen(); gefragt = null; };

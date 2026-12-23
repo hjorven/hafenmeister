@@ -21,6 +21,7 @@ import {
 import { bildMaler } from './logbuch-bild.js';
 import { VORRANG } from './meldungen.js';
 import { einFenster } from './fenster.js';
+import { zeige as einblenden } from '../core/einblenden.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12, wie ui/oberflaeche.js)
 const PIXEL = {
@@ -156,12 +157,17 @@ export function init(game) {
   const offeneMeldungen = [];             // neue Einträge, die noch gemeldet werden
   let jetzt = null;                       // { el, t0, n }
   let letzterTakt = 0;
-  let rafAn = false;
+  let taktAus = null;   // abmelden des UI-Takts (game.uiTakt), solange eine Meldung steht oder wartet
+  function starteTakt() {
+    if (taktAus) return;
+    letzterTakt = performance.now();
+    taktAus = game.uiTakt(() => takt(), { alle: 0.1 });
+  }
   function meldeNeu(n) {
     offeneMeldungen.push(n);
     if (offeneMeldungen.length > 6) offeneMeldungen.splice(0, offeneMeldungen.length - 6);
     game.meldungen?.wunsch(MELDUNG_ID, VORRANG.logbuch ?? 22);
-    if (!rafAn) { rafAn = true; letzterTakt = performance.now(); requestAnimationFrame(takt); }
+    starteTakt();
   }
   function darf() {
     if (offen || document.body.classList.contains('foto') || document.body.classList.contains('hm-feier-an')) return false;
@@ -182,7 +188,7 @@ export function init(game) {
       onclick: () => { schliesseMeldung(); oeffnen('boote', erstes.key); },
     }, img, el('span', { class: 'hm-lb-meldung-text' }, el('b', {}, kopf), el('span', {}, liste.length > 1 ? `${name} und ${liste.length - 1} weitere` : name)));
     leiste.replaceChildren(knopf);
-    leiste.hidden = false;
+    einblenden(leiste);   // gemeinsames Einblenden (core/einblenden.js)
     jetzt = { el: knopf, t0: performance.now() };
     game.audio?.sfx?.('eintrag');
   }
@@ -204,10 +210,9 @@ export function init(game) {
         if (t - jetzt.t0 > MELDUNG_DAUER) schliesseMeldung();
       }
     } else if (offeneMeldungen.length && frei) zeigeMeldung();
-    if (jetzt || offeneMeldungen.length) requestAnimationFrame(takt);
-    else { rafAn = false; game.meldungen?.fertig(MELDUNG_ID); }
+    if (!jetzt && !offeneMeldungen.length) { taktAus?.(); taktAus = null; game.meldungen?.fertig(MELDUNG_ID); }
   }
-  game.on('meldungen:wechsel', () => { if ((jetzt || offeneMeldungen.length) && !rafAn) { rafAn = true; letzterTakt = performance.now(); requestAnimationFrame(takt); } });
+  game.on('meldungen:wechsel', () => { if (jetzt || offeneMeldungen.length) starteTakt(); });
 
   // ---------------------------------------------------------------- Logbuch-Fenster
   const backdrop = el('div', { class: 'hm-lb-backdrop', hidden: true });

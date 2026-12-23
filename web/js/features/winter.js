@@ -414,7 +414,7 @@ export async function init(game) {
     }
     letzterTakt = jetzt;
   }
-  setInterval(takt, 250);
+  game.uiTakt(() => takt(), { alle: 0.25 });
   game.on('meldungen:wechsel', takt);
 
   // Morgens: erster Wintertag zeigt die Karte von selbst (einmal pro Winter), erster Saisontag den Frühlingsgruß

@@ -19,6 +19,7 @@ import {
 } from './erfolge-daten.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { regelnVon, regelnText, istHerausforderung } from '../data/herausforderungen.js';
+import { zeige as einblenden } from '../core/einblenden.js';
 
 // ------------------------------------------------------------------ Pixel-Symbole (12 x 12)
 export const SYMBOLE = {
@@ -170,11 +171,16 @@ export function init(game) {
   const offeneMeldungen = [];
   let jetzt = null;
   let letzterTakt = 0;
-  let rafAn = false;
+  let taktAus = null;   // abmelden des UI-Takts (game.uiTakt), solange eine Meldung steht oder wartet
+  function starteTakt() {
+    if (taktAus) return;
+    letzterTakt = performance.now();
+    taktAus = game.uiTakt(() => takt(), { alle: 0.1 });
+  }
   function meldeNeu(e) {
     offeneMeldungen.push(e);
     game.meldungen?.wunsch(MELDUNG_ID, VORRANG.erfolg ?? 30);
-    if (!rafAn) { rafAn = true; letzterTakt = performance.now(); requestAnimationFrame(takt); }
+    starteTakt();
   }
   function darf() {
     const b = document.body.classList;
@@ -198,7 +204,7 @@ export function init(game) {
       onblur: () => { if (jetzt) jetzt.halt = false; },
     }, el('span', { class: 'hm-ef-feld' }, sym(erstes)), el('span', { class: 'hm-ef-meldung-text' }, el('small', {}, liste.length > 1 ? 'Erfolge' : erstes.ding === 'pokal' ? 'Pokal' : 'Erfolg'), el('b', {}, kopf), el('span', {}, zeile)));
     leiste.replaceChildren(knopf);
-    leiste.hidden = false;
+    einblenden(leiste);   // gemeinsames Einblenden (core/einblenden.js)
     jetzt = { lauf: 0 };   // gelaufene Zeit in ms, nur während die Meldung frei steht
     game.audio?.sfx?.('erfolg', { gross: liste.some((x) => x.ding === 'pokal') });
   }
@@ -222,10 +228,9 @@ export function init(game) {
         if (jetzt.lauf > MELDUNG_DAUER) schliesseMeldung();
       }
     } else if (offeneMeldungen.length && frei) zeigeMeldung();
-    if (jetzt || offeneMeldungen.length) requestAnimationFrame(takt);
-    else { rafAn = false; game.meldungen?.fertig(MELDUNG_ID); }
+    if (!jetzt && !offeneMeldungen.length) { taktAus?.(); taktAus = null; game.meldungen?.fertig(MELDUNG_ID); }
   }
-  game.on('meldungen:wechsel', () => { if ((jetzt || offeneMeldungen.length) && !rafAn) { rafAn = true; letzterTakt = performance.now(); requestAnimationFrame(takt); } });
+  game.on('meldungen:wechsel', () => { if (jetzt || offeneMeldungen.length) starteTakt(); });
 
   // ---------------------------------------------------------------- Reiter "Erfolge" im Logbuch
   function teil(s) {

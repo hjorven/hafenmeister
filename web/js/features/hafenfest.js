@@ -89,7 +89,7 @@ export async function init(game) {
   game.on('sim:evening', () => setTimeout(pruefeAufbau, 0));
   game.on('sim:dayStart', () => setTimeout(pruefeAufbau, 0));
   game.on('sim:change', (e) => { if (e?.reason === 'load') setTimeout(pruefeAufbau, 50); });
-  setInterval(pruefeAufbau, 1500);
+  game.uiTakt(() => pruefeAufbau(), { alle: 1.5 });
 
   // ------------------------------------------------------------ Meldungskarte (Meldeplatz)
   const host = document.getElementById('game') ?? document.body;
@@ -139,7 +139,7 @@ export async function init(game) {
   }
   game.on('meldungen:wechsel', ordne);
   game.on('card', ordne);
-  setInterval(ordne, 500);
+  game.uiTakt(() => ordne(), { alle: 0.5 });
   game.on('sim:dayStart', () => { if (gezeigt && gezeigtTag !== st()?.day && gezeigt !== 'ergebnis') karteZu(); });
   game.on('foto', karteZu);
 

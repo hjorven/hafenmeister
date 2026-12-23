@@ -19,6 +19,7 @@ import { flaggenSvg, flaggeFuer } from '../data/signalflaggen.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { isRaftBerth } from '../sim.js';
 import { VORRANG } from '../ui/meldungen.js';
+import { zeige as einblenden } from '../core/einblenden.js';
 
 const MELDUNG_ID = 'hafenwissen';
 const MELDUNG_DAUER = 3800;
@@ -136,8 +137,8 @@ export function init(game) {
     const g = game.scene?.getObjectByName?.('regattabahn');
     return !!(g && g.visible !== false && g.children.length);
   }
-  // Was man nur sieht (Lichter, Regattabahn, Optis): jede Sekunde nachsehen
-  setInterval(() => {
+  // Was man nur sieht (Lichter, Regattabahn, Optis): jede Sekunde nachsehen (gemeinsamer UI-Takt)
+  game.uiTakt(() => {
     const s = st();
     if (!s || document.hidden) return;
     const n = nacht();
@@ -149,7 +150,7 @@ export function init(game) {
     if ((game.boatView?.boote ?? []).some(({ id }) => game.signalflaggen?.lichter?.(id))) neu('positionslichter');
     if (regattaDa()) neu('regattatonne');
     if ((game.jugendBild?.boote?.() ?? []).some((b) => b.sichtbar)) neu('achtknoten');
-  }, 1000);
+  }, { alle: 1 });
 
   // ---------------------------------------------------------------- Meldung "Neu im Hafenwissen"
   const leiste = el('div', { id: 'hm-hw-meldung', role: 'status', 'aria-live': 'polite', hidden: true });
@@ -158,12 +159,17 @@ export function init(game) {
   const offen = [];
   let jetzt = null;
   let letzter = 0;
-  let rafAn = false;
+  let taktAus = null;   // abmelden des UI-Takts (game.uiTakt), solange eine Meldung steht oder wartet
+  function starteTakt() {
+    if (taktAus) return;
+    letzter = performance.now();
+    taktAus = game.uiTakt(() => takt(), { alle: 0.1 });
+  }
   function meldeNeu(id) {
     offen.push(id);
     if (offen.length > 8) offen.splice(0, offen.length - 8);
     game.meldungen?.wunsch(MELDUNG_ID, VORRANG.wissen ?? 21);
-    if (!rafAn) { rafAn = true; letzter = performance.now(); requestAnimationFrame(takt); }
+    starteTakt();
   }
   function darf() {
     const cl = document.body.classList;
@@ -185,7 +191,7 @@ export function init(game) {
       onclick: () => { schliesse(); oeffnen(erstes.id); },
     }, img, el('span', { class: 'hm-lb-meldung-text' }, el('b', {}, kopf), el('span', {}, name)));
     leiste.replaceChildren(knopf);
-    leiste.hidden = false;
+    einblenden(leiste);   // gemeinsames Einblenden (core/einblenden.js)
     jetzt = { t0: performance.now() };
     game.audio?.sfx?.('eintrag');
   }
@@ -207,10 +213,9 @@ export function init(game) {
         if (t - jetzt.t0 > MELDUNG_DAUER) schliesse();
       }
     } else if (offen.length && frei) zeige();
-    if (jetzt || offen.length) requestAnimationFrame(takt);
-    else { rafAn = false; game.meldungen?.fertig(MELDUNG_ID); }
+    if (!jetzt && !offen.length) { taktAus?.(); taktAus = null; game.meldungen?.fertig(MELDUNG_ID); }
   }
-  game.on('meldungen:wechsel', () => { if ((jetzt || offen.length) && !rafAn) { rafAn = true; letzter = performance.now(); requestAnimationFrame(takt); } });
+  game.on('meldungen:wechsel', () => { if (jetzt || offen.length) starteTakt(); });
   game.on('sim:change', (d) => {
     if (d?.reason === 'load' || d?.reason === 'new') { offen.length = 0; schliesse(); const s = st(); if (s) wissenState(s); }
   });

@@ -810,7 +810,7 @@ async function start(game) {
     aktuell.sichtbar += game.meldungen?.uhr?.(dt, SICHTBAR_S) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js)
     if (aktuell.sichtbar >= SICHTBAR_S) fertig();
   }
-  setInterval(takt, 250);
+  game.uiTakt(() => takt(), { alle: 0.25 });
   game.on('meldungen:wechsel', () => { if (aktuell) box.classList.toggle('zurueck', !game.meldungen.darf(MELDUNG_ID)); });
   game.on('sim:change', (d) => {
     if ((d?.reason === 'load' || d?.reason === 'new') && st()) {

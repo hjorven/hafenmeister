@@ -24,6 +24,7 @@ export function createGame({ canvas, bounds, home }) {
   const ereignisse = createEmitter();
   const tickers = new Set();
   const nachBild = new Set();
+  const uiTakte = new Set();
 
   const game = {
     THREE,
@@ -50,6 +51,15 @@ export function createGame({ canvas, bounds, home }) {
       nachBild.add(fn);
       return () => nachBild.delete(fn);
     },
+    // Gemeinsamer Takt für Oberfläche und Anzeigen (W2-03, docs/ui-takt.md) statt eigener setInterval- und
+    // requestAnimationFrame-Schleifen. fn(dt, game) läuft aus der Hauptschleife, auch in der Pause, und ruht,
+    // solange der Tab versteckt ist. alle: höchstens so oft (Sekunden echter Zeit, 0 = jedes gezeichnete Bild).
+    // dt: echte Sekunden seit dem letzten Aufruf dieses Takts (höchstens 1). Rückgabe: abmelden.
+    uiTakt(fn, { alle = 0 } = {}) {
+      const t = { fn, alle: Math.max(0, Number(alle) || 0), zuletzt: null };
+      uiTakte.add(t);
+      return () => uiTakte.delete(t);
+    },
     // Was liegt unter einem Bildschirmpunkt? Siehe docs/grundgeruest.md, Abschnitt "Antippbare Objekte".
     // Liefert { type, id, object, point } oder null. tolerance in CSS-Pixeln fuer Finger.
     pick(x, y, { tolerance = 22, types = null } = {}) {
@@ -57,6 +67,16 @@ export function createGame({ canvas, bounds, home }) {
     },
     // Höchstens so viele Bilder je Sekunde (0 = so viele, wie der Bildschirm zeigt). Grafik-Stufen, P103 (render/grafik.js)
     bildGrenze: 0,
+    // Ruhe (W2-03): in der Pause und bei offenem großem Fenster höchstens so viele Bilder (0 = keine Ruhe).
+    // Setzt render/grafik.js; getrennt von bildGrenze, damit die gewählte Grafik-Stufe davon unberührt bleibt.
+    ruheBilder: 0,
+    // "Weniger Bewegung" (W2-03): Einstellung (ui/einstellungen.js, Vorwahl aus dem System), sonst das System.
+    // Für Kamerafahrten, Wackeln, Hüpfer und Einblenden: true heißt "ohne Bewegung zeigen".
+    ruhig() {
+      const w = game.einstellungen?.wert?.('ruhig');
+      if (typeof w === 'boolean') return w;
+      return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    },
     setPaused(p) {
       game.paused = p;
       document.body.classList.toggle('paused', p);
@@ -99,13 +119,27 @@ export function createGame({ canvas, bounds, home }) {
   let nebelZiel = 0;
   game.on('weather', (w) => { if (w && typeof w === 'object') nebelZiel = Math.min(1, Math.max(0, Number(w.fog) || 0)); });
 
+  // UI-Takte nach dem Zeichnen. Ein Fehler in einem Takt hält die anderen nicht auf.
+  const uiLauf = (jetzt) => {
+    if (document.hidden) return;
+    for (const t of uiTakte) {
+      if (t.zuletzt === null) t.zuletzt = jetzt;
+      const dt = (jetzt - t.zuletzt) / 1000;
+      if (dt < t.alle - 0.004) continue;
+      t.zuletzt = jetzt;
+      try { t.fn(Math.min(1, Math.max(0, dt)), game); } catch (err) { console.error('Fehler im UI-Takt:', err); }
+    }
+  };
+  game.uiTakteZahl = () => uiTakte.size;
+
   // Zeit aus dem Zeitstempel der Bildschleife (THREE.Clock ist in Three.js 0.187 veraltet und warnt)
   let zuletzt = null;
   renderer.setAnimationLoop((zeit) => {
     const jetzt = Number.isFinite(zeit) ? zeit : performance.now();
     // Bildgrenze (Akku sparen): Bilder auslassen, bis genug Zeit vergangen ist. 3 ms Spielraum, damit bei
     // 60 Hz jedes zweite Bild kommt und nicht jedes dritte. Die Spielzeit läuft im nächsten Bild voll nach.
-    if (game.bildGrenze > 0 && zuletzt !== null && jetzt - zuletzt < 1000 / game.bildGrenze - 3) return;
+    const grenze = wirksameGrenze(game.bildGrenze, game.ruheBilder);
+    if (grenze > 0 && zuletzt !== null && jetzt - zuletzt < 1000 / grenze - 3) return;
     const delta = zuletzt === null ? 0 : Math.max(0, (jetzt - zuletzt) / 1000);
     zuletzt = jetzt;
     if (testTempo > 0) {
@@ -122,6 +156,7 @@ export function createGame({ canvas, bounds, home }) {
       dunst(scene, rig);
       renderer.render(scene, rig.camera);
       for (const fn of nachBild) { try { fn(jetzt); } catch (err) { console.error(err); } }
+      uiLauf(jetzt);
       return;
     }
     // Langsame Geräte (unter 10 Bildern/s): die Spielzeit läuft trotzdem richtig, in Teilschritten
@@ -141,9 +176,17 @@ export function createGame({ canvas, bounds, home }) {
     dunst(scene, rig);
     renderer.render(scene, rig.camera);
     for (const fn of nachBild) { try { fn(jetzt); } catch (err) { console.error(err); } }
+    uiLauf(jetzt);
   });
 
   return game;
+}
+
+// Die strengere von zwei Bildgrenzen (0 heißt jeweils "keine Grenze")
+export function wirksameGrenze(a, b) {
+  if (!(a > 0)) return b > 0 ? b : 0;
+  if (!(b > 0)) return a;
+  return Math.min(a, b);
 }
 
 // Dunst nur in der Perspektive und erst weit hinter dem Blickpunkt: von oben sieht man ihn nicht,

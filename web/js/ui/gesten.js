@@ -322,7 +322,7 @@ export function init(game) {
     if (!t.moved) {
       // Nur angetippt: wie ein normaler Tipp behandeln und den Knopf "Einfahren" zeigen
       const pick = game.pick(t.start.x, t.start.y);
-      game.emit('tap', { x: t.start.x, y: t.start.y, world: game.camera.screenToWorld(t.start.x, t.start.y), pick });
+      game.emit('tap', { x: t.start.x, y: t.start.y, world: game.camera.screenToWorld(t.start.x, t.start.y), pick, erledigt: false });
       if (ok) showChip(t.boot, t.object);
       return;
     }
@@ -754,10 +754,17 @@ export default init;
 // ---------------------------------------------------------------- Klänge
 // Bevorzugt game.audio.sfx(name, optionen) aus dem Ton-Modul. Sonst kleine WebAudio-Töne,
 // damit die Gesten auch ohne Ton-Modul nach etwas klingen.
+// Stumm: Gibt es das Ton-Modul, gilt allein sein Zustand (game.audio.muted, Taste M und Ton-Feld). Ein eigener
+// Merker lief vorher bei jedem Wechsel über das Ton-Feld auseinander, dann waren Münze, Platz und Leine stumm,
+// obwohl der Ton an war (Welle 1 ton A1). Den eigenen Merker gibt es nur noch für den Ersatz ohne Ton-Modul.
 function createSound(game) {
   let ac = null;
-  let muted = false;
-  game.on('ui:mute', (m) => { muted = typeof m === 'boolean' ? m : !muted; });
+  let eigenStumm = false;
+  game.on('ui:mute', (m) => {
+    if (game.audio) return;   // das Ton-Modul schaltet selbst (audio/audio.js, 'ui:mute')
+    eigenStumm = typeof m === 'boolean' ? m : typeof m?.stumm === 'boolean' ? m.stumm : !eigenStumm;
+  });
+  const istStumm = () => (game.audio ? !!game.audio.muted : eigenStumm);
 
   const PENTA = [0, 2, 4, 7, 9];   // Dur-Pentatonik, klingt in jeder Reihenfolge gut
   const note = (step) => 659.25 * Math.pow(2, (PENTA[step % 5] + 12 * Math.floor(step / 5)) / 12);
@@ -801,8 +808,9 @@ function createSound(game) {
   }
 
   function play(name, opt = {}) {
-    if (muted) return;
+    // Das Ton-Modul prüft "stumm" in sfx() selbst
     if (typeof game.audio?.sfx === 'function') { game.audio.sfx(name, opt); return; }
+    if (istStumm()) return;
     if (!ac) return;
     const t = ac.currentTime + 0.005;
     switch (name) {
@@ -832,7 +840,7 @@ function createSound(game) {
     }
   }
 
-  return { play, unlock, get muted() { return muted; } };
+  return { play, unlock, get muted() { return istStumm(); } };
 }
 
 // ---------------------------------------------------------------- Aussehen

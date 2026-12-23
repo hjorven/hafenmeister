@@ -1,7 +1,7 @@
 // P103 Grafik-Stufen und Akku (docs/grafik-stufen.md): reine Regeln aus render/grafik-stufen.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRAFIK_STUFEN, DROSSEL, SCHAUEN_BILDER, drosselMesser, median } from '../web/js/render/grafik-stufen.js';
+import { GRAFIK_STUFEN, DROSSEL, SCHAUEN_BILDER, RUHE, drosselMesser, median } from '../web/js/render/grafik-stufen.js';
 import { WAHLEN } from '../web/js/ui/einstellungen.js';
 
 // Bilder mit fester Bildzeit von t0 bis t1 Sekunden einspeisen; liefert den Zeitpunkt des Treffers oder null
@@ -33,8 +33,12 @@ test('Median', () => {
 test('Drosselung: gleichbleibende Bildzeit löst nie aus', () => {
   const m = drosselMesser();
   assert.equal(speise(m, 0, 70, 16.7), null);
-  assert.equal(m.fertig, true, 'nach 60 s ist die Messung zu Ende');
+  assert.equal(speise(m, 70, 600, 16.7), null, 'auch die späten Fenster lösen nicht aus');
+  assert.equal(m.fertig, false, 'die Messung läuft alle 2 Minuten weiter (W2-03)');
   assert.ok(Math.abs(m.grund - 16.7) < 0.01);
+  const alt = drosselMesser({ ...DROSSEL, wiederholen: 0 });
+  speise(alt, 0, 70, 16.7);
+  assert.equal(alt.fertig, true, 'ohne Wiederholen ist nach 60 s Schluss');
 });
 
 test('Drosselung: 25 % längere Bildzeit nach 30 s löst aus, im Fenster danach', () => {
@@ -54,10 +58,11 @@ test('Drosselung: knapp unter 20 % oder unter 2 ms löst nicht aus', () => {
   assert.equal(speise(b, 30, 60, 9.9), null, '+24 %, aber nur 1,9 ms');
 });
 
-test('Drosselung: nach der ersten Minute zählt nichts mehr, einzelne Hänger auch nicht', () => {
+test('Drosselung: zwischen den Fenstern zählt nichts, einzelne Hänger auch nicht', () => {
   const m = drosselMesser();
   speise(m, 0, DROSSEL.ende, 16.7);
-  assert.equal(speise(m, DROSSEL.ende, 90, 40), null);
+  assert.equal(speise(m, DROSSEL.ende, 119, 40), null, 'zwischen 60 und 120 s misst niemand');
+  assert.equal(speise(m, 125.5, 239, 40), null, 'zwischen den späten Fenstern auch nicht');
   const h = drosselMesser();
   speise(h, 0, 20, 16.7);
   // ein Hänger von 200 ms je Sekunde verschiebt den Median nicht
@@ -72,4 +77,18 @@ test('Drosselung: Lücke (Tab im Hintergrund) bricht die Messung nicht', () => {
   // 12 s keine Bilder, danach langsamer
   const t = speise(m, 30, 60, 25);
   assert.ok(t !== null, 'Fenster nach der Lücke messen weiter');
+});
+
+test('Drosselung: warmes Gerät nach 10 Minuten wird im späten Fenster erkannt (W2-03, leistung C1)', () => {
+  const m = drosselMesser();
+  speise(m, 0, 590, 16.7);
+  assert.equal(m.fertig, false);
+  const t = speise(m, 590, 700, 22);
+  assert.ok(t !== null && t >= 605 && t < 606.5, `Treffer bei ${t} (Fenster 600 bis 605 s)`);
+  assert.equal(m.fertig, true);
+});
+
+test('Ruhe: 30 Bilder, 2 s frei nach einer Eingabe', () => {
+  assert.equal(RUHE.bilder, 30);
+  assert.equal(RUHE.frei, 2);
 });

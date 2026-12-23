@@ -392,7 +392,7 @@ export function init(game) {
     if (offen) { if (!aktivJetzt) schliessen(); else zeichne(); }
   });
   // Tafel auch in der Pause aktuell halten (Vorrang geben geht im Stillstand)
-  if (typeof setInterval !== 'undefined') setInterval(() => { if (offen) zeichne(); }, 500);
+  game.uiTakt?.(() => { if (offen) zeichne(); }, { alle: 0.5 });
 
   game.hafensignal = {
     aktiv,

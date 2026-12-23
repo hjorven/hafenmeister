@@ -390,9 +390,9 @@ export function init(game) {
     return true;
   }
   game.on('tap', (e = {}) => {
-    if (!wurzel.visible || document.body.classList.contains('building') || e.x == null) return;
+    if (e.erledigt || !wurzel.visible || document.body.classList.contains('building') || e.x == null) return;
     const s = aufSchirm(_v.copy(wurzel.position).add(_s.set(0, 0.8 * GROESSE, 0)));
-    if (s && Math.hypot(s.x - e.x, s.y - e.y) < 32) klimpern();
+    if (s && Math.hypot(s.x - e.x, s.y - e.y) < 32) { e.erledigt = true; klimpern(); }
   });
 
   // ---------------------------------------------------------------- Jedes Bild

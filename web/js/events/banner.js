@@ -75,11 +75,7 @@ export function initBanner(game) {
     // Gleich fragen, nicht erst im nächsten Takt: sonst blitzt das Schild bis zu 0,2 s neben der stehenden Meldung auf
     banner.classList.toggle('zurueck', !!game.meldungen && !game.meldungen.darf(ID));
   }
-  let letzte = performance.now();
-  setInterval(() => {
-    const jetzt = performance.now();
-    const dt = Math.min(1, (jetzt - letzte) / 1000);
-    letzte = jetzt;
+  game.uiTakt((dt) => {
     if (!steht) return;
     const darf = !game.meldungen || game.meldungen.darf(ID);
     banner.classList.toggle('zurueck', !darf);
@@ -87,7 +83,7 @@ export function initBanner(game) {
     steht.rest -= game.meldungen?.uhr?.(dt, steht.seconds) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js)
     if (steht.rest <= 0.4) banner.classList.add('leaving');
     if (steht.rest <= 0) naechste();
-  }, 200);
+  }, { alle: 0.2 });
   // Antippen: weg, die nächste kommt
   banner.addEventListener('click', () => naechste());
 
