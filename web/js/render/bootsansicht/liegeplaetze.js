@@ -74,7 +74,10 @@ export function liegeplaetze(v) {
       // nur Ankerplaetze in freiem, tiefem Wasser (nie im Gelaende oder an einem Steg)
       const mass = selbst ? bootMass(selbst.info) : { r: 3, t: 1 };
       const karteA = karteJetzt();
-      const idx = plaetze.findIndex((q, i) => !anker.has(i) && (RANG[q.groesse] ?? 2) >= g && befahrbar(karteA, q.x, q.z, mass.r * 0.8, mass.t));
+      // und nicht dort, wo ein Besuchsschiff (Kreuzfahrtschiff, Marine, Windjammer) ein- und auslaeuft oder dreht
+      // (game.besuchsKorridor aus render/services-besuch.js; Welle 1 Kuesten 6-10 B1)
+      const imWeg = (x, z, r) => !!game.besuchsKorridor?.(x, z, r);
+      const idx = plaetze.findIndex((q, i) => !anker.has(i) && (RANG[q.groesse] ?? 2) >= g && befahrbar(karteA, q.x, q.z, mass.r * 0.8, mass.t) && !imWeg(q.x, q.z, (q.schwoikreisM ?? 10) + 2));
       if (idx >= 0) {
         const q = plaetze[idx];
         return reserviere({ id: `anker-${idx}`, x: q.x, z: q.z, heading: b.heading, kind: 'buoy', abstand: (q.schwoikreisM ?? 10) * 2, kreis: q.schwoikreisM ?? 10 });
@@ -110,7 +113,7 @@ export function liegeplaetze(v) {
         const kreisOk = tiefOk(ax, az) && [0, 1, 2, 3, 4, 5, 6, 7].every((w) => tiefOk(ax + Math.cos(w * Math.PI / 4) * rk, az + Math.sin(w * Math.PI / 4) * rk));
         // und innerhalb der Fahrwasserkarte: nur dort findet die Anfahrt einen Weg um Land herum
         const inKarte = ax - rk >= karteB.x0 && ax + rk <= karteB.x1 && az - rk >= karteB.z0 && az + rk <= karteB.z1;
-        if (inKarte && kreisOk && befahrbar(karteB, ax, az, rk, massA.t)) { k = j; p = q; dd = abst; break; }
+        if (inKarte && kreisOk && befahrbar(karteB, ax, az, rk, massA.t) && !game.besuchsKorridor?.(ax, az, rk + 2)) { k = j; p = q; dd = abst; break; }
       }
       if (p) break;
     }
