@@ -7,6 +7,11 @@
 // schauen von selbst aufs Wasser, alles andere steht so gedreht wie das zuletzt gedrehte Stück. Ein Tipp auf ein
 // gesetztes Stück wählt es aus (weißer Ring), dann drehen oder wegnehmen. Am PC zeigt ein Geisterbild unter der Maus,
 // ob dort Platz ist (grün) oder nicht (rot). Wo kein Platz ist, sagt eine kurze Zeile, warum.
+// Beim Öffnen fährt die Kamera nah an das Land um den Hafen (Stücke sind sonst nur wenige Pixel groß), beim
+// Schließen zurück, wenn der Spieler die Kamera nicht selbst bewegt hat. Bänke ohne Wasser in der Nähe schauen
+// zum nächsten Weg. Am Handy quer ist die Tafel eine flache Leiste (eine Reihe Stücke, Knöpfe als Symbol).
+// Solange die Tafel offen ist, ruht der Dauerplatz-Hinweis (features/dauerlieger.js): er bittet um einen Tipp
+// auf eine Box, und den nimmt die Tafel gerade nicht an.
 // Die Plätze prüft render/verschoenern-bild.js (game.verschoenern.platzFrei), dort stehen auch die Modelle.
 import { PIXEL, pixelSvg } from './pixel-symbole.js';
 import { STUECKE, stueckDef } from '../features/kreativ.js';
@@ -67,9 +72,12 @@ export function init(game) {
       wahl ??= STUECKE[0].id;
       zeile = '';
       zeichne();
+      kameraHin();
     } else {
       gewaehlt = -1;
+      zuletzt = -1;
       geistWeg();
+      kameraZurueck();
     }
     zeigeAuswahl();
     game.audio?.sfx?.(soll ? 'klick' : 'abbrechen');
@@ -87,11 +95,12 @@ export function init(game) {
           onclick: (e) => { e.stopPropagation(); wahl = s.id; gewaehlt = -1; zeile = ''; zeigeAuswahl(); zeichne(); game.audio?.sfx?.('auswahl'); } },
         bild(s.sym), el('span', {}, s.kurz)))),
       el('div', { class: 'kg-werkzeug' },
-        el('button', { type: 'button', class: 'hm-px hm-knopf kg-drehen', disabled: !sel && zuletzt < 0, title: 'Drehen (Taste R)', onclick: (e) => { e.stopPropagation(); drehe(); } },
-          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-drehen)' }), 'Drehen'),
-        el('button', { type: 'button', class: 'hm-px hm-knopf kg-weg', disabled: !sel, title: 'Wegnehmen (Entf)', onclick: (e) => { e.stopPropagation(); wegnehmen(); } },
-          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-zu)' }), 'Weg'),
-        el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer kg-fertig', onclick: (e) => { e.stopPropagation(); auf(false); } }, 'Fertig')),
+        el('button', { type: 'button', class: 'hm-px hm-knopf kg-drehen', disabled: !sel && zuletzt < 0, title: 'Drehen (Taste R)', 'aria-label': 'Drehen', onclick: (e) => { e.stopPropagation(); drehe(); } },
+          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-drehen)' }), el('span', { class: 'kg-wort' }, 'Drehen')),
+        el('button', { type: 'button', class: 'hm-px hm-knopf kg-weg', disabled: !sel, title: 'Wegnehmen (Entf)', 'aria-label': 'Wegnehmen', onclick: (e) => { e.stopPropagation(); wegnehmen(); } },
+          el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-zu)' }), el('span', { class: 'kg-wort' }, 'Weg')),
+        el('button', { type: 'button', class: 'hm-px hm-knopf hm-primaer kg-fertig', title: 'Fertig (Esc)', onclick: (e) => { e.stopPropagation(); auf(false); } },
+          el('i', { class: 'hm-sym kg-nur-quer', 'aria-hidden': 'true', style: '--sym: var(--px-haken, var(--px-zu))' }), el('span', { class: 'kg-wort' }, 'Fertig'))),
       el('p', { class: `kg-zeile${zeileFehler && zeile ? ' fehler' : ''}`, role: 'status' },
         zeile || (sel ? `${stueckDef(sel.a)?.name ?? 'Stück'} gewählt: drehen, wegnehmen oder woandershin ${wort('tippen', 'klicken')}.`
           : `${wort('Tippe', 'Klicke')} aufs Land: ${stueckDef(wahl)?.name ?? 'Stück'} setzen.`),
@@ -103,6 +112,48 @@ export function init(game) {
     zeile = text;
     zeileFehler = fehler;
     zeichne();
+  }
+
+  // ---------------------------------------------------------------- Kamera zum Gestalten (Welle 1, kreativ N1)
+  // Ziel: die gesetzten Stücke, sonst das Hafenmeisterhaus, sonst die Mitte der Deko-Plätze der Stufe.
+  // Breite nach Bildschirm: rund 9 Pixel je Meter, 55 m am Handy hochkant bis 120 m am PC. Bänke und Kübel sind dann
+  // gut zu sehen und zu treffen, und man sieht noch, wo man im Hafen ist.
+  const breite = () => Math.max(55, Math.min(120, (game.camera?.screenW || 600) / 9));
+  let vorher = null;   // { x, z, w, nach: { x, z, w } } Blick vor dem Öffnen und Ziel der Fahrt
+  function landMitte() {
+    const deko = game.kreativ?.stuecke?.() ?? [];
+    if (deko.length) {
+      const x = deko.reduce((a, d) => a + d.x, 0) / deko.length, z = deko.reduce((a, d) => a + d.z, 0) / deko.length;
+      return { x, z };
+    }
+    const haus = (game.buildings?.items ?? []).find((i) => i.id === 'hafenmeister' && i.mesh?.parent && i.mesh.visible !== false);
+    if (haus) {
+      const v = new THREE.Vector3();
+      haus.mesh.getWorldPosition(v);
+      return { x: v.x, z: v.z };
+    }
+    const plaetze = Object.values(game.verschoenern?.plaetze?.() ?? {}).flat();
+    if (plaetze.length) return { x: plaetze.reduce((a, p) => a + p.x, 0) / plaetze.length, z: plaetze.reduce((a, p) => a + p.z, 0) / plaetze.length };
+    return null;
+  }
+  function kameraHin() {
+    const cam = game.camera;
+    if (typeof cam?.flyTo !== 'function' || !cam.target) return;
+    const ziel = landMitte();
+    if (!ziel) return;
+    const w = Math.min(cam.viewWidth ?? breite(), breite());
+    vorher = { x: cam.target.x, z: cam.target.z, w: cam.viewWidth, nach: { x: ziel.x, z: ziel.z, w } };
+    cam.flyTo(ziel.x, ziel.z, w);
+  }
+  function kameraZurueck() {
+    const cam = game.camera;
+    const v = vorher;
+    vorher = null;
+    if (!v || typeof cam?.flyTo !== 'function' || !cam.target) return;
+    // Hat der Spieler beim Gestalten selbst geschoben oder gezoomt, bleibt sein Blick
+    const n = v.nach;
+    if (Math.hypot(cam.target.x - n.x, cam.target.z - n.z) > 4 || Math.abs((cam.viewWidth ?? n.w) - n.w) > 4) return;
+    cam.flyTo(v.x, v.z, v.w);
   }
 
   // ---------------------------------------------------------------- Bodenpunkt unter dem Finger
@@ -131,8 +182,32 @@ export function init(game) {
     if (def?.blick) {
       const w = game.verschoenern?.blickZumWasser?.(x, z);
       if (w != null) return w;
+      // Ohne Wasser in der Nähe (Welle 1, kreativ C2): Bänke schauen zum nächsten Weg, wo die Leute gehen
+      if (art === 'baenke') {
+        const b = blickZumWeg(x, z);
+        if (b != null) return b;
+      }
     }
     return dreh;
+  }
+  /** Drehung (Modell schaut nach -z) zum nächsten Weg in 25 m, auf 15 Grad gerundet, oder null. */
+  function blickZumWeg(x, z) {
+    let best = null;
+    let bd = 25;
+    for (const w of game.landschaft?.wege ?? []) {
+      if (w.typ === 'mole' || !Array.isArray(w.punkte)) continue;
+      for (let i = 1; i < w.punkte.length; i++) {
+        const a = w.punkte[i - 1], b = w.punkte[i];
+        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+        const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)) : 0;
+        const px = a.x + dx * t, pz = a.z + dz * t;
+        const d = Math.hypot(px - x, pz - z);
+        if (d < bd && d > 0.05) { bd = d; best = { x: px, z: pz }; }
+      }
+    }
+    if (!best) return null;
+    const w = Math.round(Math.atan2(best.x - x, best.z - z) / (Math.PI / 12)) * (Math.PI / 12);
+    return Math.atan2(-Math.sin(w), -Math.cos(w));
   }
 
   // ---------------------------------------------------------------- Setzen, wählen, drehen, wegnehmen
@@ -240,9 +315,24 @@ export function init(game) {
     const s = gewaehlt >= 0 ? game.kreativ?.stuecke?.()[gewaehlt] : null;
     ring.visible = !!s && offen();
     if (!s) return;
-    const r = (stueckDef(s.a)?.r ?? 1) + 0.4;
+    ringR = (stueckDef(s.a)?.r ?? 1) + 0.4;
     const y = game.landschaft?.hoeheBei?.(s.x, s.z);
     ring.position.set(s.x, (Number.isFinite(y) ? Math.max(0, y) : 0) + 0.1, s.z);
+    ringGroesse();
+  }
+  // Der Ring ist auf dem Schirm mindestens RING_PX groß (Halbmesser), sonst findet man ihn am Handy nicht (kreativ B5)
+  const RING_PX = 14;
+  let ringR = 1;
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+  function ringGroesse() {
+    const cam = game.camera;
+    let r = ringR;
+    if (cam?.camera && cam.screenW) {
+      _a.copy(ring.position).project(cam.camera);
+      _b.set(1, 0, 0).applyQuaternion(cam.camera.quaternion).add(ring.position).project(cam.camera);
+      const pxJeMeter = Math.hypot((_b.x - _a.x) * cam.screenW / 2, (_b.y - _a.y) * cam.screenH / 2);
+      if (pxJeMeter > 0.01) r = Math.max(r, RING_PX / pxJeMeter);
+    }
     ring.scale.setScalar(r);
   }
 
@@ -306,6 +396,7 @@ export function init(game) {
     letzte = jetzt;
     zeit += dt;
     ringMat.opacity = 0.65 + 0.3 * Math.sin(zeit * 5);
+    if (ring.visible) ringGroesse();
     for (let i = blitze.length - 1; i >= 0; i--) {
       const b = blitze[i];
       b.t += dt;
@@ -326,7 +417,17 @@ export function init(game) {
   }
   pruefe();
   game.on('ready', () => setTimeout(pruefe, 0));
-  game.on('kreativ:deko', () => { zeigeAuswahl(); if (offen()) zeichne(); });
+  game.on('kreativ:deko', (e = {}) => {
+    // Weggenommene Stücke verschieben die Nummern dahinter (Welle 1, kreativ C1): Auswahl und "zuletzt gesetzt"
+    // mitziehen; nach einem Ausbau (index -1, mehrere weg) beides vergessen, sonst dreht "Drehen" ein anderes Stück
+    if (e.grund === 'weg') {
+      const nach = (n) => (e.index < 0 || n === e.index ? -1 : n > e.index ? n - 1 : n);
+      gewaehlt = nach(gewaehlt);
+      zuletzt = nach(zuletzt);
+    }
+    zeigeAuswahl();
+    if (offen()) zeichne();
+  });
 
   return { auf, offen, tippe };
 }
@@ -353,6 +454,22 @@ body.hm-kreativ .hm-tafel { display: none !important; }
 .kg-werkzeug .hm-sym { display: inline-block; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; }
 .kg-zeile { display: flex; gap: 8px; align-items: baseline; margin: 5px 0 0; line-height: 1.2; font-size: 0.92em; }
 .kg-zeile.fehler { color: #b8473a; font-weight: 650; }
+.hm-neu .kg-werkzeug .kg-nur-quer { display: none; }
+/* Kreativmodus: Der Dauerplatz-Hinweis bittet um einen Tipp auf eine Box; bei offener Tafel geht das nicht (kreativ C7) */
+body.kg-aktiv #dauer-hinweis { display: none !important; }
+/* Handy quer (Welle 1, kreativ B4): flache Leiste, acht Stücke und drei Symbol-Knöpfe in einer Reihe, darunter die Zeile.
+   So bleibt das Land unter und neben der Tafel frei. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hm-neu .kg-tafel { width: min(420px, calc(100vw - 24px)) !important; padding: 4px 6px !important; display: grid; grid-template-columns: 8fr 3fr; column-gap: 3px; }
+  .kg-stuecke { grid-template-columns: repeat(8, 1fr); gap: 2px; margin: 0; }
+  .kg-stueck { min-height: 36px; padding: 2px 0; }
+  .kg-stueck span, .hm-neu .kg-werkzeug .kg-wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kg-werkzeug { gap: 2px; }
+  .hm-neu .kg-werkzeug .hm-knopf { min-height: 36px; padding: 2px 0; }
+  .hm-neu .kg-werkzeug .kg-nur-quer { display: inline-block; }
+  .kg-werkzeug .hm-sym { width: 18px; height: 18px; }
+  .kg-zeile { grid-column: 1 / -1; margin-top: 3px; font-size: 0.85em; }
+}
 .kg-zahl { margin-left: auto; flex: none; font-size: 0.85em; opacity: 0.7; font-weight: 400; color: var(--hm-tinte, #24364a); }
 `;
   document.head.append(s);

@@ -61,9 +61,12 @@
 .hm-neu #card.bau-karte > .bau-liste { flex-shrink: 1; }
 .hm-neu .bau-kasse { font-family: var(--hm-pixel); color: var(--hm-tinte-2); opacity: 1; }
 .hm-neu .bau-rat { border-radius: 0; background: #e2f2ee; box-shadow: inset 0 0 0 var(--hm-px) rgba(35, 137, 125, 0.4); }
-.hm-neu .bau-reiter { border-radius: 0; padding: 3px; gap: 3px; background: var(--hm-mulde); flex-wrap: wrap; }   /* P60: fünf Reiter, am Handy zwei Zeilen */
+.hm-neu .bau-reiter { border-radius: 0; padding: 3px; gap: 3px; background: var(--hm-mulde); flex-wrap: nowrap; }   /* W2-15: eine wischbare Zeile statt zwei */
 .hm-neu .bau-reiter::-webkit-scrollbar { display: none; }
-.hm-neu .bau-tab { flex: 1 1 auto; min-width: max-content; border-radius: 0; padding: 4px 6px; gap: 5px; font-family: var(--hm-pixel); font-size: var(--hm-s); color: var(--hm-tinte); }
+.hm-neu .bau-tab { flex: 1 0 auto; min-width: max-content; border-radius: 0; padding: 4px 8px; gap: 5px; font-family: var(--hm-pixel); font-size: var(--hm-s); color: var(--hm-tinte); }
+.hm-neu .bau-tab-sym { color: var(--hm-tinte); }
+.hm-neu .bau-gruppe-inhalt { border-left-color: var(--hm-meer); }
+.hm-neu .bau-rat-text { font-family: inherit; }
 .hm-neu .bau-tab[aria-selected="true"] { background: var(--hm-papier); box-shadow: inset 0 calc(var(--hm-px) * -2) 0 var(--hm-meer); }
 .hm-neu .bau-zahl { border-radius: 0; background: var(--hm-meer); flex: none; }
 .hm-neu .bau-zeile { border-radius: 0; border: var(--hm-px) solid rgba(36, 54, 74, 0.22); background: #fff; }
@@ -150,12 +153,22 @@
   .hm-neu #card:not(.bau-karte) .card-actions { bottom: -10px; margin-bottom: -10px; padding-bottom: 10px; }
 }
 
-/* Baukarte: das Kreuz oben gibt es nur am Handy (dort fällt die Zeile "Schließen" unten weg) */
-.hm-neu .bau-kopf .bau-zu { display: none; }
+/* Baukarte: das Kreuz oben schließt auf allen Geräten (W2-15: der zweite Knopf "Schließen" unten fiel weg,
+ * auf Tablet und PC kostete er eine Listenzeile) */
+.hm-neu #card .bau-kopf { align-items: center; }
+.hm-neu #card .bau-kopf .bau-zu { display: grid; flex: none; margin: -2px -4px -2px 0; }
+/* Vorschau und "ist gebaut": "Bauen für ..." bleibt unten fest im Bild, auch wenn der Text scrollt (bauen B3) */
+.hm-neu #card.bau-karte .card-actions {
+  position: sticky;
+  bottom: calc(-1 * (var(--hm-safe-bottom) + 10px));
+  z-index: 1;
+  margin: 4px -4px calc(-1 * (var(--hm-safe-bottom) + 10px));
+  padding: 6px 4px calc(var(--hm-safe-bottom) + 10px);
+  background: var(--hm-papier);
+  box-shadow: 0 -6px 8px -6px rgba(36, 54, 74, 0.25);
+}
 
-@media (max-width: 599px), (max-height: 499px) {.hm-neu #card .bau-kopf { align-items: center; }
-  .hm-neu #card .bau-kopf .bau-zu { display: grid; margin: -2px -4px -2px 0; }
-  .hm-neu #card.bau-karte > .bau-unten { display: none; }
+@media (max-width: 599px), (max-height: 499px) {
 
   /* "Als Nächstes" über Bauen: schmal und klein, es ist ein Hinweis, keine Tafel */
   .hm-neu .bau-tipp { max-width: min(230px, calc(100vw - 32px)); padding: 4px 10px 5px; font-size: calc(var(--hm-s) - 3px); line-height: 1.25; }
@@ -185,3 +198,7 @@
   .hm-neu #card.bau-karte { max-height: min(50dvh, calc(100dvh - var(--hm-knopfkante, 110px) - var(--hm-oben) - var(--hm-knopf) - 24px)); }
 }
 
+
+/* Kleine Handys hochkant (iPhone SE, 320 x 568): etwas mehr Höhe, damit drei Einträge der Liste ganz zu sehen sind (W2-15) */
+@media (max-width: 599px) and (orientation: portrait) and (max-height: 620px) {.hm-neu #card.bau-karte { max-height: 54dvh; }
+}

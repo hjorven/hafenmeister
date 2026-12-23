@@ -9,11 +9,17 @@ export function stil() {
     #card.bau-karte > * { flex-shrink: 0; }
     #card.bau-karte > .bau-liste { flex: 0 1 auto; min-height: 0; }
     .bau-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .bau-kopf .bau-zu { display: none; }
     .bau-kopf h2 { margin: 0; min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
     .bau-kasse { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.8; }
-    .bau-rat { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 12px; padding: 10px 12px;
+    /* "Als Nächstes" in der Karte: eine Zeile, der ganze Satz steht im Titel (W2-15); hohe Bildschirme zwei Zeilen */
+    .bau-rat { display: flex; align-items: baseline; gap: 8px; min-width: 0; text-align: left; border: 0; border-radius: 12px; padding: 7px 12px;
       background: #e8f4ee; color: #1d3245; font: inherit; font-size: 0.92rem; line-height: 1.3; cursor: pointer; }
+    .bau-rat .bau-tipp-titel { flex: none; }
+    .bau-rat-text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (min-width: 900px) and (min-height: 821px) {
+      .bau-rat { display: grid; gap: 2px; padding: 9px 12px; }
+      .bau-rat-text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    }
     .bau-tipp-titel { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #2a7d63; }
     .bau-automatik { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
     .bau-automatik-titel { flex: 1 0 100%; font-weight: 600; }
@@ -26,12 +32,31 @@ export function stil() {
     .bau-farbe { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 6px; border: 2px solid rgba(29, 50, 69, 0.18); border-radius: 10px; background: #fff; font: inherit; font-size: 0.8rem; color: #1d3245; cursor: pointer; }
     .bau-farbe[aria-checked="true"] { border-color: #1d3245; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.2); font-weight: 700; }
     .bau-farbe-punkt { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); flex: 0 0 auto; }
-    .bau-reiter { display: flex; flex-wrap: wrap; gap: 2px; background: rgba(29, 50, 69, 0.07); border-radius: 12px; padding: 4px; }
-    .bau-tab { flex: 1 1 auto; min-width: max-content; white-space: nowrap; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: #1d3245;
-      min-height: 40px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+    /* Reiter: eine Zeile, waagerecht wischbar (W2-15); Verlauf am Rand zeigt, dass es weitergeht */
+    .bau-reiter { display: flex; flex-wrap: nowrap; gap: 2px; background: rgba(29, 50, 69, 0.07); border-radius: 12px; padding: 4px;
+      overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .bau-reiter::-webkit-scrollbar { display: none; }
+    .bau-reiter.mehr-rechts { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+    .bau-reiter.mehr-links { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
+    .bau-reiter.mehr-links.mehr-rechts { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+    .bau-tab { flex: 1 0 auto; min-width: max-content; white-space: nowrap; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: #1d3245;
+      min-height: 40px; padding: 4px 8px; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
+    .bau-tab-sym { flex: none; width: 16px; height: 16px; color: #1d3245; }
+    .bau-tab[aria-selected="false"] .bau-tab-sym { opacity: 0.75; }
     .bau-tab[aria-selected="true"] { background: #fff; box-shadow: 0 1px 4px rgba(20, 40, 60, 0.15); }
     .bau-zahl { min-width: 16px; height: 16px; border-radius: 8px; background: #2a9d8f; color: #fff; font-size: 0.7rem; display: inline-grid; place-items: center; padding: 0 4px; }
-    .bau-liste { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: min(46vh, 420px); padding: 8px 2px 0 0; }
+    .bau-liste { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; max-height: min(46vh, 420px); padding: 8px 2px 2px 0; }
+    /* Nachrüstungen eines Stegs gebündelt (W2-15): Kopfzeile klappt die Auswahl auf */
+    /* Pfeil vor dem Namen: zu nach rechts, offen nach unten */
+    .bau-gruppe .bau-zeile-name::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 1px;
+      border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); opacity: 0.7; }
+    .bau-gruppe[aria-expanded="true"] .bau-zeile-name::before { transform: rotate(45deg); margin-bottom: 4px; }
+    .bau-gruppe-zahl { font-weight: 600; opacity: 0.65; margin-left: 4px; }
+    .bau-gruppe-box { display: flex; flex-direction: column; gap: 4px; flex: none; }
+    .bau-gruppe-inhalt { display: flex; flex-direction: column; gap: 4px; padding-left: 14px; border-left: 3px solid rgba(42, 125, 99, 0.35); margin-left: 6px; }
+    .bau-gruppe .bau-gruppe-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bau-leitstelle .bau-automatik { margin-top: 0; }
+    .bau-leitstelle .bau-automatik + .bau-automatik { margin-top: 10px; }
     .bau-fertig { margin: 0; font-size: 0.95rem; line-height: 1.35; }
     .bau-zeile { position: relative; display: grid; gap: 2px; text-align: left; border: 1px solid rgba(29, 50, 69, 0.12); border-radius: 12px;
       background: #fff; padding: 10px 12px; font: inherit; color: #1d3245; cursor: pointer; }
@@ -59,6 +84,7 @@ export function stil() {
     .bau-balken { height: 8px; border-radius: 4px; background: rgba(29, 50, 69, 0.12); overflow: hidden; }
     .bau-balken > span { display: block; height: 100%; background: #2a9d8f; border-radius: 4px; }
     #card.bau-karte .card-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
+    #card.bau-karte .bau-zeile { flex: none; }
     #card.bau-karte .card-actions .hud-btn { flex: 1 1 auto; }
     .bau-ja:not(:disabled) { background: #2a9d8f !important; color: #fff !important; flex: 2 1 auto !important; }
     .bau-schilder { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
@@ -116,18 +142,24 @@ export function stil() {
     @media (max-width: 599px), (max-height: 499px) {
       .bau-liste { max-height: 34dvh; gap: 4px; }
       .bau-zeile { padding: 8px 10px; }
+      /* Name einzeilig, der Preis bleibt ganz (W2-15: lange Namen brachen am iPhone SE in zwei Zeilen) */
+      .bau-zeile-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bau-zeile-preis { flex: none; }
       .bau-zeile:not(.gesperrt) .bau-zeile-text { display: none; }
       .bau-zeile-text { font-size: 0.78rem; }
-      /* Zwei Zeilen statt einer: der Rat soll am Handy lesbar bleiben (Abnahme 30.11.: endete mitten im Satz) */
-      .bau-rat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; }
+      /* Eine Zeile (W2-15, vorher zwei): der ganze Satz steht im Titel und in der Vorschau, die das Antippen öffnet */
       .bau-rat .bau-tipp-titel { display: none; }
       #card.bau-karte { gap: 6px; }
       .bau-nutzen, .bau-bedarf { font-size: 0.86rem; }
-      .bau-rat { padding: 8px 10px; font-size: 0.86rem; }
+      .bau-rat { padding: 6px 10px; font-size: 0.86rem; }
+    }
+    /* Flache Tablets und kleine Fenster: Beschreibung der Zeile einzeilig, damit mehr Einträge ins Bild passen (W2-15) */
+    @media (max-height: 760px) {
+      .bau-zeile-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bau-zeile { padding-top: 8px; padding-bottom: 8px; }
     }
     /* Handy quer: wenig Hoehe, der Hinweis steht schon ueber dem Knopf, die Liste bekommt den Platz */
     @media (max-height: 499px) {
-      #card.bau-karte .bau-rat, .bau-zahl { display: none; }
       .bau-liste { max-height: calc(100dvh - 150px); }
       .bau-tab { min-height: 36px; }
       .bau-zeile { padding: 8px 10px; }
