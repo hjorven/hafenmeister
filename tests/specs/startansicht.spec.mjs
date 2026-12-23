@@ -96,6 +96,17 @@ const freiheit = (page, id) => page.evaluate((id) => {
   return { x: Math.round(x), y: Math.round(y), imBild: x > cv.left && x < cv.right && y > cv.top && y < cv.bottom, ueber };
 }, id);
 
+// Die Gleitfahrt startet erst, wenn die Karte gezeichnet ist. Auf langsamen Rechnern (1 bis 2 Bilder je
+// Sekunde im PR-Check) ist die Kamera davor noch ruhig, deshalb bis zum freien Boot nachfragen.
+async function bootFrei(page, id) {
+  // Läuft die Zeit ab, melden die Prüfungen danach, wo das Boot liegt
+  await expect.poll(async () => {
+    await kameraRuhig(page);
+    const f = await freiheit(page, id);
+    return f.imBild && f.ueber.length === 0;
+  }, { timeout: 30_000, intervals: [500, 1000] }).toBe(true).catch(() => {});
+}
+
 test('Gewähltes Boot gleitet unter der Karte hervor', async ({ game }, testInfo) => {
   test.skip(!['pc', 'tablet-quer', 'handy-quer'].includes(testInfo.project.name), 'PC, Tablet quer, Handy quer');
   test.setTimeout(90_000);
@@ -104,8 +115,7 @@ test('Gewähltes Boot gleitet unter der Karte hervor', async ({ game }, testInfo
   // Rechts oben: dort liegt am PC und auf dem Tablet quer die Bootskarte, am Handy quer die Statuszeile
   const id = await bootUnter(page, { x: 0.86, y: 0.12 });
   expect(id, 'kein wartendes Boot in 3D').not.toBeNull();
-  await page.waitForTimeout(300);
-  await kameraRuhig(page);
+  await bootFrei(page, id);
   const f = await freiheit(page, id);
   expect(f.imBild, `Boot ausserhalb des Bildes (${f.x}, ${f.y})`).toBe(true);
   expect(f.ueber, `Boot liegt unter ${f.ueber.join(', ')}`).toEqual([]);
@@ -125,8 +135,7 @@ test('Gewähltes Boot außerhalb des Bildes kommt herein', async ({ game }, test
   await ohneEinstieg(page);
   const id = await bootUnter(page, { x: 0.5, y: -0.15 });
   expect(id, 'kein wartendes Boot in 3D').not.toBeNull();
-  await page.waitForTimeout(300);
-  await kameraRuhig(page);
+  await bootFrei(page, id);
   const f = await freiheit(page, id);
   expect(f.imBild, `Boot ausserhalb des Bildes (${f.x}, ${f.y})`).toBe(true);
   expect(f.ueber, `Boot liegt unter ${f.ueber.join(', ')}`).toEqual([]);
