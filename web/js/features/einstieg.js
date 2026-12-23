@@ -849,6 +849,7 @@ export async function init(game) {
     }
     const e = st() && einstiegState(st());
     if (!e || e.fertig) {
+      if (e) takt('ruhig');
       halte(false);
       if (aktuell && !aktuell.startsWith('hinweis:')) { zeige(null); game.emit('einstieg:ende', {}); }   // auch beim Ende nach Tagesziele oder nach einem Spieltag
       k = null;
@@ -879,8 +880,19 @@ export async function init(game) {
     if (!tipp.hidden) lege(k);
   }
 
+  // Gemeinsamer UI-Takt (game.uiTakt, W2-03): während des Einstiegs jedes Bild (der Kreis folgt dem Boot),
+  // danach nur noch fünfmal je Sekunde für die Hinweise beim ersten Mal. Vorher lief eine eigene Bildschleife
+  // für immer, auch lange nach dem Einstieg.
+  let taktAus = null;
+  let taktArt = null;
+  function takt(art) {
+    if (taktArt === art || !game.uiTakt) return;
+    taktAus?.();
+    taktArt = art;
+    taktAus = art === 'bild' ? game.uiTakt(() => frame(performance.now())) : game.uiTakt(() => entscheide(), { alle: TAKT_MS / 1000 });
+  }
+
   function frame(t) {
-    requestAnimationFrame(frame);
     // Kommt eine wichtigere Meldung (Zettel, Kartenwahl, Feier), tritt die Blase sofort zurück, nicht erst beim nächsten Takt
     if (!tipp.hidden && !darf()) { tipp.hidden = true; ring.hidden = true; }
     if (t >= naechsteEntscheidung || ziehen !== zuletztZiehen) {
@@ -909,11 +921,11 @@ export async function init(game) {
   window.addEventListener('pointercancel', () => { ziehen = false; }, true);
 
   Object.assign(schnittstelle, {
-    start() { st().modules ||= {}; const alt = st().modules.einstieg?.hinweise ?? []; st().modules.einstieg = { fertig: false, erledigt: [], hinweise: alt }; zeige(null); },
+    start() { st().modules ||= {}; const alt = st().modules.einstieg?.hinweise ?? []; st().modules.einstieg = { fertig: false, erledigt: [], hinweise: alt }; zeige(null); takt('bild'); },
     beenden,
     schritt: () => aktuell,
   });
   game.einstieg = schnittstelle;
   if (vorher) schnittstelle[vorher]();
-  requestAnimationFrame(frame);
+  takt('bild');
 }

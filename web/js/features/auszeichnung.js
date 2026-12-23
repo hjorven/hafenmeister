@@ -196,7 +196,7 @@ export async function init(game) {
   game.on('day:start', () => setTimeout(nachAbschluss, 1500));
   game.on('meldungen:wechsel', sichtbarMachen);
   // Leiste, Drehen des Geräts, aufgeklappte Spalten: Lage nachführen, solange die Karte steht
-  setInterval(() => { if (node) sichtbarMachen(); }, 300);
+  game.uiTakt(() => { if (node) sichtbarMachen(); }, { alle: 0.3 });
 
   game.auszeichnung = { stand, text: () => text(stand()), zeigen, wimpelSvg };
 }

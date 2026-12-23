@@ -426,7 +426,8 @@ class HafenAudio {
    * Fertiges Bedienfeld: Stummschalter und vier Regler.
    * Klassen beginnen mit hm-audio-, Aussehen in web/audio/audio.css.
    */
-  createPanel() {
+  // takt: game.uiTakt (gemeinsamer UI-Takt, W2-03); ohne ihn (Tests) ein eigenes Intervall
+  createPanel(takt = null) {
     const el = document.createElement('div');
     el.className = 'hm-audio-panel';
     const mute = document.createElement('button');
@@ -473,7 +474,10 @@ class HafenAudio {
       else musikText.textContent = 'Musik beginnt nach der ersten Berührung';
       jetzt.hidden = !this._mus || m.spielt || !this._musAudible();
     };
-    const musikTakt = setInterval(() => { if (el.isConnected && el.offsetParent !== null) zeigeMusik(); }, 1000);
+    const musikJeSekunde = () => { if (el.isConnected && el.offsetParent !== null) zeigeMusik(); };
+    let musikTaktAus;
+    if (takt) musikTaktAus = takt(musikJeSekunde, { alle: 1 });
+    else { const id = setInterval(musikJeSekunde, 1000); musikTaktAus = () => clearInterval(id); }
     zeigeMusik();
     const update = () => {
       zeigeMusik();
@@ -487,7 +491,7 @@ class HafenAudio {
     };
     update();
     const weg = this.onChange(update);
-    el.hmAudioDestroy = () => { weg(); clearInterval(musikTakt); };
+    el.hmAudioDestroy = () => { weg(); musikTaktAus(); };
     return el;
   }
 
@@ -1865,7 +1869,7 @@ export function init(game, options = {}) {
     new MutationObserver(readPhase).observe(body, { attributes: true, attributeFilter: ['data-phase'] });
   }
 
-  if (options.button !== false) addSoundButton();
+  if (options.button !== false) addSoundButton(game);
   return audio;
 }
 
@@ -1923,7 +1927,7 @@ function hafenKlaenge(game) {
   });
 }
 
-function addSoundButton() {
+function addSoundButton(game) {
   if (document.getElementById('btn-sound')) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -1938,7 +1942,7 @@ function addSoundButton() {
   btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', 'false');
 
-  const panel = audio.createPanel();
+  const panel = audio.createPanel(game.uiTakt);
   panel.id = 'hm-audio-popover';
   panel.hidden = true;
 

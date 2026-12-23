@@ -776,17 +776,18 @@ export function init(game) {
   };
 
   // ------------------------------------------------------------------ Antippen
+  // Rang 10: Die Glocke nimmt den Tipp für sich (e.erledigt), dann klimpert zum Beispiel die Kasse daneben nicht mit
   game.on('tap', (t = {}) => {
-    if (baut()) return;
-    if (t.pick?.type === 'building' && t.pick.id === 'glocke') { laeuten(); return; }
-    if (!t.pick && glockeBei(t.x, t.y)) { laeuten(); return; }
+    if (baut() || t.erledigt) return;
+    if (t.pick?.type === 'building' && t.pick.id === 'glocke') { t.erledigt = true; laeuten(); return; }
+    if (!t.pick && glockeBei(t.x, t.y)) { t.erledigt = true; laeuten(); return; }
     // Möwen: zusätzlich zu dem, was der Tipp sonst tut (reine Freude, nimmt niemandem etwas weg)
     const mw = moeweBei(t.x, t.y);
     if (mw) {
       scheucheAuf(mw.pos, 10, { ton: true });
       moewenTipp();
     }
-  });
+  }, { rang: 10 });
 
   // ------------------------------------------------------------------ Taste H und Schütteln
   window.addEventListener('keydown', (e) => {

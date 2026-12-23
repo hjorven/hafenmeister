@@ -879,7 +879,7 @@ export async function init(game) {
     if (unterSpalte > unten && hinweisArt !== 'wartet') { hinweis.classList.add('zurueck'); return; }
     setze(links, w, Math.max(oben, unten));
   }
-  setInterval(platziereHinweis, 300);
+  game.uiTakt(() => platziereHinweis(), { alle: 0.3 });
   game.on('meldungen:wechsel', () => platziereHinweis());
   window.addEventListener('resize', platziereHinweis);
   // Solange eine Karte offen ist, ist der Hinweis ausgeblendet und seine Zeit läuft nicht ab

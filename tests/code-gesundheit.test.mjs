@@ -53,24 +53,17 @@ test(`keine neue Datei über ${GROSS_KB} KB in web/js und web/css (außer Daten)
 
 // ------------------------------------------------------------------ 2. Eigene Bildschleifen
 // Eine Funktion, die sich selbst mit requestAnimationFrame wieder einplant, ist eine eigene Bildschleife.
-// Außerhalb von web/js/core/ und web/js/render/ sollen neue Module game.onTick nutzen (ein Takt für alle,
-// Pause und Zeitraffer inklusive). Die bestehenden stehen hier; die Liste darf nur kürzer werden.
+// Außerhalb von web/js/core/ und web/js/render/ sollen neue Module game.onTick (Spielzeit) oder game.uiTakt
+// (Oberfläche, auch in der Pause, W2-03, docs/ui-takt.md) nutzen. Die bestehenden stehen hier (kurze Animationen,
+// die von selbst enden); die Liste darf nur kürzer werden.
 const SCHLEIFEN = new Set([
   'web/js/features/aufstieg.js:frame',
   'web/js/features/baggern.js:schritt',
-  'web/js/features/einstieg.js:frame',
-  'web/js/features/erfolge.js:takt',
-  'web/js/features/hafenwissen.js:takt',
   'web/js/features/momente.js:bild',
   'web/js/features/stimmung.js:bild',
-  'web/js/features/stimmung.js:schleife',
   'web/js/main.js:schritt',
-  'web/js/ui/gaestebuch.js:schritt',
-  'web/js/ui/input-pc.js:loop',
   'web/js/ui/input-touch.js:step',
   'web/js/ui/logbuch-bild.js:arbeite',
-  'web/js/ui/logbuch.js:takt',
-  'web/js/ui/tagesabschluss.js:uhr',
   'web/js/ui/touch-view.js:step',
 ]);
 
@@ -124,6 +117,32 @@ test('Erkennung der Bildschleifen: Selbstaufruf ja, einmaliges Bild nein', () =>
   assert.deepEqual(bildschleifen('const s = (t) => { x++; requestAnimationFrame(s); };\nrequestAnimationFrame(s);'), ['s']);
   assert.deepEqual(bildschleifen('function lege() { el.style.top = "1px"; }\nrequestAnimationFrame(lege);'), []);
   assert.deepEqual(bildschleifen('requestAnimationFrame(() => requestAnimationFrame(r));'), []);
+});
+
+// ------------------------------------------------------------------ 2b. Dauer-Intervalle (W2-03)
+// Ein setInterval, dessen Rückgabe niemand behält, läuft für immer, auch in der Pause und am Handy im Akku-Modus.
+// Oberfläche nutzt game.uiTakt(fn, { alle }) (core/game.js). Kurze Wartezeiten mit clearInterval bleiben erlaubt.
+// Ausnahme: save/pwa.js sieht stündlich nach einer neuen Fassung (auch im Hintergrund, kein Bild nötig).
+const DAUER_INTERVALLE = new Set(['web/js/save/pwa.js']);
+
+export function dauerIntervalle(text) {
+  const ohne = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  let n = 0;
+  for (const m of ohne.matchAll(/setInterval\(/g)) {
+    const zeile = ohne.slice(ohne.lastIndexOf('\n', m.index) + 1, m.index);
+    if (!/[=:]\s*$/.test(zeile)) n++;
+  }
+  return n;
+}
+
+test('keine neuen Dauer-Intervalle (setInterval ohne gemerkte Rückgabe)', () => {
+  const gefunden = JS.filter((p) => dauerIntervalle(fs.readFileSync(p, 'utf8')) > 0).map(rel);
+  const neu = gefunden.filter((x) => !DAUER_INTERVALLE.has(x));
+  assert.deepEqual(neu, [], `Dauer-Intervall in ${neu.join(', ')}. Bitte game.uiTakt(fn, { alle }) nutzen (docs/ui-takt.md).`);
+  assert.equal(dauerIntervalle('setInterval(takt, 250);'), 1);
+  assert.equal(dauerIntervalle('const t = setInterval(() => { clearInterval(t); }, 100);'), 0);
+  assert.equal(dauerIntervalle('a.b = setInterval(f, 50);'), 0);
+  assert.equal(dauerIntervalle('// setInterval(alt, 250);'), 0);
 });
 
 // ------------------------------------------------------------------ 3. z-index ohne Ebene

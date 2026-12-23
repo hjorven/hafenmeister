@@ -270,7 +270,7 @@ export function initHavarieMeldung(game) {
     if (art === 'bestaetigt' && sichtbar >= BESTAETIGT_S) schliessen();
     if (art === 'nachricht' && sichtbar >= NACHRICHT_S) schliessen();
   }
-  setInterval(takt, 250);
+  game.uiTakt(() => takt(), { alle: 0.25 });
   game.on('meldungen:wechsel', () => { if (art) box.classList.toggle('zurueck', !game.meldungen.darf('havarie')); });
   for (const ev of ['sim:berthState', 'sim:arrived']) game.on(ev, () => { if (art === 'frage') requestAnimationFrame(() => zeichne()); });
   const zuruecksetzen = () => { schliessen(); zuletzt = null; };

@@ -223,7 +223,8 @@ export function init(game) {
     zd.zusatz('fest-markt-3', { lage: { x: 13, z: 20, dreh: 180 }, radius: 2.1, objekt: markt[2], da: () => an('markt') });
     return true;
   }
-  const warte = setInterval(() => { if (anmelden()) { clearInterval(warte); game.zielDeko.aufbauen(); } }, 500);
+  // Bis die Deko-Schnittstelle da ist, im gemeinsamen UI-Takt nachsehen (W2-03)
+  const warte = game.uiTakt(() => { if (anmelden()) { warte(); game.zielDeko.aufbauen(); } }, { alle: 0.5 });
 
   function aufbau(neu) {
     teile = [...(neu ?? [])];

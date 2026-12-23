@@ -179,7 +179,7 @@ export function init(game) {
         if (steht) document.body.dataset.hmMeldung = steht; else delete document.body.dataset.hmMeldung;
       }
     };
-    setInterval(merke, 250);
+    game.uiTakt?.(() => merke(), { alle: 0.25 });
     for (const name of ['meldungen:wechsel', 'feier:auf', 'feier:zu']) game.on?.(name, merke);
   }
 
@@ -285,7 +285,7 @@ export function init(game) {
     platz.dataset.steht = ids.has(steht) ? steht : '';
   }
   if (platz) {
-    setInterval(lege, 250);
+    game.uiTakt?.(() => lege(), { alle: 0.25 });
     game.on?.('meldungen:wechsel', () => requestAnimationFrame(lege));
     window.addEventListener('resize', lege);
     game.on?.('ready', lege);

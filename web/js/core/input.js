@@ -3,7 +3,7 @@
 // Zwei Finger: Die ersten Millimeter entscheiden, was die Geste ist:
 //   - beide Finger gemeinsam hoch oder runter: Kamera neigen (hoch = flacher, runter = steiler)
 //   - sonst: spreizen zoomt, gemeinsam ziehen verschiebt, drehen dreht (frei, ab etwa 10 Grad)
-// Mausrad: zoomen. Kurz antippen ohne Bewegung: game.emit('tap', { x, y, world, pick }).
+// Mausrad: zoomen. Kurz antippen ohne Bewegung: game.emit('tap', { x, y, world, pick, erledigt }) (Rang und erledigt: core/ereignisse.js).
 // Geraetespezifisches (Tastatur, Rechtsklick usw.) kommt in eigene Module, z. B. js/ui/input-pc.js.
 
 const TAP_SLOP = 10;        // Pixel, ab denen aus einem Tipp ein Ziehen wird
@@ -158,7 +158,7 @@ export function initInput(game) {
     if (e.type === 'pointerup' && tapCandidate && tapCandidate.id === e.pointerId &&
         performance.now() - tapCandidate.t < TAP_TIME) {
       // zeit: wann der Finger losließ (nicht wann das Ereignis verarbeitet wird), für Doppeltipps auf langsamen Geräten
-      game.emit('tap', { x: p.x, y: p.y, world: cam.screenToWorld(p.x, p.y), pick: game.pick(p.x, p.y), zeit: e.timeStamp });
+      game.emit('tap', { x: p.x, y: p.y, world: cam.screenToWorld(p.x, p.y), pick: game.pick(p.x, p.y), zeit: e.timeStamp, erledigt: false });
     }
     tapCandidate = null;
     if (pointers.size < 2) {

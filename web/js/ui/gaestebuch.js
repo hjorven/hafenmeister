@@ -131,7 +131,7 @@ export function init(game) {
       game.audio?.sfx?.('bewertung', { anker: eintrag.note, volume: imBild ? 1 : 0.5 });
     }
     game.emit('gaestebuch:bewertung', { id, note: eintrag.note, grund, zufrieden: gut, imBild: !!pos?.sichtbar });
-    if (!rafLaeuft) { rafLaeuft = true; letztesBild = performance.now(); requestAnimationFrame(schritt); }
+    starteSchritt();
   }
 
   function starte(x) {
@@ -162,7 +162,13 @@ export function init(game) {
   let gemessen = 0;
   let spiel = null;
   let hindernisse = [];
-  let rafLaeuft = false;
+  let schrittAus = null;   // abmelden des UI-Takts (game.uiTakt, jedes Bild), solange Blasen oder Meldungen stehen
+  function starteSchritt() {
+    if (schrittAus) return;
+    letztesBild = performance.now();
+    schrittAus = game.uiTakt(() => schritt());
+  }
+  const stoppeSchritt = () => { schrittAus?.(); schrittAus = null; };
   let letztesBild = performance.now();
   function schritt() {
     const jetzt = performance.now();
@@ -175,8 +181,7 @@ export function init(game) {
       for (const x of warteschlange) x.seit += seitBild;
       naechsteAb = Math.max(naechsteAb, jetzt + ABSTAND);
       letzterTakt = jetzt;   // die Leiste der Meldungen zählt die Feier nicht noch einmal
-      if (blasen.size || warteschlange.length || meldungen.size) requestAnimationFrame(schritt);
-      else rafLaeuft = false;
+      if (!blasen.size && !warteschlange.length && !meldungen.size) stoppeSchritt();
       return;
     }
     // höchstens zwei Blasen zugleich (ruhiges Bild, Jorven 14.11.); wer wartet, verfällt nach einer Blasendauer (das Boot ist dann weit weg)
@@ -233,8 +238,7 @@ export function init(game) {
       if (jetzt - x.t0 > MELDUNG_DAUER) { x.el.remove(); meldungen.delete(id); }
     }
     if (!meldungen.size) leisteFertig();
-    if (blasen.size || warteschlange.length || meldungen.size) requestAnimationFrame(schritt);
-    else rafLaeuft = false;
+    if (!blasen.size && !warteschlange.length && !meldungen.size) stoppeSchritt();
   }
 
   // Boot außerhalb des Bildes: Meldung rechts oben unter den Knöpfen (höchstens drei, antippen öffnet das Gästebuch)
