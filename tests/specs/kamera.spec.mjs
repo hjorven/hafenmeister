@@ -95,7 +95,8 @@ test('Leine mit zweitem Finger abbrechen: dann neigen beide Finger', async ({ ga
   const { page } = game;
   await ohneEinstieg(page);
   const boot = await wartendesBoot(page);
-  test.skip(!boot, 'kein wartendes Boot in 3D');
+  // Kein stilles Überspringen (W2-35): fehlt das wartende Boot, ist das ein Fehler (fester Zufall je Test)
+  expect(boot, 'kein wartendes Boot in 3D').toBeTruthy();
   await page.evaluate(() => {
     window.__leine = [];
     window.hafenmeister.on('ui:tow-end', (d) => window.__leine.push(d));
@@ -123,8 +124,8 @@ test('Tippen beendet den Überblicksflug beim Laden', async ({ page, problems },
   void problems;   // richtet Three.js aus node_modules und die Fehlersammlung ein
   await page.goto('./?ueberblick=1&ueberblickhalten=60');
   await page.waitForFunction(() => document.getElementById('boot')?.classList.contains('done'), null, { timeout: 30_000 });
-  await page.waitForFunction(() => document.body.classList.contains('hm-ueberblick'), null, { timeout: 15_000 })
-    .catch(() => test.skip(true, 'kein Ueberblicksflug in dieser Fassung'));
+  // Kein stilles Überspringen (W2-35): ?ueberblick=1 muss den Überblicksflug zeigen
+  await page.waitForFunction(() => document.body.classList.contains('hm-ueberblick'), null, { timeout: 15_000 });
   await page.evaluate(() => {
     window.__ende = null;
     window.hafenmeister.on('ueberblick:ende', (d) => { window.__ende = d; });
@@ -182,7 +183,7 @@ test('Handy quer: Startansicht zeigt den Hafen gross und mittig', async ({ page,
     const q = (k) => ys[Math.floor((ys.length - 1) * k)];
     return { n: ys.length, p10: q(0.1), p50: q(0.5), p90: q(0.9) };
   });
-  test.skip(r.n < 10, 'Liegeplaetze nicht auswertbar');
+  expect(r.n, 'Liegeplaetze im Bild (kein stilles Überspringen, W2-35)').toBeGreaterThanOrEqual(10);
   const pz = (v) => `${Math.round(v * 100)} %`;
   expect(r.p90 - r.p10, `Liegeplaetze nur ${pz(r.p90 - r.p10)} der Hoehe: Hafen zu klein`).toBeGreaterThan(0.16);
   expect(r.p50, `Liegeplaetze bei ${pz(r.p50)} der Hoehe`).toBeGreaterThan(0.4);

@@ -31,10 +31,54 @@ async function sperreCdn(page, problems) {
   });
 }
 
+// Fester Zufall (W2-35): Startwert aus dem Testnamen, auf allen Geräten gleich. Mit HM_ZUFALL=n
+// lässt sich ein Fehlschlag mit genau diesem Zufall wiederholen (der Wert steht im Bericht).
+export function zufallFuer(name) {
+  let h = 2166136261;
+  for (let i = 0; i < name.length; i++) { h ^= name.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) || 1;
+}
+
+// Ersetzt Math.random in der Seite durch mulberry32 mit festem Startwert, bevor ein Skript des Spiels läuft.
+// Damit sind Spielstand-Seed (state.js nimmt Math.random, wenn kein Seed kommt), Ankünfte, Gelände ohne
+// ?gelaende= und Stegbild in jedem Lauf gleich. Die Bildrate bleibt Zufall der Maschine.
+function zufallSkript(start) {
+  let a = start >>> 0;
+  Math.random = function zufall() {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Lange Reihen (viele Küsten, viele Seeds): im PR-Check eine gleichmäßig verteilte Auswahl, nachts und mit
+// HM_ALLES=1 alle. So bleibt jeder Browser-Job unter 20 Minuten, und die volle Reihe läuft trotzdem jede Nacht.
+export const ALLES = process.env.HM_ALLES === '1';
+export function auswahl(liste, n) {
+  if (ALLES || liste.length <= n) return liste;
+  if (n <= 1) return liste.slice(0, 1);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(liste[Math.round(i * (liste.length - 1) / (n - 1))]);
+  return out;
+}
+
 // Fixture: jede Seite sammelt Fehler. Am Ende jedes Tests muss die Liste leer sein.
 export const test = base.extend({
   // Echte Pixeldichte des Geraets (aus playwright.config.mjs); Tests laufen sonst mit Dichte 1.
   echteDichte: [1, { option: true }],
+  // Fester Zufall je Test (siehe zufallFuer). Ein Test, der echten Zufall braucht: test.use({ festerZufall: false }).
+  festerZufall: [true, { option: true }],
+  zufall: [async ({ page, festerZufall }, use, testInfo) => {
+    if (!festerZufall) { await use(null); return; }
+    const start = Number(process.env.HM_ZUFALL) || zufallFuer(testInfo.titlePath.slice(1).join(' › '));
+    testInfo.annotations.push({ type: 'zufall', description: `HM_ZUFALL=${start}` });
+    await page.addInitScript(zufallSkript, start);
+    await use(start);
+    if (testInfo.status !== testInfo.expectedStatus) {
+      console.log(`Fester Zufall dieses Tests: HM_ZUFALL=${start} (wiederholen: cd tests && HM_ZUFALL=${start} npx playwright test ${testInfo.titlePath[0]}:${testInfo.line} --project=${testInfo.project.name})`);
+    }
+  }, { auto: true }],
   // Name des Projekts (handy, tablet, ...). Damit kann test.skip(({ projekt }) => ...) auf Ebene
   // von Datei oder describe überspringen, bevor die Fixture game das Spiel lädt.
   // eslint-disable-next-line no-empty-pattern -- Playwright verlangt hier die Objekt-Schreibweise
@@ -187,4 +231,17 @@ export async function kameraRuhig(page, timeout = 10_000) {
       !s.x && !s.y && !s.yaw && !s.pitch;
   }, null, { timeout, polling: 50 });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+// Knopf ohne Playwrights Warten auf ein ruhiges Element auslösen (W2-35, Welle 1 zr C6). Bei 1 bis 2 Bildern je
+// Sekunde wartet locator.click() sonst bis zum Zeitlimit, weil sich die Leisten in jedem Bild bewegen. Nur für
+// Vorbereitung und Prüfskripte; wo die Bedienung selbst geprüft wird, locator.click() oder tap() nehmen.
+export async function drueckeDirekt(page, selector) {
+  const ok = await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    el.click();
+    return true;
+  }, selector);
+  if (!ok) throw new Error(`drueckeDirekt: ${selector} nicht gefunden`);
 }

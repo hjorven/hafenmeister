@@ -13,8 +13,12 @@ const laeufe = fs.readdirSync(DIR).filter((f) => /^ergebnis-.*\.json$/.test(f)).
 if (!laeufe.length) { console.error('Keine ergebnis-*.json in ' + DIR); process.exit(1); }
 
 // Erwartung aus tools/balance.mjs (--spieler zeitraffer, Median, docs/balancing.md "Rechnung und Spiel"):
-// Tag, an dem die Stufe erreicht ist. Stand PR 361 mit Bauabschnitten: Stufen 5 / 15 / 21 / 24 / 27 / 14 Tage, zusammen 105
-const ERWARTET = { 2: 6, 3: 21, 4: 42, 5: 66, 6: 93, ziel: 105 };
+// Tag, an dem die Stufe erreicht ist. Stand PR 361 mit Bauabschnitten: Stufen 5 / 15 / 21 / 24 / 27 / 14 Tage, zusammen 105.
+// Stufe 7 bis 9 (W2-35, Welle 1 zr C5): `balance.mjs --spieler zeitraffer --langzeit 2 --laeufe 20` vom 23.12.2026
+// (Abschluss Tag 107, Stufe 7 drei und Stufe 8 25 Tage danach) und docs/balancing.md "Stufe 9 Werfthafen" (50 Tage danach).
+// Mit Stufe 0 (lauf.cjs --stufe0 an) zählt die Erwartung ab dem Tag, an dem Stufe 1 beginnt; Stufe 0 selbst
+// dauert laut `balance.mjs --stufe0` (geschickt) 5 Spieltage, rund 20 min bei 1x.
+const ERWARTET = { 1: 5, 2: 6, 3: 21, 4: 42, 5: 66, 6: 93, ziel: 105, 7: 110, 8: 132, 9: 157 };
 const ART = {
   land: 'Boot fährt über Land (Strand, Gelände)',
   steg: 'Boot fährt durch Steg oder Kai',
@@ -44,16 +48,21 @@ for (const R of laeufe) {
   md.push(`- Ergebnis: ${R.ende}`, `- Dauer: ${R.dauerMin} min Echtzeit, ${R.bilder.length} Bilder, ${R.nahbilder.length} Nahbilder`);
   md.push(`- Ende: Stufe ${letzt.stufe}, Tag ${letzt.tag}, Geld ${Math.round(letzt.geld ?? 0)} €, Ruf ${(letzt.ruf ?? 0).toFixed(2)}, Gäste gesamt ${letzt.gaeste}, abgewiesen ${letzt.abgewiesen}`, '');
 
+  // Mit Stufe 0 beginnt Stufe 1 erst an ihrem Ende: die Erwartung ab Stufe 2 verschiebt sich um so viele Tage
+  const s1 = R.stufe0 ? R.stufen.find((s) => s.stufe === 1) : null;
+  const versatz = s1 ? s1.tag - 1 : 0;
+  const erwartet = (k) => (ERWARTET[k] == null ? null : k === 1 ? (R.stufe0 ? ERWARTET[1] : null) : ERWARTET[k] + versatz);
+  if (R.stufe0) md.push(`Start in Stufe 0 "Ein Poller am Strand"${s1 ? `, Stufe 1 ab Tag ${s1.tag}` : ', Stufe 0 nicht beendet'}. Erwartungen ab Stufe 2 sind um ${versatz} Tage verschoben.`, '');
   md.push('### Aufstieg', '', '| Stufe | erreicht an Tag | Erwartung (balance.mjs) | Echtzeit |', '|---|---|---|---|');
-  for (const s of R.stufen) md.push(`| ${s.stufe} | ${s.tag} | ${ERWARTET[s.stufe] ?? '-'} | ${Math.floor(s.w / 60)} min ${s.w % 60} s |`);
+  for (const s of R.stufen) md.push(`| ${s.stufe} | ${s.tag} | ${erwartet(s.stufe) ?? '-'} | ${Math.floor(s.w / 60)} min ${s.w % 60} s |`);
   const ziel = v.find((x) => x.ziel?.ok);
-  md.push(`| Ziel Stufe 6 | ${ziel ? ziel.tag : 'nicht erreicht'} | ${ERWARTET.ziel} | |`, '');
+  md.push(`| Ziel Stufe 6 | ${ziel ? ziel.tag : 'nicht erreicht'} | ${erwartet('ziel')} | |`, '');
   if (letzt.stufe < 6 || !ziel) {
     const fehlt = letzt.ziel ? `Ziel fehlt: ${letzt.ziel.fehlt.join(', ')} (Besuche ${letzt.ziel.besuche}, offene Plätze ${letzt.ziel.offen})` : `Aufstieg fehlt: ${(letzt.aufstieg || []).join(', ')}`;
     md.push(`Stand am Ende: ${fehlt}.`, '');
   }
   for (const s of R.stufen) {
-    const e = ERWARTET[s.stufe];
+    const e = erwartet(s.stufe);
     if (e && (s.tag < e * 0.4 || s.tag > e * 2)) fehlerliste.push({ geraet: R.geraet, art: 'Aufstieg', text: `Stufe ${s.stufe} an Tag ${s.tag} erreicht, balance.mjs erwartet etwa Tag ${e}. Spiel im Browser und Balancing-Werkzeug laufen auseinander.` });
   }
 

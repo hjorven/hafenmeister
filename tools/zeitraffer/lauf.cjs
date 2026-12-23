@@ -16,6 +16,8 @@
 //   --danach 10        bei --bis 7 oder höher: Lauf endet so viele Spieltage nach dem Erreichen der Stufe
 //   --gelaende n / --seed s / --stegbild n / --landbild n   werden an die Adresse gehängt (?gelaende=n usw.)
 //   --revier nordsee   neuer Hafen an der Nordsee wie über "Neues Spiel" (Nordsee frei, Startgeld aus Ruf 4 Anker)
+//   --stufe0 an|aus    neues Ostsee-Spiel beginnt mit Stufe 0 "Ein Poller am Strand" wie bei jedem Spieler (Standard an;
+//                      aus = alter Start mit fertigem Steg A). Nur mit --stufe 1 und an der Ostsee; Begrüßung übersprungen.
 //   --web web          Ordner mit dem Spiel (Standard web/ im Repo)
 //   --out dir          Ausgabeordner (Standard /tmp/zeitraffer: Bilder, ergebnis-<gerät>.json)
 //
@@ -23,6 +25,8 @@
 // Münze sofort, kauft jeden Morgen das Sinnvollste, spart auf die nächste Stufe und baut sie wie ein
 // Mensch über das Bauen-Menü aus (game.bauen, bei mehreren Bauabschnitten einer je Morgen).
 // Boote fahren selbst ein (Selbst-Einfahren nach 8 s), der Bot weist nichts zu.
+// In Stufe 0 spielt er wie tools/balance.mjs --stufe0 "geschickt": verleiht das Ruderboot, nimmt jede Münze,
+// kauft Planken und Boxen, sobald das Geld reicht, und weist wartende Gäste der ersten passenden Box zu.
 
 const fs = require('fs');
 const path = require('path');
@@ -43,7 +47,11 @@ const OUT = path.resolve(opt('out', path.join(require('os').tmpdir(), 'zeitraffe
 // Saisonlänge für die Speicherprüfung (economy.js zeit.saisonTage, 16 seit PR 331)
 const SAISON = 16;
 const REVIER = opt('revier', 'ostsee');
-const EXTRA = ['gelaende', 'seed', 'stegbild', 'landbild'].filter((k) => opt(k) != null).map((k) => `&${k}=${opt(k)}`).join('');
+// Stufe 0 gibt es nur bei einem neuen Ostsee-Spiel. Unter Playwright (navigator.webdriver) ist sie sonst aus
+// (features/anfang-regeln.js stufe0Standard), darum immer ausdrücklich an oder aus.
+const STUFE0 = opt('stufe0', 'an') !== 'aus' && START <= 1 && REVIER === 'ostsee';
+const EXTRA = ['gelaende', 'seed', 'stegbild', 'landbild'].filter((k) => opt(k) != null).map((k) => `&${k}=${opt(k)}`).join('')
+  + (STUFE0 ? '&stufe0=an&stufe0gruss=aus' : '&stufe0=aus');
 
 function ladePlaywright() {
   for (const p of [path.join(REPO, 'tests', 'node_modules', '@playwright', 'test'), 'playwright', '@playwright/test']) {
@@ -83,6 +91,8 @@ function serve(root) {
 const BOT = () => {
   const G = window.hafenmeister; const S = G.sim; if (!S) return null;
   const W = window.__zr ||= { tag: -1, kaeufe: [], schritte: 0 };
+  // Regeln der Stufe 0 für die Dinge am Bollerwagen (game.anfang kennt nur ding(id), nicht die Liste)
+  if (!W.R0p) W.R0p = import('./js/features/anfang-regeln.js').then((m) => { W.R0 = m; }).catch(() => {});
   // Der Bot läuft als Ticker im Spiel, also in Spielzeit: jeden Schritt kassieren, jeden Spieltag einkaufen.
   // So spielt er bei jedem Tempo gleich (tools/balance.mjs kauft ebenfalls jeden Tag).
   if (!W.ticker) W.ticker = G.onTick((dt) => {
@@ -112,6 +122,30 @@ const BOT = () => {
     }
     const st = S.state; const r = S.ctx.rules;
     for (const b of Object.values(st.boats)) if (b.pendingFee > 0) S.collect(b.id);
+    // Stufe 0 (P98): kein Bauen-Menü, kein Büro. Erst wenn sie vorbei ist, kauft der Bot wie sonst.
+    const A0 = G.anfang;
+    if (A0?.aktiv?.()) {
+      const a = st.modules.anfang;
+      if (a.verleih?.gast) A0.verleihen();
+      for (const mu of [...(a.muenzen ?? [])]) if (st.clock - mu.seit > 2) A0.muenze(mu.nr);
+      if (st.phase === 'day') {
+        for (let k = A0.naechsterKauf(); k && st.money >= k.kosten; k = A0.naechsterKauf()) {
+          const r0 = A0.kaufen();
+          W.kaeufe.push({ art: 'anfang-' + k.art, id: k.nr ?? k.fuer ?? null, kosten: k.kosten, ok: !!r0?.ok, tag: st.day, stufe: 0 });
+          if (!r0?.ok) break;
+        }
+        for (const d of W.R0?.dinge?.(st) ?? []) {
+          if (!d.geht || st.money <= d.kosten + 10) continue;
+          const r0 = A0.ding(d.id);
+          W.kaeufe.push({ art: 'anfang-ding', id: d.id, kosten: d.kosten, ok: !!r0?.ok, tag: st.day, stufe: 0 });
+        }
+      }
+      for (const b of S.waitingBoats()) {
+        const f = S.fittingBerths?.(b.id) ?? [];
+        if (f.length) S.assign(b.id, f[0].id ?? f[0]);
+      }
+      return;
+    }
     if (st.phase !== 'day') S.collectAll(true);
     if (st.day !== W.tag && st.phase === 'day') {
       W.tag = st.day;
@@ -189,7 +223,7 @@ const BOT = () => {
   const rg = S.regionGoal();
   const ev = G.events?.current;
   return {
-    t: G.time, tag: st.day, phase: st.phase, stufe: st.stage, geld: st.money, ruf: S.reputation(), gaeste: st.guests,
+    t: G.time, tag: st.day, phase: st.phase, stufe: G.anfang?.aktiv?.() ? 0 : st.stage, geld: st.money, ruf: S.reputation(), gaeste: st.guests,
     stufenGaeste: st.stageGuests, wartend: S.waitingBoats().length, liegend: S.mooredBoats().length, buero: st.office,
     ziel: rg.active ? { ok: rg.ok, fehlt: rg.missing, besuche: rg.visits, offen: rg.openBerths, done: rg.done } : null,
     aufstieg: S.canAdvanceStage().missing ?? [],
@@ -358,7 +392,7 @@ if (require.main !== module) return;
   page.on('response', (r) => { if (r.status() >= 400) fehlendeDateien.push({ wann: ort(), url: r.url(), status: r.status() }); });
 
   const query = `?testtempo=${TEMPO}${START > 1 ? `&stufe=${START}` : ''}${EXTRA}`;
-  R = { geraet: GERAET, tempo: TEMPO, query, start: new Date().toISOString(), commit: null,
+  R = { geraet: GERAET, tempo: TEMPO, query, stufe0: STUFE0, start: new Date().toISOString(), commit: null,
     verlauf: [], kaeufe: [], stufen: [], bilder: [], logbuch: {}, treffer: { land: {}, steg: {}, fest: {}, ueberlapp: {}, haengt: {}, pulk: {}, lange: {}, sim: {} }, jeBoot: { land: {}, steg: {} },
     nahbilder: [], speichern: [], wetter: {}, leistung: [], ende: null };
   try { R.commit = fs.readFileSync(path.join(WEB, 'version.txt'), 'utf8').trim(); } catch { /* lokal */ }
