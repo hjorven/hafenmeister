@@ -178,3 +178,45 @@ test('Alte Spielstände laufen mit den Stufe-0-Regeln genau wie ohne (V30)', () 
   assert.equal(serialize(mit.state), serialize(ohne.state));
   assert.equal(mit.state.modules?.anfang, undefined);
 });
+
+// ---------------------------------------------------------------- Welle 2 (W2-19)
+
+test('W2-19: Box zählt als belegt, solange ihr Gast noch ablegt (s01 F3)', () => {
+  const { state } = welt(11);
+  state.money = 1000;
+  while (A.kaufen(state).ok) { /* Steg fertig bauen */ }
+  const boxen = state.modules.anfang.boxen;
+  assert.equal(boxen.length, A.startBoxen().length);
+  assert.equal(A.gaesteDa(state), 0);
+  // Drei liegen, einer legt gerade ab (departBoat hat ihn schon aus state.boats gelöscht)
+  boxen.slice(1).forEach((id, i) => { state.berths[id] = `g${i}`; state.boats[`g${i}`] = { id: `g${i}`, status: 'moored', berthId: id }; });
+  state.leaving = { [boxen[0]]: { boatId: 'weg', elapsed: 0, at: 0, off: true } };
+  assert.equal(A.gaesteDa(state), boxen.length, 'die ablegende Box ist nicht frei');
+  delete state.leaving[boxen[0]];
+  assert.equal(A.gaesteDa(state), boxen.length - 1);
+  // Wer an der Boje wartet, braucht auch eine Box
+  state.boats.w = { id: 'w', status: 'waiting', berthId: null };
+  assert.equal(A.gaesteDa(state), boxen.length);
+});
+
+test('W2-19: In Stufe 0 wünschen Gäste nichts, was man nicht bauen kann (s01 F16)', () => {
+  const { state, ctx } = welt(5);
+  const gesehen = new Map();
+  spiele(state, ctx, { bis: 1800, ende: (s) => { for (const b of Object.values(s.boats)) if (A.aktiv(s)) gesehen.set(b.id, b.wishes?.length ?? 0); return !A.aktiv(s); } });
+  assert.ok(gesehen.size > 0, 'es kamen Gastboote');
+  for (const [id, n] of gesehen) assert.equal(n, 0, `Boot ${id} hat Wünsche in Stufe 0`);
+});
+
+test('W2-19: Der erste Spieltag regnet nie (cozy C1)', async () => {
+  const { createScheduler } = await import('../web/js/events/scheduler.js');
+  let regenSonst = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const s = createScheduler({ seed });
+    const w = s.weather(1);
+    assert.equal(w.rain, 0, `Seed ${seed}`);
+    assert.ok(w.sun >= 0.8, `Seed ${seed}: Sonne ${w.sun}`);
+    if (s.weather(2).rain > 0) regenSonst++;
+  }
+  assert.ok(regenSonst > 0, 'an späteren Tagen regnet es weiter');
+});
+
