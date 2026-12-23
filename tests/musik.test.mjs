@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMEN, BESETZUNG, teilLesen, akkordBei, notenNummer, akkord } from '../web/js/audio/themen.js';
-import { waehleThema, besetzung, planeStueck, dichteAus, tageszeitAus, zufall, MusikMaschine, PAUSE } from '../web/js/audio/musik.js';
+import { waehleThema, besetzung, planeStueck, dichteAus, tageszeitAus, zufall, MusikMaschine, PAUSE, tageszeitReihum } from '../web/js/audio/musik.js';
 
 const TAGESZEITEN = ['morgen', 'mittag', 'abend', 'nacht', 'sturm', 'fest'];
 
@@ -236,4 +236,42 @@ test('Maschine: ruhiger Abend schaltet ohne Pause in die warme Fassung', () => {
     if (m.stueck?.thema?.ruhig) wurdeRuhig = true;
   }
   assert.ok(wurdeRuhig, 'warme Fassung im selben Stück');
+});
+
+test('Vorspulen (W2-30): Tageszeit wechselt kein Stück, Abend und Nacht kommen reihum dran', () => {
+  // reine Wahl: unter den gesehenen Tageszeiten die am längsten nicht gespielte, sonst die jetzige
+  assert.equal(tageszeitReihum('mittag', [], {}), 'mittag');
+  assert.equal(tageszeitReihum('mittag', ['morgen', 'abend', 'nacht'], { mittag: 5, morgen: 3, abend: 1 }), 'nacht');
+  assert.equal(tageszeitReihum('morgen', ['abend'], { morgen: 9, abend: 2 }), 'abend');
+  assert.equal(tageszeitReihum('morgen', ['abend'], { morgen: 1, abend: 2 }), 'morgen');
+
+  // Maschine bei 8x: ein Spieltag dauert rund 37 s, der Abend 4 s
+  const ctx = stummerKontext();
+  const m = new MusikMaschine(ctx, {}, { rng: zufall(11) });
+  m.setTempo(8);
+  m.setLage({ meer: 'ostsee', tageszeit: 'morgen', stufe: 6, boote: 20 });
+  const tag = (t) => { const r = t % 37; return r < 12 ? 'morgen' : r < 31 ? 'mittag' : r < 33 ? 'abend' : 'nacht'; };
+  const themen = new Set();
+  let t = 0;
+  let schnitte = 0;
+  for (; t < 1500; t += 0.05) {
+    ctx.currentTime = t;
+    m.setLage({ tageszeit: tag(t) });
+    if (m.wechsel) schnitte++;
+    m.tick(t);
+    if (m.stueck) themen.add(m.stueck.thema.id);
+  }
+  assert.equal(schnitte, 0, 'bei 8x beendet die Tageszeit kein Stück');
+  for (const tz of ['morgen', 'mittag', 'abend', 'nacht']) assert.ok(themen.has(tz), `${tz} gespielt (${[...themen]})`);
+
+  // Sturm beendet auch bei 8x das Stück
+  m.jetztSpielen(); m.tick(t); m.setLage({ wetter: 'sturm' });
+  assert.equal(m.wechsel, true);
+
+  // bei 1x bleibt alles wie bisher: Abend beginnt, Stück endet am Abschnitt
+  const m1 = new MusikMaschine(stummerKontext(), {}, { rng: zufall(3) });
+  m1.setLage({ meer: 'ostsee', tageszeit: 'mittag', stufe: 3 });
+  m1.jetztSpielen(); m1.tick(0);
+  m1.setLage({ tageszeit: 'abend' });
+  assert.equal(m1.wechsel, true);
 });
