@@ -91,3 +91,62 @@
 }
 
 .hm-audio-jetzt[hidden] { display: none; }
+
+/* ---- W2-30: Kopf mit Schalter und Kreuz, Regler bleiben im Rahmen, Feld passt in jede Höhe ---- */
+.hm-audio-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hm-audio-kopf .hm-audio-mute {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hm-audio-kopf .hm-zu { margin: 0; }
+
+.hm-audio-regler {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Der Griff des Reglers soll nicht über den Rahmen ragen: Spalte darf schrumpfen, Spur mit Innenabstand */
+.hm-audio-row { grid-template-columns: 5.5em minmax(0, 1fr); }
+.hm-audio-row input[type="range"] { min-width: 0; box-sizing: border-box; }
+
+#hm-audio-popover {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 64px - 8px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hm-neu #hm-audio-popover {
+  max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - 6px - var(--hm-unten));
+  width: min(300px, calc(100vw - 2 * var(--hm-rand)));
+}
+
+.hm-neu .hm-audio-row input[type="range"] { padding: 0 4px; }
+
+/* Handy quer und flache Fenster: zwei Spalten, links Schalter und Musik, rechts die vier Regler */
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-neu #hm-audio-popover { width: min(560px, calc(100vw - 2 * var(--hm-rand) - var(--hm-safe-left, 0px) - var(--hm-safe-right, 0px))); }
+  #hm-audio-popover.hm-audio-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-areas: "kopf regler" "musik regler";
+    grid-template-rows: auto 1fr;
+    column-gap: 14px;
+    row-gap: 6px;
+    align-items: start;
+  }
+  #hm-audio-popover .hm-audio-kopf { grid-area: kopf; }
+  #hm-audio-popover .hm-audio-regler { grid-area: regler; gap: 2px; }
+  #hm-audio-popover .hm-audio-musik { grid-area: musik; flex-wrap: wrap; align-items: flex-start; }
+  #hm-audio-popover .hm-audio-row,
+  #hm-audio-popover .hm-audio-row input[type="range"] { min-height: 36px; height: 36px; }
+  #hm-audio-popover .hm-audio-row { grid-template-columns: 4.6em minmax(0, 1fr); gap: 6px; }
+}
