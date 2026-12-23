@@ -187,15 +187,34 @@ export function muenzenZeigen(v) {
     // ui/gesten.js laesst eingestrichene Muenzen noch zur Kasse fliegen
     setTimeout(() => m.parent?.remove(m), spaet);
   }
-  game.onTick(() => {
+  // Beim Festmachen zeigt ui/vorschau.js gut 4 s lang die Wunsch-Symbole mit Haken über dem Boot (eine Ebene über
+  // der Leinwand). Die Münze stand dahinter und war halb verdeckt (Welle 1 anlegen C3): so lange steht sie über
+  // der Reihe (Höhe in Bildpunkten umgerechnet) und sinkt danach weich auf ihre Höhe.
+  const WUNSCH_REIHE_MS = 4600, WUNSCH_REIHE_PX = 74;
+  const _p = new THREE.Vector3();
+  function meterJePixel(p) {
+    const cam = game.camera?.camera, bildH = game.camera?.screenH ?? innerHeight;
+    if (!cam || !(bildH > 0)) return 0;
+    if (cam.isOrthographicCamera) return (cam.top - cam.bottom) / (cam.zoom || 1) / bildH;
+    const d = cam.position.distanceTo(p);
+    return (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov || 45) / 2)) / (cam.zoom || 1) / bildH;
+  }
+  game.onTick((dt) => {
     const t = game.time;
+    const jetzt = performance.now();
     for (const [id, m] of muenzen) {
       if (m.userData.eingestrichen) continue;
       const e = boats.get(id);
       if (!e) { entferneMuenze(id); continue; }
       const a = e.anim;
-      const h = Math.max(2.2, (a.model.userData.iconHeight ?? a.info.length * 0.35) + 0.8);
-      m.position.set(a.model.position.x, h + Math.sin(t * 2 + id) * 0.15, a.model.position.z);
+      const ikon = a.model.userData.iconHeight ?? a.info.length * 0.35;
+      let h = Math.max(2.2, ikon + 0.8);
+      if (m.userData.reiheBis > jetzt) {
+        const reihe = Math.max(1.4, ikon + 1.2);
+        h = Math.max(h, reihe + WUNSCH_REIHE_PX * meterJePixel(_p.set(a.model.position.x, reihe, a.model.position.z)));
+      }
+      m.userData.h = m.userData.h == null ? h : m.userData.h + (h - m.userData.h) * Math.min(1, (dt || 0.016) * 6);
+      m.position.set(a.model.position.x, m.userData.h + Math.sin(t * 2 + id) * 0.15, a.model.position.z);
       m.rotation.y = t * 2.2;
       const k = Math.min(1, (t - m.userData.t0) * 3);
       m.scale.setScalar(Math.max(0.01, k * groesse(id) * (1 + Math.max(0, 0.25 - (t - m.userData.t0)) * 2)));
@@ -220,6 +239,9 @@ export function muenzenZeigen(v) {
     if (e?.muenzeWartet && amPlatz(e.anim)) {
       e.muenzeWartet = false;
       zeigeMuenze(d.id);
+      // hat das Boot Wünsche, zeigt ui/vorschau.js jetzt die Reihe mit Haken: Münze darüber
+      const m = muenzen.get(d.id);
+      if (m && game.sim?.state?.boats?.[d.id]?.wishes?.length) m.userData.reiheBis = performance.now() + WUNSCH_REIHE_MS;
       // P96 (V06): nach der kurzen Ruhe springt die Münze mit einem leisen Klang auf (nur im Bild, nicht bei 8x)
       const a = e.anim;
       if (!(game.speed > 3) && game.boatAnim?.imBild?.(a.x, a.z, a.info?.length ?? 6) !== false) {
