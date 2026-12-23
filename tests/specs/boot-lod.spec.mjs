@@ -174,7 +174,9 @@ test.describe('Detailstufen der Boote', () => {
       window.__lodBoot = a;
       const d = g.bootLod.pruefDaten(a);
       let teil = null;
-      a.model.traverse((o) => { if (!teil && o.isMesh && o.visible && o.name !== 'lod-treffer' && o.material?.isMeshLambertMaterial) teil = o; });
+      // Ein Teil, das wirklich zu sehen ist: auch alle Eltern sichtbar (Segelboote haben z. B. versteckte gesetzte Segel)
+      const sichtbar = (o) => { for (let p = o; p && p !== a.model; p = p.parent) if (!p.visible) return false; return true; };
+      a.model.traverse((o) => { if (!teil && o.isMesh && sichtbar(o) && o.name !== 'lod-treffer' && o.material?.isMeshLambertMaterial) teil = o; });
       teil.visible = false;
       return d.teile;
     });

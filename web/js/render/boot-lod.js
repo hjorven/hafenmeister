@@ -829,14 +829,14 @@ export function init(game) {
   function fahrbild(rec, stufe, dt, backen = true) {
     const a = rec.anim;
     if (!rec.fahrbild || rec.fahrStufe !== stufe) {
-      if (backen) { fahrbildBacken(rec, stufe); verbraucht(); }
+      if (backen) { gemessen(() => fahrbildBacken(rec, stufe)); }
       return;
     }
     rec.fahrT += dt;
     // Treffkasten an: ein Boot kann erst nach dem Backen antippbar werden (userData.pick)
     if (!rec.treffer || !(rec.treffer.layers.mask & 1)) trefferAn(rec, true);
     if (!backen) return;
-    if (fahrKennung(a.model, rec.treffer) !== rec.fahrSig) { fahrbildBacken(rec, stufe); verbraucht(); return; }
+    if (fahrKennung(a.model, rec.treffer) !== rec.fahrSig) { gemessen(() => fahrbildBacken(rec, stufe)); return; }
     // nur die Lage hat sich bewegt (Großbaum, Segel): kann warten, bis die dringenden Fälle gebacken sind
     if (rec.fahrT >= FAHR_NEU) lageNeu.push([rec, stufe]);
   }
@@ -844,7 +844,7 @@ export function init(game) {
   function lagenNachholen() {
     for (const [rec, stufe] of lageNeu) {
       if (!budget()) break;
-      if (rec.fahrbild && rec.fahrStufe === stufe && fahrPose(rec.anim.model) !== rec.fahrPose) { fahrbildBacken(rec, stufe); verbraucht(); }
+      if (rec.fahrbild && rec.fahrStufe === stufe && fahrPose(rec.anim.model) !== rec.fahrPose) { gemessen(() => fahrbildBacken(rec, stufe)); }
     }
     lageNeu.length = 0;
   }
@@ -872,16 +872,19 @@ export function init(game) {
   }
 
   // --- Zeitbudget für Backen je Durchgang ------------------------------------------------------
-  let backStart = 0;
-  let backUeber = false;
+  // Gezählt wird nur die Zeit des Backens selbst, nicht die übrige Arbeit des Durchgangs: auf langsamen
+  // Rechnern kostet schon das Durchgehen aller Boote mehr als das Budget, dann würde nie mehr gebacken.
+  let backZeit = 0;
   let gebacken = 0;
-  function budget() {
-    if (backUeber) return false;
-    if (performance.now() - backStart > BACK_MS) { backUeber = true; return false; }
-    return true;
+  function budget() { return backZeit < BACK_MS; }
+  function gemessen(fn) {
+    const t0 = performance.now();
+    fn();
+    backZeit += performance.now() - t0;
+    gebacken++;
   }
   let gesammeltZahl = 0;
-  function verbraucht() { gebacken++; }
+
 
   // --- Ebbe und Flut: gesammeltes Boot mit dem Wasser heben, ohne neu zu backen -------------------
   // Das Modell ist versteckt und wird von boat-anim.js nicht bewegt (lodRuht). Seine Höhe folgt hier dem
@@ -953,8 +956,7 @@ export function init(game) {
     if (bewegt) { camAlt.copy(cam.position); camYawAlt = rig.yaw ?? 0; }
     const tickT = Math.min(seit, 1);
     zuletztGeprueft = jetzt;
-    backStart = jetzt;
-    backUeber = false;
+    backZeit = 0;
     leereWeg(jetzt);
     const boote = game.boatAnim?.boats ?? [];
     const da = new Set(boote);
@@ -972,12 +974,14 @@ export function init(game) {
       const soll = stufeVon(px, rec.gesammelt ? rec.stufe : rec.klein);
       if (soll > 0 && ruhig(a)) {
         if (!rec.gesammelt) {
-          // kein Budget mehr: dieses Bild noch als echtes Modell (oder Fahrbild), beim nächsten Durchgang sammeln
-          if (!budget()) {
+          // kein Budget mehr: dieses Bild noch als echtes Modell (oder Fahrbild), beim nächsten Durchgang sammeln.
+          // Ausnahme: ein Boot, das nur zum Neubacken kurz frei war (rec.spaeter), kommt sofort zurück. Das ist
+          // selten (Zustandswechsel wie Bändchen oder Flagge) und darf nicht hinter einem frisch gefüllten Hafen warten.
+          if (!budget() && !rec.spaeter) {
             if (rec.fahrbild) { fahrbild(rec, soll, tickT, false); rec.klein = soll; }
             continue;
           }
-          fahrbildWeg(rec); zeigeAlle(rec); rec.klein = 0; sammeln(rec, soll); verbraucht(); gesammeltZahl++;
+          fahrbildWeg(rec); zeigeAlle(rec); rec.klein = 0; gemessen(() => sammeln(rec, soll)); gesammeltZahl++;
         }
         else {
           // Zustand geändert (Bändchen, Flagge)? Kurz warten, bis Animationen fertig sind, dann neu backen
