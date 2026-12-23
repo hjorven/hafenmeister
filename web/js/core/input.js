@@ -15,6 +15,10 @@ const TILT_RAD_PER_PX = 0.0045;
 export function initInput(game) {
   const el = game.canvas;
   const cam = game.camera;
+  // Die Kamera braucht für zwei Regeln das Spiel (W2-14, docs/kamera.md): Bauten der Szene (nicht in Häuser
+  // fahren) und "Weniger Bewegung" (Fahrten springen). core/game.js legt nur das Rig an, darum hier.
+  cam.szene ??= game.scene;
+  cam.ruhig ??= () => game.ruhig?.() ?? false;
   const pointers = new Map();
   let pinchDist = 0;
   let pinchMid = null;

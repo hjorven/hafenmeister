@@ -18,7 +18,7 @@ Alle sechs bleiben im Rahmen des Plans: keine Story, keine Figuren mit Namen, ke
 Knopf „Foto“ oben (Taste `P`, `F` ist Vorspulen). Die Leisten verschwinden, unten bleibt eine kleine Leiste mit drei Knöpfen, die nach 3 Sekunden ohne Bewegung fast unsichtbar wird.
 
 - **Bild sichern:** speichert genau das Bild auf dem Schirm als PNG (`hafenmeister-JJJJ-MM-TT-HHMM.png`), kurzer weißer Blitz, auf dem Handy ein kurzes Vibrieren.
-- **Rundflug:** Die Kamera gleitet langsam seitlich über den Hafen und zoomt sanft ein und aus. Jede Berührung oder das Mausrad hält ihn an. Läuft auch in der Pause.
+- **Rundflug:** Die Kamera kreist langsam um den Hafen (eine Runde in zweieinhalb Minuten), der ganze Hafen bleibt im Bild, sanft ein- und ausgezoomt. Jede Berührung oder das Mausrad hält ihn an. Läuft auch in der Pause. Beim Verlassen des Fotomodus fährt die Kamera zurück zur Ansicht davor (W2-14, docs/kamera.md).
 - **Zurück** oder `Escape`: alles wie vorher.
 
 Ereignisse für andere Module: `foto:an`, `foto:aus`, `foto:bild` (Ton-Thread: Auslöser-Klick). Schnittstelle: `game.foto.an()`, `game.foto.aus()`, `game.foto.bildSichern()`, `game.foto.aktiv`.

@@ -322,15 +322,17 @@ export function init(game) {
 }
 
 // Mehrere kleine Zoomschritte statt eines Sprungs. Laeuft auch in der Pause.
-function smoothZoom(cam, factor, x, y, ms = 220) {
-  const t0 = performance.now();
+// Zeit aus performance.now() im Schritt, nicht aus dem rAF-Zeitstempel: der liegt am Bildanfang und damit oft
+// vor t0, k wurde negativ und der erste Schritt zoomte ganz heraus, der naechste ganz hinein (W2-14, Welle 1 kamera B1).
+export function smoothZoom(cam, factor, x, y, ms = 220, uhr = () => performance.now(), naechstes = requestAnimationFrame) {
+  const t0 = uhr();
   let done = 0; // bereits angewendeter Anteil (logarithmisch)
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / ms);
+  const step = () => {
+    const k = Math.min(1, Math.max(0, (uhr() - t0) / ms));
     const e = 1 - Math.pow(1 - k, 3);
     cam.zoomAt(Math.pow(factor, e - done), x, y);
     done = e;
-    if (k < 1) requestAnimationFrame(step);
+    if (k < 1) naechstes(step);
   };
-  requestAnimationFrame(step);
+  naechstes(step);
 }

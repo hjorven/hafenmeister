@@ -32,9 +32,15 @@ body.hm.foto .hud { display: none !important; }
 .hm-foto-blitz.an { opacity: .8; transition: none; }
 `;
 
-// Rundflug: Geschwindigkeit in Bildschirmbreiten pro Sekunde und Dauer einer Zoom-Welle
-const FLUG_TEMPO = 0.025;
-const ZOOM_PERIODE = 40;
+// Rundflug (W2-14, Welle 1 foto B1/N6, tagnacht F3): die Kamera kreist langsam um die Hafenmitte, statt seitlich
+// bis an den Kartenrand zu gleiten. Der Hafen (alle gebauten Plätze) bleibt immer ganz im Bild.
+const FLUG_RUNDE_S = 150;      // Sekunden für eine ganze Runde
+const FLUG_ANLAUF_S = 1.5;     // weich los und weich hin zum Hafen
+const FLUG_NEIGUNG = 40;       // Grad, schräger Blick über den Hafen
+const ZOOM_PERIODE = 40;       // Sekunden einer Zoom-Welle (± ZOOM_WELLE)
+const ZOOM_WELLE = 0.08;
+const NACHT_NAEHER = 0.75;     // Hafen schauen nachts: näher an Stege und Lichterketten
+const RAHMEN_NEU_S = 15;       // Hafen wächst (Ausbau): Rahmen so oft neu bestimmen
 const LEISTE_LEISE_NACH = 3;   // Sekunden ohne Bewegung, dann wird die Leiste fast unsichtbar
 
 export function init(game) {
@@ -80,13 +86,75 @@ export function init(game) {
   let aktiv = false;
   let flug = false;
   let flugZeit = 0;
-  let flugRichtung = 1;
   let ruhe = 0;
+  let vorFlug = null;      // Ansicht vor dem ersten Rundflug dieses Fotomodus: { ansicht, seit }
+  let rahmen = null;       // { x, z, r } Hafenmitte und größte Ausdehnung in Metern
+  let rahmenAlter = 0;
 
   function setFlug(an) {
+    an = !!an;
+    if (an && !flug) {
+      // Merken, wohin die Kamera beim Verlassen zurück soll; eine Große Ankunft schaltet den Rundflug kurz
+      // aus und wieder an (features/grosse-ankunft.js), dann bleibt die erste Ansicht
+      if (!vorFlug) vorFlug = { ansicht: game.camera.ansicht?.(), seit: performance.now() };
+      rahmen = hafenRahmen();
+      rahmenAlter = 0;
+    }
     flug = an;
     btnFlug.setAttribute('aria-pressed', String(an));
     flugZeit = 0;
+  }
+
+  // Mitte und größte Ausdehnung des gebauten Hafens (Plätze aus game.stege, sonst die Startansicht)
+  function hafenRahmen() {
+    const pts = [];
+    try {
+      const ids = game.stege?.gebaut?.()?.plaetze ?? Object.keys(game.sim?.platzZustaende?.() ?? {});
+      for (const id of ids) {
+        const p = game.stege?.platz?.(id);
+        if (p && Number.isFinite(p.x + p.z)) pts.push(p);
+      }
+    } catch { /* ohne Plätze */ }
+    const rig = game.camera;
+    if (!pts.length) {
+      const s = rig._start ?? { x: rig.target.x, z: rig.target.z, w: rig.viewWidth };
+      return { x: s.x, z: s.z, r: Math.max(60, s.w * 0.6) };
+    }
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const p of pts) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); }
+    // Durchmesser über die Diagonale: beim Kreisen liegen auch die Ecken des Hafens im Bild
+    return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, r: Math.max(60, Math.hypot(maxX - minX, maxZ - minZ) * 0.9 + 30) };
+  }
+
+  // Ein Schritt des Rundflugs: dt in echten Sekunden
+  function flugSchritt(dt) {
+    const rig = game.camera;
+    flugZeit += dt;
+    rahmenAlter += dt;
+    if (!rahmen || rahmenAlter > RAHMEN_NEU_S) { rahmen = hafenRahmen(); rahmenAlter = 0; }
+    const anlauf = Math.min(1, flugZeit / FLUG_ANLAUF_S);
+    const s = anlauf * anlauf * (3 - 2 * anlauf);
+    const neigung = Math.max(FLUG_NEIGUNG * Math.PI / 180, rig.pitchMin?.() ?? 0);
+    // Breite so, dass der Hafen (Durchmesser r) in jeder Drehung ganz im Bild ist: waagerecht r, senkrecht die
+    // halbe Tiefe unter der Bildmitte (zur Kamera hin, die kürzere Seite) mindestens r/2
+    const aspect = rig.screenW / Math.max(1, rig.screenH);
+    const halbFov = 17 * Math.PI / 180;   // halber senkrechter Bildwinkel (core/camera.js FOV 34)
+    const tiefe = Math.cos(neigung) - Math.sin(neigung) / Math.tan(neigung + halbFov);
+    let w = rahmen.r * Math.max(1, Math.tan(halbFov) * aspect / Math.max(0.1, tiefe)) * 1.1;
+    const nacht = (game.landschaft ?? game.landscape)?.licht?.zustand?.nacht ?? 0;
+    if (game.hafenSchauen?.aktiv && nacht > 0.6) w *= NACHT_NAEHER;
+    w *= 1 + ZOOM_WELLE * Math.sin((flugZeit / ZOOM_PERIODE) * Math.PI * 2);
+    // Kleines Wandern um die Mitte, damit es lebt
+    const gx = rahmen.x + rahmen.r * 0.06 * Math.sin(flugZeit * 2 * Math.PI / 53);
+    const gz = rahmen.z + rahmen.r * 0.05 * Math.sin(flugZeit * 2 * Math.PI / 37);
+    const a = (1 - Math.exp(-dt * 0.9)) * s;   // weich hin zum Hafen
+    rig.blick({
+      x: rig.target.x + (gx - rig.target.x) * a,
+      z: rig.target.z + (gz - rig.target.z) * a,
+      w: rig.viewWidth + (w - rig.viewWidth) * a,
+      pitch: rig.pitch + (neigung - rig.pitch) * a,
+      yaw: rig.yaw + s * (2 * Math.PI / FLUG_RUNDE_S) * dt,
+    });
   }
 
   function an() {
@@ -103,6 +171,10 @@ export function init(game) {
     if (!aktiv) return;
     aktiv = false;
     setFlug(false);
+    // Nach einem Rundflug weich zurück zur Ansicht davor, wenn der Spieler die Kamera seitdem nicht selbst bewegt hat
+    const v = vorFlug;
+    vorFlug = null;
+    if (v?.ansicht && !game.camera.eingriffSeit?.(v.seit)) game.camera.fahreZu?.(v.ansicht);
     document.body.classList.remove('foto');
     leiste.hidden = true;
     leiste.classList.remove('leise');
@@ -182,18 +254,7 @@ export function init(game) {
     ruhe += dt;
     if (ruhe > LEISTE_LEISE_NACH) leiste.classList.add('leise');
     if (!flug) return;
-    flugZeit += dt;
-    const rig = game.camera;
-    // Seitlich gleiten, an den Kartengrenzen umkehren
-    const x0 = rig.target.x;
-    rig.panBy(flugRichtung * FLUG_TEMPO * rig.screenW * dt, 0);
-    const b = rig.bounds;
-    if (Math.abs(rig.target.x - x0) < 1e-4 || rig.target.x <= b.minX + 1 || rig.target.x >= b.maxX - 1) {
-      flugRichtung *= -1;
-    }
-    // Sanftes Ein- und Auszoomen
-    const welle = Math.sin((flugZeit / ZOOM_PERIODE) * Math.PI * 2);
-    rig.zoomAt(1 + welle * 0.0015);
+    flugSchritt(dt);
   });
 
   game.foto = {
@@ -201,6 +262,7 @@ export function init(game) {
     get aktiv() { return aktiv; },
     get rundflugAktiv() { return flug; },
     rundflug: (ein) => setFlug(!!ein),
+    rahmen: () => rahmen ?? hafenRahmen(),   // für Tests: { x, z, r }
     leiste,   // andere Module (hafen-schauen.js) hängen hier eigene Knöpfe an
   };
 }
