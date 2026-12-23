@@ -62,13 +62,18 @@ test('Ruhe: Pause und offenes Logbuch zeichnen höchstens 30 Bilder, eine Eingab
   // darunter eigene pointermove ohne Weg, die dürfen die Ruhe nicht aufheben (PR-Check pc, 23.12.)
   const vp = page.viewportSize();
   if (vp) await page.mouse.move(vp.width / 2, vp.height / 2);
+  await page.evaluate(() => { window.__bewegt = performance.now(); });
   await page.waitForFunction(() => !!window.hafenmeister.logbuch, null, { timeout: 30_000 });
   await page.evaluate(() => window.hafenmeister.logbuch.oeffnen());
   const lage = () => page.evaluate(() => {
     const g = window.hafenmeister;
-    return { ruhe: g.ruheBilder, grund: g.grafik.ruheGrund(), letzte: g.grafik.letzteEingabe(), logbuch: g.logbuch.offen, koerper: document.body.className };
+    return { ruhe: g.ruheBilder, grund: g.grafik.ruheGrund(), letzte: g.grafik.letzteEingabe(), logbuch: g.logbuch.offen, koerper: document.body.className,
+      msSeitBewegung: Math.round(performance.now() - window.__bewegt) };
   });
-  await expect.poll(async () => { const l = await lage(); return l.ruhe === 30 ? 30 : JSON.stringify(l); }, { timeout: 6000 }).toBe(30);
+  // Die Ruhe kommt 2 s nach der letzten Eingabe (RUHE.frei). Unter Last in der CI brauchen Logbuch-Aufbau und jede
+  // Abfrage einzeln Sekunden, dann reichten 6 s nur für eine Abfrage innerhalb der 2 s (PR-Check pc 6/6, 23.12.):
+  // darum großzügig warten, msSeitBewegung zeigt im Fehlerfall, ob wirklich 2 s ohne Eingabe vergangen sind
+  await expect.poll(async () => { const l = await lage(); return l.ruhe === 30 ? 30 : JSON.stringify(l); }, { timeout: 20_000 }).toBe(30);
   await page.evaluate(() => window.hafenmeister.logbuch.schliessen());
   await expect.poll(ruhe, { timeout: 2000 }).toBe(0);
   // Die gewählte Grafik-Stufe bleibt davon unberührt
