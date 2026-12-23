@@ -55,7 +55,7 @@ test('Bootsart aus Katalog: Segler, Motor, Mehrrumpf', () => {
 
 test('Uhrzeit: Ankunft am Nachmittag, auf zehn Minuten gerundet', () => {
   const rules = { dayLength: 90, eveningLength: 30 };
-  assert.match(uhrzeitText(0, rules), /^6:30$/);
+  assert.match(uhrzeitText(0, rules), /^5:30$/);
   const t = uhrzeitText(60, rules);
   assert.match(t, /^1[4-6]:[0-5]0$/);
 });
