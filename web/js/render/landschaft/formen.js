@@ -16,7 +16,7 @@
 //   5. Automatischer Test (navigator.webdriver) oder Node: Form 1, Seed 1.
 //   6. Neues Spiel: Typ und Seed zufällig, werden gemerkt.
 
-import { TYPEN, bauen, WELT, BEREICH } from './natur.js';
+import { TYPEN, bauen, WELT, BEREICH, vorbilderGeladen, VORBILD_NR } from './natur.js';
 import { zonenRaster, seezugaenge, fahrrinneWelt, ZONE, ZONE_NAME } from './zonen.js';
 import { HAFEN } from '../../data/harbor.js';
 import { engpassQuelle, kuesteQuelle } from '../../data/kuestennamen.js';
@@ -133,7 +133,8 @@ export function seedTauglich(nr, seed) {
 /** Neuer Seed für ein neues Spiel. Mit nr: so lange der nächste, bis die Landschaft taugt (höchstens 20 Versuche). */
 export function neuerSeed(zufall = Math.random, nr = null) {
   let seed = 1 + Math.floor(zufall() * SEED_MAX);
-  if (gueltig(nr)) for (let i = 0; i < 20 && !seedTauglich(nr, seed); i++) seed = (seed % SEED_MAX) + 1;
+  // Echte Küsten ohne geladene Karten im Browser (W2-36): Seed ändert dort nur Kleinigkeiten, jeder taugt
+  if (gueltig(nr) && (!VORBILD_NR.has(nr) || vorbilderGeladen() || typeof document === 'undefined')) for (let i = 0; i < 20 && !seedTauglich(nr, seed); i++) seed = (seed % SEED_MAX) + 1;
   return seed;
 }
 
@@ -163,6 +164,14 @@ try {
     form = formBauen(aktiv.nr, aktiv.seed);
   }
 } catch { /* Form 1 */ }
+/** Muss vor dem ersten Bau die Karte einer echten Küste laden (W2-36)? Dann vorbilder-laden.js. */
+export function brauchtVorbild() { return VORBILD_NR.has(aktiv.nr) && !vorbilderGeladen(); }
+/** Karte der echten Küste fehlt (Netz weg): auf Küste 1 ausweichen, bevor jemand baut. */
+export function ohneVorbildWeiter(err) {
+  console.warn('Karte der echten Küste fehlt, Küste 1 statt', aktiv.nr, err);
+  aktiv = { nr: 1, seed: 1, quelle: 'standard' };
+  form = formBauen(1, 1);
+}
 
 /**
  * Ausschnitt, der den Charakter der Form zeigt: Hafen, Einfahrt und alle Landmarken der Form

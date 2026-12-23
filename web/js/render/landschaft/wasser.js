@@ -4,6 +4,7 @@
 // Kein Spiegeln, keine Brechung: läuft auch auf schwachen Handys.
 import * as THREE from 'three';
 import { punkt, BEREICH, KERN, PLAN_M, AUSSEN } from './gelaende.js';
+import { lauf } from './schritte.js';
 
 const U = PLAN_M;
 const TIEFE_MAX = 8;   // Meter, die in der Textur abgebildet werden
@@ -20,6 +21,11 @@ export const FERN = AUSSEN;
 
 /** Tiefentextur: R = Wassertiefe (0..8 m), G = 0 Binnensee bis 1 offene See. B: Bereich in Planeinheiten. */
 export function baueTiefentextur(region, stufe, schritt, B = BEREICH) {
+  return lauf(tiefentexturSchritte(region, stufe, schritt, B));
+}
+
+/** Wie baueTiefentextur, hält nach jeder Zeile an (W2-36, verteilter Neubau, schritte.js). */
+export function* tiefentexturSchritte(region, stufe, schritt, B = BEREICH) {
   const nx = Math.ceil((B.x1 - B.x0) / schritt) + 1;
   const ny = Math.ceil((B.y1 - B.y0) / schritt) + 1;
   const daten = new Uint8Array(nx * ny * 4);
@@ -42,6 +48,7 @@ export function baueTiefentextur(region, stufe, schritt, B = BEREICH) {
       daten[k] = Math.round(Math.min(1, Math.min(deckel, Math.max(0, -p.h)) / TIEFE_MAX) * 255);
       daten[k + 1] = Math.round(p.see * 255);
     }
+    yield;
   }
   for (let n = 0; n < offen.length; n += 2) {
     const i = offen[n], j = offen[n + 1];

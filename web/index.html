@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Hafenmeister">
   <title>Hafenmeister</title>
+  <!-- Vor den rund 320 modulepreload-Links (W2-36): sonst ist der Puffer der Ladezeiten nach 250 Einträgen voll,
+       und Ladebild und Offline-Sicherung (save/pwa.js) sähen nicht alle Dateien. Hash in _headers (CSP). -->
+  <script>performance.setResourceTimingBufferSize && performance.setResourceTimingBufferSize(2000);</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -28,6 +31,7 @@
   <link rel="stylesheet" href="css/ui-pc.css">
   <link rel="stylesheet" href="css/ui-tablet.css">
   <link rel="stylesheet" href="css/ui-phone.css">
+  <link rel="stylesheet" href="css/ladebild.css">
   <script type="importmap">
   {
     "imports": {
@@ -58,7 +62,16 @@
     </footer>
 
     <section id="card" hidden></section>
-    <div id="boot" class="boot">Hafenmeister lädt …</div>
+    <div id="boot" class="boot">
+      <div class="hm-lade">
+        <p class="hm-lade-titel">Hafenmeister</p>
+        <figure class="hm-lade-bild" hidden><img alt="Dein Hafen beim letzten Speichern"><figcaption></figcaption></figure>
+        <div class="hm-lade-bahn" role="progressbar" aria-label="Spiel lädt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="hm-lade-boot"></span></div>
+        <p class="hm-lade-text">Hafen lädt …</p>
+      </div>
+    </div>
   </div>
+  <!-- Ladebild (W2-36): klassisches Skript, läuft vor den Modulen -->
+  <script src="js/ladebild.js"></script>
 </body>
 </html>
