@@ -4,11 +4,12 @@ Stand: 15.11.2026, nach Paket P17 Teil 2 (neuer Tagesablauf: Tag 270 s plus 30 s
 
 ## Wo die Zahlen liegen
 
-**Eine Quelle:** Jede Zahl, die das Spiel braucht, steht in `web/js/data/economy.js` (`ECONOMY`). Andere Dateien haben keine eigenen Zahlen mehr (Paket P06):
+**Eine Quelle:** Jede Zahl, die das Spiel braucht, kommt aus `web/js/data/economy.js` (`ECONOMY`). Andere Dateien haben keine eigenen Zahlen mehr (Paket P06). Seit Welle 2 (W2-01) setzt `economy.js` `ECONOMY` nur noch zusammen; die Zahlen stehen in Teildateien `web/js/data/zahlen/<abschnitt>.js`, je Abschnitt eine (Dateiname = Schlüssel: `zahlen/flottillen.js` ist `ECONOMY.flottillen`). So können mehrere Pakete gleichzeitig Zahlen ändern, ohne sich in einer Datei zu treffen:
 
 | Datei | Inhalt | Gehört |
 |---|---|---|
-| `web/js/data/economy.js` | alle Spielzahlen: Zeit, Preise, Wünsche, Ruf, Stufen und Ziele, Stegprojekte, Bauwerke, Hafenbüro, Services, Ereignisse, Warten, Tagestörn, Stammgäste, Dauerlieger, Tagesziele | Balancing |
+| `web/js/data/economy.js` | setzt `ECONOMY` aus den Teildateien zusammen (nur Importe und Schlüssel, in der bisherigen Reihenfolge) | Balancing |
+| `web/js/data/zahlen/<abschnitt>.js` | alle Spielzahlen, je Abschnitt eine Datei mit `export default`: Zeit, Preise, Wünsche, Ruf, Stufen und Ziele, Stegprojekte, Bauwerke, Hafenbüro, Services, Ereignisse, Warten, Tagestörn, Stammgäste, Dauerlieger, Tagesziele und so weiter | das Paket, das den Abschnitt hält; sonst Balancing |
 | `web/js/data/rules.js` | `rulesFromEconomy(E)`: baut aus `ECONOMY` die Regeln für `sim.js`, ohne eigene Zahlen. `RULES = rulesFromEconomy(ECONOMY)` | Balancing |
 | `web/js/data/services.js` | nur Namen, Texte und Lage der Services; `SERVICES` fügt sie mit `ECONOMY.services` zusammen | Services |
 | `web/js/data/events.js` | nur Texte und Wetterbild der Ereignisse; `EVENTS`, `YEAR`, `SCHEDULE` kommen aus `ECONOMY.ereignisse` und `ECONOMY.zeit` | Ereignisse |
@@ -18,7 +19,7 @@ Stand: 15.11.2026, nach Paket P17 Teil 2 (neuer Tagesablauf: Tag 270 s plus 30 s
 | `tests/regeln.mjs` | gemeinsamer Aufbau für alle Regeltests: echter Hafen, `RULES` aus `ECONOMY`, Testboote | Balancing |
 | `tests/balance.test.mjs`, `tests/zahlen.test.mjs`, `tests/spieltag.test.mjs` | Daten passen zu `harbor.js`, Spielzeit im Zielkorridor, `docs/zahlen.md` aktuell, ein ganzer Spieltag mit festem Startwert | Balancing |
 
-Wer eine Zahl braucht, die noch fehlt, trägt sie in `economy.js` ein und liest sie über `rulesFromEconomy` (Spielregeln) oder direkt aus `ECONOMY` (Module), statt sie im Code festzulegen. Danach `node tools/zahlen.mjs --schreiben`. Die höchste Stufe im Spiel (`rules.maxStage`) ist die höchste Stufe in `ECONOMY.stufen`, derzeit 6.
+Wer eine Zahl braucht, die noch fehlt, trägt sie in die passende Teildatei `zahlen/<abschnitt>.js` ein (ein neuer Abschnitt bekommt eine neue Teildatei plus je eine Import- und Schlüsselzeile in `economy.js`) und liest sie über `rulesFromEconomy` (Spielregeln) oder direkt aus `ECONOMY` (Module), statt sie im Code festzulegen. Danach `node tools/zahlen.mjs --schreiben`. Die höchste Stufe im Spiel (`rules.maxStage`) ist die höchste Stufe in `ECONOMY.stufen`, derzeit 6.
 
 **Feldnamen:** In `economy.js` deutsch (`kosten`, `abStufe`, `wirkung`), in `sim.js` englisch (`cost`, `fromStage`). Die Übersetzung steht an genau einer Stelle, in `data/rules.js`. Ausnahme: die Wirkung der Ereignisse (`arrivalFactor` und so weiter) heißt wie die Felder, die `sim.js` liest.
 

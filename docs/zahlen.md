@@ -1,7 +1,7 @@
 # Spielzahlen
 
 Erzeugt aus `web/js/data/economy.js` mit `node tools/zahlen.mjs --schreiben`. Nicht von Hand ändern:
-Zahlen in economy.js ändern und die Datei neu schreiben. `tests/zahlen.test.mjs` meldet, wenn sie veraltet ist.
+Zahlen in der Teildatei `web/js/data/zahlen/<abschnitt>.js` ändern und die Datei neu schreiben. `tests/zahlen.test.mjs` meldet, wenn sie veraltet ist.
 
 ## Zeit
 

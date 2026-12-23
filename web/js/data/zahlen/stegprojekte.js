@@ -1,0 +1,46 @@
+// ECONOMY.stegprojekte: Teil der Spielzahlen, zusammengesetzt in web/js/data/economy.js.
+// Einheiten und Regeln: Kopf von economy.js und docs/balancing.md.
+
+export default [
+  { id: 'a-haken',      stufe: 1, name: 'Haken an Steg A',          kosten: 80,
+    plaetze: ['A01', 'A02', 'A12', 'A13'] },
+  { id: 'a-knick',      stufe: 2, name: 'Steg A verlängern',        kosten: 220,
+    plaetze: ['A07', 'A08', 'A09', 'A10', 'A11'] },
+  { id: 'b-steg',       stufe: 2, name: 'Steg B',                   kosten: 200,
+    plaetze: ['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B19', 'B20'] },
+  { id: 'b-lang',       stufe: 2, name: 'Steg B verlängern',        kosten: 630,
+    plaetze: ['B09', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B21', 'B22'] },
+  { id: 'b-tkopf',      stufe: 2, name: 'T-Kopf an Steg B',         kosten: 270,
+    plaetze: ['B17', 'B18', 'B27', 'B28', 'B35', 'B36'] },
+  { id: 'a-ausbau',     stufe: 3, name: 'Steg A ausbauen',          kosten: 990,
+    plaetze: ['A14', 'A15', 'A16', 'A17', 'A18', 'A19'] },
+  { id: 'c-steg',       stufe: 3, name: 'Hauptsteg C',              kosten: 2200,
+    plaetze: ['C01', 'C02', 'C03', 'C04', 'C05', 'C06'] },
+  { id: 'c-lang',       stufe: 3, name: 'Hauptsteg C verlängern',   kosten: 3200,
+    plaetze: ['C07', 'C08', 'C09', 'C10', 'C11', 'C12', 'C15'] },
+  { id: 'c-tkopf',      stufe: 3, name: 'T-Kopf an Steg C',         kosten: 1500,
+    plaetze: ['C13', 'C14', 'C23', 'C24'] },
+  { id: 'c-knick',      stufe: 4, name: 'Hauptsteg C mit Knick',    kosten: 5400,
+    plaetze: ['C16', 'C17', 'C18', 'C19', 'C20', 'C21', 'C22'] },
+  { id: 'c-stich',      stufe: 4, name: 'Stichsteg an C',           kosten: 2700,
+    plaetze: ['CS01', 'CS02', 'CS03', 'CS04'] },
+  { id: 'd-lang',       stufe: 4, name: 'Schwimmsteg D verlängern', kosten: 4700,
+    plaetze: ['D07', 'D08', 'D09', 'D10'] },
+  { id: 'd-stirn',      stufe: 4, name: 'Stirnplatz an D',          kosten: 1800,
+    plaetze: ['D11', 'D19'] },
+  { id: 'kai-lang',     stufe: 5, name: 'Kai verlängern',           kosten: 15000,
+    plaetze: ['K02', 'K03'] },
+  { id: 'd-gabel',      stufe: 5, name: 'Gabelung an Steg D',       kosten: 11000,
+    plaetze: ['D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18'] },
+  { id: 'b-neu',        stufe: 5, name: 'Steg B verlängern',        kosten: 4000,
+    plaetze: ['B29', 'B30', 'B31', 'B32', 'B33', 'B34'] },
+  // P59, D9: Yachtsteg im tiefen Wasser vor der Westmole, zwei Plätze längsseits für große Yachten
+  // und Traditionssegler (XL). Mehr XL-Plätze bringen mehr XL-Gäste (A10).
+  { id: 'yachtsteg',    stufe: 6, name: 'Yachtsteg',                kosten: 13500,
+    plaetze: ['Y01', 'Y02'] },
+  // P70, Stufe 7: Steg E im Yachthafen Ost wächst nach Norden, am Kopf zwei Plätze längsseits für XL
+  { id: 'e-lang',       stufe: 7, name: 'Steg E verlängern',        kosten: 38000,
+    plaetze: ['E07', 'E08', 'E09', 'E10', 'E11', 'E12', 'E13', 'E20', 'E21', 'E22', 'E23', 'E24', 'E25', 'E26'] },
+  { id: 'e-kopf',       stufe: 7, name: 'Kopf an Steg E',           kosten: 32000,
+    plaetze: ['E27', 'E28'] },
+];
