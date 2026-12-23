@@ -47,6 +47,8 @@ const teilNamen = (teile) => F.ordne(teile).map((t) => F.TEIL_TEXTE[t].name);
 const wannText = (tage) => (tage <= 0 ? 'Heute' : tage === 1 ? 'Morgen' : tage === 2 ? 'Übermorgen' : `In ${tage} Tagen`);
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'hafenfest', rang: MELDUNG_VORRANG });
   if (typeof document === 'undefined') return;
   const api = await regelnBereit(game);
   // Der Ereignisplaner (events/events.js) ist ein Modul vor uns, steht aber erst nach dem Laden sicher
@@ -86,7 +88,6 @@ export async function init(game) {
   game.on('event:end', () => setTimeout(pruefeAufbau, 0));
   game.on('sim:evening', () => setTimeout(pruefeAufbau, 0));
   game.on('sim:dayStart', () => setTimeout(pruefeAufbau, 0));
-  game.on('spielstand-geladen', () => setTimeout(pruefeAufbau, 50));
   game.on('sim:change', (e) => { if (e?.reason === 'load') setTimeout(pruefeAufbau, 50); });
   setInterval(pruefeAufbau, 1500);
 
@@ -361,7 +362,6 @@ export async function init(game) {
 
   game.on('sim:change', () => { if (!panel.hidden) zeichne(); });
   game.on('sim:dayStart', () => { if (!panel.hidden) zeichne(); });
-  game.on('spielstand-geladen', schliessen);
   game.on('foto', schliessen);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) schliessen(); });
   panel.addEventListener('pointerdown', (e) => e.stopPropagation());

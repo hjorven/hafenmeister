@@ -76,7 +76,6 @@ export function abgleichen(v) {
     game.boatsVisible = true;
     game.emit('sim:change', {});
   });
-  game.on('spielstand-geladen', () => setTimeout(() => abgleich(true), 0));
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') abgleich(true); });
   game.on('stufe', () => { if (v.bojenStufe) abgleich(); });
   game.on('winter:uebersprungen', () => abgleich(true, true));

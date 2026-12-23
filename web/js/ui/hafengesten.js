@@ -40,6 +40,9 @@ const zufall = (a, b) => a + Math.random() * (b - a);
 const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'fernglas', rang: 58 });
+  game.meldungen?.art?.({ id: 'moewen-tipp', rang: 21 });
   const { THREE } = game;
   if (!THREE || !game.scene || !game.canvas || !game.camera) return;
   const canvas = game.canvas;

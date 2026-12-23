@@ -1816,7 +1816,6 @@ export function init(game, options = {}) {
   // Revier (P89): Spielstand vor Adresse, wie die Ereignisse
   const revierJetzt = () => game.state?.region ?? game.region?.id ?? 'ostsee';
   game.on('region', () => audio.setRevier(revierJetzt()));
-  game.on('spielstand-geladen', () => audio.setRevier(revierJetzt()));
   game.on('sim:change', (e) => { if (e?.reason === 'load') audio.setRevier(revierJetzt()); });
   audio.setRevier(revierJetzt());
   hafenKlaenge(game);

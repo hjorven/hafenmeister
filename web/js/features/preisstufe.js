@@ -39,6 +39,8 @@ function el(tag, attrs = {}, ...kids) {
 const bild = (name, g = 24) => { try { return pixelBild(name, g); } catch { return null; } };
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'preisstufe', rang: MELDUNG_VORRANG });
   if (typeof document === 'undefined') return;
   const api = await regelnBereit(game);
   P.haengeEin(api.addHook);
@@ -231,7 +233,6 @@ export async function init(game) {
   game.on('stufe', () => setTimeout(vielleichtFragen, 6000));
   game.on('sim:preisstufe', () => { karteZu(); tafel3d?.aktualisiere(); });
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') { karteZu(); setTimeout(() => tafel3d?.aktualisiere(), 50); } });
-  game.on('spielstand-geladen', () => setTimeout(() => tafel3d?.aktualisiere(), 50));
 
   // ------------------------------------------------------------ Tafel im Hafen (3D)
   let tafel3d = null;

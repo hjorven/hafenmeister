@@ -13,7 +13,6 @@ export const welt = (px, py) => ({ x: px * U, z: -py * U });
 // außerhalb der Karte. Rechtsverkehr: ostwärts auf der Landseite, westwärts weiter draußen.
 // Ab Stufe 3 biegen die kleinen Bahnen vor der Einfahrt nach Norden ab, damit sie in der Startansicht
 // zu sehen sind und trotzdem Reede, Ankerflächen und Fahrrinne im Osten frei lassen.
-export const SEE_X = 440;            // nur noch für Prüfungen: so weit reicht die Karte höchstens nach Osten
 // Beide Küsten ziehen nach Norden (Westen ab x -360 Land, Osten ab x 460). Die Boote kommen und gehen
 // darum längs der Küsten von Norden, bei y 760 weit außerhalb jeder Ansicht und auf freiem Wasser.
 // Damit sich nichts kreuzt, biegen die landnahen (südlichen) Bahnen weiter außen ab.

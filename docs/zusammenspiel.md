@@ -141,12 +141,12 @@ Server für alle Werkzeuge: `bash tools/build-pages.sh && (cd tests && node serv
 | 1 | Hilfe "Zeit": "Kommt ein Boot an die Boje, schaltet 8x von selbst zurück." Seit Jorvens Entscheidung vom 14.11. bremst nichts mehr automatisch | alle | Text sagt jetzt: Das Tempo bleibt, bis du selbst ein anderes wählst; nur Bauen und Spielstand halten die Zeit kurz an. Am PC zusätzlich G für 8x und die Leertaste (`features/hilfe.js`) |
 | 2 | Hilfe "Tagesziele": "Links stehen drei kleine Ziele, die etwas Geld bringen". Tatsächlich wählt man eins von drei, und die Belohnung ist Geld, Bau-Gutschein, Deko oder Ruf | alle | Text an das Spiel angepasst |
 | 3 | Logbuch: Die vier Reiter (Boote, Chronik, Erfolge, Geschichten) passen hochkant nicht in eine Zeile; der vierte war halb unter dem Schließen-Kreuz, ohne Hinweis, dass man seitlich schieben kann | Handy hoch | Reiter brechen hochkant in eine zweite Zeile um (`css/logbuch.css`) |
-| 4 | Baumenü am Tablet hochkant fast bildschirmhoch (bis 927 von 1138 px): Bauplätze und Preisschilder waren nicht zu sehen | Tablet hoch | höchstens halbe Bildhöhe wie am Handy; Hafen und Schilder bleiben darüber sichtbar (`css/oberflaeche.css`) |
+| 4 | Baumenü am Tablet hochkant fast bildschirmhoch (bis 927 von 1138 px): Bauplätze und Preisschilder waren nicht zu sehen | Tablet hoch | höchstens halbe Bildhöhe wie am Handy; Hafen und Schilder bleiben darüber sichtbar (`css/oberflaeche/`) |
 | 5 | Ruf (öffnet das Gästebuch) nur 25 px hoch | Handy, Tablet | Trefferfläche reicht am Touchgerät über das ganze Statusschild (`css/gaestebuch.css`) |
-| 6 | Bauplätze als Punkt (wenn für ein Schild kein Platz ist) nur 22 x 22 px | Handy, Tablet | sieht gleich aus, nimmt den Finger aber auf 40 px an (`css/oberflaeche.css`, `ui/bauen.js`) |
+| 6 | Bauplätze als Punkt (wenn für ein Schild kein Platz ist) nur 22 x 22 px | Handy, Tablet | sieht gleich aus, nimmt den Finger aber auf 40 px an (`css/oberflaeche/`, `ui/bauen/`) |
 | 7 | Tagesabschluss: Blättern-Pfeile 34 x 34 px | Handy hoch und quer, Tablet 36 px | 40 x 40 (`css/tagesabschluss.css`) |
-| 8 | Einstellungen "Boote fahren selbst ein": Normal, Langsam, Nie 36 px hoch | Handy | 40 px (`css/oberflaeche.css`) |
-| 9 | Baumenü: Reiter 38 px, "Rückgängig (10 s)" 32 px, Zeilen quer 36 px | Handy, Tablet, quer | Reiter 40, Rückgängig 40 (man hat nur 10 s), Zeilen quer 40 (`ui/bauen.js`, `css/ui-phone.css`) |
+| 8 | Einstellungen "Boote fahren selbst ein": Normal, Langsam, Nie 36 px hoch | Handy | 40 px (`css/oberflaeche/`) |
+| 9 | Baumenü: Reiter 38 px, "Rückgängig (10 s)" 32 px, Zeilen quer 36 px | Handy, Tablet, quer | Reiter 40, Rückgängig 40 (man hat nur 10 s), Zeilen quer 40 (`ui/bauen/`, `css/ui-phone.css`) |
 | 10 | Statistik am ersten Tag: zwei große leere gelbe Kästen ohne Erklärung | alle | Ein Satz, bis die ersten Boote zahlen (`ui/statistik.js`) |
 | 11 | Tagesziel-Karten trennen kurze Wörter ("Wunsch Es-sen") | Handy | Silbentrennung erst ab Wörtern mit 8 Buchstaben (`features/tagesziele.js`) |
 | 12 | Doku `ui/oberflaeche.md`: Menü-Liste ohne Tagesabschluss, Statistik, Hilfe, Einstellungen, Gästebuch, Logbuch; Tastenliste ohne G, K, N, J, T, R, V; Satz "Ziffern bleiben in der Systemschrift" (seit PR 282 falsch) | Doku | nachgezogen |
@@ -195,7 +195,7 @@ Stand 21.11.2026, Thread "Unnötige Ausbauten je Küste finden". Jorvens Frage v
 | Tiefenkarte Stufe 2 und 3 je Küste (Land, flaches Wasser, offene See, geschütztes Wasser) | Rechnung über `gelaende.js punkt()` | 15 Küsten, Seed 1 |
 | Stufe 6 mit allen Services im laufenden Spiel: Steht jedes Gebäude an Land, jede Anlage am Wasser, jede Pier im tiefen Wasser? | `?stufe=6&services=alle&gelaende=N&seed=1`, Übersicht, PC | 15 Küsten |
 | Erreichen die Besuchsschiffe der Services (Kreuzfahrtschiff, Korvette, Minenjagdboot, Traditionssegler, Ausflugsschiff) ihre Pier ohne Land? | `node tools/grossschiffe/pruefen.cjs --kuesten 1-15 --seeds 1,3` | 15 Küsten x 2 Seeds |
-| Hängt die Wirkung eines Ausbaus im Code von der Küste ab? | Lesen: `data/economy.js`, `sim.js`, `ui/bauen.js`, `render/services*.js` | alle Bauten |
+| Hängt die Wirkung eines Ausbaus im Code von der Küste ab? | Lesen: `data/economy.js`, `sim.js`, `ui/bauen/`, `render/services*.js` | alle Bauten |
 
 ### Ergebnis: der Durchstich
 

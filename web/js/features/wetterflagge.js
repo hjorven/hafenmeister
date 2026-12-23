@@ -130,7 +130,6 @@ export async function init(game) {
   for (const n of ['weather', 'event:announce', 'event:start', 'event:end', 'event:loaded', 'day:start']) game.on(n, aktualisiere);
   game.on('stufe', lage);
   game.on('landschaft:geaendert', () => setTimeout(lage, 0));
-  game.on('spielstand-geladen', () => { lage(); aktualisiere(); });
 
   // Antippen des Masts öffnet den Wetterbericht
   game.on('tap', ({ pick } = {}) => {

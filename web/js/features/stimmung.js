@@ -283,7 +283,6 @@ export function init(game) {
     if (d?.reason === 'load' || d?.reason === 'new') { abendTag = null; loeschen({ sofort: true }); for (const el of [...noten]) el.remove(); }
     aufbauen();
   });
-  game.on('spielstand-geladen', () => { abendTag = null; loeschen({ sofort: true }); aufbauen(); });
 
   // ------------------------------------------------------------------ Serie und Akkord
   const ebene = document.createElement('div');

@@ -16,7 +16,7 @@
   const spiel = new URL('../', hier);
   const antwort = await fetch(new URL('index.html', spiel), { cache: 'no-cache' });
   let html = await antwort.text();
-  // Pixelify Sans kommt aus css/oberflaeche.css der Spielseite (fonts/, selbst gehostet), nicht von Google Fonts.
+  // Pixelify Sans kommt aus css/oberflaeche/ der Spielseite (fonts/, selbst gehostet), nicht von Google Fonts.
   const zusatz =
     "<base href='" + spiel.href + "'>" +
     "<link rel='stylesheet' href='" + new URL('css/pixel.css', hier).href + "'>";

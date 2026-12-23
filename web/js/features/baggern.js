@@ -19,6 +19,8 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { RANG } from '../ui/bauen/hilfen.js';
+import { num1 } from '../ui/bauen-rat.js';
 
 export const REGELN = ECONOMY.baggern ?? null;
 export const KEY = (steg) => `${sim.DREDGE_PREFIX}${steg}`;
@@ -271,6 +273,35 @@ export function haengeEin(addHook, wetter = null) {
 const FARBE = { tief: '#123a66', geist: '#2a6fd1', rand: '#ffffff', ponton: '#5b5f66', deck: '#8a6d3b', kabine: '#e0b12c', arm: '#d39a1c', dach: '#3c3f45', schlamm: '#6b5a3a', schute: '#40464f' };
 
 export async function init(game) {
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
+  game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
+    // Stege ausbaggern (P29): tieferes Wasser fuer Boote mit mehr Tiefgang
+    const liste = (w) => (w.length <= 1 ? w.join('') : `${w.slice(0, Math.min(w.length, 3) - 1).join(', ')} und ${w[Math.min(w.length, 3) - 1]}`);
+    return (game.baggern?.angebote?.() ?? []).map((a) => {
+      const sname = HAFEN.stege?.[a.steg] ?? `Steg ${a.steg}`;
+      const namen = [...new Set(a.neu.map((t) => t.typ))];
+      const n = a.plaetze.length;
+      return {
+        key: `baggern:${a.steg}`, art: 'steg', nachruesten: 'baggern', baggern: true, steg: a.steg, id: `baggern-${a.steg}`,
+        name: a.name, kosten: a.kosten, gesperrt: null, ohneSchild: true, vermisst: a.flach,
+        fertigTitel: `${sname} ist ausgebaggert`,
+        fertigText: `${n === 1 ? 'Ein Platz ist' : `${n} Plätze sind`} jetzt mindestens ${num1(a.tiefe)} m tief. Der Bagger arbeitet noch kurz, die tiefe Rinne bleibt.`,
+        kurz: `${num1(a.tiefe)} m tief`,
+        nutzen: [
+          `An ${a.zuFlach === a.alle ? (a.alle === 1 ? 'diesem Platz' : `allen ${a.alle} Plätzen`) : `${a.zuFlach} von ${a.alle} Plätzen`} ist das Wasser zu flach für ${liste(namen)}. Danach ${namen.length === 1 ? 'hat es' : 'haben sie'} an jedem Platz genug Wasser unter dem Kiel.`,
+          `${n === 1 ? 'Ein Platz wird' : `${n} Plätze werden`} mindestens ${num1(a.tiefe)} m tief, genug für Boote bis ${num1(a.bisTiefgang)} m Tiefgang.`,
+          a.spaeter ? `Mit Ausbaustufe ${a.spaeter} wird es hier ohnehin so tief.` : 'Neue Plätze an diesem Steg sind gleich mit tief.',
+        ],
+        ort: () => plaetzeOrt(a.plaetze),
+        geist: () => game.baggern?.geist?.(a.steg),
+        bedarf: () => {
+          const f = game.baggern?.flach?.(a.steg) ?? 0;
+          return f ? `Zuletzt ${f === 1 ? 'fuhr ein Boot' : `fuhren ${f} Boote`} weiter, ${f === 1 ? 'das' : 'die'} an ${sname} nur zu wenig Wasser unter dem Kiel ${f === 1 ? 'hatte' : 'hatten'}.` : null;
+        },
+        kaufen: () => game.baggern.kaufen(a.steg),
+      };
+    });
+  }, { rang: RANG.baggern });
   const schnittstelle = game.baggern = { angebote: () => [], kaufen: () => ({ ok: false }), geist: () => null, flach: () => 0 };
   const api = await regelnBereit(game);
   const st = () => api.state;

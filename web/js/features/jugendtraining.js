@@ -25,6 +25,7 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { VORRANG } from '../ui/meldungen.js';
 
 export const JT = ECONOMY.jugendtraining ?? null;
 export const TRAINER_ID = 'jugend-trainer';
@@ -273,19 +274,11 @@ export function haengeEin(addHook, opts = {}) {
   ];
 }
 
-/** Text zum Grund eines Ausfalls. */
-export const AUSFALL = {
-  sturm: 'Sturm: Das Jugendtraining fällt heute aus.',
-  wind: 'Zu viel Wind für die Optis: Das Jugendtraining fällt heute aus.',
-  regatta: 'Heute ist Regatta, der Club hat kein Training.',
-  keineBox: 'Das Trainerboot hatte keine Box: Das Training ist ausgefallen.',
-  abgesagt: 'Das Jugendtraining ist für heute abgesagt.',
-  spaet: 'Das Jugendtraining ist ausgefallen.',
-};
-
 // ------------------------------------------------------------------ Browser
 
 export async function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'jugend', rang: VORRANG.jugend ?? 58 });
   if (!JT) return;
   await regelnBereit(game);
   const api = game.sim;

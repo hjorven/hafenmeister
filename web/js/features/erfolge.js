@@ -58,6 +58,8 @@ const anzahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const zahlText = (n) => (n >= 10000 ? n.toLocaleString('de-DE') : String(n));
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'erfolg', rang: VORRANG.erfolg ?? 30 });
   const st = () => game.sim?.state ?? null;
   const ctx = () => game.sim?.ctx ?? null;
 
@@ -122,7 +124,6 @@ export function init(game) {
   game.on('wochenziel:erreicht', () => extra('woche'));
   game.on('event:end', (e) => { const ev = e?.event; if ((typeof ev === 'object' ? ev?.id : ev) === 'sturm') extra('sturm'); });
   for (const n of ['logbuch:neu', 'stammgast:neu', 'bauen:gebaut', 'services:gebaut', 'stufe', 'besucher:neu', 'postkarte:neu']) game.on(n, bald);
-  game.on('spielstand-geladen', () => { ruhig = true; offeneMeldungen.length = 0; schliesseMeldung(); bald(); dingeAufbauen(); });
 
   function verkuende(e) {
     const hf = regelnVon(st());

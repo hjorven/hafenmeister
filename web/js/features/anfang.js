@@ -742,7 +742,6 @@ export async function init(game) {
   game.on('sim:built', () => sichtbarkeit());
   game.on('stege', () => { const alt = lageSig; berechneLage(); if (lageSig !== alt) baueTeile(); });
   game.on('region', () => setTimeout(() => { lage = null; lageSig = ''; baueTeile(); }, 0));
-  game.on('spielstand-geladen', () => setTimeout(() => { schildSig = ''; ladeKanus(); zeichne(); sichtbarkeit(); game.services?.neuZeichnen?.(); kasseAbgleichen(); grussZeigen(); }, 0));
   game.on('ueberblick:ende', () => setTimeout(grussZeigen, 400));
   try { game.landscape?.beiNeubau?.(() => { lage = null; lageSig = ''; baueTeile(); }); } catch { /* ohne Landschaft */ }
   // Antippen ins Leere schließt den Laden

@@ -514,7 +514,6 @@ export function init(game) {
     else zeigeZettel(b);
     game.audio?.sfx?.(b.rekord && b.besterTag?.summe > 0 ? 'fertig' : 'kasse');
   });
-  game.on('spielstand-geladen', () => { schliesse(); zettel.hidden = true; heute = []; });
   game.on('foto', () => schliesse());
 
   // Uhr: echte Zeit, damit die Karte auch bei Pause und Vorspulen gleich lange bleibt

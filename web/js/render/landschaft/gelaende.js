@@ -27,16 +27,6 @@ export { BEREICH } from './natur.js';
 export const AUSSEN = { x0: -1600, x1: 1600, y0: -1600, y1: 1400 };
 export const KERN = { x0: -420, x1: 430, y0: -200, y1: 470 };
 
-/** Planeinheiten -> Weltmeter. */
-export function ausPlan(px, py) {
-  return { x: px * PLAN_M, z: -py * PLAN_M };
-}
-
-/** Weltmeter -> Planeinheiten. */
-export function inPlan(x, z) {
-  return { px: x / PLAN_M, py: -z / PLAN_M };
-}
-
 // ------------------------------------------------------------------ Rauschen
 
 function hash2(ix, iy, seed) {

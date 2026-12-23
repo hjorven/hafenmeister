@@ -6,6 +6,11 @@
 //   game.meldungen.fertig(id)            Meldung ist weg
 //   game.meldungen.darf(id)              true, wenn diese Meldung jetzt stehen darf
 //   Ereignis 'meldungen:wechsel'         ein Wunsch kam oder ging: jetzt neu fragen
+//   game.meldungen.art({ id, rang, budget })  Andockstelle (Welle 2, W2-01): jedes Modul meldet seine
+//                                        Meldungsart in init selbst an, mit Grund-Vorrang rang (wie VORRANG) und
+//                                        budget (wie viele Plätze des Meldungsbudgets sie braucht, Standard 1).
+//                                        wunsch(id) ohne Vorrang nimmt dann rang. arten() listet alle Arten,
+//                                        unbekannt() die ids, die einen Wunsch ohne angemeldete Art hatten.
 // Fenster, die andere Module öffnen (Feier, Kartenwahl der Tagesziele, Tagesabschluss-Karte), zählen
 // von selbst als Meldung mit ihrem Vorrang, solange sie sichtbar sind (FENSTER unten).
 //
@@ -46,29 +51,18 @@ export const VORRANG = {
   logbuch: 22,         // ui/logbuch.js, neues Bootsmodell im Logbuch (kurz)
   wissen: 21,          // features/hafenwissen.js, neu im Hafenwissen: Signalflagge, Seezeichen, Licht, Knoten (kurz, P49)
   gaestebuch: 20,      // ui/gaestebuch.js, Bewertung eines Boots außerhalb des Bildes (kurz)
-  bautipp: 10,         // ui/bauen.js, "Als Nächstes" (hält dieses Modul selbst, solange #bau-tipp nicht hidden ist)
+  bautipp: 10,         // ui/bauen/, "Als Nächstes" (hält dieses Modul selbst, solange #bau-tipp nicht hidden ist)
 };
 
 /**
- * Meldungsbudget (P94, Spielidee Abschnitt 6, docs/meldungen.md): Alle Arten von Meldungen, die es gibt, je mit der
- * id, unter der sie bei der Ordnung anfragen (wunsch, anmelden, FENSTER, PLATZ). Eine neue Art kommt nur dazu, wenn
- * eine alte dafür zusammengelegt wird: tests/meldungen.test.mjs sucht alle ids im Code und prüft sie gegen diese
- * Liste und ihre Länge gegen BUDGET_ARTEN. Dauerlieger-, Stammgast- und Gästepost-Hinweise stehen seit P94 abends
- * in der Abendzeile des Tagesabschlusses (ui/abendzeile.js), die Art 'post' ist dafür weggefallen.
- */
-export const MELDUNGSARTEN = [
-  // Fenster
-  'feier', 'kartenwahl', 'statistik', 'abschluss', 'winter', 'auszeichnung', 'preisstufe', 'hafenfest',
-  // Entscheidungen mit Frist oder Antwort
-  'dauer', 'ereignis', 'havarie', 'funk', 'jugend', 'besucher', 'fernglas', 'hafensignal',
-  // Ankündigungen und Einstieg
-  'zettel', 'ankunft', 'spaet', 'ankuendigung', 'einstieg', 'bautipp',
-  // kleine Neuigkeiten
-  'erfolg', 'fotoauftrag', 'logbuch', 'hafenwissen', 'moewen-tipp', 'gaestebuch',
-];
-/**
- * Höchstens so viele Arten. Stand 14.12.2026: 28. P94 hat 'post' in die Abendzeile gelegt, P91 (parallel gebaut) hat
- * dafür 'hafensignal' bekommen. Nicht erhöhen: neue Art nur gegen eine alte.
+ * Meldungsbudget (P94, Spielidee Abschnitt 6, docs/meldungen.md): Es gibt höchstens BUDGET_ARTEN Arten von Meldungen.
+ * Seit Welle 2 (W2-01) meldet jedes Modul seine Art selbst an (game.meldungen.art, statt einer Liste hier). Die
+ * Prüfung zählt die Arten zur Laufzeit (tests/specs/meldungsbudget.spec.mjs) und im Code (tests/meldungen.test.mjs):
+ * jede id, die wunsch oder anmelden nutzt, braucht eine angemeldete Art, und zusammen nicht mehr als BUDGET_ARTEN.
+ * Eine neue Art kommt nur dazu, wenn eine alte dafür zusammengelegt wird. Dauerlieger-, Stammgast- und
+ * Gästepost-Hinweise stehen seit P94 abends in der Abendzeile des Tagesabschlusses (ui/abendzeile.js).
+ * Stand 14.12.2026: 28. P94 hat 'post' in die Abendzeile gelegt, P91 (parallel gebaut) hat dafür 'hafensignal' bekommen.
+ * Nicht erhöhen: neue Art nur gegen eine alte.
  */
 export const BUDGET_ARTEN = 28;
 
@@ -128,6 +122,8 @@ export function waehle(wuensche) {
 
 export function init(game) {
   const wuensche = new Map();   // id -> { id, vorrang, seit }
+  const arten = new Map();      // id -> { id, rang, budget } (game.meldungen.art)
+  const unbekannt = new Set();  // ids mit Wunsch, aber ohne angemeldete Art
   let zaehler = 0;
   let ruheBis = 0;               // bis wann (performance.now) kleine Neuigkeiten pausieren
   const uhr = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -230,7 +226,7 @@ export function init(game) {
     const knoepfe = [...document.querySelectorAll('#hm-zeit, #btn-build, #btn-collect')]
       .filter((e) => (e.id === 'hm-zeit' ? liegt(e) : sichtbar(e))).map((e) => e.getBoundingClientRect())
       .sort((x, y) => x.left - y.left);
-    // Oberkante der unteren Knöpfe für andere Tafeln (Bootskarte am Tablet hochkant steht darüber, oberflaeche.css)
+    // Oberkante der unteren Knöpfe für andere Tafeln (Bootskarte am Tablet hochkant steht darüber, oberflaeche/*.css)
     if (knoepfe.length) document.documentElement.style.setProperty('--hm-knopfkante', `${Math.round(h.bottom - Math.min(...knoepfe.map((r) => r.top)))}px`);
     let luecke = null;
     for (let i = 0; i + 1 < knoepfe.length; i++) {
@@ -295,7 +291,24 @@ export function init(game) {
     game.on?.('ready', lege);
   }
 
+  /** Meldungsart anmelden (siehe Kopf). Zweimal dieselbe id ist erlaubt (Fenster und Modul); gilt die erste. */
+  function art({ id, rang, budget = 1 } = {}) {
+    if (typeof id !== 'string' || !id) throw new Error('game.meldungen.art: id fehlt');
+    if (!Number.isFinite(rang)) throw new Error(`game.meldungen.art: rang für ${id} fehlt`);
+    if (!arten.has(id)) arten.set(id, { id, rang, budget });
+    return arten.get(id).rang;
+  }
+  // Die Arten dieses Moduls: Fenster anderer Module und Meldungen im Meldeplatz
+  for (const f of FENSTER) art({ id: f.id, rang: f.vorrang });
+  for (const p of PLATZ) art({ id: p.id, rang: p.passiv ?? VORRANG[p.id] ?? 0 });
+
   game.meldungen = {
+    art,
+    /** Alle angemeldeten Arten [{ id, rang, budget }] */
+    arten: () => [...arten.values()],
+    /** ids, die einen Wunsch hatten, ohne dass ihre Art angemeldet war */
+    unbekannt: () => [...unbekannt],
+    BUDGET_ARTEN,
     /** Der gemeinsame Meldeplatz (oder null ohne DOM) */
     platz: () => platz,
     VORRANG,
@@ -314,6 +327,11 @@ export function init(game) {
       if (platz) lege();
     },
     wunsch(id, vorrang) {
+      if (!arten.has(id) && !unbekannt.has(id)) {
+        unbekannt.add(id);
+        console.warn(`Meldung "${id}" ohne Meldungsart: im Modul in init game.meldungen.art mit dieser id und einem rang aufrufen`);
+      }
+      if (vorrang == null) vorrang = arten.get(id)?.rang ?? 0;
       const alt = wuensche.get(id);
       if (alt) { if (alt.vorrang !== vorrang) { alt.vorrang = vorrang; wechsel(); } return; }
       wuensche.set(id, { id, vorrang, seit: ++zaehler });

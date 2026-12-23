@@ -471,7 +471,6 @@ export function initHavarieBild(game) {
   });
   game.on('sim:havarie', () => setTimeout(abgleich, 0));
   const neuLaden = () => { entferneHavarist(); entferneHelfer(); laeuft = null; setTimeout(abgleich, 0); };
-  game.on('spielstand-geladen', neuLaden);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') neuLaden(); });
   // Neue Stufe oder neues Stegbild: Ort und Wege neu (der Havarist bleibt, wo er war, wenn dort Wasser ist)
   game.on('stufe', () => setTimeout(abgleich, 0));

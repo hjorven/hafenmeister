@@ -171,11 +171,16 @@ test('Anbindung an game: Zustand, deutsche Namen, Ereignisse, Gesten', async () 
   assert.deepEqual(saved, [2]); // gespeichert wird der neue Morgen
   assert.ok(game.emitted.some(([n, d]) => n === 'day:start' && d.day === 2));
 
-  // Neuer Spielstand von außen
+  // Anderer Spielstand: Laden startet die Seite neu (docs/grundgeruest.md), die Anbindung liest ihn beim
+  // Start aus dem aktiven Speicherplatz (game.spielstand.laden)
   const next = createState({ seed: 5 });
   next.stage = 3;
-  game.emit('spielstand-geladen', next);
-  assert.equal(game.state.stufe, 3);
+  const neuGestartet = fakeGame();
+  neuGestartet.spielstand = { laden: () => ({ game: JSON.parse(serialize(next)) }), speichern: () => {} };
+  await initBridge(neuGestartet);
+  assert.equal(neuGestartet.state.stufe, 3);
+  assert.equal(neuGestartet.state.seed, 5);
+  assert.ok(neuGestartet.emitted.some(([n, d]) => n === 'stufe' && d === 3));
 });
 
 test('Anbindung: Modifikatoren aus game.events und game.services', async () => {

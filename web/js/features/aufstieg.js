@@ -333,7 +333,7 @@ function sollText(z) {
 }
 
 // Kamerafahrt: dreht langsam um den Hafen, solange die Feier offen ist, und fährt danach zurück.
-// Steuert nur die öffentlichen Felder des Kamera-Rigs (target, viewWidth, yaw, pitch) wie ui/bauen.js.
+// Steuert nur die öffentlichen Felder des Kamera-Rigs (target, viewWidth, yaw, pitch) wie ui/bauen/.
 function kamerafahrt(game, { dauer = 7, drehung = 0.7, zoom = 0.85 } = {}) {
   const rig = game.camera;
   if (!rig?.target) return { ende() {} };
@@ -461,7 +461,6 @@ export async function init(game) {
   // Neuer oder anderer Spielstand ohne Neuladen der Seite (game.sim.newGame meldet sim:change mit reason 'load').
   // Ein Wechsel über das Spielstand-Menü lädt die Seite neu, dann beginnt alles von vorn.
   const neuerStand = () => { sichereChronik(st()); if (st().regionDone) starteEndlos(st(), ctx()); };
-  game.on('spielstand-geladen', neuerStand);
   game.on('sim:change', (e) => { if (e?.reason === 'load') neuerStand(); });
 
   // ------------------------------------------------------------------ Feier-Fenster
@@ -472,7 +471,6 @@ export async function init(game) {
   let schliesse = null;
   // Anderer Spielstand geladen: offene Feier gehört zum alten Stand
   const standWeg = () => { warteschlange.length = 0; schliesse?.(); };
-  game.on('spielstand-geladen', standWeg);
   game.on('sim:change', (e) => { if (e?.reason === 'load') standWeg(); });
 
   function zeige(feier) {

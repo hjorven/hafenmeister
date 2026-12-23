@@ -44,7 +44,7 @@ export async function init(game) {
   let tuerCache = new Map();
   let cacheZeit = 0;
   const leeren = () => { tuerCache = new Map(); cacheZeit = 0; };
-  for (const ev of ['build', 'stufe', 'region', 'sim:built', 'sim:stageUp', 'spielstand-geladen']) game.on(ev, leeren);
+  for (const ev of ['build', 'stufe', 'region', 'sim:built', 'sim:stageUp']) game.on(ev, leeren);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') leeren(); });
   function tuer(id) {
     const jetzt = performance.now();

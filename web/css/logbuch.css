@@ -1,5 +1,5 @@
 /* Logbuch und Hafenchronik (Roadmap P21). Wird von web/js/ui/logbuch.js geladen.
- * Pixel-Rahmen und Farben aus oberflaeche.css (--rahmen-*, --hm-*). Beschreibung: docs/logbuch.md
+ * Pixel-Rahmen und Farben aus oberflaeche/*.css (--rahmen-*, --hm-*). Beschreibung: docs/logbuch.md
  */
 
 .hm-lb-sym {

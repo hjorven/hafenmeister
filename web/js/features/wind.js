@@ -167,7 +167,7 @@ export function init(game) {
     setzeWetter(wx, game.sim?.state?.day);
     ansage();
   });
-  for (const n of ['stufe', 'stege', 'landschaft:geaendert', 'spielstand-geladen']) game.on(n, () => { sichereLagen(); });
+  for (const n of ['stufe', 'stege', 'landschaft:geaendert']) game.on(n, () => { sichereLagen(); });
 
   // --- Ansage am Morgen eines Starkwindtags (nicht jeden Tag gleich: nur neue Lage oder neue Richtung)
   function ansage() {

@@ -1,0 +1,162 @@
+/* Hafenmeister Oberfläche: Karte (#card) und Bootskarte.
+ * Teil von web/css/oberflaeche/ (seit Welle 2, W2-01); Reihenfolge der Dateien in web/index.html. */
+
+/* ------------------------------------------------------------ Karte */
+.hm-neu #card {
+  position: absolute;
+  z-index: 30;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 12px 14px 10px;
+  color: var(--hm-tinte);
+  font-size: var(--hm-s);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hm-neu #card h2 { margin: 0 0 2px; font-family: var(--hm-pixel); font-size: calc(var(--hm-s) + 7px); font-weight: 700; line-height: 1.15; }
+.hm-neu #card p { margin: 0 0 10px; color: var(--hm-tinte-2); opacity: 1; }
+.hm-neu #card .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.hm-neu #card .card-actions .hud-btn { flex: 1 1 120px; }
+.hm-neu #card .hud-btn,
+.hm-neu .hm-knopf {
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 10px;
+  color: var(--hm-tinte);
+  font-family: var(--hm-pixel);
+  font-size: calc(var(--hm-s) + 2px);
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.hm-neu #card .hud-btn::after { content: none !important; }
+.hm-neu #card .hud-btn:disabled { opacity: 0.5; cursor: default; }
+.hm-neu #card .hm-gefahr { border-image-source: var(--rahmen-hell); color: #b8473a; }
+.hm-neu #card .card-note { color: #b8473a; font-weight: 650; }
+
+/* Bootskarte */
+.hm-neu .hm-karte-kopf { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+.hm-neu .hm-karte-kopf > div { flex: 1 1 auto; min-width: 0; }
+.hm-neu .hm-karte-kopf .card-boatname { margin: 2px 0 0; }
+.hm-neu .hm-karte-kopf .card-geschichte { margin: 4px 0 0; font-style: italic; line-height: 1.25; opacity: 0.9; }
+.hm-neu .hm-zu {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  min-height: 0;
+  margin: -4px -4px 0 0;
+  padding: 0;
+  border: 0;
+  background: var(--hm-mulde);
+  color: var(--hm-tinte);
+  font-size: 0;
+  cursor: pointer;
+}
+.hm-neu .hm-zu::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--px-zu) center / contain no-repeat;
+  mask: var(--px-zu) center / contain no-repeat;
+}
+.hm-neu .hm-fakten { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 10px; padding: 0; list-style: none; }
+.hm-neu .hm-fakten li {
+  padding: 2px 8px;
+  background: var(--hm-mulde);
+  font-family: var(--hm-pixel);
+  font-size: var(--hm-s);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hm-neu .hm-fakten li.groesse { background: var(--hm-tinte); color: var(--hm-papier); }
+.hm-neu .hm-fakten li.wunsch { background: #fde8b0; }
+.hm-neu .hm-fakten li.wunsch.voll { background: #f6c3bd; color: #8c2d24; }
+.hm-neu #card .card-hint { color: var(--hm-tinte); }
+
+/* Breit (PC, Tablet quer): Seitenkarte rechts unter den Knöpfen */
+@media (min-width: 900px) and (min-height: 500px) {.hm-neu #card {
+    left: auto;
+    right: var(--hm-rechts);
+    top: calc(var(--hm-oben) + var(--hm-knopf) + 8px);
+    bottom: auto;
+    width: var(--hm-karte-breite);
+    max-height: calc(100% - var(--hm-oben) - var(--hm-knopf) - var(--hm-unten) - var(--hm-bauen) - 28px);
+    transform: none;
+    animation: hm-auf 0.15s steps(3);
+  }
+  .hm-neu #card[hidden] { display: none; }
+  .hm-neu #card::before { content: none; }
+
+}
+
+/* Schmal (Handy, Tablet hochkant): Blatt von unten */
+@media not ((min-width: 900px) and (min-height: 500px)) {.hm-neu #card {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 62dvh;
+    padding: 14px calc(var(--hm-safe-right) + 14px) calc(var(--hm-safe-bottom) + 10px) calc(var(--hm-safe-left) + 14px);
+    border-bottom-width: 0;
+    transform: translateY(105%);
+    visibility: hidden;
+    animation: none;
+    transition: transform 0.2s steps(5), visibility 0s linear 0.2s;
+  }
+  .hm-neu #card[hidden] { display: block; }
+  .hm-neu #card:not([hidden]) { transform: none; visibility: visible; transition: transform 0.2s steps(5); }
+  .hm-neu #card::before { content: none; }
+  .hm-neu.card-open #hud-bottom { transform: translateY(150%); opacity: 0; pointer-events: none; }
+  .hm-neu.card-open #hm-seite { opacity: 0; }
+  .hm-neu.card-open #hm-seite * { pointer-events: none !important; }
+
+}
+
+/* Schleppleine: Karte aus dem Weg */
+.hm-neu.hm-leine #card { visibility: hidden; pointer-events: none; }
+/* Einfahren steht groß in der Bootskarte */
+.hm-neu.card-boat .hm-einfahren { display: none !important; }
+
+.hm-neu #hm-einstellungen .hm-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 599px), (max-height: 499px) {/* Bootskarte flach: kleinere Schilder, Anleitung ("Zieh das Boot hin") erklärt der Einstieg */
+  .hm-neu #card { padding-top: 10px; }
+  .hm-neu #card h2 { font-size: calc(var(--hm-s) + 4px); }
+  .hm-neu .hm-karte-kopf { margin-bottom: 2px; }
+  .hm-neu .hm-karte-kopf .card-boatname { margin: 0; font-size: calc(var(--hm-s) - 2px); }
+  .hm-neu .hm-karte-kopf .card-geschichte { margin: 2px 0 0; font-size: calc(var(--hm-s) - 3px); }
+  .hm-neu #card .hm-fakten { gap: 3px; margin: 2px 0 6px; }
+  .hm-neu #card .hm-fakten li { padding: 0 6px; font-size: calc(var(--hm-s) - 2px); }
+  .hm-neu #card p { margin-bottom: 4px; }
+  .hm-neu #card .card-wie { display: none; }
+
+}
+/* Einstellungen am Handy: Zeilen ohne Kästen, Beschreibung klein, damit fast alles ohne Scrollen passt */
+@media (max-width: 599px), (max-height: 499px) {.hm-neu #hm-einstellungen .hm-karte-kopf { margin-bottom: 2px; }
+
+}
+@media (max-height: 499px) and (orientation: landscape) {.hm-neu #hm-einstellungen > .hm-karte-kopf, .hm-neu #hm-einstellungen > .hm-knopf { grid-column: 1 / -1; }
+}
+/* Tablet hochkant (Schichttest 15.11.): Die Bootskarte steht als Blatt ÜBER Zeit und Bauen, statt die ganze untere
+ * Leiste zu ersetzen. Tempo und Bauen bleiben erreichbar, die Karte ist schmaler und gerahmt.
+ * --hm-knopfkante setzt ui/meldungen.js (Oberkante der unteren Knöpfe). */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 500px) {.hm-neu #card {
+    left: 50%; right: auto;
+    bottom: calc(var(--hm-knopfkante, 110px) + 8px);
+    width: min(560px, calc(100% - var(--hm-links) - var(--hm-rechts)));
+    max-height: calc(100dvh - var(--hm-knopfkante, 110px) - var(--hm-oben) - var(--hm-knopf) - 24px);
+    padding: 12px 14px 10px;
+    border-bottom-width: calc(var(--hm-px) * 4);
+    transform: translate(-50%, 30px);
+  }
+  .hm-neu #card:not([hidden]) { transform: translate(-50%, 0); }
+  .hm-neu.card-open #hud-bottom { transform: none; opacity: 1; pointer-events: none; }
+  .hm-neu.card-open #hud-bottom > * { pointer-events: auto; }
+
+}
+

@@ -13,7 +13,7 @@
 //   services:gebaut { id, stufe, name, kosten, geschenkt? }   (geschenkt: kam mit dem Ausbau, P71 Inselfähre)     services:abrechnung { tag, einnahmen, summe, besuche }
 //   services:besuch-angekuendigt { id, art, tag, text }   services:besuch { id, art, tag, dauer, einnahme, gaeste }
 //   services:einsatz { id: 'seenotretter' }          services:karte { id } (Karte offen)
-// Ereignisse, auf die es hoert: stufe, tap, ui:cancel, tag:ende, sturm, spielstand-geladen.
+// Ereignisse, auf die es hoert: stufe, tap, ui:cancel, tag:ende, sturm.
 //
 // Zum Ausprobieren: index.html?stufe=4 (Bauplaetze erscheinen, antippen, bauen) oder
 // index.html?stufe=5&services=alle (alles voll ausgebaut).
@@ -393,7 +393,7 @@ export function init(game) {
   game.on('tap', (e) => {
     const pick = e?.pick;
     const id = pick?.id;
-    // Freier Bauplatz: Vorschau im Baumodus (ui/bauen.js), gebautes Gebaeude: eigene Karte
+    // Freier Bauplatz: Vorschau im Baumodus (ui/bauen/), gebautes Gebaeude: eigene Karte
     if (pick?.type === 'buildsite' && R.byId[id] && game.bauen) {
       if (offeneKarte) schliessen();
       game.bauen.vorschau(`angebot:${id}`);
@@ -497,11 +497,6 @@ export function init(game) {
     const tag = game.sim?.ctx?.rules?.dayLength ?? 270;
     uebungUm = game.time + tag * 0.4;
   });
-  game.on('spielstand-geladen', (st) => {
-    if (st?.modules?.services) eigenerZustand = st.modules.services;
-    if (st?.stufe && !testStufe) stufe = st.stufe;
-    aktualisiere();
-  });
 
   // ------------------------------------------------------------------ Animation
   game.onTick((dt, g) => {
@@ -578,7 +573,7 @@ export function init(game) {
     // Regelmaessiger Besuch der gebauten Stufe ({ art, alleTage, dauer, ... }) oder null
     besuchVon: (id) => R.aktiveStufe(zustand(), id)?.wirkung?.besuch ?? null,
     bauen,
-    // Nach Rücknahme eines Kaufs im Baumenü (ui/bauen.js stellt den Zustand wieder her, Roadmap P18)
+    // Nach Rücknahme eines Kaufs im Baumenü (ui/bauen/ stellt den Zustand wieder her, Roadmap P18)
     neuZeichnen: () => { aktualisiere(); game.emit('services:effekte', R.effekte(zustand())); },
     effekte: () => fuerSpielregeln(R.effekte(zustand())),
     // P23: Bilanz und Schaetzung (F9), Satz zum Dienst eines Gastboots (F2), Wahlplaetze (F3)

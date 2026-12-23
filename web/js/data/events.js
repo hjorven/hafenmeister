@@ -238,5 +238,4 @@ export function mitZahlen(texte, zahlen) {
   });
 }
 
-export const EVENT_TEXTE = TEXTE;
 export const EVENTS = mitZahlen(TEXTE, E);

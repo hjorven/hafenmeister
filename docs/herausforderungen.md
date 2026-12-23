@@ -47,6 +47,6 @@ Die Regeln wirken in `sim.js` selbst (nicht über einen Browser-Hook), damit Zei
 - `web/js/data/herausforderungen.js`: Regeln, Prüfen, Modifikator, Bitmaske für den Code.
 - `web/js/sim.js`: `motorGuests` in den Modifikatoren, `eligibleTypes`, `upgradeOffice`.
 - `web/js/save/save-panel.js`, `save/index.js`, `save/plaetze.js`: Schalter, Gründen, Liste.
-- `web/js/ui/bauen.js`, `ui/hud.js`: Hafenbüro gesperrt.
+- `web/js/ui/bauen/`, `ui/hud.js`: Hafenbüro gesperrt.
 - `web/js/features/erfolge.js`, `erfolge-daten.js`: Markierung.
 - Tests: `tests/herausforderungen.test.mjs`, `tests/specs/herausforderungen.spec.mjs`.

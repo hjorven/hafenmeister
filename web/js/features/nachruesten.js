@@ -21,6 +21,8 @@ import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { HAFEN } from '../data/harbor.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { RANG } from '../ui/bauen/hilfen.js';
+import { num1, WUNSCH, WUNSCH_KURZ } from '../ui/bauen-rat.js';
 
 export const ARTEN = ECONOMY.nachruesten ?? {};
 
@@ -125,6 +127,45 @@ const FARBE = { finger: '#e3e0d8', fingerRand: '#b9b4a8', pfahl: '#4f4852', mast
 const TEXT = { finger: 'Fingersteg', licht: 'Licht', wasser: 'Wasser' };
 
 export async function init(game) {
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
+  game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
+    // Stege nachruesten (P30): Fingerstege und Laternen an Stegen, die schon stehen
+    return (game.nachruesten?.angebote?.() ?? []).map((a) => {
+      const def = ECONOMY.nachruesten?.[a.art] ?? {};
+      const anker = num1(a.anker);
+      const stegKurz = a.name.slice(a.name.indexOf(' an ') + 4);
+      // Wasserhähne (P31): wirken über den Wunsch Frischwasser, nicht über Anker
+      const wunsch = def.wunsch ?? null;
+      return {
+        key: `nachruesten:${a.art}:${a.steg}`, art: 'steg', nachruesten: a.art, steg: a.steg, id: `${a.art}-${a.steg}`, name: a.name, kosten: a.kosten,
+        gesperrt: a.gesperrt, ohneSchild: true, hebtNote: !wunsch, wunsch,
+        kurz: wunsch ? `+${WUNSCH_KURZ[wunsch] ?? wunsch}` : `+${anker} Anker`,
+        nutzen: wunsch
+          ? [`Gäste an ${stegKurz} mit dem Wunsch ${WUNSCH_KURZ[wunsch] ?? wunsch} zapfen es direkt am Platz: ${Math.round((ECONOMY.wunschBonus ?? 0.25) * 100)} % mehr Hafengeld und bessere Bewertungen.`,
+            `${Math.ceil(a.plaetze.length / 2) === 1 ? 'Eine Zapfstelle' : `${Math.ceil(a.plaetze.length / 2)} Zapfstellen`} für ${a.plaetze.length === 1 ? 'einen Platz' : `${a.plaetze.length} Plätze`}, neue Plätze an diesem Steg gleich mit.`]
+          : a.art === 'finger'
+          ? [`Gäste an ${stegKurz} bewerten um ${anker} Anker besser: Sie steigen am Fingersteg bequem aus.`,
+            `${a.plaetze.length === 1 ? 'Eine Box bekommt' : `${a.plaetze.length} Boxen bekommen`} einen Fingersteg, neue Boxen an diesem Steg gleich mit.`]
+          : [`Gäste an ${stegKurz} bewerten um ${anker} Anker besser: Abends ist der Steg hell.`,
+            `${Math.ceil(a.plaetze.length / 2)} Laternen für ${a.plaetze.length === 1 ? 'einen Platz' : `${a.plaetze.length} Plätze`}, nachts leuchten sie.`],
+        ort: () => plaetzeOrt(a.plaetze),
+        geist: () => game.nachruesten?.geist?.(a.art, a.steg),
+        bedarf: () => {
+          const hier = game.sim.mooredBoats().filter((b) => !b.stationed && game.sim.ctx.berthById[b.berthId]?.jetty === a.steg);
+          if (wunsch) {
+            const w = hier.filter((b) => b.wishes?.includes(wunsch)).length;
+            const offen = bedarf().offen?.[wunsch] ?? 0;
+            if (w) return `Gerade ${w === 1 ? 'liegt ein Gast' : `liegen ${w} Gäste`} an ${stegKurz}, ${w === 1 ? 'der sich' : 'die sich'} ${WUNSCH[wunsch]} ${w === 1 ? 'wünscht' : 'wünschen'}.`;
+            return offen ? `Zuletzt ${offen === 1 ? 'wollte 1 Gast' : `wollten ${offen} Gäste`} ${WUNSCH[wunsch]} und ${offen === 1 ? 'bekam' : 'bekamen'} es nicht.` : null;
+          }
+          const n = hier.length;
+          return n ? `Gerade ${n === 1 ? 'liegt ein Gast' : `liegen ${n} Gäste`} an ${stegKurz}.` : null;
+        },
+        kaufen: () => game.nachruesten.kaufen(a.art, a.steg),
+        stufeNeu: def.abStufe,
+      };
+    });
+  }, { rang: RANG.nachruesten });
   const schnittstelle = game.nachruesten = {
     angebote: () => [], kaufen: () => ({ ok: false }), hat: () => false, geist: () => null, platzTeile: () => [],
   };
@@ -288,7 +329,7 @@ export async function init(game) {
     schein.opacity = 0.32 * nacht;
   }
 
-  // Geisterbild für die Vorschau im Baumenü (ui/bauen.js): art 'finger', 'licht' oder 'strom'
+  // Geisterbild für die Vorschau im Baumenü (ui/bauen/): art 'finger', 'licht' oder 'strom'
   function geist(art, stege) {
     const liste = Array.isArray(stege) ? stege : [stege];
     const g = new THREE.Group();
@@ -327,7 +368,6 @@ export async function init(game) {
   game.on('build', () => aufbauen());
   game.on('sim:change', () => aufbauen());
   game.on('nachruesten:neu', () => aufbauen(true));
-  game.on('spielstand-geladen', () => aufbauen(true));
   game.on('licht', licht);
   aufbauen(true);
 }

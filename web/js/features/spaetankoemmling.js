@@ -48,6 +48,8 @@ body.foto #hm-spaet { display: none !important; }
 `;
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'spaet', rang: VORRANG.spaet ?? 52 });
   if (!game.scene || typeof document === 'undefined') return;
   const nacht = () => game.landscape?.licht?.zustand?.nacht ?? 0;
   const ruhig = () => document.body.classList.contains('hm-ruhig');
@@ -237,7 +239,6 @@ export function init(game) {
     lampe = null;
   }
   const neu = () => { weg(); schliesse(); angesagt.clear(); imRevier.clear(); wartetAufRevier = null; scheinPlatz = null; schein.visible = false; };
-  game.on('spielstand-geladen', neu);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') neu(); });
 
   let letzteEcht = performance.now();

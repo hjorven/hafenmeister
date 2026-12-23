@@ -37,8 +37,6 @@ export function bojenLagen() {
   try { return quelle?.() ?? []; } catch { return []; }
 }
 
-export const istBoje = (p) => p?.art === 'boje';
-
 /** Liegeplätze des Bojenfelds an hafen.plaetze anhängen (vorherige werden ersetzt). */
 export function bojenfeldAnlegen(hafen) {
   hafen.plaetze = hafen.plaetze.filter((p) => p.art !== 'boje');

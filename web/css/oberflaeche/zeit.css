@@ -1,0 +1,71 @@
+/* Hafenmeister Oberfläche: Zeitsteuerung unten links (#hm-zeit): Tag, Tagesbalken mit Himmel, Tempo.
+ * Teil von web/css/oberflaeche/ (seit Welle 2, W2-01); Reihenfolge der Dateien in web/index.html. */
+
+.hm-neu #hm-zeit { grid-column: 1; grid-row: 1; justify-self: start; }
+/* Zeit */
+.hm-neu #hm-zeit { display: grid; gap: 4px; padding: 2px 3px 1px; }
+.hm-neu .hm-zeit-kopf { display: flex; align-items: center; gap: 8px; padding: 0 3px; min-height: 26px; }
+.hm-neu #hm-zeit #day {
+  flex: none;
+  padding: 0;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  font-family: var(--hm-pixel);
+  font-size: calc(var(--hm-s) + 1px);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--hm-tinte);
+}
+.hm-neu #hm-zeit #day::after, .hm-neu #hm-zeit #day::before { content: none; }
+.hm-neu .hm-himmel {
+  --anteil: 0;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: calc(var(--hm-px) * 7);
+  background: #9fd6e8;
+  box-shadow: inset 0 0 0 var(--hm-px) var(--hm-tinte), inset 0 calc(var(--hm-px) * -3) 0 #7cc0d8;
+}
+.hm-neu .hm-abendteil {
+  position: absolute;
+  top: var(--hm-px);
+  bottom: var(--hm-px);
+  right: var(--hm-px);
+  background: #f2a46a;
+  box-shadow: inset 0 calc(var(--hm-px) * -2) 0 #de8350;
+}
+.hm-neu .hm-himmel.abend { background: #6f86b5; box-shadow: inset 0 0 0 var(--hm-px) var(--hm-tinte), inset 0 calc(var(--hm-px) * -3) 0 #5a6f9c; }
+.hm-neu .hm-gestirn {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--anteil) * (100% - 24px));
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  background: var(--px-sonne) center / contain no-repeat;
+}
+.hm-neu .hm-gestirn.mond { background-image: var(--px-mond); }
+
+.hm-neu .hm-tempo { display: flex; gap: 3px; }
+.hm-neu .hm-tempo-knopf {
+  display: grid;
+  place-items: center;
+  width: var(--hm-tempo);
+  height: var(--hm-tempo);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-image-source: var(--rahmen-mulde);
+  color: var(--hm-tinte-2);
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+  --hm-symbol: 18px;
+}
+.hm-neu .hm-tempo-knopf::after { content: none !important; }
+.hm-neu .hm-tempo-knopf:hover { color: var(--hm-tinte); }
+.hm-neu .hm-tempo-knopf[aria-pressed="true"] { border-image-source: var(--rahmen-meer); color: #fff; }
+.hm-neu .hm-tempo-knopf[data-tempo="pause"][aria-pressed="true"] { border-image-source: var(--rahmen-koralle); }
+/* Linkshänder (Touch): Bauen unten links, Zeit unten rechts */
+.hm-neu.hand-links #hm-zeit { grid-column: 3; justify-self: end; }

@@ -75,11 +75,6 @@ export function wunschKurz(key) {
   return WUNSCH_TEXTE[key]?.kurz ?? key;
 }
 
-/** Ist das ein Wunsch an ein Angebot an Land? */
-export function istAngebot(key) {
-  return !!ANGEBOT_TEXTE[key];
-}
-
 /** Welcher Angebotswunsch gehört zu diesem Service? (Schlüssel oder null) */
 export function wunschFuerService(serviceId) {
   return Object.keys(ANGEBOT_TEXTE).find((k) => ANGEBOT_TEXTE[k].service === serviceId) ?? null;

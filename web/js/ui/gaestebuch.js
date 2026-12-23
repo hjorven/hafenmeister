@@ -72,6 +72,8 @@ const sym = (name, cls = '') => el('i', { class: `hm-gb-sym ${cls}`.trim(), 'ari
 const BUERO = new Set(['hafenmeister', 'hafenbuero']);
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'gaestebuch', rang: VORRANG.gaestebuch });
   if (typeof document === 'undefined') return;
 
   // Aussehen
@@ -277,14 +279,6 @@ export function init(game) {
   game.on('sim:turnedAway', (e) => { if (e?.rated) zeigeBlase(e.boatId); });
   game.on('sim:dismissed', (e) => { if (e?.rated) zeigeBlase(e.boatId); });
   game.on('boot-faehrt', ({ id } = {}) => { if (id != null) zeigeBlase(id); });
-  game.on('spielstand-geladen', () => {
-    for (const x of blasen.values()) x.el.remove();
-    for (const x of meldungen.values()) x.el.remove();
-    blasen.clear();
-    meldungen.clear();
-    leisteFertig();
-    warteschlange.length = 0;
-  });
 
   // ---------------------------------------------------------------- Gästebuch
   const backdrop = el('div', { class: 'hm-gb-backdrop', hidden: true });

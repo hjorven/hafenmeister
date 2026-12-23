@@ -145,7 +145,7 @@ const BOT = () => {
         const pr = G.preisstufe.waehle(w);
         W.kaeufe.push({ art: 'preis', id: w, kosten: 0, ok: !!pr?.ok, tag: st.day, stufe: st.stage });
       }
-      // Ausbau der Stufe wie ein Mensch über das Bauen-Menü (ui/bauen.js, P18): bei mehreren
+      // Ausbau der Stufe wie ein Mensch über das Bauen-Menü (ui/bauen/, P18): bei mehreren
       // Bauabschnitten jeder einzeln bezahlt, über Nacht gebaut, der nächste erst am nächsten Morgen.
       // Der Bot kauft morgens, der Abschnitt von gestern ist dann schon fertig ('day:start').
       const stufenEintrag = () => G.bauen?.eintraege?.().find((x) => x.key === 'hafen:stufe') ?? null;

@@ -6,6 +6,11 @@ import { addPlaceholderWorld } from './render/placeholder.js';
 import { plaetzeInStufe, platzInWelt } from './data/harbor.js';
 import { warteplaetze } from './render/landschaft/gelaende.js';
 
+// Seit W2-01 lädt das Spiel über 300 Dateien (Teildateien der Zahlen, ui/bauen/, CSS-Bereiche). Der
+// Browser merkt sich sonst nur 250 geladene Dateien; save/pwa.js braucht die ganze Liste als Rückfall
+// für den Start ohne Netz, wenn offline-liste.json fehlt.
+try { performance.setResourceTimingBufferSize?.(2000); } catch { /* ältere Browser */ }
+
 // Module der anderen Threads. Jedes exportiert eine Funktion init(game) (oder default),
 // die das Spielobjekt bekommt. Fehlt eine Datei noch, wird sie still uebersprungen.
 // Neue Module hier eintragen, dann muss niemand sonst main.js oder index.html anfassen.
@@ -37,7 +42,7 @@ const MODULES = [
   './ui/gesten.js',
   './ui/kamera.js',
   './ui/hud.js',
-  './ui/bauen.js',
+  './ui/bauen/index.js',
   './ui/fotomodus.js',
   './ui/vorschau.js',
   './ui/meldungen.js',                 // Meldungs-Ordnung: höchstens eine schwebende Meldung zugleich
@@ -101,6 +106,9 @@ const MODULES = [
   './render/schleuse.js',             // P57 Teil 4: Schleuse im Durchstich an der Nordsee (docs/nordsee.md)
   './features/kreativ.js',            // P45: Kreativmodus, frei bauen und gestalten (docs/kreativ.md)
   './features/wochenhafen.js',        // P42: Wochenhafen, 30 Tage, Ergebniskarte (docs/wochenhafen.md)
+  // Welle 2: neue Module nur in diesem Block, je Modul eine Zeile, Zeilen alphabetisch nach Pfad
+  // (W2-01). So stoßen parallele Pakete nicht in derselben Zeile zusammen. Die Module laden nach allen
+  // älteren; wer früher laden muss, schreibt es mit Grund in seinen PR.
 ];
 
 async function loadModules(game) {

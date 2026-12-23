@@ -164,7 +164,7 @@ export function init(game) {
   function renderStats(sim, st) {
     // Kreativmodus (P45): die Kasse ist immer voll, statt einer Zahl steht dort "Kreativ"
     money.textContent = st.modules?.kreativ?.an === true ? 'Kreativ' : euro(st.money);
-    // Der Stern davor steht für den Ruf (oberflaeche.css), die Zahl reicht
+    // Der Stern davor steht für den Ruf (oberflaeche/*.css), die Zahl reicht
     rep.textContent = num1(sim.reputation());
     rep.title = `Ruf ${num1(sim.reputation())} von 5,0`;
     rep.setAttribute('aria-label', rep.title);
@@ -174,7 +174,7 @@ export function init(game) {
     const pending = sim.mooredBoats().reduce((a, b) => a + (b.pendingFee || 0), 0);
     const darfKnopf = st.office >= (sim.ctx?.rules?.office?.collectAllButton ?? 0);
     collectBtn.hidden = pending <= 0 || !darfKnopf;
-    // Wort und Betrag getrennt: am Handy hochkant steht nur Münze und Betrag (oberflaeche.css)
+    // Wort und Betrag getrennt: am Handy hochkant steht nur Münze und Betrag (oberflaeche/*.css)
     const kassierText = `Kassieren ${euro(pending)}`;
     if (collectBtn.getAttribute('aria-label') !== kassierText) {
       collectBtn.setAttribute('aria-label', kassierText);
@@ -643,7 +643,7 @@ export function init(game) {
     for (const m of ringGroup.children) m.scale.setScalar(s);
   });
 
-  // Den Bauen-Knopf uebernimmt ui/bauen.js (Baumodus mit Vorschau); die Liste hier bleibt nur als Rueckfall
+  // Den Bauen-Knopf uebernimmt ui/bauen/ (Baumodus mit Vorschau); die Liste hier bleibt nur als Rueckfall
   buildBtn?.addEventListener('click', () => { if (game.bauen) return; cardMode === 'build' ? closeCard() : openCard('build'); });
   game.on('sim:change', schedule);
   game.on('sim:regionDone', () => {
@@ -686,10 +686,6 @@ export function init(game) {
     clearRings();
     game.sim?.select(null);
     closeCard();
-  });
-  game.on('spielstand-geladen', () => {
-    closeCard();
-    schedule();
   });
   game.on('ready', () => {
     updateSaveBtn();

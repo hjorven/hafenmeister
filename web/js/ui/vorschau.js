@@ -62,7 +62,6 @@ export const PLAN_ZEICHEN = {
   raster: ['....####....', '..##....##..', '..########..', '..#......#..', '..#.####.#..', '..#......#..', '..#.####.#..', '..#......#..', '..#.###..#..', '..#......#..', '..########..', '............'],
 };
 
-export const wunschBild = (key) => WUNSCH[key] ?? UNBEKANNT;
 export const wunschName = (key) => WUNSCH[key]?.name ?? String(key);
 
 function rasterSvg(raster, farbe = '#fff') {
@@ -475,7 +474,6 @@ export function init(game) {
   }
   game.on('sim:select', (d) => { gewaehlt = d?.boatId ?? null; });
   const aufraeumen = () => { for (const id of [...reihen.keys()]) entferneReihe(id); ergebnisse.clear(); frischAngelegt.clear(); };
-  game.on('spielstand-geladen', aufraeumen);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') aufraeumen(); });
 
   // Jedes Bild: Symbole über die Boote setzen (Bildschirmkoordinaten, ganze Pixel)
@@ -730,7 +728,7 @@ export function init(game) {
     requestAnimationFrame(() => { geplant = false; zeichneFunk(); });
   };
   game.on('sim:arrived', () => zeichneFunk());
-  for (const ev of ['sim:change', 'sim:dayStart', 'sim:built', 'stufe', 'spielstand-geladen', 'ready', 'resize']) game.on(ev, plane);
+  for (const ev of ['sim:change', 'sim:dayStart', 'sim:built', 'stufe', 'ready', 'resize']) game.on(ev, plane);
   // "gleich" und Uhrzeit ändern sich mit der Zeit, auch ohne Ereignis
   let funkT = 0;
   game.onTick?.((dt) => { funkT += dt; if (funkT > 1) { funkT = 0; plane(); pruefeVerdeckt(); } });

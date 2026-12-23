@@ -140,9 +140,6 @@ export function init(game) {
     geo.attributes.color.needsUpdate = true;
     netz.visible = spuren.size > 0;
   });
-  // Neuer Spielstand: alle Spuren weg
-  const leeren = () => { for (const sp of spuren.values()) freieSlots.push(sp.slot); spuren.clear(); col.fill(0); };
-  game.on('spielstand-geladen', leeren);
 
   game.kielwasser = { get spuren() { return spuren.size; }, leben };
 }

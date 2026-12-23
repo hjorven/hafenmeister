@@ -33,10 +33,15 @@ Bei gleichem Vorrang bleibt, wer zuerst da war.
 
 Stand: 14.12.2026 ([spielidee.md](spielidee.md) Abschnitt 6). Zwei Regeln:
 
-1. **Keine neue Meldungsart ohne eine, die geht.** Alle Arten stehen in `MELDUNGSARTEN` in `web/js/ui/meldungen.js`
-   (28 Stück, `BUDGET_ARTEN`; die frei gewordene Art `post` hat das Hafensignal aus P91 bekommen). `tests/meldungen.test.mjs` sucht im ganzen `web/js` jede id in
-   `game.meldungen.wunsch(id, ...)` und `game.meldungen.anmelden(sel, id)` und wird rot, wenn eine id fehlt, eine
-   Art nicht mehr genutzt wird oder die Liste länger wird als das Budget. Wer eine neue Meldung braucht, hängt sie an
+1. **Keine neue Meldungsart ohne eine, die geht.** Höchstens 28 Arten (`BUDGET_ARTEN` in `web/js/ui/meldungen.js`;
+   die frei gewordene Art `post` hat das Hafensignal aus P91 bekommen). Seit Welle 2 (W2-01) meldet jedes Modul seine
+   Art in `init` selbst an: `game.meldungen.art({ id, rang, budget })` mit Grund-Vorrang `rang` (wie `VORRANG`) und
+   `budget` (Plätze im Budget, Standard 1); `wunsch(id)` ohne Vorrang nimmt dann `rang`. Eine Liste in
+   `meldungen.js` muss dafür niemand mehr ändern. Gezählt wird zweimal: `tests/meldungen.test.mjs` sucht im ganzen
+   `web/js` jede id in `game.meldungen.wunsch(id, ...)`, `game.meldungen.anmelden(sel, id)` und `game.meldungen.art({ id })`
+   und wird rot, wenn eine genutzte id keine Art hat, eine Art nicht genutzt wird oder es mehr als das Budget sind;
+   `tests/specs/meldungsbudget.spec.mjs` zählt im laufenden Spiel `game.meldungen.arten()` und meldet Wünsche ohne Art
+   (`game.meldungen.unbekannt()`, dazu eine Warnung in der Konsole). Wer eine neue Meldung braucht, hängt sie an
    eine vorhandene Art (zum Beispiel einen Tipp beim ersten Mal unter `einstieg`) oder legt dafür eine alte zusammen.
 2. **Je Spieltag bei 1x nicht mehr Meldungen als am 14.12.2026.** Gemessen wird mit dem Überladungs-Werkzeug,
    verglichen mit `tools/pruefwelle/budget.cjs` (Fehlercode 1, wenn nachher im Mittel mehr als 10 % mehr Meldungen

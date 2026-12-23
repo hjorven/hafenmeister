@@ -140,7 +140,6 @@ export function init(game) {
   game.on('season', (s) => land.setzeJahreszeit(typeof s === 'object' ? s?.part : s));
   // Anderer Spielstand (Laden, Neues Spiel): eigenes Geländebild
   const neuesBild = () => { if (url.landbild == null) land.setzeBild(bildFuer(game, url)); };
-  game.on('spielstand-geladen', () => queueMicrotask(neuesBild));
   game.on('sim:change', (e) => { if (e?.reason === 'load' || e?.reason === 'new') queueMicrotask(neuesBild); });
   game.on('ready', () => {
     neuesBild();

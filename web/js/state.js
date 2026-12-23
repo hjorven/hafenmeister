@@ -4,7 +4,10 @@
 import { RULES } from './data/rules.js';
 import { flaggeAusSeed, flaggeSauber, hafenNameSauber } from './data/hafenflagge.js';
 
-export const SAVE_VERSION = 1;
+// Version des Spielstand-Kerns (state.version, hier geprüft). Nicht zu verwechseln mit SAVE_VERSION in
+// save/storage.js, der Version des ganzen Speicherformats mit Migrationen. Bis W2-01 hießen beide
+// SAVE_VERSION. In Welle 2 erhöht nur W2-33 die Version in save/storage.js; STAND_VERSION bleibt 1.
+export const STAND_VERSION = 1;
 
 /**
  * Legt einen neuen Spielstand an.
@@ -16,7 +19,7 @@ export function createState({ seed, rules = RULES } = {}) {
   const s = (seed ?? Math.floor(Math.random() * 2 ** 32)) >>> 0;
   const rep = rules.reputation;
   return {
-    version: SAVE_VERSION,
+    version: STAND_VERSION,
     seed: s,
     rng: s,
     harborName: '', // Name des Hafens, setzt der Speicherplatz (save/plaetze.js)
@@ -25,7 +28,7 @@ export function createState({ seed, rules = RULES } = {}) {
     phase: 'day', // 'day' oder 'evening'
     clock: 0, // Sekunden seit Tagesbeginn, Abend beginnt bei rules.dayLength
     stage: 1,
-    region: 'ostsee', // 'ostsee', 'daenemark', 'schweden', 'nordsee'
+    region: 'ostsee', // 'ostsee' oder 'nordsee' (nur zwei Reviere)
     money: rules.startMoney ?? 0, // Startgeld aus economy.js (start.geld)
     guests: 0, // abgereiste Gäste insgesamt
     stageGuests: 0, // abgereiste Gäste in der aktuellen Ausbaustufe
@@ -78,7 +81,7 @@ export function deserialize(text) {
 function migrate(data) {
   if (!data || typeof data !== 'object') throw new Error('Spielstand ist leer');
   if (typeof data.version !== 'number') throw new Error('Spielstand hat keine Version');
-  if (data.version > SAVE_VERSION) throw new Error('Spielstand stammt aus einer neueren Spielversion');
+  if (data.version > STAND_VERSION) throw new Error('Spielstand stammt aus einer neueren Spielversion');
   // Hier kommen später Schritte von Version n zu n+1 hinzu.
   return data;
 }

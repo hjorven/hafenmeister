@@ -20,6 +20,7 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { RANG } from '../ui/bauen/hilfen.js';
 
 export const REGELN = ECONOMY.verschoenern ?? { anker: 0, arten: {}, anstrich: null };
 export const ARTEN = Object.keys(REGELN.arten ?? {});
@@ -150,6 +151,59 @@ export function haengeEin(addHook, getState) {
 // Im Browser
 
 export async function init(game) {
+  // Einträge im Reiter "Deko" des Baumenüs (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier)
+  // Eintrag im Reiter "Deko" (P60, features/verschoenern.js, docs/verschoenern.md)
+  const DEKO_TEXT = {
+    baenke: ['Bänke am Wasser', 'Mehr Bänke am Wasser', 'Leute aus dem Ort und Crews setzen sich darauf und schauen aufs Wasser.'],
+    kuebel: ['Blumenkübel', 'Mehr Blumenkübel', 'Bunte Blumen an den Wegen und Häusern, im Winter mit Tannengrün.'],
+    baeume: ['Bäume', 'Mehr Bäume', 'Linden an den Wegen. Sie wachsen in ein paar Tagen zu voller Größe, das Laub wechselt mit der Jahreszeit.'],
+    laternen: ['Laternen am Weg', 'Mehr Laternen am Weg', 'Abends und nachts warmes Licht an Land, wo die Leute gehen.'],
+  };
+  function dekoEintrag(a) {
+    const V = game.verschoenern;
+    const ankerText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+    const gesamt = ankerText(V.bonus?.() ?? 0);
+    if (a.art === 'anstrich') {
+      const farbe = V.farben.find((f) => f.id === V.wahl());
+      const jetzt = V.farben.find((f) => f.id === a.farbe);
+      return {
+        key: 'deko:anstrich', art: 'deko', id: 'anstrich', name: a.erster ? 'Hafenhäuser streichen' : 'Hafenhäuser neu streichen', kosten: a.kosten,
+        gesperrt: a.gesperrt, ohneSchild: true, keinRat: !a.erster,
+        kurz: farbe?.name ?? '',
+        auswahl: { titel: 'Farbe', optionen: V.farben, wert: () => V.wahl(), setze: (id) => V.wahl(id) },
+        nutzen: [
+          a.erster
+            ? `Alle Hafenhäuser bekommen einen frischen Anstrich in ${farbe?.name ?? 'der gewählten Farbe'}. Gäste bewerten den Hafen um ${ankerText(a.anker)} Anker besser.`
+            : `Die Hafenhäuser sind ${jetzt?.name ?? 'gestrichen'}. Ein neuer Anstrich ändert nur die Farbe, einmal je Saison.`,
+          'Häuser, die später dazukommen, bekommen die Farbe gleich mit.',
+        ],
+        fertigTitel: 'Frisch gestrichen',
+        fertigText: `Die Hafenhäuser leuchten jetzt in ${farbe?.name ?? 'neuer Farbe'}.`,
+        bedarf: () => null,
+        ort: () => V.ort('anstrich'),
+        geist: () => V.geist('anstrich'),
+        kaufen: () => V.kaufen('anstrich', V.wahl()),
+      };
+    }
+    const t = DEKO_TEXT[a.art] ?? [a.art, a.art, ''];
+    const [ein, mehr] = V.worte?.[a.art] ?? [a.art, a.art];
+    return {
+      key: `deko:${a.art}`, art: 'deko', id: a.art, name: a.erster ? t[0] : t[1], kosten: a.kosten,
+      gesperrt: a.gesperrt, ohneSchild: true, hebtNote: true,
+      kurz: `+${a.stueck} ${a.stueck === 1 ? ein : mehr}`,
+      nutzen: [
+        `${a.stueck} ${a.stueck === 1 ? ein : mehr}. ${t[2]}`,
+        `Gäste bewerten den Hafen um ${ankerText(a.anker)} Anker besser${gesamt !== '0' ? `, mit allen Verschönerungen zusammen dann um ${ankerText((V.bonus?.() ?? 0) + a.anker)}` : ''}.`,
+      ],
+      fertigTitel: a.art === 'baeume' ? 'Bäume gepflanzt' : a.art === 'kuebel' ? 'Blumenkübel stehen' : a.art === 'baenke' ? 'Bänke stehen' : 'Laternen stehen',
+      fertigText: a.art === 'baeume' ? 'Die jungen Bäume wachsen in den nächsten Tagen.' : a.art === 'laternen' ? 'Am Abend gehen sie an.' : a.art === 'baenke' ? 'Bald setzt sich jemand.' : 'Die Gäste freut es.',
+      bedarf: () => null,
+      ort: () => V.ort(a.art),
+      geist: () => V.geist(a.art),
+      kaufen: () => V.kaufen(a.art),
+    };
+  }
+  game.bauen?.anbieten?.(() => (game.verschoenern?.angebote?.() ?? []).map((a) => dekoEintrag(a)), { rang: RANG.verschoenern });
   const schnittstelle = game.verschoenern = {
     angebote: () => [], kaufen: () => ({ ok: false }), stand: () => null, bonus: () => 0, farben: FARBEN, worte: WORT,
     wahl: () => null, ort: () => null, geist: () => null, ziele: () => [], stuecke: () => [],

@@ -98,16 +98,6 @@ export const IOS_INSTALL_TEXT =
 // Service Worker
 
 let started = false;
-let offlineStatus = null;
-
-/**
- * Stand des Offline-Vorladens (P61): null (noch nichts gehört) oder die letzte Meldung des
- * Service Workers, z.B. { typ: 'offline-bereit', stand, geladen }. Jede Meldung kommt zusätzlich
- * als Ereignis 'hm:offline' am window an.
- */
-export function offlineState() {
-  return offlineStatus;
-}
 
 /**
  * Meldet den Service Worker an und hört auf Installation und Updates.
@@ -161,7 +151,6 @@ function startOfflineVorrat() {
   container.addEventListener('message', (e) => {
     const d = e.data;
     if (!d || typeof d.typ !== 'string' || !d.typ.startsWith('offline-')) return;
-    offlineStatus = d;
     window.dispatchEvent(new CustomEvent('hm:offline', { detail: d }));
   });
   container.startMessages?.();

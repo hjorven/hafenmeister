@@ -1,0 +1,329 @@
+/* Hafenmeister Oberfläche: Tafeln und Fenster: Schilderspalte links (Wetter, Tagesziele, Zielbrett), aufgeklappte Tafeln, Menü, Einstellungen, Spielstand, Ton, Hilfe.
+ * Teil von web/css/oberflaeche/ (seit Welle 2, W2-01); Reihenfolge der Dateien in web/index.html. */
+
+.hm-neu #hm-audio-popover {
+  position: absolute;
+  z-index: 40;
+  top: calc(var(--hm-oben) + var(--hm-knopf) + 6px);
+  right: var(--hm-rechts);
+  max-width: calc(100vw - 2 * var(--hm-rand));
+  border-radius: 0;
+  box-shadow: none;
+}
+.hm-neu .hm-audio-panel { padding: 10px 12px; }
+.hm-neu .hm-audio-mute { border-radius: 0; background: var(--hm-mulde); color: var(--hm-tinte); font-family: var(--hm-pixel); font-weight: 600; }
+.hm-neu .hm-audio-stumm .hm-audio-mute { background: var(--hm-koralle); color: #fff; }
+.hm-neu .hm-audio-row input[type="range"] { accent-color: var(--hm-meer); }
+
+/* ------------------------------------------------------------ Links: Wetter, Tagesziele, Ziel */
+.hm-neu #hm-seite {
+  position: absolute;
+  z-index: 15;
+  top: calc(var(--hm-oben) + var(--hm-knopf) + 8px);
+  left: var(--hm-links);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: min(300px, calc(100vw - 2 * var(--hm-rand) - var(--hm-safe-left) - var(--hm-safe-right)));
+  pointer-events: none;
+}
+.hm-neu #hm-seite > * { pointer-events: auto; }
+/* Zielbrett (P92, ui/zielbrett.js): drei feste Plätze untereinander, Hafenziel, Heute, Auftrag */
+.hm-neu #hm-zielbrett { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; pointer-events: auto; }
+.hm-neu #hm-zielbrett > * { pointer-events: auto; }
+.hm-neu #hm-zielbrett > .hm-tafel,
+.hm-neu #hm-zielbrett > .hm-auftrag,
+.hm-neu #hm-zielbrett > .hm-ziel { position: static; inset: auto; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; font: inherit; }
+.hm-neu #hm-seite [hidden] { display: none !important; }
+
+.hm-neu .hm-chip,
+.hm-neu #hm-seite .hm-chip {
+  position: static;
+  inset: auto;
+  transform: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--hm-chip);
+  height: var(--hm-chip);
+  margin: 0;
+  padding: 0 10px 0 6px;
+  color: var(--hm-tinte);
+  font-family: var(--hm-pixel);
+  font-size: calc(var(--hm-s) + 1px);
+  font-weight: 600;
+  white-space: nowrap;
+  --hm-symbol: 18px;
+}
+.hm-neu .hm-tafel-knopf::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: var(--hm-meer);
+  -webkit-mask: var(--px-ziele) center / contain no-repeat;
+  mask: var(--px-ziele) center / contain no-repeat;
+}
+.hm-neu .hm-ziel-knopf .hm-sym { color: var(--hm-koralle); }
+.hm-neu .hm-auftrag-knopf, .hm-neu #hm-seite .hm-auftrag-knopf { position: relative; }   /* .hm-chip setzt static */
+.hm-neu .hm-auftrag-knopf .hm-sym { color: var(--hm-meer); }
+.hm-neu .hm-auftrag-knopf .hm-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hm-neu .hm-auftrag-knopf.erledigt .hm-sym { color: var(--hm-tinte-2); }
+/* Neuer Auftrag: kleiner Pixelpunkt blinkt am Schild, bis die Tafel einmal offen war (wie "Tagesziel wählen") */
+.hm-neu .hm-auftrag-knopf.hm-auftrag-neu::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;
+  background: var(--hm-koralle); box-shadow: 0 0 0 2px #fffaf0; animation: hm-auftrag-punkt 1s steps(2) infinite; }
+@keyframes hm-auftrag-punkt { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {.hm-neu .hm-auftrag-knopf.hm-auftrag-neu::after { animation: none; }
+}
+.hm-neu .hm-auftrag-panel .hm-auftrag-text { margin: 0 0 6px; line-height: 1.3; }
+.hm-neu .hm-auftrag-panel .hm-knopf { width: 100%; min-height: 40px; }
+.hm-neu .hm-auftrag-panel .hm-auftrag-danach { margin: 6px 0 0; font-size: 0.9em; color: var(--hm-tinte-2); }
+.hm-neu #hm-seite .hm-chip[aria-expanded="true"] { border-image-source: var(--rahmen-tinte); color: var(--hm-papier); }
+.hm-neu .hm-chip[aria-expanded="true"] .hm-sym { color: inherit; }
+.hm-neu .hm-chip[aria-expanded="true"]::before { background: currentColor; }
+.hm-neu .hm-chip-zahl { padding: 0 6px; background: var(--hm-mulde); color: var(--hm-tinte); font-size: 0.9em; }
+.hm-neu .hm-ziel.fertig .hm-ziel-knopf { border-image-source: var(--rahmen-gold); }
+.hm-neu .hm-tafel.jubel > button { animation: hm-hupf 0.5s steps(4); }
+
+/* Aufgeklappte Tafeln */
+.hm-neu .hm-tafel-px,
+.hm-neu #hm-seite .hm-tafel-px {
+  position: static;
+  inset: auto;
+  transform: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: 46vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--hm-tinte);
+  font-size: var(--hm-s);
+  animation: hm-auf 0.12s steps(3);
+}
+.hm-neu #hm-seite .hm-tafel li { padding: 6px 0; border-top: var(--hm-px) dotted rgba(36, 54, 74, 0.25); }
+.hm-neu #hm-seite .hm-tafel li:first-child { border-top: 0; }
+.hm-neu #hm-seite .hm-tafel li.erledigt { color: var(--hm-meer); }
+.hm-neu #weather-panel .wp-row { border-top: var(--hm-px) dotted rgba(36, 54, 74, 0.25); }
+.hm-neu .hm-klapp-kopf { margin: 0 0 6px; font-family: var(--hm-pixel); font-weight: 600; font-size: calc(var(--hm-s) + 1px); }
+.hm-neu .hm-balken-zeile { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 4px 0; }
+.hm-neu .hm-balken-wert { font-variant-numeric: tabular-nums; color: var(--hm-tinte-2); }
+.hm-neu .hm-balken-zeile.ok .hm-balken-wert { color: var(--hm-meer); font-weight: 700; }
+.hm-neu .hm-balken { grid-column: 1 / -1; height: calc(var(--hm-px) * 4); background: var(--hm-mulde); box-shadow: inset 0 0 0 var(--hm-px) rgba(36, 54, 74, 0.3); }
+.hm-neu .hm-balken > i { display: block; height: 100%; background: var(--hm-gold); box-shadow: inset 0 calc(var(--hm-px) * -1) 0 rgba(0, 0, 0, 0.15); }
+.hm-neu .hm-balken-zeile.ok .hm-balken > i { background: var(--hm-meer); }
+.hm-neu .hm-tafel-px .hm-knopf { width: 100%; margin-top: 6px; }
+
+/* Abschlussziel aus hud.js: die Zeile steckt im Ziel-Schild, nur die Erfolgsmeldung bleibt */
+.hm-neu #hud-goal:not(.done) { display: none !important; }
+.hm-neu #hud-goal.done {
+  top: calc(var(--hm-oben) + var(--hm-knopf) + 12px);
+  bottom: auto;
+  padding: 8px 16px;
+  border-image-source: var(--rahmen-meer);
+  color: #fff;
+  font-family: var(--hm-pixel);
+  font-size: calc(var(--hm-s) + 2px);
+  z-index: 35;
+}
+
+/* ------------------------------------------------------------ Einstellungen (P50) */
+.hm-neu #hm-einstellungen {
+  position: absolute;
+  z-index: 41;
+  top: calc(var(--hm-oben) + var(--hm-knopf) + 6px);
+  right: var(--hm-rechts);
+  width: min(360px, calc(100vw - var(--hm-links) - var(--hm-rechts)));
+  max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - var(--hm-unten) - 12px);
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+.hm-neu #hm-einstellungen[hidden] { display: none; }
+.hm-neu #hm-einstellungen .hm-klapp-kopf { margin: 0; font-size: calc(var(--hm-s) + 3px); }
+.hm-neu .hm-schalter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: var(--hm-px) solid rgba(36, 54, 74, 0.22);
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.hm-neu .hm-schalter:hover { border-color: var(--hm-meer); }
+.hm-neu .hm-schalter-text { flex: 1; display: grid; gap: 1px; }
+.hm-neu .hm-schalter-text strong { font-family: var(--hm-pixel); font-weight: 600; }
+.hm-neu .hm-schalter-text span { color: var(--hm-tinte-2); font-size: 0.94em; line-height: 1.3; }
+/* Schiebeschalter im Pixel-Stil: Mulde mit Klotz, an = Meer und Klotz rechts */
+.hm-neu .hm-schalter-griff {
+  position: relative;
+  flex: none;
+  width: calc(var(--hm-px) * 22);
+  height: calc(var(--hm-px) * 12);
+  background: var(--hm-mulde);
+  box-shadow: inset 0 0 0 var(--hm-px) var(--hm-tinte);
+}
+.hm-neu .hm-schalter-griff::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--hm-px) * 2);
+  left: calc(var(--hm-px) * 2);
+  width: calc(var(--hm-px) * 8);
+  height: calc(var(--hm-px) * 8);
+  background: var(--hm-papier);
+  box-shadow: inset 0 0 0 var(--hm-px) var(--hm-tinte);
+  transition: transform 0.1s steps(2);
+}
+.hm-neu .hm-schalter[aria-checked="true"] .hm-schalter-griff { background: var(--hm-meer); }
+.hm-neu .hm-schalter[aria-checked="true"] .hm-schalter-griff::after { transform: translateX(calc(var(--hm-px) * 10)); }
+.hm-neu.foto #hm-einstellungen { display: none !important; }
+
+.hm-neu .hm-wahl { display: grid; gap: 6px; padding: 8px 10px; border: var(--hm-px) solid rgba(36, 54, 74, 0.22); background: #fff; }
+.hm-neu .hm-wahl-stufen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: var(--hm-mulde); }
+.hm-neu .hm-wahl-stufen button { min-height: 40px; border: 0; background: transparent; font-family: var(--hm-pixel); font-weight: 600; cursor: pointer; }
+.hm-neu .hm-wahl-stufen button[aria-checked="true"] { background: var(--hm-papier); box-shadow: inset 0 calc(var(--hm-px) * -2) 0 var(--hm-meer); }
+
+/* Tagesziele: Kreis und Haken statt ○ ✓ */
+.hm-neu .hm-tafel li .haken {
+  width: 18px; height: 18px; font-size: 0; color: transparent; align-self: center;
+  background: var(--hm-tinte-2);
+  -webkit-mask: var(--px-kreis) center / 18px 18px no-repeat;
+  mask: var(--px-kreis) center / 18px 18px no-repeat;
+}
+.hm-neu .hm-tafel li.erledigt .haken {
+  background: var(--hm-meer);
+  -webkit-mask-image: var(--px-haken); mask-image: var(--px-haken);
+}
+
+/* Spielstand-Fenster (save/save-panel.js) */
+.hm-neu .hm-save-backdrop { background: rgba(20, 32, 48, 0.5); }
+.hm-neu .hm-save {
+  border-style: solid; border-color: transparent; border-radius: 0; box-shadow: none; background: none;
+  border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-papier) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch;
+  color: var(--hm-tinte);
+  font: 500 var(--hm-s)/1.4 var(--hm-text);
+}
+/* Handy quer: das Fenster ist höher als der Bildschirm, also scrollen statt oben abschneiden */
+.hm-neu .hm-save { max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; }
+.hm-neu .hm-save-backdrop { overflow-y: auto; }
+.hm-neu .hm-save h2 { font-family: var(--hm-pixel); font-weight: 600; font-size: calc(var(--hm-s) + 5px); }
+.hm-neu .hm-save .hm-info { color: var(--hm-tinte-2); }
+.hm-neu .hm-save button {
+  border-style: solid; border-color: transparent; border-radius: 0;
+  border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-meer) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch;
+  background: none; color: #fff;
+  font-family: var(--hm-pixel); font-weight: 600; font-size: calc(var(--hm-s) + 1px);
+}
+.hm-neu .hm-save button.zweit { border-image-source: var(--rahmen-papier); color: var(--hm-tinte); }
+.hm-neu .hm-save button:active { transform: translateY(var(--hm-px)); }
+/* PC: Tastenhilfe und Hinweis am Mauszeiger (ui/input-pc.js) */
+.hm-neu .pc-help { background: rgba(20, 32, 48, 0.5); }
+.hm-neu .pc-help-box {
+  border-style: solid; border-color: transparent; border-radius: 0; box-shadow: none; background: none;
+  border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-papier) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch;
+  color: var(--hm-tinte);
+}
+.hm-neu .pc-help-box h2 { font-family: var(--hm-pixel); font-weight: 600; font-size: calc(var(--hm-s) + 5px); }
+.hm-neu .pc-help-box dt { font-family: var(--hm-pixel); font-weight: 600; }
+.hm-neu .pc-help-box dd { color: var(--hm-tinte-2); }
+.hm-neu kbd, .hm-neu .pc-help-box kbd {
+  border-radius: 0;
+  border: var(--hm-px) solid var(--hm-tinte);
+  border-bottom-width: calc(var(--hm-px) * 2);
+  background: var(--hm-papier);
+  box-shadow: none;
+  font-family: var(--hm-pixel); font-weight: 600;
+}
+.hm-neu .pc-help-box .hud-btn {
+  border-style: solid; border-color: transparent; border-radius: 0; box-shadow: none; background: none;
+  border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-meer) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch;
+  color: #fff; font-family: var(--hm-pixel); font-weight: 600;
+}
+.hm-neu .pc-tooltip {
+  border-style: solid; border-color: transparent; border-radius: 0; box-shadow: none; background: none;
+  border-width: var(--hm-rahmen-breite);
+  border-image: var(--rahmen-tinte) 3 3 4 3 fill / var(--hm-rahmen-breite) stretch;
+  font-family: var(--hm-pixel); font-weight: 600;
+}
+
+/* Ton-Fenster: Regler als Pixelbalken mit eckigem Griff */
+.hm-neu .hm-audio-row { font-family: var(--hm-pixel); font-weight: 600; }
+.hm-neu .hm-audio-row input[type="range"] { -webkit-appearance: none; appearance: none; background: none; height: var(--tap, 44px); }
+.hm-neu .hm-audio-row input[type="range"]::-webkit-slider-runnable-track {
+  height: calc(var(--hm-px) * 4); background: var(--hm-mulde); box-shadow: inset 0 0 0 var(--hm-px) rgba(36, 54, 74, 0.4);
+}
+.hm-neu .hm-audio-row input[type="range"]::-moz-range-track {
+  height: calc(var(--hm-px) * 4); background: var(--hm-mulde); box-shadow: inset 0 0 0 var(--hm-px) rgba(36, 54, 74, 0.4);
+}
+.hm-neu .hm-audio-row input[type="range"]::-moz-range-progress { height: calc(var(--hm-px) * 4); background: var(--hm-meer); }
+.hm-neu .hm-audio-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 24px; margin-top: calc(var(--hm-px) * 2 - 12px);
+  border: var(--hm-px) solid var(--hm-tinte); border-radius: 0;
+  background: var(--hm-gold); box-shadow: 0 var(--hm-px) 0 var(--hm-tinte);
+}
+.hm-neu .hm-audio-row input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 20px; border: var(--hm-px) solid var(--hm-tinte); border-radius: 0;
+  background: var(--hm-gold); box-shadow: 0 var(--hm-px) 0 var(--hm-tinte);
+}
+
+.hm-neu kbd, .hm-neu .pc-help-box kbd { font-size: max(13px, 0.9em); padding: 1px 6px; line-height: 1.3; }
+
+@media (max-width: 599px), (max-height: 499px) {/* Aufgeklappte Tafeln links (Wetter, Tagesziel, Ausbau): engere Zeilen, kleinere Schrift */
+  .hm-neu #hm-seite .hm-tafel-px { padding: 6px 8px; font-size: calc(var(--hm-s) - 2px); line-height: 1.25; }
+  .hm-neu #hm-seite .hm-klapp-kopf { margin-bottom: 2px; font-size: calc(var(--hm-s) - 1px); }
+  .hm-neu #hm-seite .hm-balken-zeile { padding: 2px 0; gap: 0 8px; }
+  .hm-neu #hm-seite .hm-tafel-px .hm-knopf { min-height: 40px; margin-top: 4px; font-size: var(--hm-s); }
+  .hm-neu #hm-seite .hm-tafel li { padding: 3px 0; }
+  .hm-neu #hm-seite .hm-tafel .tz-klein { margin-top: 0; font-size: calc(var(--hm-s) - 3px); }
+  .hm-neu #hm-seite .hm-tafel .tz-balken { margin-top: 2px; }
+  /* Wetter: vier Tage als Raster zwei mal zwei statt vier Zeilen untereinander */
+  .hm-neu #weather-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .hm-neu #weather-panel[hidden] { display: none; }
+  .hm-neu #weather-panel .wp-head { grid-column: 1 / -1; padding: 0 2px 2px; }
+  .hm-neu #weather-panel .wp-row { gap: 6px; padding: 4px 2px; align-items: center; }
+  .hm-neu #weather-panel .wp-row.event { grid-column: 1 / -1; }
+  .hm-neu #weather-panel .wp-row svg { width: 20px; height: 20px; }
+  .hm-neu #weather-panel .wp-row strong { font-size: inherit; }
+}
+/* Handy hochkant: das Baumenü endet in der Bildmitte, darüber bleiben Bauplätze und Preisschilder frei */
+@media (max-width: 599px) and (orientation: portrait) {.hm-neu #hm-seite .hm-tafel .tz-klein { font-size: calc(var(--hm-s) - 2px); }
+}
+
+/* Einstellungen am Handy: Zeilen ohne Kästen, Beschreibung klein, damit fast alles ohne Scrollen passt */
+@media (max-width: 599px), (max-height: 499px) {.hm-neu #hm-einstellungen { gap: 0; padding: 6px 10px 8px; }
+  .hm-neu #hm-einstellungen .hm-klapp-kopf { font-size: calc(var(--hm-s) + 1px); }
+  .hm-neu #hm-einstellungen > .hm-knopf { min-height: 40px; margin: 0 0 4px; font-size: var(--hm-s); }
+  .hm-neu .hm-schalter { min-height: 44px; padding: 4px 2px; gap: 8px; border: 0; border-top: var(--hm-px) dotted rgba(36, 54, 74, 0.25); background: none; }
+  .hm-neu .hm-schalter-text strong { font-size: calc(var(--hm-s) - 1px); }
+  .hm-neu .hm-schalter-text span { font-size: calc(var(--hm-s) - 4px); line-height: 1.2; }
+  .hm-neu .hm-wahl { gap: 3px; padding: 4px 2px; border: 0; border-top: var(--hm-px) dotted rgba(36, 54, 74, 0.25); background: none; }
+  .hm-neu .hm-wahl-stufen button { min-height: 40px; }   /* Fingergröße (Zusammenspiel 2), vorher 36 */
+}
+@media (max-height: 499px) and (orientation: landscape) {.hm-neu #hm-einstellungen { width: min(560px, calc(100vw - var(--hm-links) - var(--hm-rechts))); grid-template-columns: 1fr 1fr; column-gap: 12px; }
+
+}
+/* Handy quer (Feature-Test PR 261/267): Einstellungen und Hilfe sind Fenster. Statt halb über Zeit, Status und Bauen
+ * zu liegen, nutzen sie die ganze Höhe; die übrige Oberfläche tritt so lange zurück (nichts liegt halb verdeckt).
+ * Passt der Inhalt nicht, zeigt ein Verlauf unten, dass es weitergeht. */
+@media (max-height: 499px) and (orientation: landscape) {.hm-neu #hm-einstellungen { top: calc(var(--hm-safe-top) + 6px) !important; }
+  .hm-neu #hm-einstellungen, .hm-neu #hm-hilfe { max-height: calc(100dvh - var(--hm-safe-top) - var(--hm-safe-bottom) - 12px) !important; overflow-y: auto; }
+  .hm-neu #hm-einstellungen::after {
+    content: ""; grid-column: 1 / -1; position: sticky; bottom: -8px; display: block; height: 18px; margin-top: -18px;
+    background: linear-gradient(rgba(255, 250, 240, 0), var(--hm-papier)); pointer-events: none;
+  }
+
+}
+

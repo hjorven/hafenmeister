@@ -1,0 +1,187 @@
+/* Hafenmeister Oberfläche: Baukarte (ui/bauen/), Preisschilder über Bauplätzen, "Als Nächstes".
+ * Teil von web/css/oberflaeche/ (seit Welle 2, W2-01); Reihenfolge der Dateien in web/index.html. */
+
+.hm-neu.paused:not(.building) #stage { filter: saturate(0.65) brightness(0.96); }
+
+.hm-neu.building #btn-build,
+.hm-neu #btn-build[aria-pressed="true"] { border-image-source: var(--rahmen-tinte); }
+.hm-neu.building #btn-build .hm-sym { --sym: var(--px-zu) !important; }
+.hm-neu #btn-build.bau-punkt::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--hm-px) * -6);
+  right: calc(var(--hm-px) * -6);
+  width: calc(var(--hm-px) * 7);
+  height: calc(var(--hm-px) * 7);
+  margin: 0;
+  padding: 0;
+  border: var(--hm-px) solid var(--hm-tinte);
+  border-radius: 0;
+  background: var(--hm-gold);
+  box-sizing: border-box;
+  animation: hm-blink 1.2s steps(1) infinite;
+}
+.hm-neu #btn-build:not(.bau-punkt)::after { content: none; }
+
+/* "Als Nächstes" (bauen.js) */
+.hm-neu .bau-tipp { padding: 6px 12px; }
+.hm-neu .bau-tipp::after { display: none; }
+.hm-neu .bau-tipp-titel { color: var(--hm-meer); font-family: var(--hm-pixel); letter-spacing: 0.04em; }
+.hm-neu.card-open .bau-tipp { display: none; }
+
+/* Preisschilder über Bauplätzen (bauen.js) */
+.hm-neu .bau-schild { padding: 2px 8px; font-family: var(--hm-pixel); font-size: 13px; }
+/* Zeiger im Pixel-Stil: Treppendreieck in Tinte, zeigt auf den Bauplatz (--zeiger-x setzt bauen.js) */
+.hm-neu .bau-schild::after {
+  content: '';
+  position: absolute;
+  left: var(--zeiger-x, 50%);
+  top: calc(100% + var(--hm-px) * 2);
+  bottom: auto;
+  width: 14px;
+  height: 8px;
+  margin-left: -7px;
+  border: 0;
+  background: var(--hm-tinte);
+  clip-path: polygon(0 0, 14px 0, 14px 2px, 12px 2px, 12px 4px, 10px 4px, 10px 6px, 8px 6px, 8px 8px, 6px 8px, 6px 6px, 4px 6px, 4px 4px, 2px 4px, 2px 2px, 0 2px);
+}
+.hm-neu .bau-schild.empfohlen::after { background: #b8862a; }
+/* Punkt (Schild ohne Platz für Text): kein Zeiger, dafür 40 px Trefferfläche um den 22-px-Punkt (Zusammenspiel 2) */
+.hm-neu .bau-schild.punkt::after { left: -9px; top: -9px; right: -9px; bottom: -9px; width: auto; height: auto; margin: 0; background: none; clip-path: none; transform: none; }
+.hm-neu .bau-schild.unten::after { top: calc(-8px - var(--hm-px) * 3); transform: rotate(180deg); border: 0; }
+.hm-neu .bau-schild.empfohlen { outline: 0; border-image-source: var(--rahmen-gold); }
+.hm-neu .bau-schild-preis { color: var(--hm-meer); }
+
+.hm-neu #card .hm-primaer:not(:disabled),
+.hm-neu .hm-knopf.hm-primaer,
+.hm-neu #card .bau-ja:not(:disabled) { border-image-source: var(--rahmen-meer) !important; background: none !important; color: #fff !important; }
+/* Bauen-Karte (bauen.js) */
+.hm-neu #card.bau-karte { display: flex; flex-direction: column; gap: 8px; }
+.hm-neu #card.bau-karte > * { flex-shrink: 0; }
+.hm-neu #card.bau-karte > .bau-liste { flex-shrink: 1; }
+.hm-neu .bau-kasse { font-family: var(--hm-pixel); color: var(--hm-tinte-2); opacity: 1; }
+.hm-neu .bau-rat { border-radius: 0; background: #e2f2ee; box-shadow: inset 0 0 0 var(--hm-px) rgba(35, 137, 125, 0.4); }
+.hm-neu .bau-reiter { border-radius: 0; padding: 3px; gap: 3px; background: var(--hm-mulde); flex-wrap: wrap; }   /* P60: fünf Reiter, am Handy zwei Zeilen */
+.hm-neu .bau-reiter::-webkit-scrollbar { display: none; }
+.hm-neu .bau-tab { flex: 1 1 auto; min-width: max-content; border-radius: 0; padding: 4px 6px; gap: 5px; font-family: var(--hm-pixel); font-size: var(--hm-s); color: var(--hm-tinte); }
+.hm-neu .bau-tab[aria-selected="true"] { background: var(--hm-papier); box-shadow: inset 0 calc(var(--hm-px) * -2) 0 var(--hm-meer); }
+.hm-neu .bau-zahl { border-radius: 0; background: var(--hm-meer); flex: none; }
+.hm-neu .bau-zeile { border-radius: 0; border: var(--hm-px) solid rgba(36, 54, 74, 0.22); background: #fff; }
+.hm-neu .bau-zeile:hover { border-color: var(--hm-meer); }
+.hm-neu .bau-zeile-kopf { font-family: var(--hm-pixel); font-weight: 600; font-size: calc(var(--hm-s) + 1px); }
+.hm-neu .bau-zeile-preis { color: var(--hm-meer); }
+.hm-neu .bau-zeile.teuer .bau-zeile-preis { color: #b8473a; }
+.hm-neu .bau-zeile.gesperrt { border-style: dashed; }
+.hm-neu .bau-marke, .hm-neu .bau-balken, .hm-neu .bau-bedarf { border-radius: 0; }
+.hm-neu .bau-balken > span { border-radius: 0; background: var(--hm-meer); }
+
+/* Breit (PC, Tablet quer): Seitenkarte rechts unter den Knöpfen */
+@media (min-width: 900px) and (min-height: 500px) {.hm-neu #card.bau-karte .bau-liste { max-height: none; flex: 1 1 auto; min-height: 120px; }
+}
+
+/* Schmal (Handy, Tablet hochkant): Blatt von unten */
+@media not ((min-width: 900px) and (min-height: 500px)) {.hm-neu #card.bau-karte .bau-liste { max-height: none; flex: 1 1 auto; min-height: 0; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {.hm-neu #card, .hm-neu #hud-bottom, .hm-neu #hm-menue, .hm-neu .hm-tafel-px, .hm-neu #btn-collect, .hm-neu #btn-build.bau-punkt::after { transition: none !important; animation: none !important; }
+}
+
+/* Farbe nie allein (Einstellung "Schilder mit Form"): Gold bekommt ein Zeichen */
+.hm-neu.hm-formen .bau-schild.empfohlen:not(.rand)::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 18px;
+  height: 18px;
+  background: var(--hm-tinte) var(--px-stern) center / 12px 12px no-repeat;
+}
+
+/* Bauen: Pfeile am Rand (Bauplatz außerhalb des Bildes) als Pixelpfeil im Tintenschild statt ← ↑ → ↓.
+ * ::after ist das Tintenquadrat, ::before der Pfeil (Maske), gedreht in 90-Grad-Schritten, damit er scharf bleibt. */
+.hm-neu .bau-schild.rand { --pf: var(--px-pfeil); --dreh: 0deg; }
+.hm-neu .bau-schild.rand[data-pfeil="↓"] { --dreh: 90deg; }
+.hm-neu .bau-schild.rand[data-pfeil="←"] { --dreh: 180deg; }
+.hm-neu .bau-schild.rand[data-pfeil="↑"] { --dreh: 270deg; }
+.hm-neu .bau-schild.rand:is([data-pfeil="↓→"], [data-pfeil="↓←"], [data-pfeil="↑←"], [data-pfeil="↑→"]) { --pf: var(--px-pfeilschraeg); }
+.hm-neu .bau-schild.rand[data-pfeil="↓←"] { --dreh: 90deg; }
+.hm-neu .bau-schild.rand[data-pfeil="↑←"] { --dreh: 180deg; }
+.hm-neu .bau-schild.rand[data-pfeil="↑→"] { --dreh: 270deg; }
+.hm-neu .bau-schild.rand::after {
+  content: "";
+  display: block;
+  position: absolute; left: -10px; top: -12px; width: 20px; height: 20px; margin: 0;
+  border: 0; transform: none; clip-path: none;
+  background: var(--hm-tinte);
+}
+.hm-neu .bau-schild.rand::before {
+  content: "";
+  position: absolute; z-index: 1; left: -10px; top: -12px; width: 20px; height: 20px;
+  border-radius: 0; font-size: 0;
+  background: var(--hm-papier);
+  -webkit-mask: var(--pf) center / 12px 12px no-repeat;
+  mask: var(--pf) center / 12px 12px no-repeat;
+  transform: rotate(var(--dreh));
+}
+
+/* Pixelschrift auch im Fließtext (Nachprüfung PR 157): kleine Texte etwas größer, damit Pixelify am Handy lesbar bleibt.
+ * Untergrenze etwa 13 px; vorher standen dort bis zu 0,68 rem (11 px) in der Systemschrift. */
+.hm-neu :is(.bau-tipp-titel, .bau-marke, .bau-zahl) { font-size: 0.8rem; letter-spacing: 0.02em; }
+.hm-neu :is(.bau-zeile-text, .bau-fortschritt, .bau-tab) { font-size: 0.9rem; }
+/* ------------------------------------------------------------ Weniger Spielfläche verdecken
+ * Messung je Gerät und Menü: docs/ui/verdeckung.md. Am Handy zählt jede Zeile, denn
+ * Boote, Stege und Bojen liegen hinter jeder Tafel. */
+
+/* Knöpfe der Karte bleiben sichtbar, auch wenn der Inhalt scrollt (Handy quer schnitt sie ab) */
+.hm-neu #card:not(.bau-karte) .card-actions {
+  position: sticky;
+  bottom: calc(-1 * (var(--hm-safe-bottom) + 10px));
+  z-index: 1;
+  margin: 4px -4px calc(-1 * (var(--hm-safe-bottom) + 10px));
+  padding: 4px 4px calc(var(--hm-safe-bottom) + 10px);
+  background: var(--hm-papier);
+}
+
+@media (max-width: 599px), (max-height: 499px) {.hm-neu #card:not(.bau-karte) .card-actions .hud-btn { min-height: 44px; font-size: var(--hm-s); white-space: nowrap; }
+}
+/* Handy quer: die Bootskarte ist nur so hoch wie ihr Inhalt, statt die ganze rechte Hälfte zu füllen */
+@media (max-height: 499px) and (orientation: landscape) {.hm-neu #card:not(.bau-karte) { bottom: auto; max-height: calc(100dvh - var(--hm-oben) - var(--hm-knopf) - 12px); border-bottom-width: calc(var(--hm-px) * 4); }
+  .hm-neu #card:not(.bau-karte) .card-actions { bottom: -10px; margin-bottom: -10px; padding-bottom: 10px; }
+}
+
+/* Baukarte: das Kreuz oben gibt es nur am Handy (dort fällt die Zeile "Schließen" unten weg) */
+.hm-neu .bau-kopf .bau-zu { display: none; }
+
+@media (max-width: 599px), (max-height: 499px) {.hm-neu #card .bau-kopf { align-items: center; }
+  .hm-neu #card .bau-kopf .bau-zu { display: grid; margin: -2px -4px -2px 0; }
+  .hm-neu #card.bau-karte > .bau-unten { display: none; }
+
+  /* "Als Nächstes" über Bauen: schmal und klein, es ist ein Hinweis, keine Tafel */
+  .hm-neu .bau-tipp { max-width: min(230px, calc(100vw - 32px)); padding: 4px 10px 5px; font-size: calc(var(--hm-s) - 3px); line-height: 1.25; }
+  .hm-neu .bau-tipp-titel { font-size: calc(var(--hm-s) - 5px); }
+
+
+}
+/* Handy hochkant: das Baumenü endet in der Bildmitte, darüber bleiben Bauplätze und Preisschilder frei */
+@media (max-width: 599px) and (orientation: portrait) {.hm-neu #card.bau-karte { max-height: 52dvh; }
+
+}
+
+@media (max-width: 599px) and (orientation: portrait) {.hm-neu #card.bau-karte { max-height: 48dvh; }
+}
+
+/* "Als Nächstes" als eine Zeile (Jorven 14.11.: verdeckte zu viel); steht nur kurz, danach Punkt am Bauen-Knopf */
+.hm-neu .bau-tipp { display: block; max-width: min(300px, calc(100vw - 32px)); padding: 3px 10px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: calc(var(--hm-s) - 2px); line-height: 1.3; }
+.hm-neu .bau-tipp-titel { display: inline; margin-right: 6px; font-size: calc(var(--hm-s) - 4px); }
+@media (max-width: 599px), (max-height: 499px) {.hm-neu .bau-tipp { max-width: min(220px, calc(100vw - 32px)); padding: 2px 8px 3px; font-size: calc(var(--hm-s) - 3px); }
+}
+
+/* Tablet hochkant (Schichttest 15.11.): Die Bootskarte steht als Blatt ÜBER Zeit und Bauen, statt die ganze untere
+ * Leiste zu ersetzen. Tempo und Bauen bleiben erreichbar, die Karte ist schmaler und gerahmt.
+ * --hm-knopfkante setzt ui/meldungen.js (Oberkante der unteren Knöpfe). */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 500px) {.hm-neu #card:not(.bau-karte) .card-actions { position: static; margin: 4px 0 0; padding: 0; }
+  /* Baumenü höchstens halb so hoch, sonst deckt die lange Liste den ganzen Hafen mit den Bauplätzen zu (Zusammenspiel 2) */
+  .hm-neu #card.bau-karte { max-height: min(50dvh, calc(100dvh - var(--hm-knopfkante, 110px) - var(--hm-oben) - var(--hm-knopf) - 24px)); }
+}
+

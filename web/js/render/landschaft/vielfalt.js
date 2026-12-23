@@ -130,9 +130,6 @@ export function setzeBild(nr) {
 /** Merkmale des aktiven Geländebilds. */
 export function aktuellesBild() { return bild; }
 
-/** Zählt bei jedem Bildwechsel hoch; Zwischenspeicher anderer Module vergleichen damit. */
-export function bildVersion() { return version; }
-
 /** Geländebild-Nummer aus einem Spielstand-Seed (gleich verteilt, nie 0). */
 export function bildAusSeed(seed) {
   const s = Number(seed);
@@ -651,11 +648,6 @@ export const JAHRESZEIT_FARBEN = {
   herbst: { raps: '#c7b48e', korn: '#d9c69c', acker: '#bc9c7c', weide: '#b6cf94', wiese: '#c4cf98', waldboden: '#a9b98a', heide: '#b49a8e' },
   winter: { raps: '#cbbfa6', korn: '#d2c4a8', acker: '#b6a08a', weide: '#bccaa8', wiese: '#c4ceb0', waldboden: '#9fb49a', heide: '#b4a6a4', dorf: '#c8d6bc' },
 };
-
-/** Farbe einer Bodenart für die Jahreszeit (sRGB-Hex), Grundfarbe aus regionen.js. */
-export function bodenFarbe(typ, farben, jahreszeit = null) {
-  return (jahreszeit && JAHRESZEIT_FARBEN[jahreszeit]?.[typ]) || farben[typ] || null;
-}
 
 /** Bodenarten, deren Farbe mit der Jahreszeit wechselt. */
 export const JAHRESZEIT_TYPEN = new Set(Object.values(JAHRESZEIT_FARBEN).flatMap((o) => Object.keys(o)));

@@ -170,7 +170,7 @@ export async function init(game) {
     }
   });
 
-  for (const ev of ['stufe', 'region', 'ready', 'spielstand-geladen', 'landschaft:geaendert', 'sim:change']) game.on(ev, () => setTimeout(aufbauen, 0));
+  for (const ev of ['stufe', 'region', 'ready', 'landschaft:geaendert', 'sim:change']) game.on(ev, () => setTimeout(aufbauen, 0));
   aufbauen();
 
   game.schleuse = {

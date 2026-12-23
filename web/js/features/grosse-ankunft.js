@@ -127,6 +127,8 @@ body.foto #hm-ankunft { display: none !important; }
 `;
 
 export function init(game) {
+  // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
+  game.meldungen?.art?.({ id: 'ankunft', rang: VORRANG.ankunft ?? 53 });
   if (typeof document === 'undefined') return;
   const params = new URLSearchParams(location.search);
   const cam = () => game.camera;
@@ -270,7 +272,6 @@ export function init(game) {
   game.on('boat:im-revier', (d) => { if (d?.id != null && kandidaten.has(`besucher:${d.id}`)) imRevier.add(d.id); });
 
   const neu = () => { kandidaten.clear(); angesagt.clear(); imRevier.clear(); abbrechen(); schliesseMeldung(); };
-  game.on('spielstand-geladen', neu);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') neu(); });
 
   function bildX(p) {

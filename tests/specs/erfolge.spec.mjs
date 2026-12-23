@@ -2,6 +2,12 @@
 // der Chronik und im Reiter "Erfolge" des Logbuchs und stellt sein Ding im Hafen auf.
 import { test, expect, ohneEinstieg } from '../helpers.mjs';
 
+// Nach einem Neustart der Seite: Spiel und Erfolge bereit, Einführung aus
+async function bereit(page) {
+  await page.waitForFunction(() => !!window.hafenmeister?.sim?.state && !!window.hafenmeister.erfolge, null, { timeout: 30_000, polling: 100 });
+  await ohneEinstieg(page);
+}
+
 test('Erfolge: Meldung, Reiter im Logbuch, Chronik und Dinge im Hafen', async ({ game }) => {
   test.setTimeout(240_000);
   const { page } = game;
@@ -77,12 +83,13 @@ test('Erfolge: Meldung, Reiter im Logbuch, Chronik und Dinge im Hafen', async ({
     return !!mast?.visible && !!g.zielDeko?.lage('erfolg-mast');
   }), { timeout: 15_000 }).toBe(true);
 
-  // Speichern und Laden: bleibt erreicht, keine zweite Meldung
+  // Speichern und Laden (Laden startet die Seite neu, docs/grundgeruest.md): bleibt erreicht, keine zweite Meldung
+  expect(await page.evaluate(() => window.hafenmeister.spielstand.speichern()), 'Spielstand gespeichert').toBeTruthy();
+  await page.reload();
+  await bereit(page);
   const nachLaden = await page.evaluate(async () => {
     const g = window.hafenmeister;
-    const json = JSON.stringify(g.sim.state);
-    g.emit('spielstand-geladen', JSON.parse(json));
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r, 1000));
     return { erreicht: g.erfolge.erreicht('erste-leine'), meldung: !!document.querySelector('#hm-ef-meldung .hm-ef-meldung') };
   });
   expect(nachLaden.erreicht).toBe(true);
@@ -93,19 +100,34 @@ test('Erfolge: alter Spielstand in Stufe 4 trägt Stufenschilder still nach', as
   const { page } = game;
   await page.waitForFunction(() => !!window.hafenmeister.sim?.state && !!window.hafenmeister.erfolge, null, { timeout: 30_000, polling: 100 });
   await ohneEinstieg(page);
-  const r = await page.evaluate(async () => {
+  // Alten Stand wie aus einer Datei geladen als eigenen Hafen anlegen und dorthin wechseln, wie im Fenster
+  // Spielstände (save/plaetze.js importieren und wechseln); danach startet die Seite neu
+  await page.evaluate(async () => {
     const g = window.hafenmeister;
+    const P = await import('./js/save/plaetze.js');
     const s = JSON.parse(JSON.stringify(g.sim.state));
     s.stage = 4;
     delete s.modules.erfolge;
-    const meldungen = [];
-    g.on('erfolg:neu', (e) => meldungen.push(e.id));
-    g.emit('spielstand-geladen', s);
-    await new Promise((r) => setTimeout(r, 300));
-    const m = g.sim.state.modules.erfolge;
-    return { meldungen, schilder: ['stufe-2', 'stufe-3', 'stufe-4'].map((id) => !!m?.erreicht[id]?.nach), dinge: g.erfolge.dinge() };
+    const id = P.importieren(s, 'Alter Hafen');
+    P.wechseln(id, g.sim.state);
   });
-  expect(r.meldungen).toEqual([]);
+  await page.reload();
+  await bereit(page);
+  const r = await page.evaluate(async () => {
+    const g = window.hafenmeister;
+    await new Promise((r) => setTimeout(r, 1000));
+    const m = g.sim.state.modules.erfolge;
+    return {
+      stufe: g.sim.state.stage,
+      meldung: !!document.querySelector('#hm-ef-meldung .hm-ef-meldung'),
+      neu: (m?.neu ?? []).filter((id) => id.startsWith('stufe-')),
+      schilder: ['stufe-2', 'stufe-3', 'stufe-4'].map((id) => !!m?.erreicht[id]?.nach),
+      dinge: g.erfolge.dinge(),
+    };
+  });
+  expect(r.stufe).toBe(4);
+  expect(r.meldung).toBe(false);
+  expect(r.neu).toEqual([]);
   expect(r.schilder).toEqual([true, true, true]);
   expect(r.dinge.schilder).toEqual([2, 3, 4]);
 });

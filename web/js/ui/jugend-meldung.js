@@ -294,7 +294,6 @@ export function initJugendMeldung(game) {
   game.on('meldungen:wechsel', () => { if (art) box.classList.toggle('zurueck', !game.meldungen.darf('jugend')); });
   for (const ev of ['sim:berthState', 'sim:arrived']) game.on(ev, () => { if (art === 'frage') requestAnimationFrame(() => zeichne()); });
   const zuruecksetzen = () => { schliessen(); gefragt = null; };
-  game.on('spielstand-geladen', zuruecksetzen);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') zuruecksetzen(); });
 
   game.jugendMeldung = { offen: () => art, waehle, absagen, oeffnen: () => oeffnen('frage') };

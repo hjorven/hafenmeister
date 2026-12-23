@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Hafenmeister: Spielzahlen prüfen und als Übersicht ausgeben. Alle Zahlen stehen in
-// web/js/data/economy.js (ECONOMY), dieses Werkzeug liest nur.
+// web/js/data/economy.js (ECONOMY, zusammengesetzt aus web/js/data/zahlen/*.js), dieses Werkzeug liest nur.
 //
 // Aufruf (aus dem Repo-Hauptordner):
 //   node tools/zahlen.mjs --pruefen      Fehler melden (Exit-Code 1): ungelesene Felder, Ja/Nein statt
@@ -19,6 +19,7 @@ import { EVENTS } from '../web/js/data/events.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ZAHLEN_DATEI = path.join(ROOT, 'docs', 'zahlen.md');
+const ZAHLEN_ORDNER = path.join(ROOT, 'web', 'js', 'data', 'zahlen');
 
 // ------------------------------------------------------------------ Prüfen
 
@@ -43,7 +44,8 @@ function quelltexte() {
   const lauf = (dir) => {
     for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, f.name);
-      if (f.isDirectory()) lauf(p);
+      // data/zahlen/ sind die Teildateien von economy.js: Zahlen, kein Spielcode, der sie liest
+      if (f.isDirectory()) { if (p !== ZAHLEN_ORDNER) lauf(p); }
       else if (f.name.endsWith('.js') && !p.endsWith(path.join('data', 'economy.js'))) out.push(fs.readFileSync(p, 'utf8'));
     }
   };
@@ -106,7 +108,7 @@ export function tabellen() {
   const t = [];
   t.push('# Spielzahlen', '');
   t.push('Erzeugt aus `web/js/data/economy.js` mit `node tools/zahlen.mjs --schreiben`. Nicht von Hand ändern:',
-    'Zahlen in economy.js ändern und die Datei neu schreiben. `tests/zahlen.test.mjs` meldet, wenn sie veraltet ist.', '');
+    'Zahlen in der Teildatei `web/js/data/zahlen/<abschnitt>.js` ändern und die Datei neu schreiben. `tests/zahlen.test.mjs` meldet, wenn sie veraltet ist.', '');
   const z = E.zeit;
   t.push('## Zeit', '', tabelle(['Was', 'Wert'], [
     ['Tag / Abend', `${z.tagSekunden} s / ${z.abendSekunden} s`],

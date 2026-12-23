@@ -331,10 +331,6 @@ export function platzLesen(id) {
   try { return unwrap(JSON.parse(t)); } catch { return null; }
 }
 
-function platzText(v, id) {
-  return id === v.aktiv ? lesenText(KEY_SAVE) : lesenText(platzKey(id));
-}
-
 // ---------------------------------------------------------------------------
 // Ändern
 
@@ -638,7 +634,3 @@ export function kaputtVerwerfen() {
   entfernen(KEY_KAPUTT);
 }
 
-/** Umschlag-Text eines Platzes (für Tests und Export). */
-export function _platzText(id) {
-  return platzText(verzeichnis(), id);
-}

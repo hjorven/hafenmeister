@@ -16,7 +16,7 @@ kopf="${2:-HEAD}"
 adresse="${HM_PAGES_URL:-https://hjorven.github.io/hafenmeister/version.txt}"
 # Alles, was in _site/ landet (tools/build-pages.sh) oder den Bau steuert
 pfade=(web docs/roadmap.md docs/roadmap-bilder.json tools/roadmap.mjs tools/build-pages.sh
-       tools/offline-liste.mjs tools/check-pages.sh tools/pages-geaendert.sh .github/workflows/pages.yml)
+       docs/aenderungen.md docs/aenderungen tools/aenderungen.mjs tools/offline-liste.mjs tools/check-pages.sh tools/pages-geaendert.sh .github/workflows/pages.yml)
 
 if [ "$ereignis" = "workflow_dispatch" ]; then
   echo "Von Hand gestartet: es wird gebaut." >&2

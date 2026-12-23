@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createState, random, randomInt, serialize, deserialize, SAVE_VERSION,
+  createState, random, randomInt, serialize, deserialize, STAND_VERSION,
 } from '../web/js/state.js';
 import * as stateModul from '../web/js/state.js';
 
 test('neuer Spielstand: Startwerte', () => {
   const s = createState({ seed: 42 });
-  assert.equal(s.version, SAVE_VERSION);
+  assert.equal(s.version, STAND_VERSION);
   assert.equal(s.day, 1);
   assert.equal(s.stage, 1);
   assert.equal(s.money, 0);
@@ -44,7 +44,7 @@ test('Speichern und Laden ergibt denselben Spielstand', () => {
 test('kaputte Spielstände werden abgelehnt', () => {
   assert.throws(() => deserialize('kein json'), /kein gültiges JSON/);
   assert.throws(() => deserialize('{}'), /keine Version/);
-  assert.throws(() => deserialize(JSON.stringify({ version: SAVE_VERSION + 1 })), /neueren/);
+  assert.throws(() => deserialize(JSON.stringify({ version: STAND_VERSION + 1 })), /neueren/);
   const s = createState({ seed: 1 });
   delete s.money;
   assert.throws(() => deserialize(JSON.stringify(s)), /money fehlt/);

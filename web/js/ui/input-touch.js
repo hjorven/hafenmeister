@@ -30,7 +30,7 @@ const MOVE_SLOP_PX = 10;
 
 const isTouchDevice = () => matchMedia('(pointer: coarse)').matches;
 const isPhone = () => matchMedia('(max-width: 599px), (max-height: 499px)').matches;
-// Tablet hochkant: die Bootskarte steht als Blatt über Zeit und Bauen (oberflaeche.css), Ansicht wie am Handy verschieben
+// Tablet hochkant: die Bootskarte steht als Blatt über Zeit und Bauen (oberflaeche/*.css), Ansicht wie am Handy verschieben
 const isBlatt = () => isPhone() || matchMedia('(min-width: 600px) and (max-width: 899px) and (min-height: 500px)').matches;
 
 export function init(game) {
@@ -226,7 +226,7 @@ export function init(game) {
 
   // Die frueheren Vibrationen auf 'boat-docked', 'coin', 'built' und 'no-berth' sind entfallen (P96, V85):
   // diese Ereignisse sendet niemand. Muenzen, Bauen und Anlegen haben ihre Klaenge in gesten.js,
-  // render/anlegen-gefuehl.js und ui/bauen.js.
+  // render/anlegen-gefuehl.js und ui/bauen/.
 }
 
 // Mehrere kleine Zoomschritte statt eines Sprungs. Laeuft auch in der Pause.

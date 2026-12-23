@@ -109,8 +109,6 @@ export async function init(game) {
     }
   }
 
-  game.on('spielstand-geladen', () => briefZeichen());
-
   function oeffnePinnwand() {
     game.gaestebuch?.oeffnen?.();
     requestAnimationFrame(() => document.getElementById('hm-pinnwand')?.scrollIntoView?.({ block: 'start' }));

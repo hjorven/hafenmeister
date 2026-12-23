@@ -172,9 +172,7 @@ export function gleicheFlagge(a, b) {
     && [0, 1, 2].every((i) => a.farben?.[i] === b.farben?.[i]);
 }
 
-export const farbeHex = (id) => FARBE_MAP.get(id)?.hex ?? null;
 export const musterVon = (id) => MUSTER_MAP.get(id) ?? null;
-export const zeichenVon = (id) => ZEICHEN_MAP.get(id) ?? null;
 
 /**
  * Pixelbild einer Flagge: Array der Länge FLAGGE_B * FLAGGE_H mit Hex-Farbe oder null (kein Tuch).

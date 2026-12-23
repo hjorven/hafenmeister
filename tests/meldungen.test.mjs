@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { waehle, VORRANG, init } from '../web/js/ui/meldungen.js';
+import { meldungsArtenImCode } from './meldungsarten.mjs';
 
 test('höchster Vorrang gewinnt, bei Gleichstand der ältere Wunsch', () => {
   assert.equal(waehle([]), null);
@@ -84,43 +85,39 @@ test('Anzeigezeit beim Vorspulen: 1x unverändert, 3x und 8x kürzer, nie unter 
   assert.equal(game.meldungen.uhr(1, 4), 1);
 });
 
-// ------------------------------------------------------------ Meldungsbudget (P94)
-test('Meldungsbudget: jede Meldungs-id im Code steht in MELDUNGSARTEN, und es werden nicht mehr', async () => {
+// ------------------------------------------------------------ Meldungsbudget (P94, seit W2-01 mit game.meldungen.art)
+// Im Code: Jede id, die wunsch oder anmelden nutzt, hat eine angemeldete Art (game.meldungen.art im Modul, oder
+// FENSTER/PLATZ in ui/meldungen.js), jede angemeldete Art wird genutzt, und zusammen nicht mehr als BUDGET_ARTEN.
+// Zur Laufzeit zählt tests/specs/meldungsbudget.spec.mjs dasselbe im laufenden Spiel.
+test('Meldungsbudget: jede Meldungs-id im Code hat eine angemeldete Art, und es werden nicht mehr', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
-  const { MELDUNGSARTEN, BUDGET_ARTEN, FENSTER, PLATZ } = await import('../web/js/ui/meldungen.js');
-  const gefunden = new Map();   // id -> Dateien
-  const merke = (id, datei) => gefunden.set(id, [...(gefunden.get(id) ?? []), datei]);
+  const { BUDGET_ARTEN, FENSTER, PLATZ } = await import('../web/js/ui/meldungen.js');
   const wurzel = new URL('../web/js/', import.meta.url).pathname;
-  const lauf = (dir) => {
-    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, f.name);
-      if (f.isDirectory()) lauf(p);
-      else if (p.endsWith('.js')) {
-        const s = fs.readFileSync(p, 'utf8');
-        const kon = Object.fromEntries([...s.matchAll(/const\s+([A-Z_]+)\s*=\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
-        const datei = path.relative(wurzel, p);
-        for (const m of s.matchAll(/meldungen\??\.wunsch\??\.?\(\s*(?:'([^']+)'|([A-Za-z_]+))/g)) {
-          const id = m[1] ?? kon[m[2]];
-          if (id) merke(id, datei);
-          else if (!['id', 'p'].includes(m[2])) assert.fail(`${datei}: Meldungs-id ${m[2]} nicht lesbar, bitte als Text oder const ... = '...' schreiben`);
-        }
-        for (const m of s.matchAll(/meldungen\??\.anmelden\??\.?\(\s*'[^']*'\s*,\s*(?:'([^']+)'|([A-Z_]+))/g)) {
-          const id = m[1] ?? kon[m[2]];
-          assert.ok(id, `${datei}: Meldungs-id ${m[2]} nicht lesbar`);
-          merke(id, datei);
-        }
-      }
-    }
-  };
-  lauf(wurzel);
-  for (const f of FENSTER) merke(f.id, 'ui/meldungen.js FENSTER');
-  for (const p of PLATZ) merke(p.id, 'ui/meldungen.js PLATZ');
-  const fremd = [...gefunden.keys()].filter((id) => !MELDUNGSARTEN.includes(id));
-  assert.deepEqual(fremd, [], `Neue Meldungsart ${fremd.map((id) => `${id} (${gefunden.get(id).join(', ')})`).join('; ')}: nur gegen eine alte, die zusammengelegt wird (docs/meldungen.md, Meldungsbudget)`);
-  const tot = MELDUNGSARTEN.filter((id) => !gefunden.has(id));
-  assert.deepEqual(tot, [], 'Arten in MELDUNGSARTEN, die kein Modul mehr nutzt: aus der Liste nehmen und BUDGET_ARTEN senken');
-  assert.equal(new Set(MELDUNGSARTEN).size, MELDUNGSARTEN.length);
-  assert.ok(MELDUNGSARTEN.length <= BUDGET_ARTEN, `${MELDUNGSARTEN.length} Arten, Budget ${BUDGET_ARTEN}`);
+  const { genutzt, angemeldet } = meldungsArtenImCode(fs, path, wurzel, FENSTER, PLATZ);
+  const ohneArt = [...genutzt.keys()].filter((id) => !angemeldet.has(id));
+  assert.deepEqual(ohneArt, [], `Meldung ohne Art: ${ohneArt.map((id) => `${id} (${genutzt.get(id).join(', ')})`).join('; ')}. In init game.meldungen.art({ id, rang }) aufrufen; neue Art nur gegen eine alte, die zusammengelegt wird (docs/meldungen.md, Meldungsbudget)`);
+  const tot = [...angemeldet.keys()].filter((id) => !genutzt.has(id));
+  assert.deepEqual(tot, [], 'Angemeldete Arten, die kein Modul nutzt: Anmeldung löschen');
+  assert.ok(angemeldet.size <= BUDGET_ARTEN, `${angemeldet.size} Arten, Budget ${BUDGET_ARTEN}`);
   assert.ok(BUDGET_ARTEN <= 28, 'Budget nicht erhöhen (Stand 14.12.2026: 28)');
+});
+
+test('game.meldungen.art: Grund-Vorrang für wunsch ohne Vorrang, unbekannte ids werden gemerkt', () => {
+  const game = {};
+  init(game);
+  const m = game.meldungen;
+  assert.equal(m.art({ id: 'probe-a', rang: 33 }), 33);
+  assert.equal(m.art({ id: 'probe-a', rang: 99 }), 33, 'zweite Anmeldung ändert den Rang nicht');
+  assert.throws(() => m.art({ id: 'probe-b' }), /rang/);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    m.wunsch('probe-a');
+    assert.equal(m.stand().vorrang, 33);
+    m.wunsch('probe-unbekannt', 1);
+    assert.deepEqual(m.unbekannt(), ['probe-unbekannt']);
+  } finally { console.warn = warn; }
+  assert.ok(m.arten().some((a) => a.id === 'probe-a' && a.budget === 1));
+  assert.ok(m.arten().some((a) => a.id === 'feier'), 'Fenster sind angemeldet');
 });

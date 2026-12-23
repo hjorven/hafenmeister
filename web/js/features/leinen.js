@@ -314,7 +314,6 @@ export function init(game) {
     figurenWeg.clear();
     erledigt.clear();
   };
-  game.on('spielstand-geladen', aufraeumen);
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') aufraeumen(); });
 
   // ---------------------------------------------------------------- Bildschirm

@@ -32,6 +32,9 @@ import { HAFEN } from '../data/harbor.js';
 import { naturLage, naturLageSpaeter, imSchilf as imSchilfLage, inWelt, lageStufeVon } from '../render/landschaft/naturecke-lage.js';
 import { gelaendeform } from '../render/landschaft/formen.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { RANG } from '../ui/bauen/hilfen.js';
+import { ECONOMY } from '../data/economy.js';
+import { num1, euro } from '../ui/bauen-rat.js';
 import { REGELN, wahl as wahlVon, angebote as angeboteVon, entscheiden as entscheidenVon, haengeEin, nState } from './naturecke-regeln.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
@@ -98,6 +101,38 @@ function kugel(farbe, sx, sy, sz, x = 0, y = 0, z = 0) {
 }
 
 export async function init(game) {
+  // Einträge im Baumenü (ui/bauen/, Andockstelle game.bauen.anbieten, seit W2-01 hier statt in ui/bauen/eintraege.js)
+  game.bauen?.anbieten?.(({ plaetzeOrt, bedarf, stufe }) => {
+    // Naturecke am Schilf (P52): schützen oder bebauen, einmal und endgültig (kein Rückgängig)
+    const nr = ECONOMY.naturecke ?? {};
+    return (game.naturecke?.angebote?.() ?? []).map((a) => {
+      const schutz = a.id === 'schuetzen';
+      const anker = num1(nr.schuetzen?.anker ?? 0);
+      const g = nr.bebauen ?? {};
+      const proTag = (g.grund?.[Math.min(stufe, (g.grund?.length ?? 1) - 1)] ?? 0);
+      return {
+        key: `naturecke:${a.id}`, art: 'hafen', id: `naturecke-${a.id}`, kosten: a.kosten,
+        name: schutz ? 'Schilfgürtel schützen' : 'Ufer am Schilf bebauen',
+        gesperrt: a.gesperrt, ohneSchild: true, keinRat: true, endgueltig: true,
+        knopf: schutz ? 'Schützen' : 'Bebauen',
+        kurz: schutz ? `+${anker} Anker` : 'Parkplatz',
+        nutzen: schutz
+          ? ['Bohlenweg zur Beobachtungshütte, Haubentaucher ziehen ein, abends quaken Frösche.',
+            `Gäste nach einem Abend im Hafen: +${anker} Anker.`]
+          : ['Ufer aufschütten: Park- und Trailerplatz für die Crews.',
+            `Je Abend in der Saison ${euro(proTag)} plus ${euro(g.jeGast ?? 0)} je Gastboot, später mehr.`],
+        warnung: schutz
+          ? 'Nicht umkehrbar: bleibt für immer Natur.'
+          : 'Nicht umkehrbar: Schilf, Vögel und Frösche sind weg.',
+        fertigTitel: schutz ? 'Das Schilf steht unter Schutz' : 'Der Parkplatz am Ufer ist gebaut',
+        fertigText: schutz ? 'Der Bohlenweg steht. Ab heute Abend bewerten Gäste den Abend am Schilf.' : 'Ab heute Abend parken hier die Crews, das Geld kommt im Tagesabschluss unter Sonstiges.',
+        bedarf: () => null,
+        ort: () => game.naturecke.ort(),
+        geist: () => game.naturecke.geist(a.id),
+        kaufen: () => game.naturecke.entscheiden(a.id),
+      };
+    });
+  }, { rang: RANG.naturecke });
   const api = game.naturecke = {
     lage: () => null, wahl: () => null, angebote: () => [], entscheiden: () => ({ ok: false }),
     geist: () => null, ort: () => null, imSchilf: () => false, reiherPlaetze: () => [], voegel: () => [],
@@ -654,7 +689,6 @@ export async function init(game) {
     if (e?.reason === 'load' || e?.reason === 'new') { neuLegen(); return; }
     zeichne();
   });
-  game.on('spielstand-geladen', neuLegen);
   game.on('stufe', () => {
     // Stufe 7 (P70): zieht die Naturecke für den Yachthafen Ost um, liegt sie danach an der neuen Stelle
     if (lageFuer && lageFuer !== schluessel()) { neuLegen(); return; }

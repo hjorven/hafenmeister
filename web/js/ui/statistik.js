@@ -298,7 +298,6 @@ export async function init(game) {
   };
   game.on('sim:dayEnd', spaeter);
   game.on('sim:collected', spaeter);
-  game.on('spielstand-geladen', schliessen);
   game.on('ui:cancel', schliessen);
   const fensterAuf = einFenster(game, 'statistik', schliessen);
   game.on('feier:auf', () => { if (offen) platziere(); });
