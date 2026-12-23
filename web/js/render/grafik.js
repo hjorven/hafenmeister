@@ -83,7 +83,7 @@ export function init(game) {
     /** true, solange die Ruhe gilt (Pause oder großes Fenster, keine Eingabe seit 2 s) */
     get ruhe() { return game.ruheBilder > 0; },
     ruheGrund: () => ruheGrund(),
-    letzteEingabe: () => letzteEingabe,
+    letzteEingabe: () => `${letzteEingabe} (${eingaben})`,
     /** Gezeichnete Bilder je Sekunde, gemittelt über die letzten 5 s. */
     bildrate() {
       if (zeiten.length < 2) return 0;
@@ -134,24 +134,24 @@ export function init(game) {
     const ziel = ruhe() ? RUHE.bilder : 0;
     if (game.ruheBilder !== ziel) game.ruheBilder = ziel;
   };
-  let letzteEingabe = '';
+  let letzteEingabe = '', eingaben = 0;
   const eingabe = (e) => {
-    letzteEingabe = e?.type || '';
+    letzteEingabe = e?.type || ''; eingaben++;
     freiBis = performance.now() + RUHE.frei * 1000;
     if (game.ruheBilder) game.ruheBilder = 0;
   };
   if (typeof window !== 'undefined') {
     for (const ev of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(ev, eingabe, { capture: true, passive: true });
     // Nur echte Bewegung: Chrome schickt nach Änderungen am Bild unter einer ruhenden Maus eigene pointermove,
-    // teils mit movementX/Y ungleich 0, aber an derselben Stelle. Gezählt wird nur ein Weg von mehr als 2 px
-    // seit der letzten Lage oder Ziehen mit gedrückter Taste, sonst hielte das offene Logbuch die Ruhe am PC fern
+    // teils mit movementX/Y oder buttons ungleich 0, aber an derselben Stelle (PR-Check pc, 23.12.). Gezählt wird
+    // nur ein Weg von mehr als 2 px seit der letzten Lage, sonst hielte das offene Logbuch die Ruhe am PC fern
     let mx = NaN, my = NaN;
     window.addEventListener('pointermove', (e) => {
       const weg = !(Math.abs(e.clientX - mx) <= 2 && Math.abs(e.clientY - my) <= 2);
       mx = e.clientX; my = e.clientY;
-      if (e.buttons || weg) {
+      if (weg) {
         eingabe(e);
-        letzteEingabe = `pointermove ${e.pointerType} ${Math.round(e.clientX)},${Math.round(e.clientY)} ${e.isTrusted ? 'echt' : 'skript'}`;
+        letzteEingabe = `pointermove ${Math.round(e.clientX)},${Math.round(e.clientY)} Tasten ${e.buttons}`;
       }
     }, { capture: true, passive: true });
   }
