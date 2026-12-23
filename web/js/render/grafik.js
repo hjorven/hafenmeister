@@ -149,7 +149,10 @@ export function init(game) {
     window.addEventListener('pointermove', (e) => {
       const weg = !(Math.abs(e.clientX - mx) <= 2 && Math.abs(e.clientY - my) <= 2);
       mx = e.clientX; my = e.clientY;
-      if (e.buttons || weg) eingabe(e);
+      if (e.buttons || weg) {
+        eingabe(e);
+        letzteEingabe = `pointermove ${e.pointerType} ${Math.round(e.clientX)},${Math.round(e.clientY)} ${e.isTrusted ? 'echt' : 'skript'}`;
+      }
     }, { capture: true, passive: true });
   }
   game.uiTakt?.(ruheAnwenden, { alle: 0.25 });
