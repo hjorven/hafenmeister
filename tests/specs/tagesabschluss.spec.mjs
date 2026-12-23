@@ -5,18 +5,24 @@ import { test, expect, isTouchProject } from '../helpers.mjs';
 
 const BEDIENUNG = ['.hm-status', '.hm-werkzeuge', '#weather-chip', '.hm-tafel > button', '#hm-ziel > *', '#hm-zeit', '#btn-collect', '#btn-build'];
 
+// Handy quer (W2-22): die offene Karte darf Statuszeile und Schilder links überdecken (sie zeigen nur an),
+// sonst bliebe zwischen Statuszeile und Bauen zu wenig Breite und "Weiter" fiele aus der Karte.
+const NUR_ANZEIGE = ['.hm-status', '#weather-chip', '.hm-tafel > button', '#hm-ziel > *'];
+
 async function ueberdeckt(page, sel) {
-  return page.evaluate(([sel, liste]) => {
+  return page.evaluate(([sel, liste, nurAnzeige]) => {
     const z = document.querySelector(sel).getBoundingClientRect();
+    const handyQuer = innerWidth > innerHeight && matchMedia('(max-width: 599px), (max-height: 499px)').matches;
     const hits = [];
     for (const s of liste) for (const x of document.querySelectorAll(s)) {
+      if (handyQuer && nurAnzeige.includes(s)) continue;
       if (x.offsetParent === null) continue;
       const r = x.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       if (Math.min(z.right, r.right) - Math.max(z.left, r.left) > 1 && Math.min(z.bottom, r.bottom) - Math.max(z.top, r.top) > 1) hits.push(`${s} ${[r.left, r.top, r.right, r.bottom].map(Math.round).join(',')}`);
     }
     return hits;
-  }, [sel, BEDIENUNG]);
+  }, [sel, BEDIENUNG, NUR_ANZEIGE]);
 }
 
 test('Tagesabschluss: Zettel ohne "null", Karte verdeckt keine Bedienung', async ({ game }, testInfo) => {
@@ -92,6 +98,15 @@ test('Tagesabschluss: Zettel ohne "null", Karte verdeckt keine Bedienung', async
   await expect.poll(() => ueberdeckt(page, '#hm-tagesabschluss'), { message: 'Karte verdeckt', timeout: 10_000 }).toEqual([]);
   const weiter = karte.locator('.hm-ta-weiter');
   await expect(weiter).toBeInViewport({ ratio: 1 });
+  // "Weiter" liegt ganz in der Karte (Welle 1: quer nur "Wei" zu sehen) und nicht unter Bauen
+  const lage = await page.evaluate(() => {
+    const k = document.querySelector('#hm-tagesabschluss').getBoundingClientRect();
+    const w = document.querySelector('#hm-tagesabschluss .hm-ta-weiter').getBoundingClientRect();
+    const b = document.querySelector('#btn-build')?.getBoundingClientRect();
+    const ueberBauen = !!b && b.width > 0 && Math.min(w.right, b.right) - Math.max(w.left, b.left) > 1 && Math.min(w.bottom, b.bottom) - Math.max(w.top, b.top) > 1;
+    return { drin: w.left >= k.left - 1 && w.right <= k.right + 1 && w.top >= k.top - 1 && w.bottom <= k.bottom + 1, ueberBauen };
+  });
+  expect(lage, '"Weiter" ganz in der Karte, nicht über Bauen').toEqual({ drin: true, ueberBauen: false });
   if (isTouchProject(testInfo)) await weiter.tap(); else await weiter.click();
   await expect(karte).toBeHidden();
 });
