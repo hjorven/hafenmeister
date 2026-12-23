@@ -291,7 +291,8 @@ export function init(game) {
         el('summary', { class: `card-geschichte${geschichte[0].klasse}`, title: offen ? 'Geschichte einklappen' : 'Ganze Geschichte zeigen' }, geschichte[0].text),
         ...geschichte.slice(1).map((g) => el('p', { class: `card-geschichte${g.klasse}` }, g.text)))
       : null;
-    geschichteTeil?.addEventListener('toggle', () => { geschichteOffen = geschichteTeil.open; });
+    // Nur die Wahl des Spielers merken (Tipp auf die Zeile), nicht das Aufklappen beim Neuzeichnen
+    geschichteTeil?.firstChild.addEventListener('click', () => { geschichteOffen = !geschichteTeil.open; });
     const lohn = wert ? zahltTeile(wert.fee, gold.length ? sim.platzWert(b.id, gold[0])?.fee ?? wert.fee : null, gold.length > 0 && gold.length >= fitting.length,
       b.nights === 0 ? 0 : Math.max(1, Math.min(sim.ctx.rules.prepay || 1, b.nights || 1)), !!sim.ctx.rules.tip?.sizes?.includes(b.size)) : null;
     fill(card,
@@ -338,7 +339,7 @@ export function init(game) {
           // Die Anleitung tritt am Handy zurück (der Einstieg erklärt das Ziehen), die Karte bleibt flach
           el('span', { class: 'card-wie' }, ` Zieh das Boot hin oder ${vorschlag ? 'nimm den Vorschlag an' : 'lass es einfahren'}.`)]),
       // Trinkgeld großer Boote: eigener Satz nach dem Betrag, damit der Betrag quer über den Knöpfen bleibt
-      lohn?.[1] ? el('p', { class: 'card-hint card-trinkgeld' }, lohn[1]) : null,
+      lohn?.[1] ? el('p', { class: 'card-zahlt card-trinkgeld' }, lohn[1]) : null,
       geschichteTeil,
       note ? el('p', { class: 'card-note', role: 'status' }, note) : null,
       el(
