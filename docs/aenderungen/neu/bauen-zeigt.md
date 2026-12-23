@@ -1,0 +1,12 @@
+---
+datum: 23.12.2026
+---
+- Der Hafenausbau zeigt in der Vorschau, was entsteht: neue Plätze und Stegteile gelb, wegfallende Plätze rot, beim Yachthafen Ost auch Becken und Kai.
+- Neue Läden, Markthalle, Hafenbad und Zapfsäule wachsen gleich nach dem Bauen sichtbar aus dem Boden, auch wenn die Zeit im Baumenü steht.
+- Die Zapfsäule hat eine Vorschau mit Ort und Geisterbild, der Durchstich seine Baustelle am Seegatt.
+- Nach dem Schließen des Baumenüs ohne Bau kehrt die Kamera zu deiner Ansicht zurück.
+- Im Baumenü bleibt die Zeit stehen, auch mit Leertaste oder F; sie läuft nach dem Schließen weiter.
+- Preisschilder gibt es nur für den offenen Reiter und nah an ihrem Bauplatz.
+- "Jetzt ausbauen" im Zielbrett öffnet direkt den Ausbau, ein Doppelklick auf "Bauen" nimmt den Kauf nicht mehr zurück.
+- Verständlichere Texte: Gesamtpreis bei Bauabschnitten, "braucht Räucherei", Baggern mit einer Zahl je Satz, Steg-Erweiterungen erst nach dem Steg.
+- Beim allerersten Start zeigt der Überblick den leeren Strand von Stufe 0 und nicht mehr schon den fertigen Steg.

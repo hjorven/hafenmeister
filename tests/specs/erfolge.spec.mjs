@@ -80,7 +80,10 @@ test('Erfolge: Meldung, Reiter im Logbuch, Chronik und Dinge im Hafen', async ({
   await expect.poll(() => page.evaluate(() => {
     const g = window.hafenmeister;
     const mast = g.scene.getObjectByName('deko-erfolg-mast');
-    return !!mast?.visible && !!g.zielDeko?.lage('erfolg-mast');
+    // W2-26: Mast, Pokale und Tafel stehen als Ehrenecke zusammen (oder einzeln, wenn die Ecke keinen Platz findet)
+    let sichtbar = !!mast;
+    for (let o = mast; o; o = o.parent) sichtbar &&= o.visible;
+    return sichtbar && !!(g.zielDeko?.lage('erfolg-ecke') || g.zielDeko?.lage('erfolg-mast'));
   }), { timeout: 15_000 }).toBe(true);
 
   // Speichern und Laden (Laden startet die Seite neu, docs/grundgeruest.md): bleibt erreicht, keine zweite Meldung

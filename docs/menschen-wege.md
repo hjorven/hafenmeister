@@ -28,7 +28,7 @@ Code: `web/js/people/netz.js` (ohne Three.js), aufgerufen von `web/js/render/peo
 
 ## Bekannte Grenzen
 
-- Bis die Kaifläche bis an die Kaimauer reicht (Paket W2-05), liegen Steg F (F02) und der Grillplatz hinter einem Wasserstreifen; der Browser-Test führt sie als Ausnahme `BIS_W2_05`.
+- Slip-Lücke: Seit W2-05 reicht die Kaifläche bis y 4, aber erst ab x -150. Westlich davon liegt weiter ein Wasserstreifen; je nach Spielstand-Seed schließen Gebäude dort eine Tasche ein, und Steg F (F02) oder der Grillplatz haben keinen Weg zum Ort. Der Browser-Test führt beide als Ausnahme `SLIP_LUECKE` (Restfund für ein Gelände-Folgepaket).
 - Küste 1 Seed 3 Stufe 4: der Wellenbrecher mit der Seenotretter-Station liegt auf einer Insel im Gelände (steht in `netz.inseln`), ab Stufe 5 führt die Westmole hin.
 - Treppen und Uferwege sind Wege im Netz ohne eigenes Treppenmodell.
 - Steilküste, Förde, Watt und Schären haben kaum oder keinen Sandstrand; dort gibt es keine Badegäste, nur Aussichtspunkte am Ufer.

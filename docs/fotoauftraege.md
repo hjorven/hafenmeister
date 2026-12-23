@@ -36,7 +36,7 @@ Bild, wird es zur Postkarte, der Verlag zahlt einmal ein Honorar, und die Karte 
 | Morgenstimmung | wechselnd | 6:30 bis 8:30 Uhr, kein Regen, mindestens 3 Boote im Bild |
 | Anleger | wechselnd | ein Boot auf den letzten 50 m vor seiner Box oder seinem Platz (nicht an Bojen), groß und mittig im Bild |
 | Voller Steg | wechselnd | ein Steg mit mindestens 4 Plätzen, alle belegt, ganz im Bild und groß genug |
-| Der ganze Hafen | wechselnd | mindestens 85 % der Liegeplätze im Bild, mindestens 4 Boote im Hafen |
+| Der ganze Hafen | wechselnd | Panorama: Kamera höchstens 40 Grad geneigt (Startansicht 50, `ganzerHafen.neigungMax`), mindestens 85 % der Liegeplätze im Bild, mindestens 4 Boote im Hafen. Seit W2-26 reicht „Zum Foto“ allein nicht mehr |
 | Hafen im Schnee | wechselnd, nur Winter | in den zwei Wintertagen, 60 % der Plätze im Bild |
 | Hoher Besuch | Sonder, ab Stufe 2 | ein seltener Besucher (P40) groß und mittig im Bild |
 | Großes Schiff | Sonder, Stufe 6 | Kreuzfahrtschiff, Flottenbesuch oder Großsegler groß und mittig im Bild |
@@ -65,7 +65,7 @@ Bild, wird es zur Postkarte, der Verlag zahlt einmal ein Honorar, und die Karte 
 | `abTag` | 2 | erster Auftrag frühestens an diesem Spieltag |
 | `dauerTage` | 3 | so lange gilt ein wechselnder Auftrag |
 | `pauseTage` | 1 | danach so viele Tage ohne neuen |
-| `honorar` | 25, 45, 80, 120, 170, 240 € (Stufe 1 bis 6) | etwa ein gutes mittleres Tagesziel |
+| `honorar` | 5 € am Strand (Stufe 0, W2-26), 25, 45, 80, 120, 170, 240 € (Stufe 1 bis 6) | etwa ein gutes mittleres Tagesziel |
 | `sonderFaktor` | 1,5 | Sonderauftrag |
 | `nachdruckFaktor` | 0,5 | Motiv hat schon eine Postkarte (neues Bild ersetzt das alte) |
 | `foto` | Rand 0,1, Mindestgröße 0,07 | siehe oben |

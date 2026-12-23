@@ -14,9 +14,9 @@ Stand: 14.11.2026. Status: gebaut (Paket P22, Roadmap: I6 Erfolge als Dinge im H
 
 - **Erfolgsmast**: weißer Mast mit zwei Flaggenleinen; je Wimpel-Erfolg ein Wimpel in der Farbe seiner Gruppe, die im Wind flattern.
 - **Pokaltreppe**: Holzpodest mit drei Stufen, je Pokal-Erfolg ein goldener Pokal.
-- **Ehrentafel**: Tafel mit fünf Plätzen, je Ausbaustufe 2 bis 6 ein Messingschild.
+- **Ehrentafel**: Tafel mit acht Plätzen, je Ausbaustufe 2 bis 9 ein Messingschild.
 
-Jedes Stück erscheint mit seinem ersten Ding; ein neuer Erfolg lässt sein Ding hüpfen.
+Jedes Stück erscheint mit seinem ersten Ding; ein neuer Erfolg lässt sein Ding hüpfen. Seit W2-26 stehen die drei als **Ehrenecke** zusammen: ein Plattenplatz mit Bank, Tafel links, Pokale in der Mitte, Mast rechts (`erfolg-ecke` in `game.zielDeko`). Findet die Ecke keinen freien Platz, stellen sich die Stücke einzeln auf wie vorher.
 
 ## Die Erfolge
 

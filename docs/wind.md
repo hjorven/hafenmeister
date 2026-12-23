@@ -14,7 +14,7 @@ Paket P34 aus der [Roadmap](roadmap.md), Features F5 (Windseite) und F35 (Wind b
 
 **Richtung.** `world/wind.js windRichtung(seed, tag)`: Grad, aus der der Wind kommt (0 Ost, 90 Nord, 180 West, 270 Süd, wie `boat-anim setWind`). Eine Wetterlage hält `wetterlageTage` Tage, jeder Tag dreht bis `streuung` Grad weg. Verteilung nach `richtungen` (meist West bis Südwest), Sturm kommt aus `sturmAus`. Die Stärke bleibt wie bisher das Wetter des Tages (`zeit.jahreszeitWirkung.wind`, Ereignisse). `events/scheduler.js weather()` trägt beides, auch für die Vorhersage.
 
-**Starkwind** ab Windstärke `stark` (0,55). Im Sommer selten (nur an Ereignistagen wie Regatta), im Frühling etwa jeder dritte Tag, im Herbst die meisten Tage.
+**Starkwind** ab Windstärke `stark` (0,55). Seit W2-31 ausgeglichener (`jahreszeitWirkung.wind` Frühling 0,15, Sommer 0,07, Herbst 0,24): im Sommer etwa jeder 16. Tag, im Frühling etwa jeder dritte, im Herbst gut die Hälfte (vorher Sommer nie, Herbst drei Viertel).
 
 **Windlage eines Platzes (F5).** Wellenweg = Meter freies Wasser vom Platz gegen den Wind (Fächer aus fünf Strahlen ±20 Grad), bis Land, Mole, Wellenbrecher, Kai oder Pier kommen. Holz- und Schwimmstege halten Wellen nur zum Teil auf: jeder Steg dazwischen zählt den Rest nur noch zu `stegDaempfung`. Ab `offenAb` Metern liegt ein Platz offen, bis `geschuetztBis` geschützt, dazwischen normal. Die Lage hängt also von der Geländeform, der Stufe (Molen ab Stufe 3) und der Windrichtung des Tages ab: Bei Westwind ist eine andere Seite unruhig als bei Ostwind.
 

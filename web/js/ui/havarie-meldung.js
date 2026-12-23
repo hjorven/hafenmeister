@@ -3,7 +3,7 @@
 // Treibt ein Havarist vor der Einfahrt, steht oben eine Meldung: Boot, Schaden, wer ihn holt, was es bringt.
 // Passende freie Boxen leuchten gold. Der Spieler tippt den Vorschlag ("Box B03"), "Andere" oder eine
 // leuchtende Box im Hafen an; "Ablehnen" lässt ihn ziehen. Ein schmaler Balken zeigt die Frist (nur
-// sichtbare Zeit zählt, wie bei der Funk-Anmeldung). Danach bestätigt die Meldung kurz, wer schleppt;
+// sichtbare Zeit zählt, wie bei der Funk-Anmeldung). Die vorgeschlagene Box bleibt gehalten, solange die Frage steht. Danach bestätigt die Meldung kurz, wer schleppt;
 // in der Box steigt "Eingeschleppt: +60 €" über dem Boot auf. Antippen des Havaristen öffnet die Meldung wieder.
 // Tempo ändert sich nie von selbst.
 import { VORRANG } from './meldungen.js';
@@ -77,7 +77,6 @@ export function initHavarieMeldung(game) {
   // Zustand nur für die Oberfläche: was gerade steht und wie lange sie sichtbar war
   let art = null;           // 'frage' | 'bestaetigt' | 'nachricht'
   let sichtbar = 0;         // Sekunden sichtbar (Frage: Frist, sonst Anzeigedauer)
-  let auswahl = 0;
   let nachricht = null;     // { titel, satz }
   let zuletzt = null;       // Tag und Boot, für das die Frage schon lief (nach dem Laden neu)
   let gewuenscht = false;
@@ -124,7 +123,7 @@ export function initHavarieMeldung(game) {
   function zeichne(erzwingen = false) {
     const h = heute();
     const frei = art === 'frage' ? hv.plaetze() : [];
-    const sig = JSON.stringify([art, h?.phase, h?.platz, auswahl, frei.slice(0, 10), nachricht?.titel]);
+    const sig = JSON.stringify([art, h?.phase, h?.platz, hv.gehalten?.(), frei.slice(0, 10), nachricht?.titel]);
     if (!erzwingen && sig === zeichen) return;
     zeichen = sig;
     const sym = document.createElement('i');
@@ -161,10 +160,13 @@ export function initHavarieMeldung(game) {
       s += ` Bringt ${euro(lohn)} Schlepplohn${werft ? ', Arbeit für die Werft' : ''} und einen Stammgast.`;
       satz.textContent = s;
       if (frei.length) {
-        const i = auswahl % frei.length;
+        // Die vorgeschlagene Box wird gehalten, solange die Frage steht (W2-31): sie wechselt nicht unter dem Finger
+        const i = Math.max(0, frei.indexOf(vorschlag(frei)));
+        hv.halten?.(frei[i]);
         knoepfe.append(knopf(`Box ${frei[i]}`, true, () => waehle(frei[i])));
-        if (frei.length > 1) knoepfe.append(knopf('Andere', false, () => { auswahl = i + 1; zeigePlatz(frei[(i + 1) % frei.length]); zeichne(); }));
+        if (frei.length > 1) knoepfe.append(knopf('Andere', false, () => { const n = frei[(i + 1) % frei.length]; hv.halten?.(n); zeigePlatz(n); zeichne(); }));
       } else {
+        hv.halten?.(null);
         satz.textContent += ' Gerade ist keine passende Box frei.';
         knoepfe.append(knopf('Zeigen', true, zeigeHavarist));
       }
@@ -181,6 +183,11 @@ export function initHavarieMeldung(game) {
     box.replaceChildren(...teile);
     fristZeichnen();
   }
+  // Vorschlag: die gehaltene Box, solange sie passt, sonst die beste freie (Reihenfolge von plaetze())
+  function vorschlag(frei) {
+    const g = hv.gehalten?.();
+    return g != null && frei.includes(g) ? g : frei[0];
+  }
   function fristZeichnen() {
     const i = box.querySelector('.hv-frist > i');
     if (i) i.style.width = `${Math.max(0, 100 - (sichtbar / frist()) * 100).toFixed(1)}%`;
@@ -192,7 +199,7 @@ export function initHavarieMeldung(game) {
 
   function waehle(platzId) {
     const r = hv.zuweisen(platzId);
-    if (!r?.ok) { auswahl = 0; zeichne(true); return; }
+    if (!r?.ok) { hv.halten?.(null); zeichne(true); return; }
     art = 'bestaetigt';
     sichtbar = 0;
     leuchte(null);
@@ -212,6 +219,7 @@ export function initHavarieMeldung(game) {
     zeichne(true);
   }
   function schliessen() {
+    if (art === 'frage') hv.halten?.(null);
     art = null;
     nachricht = null;
     box.hidden = true;

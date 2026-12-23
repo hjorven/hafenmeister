@@ -3,14 +3,14 @@
 
 // Tagesziele (features/tagesziele.js, docs/neue-features.md Abschnitt 6). Morgens drei Karten
 // (leicht, mittel, schwer), der Spieler nimmt eine; es zählen nur eigene Handlungen.
-// geld: Belohnung eines leichten Ziels je Ausbaustufe. schwere: soll = Grundmenge mal Faktor,
+// geld: Belohnung eines leichten Ziels je Ausbaustufe (0 = Strand, W2-26: 4/8/14 € statt der Beträge von Stufe 1). schwere: soll = Grundmenge mal Faktor,
 // geld = geld[stufe] mal Faktor. ziele: Grundmenge (basis oder basisAnteil der Boote, die der
 // Spieler heute selbst einweist), Obergrenze maxAnteil dieser Boote, angeboten ab abBooten am Tag.
 // kassieren: Anteil des Liegegelds, das der Spieler heute selbst einstreichen kann (mit allen Nächten).
 // woche (Zielbrett, P92): Stern der Woche auf dem Platz "Heute": sterne erfüllte Tagesziele in tage
 // Saisontagen (Winter zählt nicht), Belohnung geld mal geld[stufe] plus Deko. gutschein.hoechstens mal geld[stufe].
 export default {
-  geld: { 1: 10, 2: 25, 3: 50, 4: 80, 5: 150, 6: 220, 7: 300, 8: 380, 9: 480 },   // W2-25: ab Stufe 5 mitgewachsen
+  geld: { 0: 4, 1: 10, 2: 25, 3: 50, 4: 80, 5: 150, 6: 220, 7: 300, 8: 380, 9: 480 },   // W2-25: ab Stufe 5 mitgewachsen
   schwere: {
     leicht: { soll: 1, geld: 1 },
     mittel: { soll: 1.6, geld: 2 },
@@ -23,6 +23,8 @@ export default {
     seglerStrom: { basis: 1.6, maxAnteil: 0.4, abBooten: 3 },
     rundum:      { abBooten: 2, mindestWuensche: 2 },
     letzter:     { bisPlaetze: 12 },
+    leinen:      { basis: 2, min: 1, maxAnteil: 0.5, abBooten: 2 },   // W2-26: Leinen annehmen, zählt auch mit voller Büro-Automatik
+    umlegen:     { abBooten: 3 },                                     // W2-26: ein Boot passgenau umlegen, nur wenn das Büro einweist
     kassieren:   { anteil: 0.3, maxAnteil: 0.8, verlaufTage: 3, ohneVerlauf: 0.5, untergrenze: 0.25 },   // Geld nach den echten Liegegeld-Einnahmen der letzten Tage
   },
   grossAb: { 3: 'L', 5: 'XL' },                 // "ein großes Schiff einweisen": Klasse ab Stufe

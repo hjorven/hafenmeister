@@ -171,10 +171,11 @@ for (const [gelaende, seed, stegbild] of [[4, 3, 5], [8, 5, 12]]) {
 // Welle 1 menschen A1 und B1, Stufe 4 bis 9 in der Testansicht: alle Dienste, die es in der Stufe gibt, werden
 // gebaut wie im Spiel (kostenlos im Testmodus). Danach hängt jeder Liegeplatz an Land, kein Ziel steckt in einer
 // Tasche zwischen Gebäuden, und zu Läden, Fischhalle, Segelclub, Räucherei und Seenotrettern kommen Leute aus dem Ort.
-// Ausnahmen bis Paket W2-05 (Kaifläche bis an die Kaimauer): Steg F (F02) und der Grillplatz liegen hinter dem
-// Wasserstreifen vor der Kaimauer. Ziele auf Gelände-Inseln (netz.inseln, etwa Strandkörbe auf der Nehrung)
+// Bekannter Restfund (nach W2-05 nachgeprüft, 23.12.2026): Die Kaifläche reicht seit W2-05 bis y 4, aber erst ab
+// x -150. Westlich davon (Slip-Lücke) liegt weiter ein Wasserstreifen; je nach Spielstand-Seed (Dorf und
+// Häuser) schließen Häuser dort eine Tasche ein, und Steg F (F02) oder der Grillplatz haben keinen Weg zum Ort. Ziele auf Gelände-Inseln (netz.inseln, etwa Strandkörbe auf der Nehrung)
 // zählen nicht: dorthin führt im Gelände kein Weg.
-const BIS_W2_05 = { plaetze: ['F02'], ziele: ['grillplatz'] };
+const SLIP_LUECKE = { plaetze: ['F02'], ziele: ['grillplatz'] };
 for (const [gelaende, seed] of [[1, 3], [7, 3]]) {
   test(`Menschen: Stufe 4 bis 9 an Land und Dienste als Ziele, Küste ${gelaende}`, async ({ page, problems, projekt }) => {
     test.skip(projekt !== 'pc', 'nur am PC');
@@ -202,8 +203,8 @@ for (const [gelaende, seed] of [[1, 3], [7, 3]]) {
         }
         return { ohneLand: n.ohneLand, ohneWeg: n.ohneWeg.map((z) => z.art), arten: n.ziele.map((z) => z.art), besucher };
       });
-      expect(r.ohneLand.filter((id) => !BIS_W2_05.plaetze.includes(id)), `Stufe ${stufe}: Liegeplätze ohne Weg an Land`).toEqual([]);
-      expect(r.ohneWeg.filter((a) => !BIS_W2_05.ziele.includes(a)), `Stufe ${stufe}: Ziele in einer Tasche zwischen Gebäuden`).toEqual([]);
+      expect(r.ohneLand.filter((id) => !SLIP_LUECKE.plaetze.includes(id)), `Stufe ${stufe}: Liegeplätze ohne Weg an Land`).toEqual([]);
+      expect(r.ohneWeg.filter((a) => !SLIP_LUECKE.ziele.includes(a)), `Stufe ${stufe}: Ziele in einer Tasche zwischen Gebäuden`).toEqual([]);
       for (const [art, n] of Object.entries(r.besucher)) {
         expect(r.arten, `Stufe ${stufe}: ${art} ist kein Ziel`).toContain(art);
         expect(n, `Stufe ${stufe}: niemand geht zu ${art}`).toBeGreaterThan(0);

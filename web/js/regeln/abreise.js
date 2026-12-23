@@ -43,6 +43,24 @@ function departBoat(state, ctx, boat, mods, events, leaveAt, kurz) {
 }
 
 /**
+ * Saisonschluss (W2-31, regeln/ankuenfte.js): ein Gast, der am ersten Wintermorgen noch liegt, rechnet ab
+ * (offenes Liegegeld wie nachts in die Kasse des Vertrauens) und legt am Vormittag ab. Gibt die Ereignisse zurück.
+ */
+export function abreiseAmMorgen(state, ctx, boat, mods) {
+  const events = [];
+  if (boat.pendingFee > 0) {
+    const r = collectOnRound(state, ctx, boat.id, { night: true });
+    events.push(...r.events);
+    const amount = r.events[0]?.amount || 0;
+    if (amount > 0) events.push({ type: 'honestyBox', amount, boatId: boat.id });
+  }
+  const w = ctx.rules.departWindow;
+  const leaveAt = w ? Math.round((w[0] + random(state) * (w[1] - w[0])) * ctx.rules.dayLength * 10) / 10 : 0;
+  departBoat(state, ctx, boat, mods, events, leaveAt, false);
+  return events;
+}
+
+/**
  * Kurzhalter legen ab, sobald ihre Zeit um ist (nicht während eines Ausflugs). Münzen, die noch über
  * dem Boot liegen, landen wie nachts in der Kasse des Vertrauens (Anteil des Rundgangs).
  */
