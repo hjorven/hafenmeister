@@ -16,7 +16,35 @@
 //
 // Reines JavaScript ohne Three.js, damit Tests und Werkzeuge es in Node nutzen können.
 
-import { VORBILDER, VORBILD_WELT } from '../../data/kuesten-vorbilder.js';
+// Karten der echten Küsten 11 bis 15 (data/kuesten-vorbilder.js, 277 KB) laden erst, wenn eine davon gilt
+// (W2-36, Welle 1 code C10): im Spiel wartet render/landschaft/vorbilder-laden.js (MODULES) darauf, bevor ein
+// Modul startet; alle anderen Küsten sparen das Laden und Parsen. Ohne Browserseite (Node: Tests, Werkzeuge)
+// lädt karteVon die Datei beim ersten Bedarf synchron nach, damit dort alles wie vorher synchron bleibt.
+// Kein await auf oberster Ebene: Playwright lädt Spieldateien in den Specs als CommonJS.
+let VORBILDER = null, VORBILD_WELT = null;
+/** Lädt die Karten der echten Küsten (nur einmal). */
+export async function ladeVorbilder() {
+  if (!VORBILDER) ({ VORBILDER, VORBILD_WELT } = await import('../../data/kuesten-vorbilder.js'));
+}
+/** Sind die Karten der echten Küsten geladen? */
+export const vorbilderGeladen = () => VORBILDER !== null;
+/** Küstentypen aus echten Karten: brauchen ladeVorbilder() vor dem ersten Bau. */
+export const VORBILD_NR = new Set([11, 12, 13, 14, 15]);
+// Nur Node: synchron nachladen. Ohne import.meta (Playwright übersetzt Spieldateien in den Specs nach CommonJS):
+// die Datei vom Arbeitsordner aufwärts suchen (Repo-Hauptordner, tests/ oder tools/...), require lädt ES-Module.
+function vorbilderInNode() {
+  const p = globalThis.process;
+  if (typeof document !== 'undefined' || !p?.getBuiltinModule) return;
+  const modul = p.getBuiltinModule('node:module'), fs = p.getBuiltinModule('node:fs'), pfad = p.getBuiltinModule('node:path');
+  // Zuerst neben dieser Datei (Pfad aus dem Stack, geht als ES-Modul und als CommonJS), sonst ab Arbeitsordner aufwärts.
+  const stelle = /((?:file:\/\/)?\/[^\s()]*?)natur\.js/.exec(new Error().stack || '');
+  const kandidaten = [];
+  if (stelle) kandidaten.push(pfad.join(stelle[1].replace(/^file:\/\//, ''), '..', '..', 'data', 'kuesten-vorbilder.js'));
+  for (let d = p.cwd(), i = 0; i < 8; i++, d = pfad.dirname(d)) kandidaten.push(pfad.join(d, 'web', 'js', 'data', 'kuesten-vorbilder.js'));
+  for (const f of kandidaten) {
+    if (fs.existsSync(f)) { ({ VORBILDER, VORBILD_WELT } = modul.createRequire(f)(f)); return; }
+  }
+}
 
 export const PLAN_M = 0.62;
 /** Ganze Welt in Planeinheiten (etwa 1,6 x 1,3 km). */
@@ -728,6 +756,8 @@ const _karten = new Map();
 /** Karte eines Vorbilds: Landigkeit L(px, py) und Höhe hoehe(px, py) in Metern (Spielmaßstab). */
 function karteVon(nr) {
   if (_karten.has(nr)) return _karten.get(nr);
+  if (!VORBILDER) vorbilderInNode();
+  if (!VORBILDER) throw new Error(`Küste ${nr}: Karten der echten Küsten noch nicht geladen (ladeVorbilder)`);
   const v = VORBILDER[nr], W = VORBILD_WELT;
   const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
   const bits = bytes(v.land), n = v.nx * v.ny;

@@ -10,8 +10,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { preloadSchreiben } from './startmodule.mjs';
 
 const ordner = path.resolve(process.argv[2] || '_site');
+// Zuerst die Startdateien als <link rel="modulepreload"> in index.html eintragen (W2-36, tools/startmodule.mjs):
+// der Browser lädt sie dann gleichzeitig statt Stufe für Stufe. Vor dem Fingerabdruck, weil index.html sich ändert.
+if (fs.existsSync(path.join(ordner, 'js', 'main.js'))) {
+  console.log(`modulepreload: ${preloadSchreiben(ordner)} Startdateien in index.html`);
+}
 // Was zum Spiel gehört. Nicht dabei: Roadmap, Pixel-Seite, Vorschauen (eigene Seiten, groß).
 const EINZELN = ['index.html', 'manifest.webmanifest'];
 const ORDNER = ['css', 'fonts', 'icons', 'js', 'vendor'];

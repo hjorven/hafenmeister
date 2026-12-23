@@ -6,10 +6,11 @@ import { vereinfacheRaster } from './netz.js';
 import { punkt, BEREICH, KERN, PLAN_M, molen, buhnen, rauschen, DURCHSTICH, SLIP, pricken, leuchttuerme } from './gelaende.js';
 import { erzeugeLeuchtfeuer } from './tageslicht.js';
 import { engpassArt } from './formen.js';
-import { setzeBewuchs } from './bewuchs.js';
+import { bewuchsSchritte } from './bewuchs.js';
 import { JAHRESZEIT_FARBEN, JAHRESZEIT_TYPEN, aktuellesBild } from './vielfalt.js';
 import { bodenArt, bodenMaterial } from './bodendetail.js';
 import { baueBruecken } from './bruecken.js';
+import { lauf } from './schritte.js';
 
 const U = PLAN_M;
 
@@ -34,7 +35,8 @@ export const QUALITAET = {
 
 // ------------------------------------------------------------------ Geländenetz
 
-function baueNetz(region, stufe, x0, x1, y0, y1, schritt, loch, absenken, unterGrenze = -0.15, toleranz = () => 0.03) {
+// Geländenetz eines Rechtecks; hält nach jeder Rasterzeile an (W2-36, verteilter Neubau, schritte.js)
+function* netzSchritte(region, stufe, x0, x1, y0, y1, schritt, loch, absenken, unterGrenze = -0.15, toleranz = () => 0.03) {
   // schritt in Planeinheiten. loch: innerer Bereich, der ausgelassen wird (für den äußeren Ring).
   const nx = Math.ceil((x1 - x0) / schritt), ny = Math.ceil((y1 - y0) / schritt);
   const H = new Float32Array((nx + 1) * (ny + 1));
@@ -50,12 +52,14 @@ function baueNetz(region, stufe, x0, x1, y0, y1, schritt, loch, absenken, unterG
       H[j * (nx + 1) + i] = p.h;
       T[j * (nx + 1) + i] = p.typ === 'wasser' ? 'watt' : p.typ;
     }
+    yield;
   }
   // Ebene Flächen gleicher Art zusammenfassen; die Toleranz wächst mit dem Abstand zum Hafen
   const dreiecke = vereinfacheRaster(H, T, nx, ny, {
     unten: unterGrenze,
     toleranz: (i, j, n) => toleranz(x0 + i * schritt, y0 + j * schritt, n * schritt),
   });
+  yield;
   const farben = {};
   for (const [k, v] of Object.entries(region.farben)) farben[k] = new THREE.Color(v);
   // Nur benutzte Rasterpunkte als Ecken, geteilt zwischen Dreiecken (flatShading braucht keine eigenen Normalen)
@@ -476,41 +480,59 @@ function toleranzNach(px, py) {
 }
 
 /** Nur das Geländenetz des Kerns (ohne Bewuchs und Bauten), wie baueGelaende es zeichnet. Für das Nahbild und Tests. */
-export function kernNetz(region, stufe, qualitaet, { tiefsterPegel = 0 } = {}) {
+export function kernNetz(region, stufe, qualitaet, opt = {}) {
+  return lauf(kernNetzSchritte(region, stufe, qualitaet, opt));
+}
+function kernNetzSchritte(region, stufe, qualitaet, { tiefsterPegel = 0 } = {}) {
   const q = QUALITAET[qualitaet] || QUALITAET.mittel;
-  return baueNetz(region, stufe, KERN.x0, KERN.x1, KERN.y0, KERN.y1, q.raster / U, null, 0, -0.15 + Math.min(0, tiefsterPegel), toleranzNach);
+  return netzSchritte(region, stufe, KERN.x0, KERN.x1, KERN.y0, KERN.y1, q.raster / U, null, 0, -0.15 + Math.min(0, tiefsterPegel), toleranzNach);
 }
 
 /**
  * Baut das Gelände für eine Stufe und Region.
  * @returns {{gruppe: THREE.Group, aktualisiereSchatten: Function, entsorge: Function}}
  */
-export function baueGelaende(region, stufe, qualitaet, { tiefsterPegel = 0 } = {}) {
+export function baueGelaende(region, stufe, qualitaet, opt = {}) {
+  return lauf(gelaendeSchritte(region, stufe, qualitaet, opt));
+}
+
+/**
+ * Wie baueGelaende, als Generator in Schritten (W2-36, verteilter Neubau in landschaft/index.js).
+ * halter.gruppe zeigt schon während des Baus auf die Gruppe, damit ein abgebrochener Bau seine
+ * Netze freigeben kann.
+ */
+export function* gelaendeSchritte(region, stufe, qualitaet, { tiefsterPegel = 0 } = {}, halter = {}) {
   const q = QUALITAET[qualitaet] || QUALITAET.mittel;
   const gruppe = new THREE.Group();
   gruppe.name = 'gelaende';
+  halter.gruppe = gruppe;
 
   // Bodenstruktur (Wiese, Sand, Furchen, Pflaster) mit Detailstufen im Shader, P102
   const mat = bodenMaterial(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { feldDreh: aktuellesBild().feld?.dreh ?? 0 });
-  const innen = new THREE.Mesh(kernNetz(region, stufe, qualitaet, { tiefsterPegel }), mat);
+  const innen = new THREE.Mesh(yield* kernNetzSchritte(region, stufe, qualitaet, { tiefsterPegel }), mat);
   innen.name = 'gelaende-innen';
   innen.receiveShadow = q.schatten;
   gruppe.add(innen);
   // Rand um den Kern mit halber Auflösung: Küsten und Nehrungsenden bleiben sauber, kostet wenig
-  const rand = new THREE.Mesh(baueNetz(region, stufe, BEREICH.x0, BEREICH.x1, BEREICH.y0, BEREICH.y1, 2 * q.raster / U, KERN, 0.02, -0.15 + Math.min(0, tiefsterPegel), toleranzNach), mat);
+  const rand = new THREE.Mesh(yield* netzSchritte(region, stufe, BEREICH.x0, BEREICH.x1, BEREICH.y0, BEREICH.y1, 2 * q.raster / U, KERN, 0.02, -0.15 + Math.min(0, tiefsterPegel), toleranzNach), mat);
   rand.name = 'gelaende-rand';
   gruppe.add(rand);
   const s2 = q.aussen / U;
-  const aussen = new THREE.Mesh(baueNetz(region, stufe, -1600, 1600, -1600, 1400, s2, BEREICH, 0.05, -0.15 + Math.min(0, tiefsterPegel), toleranzNach), mat);
+  const aussen = new THREE.Mesh(yield* netzSchritte(region, stufe, -1600, 1600, -1600, 1400, s2, BEREICH, 0.05, -0.15 + Math.min(0, tiefsterPegel), toleranzNach), mat);
   aussen.name = 'gelaende-aussen';
   gruppe.add(aussen);
 
   baueMolen(region, stufe, gruppe, q.schatten);
+  yield;
   baueKaimauern(region, stufe, gruppe, q.schatten);
+  yield;
   gruppe.add(baueBruecken(region, stufe, q.schatten));   // W2-05: Landstraße über Flüsse, Durchlässe
   baueBuhnen(region, stufe, gruppe);
+  yield;
   const feuer = baueLeuchttuerme(region, stufe, gruppe, q.schatten);
-  const bewuchs = setzeBewuchs(region, stufe, q, gruppe, q.schatten);
+  yield;
+  const bewuchs = yield* bewuchsSchritte(region, stufe, q, gruppe, q.schatten);
+  yield;
   const { baeume } = bewuchs;
 
   let flach = null;

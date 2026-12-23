@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { region as regionNach, REGION_STANDARD } from './regionen.js';
 import { gelaendeAbfrage, warteplaetze, wegeNetz } from './gelaende.js';
 import { festePunkteWelt, karteRaster, bauflaechen } from './karte.js';
-import { baueGelaende, QUALITAET } from './terrain.js';
-import { erzeugeWasser, baueTiefentextur, FERN } from './wasser.js';
+import { gelaendeSchritte, QUALITAET } from './terrain.js';
+import { erzeugeWasser, tiefentexturSchritte, FERN } from './wasser.js';
+import { lauf, arbeite } from './schritte.js';
 import { erzeugeTageslicht } from './tageslicht.js';
 import { setzeBild, aktuellesBild, setzeFreiQuellen } from './vielfalt.js';
 import { bojenfeldRegion, bojenfeldWelt } from './bojenfeld-lage.js';
@@ -82,6 +83,13 @@ function baueWartebereich(stufe, region) {
   return { gruppe, daten: { bojen, ankerbereiche, ankerplaetze }, licht };
 }
 
+function entsorgeGruppe(g) {
+  g.traverse((o) => {
+    o.geometry?.dispose();
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
+  });
+}
+
 /**
  * Erzeugt die ganze Landschaft und hängt sie an die Szene.
  * @param {THREE.Scene} szene
@@ -107,16 +115,16 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
   let gelaende = null, warte = null, abfrage = null, wege = [], aktStufe = stufe, pegel = 0;
   let punkte = null, raster = null;
   const beiNeubau = [];
+  const beiTausch = [];
+  const beimStart = [];
+  // Verteilter Neubau (W2-36, Welle 1 leistung B5): Daten (Höhen, Wege, Wartebojen) gelten sofort, das Bild
+  // (Geländenetze, Bewuchs, Tiefenkarte des Wassers) entsteht in Schritten über mehrere Bilder. Bis es fertig
+  // ist, bleibt das alte Gelände sichtbar; dann wird in einem Bild getauscht.
+  let job = null;            // { gen, halter, grund, t0, arbeitMs }
+  let warten = [];           // Zusagen aus fertig()
 
-  function baue() {
-    const t0 = performance.now();
-    if (gelaende) { gruppe.remove(gelaende.gruppe); gelaende.entsorge(); }
-    if (warte) gruppe.remove(warte.gruppe);
-    gelaende = baueGelaende(reg, aktStufe, q, { tiefsterPegel: -(reg.gelaende.gezeiten || 0) });
-    gruppe.add(gelaende.gruppe);
-    wasser.setzeRegion(reg);
-    wasser.setzeTiefe(baueTiefentextur(reg, aktStufe, QUALITAET[q].tiefeRaster));
-    wasser.setzeTiefeFern(baueTiefentextur(reg, aktStufe, 16, FERN));
+  function datenNeu() {
+    if (warte) { gruppe.remove(warte.gruppe); entsorgeGruppe(warte.gruppe); }
     warte = baueWartebereich(aktStufe, reg);
     warte.licht(licht.zustand.tint, licht.zustand.nacht);
     warte.gruppe.position.y = pegel;
@@ -125,11 +133,126 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     wege = wegeNetz(aktStufe, reg);
     punkte = festePunkteWelt(aktStufe);
     raster = null;
+  }
+
+  // Bildteil als Generator: Geländenetze, dann beide Tiefenkarten. Gibt die fertigen Teile zurück.
+  function* bildSchritte(halter) {
+    const g = yield* gelaendeSchritte(reg, aktStufe, q, { tiefsterPegel: -(reg.gelaende.gezeiten || 0) }, halter);
+    const tiefe = yield* tiefentexturSchritte(reg, aktStufe, QUALITAET[q].tiefeRaster);
+    halter.tiefe = tiefe;
+    yield;
+    const fern = yield* tiefentexturSchritte(reg, aktStufe, 16, FERN);
+    halter.fern = fern;
+    return { g, tiefe, fern };
+  }
+
+  function abbrechen() {
+    if (!job) return;
+    const h = job.halter;
+    if (h.gruppe) entsorgeGruppe(h.gruppe);
+    h.tiefe?.dispose();
+    h.fern?.dispose();
+    job = null;
+  }
+
+  function tauschen(teile, grund) {
+    for (const f of beiTausch) { try { f({ grund, stufe: aktStufe, region: regionName }); } catch (err) { console.warn(err); } }
+    if (gelaende) { gruppe.remove(gelaende.gruppe); gelaende.entsorge(); }
+    gelaende = teile.g;
+    gruppe.add(gelaende.gruppe);
+    wasser.setzeRegion(reg);
+    wasser.setzeTiefe(teile.tiefe);
+    wasser.setzeTiefeFern(teile.fern);
     const z = licht.zustand;
     gelaende.aktualisiereSchatten(z.schattenRichtung, z.schattenLaenge, z.nacht);
     if (aktJahreszeit) gelaende.setzeJahreszeit(aktJahreszeit);
-    api.bauzeitMs = Math.round(performance.now() - t0);
+  }
+
+  /**
+   * Neubau. grund: 'start' | 'stufe' | 'region' | 'qualitaet' | 'bild'. sofort: alles in diesem Aufruf
+   * (Start und anderes Geländebild laufen unter dem Ladebild, dort zählt nur die Gesamtzeit).
+   */
+  function baue(grund = 'start', { sofort = !api.verteilt || grund === 'start' || grund === 'bild' } = {}) {
+    const t0 = performance.now();
+    abbrechen();
+    if (grund !== 'qualitaet') datenNeu();
+    const halter = {};
+    const gen = bildSchritte(halter);
+    if (sofort) {
+      tauschen(lauf(gen), grund);
+      api.bauzeitMs = Math.round(performance.now() - t0);
+      api.blockiertMs = api.bauzeitMs;
+      meldeNeubau();
+      erfuellen();
+      return;
+    }
+    job = { gen, halter, grund, t0, arbeitMs: 0, stuecke: 0, groessterMs: 0 };
+    planen();
+    for (const f of beimStart) { try { f({ grund, stufe: aktStufe, region: regionName }); } catch (err) { console.warn(err); } }
+    // Daten gelten schon: Fahrwege, Menschen und Anlagen rechnen gleich neu (wie bisher nach dem Neubau)
+    if (grund !== 'qualitaet') meldeNeubau();
+  }
+
+  // Eigener kurzer Takt nur während eines Neubaus: kleine Arbeitsstücke zwischen den Bildern, unabhängig
+  // davon, wie oft das Spiel gerade zeichnet (in der Pause und bei offenen Fenstern zeichnet es seltener).
+  let geplant = false;
+  function planen() {
+    if (geplant || !job) return;
+    geplant = true;
+    setTimeout(() => {
+      geplant = false;
+      if (job?.teile && !job.bereit) return;   // wartet auf vorbereiten(), das baut danach selbst fertig
+      weiterBauen(budgetJetzt());
+      planen();
+    }, 0);
+  }
+
+  // Rechenzeit je Stück: budgetMs, nach einer Sekunde wachsend (je weitere Sekunde +8 ms), damit der Neubau
+  // auch auf langsamen Geräten in wenigen Sekunden steht statt sich endlos hinzuziehen
+  function budgetJetzt() {
+    const lang = job ? Math.max(0, performance.now() - job.t0 - 1000) : 0;
+    return api.budgetMs + lang * 0.008;
+  }
+
+  function meldeNeubau() {
     for (const f of beiNeubau) { try { f({ stufe: aktStufe, region: regionName }); } catch (err) { console.warn(err); } }
+  }
+
+  function erfuellen() {
+    const w = warten;
+    warten = [];
+    for (const f of w) f();
+  }
+
+  /** Ein Stück am laufenden Neubau weiterarbeiten (jedes Bild aus aktualisiere). zwingen: ohne Warten fertig. */
+  function weiterBauen(budget, zwingen = false) {
+    if (!job) return;
+    if (!job.teile) {
+      const t = performance.now();
+      const r = arbeite(job.gen, budget);
+      const ms = performance.now() - t;
+      job.arbeitMs += ms;
+      job.stuecke++;
+      job.groessterMs = Math.max(job.groessterMs, ms);
+      if (!r.fertig) return;
+      job.teile = r.wert;
+      // Shader des neuen Geländes vorab übersetzen lassen (gelaende-wechsel.js), dann tauschen
+      if (api.vorbereiten && !zwingen) {
+        const j = job;
+        j.bereit = false;
+        Promise.resolve().then(() => api.vorbereiten(j.teile.g.gruppe)).catch(() => {}).then(() => { j.bereit = true; if (job === j) weiterBauen(0); });
+      } else job.bereit = true;
+    }
+    if (!job.bereit && !zwingen) return;
+    const j = job;
+    job = null;
+    tauschen(j.teile, j.grund);
+    // Andere Grafik ändert nur das Bild: Zuhörer erst jetzt (Nahbild, Deko auf dem neuen Netz)
+    if (j.grund === 'qualitaet') meldeNeubau();
+    api.bauzeitMs = Math.round(j.arbeitMs);
+    api.blockiertMs = Math.round(j.groessterMs);
+    api.letzterNeubau = { grund: j.grund, arbeitMs: Math.round(j.arbeitMs), stuecke: j.stuecke, groessterMs: Math.round(j.groessterMs), dauerMs: Math.round(performance.now() - j.t0) };
+    erfuellen();
   }
 
   licht.beiAenderung((z) => {
@@ -143,7 +266,27 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     gruppe,
     licht,
     wasser,
+    /** Dauer des letzten Neubaus (reine Rechenzeit in ms) und längstes Stück am Stück (W2-36). */
     bauzeitMs: 0,
+    blockiertMs: 0,
+    /** Letzter verteilter Neubau: { grund, arbeitMs, stuecke, groessterMs, dauerMs }. */
+    letzterNeubau: null,
+    /** Neubau über mehrere Bilder verteilen (im Browser an; ohne Bildschleife, z. B. in Node, sofort). */
+    verteilt: typeof document !== 'undefined',
+    /** Rechenzeit je Bild für den Neubau in ms (gelaende-wechsel.js hebt sie unter dem Nebel an). */
+    budgetMs: 8,
+    /** Läuft gerade ein verteilter Neubau? Dann { grund, anteil } (anteil grob 0..1), sonst null. */
+    get neubau() { return job ? { grund: job.grund } : null; },
+    /** Zusage, die erfüllt ist, sobald kein Neubau mehr läuft (das neue Gelände ist zu sehen). */
+    fertig() { return job ? new Promise((r) => warten.push(r)) : Promise.resolve(); },
+    /** Laufenden Neubau sofort zu Ende bauen (Tests, Fotos). */
+    fertigBauen() { if (job) weiterBauen(Infinity, true); },
+    /** Optional (gelaende-wechsel.js): fn(gruppe) => Promise, läuft vor dem Tausch (Shader übersetzen). */
+    vorbereiten: null,
+    /** f({ grund, stufe, region }) direkt bevor das neue Gelände das alte ersetzt (altes Bild noch auf dem Schirm). */
+    beiTausch(f) { beiTausch.push(f); },
+    /** f({ grund, stufe, region }) wenn ein verteilter Neubau beginnt. */
+    beimNeubauStart(f) { beimStart.push(f); },
     get stufe() { return aktStufe; },
     get region() { return regionName; },
     get qualitaet() { return q; },
@@ -156,7 +299,7 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     /** Anderes Geländebild (z. B. neues Spiel): baut das Land neu. */
     setzeBild(nr) {
       const alt = aktuellesBild().nr;
-      if (setzeBild(nr).nr !== alt) baue();
+      if (setzeBild(nr).nr !== alt) baue('bild');
     },
     /** Felder, Wiesen und Laub umfärben: 'fruehling' | 'sommer' | 'herbst' | 'winter'. Kein Neubau. */
     setzeJahreszeit(j) {
@@ -192,21 +335,21 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
       if (!QUALITAET[neu] || neu === q) return false;
       q = neu;
       licht.setzeSchatten(QUALITAET[q].schatten);
-      baue();
+      baue('qualitaet');
       return true;
     },
     setzeStufe(n) {
       n = bildStufe(n);   // Stufe 6: wie 5, dazu die Liegewanne an der Grossschiffspier
       if (n === aktStufe) return;
       aktStufe = n;
-      baue();
+      baue('stufe');
     },
     setzeRegion(name) {
       if (name === regionName) return;
       regionName = name;
       reg = regionNach(name);
       bojenfeldRegion(reg);
-      baue();
+      baue('region');
     },
     setzePegel(m) {
       pegel = m;
@@ -217,6 +360,7 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     setzeWetter: (w) => licht.setzeWetter(w),
     /** Jedes Bild aufrufen. dt in Sekunden (echte Zeit, damit das Wasser auch in der Pause lebt). */
     aktualisiere(dt, zeit) {
+      if (job && !job.teile) weiterBauen(budgetJetzt());   // dazu ein Stück je Bild (Takt oben füllt die Pausen)
       wasser.aktualisiere(dt);
       gelaende?.aktualisiereFeuer(zeit, licht.zustand.nacht ?? 0);
       gelaende?.aktualisiere(dt);
@@ -229,12 +373,13 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
       }
     },
     entsorge() {
+      abbrechen();
       gelaende?.entsorge();
       wasser.entsorge();
       licht.entsorge();
       szene.remove(gruppe);
     },
   };
-  baue();
+  baue('start');
   return api;
 }
