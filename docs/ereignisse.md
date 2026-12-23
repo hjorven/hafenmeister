@@ -173,3 +173,7 @@ automatisch übernommen.
 - **Wetterbericht quer:** zweispaltig, Ereignis mit Vorbereiten-Frage und Knopf rechts, ohne Scrollen sichtbar (`css/events.css`).
 - **Wetterschild nachts:** zeigt den Mond statt der Sonne.
 
+
+## Wetter im Bild (W2-32, 23.12.2026)
+
+Nebelbänke statt nur Schleier, Feuerwerk in der Welt mit Spiegelung, Regen nach Zoom mit Regenringen, Blitzfleck, helle Mittsommernacht, Mittsommerfeuer auch ohne Grillplatz, geschmückte Ostsee-Feste: [licht-wasser-wetter.md](licht-wasser-wetter.md).

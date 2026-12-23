@@ -24,7 +24,12 @@ const STEHT_SEKUNDEN = { angebot: 16, vorabend: 9, ergebnis: 12, info: 6 };
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const PART_NAME = { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst' };
 // Feste der Nordsee (P89), die der Ort selbst schmückt: Teile wie beim eigenen Hafenfest (render/fest-deko.js)
-const REVIERFEST = { krabbenfest: ['schmuck', 'markt', 'laternen'], kutterkorso: ['schmuck', 'markt', 'musik'] };
+// Feste der Reviere schmücken den Ort mit der Deko des Hafenfests (render/fest-deko.js). Ostsee seit W2-32
+// (Welle-1-Fund ereignisse I6): vorher sah man Hanse-Woche, Heringstage und Holzboot-Treffen gar nicht.
+const REVIERFEST = {
+  krabbenfest: ['schmuck', 'markt', 'laternen'], kutterkorso: ['schmuck', 'markt', 'musik'],
+  hansewoche: ['schmuck', 'markt', 'musik'], heringstage: ['markt'], matjestage: ['markt'], holzboote: ['schmuck'],
+};
 const EVENT_ICON = { mittsommer: 'feuer', heringstage: 'fisch', hansewoche: 'kogge', sturm: 'sturm', regatta: 'regatta',
   nebel: 'nebel', sommertag: 'sonne', holzboote: 'holzboot', hafenfest: 'fest',
   krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter' };

@@ -50,3 +50,7 @@ Stand: 22.11.2026, Paket P53 (F40). Status: erledigt.
 - **Hafenbüro mit Automatik:** weist ihn wie jedes Boot zu, dann geht es schneller.
 - **Hafenhund (P51):** schläft nachts und begrüßt den Spätankömmling nicht, gewollt (`hafentiere.md`).
 - **Zeitraffer:** Die Boote des Tages bleiben dieselben, nur einer kommt später. Ohne Spieler ist der Hafen abends oft voll; dann wartet er über Nacht an der Boje.
+
+## Dämmerung und Wartezeit (W2-32, 23.12.2026)
+
+Die Meldung sagt "in der Dämmerung", solange es noch hell ist. Wartet die Nacht auf das Boot, steht über der Zeitsteuerung das Schild "Nacht wartet auf ..." (`#hm-spaet-wartet`), antippen fährt zum Boot. Siehe [licht-wasser-wetter.md](licht-wasser-wetter.md).

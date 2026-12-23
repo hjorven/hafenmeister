@@ -19,6 +19,10 @@ function baueWartebereich(stufe, region) {
   const gruppe = new THREE.Group();
   gruppe.name = 'wartebereich';
   const { bojen, ankerbereiche, ankerplaetze } = warteplaetze(stufe, region);
+  // Markierungen des Ankerfelds kennen kein Licht (MeshBasicMaterial): sie bekommen die Lichtfarbe und werden
+  // nachts zur schwachen Linie, statt als helle Scheibe auf dem dunklen Meer zu leuchten (W2-32, welt B2)
+  const markierungen = [];
+  const markierung = (mat) => { markierungen.push({ mat, deckkraft: mat.opacity }); return mat; };
   const mBoje = new THREE.MeshLambertMaterial({ color: '#f6c445', flatShading: true });
   const mTopp = new THREE.MeshLambertMaterial({ color: '#f4f1ea', flatShading: true });
   // Gut sichtbare Warteboje: gelbe Kugel mit weißem Toppzeichen, etwas größer als echt
@@ -41,7 +45,7 @@ function baueWartebereich(stufe, region) {
     // Gestrichelter Kreis auf dem Wasser und eine ganz leichte Fläche
     const n = Math.round(a.radiusM * 0.9);
     const strich = new THREE.BoxGeometry(1.0, 0.05, 0.22);
-    const ring = new THREE.InstancedMesh(strich, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75 }), n);
+    const ring = new THREE.InstancedMesh(strich, markierung(new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75 })), n);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
       const w = (i / n) * Math.PI * 2;
@@ -52,7 +56,7 @@ function baueWartebereich(stufe, region) {
     ring.name = `ankerbereich-${a.id}`;
     const flaeche = new THREE.Mesh(
       new THREE.CircleGeometry(a.radiusM, 32).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.06, depthWrite: false }),
+      markierung(new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.06, depthWrite: false })),
     );
     flaeche.position.set(a.x, 0.03, a.z);
     flaeche.name = `ankerflaeche-${a.id}`;
@@ -62,13 +66,20 @@ function baueWartebereich(stufe, region) {
   // Jeder feste Ankerplatz als kleiner heller Punkt, damit man sieht, wie viele Boote das Feld fasst
   if (ankerplaetze.length) {
     const punkt = new THREE.CircleGeometry(0.9, 10).rotateX(-Math.PI / 2);
-    const marken = new THREE.InstancedMesh(punkt, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, depthWrite: false }), ankerplaetze.length);
+    const marken = new THREE.InstancedMesh(punkt, markierung(new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, depthWrite: false })), ankerplaetze.length);
     const m = new THREE.Matrix4();
     ankerplaetze.forEach((a, i) => marken.setMatrixAt(i, m.makeTranslation(a.x, 0.05, a.z)));
     marken.name = 'ankerplaetze';
     gruppe.add(marken);
   }
-  return { gruppe, daten: { bojen, ankerbereiche, ankerplaetze } };
+  /** Lichtfarbe und Dunkelheit (tageslicht.js zustand) auf die Markierungen legen. */
+  function licht(tint, nacht) {
+    for (const { mat, deckkraft } of markierungen) {
+      mat.color.copy(tint);
+      mat.opacity = deckkraft * (1 - 0.45 * Math.min(1, Math.max(0, nacht)));
+    }
+  }
+  return { gruppe, daten: { bojen, ankerbereiche, ankerplaetze }, licht };
 }
 
 /**
@@ -107,6 +118,7 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
     wasser.setzeTiefe(baueTiefentextur(reg, aktStufe, QUALITAET[q].tiefeRaster));
     wasser.setzeTiefeFern(baueTiefentextur(reg, aktStufe, 16, FERN));
     warte = baueWartebereich(aktStufe, reg);
+    warte.licht(licht.zustand.tint, licht.zustand.nacht);
     warte.gruppe.position.y = pegel;
     gruppe.add(warte.gruppe);
     abfrage = gelaendeAbfrage(aktStufe, reg);
@@ -123,6 +135,7 @@ export function erzeugeLandschaft(szene, { region = REGION_STANDARD, stufe = 1, 
   licht.beiAenderung((z) => {
     wasser.setzeLicht(z.tint, z.nacht);
     wasser.setzeWind(z.wetter.wind);
+    warte?.licht(z.tint, z.nacht);
     gelaende?.aktualisiereSchatten(z.schattenRichtung, z.schattenLaenge, z.nacht);
   });
 
