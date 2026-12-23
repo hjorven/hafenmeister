@@ -69,6 +69,9 @@ export const BUDGET_ARTEN = 28;
 /** Fenster anderer Module, die als Meldung zählen, solange sie sichtbar sind. */
 export const FENSTER = [
   { id: 'feier', sel: '#hm-feier', vorrang: VORRANG.feier },
+  // Begrüßung der Stufe 0 (features/anfang.js, W2-19): alles andere wartet, bis "Los geht's" gedrückt ist. Sie zählt
+  // wie die Feier (gleiche id), damit keine neue Meldungsart dazukommt (Meldungsbudget, BUDGET_ARTEN).
+  { id: 'feier', sel: '.hm-af-gruss', vorrang: VORRANG.feier },
   { id: 'kartenwahl', sel: '.hm-tafel > ul.tz-wahl', vorrang: VORRANG.kartenwahl },
   { id: 'statistik', sel: '#hm-statistik', vorrang: VORRANG.statistik },
   { id: 'abschluss', sel: '#hm-tagesabschluss', vorrang: VORRANG.abschluss },

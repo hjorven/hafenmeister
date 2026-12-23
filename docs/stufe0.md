@@ -1,6 +1,6 @@
 # Stufe 0 "Ein Poller am Strand" (Paket P98)
 
-Stand: 15.12.2026. Status: gebaut (Welle 8, Punkte V21 bis V30, V81, V84, V90 aus [verbesserungen.md](verbesserungen.md)).
+Stand: 23.12.2026 (W2-19). Status: gebaut (Welle 8, Punkte V21 bis V30, V81, V84, V90 aus [verbesserungen.md](verbesserungen.md)).
 
 Ein neues Spiel an der Ostsee beginnt nicht mehr mit einem fertigen Steg, sondern ganz klein am Strand. Der alte Start (Steg A mit den Startboxen) ist jetzt das Ziel von Stufe 0 (V27, V81).
 
@@ -8,15 +8,31 @@ Ein neues Spiel an der Ostsee beginnt nicht mehr mit einem fertigen Steg, sonder
 
 | Was | Wie | Punkt |
 |---|---|---|
-| Start | 0 € Startgeld, ein Poller, ein Ruderboot am Strand, ein Bollerwagen mit Blechdose als Kasse und erstem Hafenbüro. Begrüßungskarte "Ein Poller am Strand", Kamera fährt an den Strand | V21, V26, V29 |
+| Start | 0 € Startgeld, ein Poller, ein Ruderboot am Strand, ein Bollerwagen mit Blechdose als Kasse und erstem Hafenbüro. Begrüßungskarte "Ein Poller am Strand" am Rand (oben, Handy quer rechts), die Zeit steht bis "Los geht's", Kamera fährt den Strand in die freie Fläche daneben. Der erste Spieltag regnet nie | V21, V26, V29, W2-19 |
+| Fähnchen | Beim ersten Mal: "Hier entsteht dein Steg" (bis zur ersten Planke), "Verleih bringt Geld" (bis zum ersten Verleih), "Hier legen Kanus an" (bis zur ersten Kanu-Münze) | W2-19 (cozy I8) |
 | Ruderboot-Verleih | Ein Gast wartet am Bollerwagen ("Rudern? 4 €"). Antippen: das Ruderboot dreht eine Runde auf dem Wasser, kommt zurück, über ihm liegt eine Münze zum Antippen. Der erste Euro kommt nach rund 30 Sekunden | V23, V29 |
 | Kanus, Kajaks, Jollen | Landen von selbst am Poller an, bleiben eine Weile und lassen 2 € da | V22 |
 | Steg | Schild am Stegende "Planke 2 €": jedes Tippen legt eine Planke (mit Klang). Nach zehn Planken kommt "Box 12 €", jede Box wird einzeln gekauft. Die Plankenzahl je weitere Box richtet sich nach dem Stegbild, damit jede Planke etwa gleich lang ist | V24, V25 |
 | Erste Gastboote | Kommen erst, wenn eine Box steht, und nie mehr, als Boxen frei sind. Die Einstiegs-Hinweise beginnen mit der ersten Box; der Hinweis zum Bauen-Menü entfällt, weil der Plankenbau ihn ersetzt | V84 |
 | Laden am Bollerwagen | "Kaufen": Rettungsring (Gäste kommen öfter zum Verleih), zweites Ruderboot, zweiter Poller, Laterne. So gibt es fast jeden Tag etwas Kleines zu kaufen | V28 |
+| Randzeiger | Rutscht das Steg-Schild oder der wartende Gast aus dem Bild, steht am Rand ein Zeiger "Steg" oder "Gast"; Antippen fährt die Kamera hin | W2-19 (s01 F5) |
+| Münzen | Antippen oder mit einem Strich über mehrere (wie ab Stufe 1) | W2-19 (anlegen C7) |
 | Ziel | Alle Startboxen gebaut und 14 Gäste abgereist. Dann "Stufe 1": ab hier läuft alles wie früher am Spielbeginn (Bauen-Menü, Bauplätze, Gästeziel der Stufe 1) | V27 |
 
 Ausgeblendet in Stufe 0: Bauen-Knopf, "Als Nächstes", Bauplätze der Dienste. Das Zielbrett zeigt "Stufe 0" mit Planken, Boxen und Gästen und einem Knopf "Zum Steg".
+
+Nach Stufe 0: Der Bollerwagen bleibt das Hafenbüro, bis die Bude des Hafenmeisters steht, und rollt dann davon. Die Ruderboote sind der Verleih der Stufe 0; sobald der Bootsverleih ("Ruderboote am Strand") gebaut ist, rudern sie hinüber und gehen in ihm auf (`state.modules.anfang.umzug`).
+
+## Begrüßung, Meldungen und Zeit (W2-19)
+
+- Die Begrüßung liegt nie über den Schildern: oben unter Statuszeile und Zielbrett, am Handy quer rechts neben dem Hafen. Wird sie zu niedrig, rollt der Text, "Los geht's" bleibt sichtbar (`grussLegen()` in `features/anfang.js`).
+- Solange sie steht, ist das Spiel angehalten (nur wenn es vorher lief) und alle anderen Meldungen warten: `ui/meldungen.js` zählt `.hm-af-gruss` wie die Feier (gleiche Meldungsart, das Meldungsbudget bleibt).
+- Schließen: "Los geht's", Enter, Esc, Leertaste, Tipp daneben oder auf ein Schild (das Schild tut dann gleich, was es sagt).
+- Gastboote: Eine Box zählt als belegt, solange ihr Gast noch ablegt (`state.leaving`, `sim.isFree`); vorher kam am Morgen ein Boot zu viel herein und fuhr wieder weg. In Stufe 0 haben Gastboote keine Wünsche (Hook `arrival`), weil es kein Baumenü gibt.
+
+## Geld bei Stufe 1 (W2-19, wirtschaft C2)
+
+Die Regeln enden bei rund 140 bis 150 € (`balance.mjs --stufe0`). Stufe 1 bietet Haken (80 €), Bootsverleih (70 €), Bäcker (35 €) und den Ausbau (140 €), zusammen rund 360 €: Mit dem Geld aus Stufe 0 muss man also wählen, was zuerst kommt. Im Browser kamen bis 316 € zusammen, weil Tagesziele und Fotoaufträge in Stufe 0 Stufe-1-Beträge zahlen; das ändert W2-26 (Stufe-0-Beträge). Höhere Preise für Box oder Laden ändern das Endgeld kaum (gemessen: Box 18 € ergibt 167/135 €, Box 22 € ergibt 153/139 €), weil Stufe 0 über die Gäste endet und länger dauert; darum bleiben die Zahlen. Die Anfahrtszeit der 3D-Ansicht rechnet `balance.mjs --stufe0` noch nicht mit (wirtschaft C3, Datei gehört W2-25).
 
 ## Wer Stufe 0 bekommt
 
