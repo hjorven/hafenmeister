@@ -2,7 +2,8 @@
 //
 // Ein eigener Spielstand zum freien Bauen und Gestalten, ohne Geld und ohne Zeitdruck:
 // - Angelegt unter Spielstände, Neues Spiel, Spielart "Kreativ" (save/save-panel.js, save/index.js) mit
-//   frei gewählter Startstufe 1 bis 7 und beiden Revieren.
+//   frei gewählter Startstufe 1 bis 9 und beiden Revieren. Was ein Spieler bis dahin gebaut hätte, steht schon:
+//   Stufenprojekte, Stege, Versorgung, Hafenbüro und Services der früheren Stufen (je Wahlplatz die erste Option).
 // - Die Kasse steht immer auf ECONOMY.kreativ.kasse: Alles im Baumenü ist kostenlos, nichts muss angespart werden.
 // - Ausbaustufen gehen jederzeit, ohne Gäste- und Rufziel und ohne Bauabschnitte über Nacht (sim.canAdvanceStage,
 //   ui/bauen/).
@@ -20,6 +21,7 @@
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { regelnBereit } from './regeln-bereit.js';
+import { erstelleRegeln, neuerZustand } from '../services/rules.js';
 
 export const KREATIV = ECONOMY.kreativ ?? { kasse: 1000000, maxStuecke: 150 };
 
@@ -73,12 +75,45 @@ export function kreativStart(state, rules, stufe = 1) {
   if (n > 1) {
     sim.applyTestStage(state, { rules }, n);
     delete state.testmodus;
+    kreativAusbau(state, rules, n);
   }
   state.modules ||= {};
   state.modules.kreativ = { an: true, startStufe: n, deko: [] };
   // Einführung, Geschenk fürs erste Bauwerk und Sparziele gehören zum normalen Spiel
   state.modules.einstieg = { fertig: true, erledigt: [] };
   state.money = KREATIV.kasse;
+  return state;
+}
+
+/**
+ * Hafenbüro und Services, die ein Spieler bis Stufe n gebaut hätte (Welle 1, kreativ B2): jede Büro- und
+ * Service-Stufe, die schon in einer früheren Hafenstufe baubar war, dazu die geschenkten Services der Stufe n
+ * (Fähre, Werft). Auf einem Wahlplatz steht die erste Option (wer sie baut, kommt im Katalog zuerst); die andere
+ * baut der Spieler im Baumenü kostenlos um. Bau-Voraussetzungen (braucht) gelten wie im Spiel, der Ruf zählt nicht.
+ */
+export function kreativAusbau(state, rules, n) {
+  const o = rules?.office;
+  if (o?.cost) {
+    let lvl = 0;
+    for (let k = 1; o.cost[k] != null; k++) if ((o.fromStage?.[k] ?? 1) < n) lvl = k; else break;
+    state.office = Math.max(state.office || 0, lvl);
+  }
+  const R = erstelleRegeln();
+  state.modules ||= {};
+  const z = state.modules.services?.gebaut ? state.modules.services : neuerZustand();
+  const kontext = { stufe: n - 1, ruf: 5, immer: true, tag: state.day ?? 1 };
+  // Mehrere Runden, weil manches erst nach einem anderen Service geht (Fischhalle nach Räucherei)
+  for (let runde = 0, neu = true; neu && runde < 12; runde++) {
+    neu = false;
+    for (const s of R.liste(z, { stufe: n - 1 })) {
+      for (let p = R.pruefe(z, s.id, kontext); p.ok && !p.umbau; p = R.pruefe(z, s.id, kontext)) {
+        R.bauen(z, s.id, kontext);
+        neu = true;
+      }
+    }
+  }
+  R.geschenke(z, { stufe: n, tag: kontext.tag });
+  state.modules.services = z;
   return state;
 }
 
@@ -153,6 +188,9 @@ export async function init(game) {
     if (q.get('kreativ') === '1' && st()?.testmodus && !an()) {
       st().modules.kreativ = { an: true, startStufe: st().stage, deko: [] };
       st().modules.einstieg = { fertig: true, erledigt: [] };
+    } else if (q.get('kreativ') === '1' && !st()?.testmodus) {
+      // Allein würde der Schalter den echten Spielstand verändern: er wirkt nur mit ?stufe=n (docs/tests.md)
+      console.info('?kreativ=1 wirkt nur zusammen mit ?stufe=n, zum Beispiel ?stufe=4&kreativ=1. Einen echten Kreativ-Hafen legst du unter Neues Spiel an.');
     }
   } catch { /* ohne Adresse */ }
 
