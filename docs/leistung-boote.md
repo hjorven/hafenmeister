@@ -73,6 +73,38 @@ cd /mnt/project-files/leistung-p68 && FUELLEN=1 node vergleich.cjs http://localh
 
 Seit P103 gibt es Akku sparen, Ausgewogen und Schön, siehe [grafik-stufen.md](grafik-stufen.md). Die 15-Minuten-Messung am echten iPhone (V19) wird dort eingetragen.
 
+## Speicher und Ruckeln (W2-06, 23.12.2026)
+
+Welle 1 (Bericht `leistung`, A1, B1 bis B3, C3) fand in langen Sitzungen ein Speicherleck, das in der Nordsee am stärksten war. Nachgemessen mit einem Zähler, der jede hochgeladene Geometrie mit ihrer Entstehungsstelle verfolgt, gab es vier Quellen:
+
+1. **Weggefahrene Boote** (größter Teil): `BoatAnim.remove()` nimmt das Modell aus der Szene, gibt aber dessen Netze (Rumpf, Aufbau, Bändchen, Kielwasser) nicht frei. Neu: `render/boote-freigeben.js` merkt sich die Boote und gibt die Netze eines Boots frei, das bei zwei Prüfungen (je 1 s) fort ist. Netze, die noch in der Szene oder an einem anderen Boot hängen, bleiben. Materialien und Texturen bleiben (meist geteilt). Zähler: `game.booteFreigeben.stand()`.
+2. **Leere Sammelnetze**: jede neue Prüfsumme legte ein Sammelnetz an, das nie verschwand (nach 10 Spieltagen über 500, davon 3 belegt). Neu: ein Sammelnetz ohne Boot wird nach `LEER_WEG` = 4 s aus der Szene genommen und freigegeben, auch bei ausgeschalteten Detailstufen.
+3. **Ebbe und Flut**: jede Pegeländerung um 5 cm gab alle gesammelten Boote frei und backte sie neu (Nordsee 8x: Ruckeln, und jede neue Prüfsumme ein neues Sammelnetz). Neu: der Shader hebt die Boote wie bisher mit `uPegel`; das versteckte Modell wird nur in der Höhe nachgeführt (Treffkasten), die Leinen rechnet `boat-anim.js` mit `applyLines()` neu, die gemeinsame Festmacher-Linie wird neu zusammengesetzt. Kein Boot wird dafür neu gebacken.
+4. **Austernfischer** (Nordsee): der Schwarm wurde bei jeder Tide mit eigenen Netzen je Vogel neu gebaut. Neu: alle Vögel teilen sich sechs Netze (`render/austernfischer.js`).
+
+Dazu:
+
+- **Zeitbudget fürs Backen** (`BACK_MS` = 25 ms je Durchgang, etwa fünf Durchgänge je Sekunde). Dringend sind neue Sammlungen und Fahrbilder, deren Stufe oder Sichtbares sich geändert hat; eine nur veraltete Lage (Großbaum, Segel) wird zuletzt nachgebacken. Reicht das Budget nicht, bleibt ein Boot ohne Fahrbild ein echtes Modell und ein vorhandenes Fahrbild bis zum nächsten Durchgang stehen. Jeder Durchgang beginnt bei einem anderen Boot, damit keines zu kurz kommt. Ein voller Hafen wird nach dem Laden in wenigen Sekunden gesammelt statt in einem einzigen langen Bild.
+- **Fahrbild ohne Prüfsumme**: das Fahrbild braucht keinen Schlüssel; die Prüfsumme kostete bei 8x rund ein Drittel der Backzeit.
+- **Retina und 4K** (B3): die Schwellen rechnen mit der Pixeldichte, aber höchstens `DICHTE_MAX` = 1,5. PC (Dichte 1) und Handy (1,5) bleiben wie in P68; ein Retina-Mac oder 4K-Bildschirm mit Dichte 2 zeichnet nicht mehr fast alle Boote voll.
+- **Warnung `toNonIndexed`** beim Start kam aus `render/landschaft/nahbild.js` (Ikosaeder hat keinen Index); jetzt nur bei vorhandenem Index umgewandelt.
+
+Messung (Container mit Software-Grafik, also nur Zählwerte belastbar; iPhone 13, Hafen voll, Skripte in `/mnt/project-files/welle2/W2-06/skripte/`):
+
+| Messung | vorher (main 1bbcc9d) | nachher |
+|---|---|---|
+| Nordsee Stufe 9, 8x, 30 min (17 Spieltage): Geometrien | 3.044 → 13.582, je Boot 17 → 33 | 2.841 → 4.835, je Boot 16 → 14 |
+| dabei JS-Speicher | 134 → 504 MB | 116 → 174 MB |
+| dabei Sammelnetze (davon leer) | 3.012 (3.002) | 10 (0) |
+| Ostsee Stufe 9, `testtempo=100`, 10 Spieltage: leere Sammelnetze | 243 | 0 bis 2 (nach 4 s fort) |
+| PC 1920 x 1080 Dichte 2 „Schön“, Stufe 9 voll: Aufrufe / Boote nah | 2.300 / 71 | 1.148 / 20 |
+| PC Dichte 1 und iPhone (Dichte 1,5) Stufe 9 voll: Aufrufe | 600 / 489 | 616 / 475 |
+| Warnung `toNonIndexed` je Start | 1 | 0 |
+
+Bildzeiten sind im Container nicht aussagekräftig (jedes Bild über 100 ms durch Software-Grafik). Die JS-Spitzen bei 8x, die übrig bleiben, kommen aus Wegsuche (`world/fahrwasser.js`, `astern`), dem ersten Aufruf der Seezugänge (`landschaft/zonen.js`, einmal rund 0,5 s, danach zwischengespeichert) und `elementFromPoint` der Stegschilder (Welle 1 `leistung` C2); das gehört zu anderen Paketen (siehe PR, Abschnitt Offen).
+
+Selbst messen: `?pruefen=an` zeigt die Prüfleiste ([pruefleiste.md](pruefleiste.md)) mit Geometrien, Sammelnetzen und leeren Netzen.
+
 ## Offen für später
 
 - Gebäude, Anlagen, Stege und Schilder werden seit P68 Teil 2 gesammelt gezeichnet: [leistung-gebaeude.md](leistung-gebaeude.md). Bäume und Dorf sind in der Landschaft schon in Kacheln gebacken.
@@ -88,3 +120,14 @@ cd tests && npx playwright test specs/boot-lod.spec.mjs --trace off
 - Voller Hafen Stufe 6 (Handy und PC): Aufrufe der Boote unter der Hälfte, Dreiecke am Handy unter der Hälfte, am PC nicht mehr als vorher.
 - Schaukeln: Shader-Formel (in JavaScript nachgerechnet) gegen `boat-anim.js` zu drei Zeitpunkten bis Spielzeit 98.765 s.
 - Antippen ferner gesammelter Boote, Neubacken nach einer Änderung, Ablegen weckt sofort (alle Teile wieder sichtbar, Festmacher wieder eigene Linie), orthografische Kamera bekommt echte Modelle.
+
+```bash
+cd tests && npx playwright test specs/boot-lod-speicher.spec.mjs --trace off
+node --test tests/boote-freigeben.test.mjs
+```
+
+- Pegel +0,8 m: kein Boot wird neu gebacken, Treffkasten und Leine am Boot steigen mit (W2-06).
+- Detailstufen aus: leere Sammelnetze sind nach wenigen Sekunden aus der Szene.
+- Dichte 1,5, 2 und 3 ergeben dieselbe Verteilung nah/mittel/fern.
+- Prüfleiste nur mit `?pruefen=an`, ohne Warnung `toNonIndexed`.
+- Weggefahrene Boote: eigene Netze frei, geteilte und noch genutzte bleiben, kurz umgehängte Modelle bleiben ganz.

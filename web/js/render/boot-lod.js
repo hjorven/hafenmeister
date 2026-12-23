@@ -23,6 +23,12 @@
 // sichtbar oder unsichtbar, ohne dass sich beides stört. Antippen bleibt möglich: ein unsichtbarer
 // Treffkasten im Boot (Material unsichtbar, nur für den Strahl) ist dann aktiv.
 //
+// Speicher (W2-06): leere Sammelnetze werden nach LEER_WEG Sekunden aus der Szene genommen und
+// freigegeben. Ebbe und Flut backen nichts neu: der Shader hebt die Boote mit uPegel, Leinen und
+// Treffkasten werden nur verschoben. Neues Backen hat ein Zeitbudget je Durchgang (BACK_MS), damit
+// bei 8x und nach dem Laden kein Bild hängt; was nicht mehr passt, bleibt bis zum nächsten Durchgang
+// ein echtes Modell (sieht gleich aus).
+//
 // Abschalten zum Vergleichen: ?lod=aus in der Adresse oder game.bootLod.an = false.
 // Zahlen für Tests: game.bootLod.stand() -> { nah, mittel, fern, gesammelt, sammlungen, aufrufe }.
 import * as THREE from 'three';
@@ -32,8 +38,18 @@ const AUS = 31;                         // Ebene, die keine Kamera zeigt
 const TAU = Math.PI * 2;
 const GROESSEN = ['S', 'M', 'L', 'XL', 'XXL'];
 
-// Schwellen: Länge des Boots in gezeichneten Bildpunkten (CSS-Pixel mal Pixeldichte des Renderers)
+// Schwellen: Länge des Boots in Bildpunkten, gerechnet als CSS-Pixel mal Pixeldichte, die Dichte aber
+// höchstens DICHTE_MAX. So entscheidet die Größe auf dem Bildschirm, nicht die Pixelzahl: ein Retina-Mac
+// oder 4K-Bildschirm (Dichte 2) zeichnet nicht fast alle Boote voll (Welle 1, leistung B3). Handy
+// (Dichte 1,5) und PC (Dichte 1) bleiben wie in P68 gemessen.
 export const SCHWELLEN = { mittel: 64, fern: 20, rand: 0.12 };
+export const DICHTE_MAX = 1.5;
+// Leere Sammelnetze nach so vielen Sekunden (echte Zeit) ohne Boot freigeben
+const LEER_WEG = 4;
+// Höchstens so viele Millisekunden je Durchgang für neues Backen (sammeln, Fahrbild). Ein Durchgang kommt
+// etwa fünfmal je Sekunde; 25 ms halten jedes Bild weit unter 100 ms und sammeln einen vollen Hafen
+// nach dem Laden trotzdem in wenigen Sekunden.
+const BACK_MS = 25;
 // Kleinteile: Teile, deren Umkreis kleiner ist als dieser Anteil der Schiffslänge
 const KLEIN = { mittel: 0.025, fern: 0.06 };
 
@@ -191,7 +207,8 @@ function artVon(o) {
 
 // Liefert Arrays je Art im Modellraum, die gebackenen Teile und eine Prüfsumme je Art
 // weg(o): true für Teile, die nicht mitgebacken werden (Kleinteile ferner fahrender Boote)
-function backe(model, ausnahme, weg = null) {
+// mitKey = false: keine Prüfsumme (das Fahrbild braucht keine, sie kostete bei 8x ein Drittel der Backzeit)
+function backe(model, ausnahme, weg = null, mitKey = true) {
   model.updateMatrixWorld(true);
   _inv.copy(model.matrixWorld).invert();
   const roh = { licht: [], basis: [], linie: [] };
@@ -227,7 +244,7 @@ function backe(model, ausnahme, weg = null) {
       }
     }
     const netz = { art, pos: new Float32Array(pos), col: new Float32Array(col), emi: art === 'licht' ? new Float32Array(emi) : null };
-    netz.key = `${art}:${pruefsumme(netz)}`;
+    netz.key = mitKey ? `${art}:${pruefsumme(netz)}` : art;
     netze[art] = netz;
   }
   return { netze, teile };
@@ -407,6 +424,12 @@ class Sammlung {
     this.platz(art === 'block' || art === 'mast' ? 64 : 4);
     game.scene.add(this.obj);
     this.schmutzig = false;
+    this.leerSeit = null;      // echte Zeit (ms), seit der kein Boot mehr darin ist
+  }
+  entsorgen() {
+    this.obj.parent?.remove(this.obj);
+    this.geo.dispose();
+    this.recs.length = 0;
   }
   raycastAus() { this.obj.raycast = () => {}; }
   platz(n) {
@@ -426,6 +449,7 @@ class Sammlung {
   rein(rec, daten) {
     this.platz(this.recs.length + 1);
     const i = this.recs.length;
+    this.leerSeit = null;
     this.recs.push(rec);
     this.schreibe(i, daten);
     this.geo.instanceCount = this.recs.length;
@@ -453,6 +477,7 @@ class Sammlung {
     }
     this.recs.pop();
     this.geo.instanceCount = this.recs.length;
+    if (!this.recs.length) this.leerSeit = performance.now();
   }
 }
 
@@ -527,6 +552,15 @@ export function init(game) {
     s = new Sammlung(netz.key, g, mat[netz.art], netz.art, INST, game, tiefe);
     sammlungen.set(netz.key, s);
     return s;
+  }
+  // Leere Sammelnetze aus der Szene nehmen und freigeben (Welle 1, leistung B1 und A1). Block und Masten
+  // bleiben: es gibt sie nur je einmal.
+  function leereWeg(jetzt) {
+    for (const [key, s] of sammlungen) {
+      if (s.recs.length || s.leerSeit === null || jetzt - s.leerSeit < LEER_WEG * 1000) continue;
+      s.entsorgen();
+      sammlungen.delete(key);
+    }
   }
   function blockSammlung() {
     block ||= new Sammlung('block', blockGeometrie(), mat.block, 'block', INST_BLOCK, game, tiefeBlock);
@@ -758,7 +792,7 @@ export function init(game) {
         return true;
       };
     }
-    const { netze, teile } = backe(a.model, rec.treffer, weg);
+    const { netze, teile } = backe(a.model, rec.treffer, weg, false);
     for (const netz of Object.values(netze)) if (netz.pos.some((x) => !Number.isFinite(x))) return false;
     const meshes = [];
     for (const netz of Object.values(netze)) {
@@ -788,14 +822,31 @@ export function init(game) {
     trefferAn(rec, true);
     return true;
   }
-  function fahrbild(rec, stufe, dt) {
+  // backen = false: kein Budget mehr in diesem Durchgang. Dann wird nichts gebacken: ein vorhandenes
+  // Fahrbild bleibt bis zum nächsten Durchgang stehen (höchstens 0,2 s alt), ein Boot ohne Fahrbild bleibt
+  // ein echtes Modell. Das echte Modell statt eines veralteten Fahrbilds kostete bei vielen Booten mehr
+  // Aufrufe, als das Budget spart.
+  function fahrbild(rec, stufe, dt, backen = true) {
     const a = rec.anim;
-    if (!rec.fahrbild || rec.fahrStufe !== stufe) { fahrbildBacken(rec, stufe); return; }
+    if (!rec.fahrbild || rec.fahrStufe !== stufe) {
+      if (backen) { fahrbildBacken(rec, stufe); verbraucht(); }
+      return;
+    }
     rec.fahrT += dt;
     // Treffkasten an: ein Boot kann erst nach dem Backen antippbar werden (userData.pick)
     if (!rec.treffer || !(rec.treffer.layers.mask & 1)) trefferAn(rec, true);
-    if (fahrKennung(a.model, rec.treffer) !== rec.fahrSig) { fahrbildBacken(rec, stufe); return; }
-    if (rec.fahrT >= FAHR_NEU && fahrPose(a.model) !== rec.fahrPose) fahrbildBacken(rec, stufe);
+    if (!backen) return;
+    if (fahrKennung(a.model, rec.treffer) !== rec.fahrSig) { fahrbildBacken(rec, stufe); verbraucht(); return; }
+    // nur die Lage hat sich bewegt (Großbaum, Segel): kann warten, bis die dringenden Fälle gebacken sind
+    if (rec.fahrT >= FAHR_NEU) lageNeu.push([rec, stufe]);
+  }
+  const lageNeu = [];
+  function lagenNachholen() {
+    for (const [rec, stufe] of lageNeu) {
+      if (!budget()) break;
+      if (rec.fahrbild && rec.fahrStufe === stufe && fahrPose(rec.anim.model) !== rec.fahrPose) { fahrbildBacken(rec, stufe); verbraucht(); }
+    }
+    lageNeu.length = 0;
   }
 
   // --- Größe auf dem Bildschirm --------------------------------------------------------------
@@ -804,7 +855,7 @@ export function init(game) {
     const rig = game.camera;
     const cam = rig?.camera;
     if (!cam) return Infinity;
-    const dichte = game.renderer?.getPixelRatio?.() ?? 1;
+    const dichte = Math.min(game.renderer?.getPixelRatio?.() ?? 1, DICHTE_MAX);
     const h = rig.screenH || 1;
     if (cam.isOrthographicCamera) return (h * cam.zoom) / (cam.top - cam.bottom) * dichte;
     cam.getWorldPosition(_cam);
@@ -820,8 +871,37 @@ export function init(game) {
     return 0;
   }
 
+  // --- Zeitbudget für Backen je Durchgang ------------------------------------------------------
+  let backStart = 0;
+  let backUeber = false;
+  let gebacken = 0;
+  function budget() {
+    if (backUeber) return false;
+    if (performance.now() - backStart > BACK_MS) { backUeber = true; return false; }
+    return true;
+  }
+  let gesammeltZahl = 0;
+  function verbraucht() { gebacken++; }
+
+  // --- Ebbe und Flut: gesammeltes Boot mit dem Wasser heben, ohne neu zu backen -------------------
+  // Das Modell ist versteckt und wird von boat-anim.js nicht bewegt (lodRuht). Seine Höhe folgt hier dem
+  // Pegel, damit Treffkasten und Leinen stimmen; die Leinen rechnet boat-anim.js selbst (applyLines).
+  function pegelNach(rec, pegel) {
+    const a = rec.anim;
+    const d = pegel - rec.pegel;
+    rec.pegel = pegel;
+    a.model.position.y += d;
+    a.model.updateMatrixWorld(true);
+    a.pegelY = pegel;
+    if (a.lines?.length && typeof a.applyLines === 'function') {
+      a.applyLines();
+      if (rec.leinen) leinenNeu = true;
+    }
+  }
+
   // --- Schleife ------------------------------------------------------------------------------
-  let zuletztGeprueft = -1e9;   // echte Zeit (ms): Stufen auch in der Pause prüfen
+  let zuletztGeprueft = -1e9;
+  let startBei = 0;   // echte Zeit (ms): Stufen auch in der Pause prüfen
   const camAlt = new THREE.Vector3(1e9, 0, 0);
   let camYawAlt = 0;
 
@@ -855,6 +935,7 @@ export function init(game) {
     if (!aktiv) {
       if (recs.size || gross.size) { allesFrei(); recs.clear(); gross.clear(); }
       if (leinenNeu) leinenBauen();
+      if (sammlungen.size) leereWeg(performance.now());
       return;
     }
     uniforms();
@@ -872,10 +953,17 @@ export function init(game) {
     if (bewegt) { camAlt.copy(cam.position); camYawAlt = rig.yaw ?? 0; }
     const tickT = Math.min(seit, 1);
     zuletztGeprueft = jetzt;
+    backStart = jetzt;
+    backUeber = false;
+    leereWeg(jetzt);
     const boote = game.boatAnim?.boats ?? [];
     const da = new Set(boote);
     for (const [a, rec] of recs) if (!da.has(a) || !a.model.parent) { freigeben(rec); fahrbildWeg(rec); recs.delete(a); }
-    for (const a of boote) {
+    // jeder Durchgang beginnt bei einem anderen Boot: reicht das Budget nicht für alle, kommt keines zu kurz
+    const anzahl = boote.length;
+    startBei = anzahl ? (startBei + 13) % anzahl : 0;
+    for (let i = 0; i < anzahl; i++) {
+      const a = boote[(startBei + i) % anzahl];
       let rec = recs.get(a);
       if (!rec) { rec = { anim: a, stufe: 0, klein: 0, aus: new Map(), in: [], gesammelt: false }; recs.set(a, rec); }
       if (a.model.visible === false || !a.model.parent) continue;
@@ -883,13 +971,22 @@ export function init(game) {
       const px = L * bildpunkteJeMeter(a.x, 0, a.z);
       const soll = stufeVon(px, rec.gesammelt ? rec.stufe : rec.klein);
       if (soll > 0 && ruhig(a)) {
-        if (!rec.gesammelt) { fahrbildWeg(rec); zeigeAlle(rec); rec.klein = 0; sammeln(rec, soll); }
+        if (!rec.gesammelt) {
+          // kein Budget mehr: dieses Bild noch als echtes Modell (oder Fahrbild), beim nächsten Durchgang sammeln
+          if (!budget()) {
+            if (rec.fahrbild) { fahrbild(rec, soll, tickT, false); rec.klein = soll; }
+            continue;
+          }
+          fahrbildWeg(rec); zeigeAlle(rec); rec.klein = 0; sammeln(rec, soll); verbraucht(); gesammeltZahl++;
+        }
         else {
           // Zustand geändert (Bändchen, Flagge)? Kurz warten, bis Animationen fertig sind, dann neu backen
           const sig = kennung(a.model, rec.treffer);
           if (sig !== rec.sig) { rec.sig = sig; rec.nachbacken = [0.6, 2.5]; rec.sigT = 0; }
-          // Ebbe und Flut (Nordsee): Leinen und Treffkasten mit dem Wasser heben, also kurz neu aufnehmen
-          if (Math.abs((game.landscape?.pegel ?? 0) - rec.pegel) > 0.05 && !rec.nachbacken.length) rec.nachbacken = [0];
+          // Ebbe und Flut (Nordsee): der Shader hebt das Boot schon (uPegel). Nur Leinen und Treffkasten
+          // gehen mit dem Wasser; neu gebacken wird nichts (früher alle Boote je 5 cm: Ruckeln bei 8x)
+          const pegel = game.landscape?.pegel ?? 0;
+          if (Math.abs(pegel - rec.pegel) > 0.02) pegelNach(rec, pegel);
           rec.sigT += tickT;
           if (rec.nachbacken.length && rec.sigT >= rec.nachbacken[0]) {
             // kurz als echtes Modell (sieht gleich aus), beim nächsten Durchgang frisch gebacken
@@ -905,13 +1002,14 @@ export function init(game) {
       if (rec.gesammelt) freigeben(rec);
       // nicht ruhig: nah echtes Modell, sonst Fahrbild (ein Netz je Art, ferne ohne Kleinteile)
       if (soll > 0 && !a.versteckt) {
-        fahrbild(rec, soll, tickT);
+        fahrbild(rec, soll, tickT, budget());
         rec.klein = soll;
         continue;
       }
       fahrbildWeg(rec);
       if (rec.klein) { zeigeAlle(rec); rec.klein = 0; }
     }
+    lagenNachholen();
     // 3. Besuchsschiffe der Services
     const schiffe = grosseSchiffe();
     const daS = new Set(schiffe);
@@ -939,8 +1037,9 @@ export function init(game) {
     get an() { return an; },
     set an(v) { an = !!v; },
     SCHWELLEN,
+    DICHTE_MAX,
     stand() {
-      const z = { nah: 0, mittel: 0, fern: 0, gesammelt: 0, sammlungen: 0, aufrufe: 0, grossOhneKleinteile: 0, fahrbild: 0 };
+      const z = { nah: 0, mittel: 0, fern: 0, gesammelt: 0, sammlungen: 0, aufrufe: 0, grossOhneKleinteile: 0, fahrbild: 0, leer: 0, gebacken, gesammeltZahl };
       for (const rec of recs.values()) {
         if (rec.fahrbild) z.fahrbild++;
         const s = rec.gesammelt ? rec.stufe : rec.klein;
@@ -948,7 +1047,9 @@ export function init(game) {
         if (rec.gesammelt) z.gesammelt++;
       }
       for (const rec of gross.values()) if (rec.klein) z.grossOhneKleinteile++;
-      for (const s of [...sammlungen.values(), block, masten].filter(Boolean)) if (s.recs.length) { z.sammlungen++; z.aufrufe++; }
+      for (const s of [...sammlungen.values(), block, masten].filter(Boolean)) {
+        if (s.recs.length) { z.sammlungen++; z.aufrufe++; } else z.leer++;
+      }
       return z;
     },
     stufeVon: (a) => { const r = recs.get(a); return r ? (r.gesammelt ? r.stufe : r.klein) : 0; },
