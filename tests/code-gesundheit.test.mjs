@@ -38,7 +38,6 @@ const GROSSE_DATEIEN = new Set([
   'web/js/render/services-besuch.js',
   'web/js/render/services-models.js',
   'web/js/save/save-panel.js',
-  'web/js/sim.js',
 ]);
 
 test(`keine neue Datei über ${GROSS_KB} KB in web/js und web/css (außer Daten)`, () => {

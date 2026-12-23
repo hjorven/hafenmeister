@@ -6,7 +6,8 @@ Stand: 11.11.2026. Die Regeln laufen ohne Grafik und ohne DOM und sind mit Node 
 
 | Datei | Aufgabe |
 |---|---|
-| `web/js/sim.js` | Regeln: Ankunft, Warten an der Boje, Passregel, Zuweisen, Hafengeld, Ruf, Jahreslauf, Ausbau |
+| `web/js/sim.js` | Kontext, Zeit (`tick`, `runDay`) und Zusammenbau; reicht alle Regeln aus `web/js/regeln/*.js` weiter (Dateiplan in [grundgeruest.md](grundgeruest.md#dateiplan-der-spielregeln)) |
+| `web/js/regeln/*.js` | Regeln in Teilen: Ankunft, Warten an der Boje, Passregel, Zuweisen, Hafengeld, Ruf, Jahreslauf, Ausbau und je Feature eine Datei |
 | `web/js/state.js` | Spielstand als JSON, Zufall mit Seed, eigenes Speichern als Rückfall, `init(game)` |
 | `web/js/random.js` | Zufall mit Seed (mulberry32), Zustand liegt im Spielstand |
 | `web/js/bridge.js` | Verbindet die Regeln mit `game` (Ereignisse, Gesten, Speichermodul) |

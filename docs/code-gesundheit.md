@@ -6,7 +6,7 @@ Bis Welle 1 lief die Arbeit mit bis zu 20 Threads; ab Welle 2 sind es 40. Damit 
 
 | Regel | Warum | Grenze im Test |
 |---|---|---|
-| Keine neue Datei über 60 KB in `web/js` und `web/css` (Daten in `web/js/data/` ausgenommen) | Große Dateien sind Engpässe für parallele Pakete und schwer zu prüfen | `GROSSE_DATEIEN`: 8 bestehende (sim.js teilt W2-02) |
+| Keine neue Datei über 60 KB in `web/js` und `web/css` (Daten in `web/js/data/` ausgenommen) | Große Dateien sind Engpässe für parallele Pakete und schwer zu prüfen | `GROSSE_DATEIEN`: 7 bestehende (sim.js seit W2-02 in `web/js/regeln/` geteilt) |
 | Keine neue eigene Bildschleife (`requestAnimationFrame`, die sich selbst wieder einplant) außerhalb von `web/js/core/` und `web/js/render/` | Jede Schleife läuft auch in Pause und kostet Akku; `game.onTick` (Spielzeit) und `game.uiTakt` (Oberfläche) sind die Takte für alle | `SCHLEIFEN`: 8 bestehende kurze Animationen (W2-03 hat 8 umgestellt, [ui-takt.md](ui-takt.md)) |
 | Kein Dauer-Intervall (`setInterval`, dessen Rückgabe niemand behält) | Läuft für immer, auch in Pause und Akku-Modus; `game.uiTakt` ist der gemeinsame Takt | `DAUER_INTERVALLE`: nur `save/pwa.js` |
 | `z-index` nur über Ebenen (`var(--ebene-...)`, [ui/ebenen.md](ui/ebenen.md)); feste Zahlen 0 bis 2 bleiben für Stapel innerhalb eines Elements | Ohne Ebenen muss jeder alle anderen Zahlen kennen | `Z_GRENZE`: 80 Stellen |
