@@ -45,6 +45,11 @@ export function mitZahlen(katalog, ueberschreiben) {
 // Die taegliche Ausflugsfahrt gehoert nicht dazu: ihre Gaeste kommen schon ueber den Kiosk.
 // Die Fahrgäste der Inselfähre (P71) gehen auch in den Ort.
 export const TAGESGAESTE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', 'tag-der-seenotretter', 'faehre'];
+// Große Besuche: Schiffe, die die Pier füllen und viele Tagesgäste bringen. Höchstens einer kommt am selben Tag
+// an (Welle 1 gross B5, W2-11): Vorher kamen am ersten Tag nach dem Winter Kreuzfahrtschiff, Windjammer und Tag
+// der Seenotretter zugleich, und nach einem Sturm fielen Besuche aufeinander. Ein Termin, der auf einen schon
+// belegten Tag fiele, rückt einen Tag weiter (freierTag).
+export const GROSSE_BESUCHE = ['kreuzfahrt', 'flottenbesuch', 'windjammer', 'tag-der-seenotretter'];
 // So viele Saisontage merkt sich die Bilanz je Service
 const VERLAUF_TAGE = 6;
 
@@ -57,6 +62,17 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     const n = stufeVon(z, id);
     return n > 0 ? byId[id].stufen[n - 1] : null;
   };
+
+  // Erster Tag ab tag, an dem kein anderer großer Besuch ankommt (nur für Arten aus GROSSE_BESUCHE).
+  const grosseArt = (z, id) => GROSSE_BESUCHE.includes(aktiveStufe(z, id)?.wirkung?.besuch?.art);
+  function freierTag(z, id, tag) {
+    if (!grosseArt(z, id)) return tag;
+    let t = tag;
+    for (let n = 0; n < 60; n++, t++) {
+      if (!Object.keys(z.besuche).some((o) => o !== id && z.besuche[o] === t && grosseArt(z, o))) return t;
+    }
+    return t;
+  }
 
   // Was die naechste Ausbaustufe braucht und ob es reicht.
   // Liefert { ok, stufe, def, kosten, fehlt: [Text] } oder { ok: false, fertig: true }.
@@ -135,7 +151,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     z.gebaut[id] = p.stufe;
     z.bezahlt[id] = (z.bezahlt[id] ?? 0) + (p.kosten ?? 0);
     const besuch = p.def.wirkung?.besuch;
-    if (besuch && kontext.tag != null) z.besuche[id] = kontext.tag + (besuch.ersterNach ?? besuch.alleTage);
+    if (besuch && kontext.tag != null) z.besuche[id] = freierTag(z, id, kontext.tag + (besuch.ersterNach ?? besuch.alleTage));
     return { ...p, ok: true };
   }
 
@@ -149,7 +165,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
       z.bezahlt ??= bezahltAlt(z);
       z.bezahlt[s.id] = z.bezahlt[s.id] ?? 0;
       const besuch = s.stufen[0]?.wirkung?.besuch;
-      if (besuch && kontext.tag != null) z.besuche[s.id] = kontext.tag + (besuch.ersterNach ?? besuch.alleTage);
+      if (besuch && kontext.tag != null) z.besuche[s.id] = freierTag(z, s.id, kontext.tag + (besuch.ersterNach ?? besuch.alleTage));
       neu.push(s.id);
     }
     return neu;
@@ -321,7 +337,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
         continue;
       }
       const w = aktiveStufe(z, id).wirkung;
-      if (z.besuche[id] == null) z.besuche[id] = tag.tag + (b.ersterNach ?? b.alleTage);
+      if (z.besuche[id] == null) z.besuche[id] = freierTag(z, id, tag.tag + (b.ersterNach ?? b.alleTage));
       if (z.besuche[id] <= tag.tag) {
         if (wetter === 'sturm') {
           z.besuche[id] = tag.tag + 1;       // bei Sturm einen Tag spaeter, keine Strafe
@@ -338,7 +354,7 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
           out.besuche.push({ id, art: b.art, tag: tag.tag, dauer: b.dauer ?? 1, einnahme: ein,
             gaeste, ruf: b.ruf ?? 0, text: b.text, ...(b.fahrten ? { fahrten: n } : {}) });
           if (TAGESGAESTE_BESUCHE.includes(b.art)) tagesgaeste += gaeste;
-          z.besuche[id] = tag.tag + b.alleTage;
+          z.besuche[id] = freierTag(z, id, tag.tag + b.alleTage);
           z.anzahl ??= {};
           z.anzahl[b.art] = (z.anzahl[b.art] ?? 0) + n;     // Zähler je Besuchsart (Stufenziel); Fähre: Abfahrten
         }

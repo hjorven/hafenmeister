@@ -26,6 +26,14 @@ starten nur auf einem wartenden Boot oder einer Münze.
   Landschaft außer Sicht, und weit hinten stehen nicht tausende Bäume im Bild.
 - Die Sichtlinie zur Kamera bleibt über dem Gelände (`rig.boden` aus `game.landschaft.hoeheBei`),
   sonst wird sie steiler.
+- Bauten (W2-14): Nah (Kamera näher als 160 m) zählen auch Häuser, Mühle, Dienste und Hafensignal.
+  Die Kamera steht nie in einem Bau und schaut nicht durch eine Wand: liegt ein Bau auf der kameraseitigen
+  Hälfte der Sichtlinie, wird der Blick steiler; ein Haus am Blickpunkt selbst darf man von der Seite
+  ansehen. Gelesen werden die Gruppen `gebaeude`, `services`, `services-besuche`, `services-wirkung`,
+  `hafensignal`, `hafenglocke`, `stufe0` je Netz (höher als 2,5 m, Grundriss unter 60 m) und die
+  gebackenen Dorfhäuser der Landschaft (`dorf-waende`, `dorf-daecher`, `dorf-spitzen` mit
+  `userData.liste`) plus `muehle-fluegel`, alle 1,5 s neu (rund 1 ms). Neue Bau-Gruppen in
+  `BAU_GRUPPEN` eintragen.
 - Dunst zum Horizont (`scene.fog` in `core/game.js`, Farbe folgt dem Himmel): erst weit hinter dem
   Blickpunkt, von oben nicht zu sehen. Das Wasser rechnet ihn im Shader mit.
 - Der Blickpunkt bleibt im Spielbereich (`rig.bounds`, `WORLD` in `js/main.js`). `weltAnForm` setzt
@@ -95,6 +103,32 @@ nicht bewegt hat. Während einer Schleppleine bleibt die Ansicht stehen.
 
 Gemessen (`messen.cjs --boot`, 11 Geräte, Stufe 1 bis 9): Boot frei vorher 67 von 99, jetzt 99 von 99.
 
+## Gesten und Kamerafahrten (W2-14)
+
+- **Doppeltipp/Doppelklick** zoomt in 220 ms genau doppelt so nah zum Finger (`smoothZoom` in
+  `ui/input-touch.js`). Die Zeit kommt aus `performance.now()` im Schritt, nicht aus dem
+  rAF-Zeitstempel (der liegt vor dem Start, früher pumpte der Zoom erst ganz heraus).
+- **Drehen mit zwei Fingern** schwingt nur bei einem echten Schubser nach (über 6 rad/s, also eine
+  Vierteldrehung in unter 0,25 s), dann höchstens rund 8 Grad. Gezieltes Drehen bleibt genau dort
+  stehen, wo man loslässt. Das Tempo misst `release()` über die letzten 100 ms, nicht je Ereignis.
+  Neigen behält seinen Schwung.
+- **Eingriff:** Jede Kamerabewegung des Spielers (Schieben, Drehen, Neigen, Zoomen zum Finger oder
+  Mauszeiger, Tasten) ruft `rig.eingriff()` und beendet eine laufende `flyTo`-Fahrt. Kamerafahrten
+  der Module enden bei jeder Eingabe, auch auf der Rückfahrt (Große Ankunft, Nah beim Anlegen); die
+  Kamera bleibt dann, wo der Spieler sie hingezogen hat. Nur der Knopf "Zurück" in der Meldung
+  startet eine Rückfahrt.
+- **Weniger Bewegung** (`game.ruhig()`): `flyTo`, `fahreZu` und `ausrichten` springen sofort ans Ziel,
+  Drehen und Neigen laufen ohne Schwung aus. Stegschilder, Randzeiger und "Hinsehen" springen damit.
+- **Nah beim Anlegen** bleibt bis 1,6 s nach dem Festmachen; die Höchstdauer (10 s) zählt erst ab dem
+  Kontakt mit dem Steg, vorher nur eine Sicherung nach 30 s (`nahZurueck` in `render/anlegen-gefuehl.js`).
+- **Rundflug im Fotomodus** (und "Hafen schauen") kreist langsam um die Mitte der gebauten Plätze
+  (eine Runde in 150 s, 40 Grad Neigung, Zoom-Welle ±8 %), so dass der ganze Hafen in jeder Drehung im
+  Bild ist; bei "Hafen schauen" nachts 25 % näher an Stegen und Lichterketten. An- und Auslaufen in
+  1,5 s. Beim Verlassen des Fotomodus fährt die Kamera zur Ansicht vor dem Rundflug zurück, wenn der
+  Spieler sie seitdem nicht selbst bewegt hat.
+
+Prüfung: `node --test tests/kamera-gesten.test.mjs`.
+
 ## Schnittstelle für Module
 
 ```js
@@ -111,7 +145,16 @@ rig.reset()           // Startansicht der Stufe
 rig.handyQuer         // Handy im Querformat (breiter als hoch, unter 500 px hoch)
 rig.setProjektion('ortho' | 'perspektive')
 rig.screenToWorld(x, y)   // Punkt auf dem Wasser, null über dem Horizont
+rig.flyTo(x, z, breite?)  // weich hinfahren (bei Weniger Bewegung sofort)
+rig.fahreZu({ x, z, w, yaw, pitch })   // weich zu einer ganzen Ansicht; rig.ansicht() liefert die aktuelle
+rig.blick({ x, z, w, yaw, pitch })     // sofort setzen, zählt nicht als Eingriff (Rundflug)
+rig.eingriff()        // Spieler bewegt die Kamera (rufen panBy, zoomAt zum Punkt, rotate*, tilt* selbst)
+rig.eingriffSeit(t)   // hat der Spieler seit performance.now() t die Kamera bewegt? (Fahrten enden dann)
+rig.stopFahrt()       // laufende flyTo-Fahrt anhalten
 ```
+
+Eine Kamerafahrt, die jedes Bild `flyTo` aufruft, fragt `rig.eingriffSeit(start)` und endet dann,
+statt den Spieler zurückzuziehen.
 
 `rig.snapRotation()` gibt es noch, heißt jetzt aber nur "loslassen" (kein Einrasten mehr).
 Wer `rig._apply` überschreibt, bricht die Neigung: Neigung immer über `rig.pitch` oder `rig.setPitch`.

@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { FARBE, box, zyl, flagge, rumpf, barkasseBoot, inselfaehre, WERFT_LIFT, WERFT_REIHEN } from './services-models.js';
 import { AUFTRITTE, RUNDFAHRTEN, liegePunkt, BESUCH_MODELL, faehrplan, werftModell } from '../data/besuchswege.js';
+import { regelnBereit } from '../features/regeln-bereit.js';
 
 const U = 0.62;
 const W = (x, y) => new THREE.Vector3(x * U, 0, -y * U);
@@ -177,7 +178,7 @@ export function initBesuche(game, services) {
       const a = AUFTRITTE[id];
       if (!(services.stufeVon(id) >= (a.abStufe ?? 1))) continue;
       const l = z.laufend?.[id];
-      if (a.jedenTag) { if (!(id === 'fahrgastanleger' && game.sim?.platzZustand?.('K01') === 'belegt')) s.add(id); }
+      if (a.jedenTag) { if (!(id === 'fahrgastanleger' && !k01FuerAusflug())) s.add(id); }
       else if (l && tag > l.von && tag <= l.bis) { s.add(id); nr.set(id, { tagNr: tag - l.von, tage: l.bis - l.von + 1 }); }
       else if (z.besuche[id] != null && z.besuche[id] <= tag) { s.add(id); nr.set(id, { tagNr: 0, tage: dauerVon(id) }); }
     }
@@ -190,6 +191,27 @@ export function initBesuche(game, services) {
     return { tag, besuch: s, nr };
   }
   const dauerVon = (id) => services.besuchVon?.(id)?.dauer ?? 1;
+
+  // Kai K01 gehört dem Ausflugsschiff, sobald der Fahrgastanleger steht (Passregel 'fit' der Spielregeln:
+  // 'reserved'). Bisher hängte render/services.js die Regel ein, solange game.sim noch fehlte; bridge.js
+  // lädt aber asynchron, also kam sie nie an: Die Königsyacht bekam K01 als Ehrenplatz angeboten, lag in
+  // den Regeln dort und kreiste im Bild den ganzen Tag vor dem Ausflugsschiff (Welle 1 gross A2, W2-11).
+  // Jetzt erst, wenn die Spielregeln bereit sind (features/regeln-bereit.js), und nur einmal je Kontext.
+  const anlegerSteht = () => { try { return (services.stufeVon?.('fahrgastanleger') ?? 0) > 0; } catch { return false; } };
+  let k01Haken = null;
+  regelnBereit(game).then((sim) => {
+    if (k01Haken || !sim?.addHook) return;
+    k01Haken = sim.addHook('fit', ({ berth }) => (berth?.id === 'K01' && anlegerSteht() ? 'reserved' : null));
+  }).catch(() => { /* ohne Spielregeln (Testseiten) keine Sperre */ });
+  // Darf das Ausflugsschiff heute an K01? Nicht, solange dort ein Gast liegt, ablegt oder K01 per Funk
+  // für ein Boot frei gehalten ist (zum Beispiel vor dem Bau des Anlegers angemeldet).
+  function k01FuerAusflug() {
+    const st = game.sim?.state;
+    if (!st) return true;
+    if (st.berths?.K01 != null || st.leaving?.K01) return false;
+    for (const b of Object.values(st.boats ?? {})) if (b?.funk?.platz === 'K01') return false;
+    return true;
+  }
 
   game.on('services:besuch', (b) => {
     if (!(b.dauer > 1)) return;
@@ -1041,9 +1063,20 @@ export function initBesuche(game, services) {
       const a = AUFTRITTE[id];
       // Fähre nach Fahrplan (P71): gehört zum Hafen, liegt im Winter und bei Sturm am Anleger statt draußen
       const fahrplan = !!a.fahrplan && heute.besuch.has(id);
-      const nr = heute.nr?.get(id) ?? { tagNr: 0, tage: 1 };
+      let nr = heute.nr?.get(id) ?? { tagNr: 0, tage: 1 };
+      // Mehrtägiger Besuch (Windjammer, Flotte), der schon liegt: Bei Sturm bleibt er fest an seinem Platz und
+      // läuft einen Tag später aus (W2-11, Welle 1 ereignisse B8). Vorher verschwand er mitten im Bild.
+      const liegtSchon = !a.jedenTag && !a.fahrplan && nr.tagNr > 0 && heute.besuch.has(id);
+      if (liegtSchon && sturm()) {
+        const l = services.zustand().laufend?.[id];
+        if (l && heute.tag >= l.bis) {
+          l.bis = heute.tag + 1;
+          nr = { tagNr: heute.tag - l.von, tage: l.bis - l.von + 1 };
+          heute.nr?.set(id, nr);
+        }
+      }
       // Werft (P72): ein Schiff, das schon im Lift steht, bleibt bei Sturm an Land
-      const anLand = a.art === 'ueberholung' && nr.tagNr > 0;
+      const anLand = (a.art === 'ueberholung' && nr.tagNr > 0) || liegtSchon;
       const da = fahrplan || (heute.besuch.has(id) && !winter && !(sturm() && !a.jedenTag && !anLand));
       if (!da && !aktiv.has(id)) continue;
       const schiffe = schiffeFuer(id);

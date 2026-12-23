@@ -141,7 +141,8 @@ export function init(game) {
   const eingabe = (e) => {
     if (inMeldung(e)) return;
     letzteEingabe = performance.now();
-    if (fahrt && !fahrt.zurueck) abbrechen();
+    // auch die Rückfahrt: sonst zieht die Kamera den Spieler 1,6 s lang zurück (W2-14, Welle 1 kamera B2)
+    if (fahrt) abbrechen();
   };
   addEventListener('pointerdown', (e) => { zeiger.add(e.pointerId); eingabe(e); }, true);
   addEventListener('pointerup', (e) => zeiger.delete(e.pointerId), true);
@@ -357,6 +358,7 @@ export function init(game) {
   // Spieler fasst an: sofort aus, nicht zurückfliegen, Blick bleibt
   function abbrechen() {
     if (!fahrt) return;
+    cam()?.stopFahrt?.();
     fahrt.zurueck = false;
     fahrt.auto = false;
     beende(false);

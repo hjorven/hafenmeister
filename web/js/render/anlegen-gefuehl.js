@@ -21,7 +21,8 @@ export const NAH_RUHE_S = 4;            // so lange nichts angefasst, bevor die 
 export const NAH_ABSTAND_S = 40;        // höchstens eine Kamerafahrt je so viele Sekunden
 export const NAH_HIN_S = 1.4;           // weich hin
 export const NAH_NACH_S = 1.6;          // nach dem Festmachen noch so lange zusehen
-export const NAH_MAX_S = 14;            // spätestens dann zurück
+export const NAH_MAX_S = 10;            // ab dem Kontakt mit dem Steg spätestens dann zurück (Leinen dauern bei L/XL rund 3,5 s)
+export const NAH_ANFAHRT_MAX_S = 30;    // Sicherung, falls ein Boot den Steg nie berührt
 export const NAH_RUECK_S = 1.3;         // weich zurück
 const GROSS = new Set(['XL', 'XXL']);
 
@@ -42,6 +43,18 @@ export function nahFuer(wahl, size) {
   if (wahl === 'alle') return true;
   if (wahl === 'gross') return GROSS.has(size);
   return false;
+}
+
+/**
+ * Soll die Nah-Fahrt jetzt zurückfahren? Zeiten in Sekunden seit Start der Fahrt (s), seit dem Kontakt mit dem
+ * Steg (kontaktS, null = noch keiner) und seit dem Festmachen (festS, null = noch nicht fest).
+ * Die Höchstdauer zählt ab dem Kontakt (W2-14, Welle 1 anlegen B4): langsame L-Boote liegen sonst bei der
+ * Rückfahrt noch nicht fest.
+ */
+export function nahZurueck({ s, kontaktS = null, festS = null }) {
+  if (festS != null) return festS > NAH_NACH_S;
+  if (kontaktS != null) return kontaktS > NAH_MAX_S;
+  return s > NAH_ANFAHRT_MAX_S;
 }
 
 /** Darf die Kamera jetzt von selbst heranfahren? null = ja, sonst der Grund. */
@@ -167,6 +180,7 @@ export function init(game) {
   let letzterStoss = -1e9;
   game.on('boat:kontakt', (d) => {
     const b = d?.boat;
+    if (fahrt && b && b === fahrt.b && fahrt.kontaktSeit == null) fahrt.kontaktSeit = performance.now();
     if (!b || !Number.isFinite(d.x) || b.model?.visible === false) return;
     const L = b.info.length, B = b.info.beam;
     if (!imBild(b.x, b.z, L)) return;
@@ -233,7 +247,8 @@ export function init(game) {
   const wahl = () => game.einstellungen?.wert?.('nahAnlegen') ?? 'gross';
   let letzteEingabe = performance.now();
   const zeiger = new Set();
-  const eingabe = () => { letzteEingabe = performance.now(); if (fahrt && !fahrt.zurueck) abbrechen(); };
+  // Jede Eingabe beendet die Fahrt, auch die Rückfahrt: sonst zieht die Kamera den Spieler 1,3 s lang zurück (W2-14)
+  const eingabe = () => { letzteEingabe = performance.now(); if (fahrt) abbrechen(); };
   addEventListener('pointerdown', (e) => { zeiger.add(e.pointerId); eingabe(); }, true);
   addEventListener('pointerup', (e) => zeiger.delete(e.pointerId), true);
   addEventListener('pointercancel', (e) => zeiger.delete(e.pointerId), true);
@@ -241,7 +256,7 @@ export function init(game) {
   addEventListener('keydown', (e) => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) eingabe(); }, true);
   addEventListener('blur', () => zeiger.clear());
 
-  let fahrt = null;      // { b, t0, von: {x,z,w}, breite, festSeit, zurueck, tz, ab }
+  let fahrt = null;      // { b, t0, von: {x,z,w}, breite, kontaktSeit, festSeit, zurueck, tz, ab }
   let letzteFahrt = null;
   const gesehen = new WeakSet();
   function lage() {
@@ -267,7 +282,7 @@ export function init(game) {
     // Nah, aber das ganze Boot und ein Stück Steg im Bild; nie weiter weg, als die Kamera schon ist
     const breite = Math.min(c.viewWidth, Math.max(c.minWidth ?? 10, L * 3 + 14));
     if (breite > c.viewWidth * 0.85) return;     // schon nah genug
-    fahrt = { b, t0: performance.now(), von: { x: c.target.x, z: c.target.z, w: c.viewWidth }, breite, festSeit: null, zurueck: false };
+    fahrt = { b, t0: performance.now(), von: { x: c.target.x, z: c.target.z, w: c.viewWidth }, breite, kontaktSeit: null, festSeit: null, zurueck: false };
     letzteFahrt = performance.now();
     game.emit('anlegen:nah', { boot: b.id, an: true });
   }
@@ -276,7 +291,8 @@ export function init(game) {
     fahrt = null;
     if (f) game.emit('anlegen:nah', { boot: f.b.id, an: false });
   }
-  function abbrechen() { ende(); }
+  // Spieler fasst an: Fahrt aus, Kamera bleibt, wo sie ist (auch kein Rest einer flyTo-Fahrt)
+  function abbrechen() { if (fahrt) cam()?.stopFahrt?.(); ende(); }
   function zurueck() {
     if (!fahrt || fahrt.zurueck) return;
     fahrt.zurueck = true;
@@ -288,6 +304,8 @@ export function init(game) {
     const c = cam();
     const k = document.body.classList;
     if (k.contains('building') || k.contains('card-open') || k.contains('foto') || game.sim?.selected != null || game.ankunft?.laeuft) { abbrechen(); return; }
+    // Kamera vom Spieler bewegt (auch ohne Zeiger, etwa Tasten über ein anderes Modul): Fahrt endet hier
+    if (c.eingriffSeit?.(fahrt.t0)) { abbrechen(); return; }
     const jetzt = performance.now();
     if (fahrt.zurueck) {
       const u = glatt((jetzt - fahrt.tz) / 1000 / NAH_RUECK_S);
@@ -307,7 +325,10 @@ export function init(game) {
     c.flyTo(von.x + (zx - von.x) * u, von.z + (zzz - von.z) * u);
     zoomAuf(von.w + (fahrt.breite - von.w) * u);
     if (b.moored && fahrt.festSeit == null) fahrt.festSeit = jetzt;
-    if ((fahrt.festSeit != null && jetzt - fahrt.festSeit > NAH_NACH_S * 1000) || s > NAH_MAX_S) zurueck();
+    // Vor dem Kontakt: Boot fährt woanders hin (umgelegt, abgewiesen), dann zurück
+    if (fahrt.kontaktSeit == null && !b.moored && b.state !== 'docking') { zurueck(); return; }
+    const seit = (t) => (t == null ? null : (jetzt - t) / 1000);
+    if (nahZurueck({ s, kontaktS: seit(fahrt.kontaktSeit), festS: seit(fahrt.festSeit) })) zurueck();
   }
   // Kandidat: Boot legt gerade an, ist im Bild und nur noch kurz vor seinem Platz
   let pruef = 0;
