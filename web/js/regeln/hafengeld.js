@@ -232,26 +232,23 @@ export function chargeFee(state, ctx, boat, mods, events, vorab = 0) {
 // Festmachen": Der Gast zahlt, wenn die Ansicht ihn in der Box meldet (reedeFest). Muss er auf der Reede
 // warten, zahlt er dort sofort das Bojengeld (reedeWartet, Anteil rules.queue.buoyFee wie an der
 // Warteboje); es geht später vom Liegegeld ab. Wer die Box nie erreicht, hat nur Bojengeld gezahlt und
-// bewertet wie ein Bojenlieger: Wünsche an den Platz unerfüllt, kein Komfort der Box (reedeBewertung),
+// bewertet wie ein Bojenlieger: Wünsche an den Platz unerfüllt, an Land wie sonst, kein Komfort der Box (reedeBewertung),
 // im Gästebuch der Grund 'reede'.
 
 /**
- * boat.reede anlegen und vorerst wie an einer Boje des Bojenfelds bewerten: Wünsche an den Platz (Strom und so
- * weiter, rules.berthWishes) bleiben unerfüllt, die übrigen zählen wie bei weitem Weg. Beim Festmachen in der Box
- * nimmt reedeFest das zurück und prüft die Wünsche wie sonst.
+ * boat.reede anlegen und vorerst wie einen Bojenlieger bewerten: Die Wünsche werden wie sonst geprüft, aber
+ * ohne Liegeplatz (Strom und andere Wünsche an den Platz fehlen, an Land zählt wie bei jedem Gast die
+ * Versorgung). Beim Festmachen in der Box stellt reedeFest den Stand davor wieder her und prüft wie sonst.
  */
 function reedeVormerken(state, ctx, boat) {
   if (boat.reede) return;
-  const wuensche = [...(boat.wishes || [])];
-  const fehlt = wuensche.filter((w) => ctx.rules.berthWishes?.[w]);
-  // Landwünsche zählen nur zum Anteil wie bei weitem Weg (rules.walk.share): von draußen ist es weit an Land
-  const anteil = ctx.rules.walk?.share ?? 0.5;
-  boat.reede = { tag: state.day, bojengeld: 0, wuensche, fehlt, erfuellt: (wuensche.length - fehlt.length) * anteil };
-  boat.wishesTotal = (boat.wishesTotal || 0) + wuensche.length;
-  boat.wishesMet = (boat.wishesMet || 0) + boat.reede.erfuellt;
-  const m = (boat.missed ||= {});
-  for (const w of fehlt) m[w] = (m[w] || 0) + 1;
-  m.reede = 1;
+  const vorher = { met: boat.wishesMet || 0, total: boat.wishesTotal || 0, missed: { ...(boat.missed || {}) },
+    far: boat.far ? { ...boat.far } : null, erfuellt: boat.erfuellt ?? null };
+  boat.reede = { tag: state.day, bojengeld: 0, vorher };
+  const platz = boat.berthId;
+  boat.berthId = null;
+  try { checkWishes(state, ctx, boat); } finally { boat.berthId = platz; }
+  (boat.missed ||= {}).reede = 1;
 }
 
 /** Das Boot liegt auf der Reede (an Boje oder Anker): einmal Bojengeld, sofort in der Kasse. */
@@ -275,11 +272,12 @@ export function reedeFest(state, ctx, boatId) {
   if (!boat?.reede) return events;
   const r = boat.reede;
   delete boat.reede;
-  boat.wishesTotal = Math.max(0, (boat.wishesTotal || 0) - r.wuensche.length);
-  boat.wishesMet = Math.max(0, (boat.wishesMet || 0) - r.erfuellt);
-  const m = boat.missed || {};
-  for (const w of r.fehlt) if (m[w] > 1) m[w]--; else delete m[w];
-  delete m.reede;
+  const v = r.vorher;
+  boat.wishesMet = v.met;
+  boat.wishesTotal = v.total;
+  boat.missed = v.missed;
+  if (v.far) boat.far = v.far; else delete boat.far;
+  if (v.erfuellt) boat.erfuellt = v.erfuellt; else delete boat.erfuellt;
   if (boat.status === 'moored' && !boat.stationed) chargeFee(state, ctx, boat, modifiers(state, ctx), events, r.bojengeld);
   return events;
 }
