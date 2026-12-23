@@ -8,11 +8,17 @@
 // Schilder gibt es erst ab zwei Stegen (vorher gibt es nichts zu suchen), nicht im Baumodus, im
 // Fotomodus und in der Übersicht. Liegt ein Knopf oder eine Tafel darüber, bleibt das Schild weg.
 // Im Winter fehlt die Zahl (keine Gäste, wie die Grün-Rot-Schilder).
+// W2-24 (docs/hafenzeichen.md Abschnitt 6): Schrift folgt "Größere Schrift" (--hm-gross), nie unter 12 px;
+// mit "Schilder mit Form" trägt ein voller Steg ein Pixel-Kreuz statt des roten Kästchens. Fest vergebene
+// Plätze (Fischer) zählen nicht als Gastplätze: Der Fischersteg zeigt einen Fisch statt "F 0".
+// Schilder weichen einander und den Bedienelementen aus (Reihe für Reihe höher, dann seitlich), bleiben
+// ganz im Bild und fragen Bedienelemente über ui/bedienflaechen.js ab (kein elementFromPoint je Bild).
 //
 // Liest nur (game.stege.gebaut, game.sim, game.camera), schreibt nichts in den Spielstand.
 // Meldet 'stegschild' { steg, art: 'hin' | 'ganz' } beim Antippen.
 // Schnittstelle: game.stegschilder = { liste(), antippen(steg), aktualisieren() }.
 import { VORRANG } from './meldungen.js';
+import { eigeneEbene, rechteckBelegt } from './bedienflaechen.js';
 
 // ------------------------------------------------------------------ Reine Regeln (auch für Node-Tests)
 
@@ -42,9 +48,13 @@ export function stegeZusammenfassen(linien) {
   return [...map.values()].sort((a, b) => a.wurzel[0] - b.wurzel[0] || a.steg.localeCompare(b.steg));
 }
 
+// Platzarten, die fest vergeben sind und nie Gäste nehmen (data/harbor.js, art)
+export const FESTE_ARTEN = new Set(['fischer']);
+
 /**
- * Freie Plätze je Steg. plaetze: [{ id, jetty }] (verfügbare Plätze), zustand(id) -> 'frei' | ...
- * -> { A: { frei, gast } } mit gast = Plätze, die überhaupt Gäste nehmen (nicht fest vergeben).
+ * Freie Plätze je Steg. plaetze: [{ id, jetty, kind }] (verfügbare Plätze), zustand(id) -> 'frei' | ...
+ * -> { A: { frei, gast, fest } } mit gast = Plätze, die überhaupt Gäste nehmen (nicht fest vergeben),
+ * fest = fest vergebene Plätze (Fischer), die nie mitzählen.
  */
 export function freiJeSteg(plaetze, zustand) {
   const r = {};
@@ -52,7 +62,8 @@ export function freiJeSteg(plaetze, zustand) {
     if (!p?.jetty) continue;
     const z = zustand(p.id);
     if (z === 'aus') continue;
-    const e = r[p.jetty] ?? (r[p.jetty] = { frei: 0, gast: 0 });
+    const e = r[p.jetty] ?? (r[p.jetty] = { frei: 0, gast: 0, fest: 0 });
+    if (FESTE_ARTEN.has(p.kind)) { e.fest++; continue; }
     if (z !== 'reserviert') e.gast++;
     if (z === 'frei') e.frei++;
   }
@@ -73,7 +84,53 @@ export function breiteFuer(ex, ez, aspekt, neigung, rand = 1.45) {
 export const NAH_BREITE = 50;
 export const nahBreite = (aspekt) => NAH_BREITE * Math.max(1, Math.min(1.8, aspekt || 1));
 // Höchstens so viele Reihen übereinander, wenn Schilder dicht stehen
-const REIHEN = 3;
+const REIHEN = 5;
+// Abstand zwischen zwei Schildern (Pixel). Am Touchgerät so groß wie die unsichtbare Tippfläche über den
+// Rand hinaus (TIPP_RAND): Wer ein Schild sieht und tippt, trifft nie die Tippfläche des Nachbarn.
+export const LUECKE = 3;
+export const TIPP_RAND = 4;
+export const lueckeFuer = (grob) => (grob ? TIPP_RAND : LUECKE);
+
+/**
+ * Platz für ein Schild suchen (reine Rechnung, auch für Node-Tests).
+ * p = Fußpunkt des Stiels { x, y } in Pixeln der Ebene, w/h = Maße des Schilds, breite = Breite der Ebene,
+ * belegte = schon gesetzte Rechtecke [{ l, r, t, b, stiel? }], frei(re) -> false, wenn ein Bedienelement darunter liegt.
+ * Versucht Reihe für Reihe höher (mit längerem Stiel) gerade darüber, dann etwas nach rechts und links.
+ * Am linken und rechten Rand rückt das Schild ins Bild, der Stiel bleibt am Steg (unter dem Schild).
+ * Erst ohne Kreuzungen: weder der eigene Stiel läuft durch ein anderes Schild noch das Schild über einen
+ * fremden Stiel (sonst sieht es aus, als gehöre der Stiel zum falschen Steg). Passt es so nirgends,
+ * darf der Stiel hinter anderen Schildern laufen.
+ * -> { x, y, stiel, zeile, re, stielRe } oder null (passt nirgends ganz ins Bild).
+ */
+export function platzSuchen(p, w, h, breite, belegte, frei = () => true, luecke = LUECKE, reihen = REIHEN) {
+  return platzSuchenMit(p, w, h, breite, belegte, frei, luecke, reihen, true)
+    ?? platzSuchenMit(p, w, h, breite, belegte.filter((q) => !q.stiel), frei, luecke, reihen, false);
+}
+function platzSuchenMit(p, w, h, breite, belegte, frei, luecke, reihen, ohneKreuzung) {
+  const trifft = (re) => belegte.some((q) => re.l < q.r && re.r > q.l && re.t < q.b && re.b > q.t);
+  const halb = w / 2;
+  // Wie weit der Stiel aus der Mitte rücken darf und trotzdem unter dem Schild bleibt
+  const stielSpiel = Math.max(0, halb - 5);
+  for (let reihe = 0; reihe < reihen; reihe++) {
+    for (const seite of [0, 1, -1]) {
+      const stiel = 6 + reihe * (h + 3 + luecke);
+      const y = p.y - stiel - 2;
+      let x = p.x + seite * (halb - 6);
+      // ganz ins Bild schieben (2 px Rand), solange der Stiel unter dem Schild bleibt
+      x = Math.max(halb + 2, Math.min(breite - halb - 2, x));
+      if (Math.abs(x - p.x) > stielSpiel) continue;
+      const re = { l: x - halb - luecke / 2, r: x + halb + luecke / 2, t: y - h - luecke / 2, b: y + luecke / 2 };
+      if (y - h < 0) continue;   // oben aus dem Bild: lässt sich nicht sicher tippen
+      if (trifft(re)) continue;
+      // Stiel vom Schild bis zum Steg als schmales Rechteck
+      const stielRe = { l: p.x - 1, r: p.x + 1, t: y + luecke / 2, b: p.y, stiel: true };
+      if (ohneKreuzung && stiel > 8 && belegte.some((q) => !q.stiel && stielRe.l < q.r && stielRe.r > q.l && stielRe.t < q.b && stielRe.b > q.t)) continue;
+      if (!frei(re)) continue;
+      return { x, y, stiel, zeile: reihe, re, stielRe };
+    }
+  }
+  return null;
+}
 // Wie lange die Punkte über den freien Plätzen stehen (ms)
 export const PUNKTE_MS = 8000;
 // Wie lange ein zweites Tippen als "ganzen Steg zeigen" zählt (ms)
@@ -84,7 +141,7 @@ const CSS = `
 #hm-stegschild-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
 body.foto #hm-stegschild-ebene, body.building #hm-stegschild-ebene, body.hm-ueberblick #hm-stegschild-ebene { display: none !important; }
 .hm-stegschild { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 3px; margin: 0; padding: 2px 4px 2px 3px;
-  border: 0; background: #f4efe2; color: #24364a; font: 600 13px/1 var(--hm-pixel); white-space: nowrap; cursor: pointer;
+  border: 0; background: #f4efe2; color: #24364a; font: 600 calc(13px * var(--hm-gross, 1))/1 var(--hm-pixel); white-space: nowrap; cursor: pointer;
   box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); pointer-events: auto; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent; will-change: transform; }
 .hm-stegschild[hidden] { display: none; }
@@ -92,16 +149,22 @@ body.foto #hm-stegschild-ebene, body.building #hm-stegschild-ebene, body.hm-uebe
    Mit Kennung, weil .hm-neu button sonst manipulation setzt und der Browser den Finger abbricht. */
 #hm-stegschild-ebene .hm-stegschild { touch-action: none; }
 /* Am Touchgerät ist das Schild kleiner als ein Finger: unsichtbar größere Tippfläche (mind. 40 px hoch) */
-@media (pointer: coarse) { .hm-stegschild::before { content: ""; position: absolute; inset: -10px -6px; } }
+/* W2-24: nur so weit wie die Lücke zum Nachbarn (TIPP_RAND), sonst trifft man das falsche Schild */
+@media (pointer: coarse) { .hm-stegschild::before { content: ""; position: absolute; inset: -4px; } }
 .hm-stegschild b { font-weight: 700; }
-.hm-stegschild i { display: block; width: 8px; height: 8px; background: #2fb24c; box-shadow: 0 0 0 1px #24364a; }
+.hm-stegschild i { display: block; width: calc(8px * var(--hm-gross, 1)); height: calc(8px * var(--hm-gross, 1)); background: #2fb24c; box-shadow: 0 0 0 1px #24364a; }
 .hm-stegschild.voll i { background: #e0453a; }
+/* Schilder mit Form (W2-24): voller Steg mit Pixel-Kreuz statt Kästchen, auch ohne Farbsehen klar */
+body.hm-formen .hm-stegschild.voll i { background: var(--px-stegkreuz) center / 100% 100% no-repeat; box-shadow: none; image-rendering: pixelated; }
+/* Steg nur mit fest vergebenen Plätzen (Fischer): Fisch statt Zahl */
+.hm-stegschild.fisch i { display: block; width: calc(12px * var(--hm-gross, 1)); height: calc(8px * var(--hm-gross, 1)); background: var(--px-stegfisch) center / 100% 100% no-repeat; box-shadow: none; image-rendering: pixelated; }
 .hm-stegschild .hm-stegschild-zahl:empty, .hm-stegschild.ohne i { display: none; }
 .hm-stegschild.aktiv { background: #f2c14e; }
 .hm-stegschild::after { content: ""; position: absolute; left: calc(50% - var(--stiel-x, 0px)); top: 100%; width: 2px; height: var(--stiel, 6px); margin: 2px 0 0 -1px; background: #24364a; }
 .hm-stegschild:focus-visible { outline: 3px dashed var(--hm-gold, #f2c14e); outline-offset: 2px; }
-.hm-stegschild.klein { font-size: 11px; padding: 1px 3px 1px 2px; }
+.hm-stegschild.klein { font-size: max(12px, calc(11px * var(--hm-gross, 1))); padding: 1px 3px 1px 2px; }
 .hm-stegschild.klein i { width: 6px; height: 6px; }
+.hm-stegschild.klein.fisch i { width: 9px; height: 6px; }
 .hm-stegpunkt { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -12px 0 0 -6px; background: #2fb24c;
   box-shadow: 0 0 0 2px #24364a, 1px 2px 0 2px rgba(20,32,48,.3); pointer-events: none; will-change: transform;
   animation: hm-stegpunkt 0.9s steps(2, jump-none) infinite alternate; }
@@ -111,6 +174,17 @@ body.foto #hm-stegschild-ebene, body.building #hm-stegschild-ebene, body.hm-uebe
 body.hm-ruhig .hm-stegpunkt { animation: none; }
 `;
 
+// Kreuz 8 x 8 (voller Steg, Schilder mit Form) und Fisch 12 x 8 (Fischersteg): 'k' dunkel, 'r' rot, 'w' hell
+const KREUZ = ['rr....rr', 'rrr..rrr', '.rrrrrr.', '..rrrr..', '..rrrr..', '.rrrrrr.', 'rrr..rrr', 'rr....rr'];
+const FISCH = ['....kkkk....', '..kkwwwwk..k', '.kwwwwwwwkkk', 'kwkwwwwwwwkk', 'kwwwwwwwwwkk', '.kwwwwwwwkkk', '..kkwwwwk..k', '....kkkk....'];
+export function pixelSvg(raster, farben) {
+  let r = '';
+  raster.forEach((z, y) => [...z].forEach((c, x) => { if (farben[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${farben[c]}"/>`; }));
+  const w = raster[0].length, h = raster.length;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`;
+}
+const svgUrl = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
 export function init(game) {
   if (typeof document === 'undefined') return;
   const root = document.getElementById('game') || document.body;
@@ -118,12 +192,13 @@ export function init(game) {
 
   const style = el('style');
   style.id = 'hm-stegschilder-stil';
-  style.textContent = CSS;
+  style.textContent = CSS + `\n:root { --px-stegkreuz: ${svgUrl(pixelSvg(KREUZ, { r: '#c8452f' }))}; --px-stegfisch: ${svgUrl(pixelSvg(FISCH, { k: '#24364a', w: '#7fb3d5' }))}; }`;
   document.head.append(style);
 
   const ebene = el('div');
   ebene.id = 'hm-stegschild-ebene';
   root.append(ebene);
+  eigeneEbene(ebene);
 
   let inWelt = (x, y) => ({ x: x * 0.62, z: -y * 0.62 });
   let stegNamen = {};
@@ -214,15 +289,21 @@ export function init(game) {
     const frei = s && game.sim?.platzZustand ? freiJeSteg(plaetze, (id) => game.sim.platzZustand(id)) : {};
     for (const [id, sch] of schilder) {
       const f = frei[id];
+      // Nur fest vergebene Plätze (Fischersteg): kein Freizähler, sondern ein Fisch
+      const fisch = !winter && !!f && !f.gast && f.fest > 0;
       const ohne = winter || !f || !f.gast;
       const text = ohne ? '' : String(f.frei);
-      if (text !== sch.text) {
+      const art = `${text}|${fisch}`;
+      if (art !== sch.art) {
+        sch.art = art;
         sch.text = text;
         sch.zahl.textContent = text;
         sch.masse = null;
-        sch.node.classList.toggle('ohne', ohne);
+        sch.node.classList.toggle('ohne', ohne && !fisch);
+        sch.node.classList.toggle('fisch', fisch);
         sch.node.classList.toggle('voll', !ohne && f.frei === 0);
-        const label = ohne ? `${name(id)}: hinfahren` : `${name(id)}: ${f.frei === 1 ? '1 Platz' : `${f.frei} Plätze`} frei, hinfahren`;
+        const label = fisch ? `${name(id)}, fest an Fischer vergeben: hinfahren`
+          : ohne ? `${name(id)}: hinfahren` : `${name(id)}: ${f.frei === 1 ? '1 Platz' : `${f.frei} Plätze`} frei, hinfahren`;
         sch.node.setAttribute('aria-label', label);
         sch.node.title = label;
       }
@@ -317,32 +398,18 @@ export function init(game) {
   }
 
   // ---------------------------------------------------------------- Liegt etwas Bedienbares darüber?
-  function belegt(x, y, stage, canvas) {
-    const e = document.elementFromPoint(x, y);
-    if (!e || e === stage || e === canvas || e === document.body || e === document.documentElement || e === root) return false;
-    if (e.closest('#hm-stegschild-ebene') || e.closest('#hm-zeiger-ebene') || e.closest('#hm-auslastung-ebene')) return false;
-    return true;
-  }
+  // Über den gemeinsamen Zwischenspeicher (ui/bedienflaechen.js); die Schilder-Ebenen selbst zählen nicht.
+  const DURCH = ['#hm-stegschild-ebene', '#hm-zeiger-ebene', '#hm-auslastung-ebene', '#hm-wunsch-ebene'];
+  const grossFaktor = () => (document.body.classList.contains('hm-gross') ? 1.2 : 1);
   function masseVon(sch) {
     const w = sch.node.offsetWidth, h = sch.node.offsetHeight;
     if (w > 0 && h > 0) return { w, h };
-    const z = sch.klein ? 7 : 8.5;   // Pixelify Sans, 11 oder 13 px
+    const g = grossFaktor();
+    const z = (sch.klein ? 7.6 : 8.5) * g;   // Pixelify Sans, 12 oder 13 px (mal Größere Schrift)
     const kurz = stegKurz(sch.node.dataset.steg).length;
     const zahl = sch.text ? sch.text.length : 0;
-    return { w: Math.round(7 + z * kurz + (zahl ? 11 + z * zahl : 0)), h: sch.klein ? 15 : 17, geschaetzt: true };
-  }
-  function verdeckungPruefen() {
-    const stage = document.getElementById('stage');
-    const canvas = game.renderer?.domElement;
-    for (const sch of schilder.values()) {
-      if (!sch.soll) { sch.verdeckt = false; continue; }
-      // soll = Mitte der Unterkante des Schilds
-      const [x, y] = sch.soll;
-      const w = (sch.masse?.w ?? 34) / 2 + 2;
-      const h = sch.masse?.h ?? 18;
-      sch.verdeckt = belegt(x, y - h / 2, stage, canvas) || belegt(x - w, y - h / 2, stage, canvas) || belegt(x + w, y - h / 2, stage, canvas)
-        || belegt(x, y - h - 2, stage, canvas) || belegt(x, y + 4, stage, canvas);
-    }
+    const zeichen = sch.node.classList.contains('fisch') ? 15 * g : zahl ? 11 * g + z * zahl : 0;
+    return { w: Math.round(7 + z * kurz + zeichen), h: Math.round((sch.klein ? 15 : 17) * g), geschaetzt: true };
   }
 
   // ---------------------------------------------------------------- Setzen (jedes Bild)
@@ -360,6 +427,9 @@ export function init(game) {
     return { x: rc.left - rr.left + (v.x + 1) / 2 * rc.width, y: rc.top - rr.top + (1 - v.y) / 2 * rc.height };
   }
 
+  // Rechtecke der zuletzt gesetzten Schilder (Bildpunkte), für Auslastungsschilder (ui/hafenzeichen.js)
+  let gesetzt = [];
+  let gross = null;
   function setzen() {
     const cam = game.camera?.camera;
     const canvas = game.renderer?.domElement;
@@ -367,6 +437,10 @@ export function init(game) {
     const rc = an ? canvas.getBoundingClientRect() : null;
     const rr = an ? ebene.getBoundingClientRect() : null;
     const klein = (game.camera?.viewWidth ?? 100) > 420;
+    // Größere Schrift umgeschaltet: alle Maße neu messen
+    const g = document.body.classList.contains('hm-gross');
+    if (g !== gross) { gross = g; for (const sch of schilder.values()) sch.masse = null; }
+    const luecke = lueckeFuer(!!globalThis.matchMedia?.('(pointer: coarse)').matches);
     const deck = game.stege?.deckHoehe?.('holz') ?? 0.9;
     // Erst alle Punkte, dann von links nach rechts in Reihen legen: Stehen Schilder (herausgezoomt) dicht
     // nebeneinander, rückt das nächste eine Reihe höher, mit längerem Stiel. Passt es in keine Reihe, fehlt es.
@@ -379,30 +453,24 @@ export function init(game) {
     }
     liste.sort((a, b) => a.p.x - b.p.x);
     const belegtRe = [];   // schon gesetzte Schilder als Rechtecke { l, r, t, b }
+    // Bedienelemente (Zeit, Bauen, Statuszeile, Tafeln) unter dem Rechteck? In Bildpunkten des Fensters prüfen.
+    const frei = (re) => !rechteckBelegt({ l: re.l + rr.left, r: re.r + rr.left, t: re.t + rr.top, b: re.b + rr.top + 6 }, DURCH);
+    gesetzt = [];
     for (const { sch, p } of liste) {
       // Versteckte Schilder haben keine Maße (offsetWidth 0): dann schätzen und messen, sobald es steht.
       // Früher blieb der Ersatzwert 34 x 18 hängen, dann überlappten Schilder wie "F 0" und "B 28".
       if (!sch.masse || (sch.masse.geschaetzt && !sch.node.hidden)) sch.masse = masseVon(sch);
       const { w, h } = sch.masse;
-      // Versuche: Reihe für Reihe höher, je Reihe gerade darüber, dann etwas nach rechts oder links
-      // (der Stiel bleibt am Steg)
-      let stiel = 6, y = 0, x = p.x, re = null, passt = false, zeile = 0;
-      for (let reihe = 0; reihe < REIHEN && !passt; reihe++) {
-        for (const seite of [0, 1, -1]) {
-          stiel = 6 + reihe * (h + 5);
-          y = p.y - stiel - 2;
-          x = p.x + seite * (w / 2 - 6);
-          re = { l: x - w / 2 - 2, r: x + w / 2 + 2, t: y - h - 2, b: y + 2 };
-          // Halb aus dem Bild ragende Schilder (oben über den Rand geschoben) lassen sich nicht sicher tippen
-          const imBild = re.t >= 0 && re.l >= -2 && re.r <= rr.width + 2;
-          if (imBild && !belegtRe.some((q) => re.l < q.r && re.r > q.l && re.t < q.b && re.b > q.t)) { passt = true; zeile = reihe; break; }
-        }
-      }
-      sch.soll = passt ? [x + rr.left, y + rr.top] : null;
-      const zeigen = passt && !sch.verdeckt;
+      // Reihe für Reihe höher, je Reihe gerade darüber, dann etwas nach rechts oder links (der Stiel bleibt am
+      // Steg); nie unter Knöpfen und Tafeln, nie halb aus dem Bild
+      const platz = platzSuchen(p, w, h, rr.width, belegtRe, frei, luecke);
+      sch.soll = platz ? [platz.x + rr.left, platz.y + rr.top] : null;
+      const zeigen = !!platz;
       if (sch.node.hidden === zeigen) sch.node.hidden = !zeigen;
       if (!zeigen) continue;
-      belegtRe.push(re);
+      const { x, y, stiel, zeile, re, stielRe } = platz;
+      belegtRe.push(re, stielRe);
+      gesetzt.push({ steg: sch.node.dataset.steg, l: re.l + rr.left, r: re.r + rr.left, t: re.t + rr.top, b: y + rr.top + stiel + 2 });
       if (sch.stiel !== stiel) { sch.stiel = stiel; sch.node.style.setProperty('--stiel', `${stiel}px`); }
       // Untere Reihen liegen oben: Der lange Stiel eines höheren Schilds läuft sonst quer über die Zahl darunter
       const zi = String(REIHEN - zeile);
@@ -426,7 +494,7 @@ export function init(game) {
   let takt = 1;
   game.onTick?.((dt) => {
     takt += dt || 0.016;
-    if (takt > 0.3 || dt === 0) { takt = 0; abgleichen(); verdeckungPruefen(); }
+    if (takt > 0.3 || dt === 0) { takt = 0; abgleichen(); }
     setzen();
     // Schild des zuletzt angetippten Stegs nur kurz hervorheben
     if (zuletzt && performance.now() - zuletzt.t > ZWEITES_TIPPEN_MS) {
@@ -440,12 +508,14 @@ export function init(game) {
 
   game.stegschilder = {
     /** [{ steg, text, sichtbar }] */
-    liste: () => [...schilder].map(([steg, s]) => ({ steg, text: s.text, sichtbar: !s.node.hidden })),
+    liste: () => [...schilder].map(([steg, s]) => ({ steg, text: s.text, sichtbar: !s.node.hidden, fisch: s.node.classList.contains('fisch') })),
     /** Wie ein Tippen auf das Schild: -> 'hin' | 'ganz' | false */
     antippen,
     /** Punkte über freien Plätzen: [platzId] */
     punkte: () => (punkte ? punkte.knoten.map((k) => k.id) : []),
-    aktualisieren() { sig = null; abgleichen(); verdeckungPruefen(); setzen(); },
+    /** Rechtecke der sichtbaren Schilder samt Stiel, Bildpunkte: [{ steg, l, r, t, b }] */
+    rechtecke: () => gesetzt.map((r) => ({ ...r })),
+    aktualisieren() { sig = null; abgleichen(); setzen(); },
   };
 }
 
