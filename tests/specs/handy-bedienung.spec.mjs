@@ -17,7 +17,8 @@ async function laden(page, query) {
 
 // Mitte eines sichtbaren Stegschilds, das nicht am Rand steht.
 // zweiter: Punkt (dx, dy) daneben muss auf Karte oder Schild liegen, nicht auf einem Knopf (zweiter Finger beim Kneifen).
-// unten: so viele Pixel unter dem Schild gehören noch zu seiner Tippfläche (W2-24: --tipp-u, bis zum Nachbarn).
+// unten: so viele Pixel unter dem Schild gehören noch zu seiner Tippfläche (W2-24: --tipp-u, bis zum Nachbarn);
+//   der Tipp-Punkt (unten - 2 px unter dem Schild) muss dann auch wirklich das Schild treffen, keine Tafel davor.
 async function schild(page, { zweiter = null, unten = 0 } = {}) {
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('.hm-stegschild:not([hidden])').length),
     { message: 'Stufe 7 zeigt keine Stegschilder', timeout: 15_000 }).toBeGreaterThan(2);
@@ -29,7 +30,8 @@ async function schild(page, { zweiter = null, unten = 0 } = {}) {
       return { steg: e.dataset.steg, x: r.x + r.width / 2, y: r.y + r.height / 2, h: r.height, tippU: parseFloat(e.style.getPropertyValue('--tipp-u')) || 4 };
     }).filter((p) => p.x > 60 && p.x < W - 60 && p.y > 80 && p.y < H - 120)
       .filter((p) => !zweiter || aufKarte(p.x + zweiter[0], p.y + zweiter[1]))
-      .filter((p) => p.tippU >= unten);
+      .filter((p) => p.tippU >= unten)
+      .filter((p) => !unten || document.elementFromPoint(p.x, p.y + p.h / 2 + unten - 2)?.closest('.hm-stegschild')?.dataset.steg === p.steg);
     return s[0] ?? null;
   }, { zweiter, unten });
 }
@@ -48,7 +50,10 @@ test('Wischen und Kneifen auf einem Stegschild bewegen die Karte, Antippen fähr
   const nachWischen = await cameraState(page);
   expect(Math.hypot(nachWischen.x - vorher.x, nachWischen.z - vorher.z), 'Wischen ab einem Stegschild verschiebt die Karte nicht').toBeGreaterThan(5);
 
-  // Kneifen mit einem Finger auf einem Schild: zoomt
+  // Kneifen mit einem Finger auf einem Schild: zoomt. Vorher zurück zur Übersicht: quer (360 px hoch) schiebt
+  // das Wischen den Hafen sonst je nach Startbild unter den Rand, und es bleibt kein Schild zum Kneifen.
+  await page.evaluate(() => window.hafenmeister.camera.reset());
+  await kameraRuhig(page);
   const s2 = await schild(page, { zweiter: [50, 50] });
   expect(s2, 'nach dem Wischen kein Stegschild mehr im Bild').not.toBeNull();
   const w0 = (await cameraState(page)).width;
@@ -61,8 +66,11 @@ test('Wischen und Kneifen auf einem Stegschild bewegen die Karte, Antippen fähr
   // Kurz antippen (knapp unter dem Schild, die Tippfläche ist größer als das Schild): fährt hin
   await page.evaluate(() => { window.__steg = []; window.hafenmeister.on('stegschild', (e) => window.__steg.push(e)); window.hafenmeister.camera.reset(); });
   await kameraRuhig(page);
-  const s3 = await schild(page, { unten: 8 });
-  expect(s3, 'kein Stegschild mit freiem Platz darunter').not.toBeNull();
+  // Warten, bis ein Schild mit freier Tippfläche darunter steht, und die Klicksperre nach dem Kneifen
+  // (600 ms in ui/stegschilder.js, ein Wischen der Karte ist kein Tipp) sicher ablaufen lassen.
+  let s3 = null;
+  await expect.poll(async () => (s3 = await schild(page, { unten: 8 })), { message: 'kein Stegschild mit freiem Platz darunter', timeout: 10_000 }).not.toBeNull();
+  await page.waitForTimeout(700);
   await page.touchscreen.tap(s3.x, s3.y + s3.h / 2 + 6);
   await expect.poll(() => page.evaluate(() => window.__steg.length), { message: 'Antippen eines Stegschilds wirkt nicht' }).toBeGreaterThan(0);
 });
