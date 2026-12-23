@@ -98,6 +98,18 @@ function fill(parent, ...children) {
   parent.replaceChildren(...children.flat().filter((c) => c != null && c !== false));
 }
 
+// Münzsäckchen im Kassieren-Knopf (W2-38, Welle-1-Idee buero I6): wächst in drei Stufen mit dem offenen Liegegeld
+// und klimpert beim Antippen lauter. Erinnert ohne Meldung an liegendes Geld. Grenzen 200 und 800 €; in großen Häfen
+// ein Viertel und drei Viertel des üblichen Liegegelds eines Tages (Schnitt der letzten drei Tage), sonst wäre das
+// Säckchen ab Stufe 5 immer voll. Nur Anzeige und Klang, keine Spielzahl (darum nicht in data/zahlen).
+export const SAECKCHEN = { grenzen: [200, 800], anteil: [0.25, 0.75], tage: 3, laut: [0.55, 0.8, 1.15] };
+export function saeckchenStufe(offen, verlauf = []) {
+  const tage = (verlauf || []).slice(-SAECKCHEN.tage).map((b) => Number(b?.einnahmen?.liegegeld) || 0);
+  const schnitt = tage.length ? tage.reduce((a, x) => a + x, 0) / tage.length : 0;
+  const [g2, g3] = SAECKCHEN.grenzen.map((g, i) => Math.max(g, SAECKCHEN.anteil[i] * schnitt));
+  return offen >= g3 ? 3 : offen >= g2 ? 2 : 1;
+}
+
 export function init(game) {
   const $ = (id) => document.getElementById(id);
   const money = $('money');
@@ -136,7 +148,12 @@ export function init(game) {
   // Münzen einzeln ein (ui/gesten.js).
   const collectBtn = el('button', { type: 'button', class: 'hud-btn', id: 'btn-collect', hidden: true });
   buildBtn?.before(collectBtn);
-  collectBtn.addEventListener('click', () => game.sim?.collectAll(false));
+  collectBtn.addEventListener('click', () => {
+    // Je voller das Säckchen, desto lauter klimpert es (W2-38)
+    const stufe = Number(collectBtn.dataset.saeckchen) || 1;
+    game.audio?.sfx?.('kasse', { volume: SAECKCHEN.laut[stufe - 1] ?? 0.8 });
+    game.sim?.collectAll(false);
+  });
 
   // Knopf "Spielstand" (Sichern, Laden, Installieren) aus dem Speichermodul
   const saveBtn = el('button', { type: 'button', class: 'hud-btn', id: 'btn-save', 'aria-label': 'Spielstand sichern oder laden' }, 'Spielstand');
@@ -224,6 +241,8 @@ export function init(game) {
     const pending = sim.mooredBoats().reduce((a, b) => a + (b.pendingFee || 0), 0);
     const darfKnopf = st.office >= (sim.ctx?.rules?.office?.collectAllButton ?? 0);
     collectBtn.hidden = pending <= 0 || !darfKnopf;
+    const saeckchen = String(saeckchenStufe(pending, st.stats?.verlauf));
+    if (collectBtn.dataset.saeckchen !== saeckchen) collectBtn.dataset.saeckchen = saeckchen;
     // Wort und Betrag getrennt: am Handy hochkant steht nur Münze und Betrag (oberflaeche/*.css)
     const kassierText = `Kassieren ${euro(pending)}`;
     if (collectBtn.getAttribute('aria-label') !== kassierText) {
@@ -362,7 +381,7 @@ export function init(game) {
         'div',
         { class: 'card-actions' },
         vorschlag
-          ? el('button', { type: 'button', class: 'hud-btn hm-primaer', 'aria-label': `Vorschlag annehmen: ${vorschlag}`, title: 'Das Boot fährt in die Box, die das Hafenbüro vorschlägt', onclick: () => sim.autoEnter(b.id) }, 'Vorschlag annehmen')
+          ? el('button', { type: 'button', class: 'hud-btn hm-primaer', 'aria-label': `Vorschlag annehmen: ${vorschlag}`, title: 'Das Boot fährt in die Box, die das Hafenbüro vorschlägt', onclick: () => { game.emit('ui:vorschlag-annehmen', { boot: b.id }); sim.autoEnter(b.id); } }, 'Vorschlag annehmen')
           : el('button', { type: 'button', class: 'hud-btn hm-primaer', 'aria-label': 'Automatisch einfahren', title: 'Das Boot nimmt die nächste passende Box, ohne auf Wünsche zu achten', disabled: !fitting.length, onclick: () => sim.autoEnter(b.id) }, 'Einfahren lassen'),
         el('button', { type: 'button', class: 'hud-btn hm-gefahr', onclick: () => { sim.dismiss(b.id); closeCard(); } }, 'Abweisen'),
       ),

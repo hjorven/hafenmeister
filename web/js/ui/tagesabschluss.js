@@ -13,6 +13,10 @@
 // - Münzen über Gebäuden: Bei der Abrechnung der Services steigt über jeder Anlage eine Münze mit dem Betrag auf.
 // - Abendzeile (P94, ui/abendzeile.js): Post, neue Stammgäste und Dauerlieger-Nachrichten sammeln sich über den Tag
 //   und stehen abends als eine Zeile auf Zettel und Karte (bericht.abend), statt jede als eigene Meldung.
+// - Abrechnung als Belohnung (W2-38, Welle-1-Ideen cozy I2/N9): Auf dem Zettel zählt die Tagessumme hoch, beim
+//   ersten Öffnen der Karte eines Tages kommen die Zeilen nacheinander, jede mit einem leisen Münzklick im Takt der
+//   Musik, die Summe läuft mit, "Rekord" fällt am Ende als Stempel. Antippen überspringt. "Weniger Bewegung"
+//   zeigt alles sofort. Die Standzeit von Zettel und Karte läuft erst nach dem Hochzählen.
 //
 // Schnittstelle: game.tagesabschluss = { zeige(tag?), schliesse(), offen(), beschaeftigt() }
 //   beschaeftigt(): Karte oder Zettel sind zu sehen. Wenn beides wieder weg ist, kommt 'tagesabschluss:fertig'.
@@ -53,6 +57,8 @@ const AUTO_SCHLIESSEN = 14;          // Sekunden echter Zeit, bis die Karte von 
 const ZETTEL_SEKUNDEN = 5;
 const ZETTEL_SEKUNDEN_ABEND = 8;      // mit Abendzeile: eine Zeile mehr zu lesen
 const SPEICHER = 'hm-tagesabschluss-auto';
+// Hochzählen (W2-38): Abstand der Zeilen ohne Musik, Dauer der Summe, so viele Münzklicks höchstens
+const ZAEHL = { schritt: 0.2, schrittMin: 0.14, schrittMax: 0.3, summe: 1, zeilenMax: 12, zettelKlicks: 4, klickLaut: 0.4 };
 
 const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
@@ -95,6 +101,32 @@ export function hinweis(b, rules = {}) {
   if (b.bewertung != null && b.bewertung < 3) return 'Die Gäste waren unzufrieden. Wünsche wie Strom und Wasser bringen bessere Bewertungen.';
   if (b.ziele?.gesamt > 0 && b.ziele.erledigt === 0) return 'Dein Tagesziel links an der Tafel bringt eine Belohnung, wenn du es schaffst.';
   return null;
+}
+
+/**
+ * Takt der Musik für die Münzklicks (W2-38): { erst, schritt } in Sekunden ab jetzt. Spielt ein Stück, liegen die
+ * Klicks auf seinen Achteln (bei schnellen Stücken auf jedem zweiten), sonst gleichmäßig im Abstand ZAEHL.schritt.
+ * Liest den Zustand der Musik nur (audio.js und musik.js bleiben unverändert, W2-30): _mus.naechster ist der Beginn
+ * des nächsten geplanten Takts, e die Dauer eines Achtels.
+ */
+export function musikRaster(audio) {
+  const ohne = { erst: 0, schritt: ZAEHL.schritt };
+  try {
+    const m = audio?._mus;
+    const jetzt = audio?.ctx?.currentTime;
+    if (!m?.stueck || !Number.isFinite(jetzt) || !Number.isFinite(m.naechster) || audio.settings?.stumm) return ohne;
+    const takt = m.stueck.takte?.[Math.max(0, (m.idx ?? 1) - 1)] ?? m.stueck;
+    let e = Number(takt?.e ?? m.stueck.e);
+    if (!(e > 0.05)) return ohne;
+    let schritt = e;
+    while (schritt < ZAEHL.schrittMin) schritt += e;
+    if (schritt > ZAEHL.schrittMax) return ohne;
+    // nächster Achtel-Schlag nach jetzt: Raster liegt auf naechster (Taktbeginn), Abstand e
+    const ab = (((m.naechster - jetzt) % e) + e) % e;
+    return { erst: ab, schritt };
+  } catch {
+    return ohne;
+  }
 }
 
 export function init(game) {
@@ -171,7 +203,7 @@ export function init(game) {
         el('h2', { id: 'hm-ta-titel' }, titel),
         el('p', { class: 'hm-ta-summe' + (b.summe > 0 ? '' : ' null') },
           el('i', { class: 'hm-ta-muenze-sym', 'aria-hidden': 'true' }),
-          `+ ${euro(b.summe)}`,
+          el('span', { class: 'hm-ta-zahl' }, `+ ${euro(b.summe)}`),
           rekord ? el('span', { class: 'hm-ta-rekord' }, 'Rekord') : null)),
       el('button', { type: 'button', class: 'hm-ta-blaettern', 'aria-label': 'Tag danach', disabled: !nach, onclick: () => zeige(nach.tag) }, el('i', { class: 'hm-sym', 'aria-hidden': 'true', style: '--sym: var(--px-pfeil)' })),
       el('button', { type: 'button', class: 'hm-zu', 'aria-label': 'Schließen', onclick: () => schliesse() }));
@@ -315,6 +347,7 @@ export function init(game) {
     const b = berichtFuer(tag ?? verlauf().at(-1)?.tag ?? 'jetzt') ?? berichtFuer('jetzt');
     if (!b) return false;
     gezeigt = b.laufend ? null : b.tag;
+    zaehlenStopp(false);
     zeichne(b);
     zettel.hidden = true;
     karte.hidden = false;
@@ -323,14 +356,21 @@ export function init(game) {
     karte.classList.remove('rein'); void karte.offsetWidth; karte.classList.add('rein');
     angefasst = !auto;
     restzeit = auto ? AUTO_SCHLIESSEN : 0;
-    karte.classList.toggle('laeuft', auto);
     karte.style.setProperty('--ta-dauer', `${AUTO_SCHLIESSEN}s`);
     document.body.classList.add('ta-offen');
     if (!auto) game.oberflaeche?.klappeZu?.();
+    // Abrechnung (W2-38): beim ersten Öffnen eines abgeschlossenen Tages zählt die Karte hoch. Die Standzeit
+    // (Uhr unten) läuft erst danach.
+    const zaehlt = !b.laufend && !gefeiert.has(b.tag) && zaehleKarte(b, { auto });
+    if (!zaehlt) {
+      karte.classList.toggle('laeuft', auto);
+      if (auto) game.audio?.sfx?.(endKlang(b));
+    }
     return true;
   }
   // Schließt Karte und Zettel (auch von außen, z. B. wenn der Spieler die Tafel der Tagesziele antippt)
   function schliesse() {
+    zaehlenStopp(false);
     if (karte.hidden) {
       if (!zettel.hidden) { zettel.hidden = true; zettelZeit = 0; meldeFertig(); }
       return;
@@ -345,6 +385,7 @@ export function init(game) {
   }
   // Anfassen hält die Karte offen
   const festhalten = () => {
+    if (zaehlen?.art === 'karte') zaehlenStopp(true);   // Antippen überspringt das Hochzählen
     if (angefasst) return;
     angefasst = true;
     restzeit = 0;
@@ -437,7 +478,7 @@ export function init(game) {
     zettel.replaceChildren(...[
       el('i', { class: 'hm-ta-muenze-sym', 'aria-hidden': 'true' }),
       el('span', { class: 'hm-ta-zettel-tag' }, `Tag ${b.tag}: `),
-      el('span', {}, `+ ${euro(b.summe)}`),
+      el('span', { class: 'hm-ta-zahl' }, `+ ${euro(b.summe)}`),
       rekord ? el('span', { class: 'hm-ta-rekord' }, 'Rekord') : null,
       abend ? el('span', { class: 'hm-ta-zettel-abend' }, el('i', { class: 'hm-ta-abend-sym', 'aria-hidden': 'true' }), abend) : null,
     ].filter(Boolean));
@@ -450,6 +491,8 @@ export function init(game) {
     platziereZettel();
     zettel.classList.remove('rein'); void zettel.offsetWidth; zettel.classList.add('rein');
     zettelZeit = abend ? ZETTEL_SEKUNDEN_ABEND : ZETTEL_SEKUNDEN;
+    // W2-38: die Summe zählt hoch, die Standzeit läuft erst danach
+    if (!zaehleZettel(b)) game.audio?.sfx?.(endKlang(b));
   }
   // Freie Stelle für den Zettel: nichts von Statusleiste, Schildern, Banner, Hinweisen und Knöpfen verdecken.
   // Versucht oben Mitte, dann rechts unter den Knöpfen oben, jeweils erst lang ("Tag 3: + 40 €"), dann kurz ("+ 40 €").
@@ -495,6 +538,90 @@ export function init(game) {
     zeige();
   });
 
+  // ------------------------------------------------------------ Hochzählen (W2-38)
+  // Ein Ablauf zur Zeit: auf dem Zettel nur die Summe, auf der Karte Zeile für Zeile plus Summe.
+  // Die Zeit ist echte Zeit aus dem UI-Takt (läuft auch in der Pause, die Karte hält das Spiel nicht an).
+  const gefeiert = new Set();     // Tage, deren Karte schon einmal hochgezählt hat (nur in dieser Sitzung)
+  let zaehlen = null;             // { art, t, dauer, ziel, zahlEl, zeilen, klicks, naechster, b }
+  const endKlang = (b) => (b.rekord && b.besterTag?.summe > 0 ? 'fertig' : 'kasse');
+  const istRekord = (b) => !b.laufend && b.rekord && b.besterTag?.summe > 0;
+
+  function zaehleZettel(b) {
+    if (game.ruhig?.() || !(b.summe > 0)) return false;
+    const zahl = zettel.querySelector('.hm-ta-zahl');
+    if (!zahl) return false;
+    const r = musikRaster(game.audio);
+    const klicks = [];
+    for (let i = 0; i < ZAEHL.zettelKlicks; i++) klicks.push(r.erst + i * r.schritt);
+    const dauer = Math.max(ZAEHL.summe, (klicks.at(-1) ?? 0) + 0.05);
+    starte({ art: 'zettel', dauer, ziel: b.summe, zahlEl: zahl, zeilen: [], klicks, b, wurzel: zettel });
+    return true;
+  }
+
+  function zaehleKarte(b, { auto = false } = {}) {
+    if (game.ruhig?.()) return false;
+    gefeiert.add(b.tag);
+    const zahl = karte.querySelector('.hm-ta-summe .hm-ta-zahl');
+    if (!zahl || !(b.summe > 0)) return false;
+    // Zeilen der linken Spalte: Einnahmen, dann Ausgaben und Saldo. Sehr viele Zeilen: nur die ersten nacheinander.
+    const zeilen = [...karte.querySelectorAll('.hm-ta-links .hm-ta-zeile')].slice(0, ZAEHL.zeilenMax);
+    const r = musikRaster(game.audio);
+    const klicks = zeilen.map((_, i) => r.erst + i * r.schritt);
+    for (const z of zeilen) z.classList.add('hm-ta-wartet');
+    const dauer = Math.max(ZAEHL.summe, (klicks.at(-1) ?? 0) + r.schritt);
+    starte({ art: 'karte', dauer, ziel: b.summe, zahlEl: zahl, zeilen, klicks, b, wurzel: karte, auto });
+    return true;
+  }
+
+  function starte(z) {
+    zaehlenStopp(false);
+    zaehlen = { ...z, t: 0, naechster: 0 };
+    z.wurzel.classList.add('zaehlt');
+    z.wurzel.querySelector('.hm-ta-rekord')?.classList.add('hm-ta-wartet');
+    // Breite der fertigen Zahl festhalten: die Ziffern laufen, ohne dass Zettel oder Kopf mitwackeln
+    z.zahlEl.style.minWidth = `${Math.ceil(z.zahlEl.getBoundingClientRect().width)}px`;
+    z.zahlEl.textContent = `+ ${euro(0)}`;
+  }
+
+  // Ein Bild weiter. Klicks werden kurz vor ihrem Schlag mit genauer Verzögerung bestellt (Web Audio plant sie
+  // dann exakt auf den Schlag der Musik, auch wenn ein Bild etwas später kommt).
+  function zaehlSchritt(dt) {
+    const z = zaehlen;
+    if (!z) return;
+    if (z.wurzel.hidden) { zaehlenStopp(false); return; }
+    // Steht gerade eine wichtigere Meldung vor dem Zettel, wartet sein Hochzählen (kein Klicken ohne Bild)
+    if (z.art === 'zettel' && game.meldungen && !game.meldungen.darf('zettel')) return;
+    z.t += dt;
+    while (z.naechster < z.klicks.length && z.t >= z.klicks[z.naechster] - 0.06) {
+      const i = z.naechster++;
+      game.audio?.sfx?.('muenze', { combo: i + 1, volume: ZAEHL.klickLaut, delay: Math.max(0, z.klicks[i] - z.t) });
+      const zeile = z.zeilen[i];
+      if (zeile) { zeile.classList.remove('hm-ta-wartet'); zeile.classList.add('hm-ta-kommt'); }
+    }
+    const k = Math.min(1, z.t / z.dauer);
+    const weich = 1 - (1 - k) * (1 - k) * (1 - k);
+    z.zahlEl.textContent = `+ ${euro(z.ziel * weich)}`;
+    if (k >= 1) zaehlenStopp(true);
+  }
+
+  // Ende des Hochzählens. fertig: zu Ende gezählt oder übersprungen (Endklang, Stempel, Standzeit beginnt);
+  // sonst abgebrochen (Karte oder Zettel geht zu, ein anderer Tag wird gezeigt): nur aufräumen, kein Klang.
+  function zaehlenStopp(fertig) {
+    const z = zaehlen;
+    if (!z) return;
+    zaehlen = null;
+    z.wurzel.classList.remove('zaehlt');
+    z.zahlEl.textContent = `+ ${euro(z.ziel)}`;
+    z.zahlEl.style.minWidth = '';
+    for (const zeile of z.zeilen) zeile.classList.remove('hm-ta-wartet');
+    const stempel = z.wurzel.querySelector('.hm-ta-rekord');
+    stempel?.classList.remove('hm-ta-wartet');
+    if (!fertig) return;
+    if (stempel && istRekord(z.b)) { stempel.classList.remove('hm-ta-stempel'); void stempel.offsetWidth; stempel.classList.add('hm-ta-stempel'); }
+    game.audio?.sfx?.(endKlang(z.b));
+    if (z.art === 'karte' && z.auto && !angefasst) karte.classList.add('laeuft');
+  }
+
   // ------------------------------------------------------------ Abendzeile sammeln (P94)
   // Was über den Tag im Hafenbüro ankommt. Post kommt morgens an (nach dem Tagesende der Nacht davor) und zählt
   // damit zum neuen Tag. Bleibt der Tagesabschluss aus (Winter wird übersprungen), wartet die Liste bis zum nächsten.
@@ -525,9 +652,9 @@ export function init(game) {
     const foto = document.body.classList.contains('foto');
     if (foto) return;
     // Am Handy kommt von selbst nur der Zettel: die Karte würde sonst Zeit, Kassieren und Bauen verdecken
+    // Der Klang (Kasse, beim Rekord Fanfare) kommt jetzt am Ende des Hochzählens (W2-38)
     if (leseAuto() && !einstieg && !istHandy()) zeige(b.tag, { auto: true });
     else zeigeZettel(b);
-    game.audio?.sfx?.(b.rekord && b.besterTag?.summe > 0 ? 'fertig' : 'kasse');
   });
   game.on('foto', () => schliesse());
 
@@ -536,14 +663,15 @@ export function init(game) {
   // Läuft im gemeinsamen UI-Takt (game.uiTakt, jedes Bild: die Münzen fliegen flüssig)
   function uhr(schritt) {
     const dt = Math.min(0.25, schritt);
-    if (restzeit > 0 && !karte.hidden) {
+    zaehlSchritt(dt);
+    if (restzeit > 0 && !karte.hidden && zaehlen?.art !== 'karte') {
       restzeit -= dt;
       if (restzeit <= 0) schliesse();
     }
     // Steht gerade eine wichtigere Meldung, tritt der Zettel zurück und seine Zeit läuft nicht ab
     const zettelDarf = !game.meldungen || game.meldungen.darf('zettel');
     zettel.classList.toggle('zurueck', !zettel.hidden && !zettelDarf);
-    if (zettelZeit > 0 && zettelDarf) {
+    if (zettelZeit > 0 && zettelDarf && zaehlen?.art !== 'zettel') {
       zettelZeit -= dt;
       if (zettelZeit <= 0) { zettel.hidden = true; meldeFertig(); }
     }
@@ -610,5 +738,7 @@ export function init(game) {
     beschaeftigt: () => !karte.hidden || !zettel.hidden,
     /** Abendzeile des laufenden Tages bis jetzt (P94), Liste aus ui/abendzeile.js */
     abendzeile: () => heute.map((x) => ({ ...x })),
+    /** Hochzählen läuft gerade (W2-38): 'zettel', 'karte' oder null */
+    zaehlt: () => zaehlen?.art ?? null,
   };
 }

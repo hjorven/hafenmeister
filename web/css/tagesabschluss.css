@@ -398,3 +398,28 @@ button.hm-ta-zur-statistik:focus-visible { outline: 2px solid var(--hm-tinte, #2
 /* Kopf: Titel und Summe in die erste Zeile, Pfeile und Kreuz darunter (sonst ein Wort je Zeile) */
 .hm-ta.schmal .hm-ta-kopf { flex-wrap: wrap; justify-content: space-between; }
 .hm-ta.schmal .hm-ta-kopftext { order: -1; flex: 1 1 100%; }
+
+/* Abrechnung als Belohnung (W2-38): Zeilen kommen nacheinander, die Summe zählt hoch, "Rekord" als Stempel.
+   Wartende Zeilen behalten ihren Platz (visibility), damit die gemessene Lage der Karte stimmt. */
+.hm-ta-zahl { display: inline-block; text-align: right; font-variant-numeric: tabular-nums; }
+.hm-ta-wartet { visibility: hidden; }
+.hm-ta-zeile.hm-ta-kommt { animation: hm-ta-zeile-kommt 0.18s steps(3, end); }
+@keyframes hm-ta-zeile-kommt {
+  from { transform: translateX(-8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.hm-ta-zeile.hm-ta-kommt .hm-ta-betrag { animation: hm-ta-betrag-kommt 0.3s steps(3, end); }
+@keyframes hm-ta-betrag-kommt {
+  from { color: #8a6412; }
+  to { color: inherit; }
+}
+.hm-ta-rekord.hm-ta-stempel { animation: hm-ta-stempel 0.32s steps(4, end) both; }
+@keyframes hm-ta-stempel {
+  0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+  60% { transform: scale(0.9) rotate(-5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+}
+.hm-ta-rekord { transform: rotate(-6deg); }
+body.hm-ruhig .hm-ta-zeile.hm-ta-kommt,
+body.hm-ruhig .hm-ta-zeile.hm-ta-kommt .hm-ta-betrag,
+body.hm-ruhig .hm-ta-rekord.hm-ta-stempel { animation: none; }

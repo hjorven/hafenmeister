@@ -56,6 +56,12 @@
   background: var(--px-muenze) center / contain no-repeat;
 }
 .hm-neu #btn-collect::after { content: none !important; }
+/* Münzsäckchen wächst mit dem offenen Liegegeld (W2-38, ui/hud.js saeckchenStufe): klein, mittel, prall.
+   Prall hüpft der Knopf öfter: liegendes Geld fällt auf, ohne eine Meldung. */
+.hm-neu #btn-collect[data-saeckchen="1"]::before { background-image: var(--px-saeckchen1); }
+.hm-neu #btn-collect[data-saeckchen="2"]::before { background-image: var(--px-saeckchen2); }
+.hm-neu #btn-collect[data-saeckchen="3"]::before { background-image: var(--px-saeckchen3); }
+.hm-neu #btn-collect[data-saeckchen="3"] { animation-duration: 1.6s; }
 
 /* Bauen */
 .hm-neu #btn-build {
