@@ -269,7 +269,7 @@ const CSS = `
 .hm-wunsch-reihe.gewaehlt .hm-wunsch { box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); }
 .hm-wunsch { position: relative; width: var(--hm-wunsch); height: var(--hm-wunsch); background: var(--f); box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); image-rendering: pixelated; }
 .hm-wunsch::before { content: ""; position: absolute; inset: 0; background: var(--g) center / 100% 100% no-repeat; image-rendering: pixelated; }
-.hm-klemmbrett-flug { position: absolute; left: 0; top: 0; z-index: 3; will-change: transform; }
+.hm-klemmbrett-flug { position: absolute; left: 0; top: 0; will-change: transform; }
 .hm-klemmbrett-flug.hm-klemmbrett-landet { animation: hm-klemmbrett-wackeln .3s steps(3) both; }
 .hm-wunsch.hm-klemmbrett-wartet { visibility: hidden; }
 .hm-wunsch.hm-klemmbrett-rastet { animation: hm-klemmbrett-rastet .24s steps(3) both; }

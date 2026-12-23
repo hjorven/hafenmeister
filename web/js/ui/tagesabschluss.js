@@ -361,6 +361,7 @@ export function init(game) {
     if (!auto) game.oberflaeche?.klappeZu?.();
     // Abrechnung (W2-38): beim ersten Öffnen eines abgeschlossenen Tages zählt die Karte hoch. Die Standzeit
     // (Uhr unten) läuft erst danach.
+    karte.classList.remove('laeuft');
     const zaehlt = !b.laufend && !gefeiert.has(b.tag) && zaehleKarte(b, { auto });
     if (!zaehlt) {
       karte.classList.toggle('laeuft', auto);
