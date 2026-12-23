@@ -258,7 +258,9 @@ export function ankunftsHook({ state, ctx, list }) {
 export function abendHook({ state, ctx, boats, events, addIncome }) {
   const s = besState(state);
   const b = boats.find((x) => x?.besucher && x.status === 'moored');
-  if (!b) return;
+  // imBildFest === false: Die Bootsansicht hat das Schiff noch nicht festgemacht (features/besucher.js), es ist
+  // noch auf dem Weg an den Platz. Dann kommen auch keine Schaulustigen (W2-11, Welle 1 gross A3).
+  if (!b || b.imBildFest === false) return;
   const berth = ctx.berthById[b.berthId];
   if (!istEhrenplatz(berth)) return;
   const geld = zuschauerGeld(state, b.besucher);
@@ -268,6 +270,16 @@ export function abendHook({ state, ctx, boats, events, addIncome }) {
   if (!s.gesehen[b.besucher]) sehen(state, s, b.besucher);
   s.gesehen[b.besucher].ehrenplatz = true;
   if (s.heute?.boatId === b.id) Object.assign(s.heute, { phase: 'fest', platz: b.berthId, ehrenplatz: true, zuschauer: (s.heute.zuschauer || 0) + geld });
+}
+
+/**
+ * Hook 'departAt': Ein Besucher, der im Bild noch nicht fest ist (großes Schiff, langer Weg an den Kai), legt
+ * am Abreisetag frühestens zu BES.abreiseOhneFest (Anteil des Tages) ab. So macht er erst fest, bekommt seine
+ * Meldung und läuft danach aus, statt vom Anlegen direkt wieder abzudrehen (W2-11).
+ */
+export function abreiseHook({ ctx, boat, at }) {
+  if (!boat?.besucher || boat.imBildFest !== false) return undefined;
+  return Math.max(at, (BES.abreiseOhneFest ?? 0.6) * ctx.rules.dayLength);
 }
 
 /** Geld der Schaulustigen an einem Abend. */
@@ -284,7 +296,7 @@ export function zuschauerGeld(state, art) {
  */
 export function haengeEin(addHook, addService = null) {
   addService?.(EHRENPLATZ, { berthProp: PLATZ_EIGENSCHAFT });
-  const ab = [addHook('berthHas', berthHasHook), addHook('arrivals', ankunftsHook), addHook('evening', abendHook)];
+  const ab = [addHook('berthHas', berthHasHook), addHook('arrivals', ankunftsHook), addHook('evening', abendHook), addHook('departAt', abreiseHook)];
   return () => ab.forEach((f) => f?.());
 }
 

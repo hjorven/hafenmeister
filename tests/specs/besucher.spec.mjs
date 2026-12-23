@@ -52,6 +52,16 @@ test('Seltene Besucher: Königsyacht am Ehrenplatz, Foto ins Logbuch', async ({ 
   expect(heute.phase).toBe('fest');
   expect(heute.platz).toBe(platz);
   expect(heute.ehrenplatz).toBe(true);
+  // W2-11 (Welle 1 gross A3): Die Regeln führen die Yacht schon als fest, im Bild fährt sie noch heran.
+  // "Liegt am Ehrenplatz" kommt erst, wenn die Bootsansicht das Festmachen meldet.
+  const imBildFest = await page.evaluate((id) => window.hafenmeister.boatView.boot(id)?.state === 'moored', heute.boatId);
+  if (!imBildFest) {
+    await page.waitForTimeout(1500);
+    await expect(meldung).not.toContainText('liegt am Ehrenplatz');
+    expect(await page.evaluate((id) => window.hafenmeister.sim.state.boats[id]?.imBildFest, heute.boatId)).toBe(false);
+    // Festmachen der Ansicht nachstellen (das echte Anlegen dauert Minuten)
+    await page.evaluate(({ id, platz }) => window.hafenmeister.emit('boat:moored', { id, berth: platz }), { id: heute.boatId, platz });
+  }
   await expect(meldung).toContainText('liegt am Ehrenplatz', { timeout: 30_000 });
   // Chronik und Erfolg
   await expect.poll(() => page.evaluate(() => JSON.stringify(window.hafenmeister.sim.state.modules.logbuch?.offen ?? [])), { timeout: 10_000 }).toContain('Königsyacht');

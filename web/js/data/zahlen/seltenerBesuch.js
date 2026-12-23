@@ -11,6 +11,9 @@ export default {
   pause: 3,               // mindestens so viele Tage zwischen zwei Schiffen
   neuGewicht: 4,          // ein Schiff, das noch nie im Hafen war, kommt so viel öfter
   ankunft: [0.3, 0.7],    // Ankunft im Tag (Anteil der Tageslänge), lieber nachmittags
+  // Ist ein Schiff im Bild noch nicht fest (langer Weg an den Kai), legt es am Abreisetag frühestens hier ab
+  // (Anteil des Tages, W2-11); ohne Bootsansicht gilt die normale Abreise
+  abreiseOhneFest: 0.6,
   // Schiffe: ab Stufe, Nächte, Wünsche (ehrenplatz = Stirnplatz am Stegkopf oder Kai; die anderen nur,
   // wenn die Stufe sie kennt), Gewicht beim Auswählen, Leute an Bord, die zum Schauen kommen (Tagesgäste)
   schiffe: {
