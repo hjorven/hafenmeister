@@ -12,23 +12,28 @@
 //   6. ziele       Tagesziele                                       fertig: Los geht's
 // Ein Boot, das in der Sim schon wartet, aber in 3D noch von draußen anfährt, zählt erst, wenn es im Bild ist.
 //
-// Spielstand: state.modules.einstieg = { fertig, erledigt: [id, ...] }. Ein neues Spiel hat keinen
-// Eintrag, also beginnt der Einstieg dort wieder. Mit ?einstieg=1 in der Adresse startet er neu.
-// Schnittstelle: game.einstieg = { start(), beenden(), schritt() }; meldet 'einstieg:schritt' { schritt } bei jedem Wechsel und 'einstieg:ende' am Ende
+// Stufe 0 (P98): Der Einstieg wartet, bis die erste Box steht; die erste Box bringt sofort ein Gastboot
+// (features/anfang-regeln.js gastBestellen). Willkommen und Vorspulen haben dort eigene Fassungen, Bauen entfällt.
+// Gezählt wird nur, was der Spieler selbst tut: Anlegen nur, wenn er das Boot eingewiesen hat (Ziehen,
+// Antippen, "Einfahren lassen"), nicht, wenn es von selbst einfährt (W2-20, Welle 1 einstieg B1).
+//
+// Spielstand: state.modules.einstieg = { fertig, erledigt: [id, ...], ersterTag, startTag, neu, vorab }. Ein
+// neues Spiel hat keinen Eintrag, also beginnt der Einstieg dort wieder. Mit ?einstieg=1 in der Adresse startet er neu.
+//   ersterTag  Tag, an dem der Einstieg zum ersten Mal lief; startTag  Tag, an dem das erste Boot im Bild wartete
+//   neu        über "Einstieg wiederholen" gestartet; vorab  dessen Vorab-Blase (abends, Stufe 0 ohne Box) gesehen
+// Schnittstelle: game.einstieg = { start(), beenden(), schritt(), laeuft() }; meldet 'einstieg:schritt' { schritt }
+// bei jedem Wechsel und 'einstieg:ende' am Ende. laeuft(): Der Einstieg führt gerade (nicht fertig, nicht wartend);
+// andere Aufforderungen (Leine annehmen, Fotoaufträge) warten so lange.
 
 import { regelnBereit } from './regeln-bereit.js';
 import { VORRANG } from '../ui/meldungen.js';
-import { rulesFromEconomy } from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
 import { installState, promptInstall } from '../save/pwa.js';
+import { zeitOrt } from './hilfe.js';
+import { TEXTE, HINWEISE, tempoText } from './einstieg-texte.js';
 
-// Welchen Anteil der Rundgang am Abend von liegen gelassenen Münzen holt (Balancing, nicht fest im Text)
-const REGELN = rulesFromEconomy(ECONOMY);
-export function anteilText(a) {
-  const namen = { 0.5: 'die Hälfte', 0.25: 'ein Viertel', 0.75: 'drei Viertel', 0.8: 'vier Fünftel', 0.6: 'drei Fünftel', 0.4: 'zwei Fünftel' };
-  return namen[a] ?? `${Math.round(a * 100)} Prozent`;
-}
-const ANTEIL = anteilText(REGELN.roundShare ?? REGELN.uncollectedShare ?? 0.5);
+// Texte stehen seit W2-20 in einstieg-texte.js (Datei sonst über 60 KB, tests/code-gesundheit.test.mjs)
+export { TEXTE, HINWEISE, tempoText, anteilText, rufTageText } from './einstieg-texte.js';
 
 const CSS = `
 .hm-ring { position: absolute; left: 0; top: 0; z-index: 30; pointer-events: none; border-radius: 50%;
@@ -62,6 +67,9 @@ const CSS = `
 .hm-tipp .beenden { background: transparent; color: var(--hm-tinte-2, #5a6a7c); padding: 0 8px; }
 .hm-tipp .weiter:focus-visible, .hm-tipp .beenden:focus-visible { outline: 3px solid var(--hm-gold, #f2c14e); outline-offset: 2px; }
 body.hm.foto .hm-tipp, body.hm.foto .hm-ring { display: none; }
+/* Schilder über dem Kreis treten zurück, solange er dort steht: Ein Tipp auf die Münze trifft sonst das Schild
+   (Stufe 0 hochkant: das erste Boot liegt unter "Planke", W2-20) */
+.hm-einstieg-zurueck { opacity: .2 !important; pointer-events: none !important; }
 /* Ein Tipp beim ersten Mal steht neben der linken Spalte, die bleibt sichtbar (ui-phone.css blendet sie sonst aus) */
 @media (max-height: 499px) and (orientation: landscape) { .hm-neu:has(.hm-tipp.hinweis:not([hidden])) #hm-seite { visibility: visible; } }
 @media (max-height: 499px) { .hm-tipp { font-size: calc(var(--hm-s, 15px) - 1px); padding: 10px 14px 8px; width: min(340px, 46%); } }
@@ -70,131 +78,6 @@ body.hm.foto .hm-tipp, body.hm.foto .hm-ring { display: none; }
 // Wie ui-phone.css: flaches Querformat, dort blendet die Oberfläche die Seitenleiste unter der Blase aus
 const QUER = typeof matchMedia === 'function' ? matchMedia('(max-height: 499px) and (orientation: landscape)') : { matches: false };
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-
-/** Texte je Schritt, für Finger und Maus getrennt, wo es einen Unterschied macht. */
-export const TEXTE = {
-  willkommen: {
-    titel: 'Willkommen im Hafen',
-    text: 'Boote, die einen Liegeplatz suchen, kommen übers Wasser und warten an den gelben Bojen. Das erste ist schon unterwegs.',
-    kurz: 'Boote warten an den gelben Bojen. Das erste ist unterwegs.',
-  },
-  anlegen: {
-    titel: 'Ein Boot wartet',
-    text: TOUCH
-      ? 'Zieh es mit dem Finger auf einen leuchtenden Platz (grünes Schild heißt frei). Oder tipp es an und lass es einfahren.'
-      : 'Zieh es mit der Maus auf einen leuchtenden Platz (grünes Schild heißt frei). Oder klick es an und lass es einfahren.',
-    kurz: TOUCH ? 'Boot auf einen leuchtenden Platz ziehen oder antippen und einfahren lassen.' : 'Boot auf einen leuchtenden Platz ziehen oder anklicken und einfahren lassen.',
-  },
-  muenzen: {
-    titel: 'Liegegeld beim Anlegen',
-    text: TOUCH
-      ? `Angelegt. Das Boot zahlt gleich: Tipp auf die Münze am Boot, mehrere streichst du in einem Zug ein. Bezahlt zeigt einen Wimpel am Bug. Was liegen bleibt, holt abends der Hafenmeister, aber nur ${ANTEIL}.`
-      : `Angelegt. Das Boot zahlt gleich: Klick auf die Münze am Boot, mehrere fährst du mit gedrückter Maustaste in einem Zug ab. Bezahlt zeigt einen Wimpel am Bug. Was liegen bleibt, holt abends der Hafenmeister, aber nur ${ANTEIL}.`,
-    kurz: TOUCH ? `Tipp auf die Münze am Boot. Liegen gelassen gibt es abends nur ${ANTEIL}.` : `Klick auf die Münze am Boot. Liegen gelassen gibt es abends nur ${ANTEIL}.`,
-  },
-  // Wie "muenzen", solange das Boot noch in die Box fährt: Die Regel meldet das Anlegen schon beim
-  // Zuweisen, die Münze kommt erst, wenn es sichtbar fest ist (render/boat-view.js). Feature-Test 14.11.
-  muenzenUnterwegs: {
-    titel: 'Das Boot legt an',
-    text: 'Es fährt jetzt in die Box. Sobald die Leinen fest sind, zahlt es: Am Boot erscheint eine Münze.',
-    kurz: 'Das Boot fährt in die Box. Gleich erscheint seine Münze.',
-  },
-  tempo: {
-    titel: 'Der Tag läuft',
-    text: TOUCH
-      ? 'Bis zum Abend kommen weitere Boote. Wer länger wartet, fährt selbst ein, aber nur von Hand kannst du Wünsche erfüllen, und die bringen mehr. Unten links hältst du die Zeit an oder spulst vor: 1x, 3x oder 8x.'
-      : 'Bis zum Abend kommen weitere Boote. Wer länger wartet, fährt selbst ein, aber nur von Hand kannst du Wünsche erfüllen, und die bringen mehr. Unten links hältst du die Zeit an oder spulst vor: 1x, 3x oder 8x. Taste F schaltet 3x ein und aus.',
-    kurz: 'Weitere Boote kommen. Vorspulen geht unten links mit dem Doppelpfeil.',
-  },
-  bauen: {
-    titel: 'Hafen ausbauen',
-    text: TOUCH
-      ? 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Das erste Bauwerk, ein Toilettenhäuschen, ist geschenkt. Tipp auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“.'
-      : 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Das erste Bauwerk, ein Toilettenhäuschen, ist geschenkt. Klick auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“.',
-    kurz: 'Das erste Bauwerk ist geschenkt: „Bauen“, Vorschau ansehen, dann „Bauen für …“.',
-  },
-  // Wie "bauen", wenn das geschenkte erste Bauwerk schon vorher gebaut wurde (ui/bauen/, Roadmap J4)
-  bauenOhneGeschenk: {
-    titel: 'Hafen ausbauen',
-    text: TOUCH
-      ? 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Tipp auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“. Mit dem Ruf deiner Gäste wächst der Hafen.'
-      : 'Mit dem Geld baust du neue Liegeplätze und Anlagen. Klick auf „Bauen“: Die Zeit hält an, und du siehst erst eine Vorschau. Gekauft wird erst mit „Bauen für …“. Mit dem Ruf deiner Gäste wächst der Hafen.',
-    kurz: 'Mit dem Geld baust du aus. Erst Vorschau, gekauft wird mit „Bauen für …“.',
-  },
-  ziele: {
-    titel: 'Tagesziele',
-    text: 'Jeden Morgen liegen hier drei Ziele zur Wahl, leicht, mittel und schwer. Nimm eins, es zählt nur, was du selbst tust. Das war es schon. Viel Freude im Hafen.',
-    kurz: 'Jeden Morgen ein Ziel zur Wahl, es zählt nur, was du selbst tust. Viel Freude im Hafen.',
-  },
-};
-
-// Über wie viele Tage der Ruf zählt, aus den Zahlen (data/economy.js ruf.tage über REGELN), für den Ruf-Hinweis
-const ZAHLWORT = ['', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben'];
-export function rufTageText(tage) {
-  if (!(tage > 1)) return 'von heute';
-  return `der letzten ${ZAHLWORT[tage] ?? tage} Tage`;
-}
-const RUF_TAGE = rufTageText(REGELN.reputation?.days);
-
-/**
- * Hinweise beim ersten Mal (nach dem Einstieg, je einmal pro Spielstand). Sturm und Winter erklärt
- * schon das Ereignisschild (events/banner.js) bei jedem Auftreten, darum stehen sie hier nicht.
- */
-export const HINWEISE = {
-  geduld: {
-    titel: 'Ein Boot ist weitergefahren',
-    text: 'Es hat zu lange an der Boje gewartet. Der Ring über einem wartenden Boot zeigt seine Geduld, rot heißt: gleich fährt es. Weise wartende Boote schneller zu oder bau mehr passende Plätze.',
-    kurz: 'Es hat zu lange gewartet. Der Ring über dem Boot zeigt die Geduld.',
-  },
-  voll: {
-    titel: 'Kein Platz an den Bojen',
-    text: 'Alle Wartebojen waren besetzt, darum ist ein Boot gleich weitergefahren. Mehr Liegeplätze machen die Bojen schneller frei.',
-    kurz: 'Alle Bojen waren besetzt. Mehr Liegeplätze helfen.',
-  },
-  versorgung: {
-    titel: 'Versorgung für heute voll',
-    text: 'Das Schild über dem Gebäude zählt, wie viele Boote heute versorgt wurden. Ist es rot, bekommen weitere Gäste diesen Wunsch nicht mehr erfüllt. Morgen zählt es neu, ein Ausbau unter „Bauen“ versorgt mehr Boote.',
-    kurz: 'Rotes Schild: für heute voll. Ein Ausbau versorgt mehr Boote.',
-  },
-  stufe: {
-    titel: 'Der Hafen kann wachsen',
-    text: 'Das Ziel dieser Stufe ist geschafft. Unter „Bauen“, Reiter „Hafen“, baust du die nächste Ausbaustufe, sobald das Geld reicht.',
-    kurz: 'Ziel geschafft. Unter „Bauen“, Reiter „Hafen“, geht es zur nächsten Stufe.',
-  },
-  // Päckchen (P27): kommt, sobald ein Boot an der Boje wartet, keine Box frei ist und es längsseits darf
-  paeckchen: {
-    titel: 'Hafen voll: ins Päckchen',
-    text: 'Für ein wartendes Boot ist keine Box frei. Zieh es auf den weißen Rahmen neben einem gleich großen oder größeren Boot: Es legt sich längsseits daneben, zahlt das halbe Liegegeld und bleibt eine Nacht. Beide Crews geben einen halben Anker weniger. Wird eine Box frei, kannst du es umlegen.',
-    kurz: 'Keine Box frei: Zieh das Boot auf den weißen Rahmen neben einem Boot. Halbes Liegegeld, eine Nacht.',
-  },
-  // Ruf (J5): beim ersten Gast, der nach dem Einstieg ablegt und seine Note in der Blase zeigt
-  ruf: {
-    titel: 'Gäste bewerten deinen Hafen',
-    text: `Beim Ablegen zeigt jeder Gast seine Note über dem Boot, höchstens 5. Erfüllte Wünsche, ein guter Platz und selbst einweisen bringen mehr, was gefehlt hat, steht durchgestrichen in der Blase. Dein Ruf oben ist der Schnitt aller Bewertungen ${RUF_TAGE}. Ein guter Ruf lockt mehr und größere Boote, manche Ausbauten brauchen ihn. ${TOUCH ? 'Tipp' : 'Klick'} auf den Ruf öffnet das Gästebuch.`,
-    // Am Meldeplatz unten steht nur kurz: Es muss allein erklären, was der Ruf ist und wie er entsteht
-    kurz: `Jeder Gast bewertet beim Ablegen, bis 5 für erfüllte Wünsche und einen guten Platz. Dein Ruf oben ist der Schnitt ${RUF_TAGE}.`,
-  },
-  // Home-Bildschirm (P95, V77): einmal je Gerät nach dem ersten Spieltag, nie beim Start. iPhone/iPad: Safari
-  // kann es nicht selbst anbieten, darum der Weg über Teilen; Android/Chrome: Knopf mit dem Dialog des Browsers.
-  homescreen: {
-    titel: 'Hafen auf den Home-Bildschirm',
-    // W2-33: Die App vom Home-Bildschirm hat einen eigenen Speicher (WebKit Bug 181849), der Hafen zieht nicht von selbst mit
-    text: 'Tipp in Safari unten auf Teilen, dann auf „Zum Home-Bildschirm“. Dann startet das Spiel wie eine App, im ganzen Bild und auch ohne Netz. Die App hat einen eigenen Speicher: Nimm deinen Hafen unter Spielstände mit „Hafen mitnehmen“ mit und füge ihn in der App ein.',
-    kurz: 'Teilen, dann „Zum Home-Bildschirm“: startet wie eine App, auch ohne Netz.',
-  },
-  // Tagesziele (P95, V02): Stufe 1 bekommt sie erst an Tag 3, nach dem Einstieg; dann erklärt sie dieser Tipp einmal
-  tagesziele: {
-    titel: 'Jetzt gibt es Tagesziele',
-    text: 'Ab heute liegen jeden Morgen drei Ziele zur Wahl, leicht, mittel und schwer. Tipp auf das Schild, nimm eins: Es zählt nur, was du selbst tust. Fünf geschaffte Tage in einer Woche bringen den Stern der Woche.',
-    kurz: 'Jeden Morgen ein Ziel zur Wahl. Es zählt nur, was du selbst tust.',
-  },
-  app: {
-    titel: 'Hafen als App',
-    text: 'Leg den Hafen auf deinen Home-Bildschirm: Er startet wie eine App, im ganzen Bild und auch ohne Netz.',
-    kurz: 'Als App auf den Home-Bildschirm: startet im ganzen Bild, auch ohne Netz.',
-    knopf: 'Als App installieren',
-  },
-};
 
 /** Stufe 1 vor Tag ECONOMY.tagesziele.abTag: noch keine Tagesziele (P95, V02, features/tagesziele.js neueKarten). */
 export function ersteTageOhneZiele(state) {
@@ -257,15 +140,21 @@ export function einstiegState(state) {
 export function naechsterSchritt(e, lage) {
   if (e.fertig) return null;
   // Stufe 0 (P98, features/anfang.js): Solange am Strand noch keine Box steht, legt kein Boot an. Der Einstieg
-  // wartet (auch sein Tageszähler), die Schilder am Strand erklären sich selbst.
-  if (lage.wartet) return null;
-  // Nach einem ganzen Spieltag schließt der Einstieg von selbst, damit kein Hinweis Tage später noch über dem Hafen liegt
+  // wartet (auch sein Tageszähler), die Schilder am Strand erklären sich selbst. Nach "Einstieg wiederholen"
+  // sagt einmal eine Blase, worauf er wartet.
+  if (lage.wartet) return e.neu && !e.vorab ? 'vorab' : null;
+  // Nach einem ganzen Spieltag schließt der Einstieg von selbst, damit kein Hinweis Tage später noch über dem Hafen liegt.
+  // Der Tag zählt ab dem ersten Boot, das wirklich im Bild wartet (W2-20, einstieg A1/B4): Kommt es erst am
+  // nächsten Morgen (Box spät gekauft, Einstieg abends wiederholt), beginnt der Einstieg dann, statt zu enden.
   if (lage.tag != null) {
-    e.startTag ??= lage.tag;
+    e.ersterTag ??= e.startTag ?? lage.tag;
+    if (lage.bootImBild) e.startTag ??= lage.tag;
+    const gesehen = e.erledigt.includes('willkommen') || e.erledigt.includes('anlegen');
+    const ab = e.startTag ?? (gesehen ? e.ersterTag : e.ersterTag + 1);
     // Ausnahme: Fehlt nur noch der Hinweis auf die Tagesziele (z. B. abends gebaut, dann kam der
     // Tagesabschluss), kommt er am nächsten Morgen, da passt er ohnehin am besten (Feature-Test 14.11.).
     const nurZiele = REIHENFOLGE.every((id) => id === 'ziele' || e.erledigt.includes(id));
-    if (lage.tag > e.startTag && !(nurZiele && lage.tag === e.startTag + 1)) { e.fertig = true; return null; }
+    if (lage.tag > ab && !(nurZiele && lage.tag === ab + 1)) { e.fertig = true; return null; }
   }
   const done = new Set(e.erledigt);
   // Stufe 0 (P98, V84): Den ersten Steg hat der Spieler Planke für Planke gebaut, das Baumenü kommt erst mit
@@ -277,10 +166,13 @@ export function naechsterSchritt(e, lage) {
   // Willkommen ist vorbei, wenn man es lesen konnte und das erste Boot im Bild wartet, oder schon eines lag
   if (!done.has('willkommen') && ((lage.bootImBild && lage.willkommenSek >= WILLKOMMEN_SEK) || done.has('anlegen'))) done.add('willkommen');
   const ruhig = !lage.karteOffen;
+  // Abends wiederholt: einmal sagen, dass es morgen früh losgeht (statt still nichts zu tun)
+  if (e.neu && !e.vorab && lage.abend && !done.has('anlegen')) { e.erledigt = [...done]; return 'vorab'; }
   const bereit = {
     willkommen: () => !lage.abend,
     anlegen: () => lage.bootImBild && !lage.abend,
-    muenzen: () => lage.muenzen,
+    // Erst nach dem eigenen Anlegen: Eine Münze an einem Boot, das von selbst kam, gehört nicht zum Einstieg
+    muenzen: () => done.has('anlegen') && lage.muenzen,
     tempo: () => done.has('muenzen') && !lage.abend && ruhig,
     bauen: () => done.has('tempo') && lage.bauenSichtbar && ruhig,
     ziele: () => done.has('bauen') && lage.tafelSichtbar && ruhig,
@@ -292,6 +184,14 @@ export function naechsterSchritt(e, lage) {
   }
   if (REIHENFOLGE.every((id) => done.has(id))) e.fertig = true;
   return null;
+}
+
+/**
+ * Die Schritte, die in dieser Lage wirklich kommen (für "Einstieg 2 von 4"): ohne Bauen in Stufe 0, ohne
+ * Tagesziele, wenn es noch keine gibt oder die Tafel fehlt (W2-20, einstieg B2).
+ */
+export function schritteFuer(lage = {}) {
+  return REIHENFOLGE.filter((id) => !(id === 'bauen' && lage.ohneBauen) && !(id === 'ziele' && lage.ohneZiele));
 }
 
 export function erledige(e, id) {
@@ -312,6 +212,7 @@ export async function init(game) {
     start() { vorher = 'start'; },
     beenden() { vorher = 'beenden'; },
     schritt: () => null,
+    laeuft: () => false,
   };
   const api = await regelnBereit(game);
   const { THREE } = game;
@@ -439,8 +340,9 @@ export async function init(game) {
   function ziel(id) {
     switch (id) {
       case 'willkommen': {
-        // Kreis um die erste Warteboje, die im Bild liegt
-        const f = freieFlaeche(0);
+        // Kreis um die erste Warteboje, die im Bild liegt, mit Rand: sonst ragt der Kreis halb aus dem Bild
+        // (Handy hochkant, einstieg C1)
+        const f = freieFlaeche(40);
         const bojen = game.landscape?.warteplaetze?.bojen ?? [];
         const anzahl = api.waitSpotCount?.() ?? bojen.length;
         for (const b of bojen.slice(0, anzahl)) {
@@ -494,18 +396,33 @@ export async function init(game) {
       bauenSichtbar: sichtbar(document.getElementById('btn-build')),
       tafelSichtbar: sichtbar(document.querySelector('.hm-tafel > button')),
       // Stufe 1: die Tagesziele kommen erst an Tag ECONOMY.tagesziele.abTag (P95, V02); dann erklärt sie ein Tipp beim ersten Mal
-      ohneZiele: QUER.matches || ersteTageOhneZiele(s),
+      ohneZiele: QUER.matches || ersteTageOhneZiele(s) || !!s.modules?.anfang?.an,
       // Karte oder Baumodus offen: keine neuen Hinweise darüberlegen
       karteOffen: document.body.classList.contains('card-open') || document.body.classList.contains('building'),
       wartet: !!game.anfang?.einstiegWartet?.(),
       ohneBauen: !!s.modules?.anfang,
+      stufe0: !!s.modules?.anfang?.an,
     };
   }
+  let letzteLage = {};
 
   // ---------------------------------------------------------------- Sprechblase
   // Schritt 3 hat zwei Fassungen: Boot fährt noch in die Box, oder fest mit Münze
   let fassung = null;
-  const fassungFuer = (id) => (id === 'muenzen' && !muenzen().length ? 'muenzenUnterwegs' : id);
+  // "Das Boot legt an" nur, solange das zahlende Boot in 3D noch in die Box fährt; liegt es schon fest
+  // (Einstieg abends wiederholt), gilt der normale Münzen-Text (einstieg B4)
+  function bootFaehrtNoch() {
+    const ids = zahlendeIds();
+    return (game.boatAnim?.boats ?? []).some((a) => ids.has(a.id) && !a.moored);
+  }
+  const fassungFuer = (id) => {
+    if (id === 'muenzen') return !muenzen().length && bootFaehrtNoch() ? 'muenzenUnterwegs' : 'muenzen';
+    if (id === 'willkommen' && letzteLage.stufe0) return 'willkommenStufe0';
+    if (id === 'vorab') return letzteLage.wartet ? 'vorabBox' : 'vorabMorgen';
+    return id;
+  };
+  // Vorspulen: wo die Zeit wirklich steht, ob Boote selbst einfahren, Stufe 0 (W2-20, quer C9, barriere B2)
+  const tempoJetzt = () => tempoText({ ort: zeitOrt(), selbst: game.einstellungen?.wert?.('einfahren') !== 'aus', stufe0: !!letzteLage.stufe0 });
   function zeige(id, still = false) {
     const vorher = aktuell;
     aktuell = id;
@@ -521,15 +438,17 @@ export async function init(game) {
     game.meldungen?.wunsch('einstieg', id.startsWith('hinweis:') ? VORRANG.tipp : VORRANG.einstieg);
     const st0 = game.sim?.state;
     const geschenkWeg = !!st0?.modules?.bauen?.geschenk || (st0?.facilities?.wc || 0) > 0 || st0?.stage > 1;
-    const t = id === 'bauen' && geschenkWeg ? TEXTE.bauenOhneGeschenk : TEXTE[fassung] ?? TEXTE[id];
-    const nr = REIHENFOLGE.indexOf(id) + 1;
-    const info = id === 'tempo' || id === 'bauen' || id === 'ziele';
+    const t = id === 'bauen' && geschenkWeg ? TEXTE.bauenOhneGeschenk : id === 'tempo' ? tempoJetzt() : TEXTE[fassung] ?? TEXTE[id];
+    // Gezählt wird, was in dieser Lage wirklich kommt (Stufe 0: vier Schritte, einstieg B2)
+    const reihe = schritteFuer(letzteLage);
+    const nr = reihe.indexOf(id) + 1;
+    const info = id === 'tempo' || id === 'bauen' || id === 'ziele' || id === 'vorab';
     tipp.replaceChildren();
-    const z = document.createElement('div'); z.className = 'zaehler'; z.textContent = `Einstieg ${nr} von ${REIHENFOLGE.length}`;
+    const z = document.createElement('div'); z.className = 'zaehler'; z.textContent = id === 'vorab' ? 'Einstieg' : `Einstieg ${nr} von ${reihe.length}`;
     const h = document.createElement('p'); h.className = 'titel'; h.textContent = t.titel;
     const p = document.createElement('p'); p.textContent = t.text;
     const k = document.createElement('div'); k.className = 'knoepfe';
-    if (id !== 'ziele') {
+    if (id !== 'ziele' && id !== 'vorab') {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'beenden'; b.textContent = 'Einstieg beenden';
       b.addEventListener('click', beenden);
@@ -537,7 +456,7 @@ export async function init(game) {
     }
     if (info) {
       const w = document.createElement('button');
-      w.type = 'button'; w.className = 'weiter'; w.textContent = id === 'ziele' ? 'Los geht’s' : 'Weiter';
+      w.type = 'button'; w.className = 'weiter'; w.textContent = id === 'ziele' ? 'Los geht’s' : id === 'vorab' ? 'Gut' : 'Weiter';
       w.addEventListener('click', () => schritt(id));
       k.append(w);
     }
@@ -549,7 +468,31 @@ export async function init(game) {
     try { game.audio?.sfx?.('hinweis'); } catch { /* Ton ist nicht wichtig */ }
   }
 
+  // Schilder und Ziele im Bild, die die Blase nicht verdecken soll (Rechtecke relativ zum host)
+  function schilderImBild(h) {
+    const out = [];
+    for (const el of document.querySelectorAll('.hm-af:not([hidden]), .hm-af-zeiger:not([hidden]), .hm-stegschild:not([hidden])')) {
+      if (!sichtbar(el)) continue;
+      const r = el.getBoundingClientRect();
+      out.push({ l: r.left - h.left - 4, r: r.right - h.left + 4, t: r.top - h.top - 4, u: r.bottom - h.top + 4 });
+    }
+    // Freie Plätze, auf die das Boot soll (Anlegen, Willkommen): je ein Feld von 50 px
+    if (aktuell === 'anlegen' || aktuell === 'willkommen') {
+      let n = 0;
+      game.scene.traverseVisible((o) => {
+        const pk = o.userData?.pick;
+        if (n >= 6 || pk?.type !== 'berth' || api.platzZustand?.(pk.id) !== 'frei') return;
+        const p = aufBildschirm(o);
+        if (!p) return;
+        n++;
+        out.push({ l: p.x - 25, r: p.x + 25, t: p.y - 25, u: p.y + 25 });
+      });
+    }
+    return out;
+  }
+
   // Blase oben (unter Leiste und Chips) oder unten (über Bauen), je nachdem, wo sie den Kreis nicht verdeckt
+  let gemerkt = null;   // { id, k, t }: Lage der Blase im laufenden Schritt (springt nicht, hoch C8)
   function lege(k) {
     const h = host.getBoundingClientRect();
     const unterkante = (sel) => {
@@ -583,40 +526,56 @@ export async function init(game) {
       const el = document.querySelector(sel);
       if (sichtbar(el)) unten = Math.min(unten, el.getBoundingClientRect().top - h.top - 12);
     }
-    // Querformat (flaches Handy): liegt das Ziel links, steht die Blase rechts, sonst links
-    const rechtsStehen = h.height < 500 && k && k.x < h.width * 0.6;
-    let breite = rechtsStehen ? Math.min(300, rechts - 12) : Math.min(360, rechts - 12);
+    // Querformat (flaches Handy): liegt das Ziel links, steht die Blase rechts, sonst links. Ob sie dort den
+    // Kreis oder ein Schild verdeckt, entscheidet unten die Wahl der Lage; die Breite bleibt im Schritt gleich
+    // (vorher schrumpfte sie mit dem fahrenden Boot von Sekunde zu Sekunde, W2-20).
+    const quer = h.height < 500;
+    const rechtsStehen = quer && k && k.x < h.width * 0.6;
+    let breite = quer ? Math.min(300, rechts - 12) : Math.min(360, rechts - 12);
     let links = rechtsStehen ? rechts - breite : null;
-    // Querformat: Die Blase steht ganz neben dem Kreis, nie halb darüber (iPhone quer: wartendes Boot
-    // knapp links der Mitte lag sonst halb unter der rechten Blase). Lieber etwas schmaler auf der
-    // gewohnten Seite (rechts, dort liegen selten die Stege), sonst links daneben.
-    if (h.height < 500 && k && !nebenSeite) {
-      const frei = { rechts: rechts - (k.x + k.w / 2 + 10), links: k.x - k.w / 2 - 10 - 12 };
-      const deckt = (lx, b) => k.x + k.w / 2 > lx - 6 && k.x - k.w / 2 < lx + b + 6;
-      if (deckt(links ?? 12, breite)) {
-        const seite = rechtsStehen ? (frei.rechts >= 220 ? 'rechts' : frei.links >= 220 ? 'links' : null)
-          : (frei.links >= 220 ? 'links' : frei.rechts >= 220 ? 'rechts' : null);
-        if (seite) {
-          breite = Math.min(breite, frei[seite]);
-          links = seite === 'rechts' ? rechts - breite : null;
-        }
-      }
-    }
     if (nebenSeite) {
       links = seite + 10;
       breite = Math.min(rechtsStehen ? 300 : 360, rechts - links - 10);
     }
     tipp.style.width = `${Math.round(breite)}px`;
-    tipp.style.left = links != null ? `${Math.round(links)}px` : '';
     // Handy: immer die Kurzfassung, damit der Hafen frei bleibt
     tipp.classList.toggle('eng', h.width < 600 || h.height < 560);
     let hoehe = tipp.offsetHeight;
+    // Lage wählen (W2-20): oben oder unten, im flachen Querformat auch links oder rechts. Die Blase meidet den
+    // Kreis, die Schilder im Hafen (Stufe 0: Planke, Rudern, Kaufen, Steg-Zeiger; Stegschilder) und die freien
+    // Plätze, um die es geht (W2-19: Blase quer über dem Steg-Schild). Sie springt nicht hin und her, solange
+    // derselbe Schritt läuft (hoch C8): Ein Wechsel muss deutlich besser sein und frühestens nach 1,5 s kommen.
+    const hindernisse = schilderImBild(h);
+    const flaeche = (lx, y, b, hh, r) => Math.max(0, Math.min(lx + b, r.r) - Math.max(lx, r.l)) * Math.max(0, Math.min(y + hh, r.u) - Math.max(y, r.t));
+    const ringRect = k ? { l: k.x - k.w / 2 - 6, r: k.x + k.w / 2 + 6, t: k.y - k.h / 2 - 6, u: k.y + k.h / 2 + 6 } : null;
+    const kosten = (c) => {
+      const b = tipp.offsetWidth || breite;
+      let w = ringRect ? flaeche(c.lx, c.y, b, hoehe, ringRect) * 50 : 0;
+      for (const r of hindernisse) w += flaeche(c.lx, c.y, b, hoehe, r);
+      return w;
+    };
+    const kandidaten = [];
+    const xs = [links];
+    if (h.height < 500 && !nebenSeite) xs.push(links == null ? rechts - breite : null);
+    const yU0 = Math.max(oben, unten - hoehe);
+    for (const x of xs) for (const [seiteY, y0] of [['oben', oben], ['unten', yU0]]) kandidaten.push({ x, lx: x ?? 12, y: y0, seiteY });
+    const schluessel = (c) => `${c.x == null ? 'l' : 'r'}|${c.seiteY}`;
+    const jetzt = performance.now();
+    let wahl = null;
+    for (const c of kandidaten) { c.w = kosten(c); if (!wahl || c.w < wahl.w) wahl = c; }
+    const alt = gemerkt && gemerkt.id === aktuell ? kandidaten.find((c) => schluessel(c) === gemerkt.k) : null;
+    if (alt && wahl !== alt) {
+      // Bleiben, solange die alte Lage den Kreis nicht verdeckt und der Wechsel kaum etwas bringt oder zu früh käme
+      const ringFrei = !ringRect || flaeche(alt.lx, alt.y, tipp.offsetWidth || breite, hoehe, ringRect) === 0;
+      if ((ringFrei && alt.w - wahl.w < 4000) || jetzt - gemerkt.t < 1500) wahl = alt;
+    }
+    if (!gemerkt || gemerkt.id !== aktuell || gemerkt.k !== schluessel(wahl)) gemerkt = { id: aktuell, k: schluessel(wahl), t: jetzt };
+    links = wahl.x;
+    tipp.style.left = links != null ? `${Math.round(links)}px` : '';
     const lx = links ?? 12;
     const trifft = (y) => k && k.y + k.h / 2 > y - 6 && k.y - k.h / 2 < y + hoehe + 6 && k.x + k.w / 2 > lx && k.x - k.w / 2 < lx + tipp.offsetWidth;
     const deckung = (y) => (k ? Math.max(0, Math.min(k.y + k.h / 2, y + hoehe) - Math.max(k.y - k.h / 2, y)) : 0);
-    const yUnten = Math.max(oben, unten - hoehe);
-    let y = oben;
-    if (trifft(oben) && deckung(yUnten) < deckung(oben)) y = yUnten;
+    let y = wahl.y;
     // Verdeckt die Blase oben wie unten das Ziel (kleines Handy), reicht die Kurzfassung
     if (trifft(y)) {
       tipp.classList.add('eng');
@@ -641,6 +600,8 @@ export async function init(game) {
   // ---------------------------------------------------------------- Ablauf
   function schritt(id) {
     const e = einstiegState(st());
+    // Vorab-Blase (abends oder Stufe 0 ohne Box): gesehen, der Einstieg selbst wartet weiter
+    if (id === 'vorab') { e.vorab = true; if (aktuell === 'vorab') zeige(null); return; }
     const warFertig = e.fertig;
     erledige(e, id);
     if (id === aktuell) zeige(null);
@@ -655,14 +616,20 @@ export async function init(game) {
     game.emit('einstieg:ende', {});
   }
 
-  // Während Willkommen und Anlegen fahren wartende Boote nicht von selbst ein (sim.selfEnter),
-  // damit der Spieler das erste Boot wirklich selbst einweisen kann. Danach wieder freigeben.
+  // Während Willkommen und Anlegen fährt das erste wartende Boot (und das im Kreis) nicht von selbst ein
+  // (sim.selfEnter), damit der Spieler es wirklich selbst einweisen kann. Danach wieder freigeben.
+  // Nur diese beiden: Weitere Boote fahren wie sonst ein; das zählt nicht als Anlegen des Spielers (W2-20,
+  // einstieg B1), so stauen sich bei 8x ohne Eingabe nicht alle Boote des Tages an den Bojen.
   const gehalten = new Set();
   function halte(an) {
     if (!api.holdBoat) return;
     if (an) {
+      const ids = new Set();
+      const erstes = api.waitingBoats()[0];
+      if (erstes) ids.add(erstes.id);
+      if (k?.obj?.userData?.pick?.type === 'boat') ids.add(bootNr(k.obj.userData.pick));
       // Auch die Geduld ruht: Wer den Text noch liest, soll das erste Boot nicht wegfahren sehen
-      for (const b of api.waitingBoats()) if (!gehalten.has(b.id)) { api.holdBoat(b.id, true, { geduld: false }); gehalten.add(b.id); }
+      for (const id of ids) if (!gehalten.has(id)) { api.holdBoat(id, true, { geduld: false }); gehalten.add(id); }
     } else if (gehalten.size) {
       for (const id of gehalten) if (id !== api.selected) api.holdBoat(id, false);
       gehalten.clear();
@@ -697,6 +664,17 @@ export async function init(game) {
   // unter dem Rand). Einmal pro Schritt: liegt der nächste freie Platz außerhalb, fährt die Kamera
   // auf die Mitte zwischen beiden.
   let gerahmt = false;
+  // Hat die Kamera für Boot und Steg herausgezoomt, fährt sie zur Münze wieder so nah wie vorher (W2-20:
+  // sonst blieb das Boot in der Box winzig, die Münze am Handy kaum zu treffen)
+  let zoomZurueck = null;
+  function zurMuenze() {
+    if (zoomZurueck == null || ziehen || !game.camera?.flyTo) return;
+    const m = muenzen()[0];
+    if (!m) return;
+    const p = m.getWorldPosition(new THREE.Vector3());
+    game.camera.flyTo(p.x, p.z, zoomZurueck);
+    zoomZurueck = null;
+  }
   function rahmeBootUndPlatz() {
     const boot = sichtbaresBoot();
     if (!boot || ziehen || game.paused || !game.camera?.flyTo) return;
@@ -727,7 +705,74 @@ export async function init(game) {
     const noetig = Math.max(Math.abs(bp.x - mx), Math.abs(bp.z - mz) * seite) * 1.5 + 20;
     const breite = Number.isFinite(cam.viewWidth) && noetig > cam.viewWidth
       ? Math.min(noetig, cam.viewWidth * 2.2) : undefined;
+    if (breite) zoomZurueck = cam.viewWidth;
     cam.flyTo((bp.x + mx) / 2, (bp.z + mz) / 2, breite);
+  }
+
+  // Erste Warteboje und der nächste freie Platz in ein Bild (einmal je Willkommen)
+  let bojenFlug = false;
+  function zuBojeUndSteg() {
+    if (bojenFlug || ziehen || !game.camera?.flyTo) return;
+    const bojen = game.landscape?.warteplaetze?.bojen ?? [];
+    const b = bojen[0];
+    if (!b) return;
+    bojenFlug = true;
+    let platz = null;
+    game.scene.traverseVisible((o) => {
+      const pk = o.userData?.pick;
+      if (pk?.type !== 'berth' || api.platzZustand?.(pk.id) !== 'frei') return;
+      const w = o.getWorldPosition(new THREE.Vector3());
+      const d = Math.hypot(w.x - b.x, w.z - b.z);
+      if (!platz || d < platz.d) platz = { d, w };
+    });
+    const cam = game.camera;
+    if (!platz) { cam.flyTo(b.x, b.z); return; }
+    const seite = (cam.screenW || 1) / (cam.screenH || 1);
+    // Beide mit Rand ins Bild: Breite aus dem Abstand, am Handy hochkant zählt die Höhe
+    const breite = Math.max(Math.abs(b.x - platz.w.x), Math.abs(b.z - platz.w.z) * seite) * 1.6 + 24;
+    let w = Number.isFinite(cam.viewWidth) ? Math.max(breite, Math.min(cam.viewWidth, breite * 1.4)) : breite;
+    let mx = (b.x + platz.w.x) / 2, mz = (b.z + platz.w.z) / 2;
+    // Flaches Querformat: Die Blase steht links über einem guten Drittel des Bildes. Boje und Box rücken in den
+    // freien Teil rechts daneben, sonst lag die Blase über Box und Steg-Schild (W2-19/W2-20, Handy quer)
+    if (QUER.matches && cam.camera && cam.screenW) {
+      const rechts = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.camera.quaternion);
+      rechts.y = 0;
+      if (rechts.lengthSq() > 1e-6) {
+        rechts.normalize();
+        // Bildschirm-x (relativ zur Mitte) von Boje und Platz; beide (mit ihren Schildern, rund 60 px) rechts der
+        // Blase, aber nicht über den rechten Rand hinaus. Passt der Abstand nicht in den freien Teil, zoomt sie heraus.
+        const blaseRechts = 12 + Math.min(300, cam.screenW * 0.45) + 60;
+        const frei = Math.max(120, cam.screenW - blaseRechts - 50);
+        const abstandM = Math.abs((b.x - platz.w.x) * rechts.x + (b.z - platz.w.z) * rechts.z);
+        if (abstandM / (w / cam.screenW) > frei) w = Math.min(abstandM / frei * cam.screenW, (cam.viewWidth || w) * 2.2);
+        const mpp = w / cam.screenW;
+        const u = [b, platz.w].map((q) => ((q.x - mx) * rechts.x + (q.z - mz) * rechts.z) / mpp);
+        const halb = cam.screenW / 2;
+        const verschieben = Math.max(0, Math.min(blaseRechts - halb - Math.min(...u), halb - 50 - Math.max(...u)));
+        mx -= rechts.x * verschieben * mpp;
+        mz -= rechts.z * verschieben * mpp;
+      }
+    }
+    cam.flyTo(mx, mz, w);
+  }
+
+  // Schilder, die über dem Kreis liegen, treten zurück (CSS .hm-einstieg-zurueck); sonst wieder normal
+  const zurueck = new Set();
+  function schilderZurueck(an) {
+    const neu = new Set();
+    if (an && k && !ring.hidden) {
+      const h = host.getBoundingClientRect();
+      const l = k.x - k.w / 2 + h.left, r = k.x + k.w / 2 + h.left, t = k.y - k.h / 2 + h.top, u = k.y + k.h / 2 + h.top;
+      for (const el of document.querySelectorAll('.hm-af, .hm-af-zeiger, .hm-stegschild')) {
+        if (el.hidden) continue;
+        const q = el.getBoundingClientRect();
+        if (q.width > 0 && q.left < r && q.right > l && q.top < u && q.bottom > t) neu.add(el);
+      }
+    }
+    for (const el of zurueck) if (!neu.has(el)) el.classList.remove('hm-einstieg-zurueck');
+    for (const el of neu) el.classList.add('hm-einstieg-zurueck');
+    zurueck.clear();
+    for (const el of neu) zurueck.add(el);
   }
 
   function setzeKreis() {
@@ -854,30 +899,38 @@ export async function init(game) {
       halte(false);
       if (aktuell && !aktuell.startsWith('hinweis:')) { zeige(null); game.emit('einstieg:ende', {}); }   // auch beim Ende nach Tagesziele oder nach einem Spieltag
       k = null;
+      if (zurueck.size) schilderZurueck(false);
       if (e) hinweisTakt(e);
       return;
     }
     const l = lage();
+    letzteLage = l;
     const id = naechsterSchritt(e, l);
-    halte(!e.erledigt.includes('anlegen'));
+    halte(!e.erledigt.includes('anlegen') && !l.wartet);
+    // Stufe 0 (und jede Lage, in der keine Warteboje im Bild ist): Die Kamera fährt einmal weich auf Steg und
+    // Bojen, bevor die Blase von den gelben Bojen spricht (W2-20, einstieg A2)
+    if (id === 'willkommen' && id !== aktuell && !ziel('willkommen')) zuBojeUndSteg();
     // Kein wartendes Boot frei im Bild (noch draußen oder hinter einem Schild): Kamera hinfahren
     const sucheBoot = (id === 'willkommen' && l.willkommenSek >= WILLKOMMEN_SEK)
       || (!id && e.erledigt.includes('willkommen') && !e.erledigt.includes('anlegen') && !l.abend);
     if (sucheBoot && !l.bootImBild) zumBoot(new Set(api.waitingBoats().map((b) => b.id)));
     // Wer schon vorspult, kennt die Zeitsteuerung: der Hinweis würde nur kurz aufblitzen
     if (id === 'tempo' && (game.speed || 1) > 1) { schritt('tempo'); return; }
-    if (id !== aktuell) { zeige(id); fluege = 0; gerahmt = false; }
+    if (id !== aktuell) { zeige(id); fluege = 0; gerahmt = false; gemerkt = null; }
     else if (id && fassungFuer(id) !== fassung) zeige(id, true);   // Boot ist fest: Text ohne neuen Ton tauschen
     if (id === 'anlegen' && !gerahmt) rahmeBootUndPlatz();
     k = id ? ziel(id) : null;
-    if (!id) return;
+    if (!id) { if (zurueck.size) schilderZurueck(false); return; }
     if (id === 'muenzen' && !k) zumBoot(zahlendeIds());
+    if (id === 'muenzen') zurMuenze();
     // Ist die Bootskarte offen, sagt sie selbst, was zu tun ist; der Text würde nur die Stege verdecken
     // Beim Bauen führt das Baumenü selbst (Vorschau, Kaufknopf): die Blase wartet auf allen Geräten, bis es zu ist
     const bauOffen = document.body.classList.contains('building');
     tipp.hidden = ziehen || bauOffen || (id === 'anlegen' && document.body.classList.contains('card-open')) || !darf();
     ring.hidden = !k || ziehen || bauOffen || !darf();
     if (k) setzeKreis();
+    // Nur bei Münze und Anlegen: dort ist der Kreis selbst das Ziel eines Tipps
+    schilderZurueck(id === 'muenzen' || id === 'anlegen');
     if (!tipp.hidden) lege(k);
   }
 
@@ -912,8 +965,12 @@ export async function init(game) {
   }
 
   game.on('meldungen:wechsel', () => { if (!tipp.hidden && !darf()) { tipp.hidden = true; ring.hidden = true; } });
-  game.on('sim:moored', () => schritt('anlegen'));
-  game.on('sim:collected', () => schritt('muenzen'));
+  // Nur das eigene Einweisen zählt (Ziehen, Antippen: hand; "Einfahren lassen": byHand). Fährt ein Boot von selbst
+  // ein (8x ohne Eingabe, volle Bojen), bleibt der Schritt stehen und zeigt aufs nächste wartende Boot (einstieg B1).
+  game.on('sim:moored', (d = {}) => { if (d.hand || st()?.boats?.[d.boatId]?.byHand) schritt('anlegen'); });
+  // Ebenso beim Liegegeld: nur die selbst eingestrichene Münze oder "Kassieren", nicht Büro, Rundgang oder Nacht
+  game.on('sim:collected', (d = {}) => { if (d.hand) schritt('muenzen'); });
+  document.getElementById('btn-collect')?.addEventListener('click', () => { if (aktuell === 'muenzen') schritt('muenzen'); });
   document.getElementById('btn-build')?.addEventListener('click', () => { if (aktuell === 'bauen') schritt('bauen'); });
   game.on('ui:tow', () => { ziehen = true; });
   game.on('ui:tow-end', () => { ziehen = false; });
@@ -922,9 +979,15 @@ export async function init(game) {
   window.addEventListener('pointercancel', () => { ziehen = false; }, true);
 
   Object.assign(schnittstelle, {
-    start() { st().modules ||= {}; const alt = st().modules.einstieg?.hinweise ?? []; st().modules.einstieg = { fertig: false, erledigt: [], hinweise: alt }; zeige(null); takt('bild'); },
+    // neu: Einstieg wiederholen. Der Tag zählt erst ab dem ersten Boot im Bild; abends oder in Stufe 0 ohne Box sagt
+    // eine Blase, wann es losgeht (einstieg B4). Die Kamerafahrt zu den Bojen darf noch einmal kommen.
+    start() { st().modules ||= {}; const alt = st().modules.einstieg?.hinweise ?? []; st().modules.einstieg = { fertig: false, erledigt: [], hinweise: alt, neu: true, v2: true, v3: true }; bojenFlug = false; zeige(null); takt('bild'); },
     beenden,
     schritt: () => aktuell,
+    laeuft: () => {
+      const e = st()?.modules?.einstieg;
+      return !!e && !e.fertig && !game.anfang?.einstiegWartet?.();
+    },
   });
   game.einstieg = schnittstelle;
   if (vorher) schnittstelle[vorher]();

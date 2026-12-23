@@ -163,7 +163,10 @@ export function init(game) {
 
   const st = () => game.sim?.state ?? null;
   const boote = () => game.boatAnim?.boats ?? [];
+  // Während des Einstiegs keine zweite Aufforderung (W2-20, einstieg B5): laeuft() gilt vom Start bis zum Ende,
+  // auch in dem Augenblick zwischen zwei Schritten (schritt() ist dort kurz null, das Tau kam genau dann)
   const einstiegLaeuft = () => {
+    if (game.einstieg?.laeuft) return game.einstieg.laeuft();
     const s = game.einstieg?.schritt?.();
     return !!s && !String(s).startsWith('hinweis:');
   };
@@ -334,6 +337,20 @@ export function init(game) {
     const a = aufSchirm(p.x, p.y, p.z), b = aufSchirm(p.x + 1, p.y, p.z);
     return a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
   }
+  // Flächen, unter denen ein Symbol nicht stehen darf (W2-20, s23 B6): Meldeplatz und Funk-Karte (auch wenn sie
+  // durchlässig geschaltet sind), Bootskarte, Leisten und Knopfspalten. Einmal je Prüfung gemessen.
+  let deckFlaechen = [];
+  function deckenMessen() {
+    const r = rr ?? ebene.getBoundingClientRect();
+    deckFlaechen = [];
+    for (const el of document.querySelectorAll('#hm-meldeplatz > *, #hm-funk, #card, #hud-top, #hm-seite > *, #hm-zeit, #btn-build, #btn-collect, .hm-tipp')) {
+      if (el.hidden || el.classList?.contains('hm-meldeplatz-zahl')) continue;
+      const q = el.getBoundingClientRect();
+      if (!(q.width > 0 && q.height > 0) || getComputedStyle(el).visibility === 'hidden') continue;
+      deckFlaechen.push({ l: q.left - r.left, t: q.top - r.top, r: q.right - r.left, u: q.bottom - r.top });
+    }
+  }
+  const ueberDeckflaeche = (l, t, r, u) => deckFlaechen.some((d) => l < d.r && r > d.l && t < d.u && u > d.t);
   function bedienelement(x, y) {
     const r = rr ?? ebene.getBoundingClientRect();
     const e = document.elementFromPoint(r.left + x, r.top + y);
@@ -367,7 +384,7 @@ export function init(game) {
     const jetzt = performance.now();
     rc = null; rr = null;
     const pruefen = jetzt - pruefT > ZWISCHEN_MS;
-    if (pruefen) { pruefT = jetzt; neueSuchen(); }
+    if (pruefen) { pruefT = jetzt; neueSuchen(); if (angebote.size) deckenMessen(); }
     const alle = new Set(boote());
     // Zwei Angebote dicht nebeneinander (Nachbarboxen, weit weg gezoomt): nur eins zeigen, sonst liegen
     // Knopf und Text übereinander. Das zweite kommt, sobald das erste angenommen oder fest ist.
@@ -381,8 +398,15 @@ export function init(game) {
       // Symbol über dem Platz am Steg
       const s = aufSchirm(a.punkt.x, a.punkt.y + 1.3, a.punkt.z);
       const gross = pxProMeter(a.punkt) >= 2;
-      const drin = !!s && s.x > 8 && s.y > 8 && s.x < (rr?.width ?? 0) - 8 && s.y < (rr?.height ?? 0) - 8;
-      if (pruefen) a.verdeckt = drin && (bedienelement(s.x, s.y) || bedienelement(s.x, s.y - 18) || bedienelement(s.x, s.y + 18));
+      // Der ganze Knopf (44 px) liegt im Bild, nicht nur seine Mitte (anlegen C2: am Rand halb abgeschnitten)
+      const drin = !!s && s.x > 26 && s.y > 26 && s.x < (rr?.width ?? 0) - 26 && s.y < (rr?.height ?? 0) - 26;
+      const mitText = !!a.knopf.querySelector('.hm-fm-text')?.textContent;
+      if (pruefen) {
+        a.verdeckt = drin && (bedienelement(s.x, s.y) || bedienelement(s.x, s.y - 18) || bedienelement(s.x, s.y + 18)
+          || ueberDeckflaeche(s.x - 22, s.y - 22, s.x + 22, s.y + (mitText ? 62 : 22)));
+      }
+      // Text unter dem Knopf im Bild halten (anlegen C2: "eine annehmen" am linken Rand)
+      if (mitText && s) textImBild(a.knopf, s.x, rr?.width ?? 0);
       const frei = !!s && !gezeigt.some((q) => Math.abs(q.x - s.x) < 110 && Math.abs(q.y - s.y) < 70);
       const zeigen = drin && gross && !a.verdeckt && !verborgen() && frei;
       if (zeigen) gezeigt.push(s);
@@ -397,6 +421,16 @@ export function init(game) {
       figurBewegen(a, jetzt);
     }
   });
+
+  function textImBild(knopf, x, breite) {
+    const t = knopf.querySelector('.hm-fm-text');
+    const w = t.offsetWidth || 0;
+    if (!w || !breite) return;
+    const halb = w / 2;
+    const dx = x - halb < 4 ? 4 - (x - halb) : x + halb > breite - 4 ? breite - 4 - (x + halb) : 0;
+    const soll = `translateX(calc(-50% + ${Math.round(dx)}px))`;
+    if (t.style.transform !== soll) t.style.transform = soll;
+  }
 
   // Festmacher: taucht mit kleinem Federn auf, hüpft beim Fangen, lehnt sich bei jeder Leine zurück,
   // hüpft am Ende noch einmal und schrumpft dann weg. Alles in echter Zeit (auch bei 8x sichtbar).

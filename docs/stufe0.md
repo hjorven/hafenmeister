@@ -28,6 +28,7 @@ Nach Stufe 0: Der Bollerwagen bleibt das Hafenbüro, bis die Bude des Hafenmeist
 - Die Begrüßung liegt nie über den Schildern: oben unter Statuszeile und Zielbrett, am Handy quer rechts neben dem Hafen. Wird sie zu niedrig, rollt der Text, "Los geht's" bleibt sichtbar (`grussLegen()` in `features/anfang.js`).
 - Solange sie steht, ist das Spiel angehalten (nur wenn es vorher lief) und alle anderen Meldungen warten: `ui/meldungen.js` zählt `.hm-af-gruss` wie die Feier (gleiche Meldungsart, das Meldungsbudget bleibt).
 - Schließen: "Los geht's", Enter, Esc, Leertaste, Tipp daneben oder auf ein Schild (das Schild tut dann gleich, was es sagt).
+- Erstes Gastboot (W2-20): Jede gekaufte Box bringt noch heute einen Gast, wenn für heute niemand mehr geplant ist und das Ankunftsfenster noch offen ist (`gastBestellen`, Spielzufall über `sim.rollBoat`, Ankunft nach `gastboote.vorZiehen` s). Vorher kam das erste Gastboot erst am nächsten Morgen. Balancing (`node tools/balance.mjs --stufe0`, Median): geschickt fertig nach 20 statt 22,1 min, gemütlich 23,1 statt 25 min, Geld bei Stufe 1 gemütlich 114 statt 153 €; Ziel V28 (20 bis 30 min) bleibt.
 - Gastboote: Eine Box zählt als belegt, solange ihr Gast noch ablegt (`state.leaving`, `sim.isFree`); vorher kam am Morgen ein Boot zu viel herein und fuhr wieder weg. In Stufe 0 haben Gastboote keine Wünsche (Hook `arrival`), weil es kein Baumenü gibt.
 
 ## Geld bei Stufe 1 (W2-19, wirtschaft C2)
