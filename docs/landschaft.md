@@ -216,8 +216,12 @@ Straßendamm parallel mit totem Wasser dazwischen.
 - `natur().landigOhneBauten(px, py)`: Land vor allen Dämmen und Aufschüttungen, für die Durchlassplanung.
 - `durchlaesse(stufe)` (gelaende.js): vergleicht auf einem 8er-Raster, welches Wasser vor dem Bau von der offenen
   See erreichbar war und jetzt nicht mehr. Jede abgeschnittene Fläche ab 1.300 m² bekommt einen geraden Durchlass
-  (halbe Breite 6, mindestens 0,35 m tief) quer durch den Damm, nie durch die Läden (Stufe 7), den Schiffslift
-  (Stufe 9) oder Anlagenflächen. Bis zu vier Runden.
+  (halbe Breite 6, mindestens 0,35 m tief) quer durch den Damm, nie längs unter der Landstraße, möglichst nicht
+  durch die Läden (Stufe 7), den Schiffslift (Stufe 9) oder Anlagenflächen. Bis zu vier Runden, ab Stufe 0.
+  Passt kein offener Durchlass (länger als 72 oder nicht nur durch Aufgeschüttetes), verbindet ein Rohr unter dem
+  Gelände (`rohrDurchlaesse(stufe)`, Mauerköpfe an beiden Enden). Raster x -640 bis 640, y -480 bis 480, Mitten
+  bei 4 mod 8 wie im Prüfwerkzeug. Ergebnis 23.12.2026: 600 Fälle (Küste 1-5, Seeds 1-40, Stufe 1/5/7) vorher
+  385 mit Fund, jetzt 0.
 - `bruecken(stufe, region)` liefert Straßenbrücken und Durchlassbrücken (`{ id, a, b, breite, art }`),
   `brueckenHoehe(b, …)` ihre Deckhöhe. Gebaut werden sie in `bruecken.js` (Deck, Geländer, Pfeiler alle 12 m),
   Wege darüber stehen in `wegeNetz` als `bruecke-<id>`.
