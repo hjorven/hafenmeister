@@ -1056,8 +1056,7 @@ export function warteplaetze(stufe, region) {
     ankerbereiche.push({ id: 'reede-anker', px: 355, py: 392, radius: 62, groesse: 'L' });
   } else {
     reihe('reede-', 246, 304, 14, 9, 8, 'L');
-    // näher an der Einfahrt
-    ankerbereiche.push({ id: 'reede-anker', px: 330, py: 400, radius: 54, groesse: 'L' });
+    ankerbereiche.push({ id: 'reede-anker', px: 360, py: 440, radius: 60, groesse: 'L' });
     ankerbereiche.push({ id: 'reede-gross', px: 30, py: 440, radius: 85, groesse: 'XL' });
   }
   const welt = (o) => ({ ...o, x: o.px * PLAN_M, z: -o.py * PLAN_M, ...(o.radius ? { radiusM: o.radius * PLAN_M } : {}) });

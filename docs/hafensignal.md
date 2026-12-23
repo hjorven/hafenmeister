@@ -44,7 +44,7 @@ Wer nicht durch die Einfahrt muss (Umlegen im Hafen, Boote zu Bojen und Ankerpl�
 | Einfahrt und "muss das Boot hindurch?" | [bootsansicht/fahrwasser-karte.js](../web/js/render/bootsansicht/fahrwasser-karte.js) `game.fahrwasser.einfahrt`, `game.fahrwasser.durchEinfahrt(boot, ziel)` |
 
 | Bewertung der Reede-Gäste | [regeln/hafengeld.js](../web/js/regeln/hafengeld.js) `chargeFee` (mit `ctx.aufReede`), `reedeFest`, `reedeBewertung` (Hook 'rating'); Gästebuch-Grund `reede` in [ui/gaestebuch-daten.js](../web/js/ui/gaestebuch-daten.js) |
-| Lage der Reede | [render/landschaft/gelaende.js](../web/js/render/landschaft/gelaende.js) `warteplaetze`: ab Stufe 5 acht Bojen `reede-1..8` östlich der Rinne, Ankerfeld `reede-anker` um Planpunkt (330, 400), Radius 54 (125 m vor der Einfahrt), Großschiff-Reede `reede-gross` (30, 440) |
+| Lage der Reede | [render/landschaft/gelaende.js](../web/js/render/landschaft/gelaende.js) `warteplaetze`: ab Stufe 5 acht Bojen `reede-1..8` östlich der Rinne, Ankerfeld `reede-anker` um Planpunkt (360, 440), Radius 60, Großschiff-Reede `reede-gross` (30, 440) |
 
 Schnittstelle `game.hafensignal`: `aktiv()`, `einlaufen(boot, ziel, { bereit })`, `ablegen(boot)`, `drinnen(boot)`, `zustand`, `farbe`, `vorrang(id)`, `abmelden(boot)`, `oeffnen(id, { hand })`, `schliessen()`. Ereignis `'hafensignal:farbe' { farbe, grund }` bei jedem Wechsel.
 
@@ -119,7 +119,7 @@ Zeitraffer-Stichprobe (`lauf.cjs`, Stufe 5 bis Stufenziel 6 und Stufe 7 drei Tag
 
 Ausprobiert und verworfen:
 
-- Wartebojen in zwei Reihen direkt neben der Rinne vor der Ostmole: grün 27 statt 35 %, Ein- und Auslaufende drehen dort hindurch. Die Bojen bleiben, nur das Ankerfeld rückt näher (125 statt 155 m).
+- Wartebojen in zwei Reihen direkt neben der Rinne vor der Ostmole: grün 27 statt 35 %, Ein- und Auslaufende drehen dort hindurch. Die Bojen bleiben. Ein näheres Ankerfeld (125 statt 155 m) lag im Anlauf zur Einfahrt: Boote zu einer Box blieben dort im Gedränge der Ankernden hängen (Stirnplatz-Test im PR-Check rot), darum bleibt es, wo es war.
 - Eigener schneller Ablegetakt für die Reede (3 s): mehr Stau, grün 16 bis 22 %.
 - Räumphase vor der Einlauf-Phase: Rot "auslaufen" 65 bis 85 %.
 - Liegegeld erst beim Festmachen, Reede-Gäste zahlen nur Bojengeld: halbiert die Einnahmen in Stufe 5 (8.100 statt 13.400 € in 300 s bei 8x), weil weiter rund die Hälfte der Gäste ab Stufe 5 nie in die Box kommt.
