@@ -34,7 +34,19 @@ test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page,
     const { boot, platz } = await h.jsonValue();
     await page.evaluate(() => { window.hafenmeister.speed = 3; });
     // fest am zugewiesenen Platz (nicht erst an der Warteboje, an der es vorher kurz festmachen kann)
-    await page.waitForFunction(([id, p]) => { const a = window.hafenmeister.boatView.boot(id); return a?.moored && a.berth?.id === p; }, [boot, platz], { timeout: 240_000, polling: 200 });
+    const start = await page.evaluate(() => window.hafenmeister.time);
+    await page.waitForFunction(([id, p]) => { const a = window.hafenmeister.boatView.boot(id); return a?.moored && a.berth?.id === p; }, [boot, platz], { timeout: 240_000, polling: 200 })
+      .catch(async (err) => {
+        const lage = await page.evaluate(({ id, start }) => {
+          const g = window.hafenmeister, a = g.boatView.boot(id), b = g.sim.state.boats[id];
+          return { anim: a ? { state: a.state, task: a.task?.constructor?.name, x: Math.round(a.x), z: Math.round(a.z), berth: a.berth?.id, moored: a.moored,
+            hinderer: a.hinderer ? { id: a.hinderer.id, state: a.hinderer.state, berth: a.hinderer.berth?.id, x: Math.round(a.hinderer.x), z: Math.round(a.hinderer.z),
+              seinHinderer: a.hinderer.hinderer?.id ?? null } : null } : null,
+          sim: b ? { status: b.status, berthId: b.berthId, nights: b.nights } : null, spielzeit: Math.round(g.time - start), speed: g.speed,
+          tag: g.sim.state.day, phase: g.sim.state.phase };
+        }, { id: boot, start });
+        throw new Error(`${err.message}\nBoot ${boot} an ${platz}: ${JSON.stringify(lage)}`);
+      });
     const r = await page.evaluate((id) => {
       const a = window.hafenmeister.boatView.boot(id);
       const d = Math.abs(((a.heading - a.berth.heading) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
