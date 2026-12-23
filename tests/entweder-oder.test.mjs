@@ -41,28 +41,28 @@ test('Erste Wahl: ohne Wintersperre zum vollen Preis; die andere Option ist dann
   const p = R.pruefe(z, 'hafenbad', S(7));
   assert.equal(p.ok, true);
   assert.equal(p.umbau, undefined);
-  assert.equal(p.kosten, 32000);
+  assert.equal(p.kosten, 20000);   // W2-25: wie der Ausbau der Ladenzeile zur Markthalle
   R.bauen(z, 'hafenbad', S(7));
   // Markthalle im Sommer: gesperrt
   const q = R.pruefe(z, 'laeden', S(7));
   assert.equal(q.ok, false);
   assert.deepEqual(q.fehlt, ['Wechsel erst im Winter']);
   assert.equal(q.umbau.id, 'hafenbad');
-  assert.equal(q.kosten, 16000, 'Umbau kostet die Hälfte');
+  assert.equal(q.kosten, 10000, 'Umbau kostet die Hälfte');
   assert.equal(R.bauen(z, 'laeden', S(7)).ok, false);
   assert.equal(z.gebaut.laeden, 1);
   // Im Winter: Umbau für die Hälfte, das Hafenbad weicht
   const r = R.bauen(z, 'laeden', S(7, { winter: true }));
   assert.equal(r.ok, true);
-  assert.equal(r.kosten, 16000);
+  assert.equal(r.kosten, 10000);
   assert.equal(z.gebaut.laeden, 2);
   assert.equal(z.gebaut.hafenbad, undefined);
-  assert.equal(z.bezahlt.laeden, 14000 + 16000);
+  assert.equal(z.bezahlt.laeden, 14000 + 10000);
   // Kreativmodus (immer): jederzeit
   assert.equal(R.pruefe(z, 'hafenbad', S(7, { immer: true })).ok, true);
   // Geld reicht für den halben Preis
-  assert.equal(R.pruefe(z, 'hafenbad', S(7, { winter: true, geld: 16000 })).ok, true);
-  assert.equal(R.pruefe(z, 'hafenbad', S(7, { winter: true, geld: 15999 })).geldFehlt, true);
+  assert.equal(R.pruefe(z, 'hafenbad', S(7, { winter: true, geld: 10000 })).ok, true);
+  assert.equal(R.pruefe(z, 'hafenbad', S(7, { winter: true, geld: 9999 })).geldFehlt, true);
 });
 
 test('Alte Wahlplätze bis Stufe 6 bleiben ohne Wintersperre', () => {
