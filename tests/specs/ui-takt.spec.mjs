@@ -66,7 +66,7 @@ test('Ruhe: Pause und offenes Logbuch zeichnen höchstens 30 Bilder, eine Eingab
   await page.evaluate(() => window.hafenmeister.logbuch.oeffnen());
   const lage = () => page.evaluate(() => {
     const g = window.hafenmeister;
-    return { ruhe: g.ruheBilder, grund: g.grafik.ruheGrund(), logbuch: g.logbuch.offen, koerper: document.body.className };
+    return { ruhe: g.ruheBilder, grund: g.grafik.ruheGrund(), letzte: g.grafik.letzteEingabe(), logbuch: g.logbuch.offen, koerper: document.body.className };
   });
   await expect.poll(async () => { const l = await lage(); return l.ruhe === 30 ? 30 : JSON.stringify(l); }, { timeout: 6000 }).toBe(30);
   await page.evaluate(() => window.hafenmeister.logbuch.schliessen());
