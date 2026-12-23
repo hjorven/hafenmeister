@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "23.12.2026",
-  "commit": "59b2021"
+  "commit": "688d364"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2308,12 +2308,14 @@
    "id": "P123",
    "titel": "Bauen zeigt, was entsteht (W2-16)",
    "inhalt": "Neubauten im Bestätigungsmoment sichtbar, Geist für Zapfsäule und Stufenausbau, Kamera kehrt zurück, Doppelklick nimmt nichts zurück",
-   "thread": "",
+   "thread": "erledigt (PR 588)",
    "welle": 9,
-   "prs": [],
+   "prs": [
+    588
+   ],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5708,22 +5710,22 @@
     "P147"
    ],
    "zaehler": {
-    "erledigt": 3,
+    "erledigt": 4,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 37,
+    "offen": 36,
     "entfaellt": 0,
     "alle": 40
    }
   }
  ],
  "gesamt": {
-  "erledigt": 93,
+  "erledigt": 94,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 52,
+  "offen": 51,
   "entfaellt": 1,
   "alle": 146
  },
@@ -7744,92 +7746,77 @@
  "merges": [
   {
    "datum": "2026-12-23",
-   "titel": "Menschen an Land: Stege A/B mit Landgang, Dienste als Ziele, Besuchertage (W2-07)",
-   "pr": 570,
+   "titel": "Startansicht und gewähltes Boot im Bild (W2-13)",
+   "pr": 585,
    "pakete": []
   },
   {
    "datum": "2026-12-23",
-   "titel": "Tests verlässlich machen (W2-35)",
-   "pr": 567,
+   "titel": "Sturm, Winter und Wetterberichte richtig machen (W2-31)",
+   "pr": 602,
    "pakete": []
   },
   {
    "datum": "2026-12-23",
-   "titel": "Roadmap: Welle 2 der Großschleife als P108 bis P147",
-   "pr": 572,
-   "pakete": [
-    "P108",
-    "P147"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Segeln wie echt (W2-04)",
-   "pr": 568,
-   "pakete": [
-    "P111"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "sim.js in Teile unter web/js/regeln/ zerlegen (W2-02)",
-   "pr": 565,
-   "pakete": [
-    "P109"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Sammelstellen für Welle 2 entschärfen (W2-01)",
-   "pr": 564,
-   "pakete": [
-    "P108"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Arbeitsplan: Welle 2 in 40 Bau-Pakete geschnitten",
-   "pr": 563,
+   "titel": "Zielbrett und Tagesziele: Schilder bleiben stehen, Handgriffe, Ehrenecke (W2-26)",
+   "pr": 597,
    "pakete": []
   },
   {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: P102 Nahbild mit PR 560 und zwei Bildern",
-   "pr": 562,
-   "pakete": [
-    "P102"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Nahbild und Bodenstruktur mit Detailstufen (P102 Teil 1)",
-   "pr": 560,
-   "pakete": [
-    "P102"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Boote nicht über die Westmole und nicht hinter dem Kartenrand über Land",
-   "pr": 556,
+   "datum": "2026-12-23",
+   "titel": "Einstellungen, Lesbarkeit und Barrierefreiheit (W2-23)",
+   "pr": 599,
    "pakete": []
   },
   {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: P98 Stufe 0 mit PR 553 und zwei Bildern",
-   "pr": 561,
+   "datum": "2026-12-23",
+   "titel": "Menschen-Test: Ausnahme nach W2-05 als Restfund Slip-Lücke benennen",
+   "pr": 594,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Bootskarte und Statuszeile am Handy (W2-21)",
+   "pr": 576,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Bauen zeigt, was entsteht (W2-16)",
+   "pr": 588,
    "pakete": [
-    "P98"
+    "P123"
    ]
   },
   {
-   "datum": "2026-12-15",
-   "titel": "P98: Ganz klein anfangen mit Stufe 0 \"Ein Poller am Strand\"",
-   "pr": 553,
-   "pakete": [
-    "P98"
-   ]
+   "datum": "2026-12-23",
+   "titel": "Stufe 0: Randzeiger über Hafenzeichen, Begrüßung mit Strandansicht (W2-19 Folge)",
+   "pr": 593,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Stirnplatz-Test unter CI-Last stabil (W2-35)",
+   "pr": 589,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Anleger verkeilen sich nicht im Becken (Folge W2-09)",
+   "pr": 592,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "?seed= legt den Zufall der Spielregeln fest (W2-35)",
+   "pr": 591,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Tafeln passen quer und auf dem Tablet (W2-22)",
+   "pr": 577,
+   "pakete": []
   }
  ]
 }
