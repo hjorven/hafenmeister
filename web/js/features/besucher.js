@@ -697,7 +697,7 @@ async function start(game) {
     if (aktuell.sichtbar >= grenze) fertig();
   }
   const tierGezeigt = new Set();
-  setInterval(takt, 250);
+  game.uiTakt(() => takt(), { alle: 0.25 });
   game.on('meldungen:wechsel', () => { if (aktuell) box.classList.toggle('zurueck', !game.meldungen.darf(MELDUNG_ID)); });
 
   // ------------------------------------------------------------------ Reiter "Besucher" im Logbuch

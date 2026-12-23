@@ -71,11 +71,12 @@ test('Vorher-Nachher: Bild vom ersten Tag und von heute in der Aufstiegsfeier', 
 
 test('Clip im Fotomodus: Knopf, Aufnahme, früher beenden, Video entsteht', async ({ game, projekt }) => {
   test.skip(projekt !== 'pc' && projekt !== 'handy', 'Aufnahme einmal je Bedienart reicht');
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const { page } = game;
   await page.waitForFunction(() => !!window.hafenmeister?.clip && !!window.hafenmeister.foto, null, { timeout: 30_000 });
   await ohneEinstieg(page);
-  test.skip(!(await page.evaluate(() => window.hafenmeister.clip.geht)), 'Browser kann nicht aufnehmen');
+  // Chromium kann aufnehmen: kein stilles Überspringen (W2-35)
+  expect(await page.evaluate(() => window.hafenmeister.clip.geht), 'Browser kann nicht aufnehmen').toBe(true);
   await page.evaluate(() => window.hafenmeister.foto.an());
   const knopf = page.getByRole('button', { name: /nächsten 15 Sekunden/ });
   await expect(knopf).toBeInViewport();
@@ -84,7 +85,9 @@ test('Clip im Fotomodus: Knopf, Aufnahme, früher beenden, Video entsteht', asyn
   await expect(knopf).toHaveText(/Stopp \d+ s/);
   await page.waitForTimeout(1500);
   await knopf.click();
-  await expect.poll(() => page.evaluate(() => window.hafenmeister.clip._letzter()?.groesse ?? 0), { timeout: 15_000 }).toBeGreaterThan(1000);
+  // Auf einem ausgelasteten Rechner wartet der frühe Stopp, bis genug Bilder im Video sind (CLIP_MIN_BILDER),
+  // spätestens nach den 15 s des Clips. Dann braucht das Speichern noch einen Moment.
+  await expect.poll(() => page.evaluate(() => window.hafenmeister.clip._letzter()?.groesse ?? 0), { timeout: 40_000 }).toBeGreaterThan(1000);
   await expect(knopf).toHaveText('Clip');
   const v = await page.evaluate(() => window.hafenmeister.clip._letzter());
   expect(v.art).toBe('clip');

@@ -216,16 +216,18 @@ export function init(game) {
     return fertig;
   }
 
+  // Lichterkette im gemeinsamen UI-Takt (game.uiTakt, jedes Bild), solange sie brennt (W2-03)
+  let schleifeAus = null;
   function schleife() {
-    if (!laeuft) return;
+    if (!laeuft) { schleifeAus?.(); schleifeAus = null; return; }
     zeichneLicht(performance.now() / 1000);
-    if (an) requestAnimationFrame(schleife);
-    else { laeuft = false; zeichneLicht(0, true); }
+    if (!an) { laeuft = false; schleifeAus?.(); schleifeAus = null; zeichneLicht(0, true); }
   }
   function starteSchleife() {
     if (laeuft) return;
     laeuft = true;
-    requestAnimationFrame(schleife);
+    schleifeAus?.();
+    schleifeAus = game.uiTakt(() => schleife());
   }
 
   function zuenden({ still = false, verzoegert = 0 } = {}) {

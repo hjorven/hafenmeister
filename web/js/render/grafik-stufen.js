@@ -17,8 +17,13 @@ export const GRAFIK_STUFEN = {
   schoen: { titel: 'Schön', pixel: 2, bilder: 0, gelaende: () => 'hoch' },
 };
 const SCHLUESSEL = 'hafenmeister:einstellungen';
-export const DROSSEL = { messenAb: 5, basisBis: 15, fenster: 5, ende: 60, faktor: 1.2, mindestMs: 2 };
+// wiederholen: nach der ersten Minute alle so viele Sekunden noch ein Fenster messen (W2-03, Welle 1 leistung C1:
+// iPhones werden meist erst nach 5 bis 15 Minuten warm); 0 = nur die erste Minute wie bis Welle 1
+export const DROSSEL = { messenAb: 5, basisBis: 15, fenster: 5, ende: 60, faktor: 1.2, mindestMs: 2, wiederholen: 120 };
 export const SCHAUEN_BILDER = 30;
+// Ruhe (W2-03, Welle 1 leistung B4): Pause oder großes Fenster offen, höchstens so viele Bilder; nach einer
+// Eingabe frei Sekunden lang wieder volle Bildrate (der Spieler bewegt die Kamera)
+export const RUHE = { bilder: 30, frei: 2 };
 
 /** Die Stufe, die das Spiel für dieses Gerät vorwählt. */
 export function autoGrafik() {
@@ -59,17 +64,38 @@ export function median(liste) {
 /**
  * Drosselung erkennen (V18), ohne Grafik: bekommt Zeitpunkt (s seit Start) und Bildzeit (ms) jedes Bildes.
  * Liefert true, sobald ein 5-s-Fenster zwischen 15 und 60 s im Median mehr als 20 % (und 2 ms) über der
- * Grundlinie aus Sekunde 5 bis 15 liegt. Nach 60 s oder einem Treffer ist die Messung zu Ende.
+ * Grundlinie aus Sekunde 5 bis 15 liegt. Danach (W2-03) alle r.wiederholen Sekunden noch ein 5-s-Fenster
+ * (120 bis 125 s, 240 bis 245 s, ...) gegen dieselbe Grundlinie. Nach einem Treffer ist die Messung zu Ende,
+ * ohne Wiederholen (wiederholen: 0) auch nach 60 s.
  */
 export function drosselMesser(r = DROSSEL) {
   const basis = [];
   let fenster = [], fensterStart = r.basisBis, grund = 0, fertig = false;
+  let spaet = [], spaetStart = 0;
+  const zuWarm = (m) => m > grund * r.faktor && m - grund > r.mindestMs;
   return {
     get fertig() { return fertig; },
     get grund() { return grund; },
     bild(t, ms) {
       if (fertig) return false;
-      if (t >= r.ende) { fertig = true; return false; }
+      if (t >= r.ende) {
+        if (!(r.wiederholen > 0) || !grund) { fertig = true; return false; }
+        // Spätes Fenster: [k * wiederholen, k * wiederholen + fenster)
+        const k = Math.floor(t / r.wiederholen);
+        const start = k * r.wiederholen;
+        if (spaet.length && spaetStart !== start) {
+          const m = median(spaet);
+          spaet = [];
+          if (zuWarm(m)) { fertig = true; return true; }
+        }
+        if (k >= 1 && t < start + r.fenster) { spaetStart = start; spaet.push(ms); }
+        else if (spaet.length) {
+          const m = median(spaet);
+          spaet = [];
+          if (zuWarm(m)) { fertig = true; return true; }
+        }
+        return false;
+      }
       if (t < r.messenAb) return false;
       if (t < r.basisBis) { basis.push(ms); return false; }
       if (!grund) grund = median(basis) || ms;
@@ -77,7 +103,7 @@ export function drosselMesser(r = DROSSEL) {
         const m = median(fenster);
         fenster = [];
         fensterStart += r.fenster * Math.floor((t - fensterStart) / r.fenster);
-        if (m > grund * r.faktor && m - grund > r.mindestMs) { fertig = true; return true; }
+        if (zuWarm(m)) { fertig = true; return true; }
       }
       fenster.push(ms);
       return false;

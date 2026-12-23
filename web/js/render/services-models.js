@@ -115,6 +115,43 @@ export function flagge(g, x, z, h, c, y0 = LAND_Y) {
   return m;
 }
 
+// Flaggengala ("über die Toppen geflaggt", Welle 1 gross B4): Leine mit bunten Wimpeln über die Punkte
+// [[x, y, z], ...] in lokalen Metern. Anfangs unsichtbar; wehen über flaggenleineWehen(leine, t).
+const GALA_FARBEN = ['#e0604c', '#f2c14e', '#2e5f9e', '#f4f1ea', '#4e9a6b', '#1f2a3d'];
+export function flaggenleine(g, punkte) {
+  const leine = new THREE.Group();
+  leine.name = 'flaggengala';
+  leine.visible = false;
+  leine.userData.nichtSammeln = true;   // wird ein- und ausgeblendet (render/sammler.js lässt es einzeln)
+  const tuch = new THREE.BufferGeometry();
+  tuch.setAttribute('position', new THREE.Float32BufferAttribute([-0.22, 0, 0, 0.22, 0, 0, 0, -0.55, 0], 3));
+  tuch.computeVertexNormals();
+  const mats = GALA_FARBEN.map((c) => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide, flatShading: true }));
+  let k = 0;
+  for (let i = 1; i < punkte.length; i++) {
+    const a = new THREE.Vector3(...punkte[i - 1]), b = new THREE.Vector3(...punkte[i]);
+    const len = a.distanceTo(b), n = Math.max(1, Math.round(len / 0.8));
+    const linie = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, len, 3), new THREE.MeshLambertMaterial({ color: '#2b2a2a' }));
+    linie.position.copy(a).lerp(b, 0.5);
+    linie.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    leine.add(linie);
+    const kurs = Math.atan2(-(b.z - a.z), b.x - a.x);
+    for (let q = 0; q < n; q++) {
+      const w = new THREE.Mesh(tuch, mats[k++ % mats.length]);
+      w.position.copy(a).lerp(b, (q + 0.5) / n);
+      w.rotation.y = kurs;
+      w.userData.phase = k * 0.7;
+      leine.add(w);
+    }
+  }
+  g.add(leine);
+  return leine;
+}
+export function flaggenleineWehen(leine, t) {
+  if (!leine?.visible) return;
+  for (const w of leine.children) if (w.userData.phase != null) w.rotation.x = Math.sin(t * 3 + w.userData.phase) * 0.35;
+}
+
 // Kleiner Bootsrumpf, Bug nach +x, y = Wasserlinie
 export function rumpf(g, len, breite, hoehe, c, x = 0, y = 0, z = 0, ry = 0, deck = FARBE.white) {
   const o = new THREE.Group();
@@ -503,6 +540,24 @@ function seenotretter(stufe, { lage = { x: 224, y: 211 } } = {}) {
     zyl(boot, 0.18, 7, FARBE.white, L * 0.05, 4.4, 0, 6);
     rumpf(boot, 7, 2.4, 1.2, FARBE.orange, -L * 0.35, 1.8, 0);          // Tochterboot in der Heckwanne
   }
+  // Tag der Seenotretter (Welle 1 gross B4): über die Toppen geflaggt, bei der Vorführung eine Wasserfontäne
+  const mastTop = gross ? 11.3 : 4.2;
+  const gala = flaggenleine(boot, [[L * 0.5, gross ? 2.8 : 1.8, 0], [L * 0.05, mastTop, 0], [-L * 0.48, gross ? 2.4 : 1.4, 0]]);
+  const wasserMat = new THREE.MeshLambertMaterial({ color: '#f4fbff', transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+  const strahl = gross ? 14 : 8;
+  const fontaene = new THREE.Mesh(new THREE.ConeGeometry(gross ? 1.6 : 1, strahl, 10, 1, true), wasserMat);
+  fontaene.geometry.translate(0, -strahl / 2, 0);   // Spitze an der Düse, aufgeweitet zum Ende hin
+  fontaene.rotation.z = 2.0;                         // schräg nach vorn oben über den Bug
+  fontaene.position.set(L * 0.2, gross ? 4.4 : 2.6, 0);
+  // Gischtwolke am Ende des Strahls
+  const gischt = new THREE.Mesh(new THREE.SphereGeometry(gross ? 2.4 : 1.4, 10, 6), wasserMat);
+  gischt.position.set(0, -strahl, 0);
+  gischt.scale.set(1, 0.55, 1);
+  fontaene.add(gischt);
+  fontaene.visible = false;
+  fontaene.userData.nichtSammeln = true;
+  boot.add(fontaene);
+  let fontaeneBis = -1;
   boot.userData.fest = true;
   const ruhe = { x: dx, z: dz, ry: (platz.dreh * Math.PI) / 180 };
   boot.position.set(ruhe.x, 0, ruhe.z);
@@ -526,13 +581,19 @@ function seenotretter(stufe, { lage = { x: 224, y: 211 } } = {}) {
   }
   let einsatz = -1;                       // Spielzeit, zu der der Einsatz begann
   let kurs = ruhe.ry;
-  return {
+  const anlage = {
     group: g,
     boot,
     // Bei Sturm (Ereignis 'sturm') laeuft das Rettungsboot aus und kommt zurueck
     einsatz(t) { einsatz = t; },
+    // Tag der Seenotretter (render/services-wirkung.js): Flaggengala an/aus, Vorführung mit Fontäne
+    gala(an) { gala.visible = !!an; },
+    vorfuehrung(t, dauer = 16) { einsatz = t; fontaeneBis = t + dauer; },
     update(dt, t) {
       wehen(fl, t);
+      flaggenleineWehen(gala, t);
+      fontaene.visible = t < fontaeneBis;
+      if (fontaene.visible) fontaene.scale.set(1, 0.85 + Math.sin(t * 9) * 0.15, 1);
       let p = 0, raus = true;
       if (einsatz >= 0) {
         const e = (t - einsatz) / 40;
@@ -553,6 +614,8 @@ function seenotretter(stufe, { lage = { x: 224, y: 211 } } = {}) {
       boot.rotation.z = Math.sin(t * 1.7) * 0.02 * (1 + p * 5);
     },
   };
+  g.userData.anlage = anlage;
+  return anlage;
 }
 
 function fahrgastanleger(stufe) {
@@ -834,14 +897,21 @@ function marineanleger(stufe, { lage = { x: -336, y: 210 } } = {}) {
     box(heli, 1.6, 0.02, 0.5, FARBE.white, 0, 0.01, 0);
     g.add(heli);
   }
-  return {
+  // Tag der offenen Tür beim Flottenbesuch (Welle 1 gross B4): Flaggengala vom Fahnenmast zum Pierposten
+  // und zum Tor, das Tor steht offen
+  const gala = flaggenleine(g, [[torX - torB / 2 - 2, LAND_Y + 2.9, Z1 - 2], [wx + 4, LAND_Y + 9.6, Z0 + 2], [wx - 3.6, LAND_Y + 2.4, Z0 + 0.8]]);
+  const anlage = {
     group: g,
+    gala(an) { gala.visible = !!an; },
     update(dt, t) {
       radar.rotation.y = t * 1.2;
       wehen(fl, t);
-      schranke.rotation.z = Math.max(0, Math.sin(t * 0.2)) * 1.2;
+      flaggenleineWehen(gala, t);
+      schranke.rotation.z = gala.visible ? 1.2 : Math.max(0, Math.sin(t * 0.2)) * 1.2;
     },
   };
+  g.userData.anlage = anlage;
+  return anlage;
 }
 
 // T-Pier fuer Grossschiffe (Stufe 6): Betonpier mit Pollern, Deck 1,3 m wie der Kai.
@@ -1139,32 +1209,42 @@ function laeden(stufe, { uhr } = {}) {
   const dach = [FARBE.coral, FARBE.navy, FARBE.brick, FARBE.green, FARBE.coral];
   const markiseFarbe = [FARBE.red, FARBE.green, FARBE.navy, FARBE.orange, FARBE.blue];
   const n = 5, breite = 4.6, x0 = stufe >= 2 ? -15 : -10;
+  // Welle 1 menschen C1: Die Zeile rückt 4 m an die Promenade (Pflaster bis y -13, die Lage y -27 liegt
+  // dahinter auf der Wiese), jeder Laden hat seine Tür und sein Schaufenster zur Promenade (lokal -z),
+  // ein gepflasterter Vorplatz schließt die Lücke zum Weg.
+  const vor = -4;
   const markisen = [];
+  const ende = stufe >= 2 ? x0 + n * (breite + 0.4) + 11.5 : x0 + n * (breite + 0.4) - 2;
+  flaeche(g, ende - (x0 - 3), 4.2, FARBE.pave, (ende + x0 - 3) / 2, vor - 4.6);
   for (let i = 0; i < n; i++) {
     const x = x0 + i * (breite + 0.4);
-    haus(g, breite, 3.4 + (i % 2) * 0.6, 5, wand[i], dach[i], x, 0, 0, 2.4);
+    haus(g, breite, 3.4 + (i % 2) * 0.6, 5, wand[i], dach[i], x, vor, 0, 2.4);
+    // Ladentür und Schaufenster zur Promenade (die Tür aus haus() bleibt als Hintertür zur Wiese)
+    box(g, 1.1, 2.1, 0.08, FARBE.ink, x + 1.2, LAND_Y, vor - 2.54);
+    box(g, 2.0, 1.5, 0.06, FARBE.glass, x - 0.9, LAND_Y + 0.5, vor - 2.53);
     // Markise über dem Schaufenster, tagsüber ausgefahren
-    const m = box(g, breite - 0.4, 0.08, 1.6, markiseFarbe[i], x, LAND_Y + 2.5, -3.2);
+    const m = box(g, breite - 0.4, 0.08, 1.6, markiseFarbe[i], x, LAND_Y + 2.5, vor - 3.2);
     m.rotation.x = -0.22;
     m.userData.nichtSammeln = true;   // bewegt sich (P68 Teil 2: render/sammler.js lässt es einzeln)
     markisen.push(m);
     // Auslage vor dem Laden: Kisten oder ein Ständer
-    box(g, 1.4, 0.7, 0.7, i % 2 ? FARBE.wood : FARBE.teak, x - 1, LAND_Y, -3.4);
-    if (i % 2 === 0) box(g, 0.5, 1.4, 0.5, FARBE.white, x + 1.3, LAND_Y, -3.3);
+    box(g, 1.4, 0.7, 0.7, i % 2 ? FARBE.wood : FARBE.teak, x - 1, LAND_Y, vor - 3.4);
+    if (i % 2 === 0) box(g, 0.45, 1.4, 0.45, FARBE.white, x + 2.0, LAND_Y, vor - 3.3);
   }
   if (stufe >= 2) {
-    // Markthalle: lange Halle mit Glasfront und flachem Satteldach
+    // Markthalle: lange Halle mit Glasfront und flachem Satteldach, Eingang in der Mitte der Glasfront
     const mx = x0 + n * (breite + 0.4) + 6;
-    haus(g, 11, 4.2, 8, FARBE.brick, FARBE.grey, mx, 0.8, 0, 2.2);
-    box(g, 9, 2.6, 0.08, FARBE.glass, mx, LAND_Y + 0.4, -3.25);
+    haus(g, 11, 4.2, 8, FARBE.brick, FARBE.grey, mx, 0.8 + vor, 0, 2.2);
+    box(g, 9, 2.6, 0.08, FARBE.glass, mx, LAND_Y + 0.4, vor - 3.25);
+    box(g, 1.8, 2.3, 0.1, FARBE.ink, mx, LAND_Y, vor - 3.32);
     for (let i = 0; i < 4; i++) {
-      tisch(g, mx - 3.6 + i * 2.4, -5.6);
-      const sm = schirm(g, mx - 3.6 + i * 2.4, -5.6, i % 2 ? FARBE.yellow : FARBE.coral, 1.1);
+      tisch(g, mx - 3.6 + i * 2.4, vor - 5.6);
+      const sm = schirm(g, mx - 3.6 + i * 2.4, vor - 5.6, i % 2 ? FARBE.yellow : FARBE.coral, 1.1);
       sm.traverse?.((o) => { o.userData.nichtSammeln = true; });
       markisen.push(sm);
     }
   }
-  const fl = flagge(g, x0 - 3.4, -2.8, 4.4, FARBE.coral);
+  const fl = flagge(g, x0 - 3.4, vor - 2.8, 4.4, FARBE.coral);
   return {
     group: g,
     update(dt, t) {

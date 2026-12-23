@@ -345,7 +345,7 @@ export function init(game) {
     if ((k === 'Enter' || e.code === 'Space') && t !== document.body && t.closest && t.closest('button, a, [role="button"], [role="slider"]')) return;
     // Statistik und Logbuch blättern mit den Pfeiltasten, dann bleibt die Karte stehen
     if (/^Arrow/.test(e.code) && (game.statistik?.offen?.() || game.logbuch?.offen)) return;
-    if (PAN_KEYS[e.code]) { held.add(e.code); e.preventDefault(); return; }
+    if (PAN_KEYS[e.code]) { held.add(e.code); starteVerschieben(); e.preventDefault(); return; }
     const cardOpen = document.body.classList.contains('card-open');
     if (/^[1-9]$/.test(k)) {
       const el = cardOpen ? cardButtons()[Number(k) - 1] : null;
@@ -396,19 +396,19 @@ export function init(game) {
   window.addEventListener('keyup', (e) => held.delete(e.code));
   window.addEventListener('blur', () => held.clear());
 
-  // Verschieben mit gehaltenen Tasten, läuft auch in der Pause
-  let lastT = performance.now();
-  const loop = (now) => {
-    const dt = Math.min(0.05, (now - lastT) / 1000);
-    lastT = now;
-    if (held.size) {
+  // Verschieben mit gehaltenen Tasten, läuft auch in der Pause. Nur solange eine Taste gedrückt ist
+  // (gemeinsamer UI-Takt, W2-03): vorher lief hier immer eine eigene Bildschleife, auch am Handy.
+  let verschiebenAus = null;
+  function starteVerschieben() {
+    if (verschiebenAus || !game.uiTakt) return;
+    verschiebenAus = game.uiTakt((dt) => {
+      if (!held.size) { verschiebenAus?.(); verschiebenAus = null; return; }
+      const d = Math.min(0.05, dt);
       let x = 0; let y = 0;
       held.forEach((c) => { x += PAN_KEYS[c][0]; y += PAN_KEYS[c][1]; });
-      cam.panBy(x * PAN_SPEED * dt, y * PAN_SPEED * dt);
-    }
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
+      cam.panBy(x * PAN_SPEED * d, y * PAN_SPEED * d);
+    });
+  }
 
   return { toggleHelp };
 }

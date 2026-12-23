@@ -102,7 +102,7 @@ export async function init(game) {
       geschmueckt.set(id, g);
     }
   }
-  setInterval(schmuecke, 1500);
+  game.uiTakt(() => schmuecke(), { alle: 1.5 });
   for (const ev of ['event:start', 'event:end', 'boat:moored', 'sim:dayStart']) game.on(ev, () => setTimeout(schmuecke, 50));
 
   // ------------------------------------------------------------ Fang mit Folge

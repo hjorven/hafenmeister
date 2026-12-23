@@ -221,8 +221,8 @@ export function init(game) {
     const schluessel = n?.ziel ?? n?.text ?? '';
     if (schluessel !== tippSchluessel) {
       tippSchluessel = schluessel;
-      clearTimeout(tippTimer);
-      tippTimer = 0;
+      tippTimer?.();
+      tippTimer = null;
       tippAbgelaufen = false;
     }
     tipp.hidden = aus || tippAbgelaufen;
@@ -232,14 +232,15 @@ export function init(game) {
     // er nach dem ersten Bauwerk hinter dem Erfolg "Grundstein" schon abgelaufen, bevor man ihn sah)
     if (!tippTimer) {
       let rest = TIPP_DAUER;
-      tippTimer = setInterval(() => {
+      tippTimer = game.uiTakt((dt) => {
         if (tipp.hidden || tipp.classList.contains('zurueck')) return;
-        rest -= 250;
+        rest -= dt * 1000;
         if (rest > 0) return;
-        clearInterval(tippTimer);
+        tippTimer?.();
+        tippTimer = () => {};   // abgelaufen: kein neuer Takt, bis ein neues Ziel dran ist
         tippAbgelaufen = true;
         tipp.hidden = true;
-      }, 250);
+      }, { alle: 0.25 });
     }
     tipp.replaceChildren(el('span', { class: 'bau-tipp-titel' }, 'Als Nächstes'), el('span', { class: 'bau-tipp-text' }, n.text));
     tipp.title = `Als Nächstes: ${n.text}`;
@@ -247,7 +248,7 @@ export function init(game) {
   }
   const TIPP_DAUER = 8000;
   let tippSchluessel = null;
-  let tippTimer = 0;
+  let tippTimer = null;   // abmelden des UI-Takts (game.uiTakt), solange der Hinweis läuft
   let tippAbgelaufen = false;
   function platziereTipp() {
     if (tipp.hidden) return;

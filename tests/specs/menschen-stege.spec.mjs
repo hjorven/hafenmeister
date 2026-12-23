@@ -56,11 +56,14 @@ function lage(page) {
       plaetzeImNetz: netz.plaetze.size,
       figuren: figuren.length,
       figurenUngebaut: figuren.filter((a) => ungebaut(a.x / U, -a.z / U)).map((a) => `${Math.round(a.x / U)},${Math.round(-a.z / U)}`),
+      // Welle 1 menschen A1: Liegeplätze in einer Fläche ohne Gebäude, Dienst oder Zuhause
+      ohneLand: netz.ohneLand ?? ['(netz.ohneLand fehlt)'],
     };
   });
 }
 
 function sauber(l, wo) {
+  expect(l.ohneLand, `${wo}: Liegeplätze ohne Weg an Land`).toEqual([]);
   expect(l.knoten, `${wo}: Wegknoten auf ungebauten Stegen`).toBe(0);
   expect(l.plaetzeUngebaut, `${wo}: ungebaute Plätze im Wegenetz`).toEqual([]);
   expect(l.figurenUngebaut, `${wo}: Menschen auf ungebauten Stegen`).toEqual([]);
@@ -161,6 +164,51 @@ for (const [gelaende, seed, stegbild] of [[4, 3, 5], [8, 5, 12]]) {
     await page.goto(`./?gelaende=${gelaende}&seed=${seed}&stegbild=${stegbild}`);
     await bereit(page);
     await durchAlleStufen(page, `Küste ${gelaende} Stegbild ${stegbild}`);
+    expect(problems).toEqual([]);
+  });
+}
+
+// Welle 1 menschen A1 und B1, Stufe 4 bis 9 in der Testansicht: alle Dienste, die es in der Stufe gibt, werden
+// gebaut wie im Spiel (kostenlos im Testmodus). Danach hängt jeder Liegeplatz an Land, kein Ziel steckt in einer
+// Tasche zwischen Gebäuden, und zu Läden, Fischhalle, Segelclub, Räucherei und Seenotrettern kommen Leute aus dem Ort.
+// Ausnahmen bis Paket W2-05 (Kaifläche bis an die Kaimauer): Steg F (F02) und der Grillplatz liegen hinter dem
+// Wasserstreifen vor der Kaimauer. Ziele auf Gelände-Inseln (netz.inseln, etwa Strandkörbe auf der Nehrung)
+// zählen nicht: dorthin führt im Gelände kein Weg.
+const BIS_W2_05 = { plaetze: ['F02'], ziele: ['grillplatz'] };
+for (const [gelaende, seed] of [[1, 3], [7, 3]]) {
+  test(`Menschen: Stufe 4 bis 9 an Land und Dienste als Ziele, Küste ${gelaende}`, async ({ page, problems, projekt }) => {
+    test.skip(projekt !== 'pc', 'nur am PC');
+    test.setTimeout(240_000);
+    for (const stufe of [4, 5, 7, 9]) {
+      await page.goto(`./?stufe=${stufe}&gelaende=${gelaende}&seed=${seed}`);
+      await page.waitForFunction(() => !!window.hafenmeister?.people?.netz && !!window.hafenmeister?.services?.katalog, null, { timeout: 60_000 });
+      await page.waitForTimeout(1000);
+      await page.evaluate((stufe) => {
+        const g = window.hafenmeister;
+        window.__netzVorher = g.people.netz;
+        for (let runde = 0; runde < 6; runde++) {
+          for (const s of g.services.katalog) if (s.abStufe <= stufe) g.services.bauen(s.id);
+        }
+      }, stufe);
+      await page.waitForFunction(() => window.hafenmeister.people.netz !== window.__netzVorher, null, { timeout: 20_000 });
+      await page.waitForTimeout(1000);
+      const r = await page.evaluate(() => {
+        const g = window.hafenmeister, n = g.people.netz;
+        const inseln = new Set(n.inseln.map((z) => z.art));
+        const besucher = {};
+        for (const a of ['laeden', 'segelclub', 'seenotretter', 'fischhalle', 'raeucherei']) {
+          if (!g.services.stufeVon(a) || inseln.has(a)) continue;
+          besucher[a] = g.people.besucher(a, 1);
+        }
+        return { ohneLand: n.ohneLand, ohneWeg: n.ohneWeg.map((z) => z.art), arten: n.ziele.map((z) => z.art), besucher };
+      });
+      expect(r.ohneLand.filter((id) => !BIS_W2_05.plaetze.includes(id)), `Stufe ${stufe}: Liegeplätze ohne Weg an Land`).toEqual([]);
+      expect(r.ohneWeg.filter((a) => !BIS_W2_05.ziele.includes(a)), `Stufe ${stufe}: Ziele in einer Tasche zwischen Gebäuden`).toEqual([]);
+      for (const [art, n] of Object.entries(r.besucher)) {
+        expect(r.arten, `Stufe ${stufe}: ${art} ist kein Ziel`).toContain(art);
+        expect(n, `Stufe ${stufe}: niemand geht zu ${art}`).toBeGreaterThan(0);
+      }
+    }
     expect(problems).toEqual([]);
   });
 }

@@ -8,7 +8,8 @@ const fs = require('fs');
 const path = require('path');
 
 const DIR = path.resolve(process.argv[2] || '.');
-const GRUPPEN = [[1, 4], [5, 6], [7, 8]];
+// Stufe 0 (lauf.cjs --stufe0 an) zählt zur ersten Gruppe
+const GRUPPEN = [[0, 4], [5, 6], [7, 9]];
 const ARTEN = ['steg', 'land', 'fest', 'haengt'];
 
 const laeufe = [];
@@ -24,7 +25,7 @@ laeufe.sort((a, b) => a.revier.localeCompare(b.revier) || a.geraet.localeCompare
 const zaehle = (R, art) => GRUPPEN.map(([a, b]) => Object.values(R.treffer[art] || {}).filter((t) => t.stufe >= a && t.stufe <= b).length).join(' / ');
 const md = ['# Zeitraffer-Abnahme', ''];
 const c = laeufe.find((l) => l.R)?.R;
-if (c) md.push(`Stand ${c.commit ?? 'lokal'}, Start ${c.start.slice(0, 16).replace('T', ' ')} UTC, Tempo ${c.tempo}. Fundzahlen je Stufengruppe 1-4 / 5-6 / 7-8 (verschiedene Boote oder Stellen).`, '');
+if (c) md.push(`Stand ${c.commit ?? 'lokal'}, Start ${c.start.slice(0, 16).replace('T', ' ')} UTC, Tempo ${c.tempo}. Fundzahlen je Stufengruppe 0-4 / 5-6 / 7-9 (verschiedene Boote oder Stellen).`, '');
 const summe = { laeufe: 0, fertig: 0, fehler: 0, speichern: 0, speichernN: 0 };
 let gruppe = null;
 for (const l of laeufe) {
@@ -32,13 +33,13 @@ for (const l of laeufe) {
   if (g !== gruppe) {
     gruppe = g;
     md.push('', `## ${l.revier === 'ostsee' ? 'Ostsee' : 'Nordsee'} ${l.geraet}`, '',
-      '| Küste | Stufe 2-8 erreicht an Tag | Ziel 6 | Ende | durch Steg | über Land | fest | hängt | Konsolenfehler | Speichern abw. | Quote % | min |',
+      '| Küste | Stufe 1-9 erreicht an Tag (1 nur nach Stufe 0) | Ziel 6 | Ende | durch Steg | über Land | fest | hängt | Konsolenfehler | Speichern abw. | Quote % | min |',
       '|---|---|---|---|---|---|---|---|---|---|---|---|');
   }
   summe.laeufe++;
   if (l.fehlt) { md.push(`| ${l.kueste} | kein Ergebnis | | | | | | | | | | |`); continue; }
   const R = l.R; const v = R.verlauf; const z = v[v.length - 1] || {};
-  const tage = [2, 3, 4, 5, 6, 7, 8].map((s) => R.stufen.find((x) => x.stufe === s)?.tag ?? '-').join(' ');
+  const tage = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => R.stufen.find((x) => x.stufe === s)?.tag ?? '-').join(' ');
   const ziel6 = v.find((x) => x.stufe === 6 && x.ziel?.ok)?.tag ?? '-';
   const fertig = z.stufe >= 8 && !/Zeit abgelaufen/.test(R.ende);
   if (fertig) summe.fertig++;

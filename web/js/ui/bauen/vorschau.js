@@ -64,12 +64,12 @@ export function vorschauTeil(bau) {
     requestAnimationFrame(bau.uebersicht);
   }
   // Zaehler im Knopf, danach verschwindet er
-  setInterval(() => {
+  game.uiTakt(() => {
     if (!rueck) return;
     const b = card.querySelector('.bau-rueck');
     if (rueckRest() <= 0 || !bau.offen || !bau.fertig) { rueck = null; b?.remove(); return; }
     if (b) b.textContent = rueckText();
-  }, 250);
+  }, { alle: 0.25 });
 
   // ------------------------------------------------------------------ 3D: Geisterbild, Umrisse, Effekte
   const geistMat = new THREE.MeshBasicMaterial({ color: '#7fe0c4', transparent: true, opacity: 0.5, depthWrite: false });

@@ -408,7 +408,7 @@ export async function init(game) {
     aktuell.sichtbar += game.meldungen?.uhr?.(dt, grenze) ?? dt;   // beim Vorspulen kürzer (ui/meldungen.js tempoFaktor)
     if (aktuell.sichtbar >= grenze) fertig();
   }
-  setInterval(takt, 250);
+  game.uiTakt(() => takt(), { alle: 0.25 });
   game.on('meldungen:wechsel', () => { if (aktuell) box.classList.toggle('zurueck', !game.meldungen.darf('funk')); });
 
   // Liste neu zeichnen, wenn sich Boxen ändern (andere Boote, Abreisen), damit die angebotene Box passt

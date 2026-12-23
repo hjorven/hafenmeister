@@ -62,7 +62,7 @@ test('Serie: passgenau zugewiesen, Noten steigen über der Box auf', async ({ ga
     }
     return null;
   });
-  test.skip(!paar, 'kein passgenauer Platz frei');
+  expect(paar, 'kein passgenauer Platz frei (kein stilles Überspringen, W2-35)').not.toBeNull();
   const vorher = await page.evaluate(() => window.hafenmeister.stimmung.serie());
   await page.evaluate(({ id, pid }) => window.hafenmeister.sim.assign(id, pid), paar);
   expect(await page.evaluate(() => window.hafenmeister.stimmung.serie())).toBe((vorher % 3) + 1 === 3 ? 0 : (vorher % 3) + 1);

@@ -197,7 +197,7 @@ export async function init(game) {
   }
   game.on('meldungen:wechsel', ordne);
   game.on('card', ordne);
-  setInterval(ordne, 500);
+  game.uiTakt(() => ordne(), { alle: 0.5 });
   game.on('foto', karteZu);
 
   // Fragen: wenn die Tafel frei wird und im Winter (für die kommende Saison), einmal je Saison

@@ -34,9 +34,15 @@ async function oeffneEinstellungen(page) {
 }
 
 test.describe('mit Pixeldichte 2', () => {
-  test.use({ deviceScaleFactor: 2 });
+  // Am PC kleineres Fenster: 1440 x 900 mit Dichte 2 sind 5,2 Mio. Bildpunkte je Bild in Software-WebGL. Damit sprengte
+  // der Test in 5 von 6 Nachtläufen die Zeit (Welle 1, tests A4). Geprüft wird die Dichte, nicht die Fenstergröße.
+  test.use({
+    deviceScaleFactor: 2,
+    viewport: async ({ viewport }, use, testInfo) => { await use(testInfo.project.name === 'pc' ? { width: 960, height: 600 } : viewport); },
+  });
 
   test('Vorwahl nach Gerät, Akku sparen wirkt sofort und bleibt nach dem Neuladen', async ({ game }) => {
+    test.setTimeout(180_000);
     const { page } = game;
     await ohneEinstieg(page);
     const start = await page.evaluate(() => {

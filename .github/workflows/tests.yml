@@ -83,9 +83,10 @@ jobs:
           if [ "$NUR_DOKU" = "true" ]; then bash tests/node-tests.sh --ohne-langsame; else bash tests/node-tests.sh; fi
 
   geraet:
-    # Ein Job je Geraet bzw. Teil, parallel. Gemessen 14.11.2026 (Testzeit am Stück): pc 660 s,
-    # tablet 450 s, handy 345 s, tablet-quer 330 s, handy-quer 145 s. pc in drei, tablet in zwei
-    # Teilen: kein Job braucht so länger als rund 6 Minuten.
+    # Ein Job je Geraet bzw. Teil, parallel. Gemessen 23.12.2026 (Summe der Testzeiten, 2 Worker je Job):
+    # pc 8.900 s, handy 2.800 s, handy-quer 1.900 s, tablet-quer 1.600 s, tablet 1.850 s. Jobs liefen bis
+    # 24 von 30 Minuten (pc 3/4). Seit W2-35: pc in sechs, alle anderen in zwei Teilen, die lange Küstenreihe
+    # in leinen.spec.mjs im PR nur auf sechs Küsten (nachts alle, HM_ALLES): Ziel je Job unter 20 Minuten.
     name: Spiel testen (${{ matrix.projekt }} ${{ matrix.teil }}/${{ matrix.teile }})
     needs: bereiche
     if: ${{ needs.bereiche.outputs.nur_doku != 'true' }}
@@ -97,14 +98,18 @@ jobs:
         include:
           - { projekt: handy, teil: 1, teile: 2 }
           - { projekt: handy, teil: 2, teile: 2 }
-          - { projekt: handy-quer, teil: 1, teile: 1 }
+          - { projekt: handy-quer, teil: 1, teile: 2 }
+          - { projekt: handy-quer, teil: 2, teile: 2 }
           - { projekt: tablet, teil: 1, teile: 2 }
           - { projekt: tablet, teil: 2, teile: 2 }
-          - { projekt: tablet-quer, teil: 1, teile: 1 }
-          - { projekt: pc, teil: 1, teile: 4 }
-          - { projekt: pc, teil: 2, teile: 4 }
-          - { projekt: pc, teil: 3, teile: 4 }
-          - { projekt: pc, teil: 4, teile: 4 }
+          - { projekt: tablet-quer, teil: 1, teile: 2 }
+          - { projekt: tablet-quer, teil: 2, teile: 2 }
+          - { projekt: pc, teil: 1, teile: 6 }
+          - { projekt: pc, teil: 2, teile: 6 }
+          - { projekt: pc, teil: 3, teile: 6 }
+          - { projekt: pc, teil: 4, teile: 6 }
+          - { projekt: pc, teil: 5, teile: 6 }
+          - { projekt: pc, teil: 6, teile: 6 }
     permissions:
       contents: read
     defaults:
@@ -132,6 +137,8 @@ jobs:
           PROJEKT: ${{ matrix.projekt }}
           TEIL: ${{ matrix.teil }}
           TEILE: ${{ matrix.teile }}
+          # Nachts und per Hand die vollen Reihen (alle Küsten), im PR eine Auswahl (tests/helpers.mjs auswahl)
+          HM_ALLES: ${{ github.event_name != 'pull_request' && '1' || '0' }}
         run: npx playwright test --project="$PROJEKT" --shard="$TEIL/$TEILE"
 
       - name: Bildschirmfotos hochladen

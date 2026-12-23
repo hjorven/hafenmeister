@@ -22,6 +22,9 @@ on:
       geraete:
         description: "Geräte (pc handy tablet handyquer)"
         default: "pc handy"
+      stufe0:
+        description: "Ostsee beginnt mit Stufe 0 'Ein Poller am Strand' wie bei jedem Spieler (an/aus)"
+        default: "an"
 
 # Workflow ohne Rechte, jeder Job liest nur den Code.
 permissions: {}
@@ -77,6 +80,7 @@ jobs:
       SEED: ${{ matrix.lauf.seed }}
       BIS: ${{ inputs.bis }}
       DANACH: ${{ inputs.danach }}
+      STUFE0: ${{ inputs.stufe0 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -98,8 +102,10 @@ jobs:
         run: |
           git rev-parse --short HEAD > web/version.txt
           name="$REVIER-$KUESTE-$GERAET"
+          # Nur an oder aus (Eingabe ist frei tippbar)
+          if [ "$STUFE0" != "aus" ]; then STUFE0=an; fi
           node tools/zeitraffer/lauf.cjs --geraet "$GERAET" --revier "$REVIER" --gelaende "$KUESTE" --seed "$SEED" \
-            --bis "$BIS" --danach "$DANACH" --minuten 310 --bild 20 --out "zr/$name"
+            --bis "$BIS" --danach "$DANACH" --stufe0 "$STUFE0" --minuten 310 --bild 20 --out "zr/$name"
           node tools/zeitraffer/bericht.cjs "zr/$name" || true
           # Kurzfassung ins Protokoll (gzip, base64): tools/zeitraffer/aus-logs.cjs holt sie ohne Download der
           # Artefakte (deren Speicher-Adresse ist in der Cloud-Umgebung nicht immer freigegeben)

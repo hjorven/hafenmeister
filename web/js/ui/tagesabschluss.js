@@ -517,11 +517,10 @@ export function init(game) {
   game.on('foto', () => schliesse());
 
   // Uhr: echte Zeit, damit die Karte auch bei Pause und Vorspulen gleich lange bleibt
-  let letzte = performance.now();
   let messUhr = 0;
-  function uhr(t) {
-    const dt = Math.min(0.25, (t - letzte) / 1000);
-    letzte = t;
+  // Läuft im gemeinsamen UI-Takt (game.uiTakt, jedes Bild: die Münzen fliegen flüssig)
+  function uhr(schritt) {
+    const dt = Math.min(0.25, schritt);
     if (restzeit > 0 && !karte.hidden) {
       restzeit -= dt;
       if (restzeit <= 0) schliesse();
@@ -542,9 +541,8 @@ export function init(game) {
       if (!zettel.hidden) platziereZettel();
     }
     bewegeMuenzen(dt);
-    requestAnimationFrame(uhr);
   }
-  requestAnimationFrame(uhr);
+  game.uiTakt((dt) => uhr(dt));
 
   // ------------------------------------------------------------ Münzen über Gebäuden
   // Die Services rechnen zu Beginn des Abends ab (services:abrechnung). Über jeder Anlage, die etwas
