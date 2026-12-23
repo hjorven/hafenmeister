@@ -20,6 +20,8 @@ Stand: 14.11.2026. Status: gebaut (Paket P21, Roadmap: Logbuch mit Bild, F36 Haf
 
 Am Handy hoch ist das Logbuch ein Blatt von unten (zwei Karten nebeneinander, Titel weg, damit die Reiter Platz haben); am Handy quer ein flaches Fenster mit kleineren Bildern.
 
+Passen die Reiter nicht in eine Zeile, brechen sie auf allen Geräten in eine zweite Zeile um (W2-22, 23.12.2026); früher schob sich die Leiste seitlich, ohne Hinweis, und das Kreuz lag halb auf dem letzten Reiter. Das Kreuz hat seine eigene Spalte rechts oben. Auf Tablets und schmalen PC-Fenstern (unter 1024 px) ist das Fenster bis zu 960 px breit statt 640 px; am Handy quer fällt der Titel weg, das Logbuch-Symbol bleibt.
+
 ## Bilder
 
 `web/js/ui/logbuch-bild.js` rendert jedes Modell aus seinem echten 3D-Modell (`game.boatTypes.<größe>.buildBoat`, Farbsatz 0, Segel eingeholt) in einen kleinen Zwischenspeicher von 84 x 44 Pixeln ohne Kantenglättung: schräg von Steuerbord und von oben, Bug nach rechts, unter Wasser abgeschnitten, so eng wie möglich eingerahmt. Danach bekommt das Bild einen Tintenrand und einen Wasserstrich, wie die Pixel-Symbole. Der Schattenriss ist derselbe Umriss in einer Farbe. Gerendert wird erst, wenn eine Karte sichtbar wird, höchstens 12 ms je Bild, Ergebnis im Speicher. Ohne WebGL gibt es den Umriss von oben aus der Vorschau (`ui/vorschau.js`).
