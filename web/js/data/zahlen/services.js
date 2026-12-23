@@ -162,7 +162,7 @@ export default {
   // Familienboote statt Tagesgästen in den Läden. Wechsel nur im Winter für die Hälfte (umbauAnteil).
   hafenbad: { abStufe: 7, stufen: [   // Hafenbad
     // Hafenbad
-    { kosten: 20000, ruf: 4.4, wirkung: { proTag: 1100, wetter: { regen: 0.2, sturm: 0 }, ruf: 0.15, gaeste: { S: 1.1, M: 1.05 }, hafenfest: 1.2 } },   // W2-25: wie die Markthalle
+    { kosten: 20000, ruf: 4.4, wirkung: { proTag: 1250, wetter: { regen: 0.2, sturm: 0 }, ruf: 0.15, gaeste: { S: 1.1, M: 1.05 }, hafenfest: 1.2 } },   // W2-25: wie die Markthalle
   ] },
   // P71, Stufe 8: Fährhafen. Stufe 1 (Inselfähre) kommt kostenlos mit dem Ausbau Fähranleger (geschenkt), die
   // weiteren sind die Ausbauten der Stufe 8 (zusammen rund 4,5 Tage Einnahmen). besuch.fahrten: Abfahrten am
