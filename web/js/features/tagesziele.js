@@ -8,8 +8,13 @@
 //   Selbst eingefahrene Boote, das Hafenbüro, der Kassenautomat und der Rundgang zählen nicht.
 // - Ziele, die gerade nicht machbar sind (zum Beispiel Zuweisen, wenn die Automatik alles übernimmt),
 //   werden gar nicht erst angeboten. Was abends nicht geschafft ist, verfällt still.
-// - Belohnungen gemischt: Geld, ein halber Anker von allen Gästen im Hafen, ein seltener Gast am
-//   nächsten Tag, ein Gutschein auf den nächsten Bau, ein Deko-Stück für den Hafen (features/ziel-deko.js).
+// - Belohnungen gemischt: Geld, alle Gäste im Hafen bewerten einen halben Stern besser, ein seltener Gast
+//   am nächsten Tag, ein Gutschein auf den nächsten Bau, ein Deko-Stück für den Hafen (features/ziel-deko.js).
+//   Keine Belohnungsart zweimal am selben Morgen (W2-26).
+// - Auch wenn das Hafenbüro alles einweist und kassiert, bleiben Handgriffe: Leinen annehmen (P48),
+//   ein Boot passgenau umlegen (P33), einen Fotoauftrag erfüllen (P43). "Liegegeld einstreichen"
+//   höchstens einmal am Tag (W2-26, Welle-1-Bericht ziele B2).
+// - Stufe 0 (Strand) zahlt eigene kleine Beträge (ECONOMY.tagesziele.geld[0], W2-26, s01 F8).
 // - Stern der Woche über sieben Saisontage, ruht im Winter.
 // - Die Logik (ohne init) läuft ohne Browser (tests/tagesziele.test.mjs).
 //
@@ -31,6 +36,7 @@ import { stufenWert } from '../data/stufen-werte.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { wort } from '../core/geraet.js';
 import { haptic } from '../ui/touch-view.js';
+import { offen as fotoOffen } from './fotoauftraege-regeln.js';
 
 export const ZAHLEN = ECONOMY.tagesziele;
 export const SCHWEREN = ['leicht', 'mittel', 'schwer'];
@@ -51,7 +57,8 @@ export const DEKO = [
 
 const runde5 = (x) => Math.max(5, Math.round(x / 5) * 5);
 const istSegler = (ctx, typeId) => !!ctx.typeById[typeId]?.sail;
-const geldFuer = (state) => stufenWert(ZAHLEN.geld, state.stage, ZAHLEN.geld[1]);
+// Stufe 0 hat einen eigenen Eintrag (stufenWert liest Stufe 0 als Stufe 1)
+const geldFuer = (state) => (state.stage === 0 && ZAHLEN.geld[0] != null ? ZAHLEN.geld[0] : stufenWert(ZAHLEN.geld, state.stage, ZAHLEN.geld[1]));
 const Z = ZAHLEN.ziele;
 const GROESSE_RANG = { S: 1, M: 2, L: 3, XL: 4, XXL: 5 };
 
@@ -166,8 +173,14 @@ export function lage(state, ctx) {
   } else {
     geldTag *= K.ohneVerlauf ?? 0.5;
   }
+  let foto = false;
+  try { foto = fotoOffen(state).length > 0; } catch { foto = false; }
   return {
     boote: rate * anteilZuweisen,
+    ankuenfte: rate,
+    // Liegt ein Teil der Boote heute ohne den Spieler (Hafenbüro): dann lohnt Umlegen von Hand
+    buero: anteilZuweisen < 1,
+    foto,
     zuweisen: anteilZuweisen > 0 && rate > 0,
     kassieren: geld > 0 && rate > 0,
     geld: geldTag,
@@ -275,7 +288,33 @@ export const VORLAGEN = {
     },
     text: () => 'Den letzten freien Platz selbst belegen',
   },
+  leinen: {
+    schweren: ['leicht', 'mittel', 'schwer'],
+    machbar: (h) => !!ECONOMY.leinen && h.ankuenfte >= Z.leinen.abBooten,
+    soll: (h, s) => menge(Z.leinen.basis, s, h.ankuenfte * Z.leinen.maxAnteil, Z.leinen.min),
+    zaehlt: ({ e }) => (e.type === 'leine' ? 1 : 0),
+    text: (z) => `${z.soll} Booten die Leinen annehmen`,
+    hinweis: 'Das Tau-Symbol am Platz antippen, wenn ein Gast anlegt (bis Tempo 3x).',
+  },
+  umlegen: {
+    abStufe: 2,
+    schweren: ['leicht', 'mittel', 'schwer'],
+    machbar: (h) => h.buero && h.ankuenfte >= Z.umlegen.abBooten,
+    soll: (h, s) => ({ leicht: 1, mittel: 2, schwer: 3 })[s],
+    zaehlt: ({ e }) => (e.type === 'relocated' && e.grund === 'hand' && e.passgenau ? 1 : 0),
+    text: (z) => (z.soll === 1 ? 'Ein Boot passgenau umlegen' : `${z.soll} Boote passgenau umlegen`),
+    hinweis: 'Ein liegendes Boot in eine Box ziehen, die höchstens ein Fünftel länger ist.',
+  },
+  foto: {
+    schweren: ['leicht', 'mittel'],
+    machbar: (h) => h.foto,
+    soll: () => 1,
+    zaehlt: ({ e }) => (e.type === 'postkarte' ? 1 : 0),
+    text: () => 'Einen Fotoauftrag erfüllen',
+    hinweis: 'Im Fotomodus das Motiv des Auftrags ins Bild nehmen.',
+  },
   kassieren: {
+    einmal: true,   // höchstens eine Karte am Tag (mit voller Automatik sonst dreimal dieselbe)
     schweren: ['leicht', 'mittel', 'schwer'],
     machbar: (h) => h.kassieren && h.geld >= 5,
     soll: (h, s) => Math.min(runde5(h.geld * Z.kassieren.anteil * ZAHLEN.schwere[s].soll), runde5(h.geld * Z.kassieren.maxAnteil)),
@@ -330,7 +369,7 @@ function belohnungFuer(state, ctx, schwere, z, schonVergeben) {
   if (schwere === 'leicht') return g;
   const moeglich = [g];
   if (schwere === 'mittel') {
-    moeglich.push({ art: 'anker', wert: ZAHLEN.halberAnker });
+    if (!schonVergeben.has('anker')) moeglich.push({ art: 'anker', wert: ZAHLEN.halberAnker });
     if (!z.gutschein && !schonVergeben.has('gutschein')) {
       moeglich.push({ art: 'gutschein', prozent: ZAHLEN.gutschein.prozent, hoechstens: geld * ZAHLEN.gutschein.hoechstens });
     }
@@ -342,7 +381,7 @@ function belohnungFuer(state, ctx, schwere, z, schonVergeben) {
     }
     const deko = DEKO.find((d) => !z.deko.includes(d.id) && d.id !== z.woche?.deko);
     if (deko && !schonVergeben.has('deko')) moeglich.push({ art: 'deko', id: deko.id, name: deko.name });
-    moeglich.push({ art: 'anker', wert: ZAHLEN.halberAnker });
+    if (!schonVergeben.has('anker')) moeglich.push({ art: 'anker', wert: ZAHLEN.halberAnker });
   }
   return moeglich[Math.floor(random(state) * moeglich.length)];
 }
@@ -351,7 +390,7 @@ export function belohnungText(b) {
   if (!b) return '';
   switch (b.art) {
     case 'geld': return `${b.wert} €`;
-    case 'anker': return 'Halber Anker von allen Gästen im Hafen';
+    case 'anker': return 'Alle Gäste im Hafen bewerten ½ Stern besser';
     case 'gutschein': return `Gutschein: ${b.prozent} % zurück beim nächsten Bau`;
     case 'gast': return `Seltener Gast morgen: ${b.name}`;
     case 'deko': return `Für den Hafen: ${b.name}`;
@@ -364,7 +403,7 @@ export function belohnungKurz(b) {
   if (!b) return '';
   switch (b.art) {
     case 'geld': return `${b.wert} €`;
-    case 'anker': return 'Halber Anker für alle';
+    case 'anker': return '+½ Stern von allen Gästen';
     case 'gutschein': return `${b.prozent} % Bau-Gutschein`;
     case 'gast': return `Seltener Gast: ${b.name}`;
     case 'deko': return `Deko: ${b.name}`;
@@ -470,7 +509,9 @@ export function neueKarten(state, ctx) {
       .map(([k]) => k);
     if (!passend.length) continue;
     const frei = passend.filter((k) => !benutzt.has(k));
-    const auswahl = frei.length ? frei : passend;
+    // Notfalls eine Art zweimal, aber nie eine, die nur einmal am Tag gehen soll (Liegegeld einstreichen)
+    const auswahl = frei.length ? frei : passend.filter((k) => !VORLAGEN[k].einmal);
+    if (!auswahl.length) continue;
     const art = auswahl[Math.floor(random(state) * auswahl.length)];
     benutzt.add(art);
     const v = VORLAGEN[art];
@@ -665,10 +706,10 @@ body.hm.foto .hm-tafel { display: none; }
 .hm-neu:has(.hm-tafel > ul.tz-wahl:not([hidden])) #bau-tipp { visibility: hidden; }
 /* Abends hat der Tagesabschluss Vorrang: die Tafel tritt zurück, bis er zu ist */
 body.ta-offen .hm-tafel { visibility: hidden; }
-/* Handy: Kopfzeile weg (der Einstieg erklärt sie), Ausbau-Schild tritt zurück, solange die Wahl offen ist */
+/* Handy: Kopfzeile weg (der Einstieg erklärt sie). Die anderen Schilder bleiben an ihrem Platz und treten
+   nur blass zurück (ui/zielbrett.js, W2-26), damit ein zweiter Tipp auf "Wählen" die Wahl wieder schließt. */
 @media (max-width: 599px), (max-height: 499px) {
   .hm-neu #hm-seite .hm-tafel > ul.tz-wahl > li.tz-kopf-kurz { display: none; }
-  .hm-neu #hm-seite:has(.hm-tafel > ul.tz-wahl:not([hidden])) #hm-zielbrett > :is(#hm-ziel, #hm-auftrag) { display: none !important; }
 }
 /* Handy hochkant: Wochenziel in einer Zeile (voller Text im Titel und in der Tafel nach der Wahl) */
 @media (max-width: 599px) {
@@ -904,27 +945,33 @@ export async function init(game) {
     game.emit('sim:change', { reason: 'ziel' });
   }
 
-  function belohne(ziel) {
+  // mitWoche: der Stern der Woche wird mit diesem Tagesziel voll. Dann eine gemeinsame Notiz, in der die
+  // Belohnung des Tagesziels nicht untergeht (W2-26, ziele C2), und nur ein Klang.
+  function belohne(ziel, mitWoche = false) {
     const b = ziel.belohnung;
     const geld = gibBelohnung(st(), api.ctx, b);
     if (geld > 0) api.addIncome(geld, 'tagesziele');
     if (b.art === 'deko') game.emit('ziel:deko', { id: b.id, name: b.name });
-    game.emit('sound', 'fertig');
+    if (!mitWoche) game.emit('sound', 'fertig');
     game.emit('ziel:erreicht', { art: ziel.art, text: text(ziel), belohnung: b, belohnungText: belohnungText(b) });
-    // Wird damit der Stern der Woche voll, ersetzt belohneWoche() diese Notiz gleich danach
     const w = zielState(st()).woche;
-    melde(`Tagesziel geschafft: ${belohnungText(b)}${w && !w.erledigt ? ` · Woche ${w.ist} von ${w.soll}` : ''}`);
-    jubel();
+    if (!mitWoche) {
+      melde(`Tagesziel geschafft: ${belohnungText(b)}${w && !w.erledigt ? ` · Woche ${w.ist} von ${w.soll}` : ''}`);
+      jubel();
+    }
+    return belohnungKurz(b);
   }
 
-  function belohneWoche(w) {
+  function belohneWoche(w, tagLohn = '') {
     const geld = gibWochenBelohnung(st(), w);
     if (geld > 0) api.addIncome(geld, 'tagesziele', 'woche');
     const deko = w.deko ? DEKO.find((d) => d.id === w.deko) : null;
     if (deko) game.emit('ziel:deko', { id: deko.id, name: deko.name });
-    game.emit('sound', 'stufe');
+    // Ein schöner, aber kein großer Moment: der Klang eines Erfolgs, nicht der des Aufstiegs (ton C2)
+    game.emit('sound', 'erfolg');
     game.emit('wochenziel:erreicht', { art: 'sterne', text: wocheText(w), geld: w.geld, deko: w.deko });
-    melde(`Stern der Woche: ${w.geld} €${deko ? ` und ${deko.name}` : ''}`);
+    const lohn = `${w.geld} €${deko ? ` und ${deko.name}` : ''}`;
+    melde(tagLohn ? `Tagesziel ${tagLohn} · Stern der Woche ${lohn}` : `Stern der Woche: ${lohn}`);
     jubel();
   }
 
@@ -962,15 +1009,17 @@ export async function init(game) {
     if (!abschlussOffen()) morgenWahl();
   }
 
-  for (const typ of ['moored', 'feeReady', 'collected', 'departed']) {
-    game.on(`sim:${typ}`, (e) => {
-      pruefeTag();
-      const r = werteAus(st(), api.ctx, e);
-      if (r.tag) belohne(r.tag);
-      if (r.woche) belohneWoche(r.woche);
-      if (r.tag || r.woche || gewaehlt(st()) || zielState(st()).woche) zeichne();
-    });
+  function werte(e) {
+    pruefeTag();
+    const r = werteAus(st(), api.ctx, e);
+    const tagLohn = r.tag ? belohne(r.tag, !!r.woche) : '';
+    if (r.woche) belohneWoche(r.woche, tagLohn);
+    if (r.tag || r.woche || gewaehlt(st()) || zielState(st()).woche) zeichne();
   }
+  for (const typ of ['moored', 'feeReady', 'collected', 'departed', 'relocated']) game.on(`sim:${typ}`, werte);
+  // Handgriffe, die auch mit voller Büro-Automatik bleiben (W2-26): Leinen annehmen, Fotoauftrag erfüllen
+  game.on('leinen:angenommen', (e) => werte({ type: 'leine', platz: e?.platz }));
+  game.on('postkarte:neu', (e) => werte({ type: 'postkarte', motiv: e?.motiv }));
   // Seltener Gast läuft ein
   game.on('sim:arrived', (e) => {
     const b = st().boats[e.boatId];

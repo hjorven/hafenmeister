@@ -7,6 +7,11 @@
 // - Ehrentafel: eine Tafel mit acht Plätzen, je erreichter Ausbaustufe (2 bis 9) ein Messingschild.
 //
 // Jedes Stück erscheint erst mit seinem ersten Ding. Ein neuer Erfolg lässt sein Ding hüpfen.
+//
+// Ehrenecke (W2-26, Welle-1-Bericht ziele C7 und I4): Die drei Stücke stehen zusammen auf einem kleinen
+// Plattenplatz mit Bank, als ein Stück für die Platzsuche ('erfolg-ecke'). Vorher suchte jedes Stück
+// seinen Platz allein und sie standen bis zu 30 m auseinander. Findet die Ecke keinen Platz (enge Küste),
+// stellen sich die Stücke wie vorher einzeln auf.
 import * as THREE from 'three';
 import { ERFOLGE, GRUPPEN } from './erfolge-daten.js';
 
@@ -16,6 +21,14 @@ const LAGE = {
   'erfolg-tafel': { x: -4.0, z: 13.0, dreh: 180 },
 };
 const RADIUS = { 'erfolg-mast': 2.8, 'erfolg-pokale': 2.0, 'erfolg-tafel': 2.0 };
+// Ehrenecke: Wunschlage wie die Pokaltreppe, ein Kreis um alle drei Stücke
+const ECKE = { lage: { x: 1.0, z: 13.5, dreh: 180 }, radius: 4.6 };
+// In der Ecke (vor der Drehung, Vorderseite nach -z): Tafel links, Pokale in der Mitte, Mast rechts
+const IN_ECKE = {
+  tafel: { x: -2.7, z: 0.35, skala: 1.25 },
+  pokale: { x: 0.45, z: 0.3, skala: 1.35 },
+  mast: { x: 3.35, z: 0.45, skala: 0.75, dreh: Math.PI / 2 },   // Leinen nach vorn und hinten, nicht in die Breite
+};
 // Pokale und Tafel etwas größer als echt, damit man sie von oben erkennt (wie die Deko der Tagesziele)
 const GROESSE = { 'erfolg-pokale': 1.6, 'erfolg-tafel': 1.4 };
 const MAST_HOEHE = 6;
@@ -97,19 +110,73 @@ export function init(game, { dinge }) {
 
   treppe.scale.setScalar(GROESSE['erfolg-pokale']);
   tafel.scale.setScalar(GROESSE['erfolg-tafel']);
+  mast.name = 'deko-erfolg-mast';
+  treppe.name = 'deko-erfolg-pokale';
+  tafel.name = 'deko-erfolg-tafel';
+
+  // ---------------------------------------------------------------- Ehrenecke: Platten, Bank, die drei Stücke
+  const ecke = new THREE.Group();
+  ecke.name = 'erfolg-ecke';
+  const boden = new THREE.Group();
+  const STEIN = [M('#b9b2a3'), M('#a9a192')];
+  for (let i = 0; i < 9; i++) {
+    for (let k = 0; k < 3; k++) {
+      const p = box(0.86, 0.06, 0.86, STEIN[(i + k) % 2], -3.85 + i * 0.95, 0.03, -0.95 + k * 0.95);
+      p.castShadow = false;
+      p.receiveShadow = true;
+      boden.add(p);
+    }
+  }
+  ecke.add(boden);
+  const bank = new THREE.Group();   // vor der Tafel, mit Blick auf die Schilder
+  bank.add(box(1.5, 0.08, 0.42, HOLZ_HELL, 0, 0.45, 0));
+  bank.add(box(1.5, 0.36, 0.06, HOLZ_HELL, 0, 0.72, 0.2));
+  for (const dx of [-0.62, 0.62]) bank.add(box(0.08, 0.45, 0.38, DUNKEL, dx, 0.22, 0));
+  bank.position.set(-2.7, 0, -2.0);
+  bank.rotation.y = Math.PI;
+  ecke.add(bank);
+  let inEcke = false;
+  function stelleIn(neu) {
+    if (neu === inEcke) return;
+    inEcke = neu;
+    const teile = [[tafel, 'tafel', GROESSE['erfolg-tafel']], [treppe, 'pokale', GROESSE['erfolg-pokale']], [mast, 'mast', 1]];
+    for (const [o, k, skala] of teile) {
+      if (neu) {
+        const l = IN_ECKE[k];
+        ecke.add(o);   // nimmt das Stück aus der Gruppe von ziel-deko.js
+        o.position.set(l.x, 0, l.z);
+        o.rotation.set(0, l.dreh ?? 0, 0);
+        o.scale.setScalar(l.skala);
+      } else {
+        o.scale.setScalar(skala);
+        zd()?.group?.add(o);
+      }
+    }
+  }
 
   // ---------------------------------------------------------------- Aufbauen
   const zd = () => game.zielDeko;
   const stand = () => dinge() ?? { wimpel: [], pokale: [], schilder: [] };
   let angemeldet = false;
+  let einzeln = false;   // true: die Ecke fand keinen Platz, die Stücke stehen einzeln
+  const irgendwas = () => { const x = stand(); return x.wimpel.length + x.pokale.length + x.schilder.length > 0; };
   function anmelden() {
     if (angemeldet) return true;
     if (!zd()?.zusatz) return false;
     angemeldet = true;
-    zd().zusatz('erfolg-mast', { lage: LAGE['erfolg-mast'], radius: RADIUS['erfolg-mast'], objekt: mast, da: () => stand().wimpel.length > 0 });
-    zd().zusatz('erfolg-pokale', { lage: LAGE['erfolg-pokale'], radius: RADIUS['erfolg-pokale'], objekt: treppe, da: () => stand().pokale.length > 0 });
-    zd().zusatz('erfolg-tafel', { lage: LAGE['erfolg-tafel'], radius: RADIUS['erfolg-tafel'], objekt: tafel, da: () => stand().schilder.length > 0 });
+    zd().zusatz('erfolg-ecke', { lage: ECKE.lage, radius: ECKE.radius, objekt: ecke, da: () => !einzeln && irgendwas() });
+    // Einzeln nur, wenn die Ecke nirgends hinpasst (Platzsuche in ziel-deko.js)
+    zd().zusatz('erfolg-mast', { lage: LAGE['erfolg-mast'], radius: RADIUS['erfolg-mast'], objekt: new THREE.Group(), da: () => false });
+    zd().zusatz('erfolg-pokale', { lage: LAGE['erfolg-pokale'], radius: RADIUS['erfolg-pokale'], objekt: new THREE.Group(), da: () => false });
+    zd().zusatz('erfolg-tafel', { lage: LAGE['erfolg-tafel'], radius: RADIUS['erfolg-tafel'], objekt: new THREE.Group(), da: () => false });
     return true;
+  }
+  // Die drei Stücke sind je nach Lage in der Ecke oder einzeln bei ziel-deko.js angemeldet
+  function einzelnAnmelden(an) {
+    const z = zd();
+    z.zusatz('erfolg-mast', { lage: LAGE['erfolg-mast'], radius: RADIUS['erfolg-mast'], objekt: an ? mast : new THREE.Group(), da: () => an && stand().wimpel.length > 0 });
+    z.zusatz('erfolg-pokale', { lage: LAGE['erfolg-pokale'], radius: RADIUS['erfolg-pokale'], objekt: an ? treppe : new THREE.Group(), da: () => an && stand().pokale.length > 0 });
+    z.zusatz('erfolg-tafel', { lage: LAGE['erfolg-tafel'], radius: RADIUS['erfolg-tafel'], objekt: an ? tafel : new THREE.Group(), da: () => an && stand().schilder.length > 0 });
   }
 
   function teile() {
@@ -159,7 +226,19 @@ export function init(game, { dinge }) {
   function aufbauen() {
     teile();
     if (!anmelden()) return;
+    // Erst die Ecke versuchen; passt sie nirgends hin, die Stücke einzeln wie vorher
+    if (einzeln) { einzeln = false; einzelnAnmelden(false); }
+    stelleIn(true);
+    // In der Ecke nur, was schon verdient ist; die anderen Plätze bleiben leer
+    mast.visible = stand().wimpel.length > 0;
+    treppe.visible = stand().pokale.length > 0;
+    tafel.visible = stand().schilder.length > 0;
     zd().aufbauen();
+    if (irgendwas() && !zd().lage('erfolg-ecke')) {
+      einzeln = true;
+      stelleIn(false);
+      einzelnAnmelden(true);   // zusatz() baut neu auf
+    }
   }
   function huepfen(e) {
     const ding = e.ding === 'wimpel' ? wimpelMesh.get(e.id) : e.ding === 'pokal' ? pokalMesh.get(e.id) : schildMesh.get(e.id);
@@ -180,6 +259,8 @@ export function init(game, { dinge }) {
     if (++versuche < 120) setTimeout(warte, 250);
   }());
   game.on('ready', aufbauen);
+  // ziel-deko.js sucht nach Stufe und Bau neu (nach 50 ms); danach die Ecke prüfen
+  for (const ev of ['stufe', 'build', 'services:gebaut']) game.on(ev, () => setTimeout(aufbauen, 120));
 
-  return { aufbauen, huepfen };
+  return { aufbauen, huepfen, ecke: () => (einzeln ? null : zd()?.lage?.('erfolg-ecke') ?? null) };
 }

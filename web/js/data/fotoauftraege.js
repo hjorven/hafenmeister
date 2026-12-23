@@ -30,7 +30,7 @@ export const MOTIVE = {
   'ganzer-hafen': {
     titel: 'Der ganze Hafen', art: 'regel', sym: 'uebersicht',
     auftrag: 'Der ganze Hafen auf einer Karte, mit allen Stegen.',
-    hinweis: 'Fast alle Liegeplätze im Bild und mindestens vier Boote im Hafen.',
+    hinweis: 'Als Panorama: flacher neigen als die Startansicht, fast alle Liegeplätze im Bild, mindestens vier Boote im Hafen.',
   },
   winter: {
     titel: 'Hafen im Schnee', art: 'regel', sym: 'schnee', nurWinter: true,
@@ -82,6 +82,7 @@ export const FEHLT = {
   rand: 'Motiv in die Mitte holen',
   steg: 'Kein voller Steg ganz im Bild',
   hafen: 'Nicht alle Stege im Bild',
+  blick: 'Flacher neigen: ein Panorama, nicht von oben',   // W2-26: Der ganze Hafen
   fehlt: 'Das Motiv ist gerade nicht im Hafen',
   tonnen: 'Die Regattabahn ist nicht im Bild',
   vorbei: 'Heute nicht mehr',
