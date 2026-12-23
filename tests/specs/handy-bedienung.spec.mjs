@@ -49,7 +49,7 @@ test('Wischen und Kneifen auf einem Stegschild bewegen die Karte, Antippen fähr
   expect(Math.hypot(nachWischen.x - vorher.x, nachWischen.z - vorher.z), 'Wischen ab einem Stegschild verschiebt die Karte nicht').toBeGreaterThan(5);
 
   // Kneifen mit einem Finger auf einem Schild: zoomt
-  const s2 = await schild(page, { zweiter: [50, 50] });
+  const s2 = await schild(page, { zweiter: [50, -50] });
   expect(s2, 'nach dem Wischen kein Stegschild mehr im Bild').not.toBeNull();
   const w0 = (await cameraState(page)).width;
   // Zweiter Finger nach rechts oben: unter dem Hafen liegt am Handy die Meldung (W2-13: Hafen mittig),
