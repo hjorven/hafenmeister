@@ -1,7 +1,11 @@
 // Bauen-Menü (ui/bauen/): Ausbau der Hafenstufe in Bauabschnitten (P18) und die Baustelle im Bild.
 // Gehört in Welle 2 dem Paket W2-16 (Bauen zeigt, was entsteht).
 import { ECONOMY } from '../../data/economy.js';
-import { HAFEN, platzInWelt } from '../../data/harbor.js';
+import { HAFEN, platzInWelt, inWelt } from '../../data/harbor.js';
+import { engpassArt } from '../../data/kuestennamen.js';
+import { ENGPASS_X, seeNord, BECKEN7, KAI7 } from '../../render/landschaft/gelaende.js';
+
+const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 
 
 export function ausbauTeil(bau) {
@@ -57,11 +61,19 @@ export function ausbauTeil(bau) {
       game.audio?.sfx?.('bauen');
       game.emit('bauen:abschnittFertig', { stufe: ab.stufe, abschnitt: fertig, von: ab.n });
     }
+    // Steht noch die Karte "… beauftragt, über Nacht wird gebaut" (W2-16), sagt sie jetzt, wie es steht
+    if (bau.offen && bau.fertig?.abschnitt) {
+      bau.fertig = fertig >= ab.n ? null
+        : { titel: `Abschnitt ${fertig} von ${ab.n} fertig`, text: `Der nächste Abschnitt lässt sich jetzt bezahlen.`, abschnitt: true };
+      bau.zeichne();
+    }
     zeigeBaustelle();
     bau.setzeTipp();
   }
 
-  // Lage der Baustelle: Mitte der Plaetze, die der Ausbau bringt (Lage in der naechsten Stufe)
+  // Lage der Baustelle: Mitte der Plaetze, die der Ausbau bringt (Lage in der naechsten Stufe).
+  // Durchstich (Stufe 2, W2-16): Der Kran steht am Seegatt, wo gegraben wird, nicht bei den neuen Plätzen
+  // im Hafen; die Dalben der fertigen Abschnitte stehen weiter an den neuen Plätzen.
   function baustellenOrt(ab) {
     const pts = [];
     for (const id of ab.plaetze) {
@@ -69,11 +81,112 @@ export function ausbauTeil(bau) {
       const w = pl && platzInWelt(pl, ab.stufe + 1);
       if (w) pts.push(w);
     }
-    if (!pts.length) return null;
-    const x = pts.reduce((a, p) => a + p.x, 0) / pts.length;
-    const z = pts.reduce((a, p) => a + p.z, 0) / pts.length;
+    let x, z;
+    if (ab.id === 'durchstich') {
+      // Wie die Schleuse (render/schleuse.js): im Durchstich zwischen Nehrungsufer und Außenkante, an
+      // offener Küste zwischen den Molen
+      const y = engpassArt() === 'durchstich' ? (seeNord(ENGPASS_X) + 8 + 222) / 2 : 246;
+      ({ x, z } = inWelt(ENGPASS_X, y));
+    } else {
+      if (!pts.length) return null;
+      x = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+      z = pts.reduce((a, p) => a + p.z, 0) / pts.length;
+    }
     const h = game.landschaft?.hoeheBei?.(x, z);
     return { x, z, y: Number.isFinite(h) ? Math.max(0, h) : 0, pts };
+  }
+
+  // ------------------------------------------------------------------ Geist des Stufenausbaus (W2-16)
+  // Vorschau "Hafen erweitern": Die neuen Plätze des Ausbaus stehen gelb im Wasser, die neuen Stegteile
+  // dazu gelb, Plätze, die später an neuen Stegen dazukommen, blass, wegfallende Plätze rot (über
+  // game.stege.highlight). Beim Yachthafen Ost (Stufe 6 zu 7) dazu Becken und Kai blass.
+  const geistMat = {
+    gelb: new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.55, depthWrite: false }),
+    steg: new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.7, depthWrite: false }),
+    blass: new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.28, depthWrite: false }),
+    linie: new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }),
+  };
+  const ROT = '#e5533d';
+  function neuePlaetze(ab) {
+    const naechste = ab.stufe + 1;
+    const ausbau = new Set(ab.plaetze);
+    const neu = HAFEN.plaetze.filter((p) => p.lage?.[String(naechste)] && !p.lage?.[String(ab.stufe)]);
+    return { gelb: neu.filter((p) => ausbau.has(p.id)), blass: neu.filter((p) => !ausbau.has(p.id)) };
+  }
+  function ausbauGeist() {
+    const ab = ausbauStand();
+    if (!ab) return null;
+    const g = new THREE.Group();
+    g.name = 'bauen-ausbau-geist';
+    const naechste = ab.stufe + 1;
+    const { gelb, blass } = neuePlaetze(ab);
+    const flaeche = (pl, mat) => {
+      const w = platzInWelt(pl, naechste);
+      if (!w) return;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(pl.laenge * U * 0.96, pl.breite * U * 0.92), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = w.winkel;
+      m.position.set(w.x, 0.12, w.z);
+      m.renderOrder = 12;
+      g.add(m);
+    };
+    for (const pl of gelb) flaeche(pl, geistMat.gelb);
+    for (const pl of blass) flaeche(pl, geistMat.blass);
+    // Neue Stegteile der Stege, an denen die neuen Plätze liegen
+    const stege = new Set(gelb.map((p) => p.steg));
+    const key = (x) => JSON.stringify(x.punkte);
+    const alt = new Set((HAFEN.stufen?.[ab.stufe]?.stege ?? []).map(key));
+    for (const s of HAFEN.stufen?.[naechste]?.stege ?? []) {
+      if (alt.has(key(s)) || !stege.has(s.steg) || !s.punkte?.length) continue;
+      for (let i = 0; i + 1 < s.punkte.length; i++) {
+        const a = inWelt(...s.punkte[i]), b = inWelt(...s.punkte[i + 1]);
+        const len = Math.hypot(b.x - a.x, b.z - a.z);
+        if (len < 0.5) continue;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.25, (s.breite ?? 2.4) * U * 1.6), geistMat.steg);
+        m.position.set((a.x + b.x) / 2, 0.55, (a.z + b.z) / 2);
+        m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
+        m.renderOrder = 12;
+        g.add(m);
+      }
+    }
+    // Yachthafen Ost: Becken und Kai blass, damit man sieht, wo gegraben und aufgeschüttet wird
+    if (ab.id === 'yachthafen-ost') {
+      const ring = (pkt) => {
+        const v = pkt.map(([px, py]) => { const w = inWelt(px, py); return new THREE.Vector3(w.x, 0.4, w.z); });
+        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(v), geistMat.linie);
+        l.renderOrder = 12;
+        g.add(l);
+      };
+      ring(BECKEN7);
+      ring([[KAI7.x0, KAI7.y0], [KAI7.x1, KAI7.y0], [KAI7.x1, KAI7.y1], [KAI7.x0, KAI7.y1]]);
+      const a = inWelt(KAI7.x0, KAI7.y0), b = inWelt(KAI7.x1, KAI7.y1);
+      const kai = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(b.x - a.x), Math.abs(b.z - a.z)).rotateX(-Math.PI / 2), geistMat.blass);
+      kai.position.set((a.x + b.x) / 2, (game.landschaft?.hoeheBei?.((a.x + b.x) / 2, (a.z + b.z) / 2) ?? 0.5) + 0.3, (a.z + b.z) / 2);
+      kai.renderOrder = 12;
+      g.add(kai);
+    }
+    // Wegfallende Plätze rot (die Liegeplätze der aktuellen Stufe); entferneGeist setzt die Farbe zurück
+    const weg = game.sim?.stageUpPreview?.()?.gone ?? [];
+    if (weg.length) game.stege?.highlight?.(weg, ROT);
+    g.userData.weg = () => g.traverse((o) => { if (o !== g) o.geometry?.dispose?.(); });
+    return g;
+  }
+  // Ort der Vorschau "Hafen erweitern": Ring an der Baustelle, die Kamera zeigt alles, was neu entsteht
+  function ausbauOrt() {
+    const ab = ausbauStand();
+    if (!ab) return null;
+    const o = baustellenOrt(ab);
+    const { gelb, blass } = neuePlaetze(ab);
+    const pts = [...gelb, ...(ab.id === 'yachthafen-ost' ? blass : [])].map((p) => platzInWelt(p, ab.stufe + 1)).filter(Boolean);
+    if (o) pts.push(o);
+    if (ab.id === 'yachthafen-ost') for (const [px, py] of [[KAI7.x0, KAI7.y0], [KAI7.x1, KAI7.y1], ...BECKEN7]) pts.push(inWelt(px, py));
+    if (!pts.length) return null;
+    const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const mitte = { x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
+    const r = o ?? { ...mitte, y: 0 };
+    // sicht: Bildbreite in Metern, die alles Neue zeigt (Yachthafen Ost rund 200 m statt 80 m)
+    return { x: r.x, z: r.z, y: r.y, breite: 30, mitte, sicht: Math.max(80, (x1 - x0) * 1.25 + 30, (z1 - z0) * 1.25 + 30) };
   }
 
   // Baustelle im Bild: fertige Abschnitte zeigen schon Dalben an ihren Plaetzen, der laufende Abschnitt
@@ -124,5 +237,5 @@ export function ausbauTeil(bau) {
   game.on('day:start', abschnittFertig);
   game.on('stufe', () => zeigeBaustelle());
   game.on('ready', zeigeBaustelle);
-  Object.assign(bau, { ausbauPlan, ausbauStand, abschnittKaufen, abschnittFertig, baustellenOrt, zeigeBaustelle });
+  Object.assign(bau, { ausbauPlan, ausbauStand, abschnittKaufen, abschnittFertig, baustellenOrt, zeigeBaustelle, ausbauGeist, ausbauOrt });
 }
