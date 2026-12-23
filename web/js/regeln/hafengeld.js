@@ -183,10 +183,16 @@ function checkWishes(state, ctx, boat, mods = modifiers(state, ctx)) {
  * kassiert ist. Mit dem Kassenautomaten kassiert das Büro sofort selbst.
  * feeReady trägt amount, base (Grundpreis aller Nächte), bonus (Wunschbonus), nights.
  */
-export function chargeFee(state, ctx, boat, mods, events, vorab = 0) {
+export function chargeFee(state, ctx, boat, mods, events) {
   if (boat.feeDay === state.day) return; // heute schon abgerechnet
-  // Hafensignal (W2-08): Wer von See kommt, zahlt erst, wenn er sichtbar in der Box fest ist (reedeFest)
-  if (boat.reede || ctx.gebuehrBeimFest?.(boat)) { reedeVormerken(state, ctx, boat); return; }
+  // Hafensignal (W2-08): liegt das Boot noch draußen, gilt es bis zum Festmachen als Bojenlieger (reedeVormerken)
+  const draussen = !boat.reede && !!ctx.aufReede?.(boat);
+  const vorher = draussen ? wunschStand(state, boat) : null;
+  liegegeld(state, ctx, boat, mods, events);
+  if (draussen) reedeVormerken(state, ctx, boat, vorher);
+}
+
+function liegegeld(state, ctx, boat, mods, events) {
   // Päckchen (P27): außen zahlt nur den Anteil rules.raft.fee
   if (isRaftBerth(boat.berthId) && ctx.rules.raft) mods = { ...mods, priceFactor: (mods.priceFactor ?? 1) * ctx.rules.raft.fee };
   // Bojenfeld (P36): an der Boje zahlt der Gast nur den Anteil feeFactor
@@ -200,10 +206,9 @@ export function chargeFee(state, ctx, boat, mods, events, vorab = 0) {
     const share = ctx.rules.shortStay?.fee ?? 0.5;
     const full = nightlyFee(state, ctx, boat, metList.length, mods.priceFactor);
     const base = nightlyFee(state, ctx, boat, 0, mods.priceFactor);
-    const fee = Math.max(1, Math.round(full * share)) - vorab;
-    const baseFee = Math.max(0, Math.min(fee, Math.max(1, Math.round(base * share)) - vorab));
+    const fee = Math.max(1, Math.round(full * share));
+    const baseFee = Math.min(fee, Math.max(1, Math.round(base * share)));
     boat.paidThrough = state.day;
-    if (fee <= 0) return;   // das Bojengeld auf der Reede deckte schon alles
     boat.pendingFee += fee;
     boat.paid = false;
     events.push({ type: 'feeReady', boatId: boat.id, amount: fee, base: baseFee, bonus: fee - baseFee, nights: 0, kurz: true, wishesMet: metList });
@@ -214,12 +219,11 @@ export function chargeFee(state, ctx, boat, mods, events, vorab = 0) {
   const nights = boat.paidThrough == null ? Math.max(1, Math.min(ctx.rules.prepay || 1, boat.nights || 1)) : 1;
   const perNight = nightlyFee(state, ctx, boat, metList.length, mods.priceFactor);
   const basePerNight = Math.min(perNight, nightlyFee(state, ctx, boat, 0, mods.priceFactor));
-  const fee = perNight * nights - vorab;
+  const fee = perNight * nights;
   boat.paidThrough = state.day + nights - 1;
-  if (fee <= 0) return;
   boat.pendingFee += fee;
   boat.paid = false;
-  events.push({ type: 'feeReady', boatId: boat.id, amount: fee, base: Math.max(0, basePerNight * nights - vorab), bonus: (perNight - basePerNight) * nights, nights, wishesMet: metList });
+  events.push({ type: 'feeReady', boatId: boat.id, amount: fee, base: basePerNight * nights, bonus: (perNight - basePerNight) * nights, nights, wishesMet: metList });
   const autoSizes = ctx.rules.office.autoCollectSizes;
   if (state.office >= ctx.rules.office.autoCollect && (!autoSizes || autoSizes.includes(boat.size))) events.push(...collect(state, ctx, boat.id).events);
 }
@@ -227,59 +231,49 @@ export function chargeFee(state, ctx, boat, mods, events, vorab = 0) {
 // Hafensignal und Reede (W2-08, docs/hafensignal.md)
 //
 // Ab Stufe 5 führen die Spielregeln einen Gast schon beim Zuweisen als fest, obwohl er bei rotem Signal
-// noch draußen auf der Reede liegt. Mit 3D-Ansicht setzt features/hafensignal.js ctx.gebuehrBeimFest(boat):
-// true, solange das Boot noch nicht in seiner Box liegt. Dann gilt wie im echten Hafen "Liegegeld beim
-// Festmachen": Der Gast zahlt, wenn die Ansicht ihn in der Box meldet (reedeFest). Muss er auf der Reede
-// warten, zahlt er dort sofort das Bojengeld (reedeWartet, Anteil rules.queue.buoyFee wie an der
-// Warteboje); es geht später vom Liegegeld ab. Wer die Box nie erreicht, hat nur Bojengeld gezahlt und
-// bewertet wie ein Bojenlieger: Wünsche an den Platz unerfüllt, an Land wie sonst, kein Komfort der Box (reedeBewertung),
-// im Gästebuch der Grund 'reede'.
+// noch draußen auf der Reede liegt. Mit 3D-Ansicht setzt features/hafensignal.js ctx.aufReede(boat): true,
+// solange das Boot noch nicht in seiner Box liegt. Das Liegegeld bleibt wie immer beim Zuweisen fällig (die
+// Box ist ihm sicher). Bewertet wird bis zum Festmachen wie ein Bojenlieger: Wünsche an den Platz (Strom)
+// fehlen, an Land zählt die Versorgung wie bei jedem Gast, kein Komfort der Box (reedeBewertung); im
+// Gästebuch der Grund 'reede'. Liegt das Boot in der Box, nimmt reedeFest das zurück.
+// Bewusst kein "nur Bojengeld": in der Messung kam gut die Hälfte der Gäste ab Stufe 5 nie in die Box,
+// die Einnahmen der Stufe 5 hätten sich halbiert (PR W2-08, Offen).
 
-/**
- * boat.reede anlegen und vorerst wie einen Bojenlieger bewerten: Die Wünsche werden wie sonst geprüft, aber
- * ohne Liegeplatz (Strom und andere Wünsche an den Platz fehlen, an Land zählt wie bei jedem Gast die
- * Versorgung). Beim Festmachen in der Box stellt reedeFest den Stand davor wieder her und prüft wie sonst.
- */
-function reedeVormerken(state, ctx, boat) {
-  if (boat.reede) return;
-  const vorher = { met: boat.wishesMet || 0, total: boat.wishesTotal || 0, missed: { ...(boat.missed || {}) },
-    far: boat.far ? { ...boat.far } : null, erfuellt: boat.erfuellt ?? null };
-  boat.reede = { tag: state.day, bojengeld: 0, vorher };
+const wunschStand = (state, boat) => ({ met: boat.wishesMet || 0, total: boat.wishesTotal || 0, missed: { ...(boat.missed || {}) },
+  far: { ...(boat.far || {}) }, erfuellt: boat.erfuellt, served: { ...(state.served || {}) } });
+
+/** Stand nach dem Liegegeld (mit Box) gegen die Prüfung ohne Platz tauschen und den Unterschied merken. */
+function reedeVormerken(state, ctx, boat, vorher) {
+  const box = wunschStand(state, boat);
+  boat.wishesMet = vorher.met;
+  boat.wishesTotal = vorher.total;
+  boat.missed = { ...vorher.missed };
+  boat.far = { ...vorher.far };
   const platz = boat.berthId;
   boat.berthId = null;
   try { checkWishes(state, ctx, boat); } finally { boat.berthId = platz; }
-  (boat.missed ||= {}).reede = 1;
+  state.served = box.served;   // die Versorgung zählt den Gast nur einmal
+  const delta = { met: box.met - boat.wishesMet, total: box.total - boat.wishesTotal, missed: {}, far: {} };
+  for (const k of new Set([...Object.keys(box.missed), ...Object.keys(boat.missed)])) delta.missed[k] = (box.missed[k] || 0) - (boat.missed[k] || 0);
+  for (const k of new Set([...Object.keys(box.far), ...Object.keys(boat.far)])) delta.far[k] = (box.far[k] || 0) - (boat.far[k] || 0);
+  boat.reede = { tag: state.day, delta, erfuellt: box.erfuellt };
+  boat.missed.reede = 1;
 }
 
-/** Das Boot liegt auf der Reede (an Boje oder Anker): einmal Bojengeld, sofort in der Kasse. */
-export function reedeWartet(state, ctx, boatId) {
-  const events = [];
-  const boat = state.boats[boatId];
-  if (!boat?.reede || boat.reede.bojengeld > 0 || boat.status !== 'moored') return events;
-  const anteil = ctx.rules.queue?.buoyFee ?? 0;
-  if (!(anteil > 0)) return events;
-  const betrag = Math.max(1, Math.round(nightlyFee(state, ctx, boat, 0) * anteil));
-  boat.reede.bojengeld = betrag;
-  addIncome(state, betrag, 'liegegeld', 'boje');
-  events.push({ type: 'buoyFee', amount: betrag, boats: 1, perBoat: { [boat.id]: betrag }, reede: true });
-  return events;
-}
-
-/** Das Boot ist in seiner Box fest (oder es gibt keine Ansicht mehr): Liegegeld wie sonst, abzüglich Bojengeld. */
+/** Das Boot ist in seiner Box fest (oder es gibt keine Ansicht mehr): Bewertung wie in der Box. */
 export function reedeFest(state, ctx, boatId) {
-  const events = [];
   const boat = state.boats[boatId];
-  if (!boat?.reede) return events;
-  const r = boat.reede;
+  if (!boat?.reede) return [];
+  const d = boat.reede.delta;
+  boat.wishesMet = Math.max(0, (boat.wishesMet || 0) + d.met);
+  boat.wishesTotal = Math.max(0, (boat.wishesTotal || 0) + d.total);
+  const plus = (o, dd) => { for (const [k, n] of Object.entries(dd)) { const v = (o[k] || 0) + n; if (v > 0) o[k] = v; else delete o[k]; } return o; };
+  boat.missed = plus(boat.missed || {}, d.missed);
+  boat.far = plus(boat.far || {}, d.far);
+  if (boat.reede.erfuellt) boat.erfuellt = boat.reede.erfuellt;
+  delete boat.missed.reede;
   delete boat.reede;
-  const v = r.vorher;
-  boat.wishesMet = v.met;
-  boat.wishesTotal = v.total;
-  boat.missed = v.missed;
-  if (v.far) boat.far = v.far; else delete boat.far;
-  if (v.erfuellt) boat.erfuellt = v.erfuellt; else delete boat.erfuellt;
-  if (boat.status === 'moored' && !boat.stationed) chargeFee(state, ctx, boat, modifiers(state, ctx), events, r.bojengeld);
-  return events;
+  return [];
 }
 
 /** Hook 'rating': Wer nur auf der Reede lag, bekommt den Komfort seiner Box nicht. */

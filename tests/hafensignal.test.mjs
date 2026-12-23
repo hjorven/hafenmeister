@@ -180,47 +180,38 @@ import { gruendeAusAbreise, GRUND } from '../web/js/ui/gaestebuch-daten.js';
 function reedeStand() {
   const ctx = sim.createContext({ boatTypes, berths });
   ctx.rules.queue.selfEnterAfter = null;
-  ctx.rules.queue.buoyFee = 0.2;
   ctx.rules.office.autoCollect = Infinity;
   let draussen = true;
-  ctx.gebuehrBeimFest = () => draussen;
+  ctx.aufReede = () => draussen;
   const s = ruhigerStand({ stage: 3 });
   return { ctx, s, rein: () => { draussen = false; } };
 }
 
-test('Reede: Liegegeld erst beim Festmachen, Bojengeld geht davon ab', () => {
+test('Reede: Liegegeld wie immer beim Zuweisen; bis zum Festmachen bewertet wie ein Bojenlieger', () => {
   const { ctx, s, rein } = reedeStand();
+  sim.addHook(ctx, 'rating', sim.reedeBewertung);
   const b = testBoot(s, { wishes: ['strom'] });
   const r = sim.assign(s, ctx, b.id, 'C1');
   assert.equal(r.ok, true);
-  assert.equal(r.events.some((e) => e.type === 'feeReady'), false, 'noch draußen: nichts fällig');
-  assert.ok(b.reede, 'vorgemerkt');
-  const geld = s.money;
-  const ev = sim.reedeWartet(s, ctx, b.id);
-  const bg = ev[0]?.amount;
-  assert.ok(bg >= 1 && s.money === geld + bg, 'Bojengeld sofort in der Kasse');
-  assert.equal(sim.reedeWartet(s, ctx, b.id).length, 0, 'nur einmal');
-  rein();
-  const fest = sim.reedeFest(s, ctx, b.id);
-  const fee = fest.find((e) => e.type === 'feeReady');
-  assert.ok(fee, 'in der Box: Liegegeld fällig');
-  assert.equal(fee.amount, sim.nightlyFee(s, ctx, b, 1) - bg, 'abzüglich Bojengeld');
-  assert.equal(b.reede, undefined);
-  assert.equal(b.missed?.reede, undefined, 'kein Reede-Grund mehr');
-  assert.equal(b.wishesTotal, 1, 'Wunsch einmal gezählt');
-});
-
-test('Reede: wer nie in die Box kommt, bewertet wie ein Bojenlieger und schreibt es ins Gästebuch', () => {
-  const { ctx, s } = reedeStand();
-  sim.addHook(ctx, 'rating', sim.reedeBewertung);
-  const b = testBoot(s, { wishes: ['strom'] });
-  sim.assign(s, ctx, b.id, 'C1');
+  const fee = r.events.find((e) => e.type === 'feeReady');
+  assert.ok(fee?.amount > 0, 'Liegegeld fällig wie bisher');
+  assert.deepEqual(fee.wishesMet, ['strom'], 'die Münze zeigt die Box');
+  assert.ok(b.reede, 'liegt noch draußen');
   const parts = sim.ratingParts(ctx, b);
-  assert.equal(parts.wishesMet, 0, 'Strom am Platz fehlt');
+  assert.equal(parts.wishesMet, 0, 'Strom am Platz fehlt draußen');
+  assert.equal(parts.wishesTotal, 1, 'Wunsch einmal gezählt');
   assert.equal(parts.missed.reede, 1);
   assert.ok(parts.comfort <= 0, 'kein Komfort der Box');
   const { gruende } = gruendeAusAbreise({ type: 'departed', parts });
   assert.ok(gruende.some((g) => g.key === 'reede') && GRUND.reede.lang.includes('Reede'));
+  rein();
+  sim.reedeFest(s, ctx, b.id);
+  const p2 = sim.ratingParts(ctx, b);
+  assert.equal(b.reede, undefined);
+  assert.equal(p2.wishesMet, 1, 'in der Box: Strom erfüllt');
+  assert.equal(p2.wishesTotal, 1);
+  assert.equal(p2.missed.reede, undefined);
+  assert.equal(p2.missed.strom, undefined);
 });
 
 test('Wartebojen: nie weniger als in der Stufe davor, und so viele Warteplätze, wie Bojen gezeichnet sind', () => {

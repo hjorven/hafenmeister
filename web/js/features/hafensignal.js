@@ -27,7 +27,7 @@ import { ECONOMY } from '../data/economy.js';
 import { Signalsteuerung, FARBE } from './hafensignal-regeln.js';
 import { molen } from '../render/landschaft/gelaende.js';
 import { VORRANG } from '../ui/meldungen.js';
-import { reedeWartet, reedeFest, reedeBewertung } from '../sim.js';
+import { reedeFest, reedeBewertung } from '../sim.js';
 
 const CFG = ECONOMY.hafensignal;
 const GEZEIGT = 'hm-hafensignal-gezeigt';
@@ -326,19 +326,16 @@ export function init(game) {
 
   // ------------------------------------------------------------------ Tafel
   let box = null, offen = false, gewaehlt = null, gezeichnet = '';
-  // Liegegeld beim Festmachen, Bojengeld auf der Reede (W2-08, Regeln in regeln/hafengeld.js)
+  // Wer nur auf der Reede liegt, bewertet wie ein Bojenlieger (W2-08, Regeln in regeln/hafengeld.js)
   const inBox = (sb, a) => !!(a?.moored && a.berth && sb.berthId != null && String(sb.berthId).startsWith(String(a.berth.id)));
   let eingehaengt = null;
-  const bojenAnzeige = {};
-  let bojenZuletzt = -Infinity;
-  const BOJEN_ANZEIGE_S = 8;
   function einhaengen() {
     const sim = game.sim;
     if (!sim?.ctx || eingehaengt === sim.ctx) return;
     eingehaengt = sim.ctx;
     sim.addHook?.('rating', reedeBewertung);
-    // Beim Zuweisen: liegt das Boot noch nicht in seiner Box, wird das Liegegeld erst dort fällig
-    sim.ctx.gebuehrBeimFest = (sb) => {
+    // Beim Zuweisen: liegt das Boot noch nicht in seiner Box, gilt es bis zum Festmachen als Bojenlieger
+    sim.ctx.aufReede = (sb) => {
       if (!aktiv() || !game.boatsVisible) return false;
       const a = game.boatView?.boot?.(sb.id);
       return !!a && !inBox(sb, a);
@@ -352,23 +349,9 @@ export function init(game) {
     for (const sb of Object.values(st.boats)) {
       if (!sb?.reede) continue;
       const a = aktiv() && game.boatsVisible ? game.boatView?.boot?.(sb.id) : null;
-      // ohne Ansicht oder Signal (Stufe gewechselt, Bild aus) wird wie früher sofort abgerechnet
+      // in der Box, oder ohne Ansicht oder Signal (Stufe gewechselt, Bild aus): Bewertung wie in der Box
       if (!a || inBox(sb, a)) ev.push(...reedeFest(st, sim.ctx, sb.id));
-      else if (a.moored && steuerung.wartet(a)) ev.push(...reedeWartet(st, sim.ctx, sb.id));
     }
-    // Bojengeld: Geld sofort in der Kasse, die Anzeige gesammelt alle BOJEN_ANZEIGE_S als ein Ereignis
-    // (ui/gesten.js zeigt ab drei Booten eine Summe statt vieler Schriften übereinander)
-    for (const e of ev) if (e.type === 'buoyFee') Object.assign(bojenAnzeige, e.perBoat);
-    const rest = ev.filter((e) => e.type !== 'buoyFee');
-    const jetzt = game.time ?? 0;
-    if (Object.keys(bojenAnzeige).length && (jetzt - bojenZuletzt > BOJEN_ANZEIGE_S || jetzt < bojenZuletzt)) {
-      const perBoat = { ...bojenAnzeige };
-      for (const k of Object.keys(bojenAnzeige)) delete bojenAnzeige[k];
-      bojenZuletzt = jetzt;
-      // nur zum Zeigen: amount 0, damit niemand es ein zweites Mal bucht
-      rest.push({ type: 'buoyFee', amount: 0, anzeige: true, boats: Object.keys(perBoat).length, perBoat, reede: true });
-    }
-    ev.splice(0, ev.length, ...rest);
     if (ev.length) sim.dispatch?.(ev);
   }
 

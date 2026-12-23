@@ -1052,14 +1052,11 @@ export function warteplaetze(stufe, region) {
         ? { id: 'see-anker', px: -25, py: 102, radius: 44, groesse: 'M' }
         : { id: 'see-anker', px: 42, py: 130, radius: 50, groesse: 'M' });
   } else if (stufe <= 4) {
-    // Stufe 3 und 4 gleich viele (W2-08): beim Aufstieg auf 3 verschwindet keine Warteboje mehr (Stufe 2 hat sechs)
     reihe('reede-', 240, 266, 14, 9, 7, 'L');
     ankerbereiche.push({ id: 'reede-anker', px: 355, py: 392, radius: 62, groesse: 'L' });
   } else {
     reihe('reede-', 246, 304, 14, 9, 8, 'L');
-    // Hafensignal ab Stufe 5 (W2-08): Ankerfeld 125 statt 155 m von der Einfahrt, weiter östlich der
-    // Rinne. Die Bojen bleiben, wo sie sind: zwei Reihen direkt neben der Rinne vor der Ostmole waren
-    // in der Messung schlechter (grün 27 statt 35 %), weil Ein- und Auslaufende dort durch sie hindurch drehen.
+    // näher an der Einfahrt
     ankerbereiche.push({ id: 'reede-anker', px: 330, py: 400, radius: 54, groesse: 'L' });
     ankerbereiche.push({ id: 'reede-gross', px: 30, py: 440, radius: 85, groesse: 'XL' });
   }

@@ -28,7 +28,7 @@ Zahlen in `ECONOMY.hafensignal` ([economy.js](../web/js/data/economy.js), Übers
 | Niemand wartet ewig | wartet das älteste Boot 30 Spielsekunden (oder hat es Vorrang), gilt 30 s lang "Einlaufen", auch wenn Boote auslaufen; danach hat das Auslaufen mindestens 20 s |
 | In der Einfahrt | wer hereingelassen ist, hat Vorrang vor Auslaufenden in der Einbahn-Engstelle (sonst stünde es doch wartend im Fahrwasser) |
 | Tafel sagt warum | Boote laufen aus; Einfahrt voll; großes Schiff fährt vor der Einfahrt; großes Schiff ist als Nächstes dran |
-| Geduld und Geld | Wer auf das Signal wartet, hat seinen Platz schon (die Spielregeln führen es als fest). Warten auf der Reede kostet keine Geduld. Das Liegegeld wird erst fällig, wenn das Boot in der Box fest ist. Wer auf der Reede liegt, zahlt dort einmal das Bojengeld (Anteil `ECONOMY.warten.bojengeld`), das später vom Liegegeld abgeht. Wer die Box nie erreicht, bewertet wie ein Bojenlieger: Wünsche an den Platz (Strom) fehlen, Wünsche an Land zählen nach Versorgung wie bei jedem Gast, kein Komfort der Box; Gästebuch "Wir lagen die ganze Zeit draußen auf der Reede" |
+| Geduld und Geld | Wer auf das Signal wartet, hat seinen Platz schon (die Spielregeln führen es als fest). Warten auf der Reede kostet keine Geduld. Das Liegegeld wird wie immer beim Zuweisen fällig (die Box ist dem Gast sicher). Bis er in der Box fest ist, bewertet er wie ein Bojenlieger: Wünsche an den Platz (Strom) fehlen, Wünsche an Land zählen nach Versorgung wie bei jedem Gast, kein Komfort der Box. Wer abreist, ohne je in der Box gewesen zu sein, schreibt ins Gästebuch "Wir lagen die ganze Zeit draußen auf der Reede" |
 
 Wer nicht durch die Einfahrt muss (Umlegen im Hafen, Boote zu Bojen und Ankerplätzen draußen, Großschiffe der Services), merkt vom Signal nichts.
 
@@ -43,7 +43,7 @@ Wer nicht durch die Einfahrt muss (Umlegen im Hafen, Boote zu Bojen und Ankerpl�
 | Vorrang in der Einfahrt | `boat-anim.js` PathTask `engstelle`: `b.signalVorrang` zählt nur in der Hafeneinfahrt |
 | Einfahrt und "muss das Boot hindurch?" | [bootsansicht/fahrwasser-karte.js](../web/js/render/bootsansicht/fahrwasser-karte.js) `game.fahrwasser.einfahrt`, `game.fahrwasser.durchEinfahrt(boot, ziel)` |
 
-| Liegegeld beim Festmachen, Bojengeld, Bewertung | [regeln/hafengeld.js](../web/js/regeln/hafengeld.js) `chargeFee` (mit `ctx.gebuehrBeimFest`), `reedeWartet`, `reedeFest`, `reedeBewertung` (Hook 'rating'); Gästebuch-Grund `reede` in [ui/gaestebuch-daten.js](../web/js/ui/gaestebuch-daten.js) |
+| Bewertung der Reede-Gäste | [regeln/hafengeld.js](../web/js/regeln/hafengeld.js) `chargeFee` (mit `ctx.aufReede`), `reedeFest`, `reedeBewertung` (Hook 'rating'); Gästebuch-Grund `reede` in [ui/gaestebuch-daten.js](../web/js/ui/gaestebuch-daten.js) |
 | Lage der Reede | [render/landschaft/gelaende.js](../web/js/render/landschaft/gelaende.js) `warteplaetze`: ab Stufe 5 acht Bojen `reede-1..8` östlich der Rinne, Ankerfeld `reede-anker` um Planpunkt (330, 400), Radius 54 (125 m vor der Einfahrt), Großschiff-Reede `reede-gross` (30, 440) |
 
 Schnittstelle `game.hafensignal`: `aktiv()`, `einlaufen(boot, ziel, { bereit })`, `ablegen(boot)`, `drinnen(boot)`, `zustand`, `farbe`, `vorrang(id)`, `abmelden(boot)`, `oeffnen(id, { hand })`, `schliessen()`. Ereignis `'hafensignal:farbe' { farbe, grund }` bei jedem Wechsel.
@@ -93,3 +93,35 @@ Zeitraffer-Serien auf GitHub (`zeitraffer.yml`, 15 Ostsee- und 5 Nordsee-Küsten
 | über Land dauerhaft (Boote) | 4 | 6 | 9 |
 
 Stufe 7-8 schwankt je Lauf stark (ein Lauf 50, 4 und 7 fest in drei Serien); im Mittel bleibt es gleich. Über Land dauerhaft liegt fast immer an derselben Stelle: an der Wurzel der Westmole (x 1 bis 29, z -188 bis -200, Stufe 5), wo Auslaufende beim Ausweichen über die schmale Mole rutschen. Das gab es schon in der P90-Serie (4 Boote) und hängt nicht am Signal (die Wartebojen liegen östlich der Einfahrt); es ist als eigene Aufgabe gemeldet. Berichte: `/mnt/project-files/zeitraffer/2026-12-14-0a93327-hafensignal/`, `/mnt/project-files/zeitraffer/2026-12-15-b94f65a-hafensignal/`.
+
+## Überarbeitung W2-08 (23.12.2026)
+
+Anlass: Welle-1-Bericht `wartebojen-reede-hafensignal.md` (Signal ab Stufe 5 nur rund 10 % grün, Reede bis 50 Boote, gut ein Drittel der Gäste nie in der Box).
+
+Was sich geändert hat:
+
+- Ein Konvoi-Platz zählt erst nahe der Einfahrt (70 m); wer weit draußen 40 s still steht, gibt ihn frei. Ein Boot an Boje oder Anker hält nur seinen Platz in der Reihe, bis es wirklich ablegt (vorher hielt es einen Konvoi-Platz bis zu 180 s, während es auf den Ablegetakt wartete).
+- Boote, die ihre Box schon weit draußen bekamen, fuhren am Signal vorbei; Touren, die im Hafen umkehren, fuhren erst hinaus auf die Reede. Beides behoben (`braucht`, `zurReede`).
+- Auslaufende, die keine Abreisenden sind (Törn, Ausflug), und Auslaufende vor einer inneren Engstelle zählen für Rot mit.
+- Großes Schiff heißt mindestens 40 m und in Fahrt; Barkasse, Ausflugsschiff und Trailerboote machen nicht mehr rot. Kleine Boote überholen ein wartendes XL 20 s lang.
+- Boote in der Box warten mit dem Ablegen, solange Einlaufende von der Reede kommen (höchstens 20 s, dann ist wieder das Auslaufen dran).
+- Tafel: Mast oder wartendes Boot antippen zeigt sie immer (Vorrang 66), Wartezeit in Spieluhr-Zeit, passt bei 320 px, am Handy zwei Zeilen am Meldeplatz unten.
+
+Messung (Küste 2 Seed 5 und Küste 6 Seed 22, je zwei Zufälle, Stufe 5, testtempo 20, 150 s, gleichzeitig gegen main e0b7638):
+
+| | main | W2-08 |
+|---|---|---|
+| Signal grün | 8 bis 15 % | 27 bis 39 % |
+| Wartezeit auf der Reede, Median | 116 bis 195 s | 54 bis 105 s |
+| höchstens zugleich auf der Reede | 26 bis 34 | 18 bis 35 |
+
+Zeitraffer-Stichprobe (`lauf.cjs`, Stufe 5 bis Stufenziel 6 und Stufe 7 drei Tage, Küste 2, 6, 10 (Handy) und Nordsee 7, gepaart): kein Lauf hängt, Stufe 6 an Tag 31 wie main, Stufe-6-Ziel an Tag 41 bis 42 wie main (Küste 2 einmal später, Ruf).
+
+Ausprobiert und verworfen:
+
+- Wartebojen in zwei Reihen direkt neben der Rinne vor der Ostmole: grün 27 statt 35 %, Ein- und Auslaufende drehen dort hindurch. Die Bojen bleiben, nur das Ankerfeld rückt näher (125 statt 155 m).
+- Eigener schneller Ablegetakt für die Reede (3 s): mehr Stau, grün 16 bis 22 %.
+- Räumphase vor der Einlauf-Phase: Rot "auslaufen" 65 bis 85 %.
+- Liegegeld erst beim Festmachen, Reede-Gäste zahlen nur Bojengeld: halbiert die Einnahmen in Stufe 5 (8.100 statt 13.400 € in 300 s bei 8x), weil weiter rund die Hälfte der Gäste ab Stufe 5 nie in die Box kommt.
+
+Offen: Die Einfahrt schafft ab Stufe 5 nicht so viele Ein- und Ausfahrten, wie Gäste kommen; gut die Hälfte der Gäste liegt bis zur Abreise auf der Reede, die Reede wächst über 8 Boote. Das löst kein Signal. Vorschläge: Ankünfte drosseln, solange die Reede voll ist (`regeln/ankuenfte.js` Selbst-Einfahren), oder die Einfahrt in beide Richtungen zugleich befahren (`render/boat-channel.js`).
