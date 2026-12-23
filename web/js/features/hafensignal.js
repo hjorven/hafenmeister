@@ -27,6 +27,7 @@ import { ECONOMY } from '../data/economy.js';
 import { Signalsteuerung, FARBE } from './hafensignal-regeln.js';
 import { molen } from '../render/landschaft/gelaende.js';
 import { VORRANG } from '../ui/meldungen.js';
+import { reedeWartet, reedeFest, reedeBewertung } from '../sim.js';
 
 const CFG = ECONOMY.hafensignal;
 const GEZEIGT = 'hm-hafensignal-gezeigt';
@@ -191,6 +192,7 @@ export function init(game) {
   function takt() {
     const ef = einfahrt();
     if (!ef) {
+      reedeAbgleich();
       if (aktivJetzt) {
         for (const k of [...steuerung.unterwegs.keys(), ...steuerung.wartend.keys()]) fertig(k);
         aktivJetzt = false;
@@ -211,6 +213,7 @@ export function init(game) {
       else if (drin.has(b)) { drin.delete(b); fertig(b); }
     }
     steuerung.takt(game.time ?? 0, l);
+    reedeAbgleich();
     const z = steuerung.zustand;
     setzeFarbe(z.farbe, z.grund);
     if (z.farbe === FARBE.rot && z.wartend.length && !gezeigt()) { merkeGezeigt(); oeffnen(); }
@@ -313,6 +316,36 @@ export function init(game) {
 
   // ------------------------------------------------------------------ Tafel
   let box = null, offen = false, gewaehlt = null, gezeichnet = '';
+  // Liegegeld beim Festmachen, Bojengeld auf der Reede (W2-08, Regeln in regeln/hafengeld.js)
+  const inBox = (sb, a) => !!(a?.moored && a.berth && sb.berthId != null && String(sb.berthId).startsWith(String(a.berth.id)));
+  let eingehaengt = null;
+  function einhaengen() {
+    const sim = game.sim;
+    if (!sim?.ctx || eingehaengt === sim.ctx) return;
+    eingehaengt = sim.ctx;
+    sim.addHook?.('rating', reedeBewertung);
+    // Beim Zuweisen: liegt das Boot noch nicht in seiner Box, wird das Liegegeld erst dort fällig
+    sim.ctx.gebuehrBeimFest = (sb) => {
+      if (!aktiv() || !game.boatsVisible) return false;
+      const a = game.boatView?.boot?.(sb.id);
+      return !!a && !inBox(sb, a);
+    };
+  }
+  function reedeAbgleich() {
+    einhaengen();
+    const sim = game.sim, st = sim?.state;
+    if (!st?.boats) return;
+    const ev = [];
+    for (const sb of Object.values(st.boats)) {
+      if (!sb?.reede) continue;
+      const a = aktiv() && game.boatsVisible ? game.boatView?.boot?.(sb.id) : null;
+      // ohne Ansicht oder Signal (Stufe gewechselt, Bild aus) wird wie früher sofort abgerechnet
+      if (!a || inBox(sb, a)) ev.push(...reedeFest(st, sim.ctx, sb.id));
+      else if (a.moored && steuerung.wartet(a)) ev.push(...reedeWartet(st, sim.ctx, sb.id));
+    }
+    if (ev.length) sim.dispatch?.(ev);
+  }
+
   function baueTafel() {
     if (typeof document === 'undefined') return;
     const stil = document.createElement('style');

@@ -73,6 +73,7 @@ export {
 export {
   baseNightlyFee, nightlyFee, facilityCapacity, facilityLoad, walkShare, mooredBoats,
   waitingBoats, addIncome, collect, roundShare, collectOnRound, strokeTip, collectAll,
+  reedeWartet, reedeFest, reedeBewertung,
 } from './regeln/hafengeld.js';
 export {
   QUELLEN, VERLAUF_TAGE, heute, tagesbericht,

@@ -45,7 +45,7 @@ export class Signalsteuerung {
   constructor(cfg = {}) {
     this.cfg = {
       konvoi: 3, rotHoechstensS: 45, einPhaseS: 30, ausPhaseS: 20, unterwegsHoechstensS: 240,
-      stehtHoechstensS: 60, grossVorlaufS: 20, ausWarteS: 20, ...cfg,
+      stehtHoechstensS: 40, grossVorlaufS: 20, ausWarteS: 20, ...cfg,
     };
     if (!(this.cfg.freiHoechstens > 0)) this.cfg.freiHoechstens = this.cfg.konvoi * 2;
     this.wartend = new Map();     // k -> { seit, zuletzt, gross, vorrang, bereit, dran }
