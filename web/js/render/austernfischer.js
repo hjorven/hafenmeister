@@ -22,33 +22,52 @@ const mat = (c) => {
   return MATS.get(c);
 };
 
+// Netze einmal bauen und für alle Vögel teilen: der Schwarm wird bei jeder Tide neu aufgestellt, und
+// eigene Netze je Vogel blieben danach im Grafikspeicher (Welle 1, leistung A1; W2-06)
+let GEO = null;
+function netze() {
+  if (GEO) return GEO;
+  const fluegel = new THREE.BoxGeometry(0.16, 0.015, 0.3);
+  fluegel.translate(0, 0, 0.15);
+  const streif = new THREE.BoxGeometry(0.05, 0.017, 0.26);
+  streif.translate(-0.04, 0, 0.15);
+  GEO = {
+    koerper: new THREE.SphereGeometry(0.12, 7, 5),
+    kopf: new THREE.SphereGeometry(0.065, 6, 5),
+    schnabel: new THREE.ConeGeometry(0.016, 0.16, 4),
+    bein: new THREE.CylinderGeometry(0.009, 0.009, 0.14, 4),
+    fluegel,
+    streif,
+  };
+  return GEO;
+}
+
 /** Ein Austernfischer, etwa 0,45 m lang (mal Maßstab). +x ist vorn. */
 function baueVogel() {
+  const G = netze();
   const g = new THREE.Group();
-  const bauch = new THREE.Mesh(new THREE.SphereGeometry(0.12, 7, 5), mat(0xf4f3ee));
+  const bauch = new THREE.Mesh(G.koerper, mat(0xf4f3ee));
   bauch.scale.set(1.6, 0.85, 0.95);
   bauch.position.y = 0.2;
-  const ruecken = new THREE.Mesh(new THREE.SphereGeometry(0.12, 7, 5), mat(0x1d1f22));
+  const ruecken = new THREE.Mesh(G.koerper, mat(0x1d1f22));
   ruecken.scale.set(1.65, 0.6, 1);
   ruecken.position.set(-0.01, 0.25, 0);
   const kopf = new THREE.Group();
   kopf.position.set(0.17, 0.3, 0);
-  const k = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), mat(0x1d1f22));
-  const schnabel = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.16, 4), mat(0xe2562c));
+  const k = new THREE.Mesh(G.kopf, mat(0x1d1f22));
+  const schnabel = new THREE.Mesh(G.schnabel, mat(0xe2562c));
   schnabel.rotation.z = -Math.PI / 2;
   schnabel.position.set(0.12, -0.01, 0);
   kopf.add(k, schnabel);
   const beine = new THREE.Group();
   for (const z of [-0.035, 0.035]) {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.14, 4), mat(0xe69a9a));
+    const b = new THREE.Mesh(G.bein, mat(0xe69a9a));
     b.position.set(0, 0.07, z);
     beine.add(b);
   }
   const fluegel = [1, -1].map((seite) => {
-    const f = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.015, 0.3), mat(0x1d1f22));
-    f.geometry.translate(0, 0, 0.15);
-    const streif = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.017, 0.26), mat(0xf4f3ee));
-    streif.geometry.translate(-0.04, 0, 0.15);
+    const f = new THREE.Mesh(G.fluegel, mat(0x1d1f22));
+    const streif = new THREE.Mesh(G.streif, mat(0xf4f3ee));
     const w = new THREE.Group();
     w.add(f, streif);
     w.position.set(0, 0.26, 0.06 * seite);

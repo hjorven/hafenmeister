@@ -106,11 +106,25 @@ export function init(game) {
     // Wuensche werden beim Anlegen und jeden Morgen geprueft (sim.js chargeFee): heute zaehlt mit
     const offen = { ...b.offen };
     for (const [w, n] of Object.entries(s.heute.offen)) offen[w] = Math.max(offen[w] ?? 0, n);
-    return { ...b, weg: Math.max(b.weg, s.heute.weg), offen };
+    const wegGr = { ...(b.wegGr ?? {}) };
+    for (const [k, n] of Object.entries(s.heute.wegGr ?? {})) wegGr[k] = Math.max(wegGr[k] ?? 0, n);
+    return { ...b, weg: Math.max(b.weg, s.heute.weg), offen, wegGr };
   }
+  // Größe der weggefahrenen Boote (W2-15, Rat "Als Nächstes" empfiehlt Plätze für diese Größe):
+  // Beim Wegfahren ist das Boot schon aus dem Spielstand, darum die Größe bei der Ankunft merken.
+  const ankunftGroesse = new Map();
+  game.on('sim:arrived', (e) => {
+    const b = game.sim?.state?.boats?.[e?.boatId];
+    if (b?.size) ankunftGroesse.set(e.boatId, b.size);
+    if (ankunftGroesse.size > 400) ankunftGroesse.delete(ankunftGroesse.keys().next().value);
+  });
   game.on('sim:turnedAway', (e) => {
     const s = speicher();
-    if (s && e?.reason !== 'dismissed' && e?.reason !== 'winter') s.heute.weg++;
+    if (!s || e?.reason === 'dismissed' || e?.reason === 'winter' || e?.reason === 'spaet') return;
+    s.heute.weg++;
+    const gr = e.guest?.size ?? ankunftGroesse.get(e.boatId);
+    if (gr) { s.heute.wegGr ||= {}; s.heute.wegGr[gr] = (s.heute.wegGr[gr] ?? 0) + 1; }
+    ankunftGroesse.delete(e.boatId);
   });
   game.on('sim:feeReady', (e) => {
     const s = speicher();

@@ -73,6 +73,13 @@ test('30 Spieltage: Ergebnis erst nach dem letzten Tag, nur einmal, übersteht S
   assert.equal(wochenTag(g), WOCHE_TAGE);
 });
 
+test('Wochenhafen ist für alle gleich: Einführung immer aus (Welle 1, kreativ C6)', () => {
+  const s = createState({ seed: 1 });
+  s.modules = { einstieg: { fertig: false, erledigt: [] } };
+  wochenhafenSetzen(s, 2026, 24);
+  assert.deepEqual(s.modules.einstieg, { fertig: true, erledigt: [] });
+});
+
 test('Präparierte Wochenhafen-Daten fallen weg oder werden begrenzt', () => {
   const s = createState();
   for (const kaputt of [null, 'x', [], { jahr: 2026 }, { jahr: 2026, woche: 60 }, { jahr: '2026', woche: 3 }]) {
