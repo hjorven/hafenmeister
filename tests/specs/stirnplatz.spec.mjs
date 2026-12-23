@@ -14,6 +14,7 @@ test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page,
   await page.evaluate(() => { window.hafenmeister.speed = 8; window.hafenmeister.setPaused?.(false); });
   const fertig = [];
   for (let runde = 0; runde < 2; runde++) {
+    await page.evaluate(() => { window.hafenmeister.speed = 8; });
     // ein wartender Gast, der an einen freien Stirnplatz passt
     const h = await page.waitForFunction(() => {
       const g = window.hafenmeister;
@@ -22,13 +23,16 @@ test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page,
         if (!g.boatView.boot(w.id)) continue;
         // nur Gäste über Nacht: ein Mittagsgast (nights 0, Geschichte "mittag") reist bei 8x ab, bevor er
         // vom Kartenrand bis an den Platz gefahren ist, und kommt nie fest (seit main 29.11. öfter gezogen)
-        if (!(g.sim.state.boats[w.id]?.nights >= 1)) continue;
+        // Unter CI-Last (wenige Bilder je Sekunde) rechnete die Sim bei 8x auch einen Gast mit einer Nacht ab,
+        // bevor er am Platz war (W2-17, 23.12.): darum mindestens zwei Nächte und das Anlegen in 3-facher Zeit
+        if (!(g.sim.state.boats[w.id]?.nights >= 2)) continue;
         const id = g.sim.fittingBerths(w.id).find((p) => art.get(p) === 'stirn');
         if (id && g.sim.assign(w.id, id)?.ok) return { boot: w.id, platz: id };
       }
       return null;
     }, null, { timeout: 120_000, polling: 500 });
     const { boot, platz } = await h.jsonValue();
+    await page.evaluate(() => { window.hafenmeister.speed = 3; });
     // fest am zugewiesenen Platz (nicht erst an der Warteboje, an der es vorher kurz festmachen kann)
     await page.waitForFunction(([id, p]) => { const a = window.hafenmeister.boatView.boot(id); return a?.moored && a.berth?.id === p; }, [boot, platz], { timeout: 240_000, polling: 200 });
     const r = await page.evaluate((id) => {
