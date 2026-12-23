@@ -43,6 +43,7 @@ test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page,
             hinderer: a.hinderer ? { id: a.hinderer.id, state: a.hinderer.state, berth: a.hinderer.berth?.id, x: Math.round(a.hinderer.x), z: Math.round(a.hinderer.z),
               seinHinderer: a.hinderer.hinderer?.id ?? null } : null } : null,
           sim: b ? { status: b.status, berthId: b.berthId, nights: b.nights } : null, spielzeit: Math.round(g.time - start), speed: g.speed,
+          signal: g.hafensignal ? { aktiv: g.hafensignal.aktiv?.() ?? null, farbe: g.hafensignal.farbe, wartend: g.hafensignal.zustand?.wartend?.length ?? g.hafensignal.zustand?.wartend ?? null } : null,
           tag: g.sim.state.day, phase: g.sim.state.phase };
         }, { id: boot, start });
         throw new Error(`${err.message}\nBoot ${boot} an ${platz}: ${JSON.stringify(lage)}`);
