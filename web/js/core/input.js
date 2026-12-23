@@ -34,6 +34,9 @@ export function initInput(game) {
   el.addEventListener('pointerdown', (e) => {
     try { el.setPointerCapture(e.pointerId); } catch { /* z. B. synthetische Ereignisse */ }
     finger(e.pointerId, pos(e));
+    // Ein Tipp, der den Ueberblick beim Laden beendet (main.js markiert das Ereignis), heisst nur "weiter":
+    // er oeffnet nicht zugleich, was danach in der Startansicht unter dem Finger liegt (W2-13)
+    if (e.hmUeberblickEnde) tapCandidate = null;
   });
 
   // Ein Finger, den ui/gesten.js gehalten hat (Schleppleine, Münzstrich), kommt beim zweiten Finger
