@@ -47,9 +47,11 @@ test('Wischen und Kneifen auf einem Stegschild bewegen die Karte, Antippen fähr
   const s2 = await schild(page);
   expect(s2, 'nach dem Wischen kein Stegschild mehr im Bild').not.toBeNull();
   const w0 = (await cameraState(page)).width;
+  // Zweiter Finger nach rechts oben: unter dem Hafen liegt am Handy die Meldung (W2-13: Hafen mittig),
+  // ein Finger darauf wäre kein Kneifen auf der Karte
   await touchGesture(page, lerpFrames(
-    [{ x: s2.x, y: s2.y }, { x: s2.x + 50, y: s2.y + 50 }],
-    [{ x: s2.x - 60, y: s2.y - 60 }, { x: s2.x + 140, y: s2.y + 140 }], 16));
+    [{ x: s2.x, y: s2.y }, { x: s2.x + 50, y: s2.y - 50 }],
+    [{ x: s2.x - 60, y: s2.y + 60 }, { x: s2.x + 140, y: s2.y - 140 }], 16));
   await kameraRuhig(page);
   expect((await cameraState(page)).width, 'Kneifen mit einem Finger auf einem Stegschild zoomt nicht').toBeLessThan(w0 * 0.8);
 
