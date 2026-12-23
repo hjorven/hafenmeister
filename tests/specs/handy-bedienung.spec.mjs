@@ -103,9 +103,11 @@ test.describe('quer', () => {
     const p = await punkt();
     await page.touchscreen.tap(p.x, p.y);
     await expect(page.locator('#card'), 'Antippen öffnet die Bootskarte nicht').toBeVisible();
-    await kameraRuhig(page);
+    // Die Gleitfahrt startet erst, wenn die Karte gezeichnet ist; im langsamen PR-Check ist die Kamera davor
+    // noch ruhig (W2-13), deshalb bis zum Ende der Fahrt nachfragen
     const karte = await page.locator('#card').boundingBox();
-    const q = await punkt();
-    expect(q.x, 'Boot liegt nach dem Antippen noch unter der Bootskarte').toBeLessThan(karte.x - 20);
+    await expect.poll(async () => { await kameraRuhig(page); return (await punkt()).x; },
+      { message: 'Boot liegt nach dem Antippen noch unter der Bootskarte', timeout: 30_000, intervals: [500, 1000] })
+      .toBeLessThan(karte.x - 20);
   });
 });
