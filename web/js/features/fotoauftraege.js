@@ -352,7 +352,11 @@ async function start(game) {
         if (!liste.length) return { ok: false, grund: 'hafen', ziel: { ganz: true } };
         const drin = liste.filter((p) => imBildPunkt(proj(p.x, 0.5, p.z), 0.01)).length;
         const soll = motiv === 'winter' ? 0.6 : F.ganzerHafen.anteil;
-        if (drin / liste.length < soll) return { ok: false, grund: 'hafen', ziel: { ganz: true } };
+        // W2-26 (ziele C8): "Der ganze Hafen" als flaches Panorama. Schon flach geneigt: nicht zurück auf
+        // die Startansicht springen (sie ist zu steil), nur weiter herauszoomen.
+        const flach = R.blickPasst(motiv, cam()?.pitchGrad);
+        if (drin / liste.length < soll) return { ok: false, grund: 'hafen', ...(flach && motiv === 'ganzer-hafen' ? {} : { ziel: { ganz: true } }) };
+        if (!flach) return { ok: false, grund: 'blick' };
         if (motiv === 'ganzer-hafen') {
           const liegen = Object.values(s.boats || {}).filter((b) => b?.status === 'moored').length;
           if (liegen < F.ganzerHafen.mindestBoote) return { ok: false, grund: 'boote' };
