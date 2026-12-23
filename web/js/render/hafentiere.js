@@ -34,6 +34,7 @@ import { HAFENTIER_TEXTE } from '../data/besucher.js';
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 const R_FOTO = 1.5;            // Radius des Motivs im Fotomodus (Meter): das Tier mit etwas Umgebung
 const NAH_BREITE = 22;         // so nah fliegt die Kamera im Fotomodus heran (Meter Bildbreite)
+const FLUG_BREITE = 45;        // bei einem fliegenden Reiher nicht näher (er ist in der Luft, unten nur Gras)
 const TEMPO = { katze: 0.9, katzeFlucht: 3.4, hund: 1.3, hundRennt: 3.0, reiherFlug: 6.5, reiherSchritt: 0.25 };
 const LAUFBAR = new Set(['land', 'sand', 'holz', 'schwimmsteg', 'kai', 'pier', 'mole', 'bruecke']);
 const STEG = new Set(['holz', 'schwimmsteg', 'kai', 'pier']);
@@ -986,6 +987,13 @@ export function init(game) {
       if (!t.sichtbar) continue;
       // Hoch in der Luft zählt der Reiher nicht (dann ist er nur ein Punkt)
       if (t.art === 'reiher' && t.zustand === 'fliegt' && t.y > 12) continue;
+      // Fliegender Reiher (Welle 1 menschen C2): auf das Flugziel und nicht so nah, sonst füllen die
+      // Nahbild-Halme (P102) unter ihm das ganze Bild
+      if (t.art === 'reiher' && t.zustand === 'fliegt' && t.flug) {
+        const b = t.flug.b;
+        out.push({ art: t.art, x: b.x, y: (b.y ?? 0) + 0.9, z: b.z, r: R_FOTO, nahBreite: FLUG_BREITE });
+        continue;
+      }
       out.push({ art: t.art, x: t.x, y: t.y + (t.art === 'reiher' ? 0.9 : 0.35), z: t.z, r: R_FOTO, nahBreite: NAH_BREITE });
     }
     return out;
@@ -1037,8 +1045,11 @@ export function init(game) {
       if (Date.now() - t0 > 30000) { clearInterval(v); return; }
       if (!t.sichtbar || !game.camera?.flyTo) return;
       clearInterval(v);
-      game.camera.flyTo(t.x, t.z);
-      if (game.camera.zoomAt && game.camera.viewWidth > NAH_BREITE) game.camera.zoomAt(game.camera.viewWidth / NAH_BREITE);
+      // Fliegt der Reiher gerade, auf sein Flugziel und mit Abstand (C2)
+      const fl = wunsch === 'reiher' && t.zustand === 'fliegt' && t.flug ? t.flug.b : null;
+      const breite = fl ? FLUG_BREITE : NAH_BREITE;
+      game.camera.flyTo(fl ? fl.x : t.x, fl ? fl.z : t.z);
+      if (game.camera.zoomAt && game.camera.viewWidth > breite) game.camera.zoomAt(game.camera.viewWidth / breite);
     }, 300);
   }
   return game.hafentiere;

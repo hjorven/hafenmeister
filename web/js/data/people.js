@@ -39,10 +39,17 @@ export const NAEHE = 110;
 // (bei den Badegaesten 0.2: sie bleiben meist am Strand).
 export const VORLIEBE = {
   // Angebote an Land: Crews holen morgens Broetchen und sitzen abends am Grill, Badegaeste holen Eis
-  crew:   { strand: 0.6, baden: 0.6, baecker: 3, grillplatz: 2.5, eisdiele: 1.5, hafencafe: 1.5, waschhaus: 1.5, bank: 0.6 },
-  ort:    { waschhaus: 0, strand: 1.2, baden: 0.8, aussicht: 2.5, baecker: 1.5, hafencafe: 2, eisdiele: 2.5, bank: 1.5 },
-  strand: { strand: 8, baden: 6, strandkoerbe: 4, seebruecke: 3, kiosk: 2, aussicht: 1, eisdiele: 4, waschhaus: 0, bank: 0.5 },
+  // Crews mit Landgang "Bummeln" gehen zu den Läden (P70), Segler in den Segelclub und zum Ausrüster
+  crew:   { strand: 0.6, baden: 0.6, baecker: 3, grillplatz: 2.5, eisdiele: 1.5, hafencafe: 1.5, waschhaus: 1.5, bank: 0.6,
+    laeden: 2, fischhalle: 1.2, segelclub: 1.5, ausruester: 1.5, segelmacher: 1, hafenbad: 0.6, werft: 0.6 },
+  ort:    { waschhaus: 0, strand: 1.2, baden: 0.8, aussicht: 2.5, baecker: 1.5, hafencafe: 2, eisdiele: 2.5, bank: 1.5,
+    laeden: 2.5, fischhalle: 2, hafenbad: 1.5, segelclub: 0.5, ausruester: 0.3, segelmacher: 0.2, seenotretter: 1, museumshafen: 2, werft: 1 },
+  strand: { strand: 8, baden: 6, strandkoerbe: 4, seebruecke: 3, kiosk: 2, aussicht: 1, eisdiele: 4, waschhaus: 0, bank: 0.5,
+    hafenbad: 2, laeden: 0.5, fischhalle: 0.3, segelclub: 0, ausruester: 0, segelmacher: 0, werft: 0 },
 };
+
+// Gästewünsche, die Crews an Land zu bestimmten Zielen ziehen (Faktor wie VORLIEBE)
+export const WUNSCH_ZIELE = { bummeln: { laeden: 6, fischhalle: 2 } };
 
 // Gehgeschwindigkeit in m/s (Spielzeit), je Person zufaellig im Bereich.
 export const TEMPO = [1.0, 1.5];
@@ -73,12 +80,29 @@ export const ZIELE = {
   fahrradverleih: { gewicht: 3, dauer: [6, 12],  drinnen: false, zeit: [0.12, 0.55] },
   grillplatz:     { gewicht: 6, dauer: [30, 80], drinnen: false, zeit: [0.6, 1.01], sitzen: true },
   raeucherei:     { gewicht: 4, dauer: [8, 18],  drinnen: false, zeit: [0.3, 0.7] },
+  // Welle 2 (W2-07, Welle 1 menschen B1): weitere Dienste an Land sind echte Ziele. Läden und Fischhalle zum
+  // Bummeln und Einkaufen, Segelclub und Ausrüster für Crews, Seenotretter, Museumshafen und Werft zum Schauen.
+  laeden:         { gewicht: 5, dauer: [14, 34], drinnen: true,  zeit: [0.15, 0.8] },
+  fischhalle:     { gewicht: 4, dauer: [8, 20],  drinnen: true,  zeit: [0.1, 0.7] },
+  hafenbad:       { gewicht: 3, dauer: [30, 70], drinnen: true,  zeit: [0.2, 0.75], nurBadewetter: true },
+  segelclub:      { gewicht: 3, dauer: [16, 40], drinnen: false, zeit: [0.1, 0.9], sitzen: true },
+  ausruester:     { gewicht: 2, dauer: [10, 24], drinnen: true,  zeit: [0.1, 0.7] },
+  segelmacher:    { gewicht: 1, dauer: [8, 18],  drinnen: true,  zeit: [0.1, 0.7] },
+  seenotretter:   { gewicht: 2, dauer: [10, 26], drinnen: false, zeit: [0.1, 0.8], viele: true },
+  museumshafen:   { gewicht: 3, dauer: [14, 34], drinnen: false, zeit: [0.15, 0.8], viele: true },
+  werft:          { gewicht: 1, dauer: [10, 24], drinnen: false, zeit: [0.15, 0.75], viele: true },
   // Bänke am Wasser (P60, features/verschoenern.js): sitzen auf der Sitzfläche (sitzHoehe m) mit Blick aufs Wasser
   bank:           { gewicht: 0.8, dauer: [25, 70], drinnen: false, zeit: [0.08, 0.95], sitzen: true, sitzHoehe: 0.5 },   // je Bank
 };
 
 // Services, die als Ziel zaehlen (Art = id des Service)
-export const SERVICE_ZIELE = ['baecker', 'hafencafe', 'eisdiele', 'fahrradverleih', 'grillplatz', 'raeucherei'];
+export const SERVICE_ZIELE = ['baecker', 'hafencafe', 'eisdiele', 'fahrradverleih', 'grillplatz', 'raeucherei',
+  'laeden', 'fischhalle', 'hafenbad', 'segelclub', 'ausruester', 'segelmacher', 'seenotretter', 'museumshafen', 'werft'];
+// Höchstens so viele stehen zugleich an einem Ziel draußen (Stegkopf, Aussicht); wer dazukommt, sucht sich ein
+// anderes Ziel derselben Art oder geht weiter (Welle 1 menschen B2)
+export const ZIEL_PLAETZE = { aussicht: 6, seebruecke: 10, strand: 8, standard: 8 };
+// Wer an einem Ziel draußen ankommt, stellt sich in diesem Umkreis (Meter) frei hin, mit so viel Abstand
+export const VERTEILEN = { min: 0.6, max: 2.2, abstand: 0.75 };
 
 // Wer von seinem Boot kommt: Anteil, der nach einem Ziel erst wieder an Bord geht.
 export const ZURUECK_AN_BORD = 0.35;
