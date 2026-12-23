@@ -8,14 +8,14 @@ Ein neues Spiel an der Ostsee beginnt nicht mehr mit einem fertigen Steg, sonder
 
 | Was | Wie | Punkt |
 |---|---|---|
-| Start | 0 € Startgeld, ein Poller, ein Ruderboot am Strand, ein Bollerwagen mit Blechdose als Kasse und erstem Hafenbüro. Begrüßungskarte "Ein Poller am Strand" am Rand (oben, Handy quer rechts), die Zeit steht bis "Los geht's", Kamera fährt den Strand in die freie Fläche daneben. Der erste Spieltag regnet nie | V21, V26, V29, W2-19 |
+| Start | 0 € Startgeld, ein Poller, ein Ruderboot am Strand, ein Bollerwagen mit Blechdose als Kasse und erstem Hafenbüro. Begrüßungskarte "Ein Poller am Strand" am Rand (oben, Handy quer rechts), die Zeit steht bis "Los geht's", Kamera springt per `camera.reset()` in die Strandansicht von main.js (W2-13, rund 18 m hochkant) und schiebt den Strand in die freie Fläche daneben; ohne Strandansicht fährt sie wie bisher hin (24 m hochkant, 45 m sonst). Der erste Spieltag regnet nie | V21, V26, V29, W2-19 |
 | Fähnchen | Beim ersten Mal: "Hier entsteht dein Steg" (bis zur ersten Planke), "Verleih bringt Geld" (bis zum ersten Verleih), "Hier legen Kanus an" (bis zur ersten Kanu-Münze) | W2-19 (cozy I8) |
 | Ruderboot-Verleih | Ein Gast wartet am Bollerwagen ("Rudern? 4 €"). Antippen: das Ruderboot dreht eine Runde auf dem Wasser, kommt zurück, über ihm liegt eine Münze zum Antippen. Der erste Euro kommt nach rund 30 Sekunden | V23, V29 |
 | Kanus, Kajaks, Jollen | Landen von selbst am Poller an, bleiben eine Weile und lassen 2 € da | V22 |
 | Steg | Schild am Stegende "Planke 2 €": jedes Tippen legt eine Planke (mit Klang). Nach zehn Planken kommt "Box 12 €", jede Box wird einzeln gekauft. Die Plankenzahl je weitere Box richtet sich nach dem Stegbild, damit jede Planke etwa gleich lang ist | V24, V25 |
 | Erste Gastboote | Kommen erst, wenn eine Box steht, und nie mehr, als Boxen frei sind. Die Einstiegs-Hinweise beginnen mit der ersten Box; der Hinweis zum Bauen-Menü entfällt, weil der Plankenbau ihn ersetzt | V84 |
 | Laden am Bollerwagen | "Kaufen": Rettungsring (Gäste kommen öfter zum Verleih), zweites Ruderboot, zweiter Poller, Laterne. So gibt es fast jeden Tag etwas Kleines zu kaufen | V28 |
-| Randzeiger | Rutscht das Steg-Schild oder der wartende Gast aus dem Bild, steht am Rand ein Zeiger "Steg" oder "Gast"; Antippen fährt die Kamera hin | W2-19 (s01 F5) |
+| Randzeiger | Rutscht das Steg-Schild oder der wartende Gast aus dem Bild, steht am Rand ein Zeiger "Zum Steg-Schild" oder "Zum wartenden Gast" aus `game.hafenzeichen.ziel()` (W2-24, gleiche Zeiger wie für Boote, weichen allen Bedienflächen aus); Antippen fährt die Kamera hin. Fehlt das Modul, bleiben die eigenen Zeiger `[data-af=steg-zeiger]` als Rückfall | W2-19 (s01 F5) |
 | Münzen | Antippen oder mit einem Strich über mehrere (wie ab Stufe 1) | W2-19 (anlegen C7) |
 | Ziel | Alle Startboxen gebaut und 14 Gäste abgereist. Dann "Stufe 1": ab hier läuft alles wie früher am Spielbeginn (Bauen-Menü, Bauplätze, Gästeziel der Stufe 1) | V27 |
 

@@ -135,3 +135,22 @@ test('W2-19: Schilder ohne "null", Kaufen weg nach dem letzten Kauf, Ruderboote 
   expect(imWasser).toEqual([true, true]);
   expect(problems).toEqual([]);
 });
+
+test('W2-19: Steg außer Sicht zeigt den gemeinsamen Randzeiger, Antippen fährt hin', async ({ page, problems }) => {
+  await oeffne(page, '&stufe0gruss=aus');
+  await page.evaluate(() => {
+    const g = window.hafenmeister;
+    g.sim.state.money = 500;
+    g.anfang.kaufen();
+    const l = g.anfang.lage();
+    g.camera.flyTo(l.wagen.x - 60, l.wagen.z + 60, 40);
+  });
+  const zeiger = page.locator('.hm-zeiger-ort[data-ort="anfang:steg-zeiger"]');
+  await expect(zeiger).toBeVisible({ timeout: 10_000 });
+  await expect(zeiger).toHaveAttribute('aria-label', 'Zum Steg-Schild');
+  await expect(page.locator('[data-af="steg-zeiger"]'), 'kein zweiter eigener Zeiger').toBeHidden();
+  await zeiger.evaluate((n) => n.click());
+  await expect(page.locator('[data-af="steg"]')).toBeVisible({ timeout: 10_000 });
+  await expect(zeiger).toBeHidden();
+  expect(problems).toEqual([]);
+});
