@@ -313,7 +313,7 @@ export async function initBridge(game) {
       game.emit('region', region);
     },
     newGame(seed) {
-      setState(testStufe >= 1 ? sim.applyTestStage(createState({ seed, rules: ctx.rules }), ctx, testStufe) : createState({ seed }));
+      setState(testStufe >= 1 ? sim.applyTestStage(createState({ seed, rules: ctx.rules }), ctx, testStufe, { buero: testBuero }) : createState({ seed }));
       announce();
     },
     addHook: (name, fn) => sim.addHook(ctx, name, fn),
@@ -488,6 +488,8 @@ export async function initBridge(game) {
   // Testmodus ?stufe=n: frischer Spielstand dieser Stufe (alles bis dahin gebaut), der echte
   // gespeicherte Spielstand wird weder geladen noch überschrieben. Ohne Parameter wie gehabt.
   const testStufe = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('stufe')) : 0;
+  // ?buero=k zu ?stufe=n: Bürostufe im Testmodus (W2-18, regeln/ausbau.js applyTestStage)
+  const testBuero = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('buero')) || null : null;
   // Mit ?revier=nordsee (oder ?region=) gilt das Revier im Testmodus auch für die Spielregeln (Ebbe und Flut, P57)
   const testRevier = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('revier') ?? new URLSearchParams(location.search).get('region')) : null;
   // ?seed=s legt auch den Zufall der Spielregeln fest (Ankünfte, Wünsche, Wetter), nicht nur mit ?gelaende= das
@@ -499,7 +501,7 @@ export async function initBridge(game) {
     return Number.isInteger(n) && n >= 0 ? n : undefined;
   })();
   const testState = () => {
-    const st = sim.applyTestStage(createState({ seed: testSeed, rules: ctx.rules }), ctx, testStufe);
+    const st = sim.applyTestStage(createState({ seed: testSeed, rules: ctx.rules }), ctx, testStufe, { buero: testBuero });
     if (testRevier === 'ostsee' || testRevier === 'nordsee') st.region = testRevier;
     return st;
   };

@@ -172,10 +172,11 @@ Die Tabelle prüft `tests/testschalter.test.mjs`: Jeder Zusatz, den `web/js/` au
 
 | Zusatz | Werte | Wirkung | Modul |
 |---|---|---|---|
-| `?stufe=n` | 1 bis 9 | Testmodus: frischer Spielstand dieser Stufe, alles bis dahin gebaut, Stege, Landschaft und Gebäude dieser Stufe. Die Adresse setzt nur die Startstufe: Nach einem Ausbau folgen Stege, Gelände, Services, Menschen und Verkehr der neuen Stufe. Der gespeicherte Spielstand wird weder geladen noch überschrieben. Services: Bauen kostet nichts, der Ruf zählt als 5 | `bridge.js`, `render/landscape.js`, `render/stege.js`, `render/services.js`, `render/buildings.js`, `render/people.js`, `render/boats/verkehr.js` |
+| `?stufe=n` | 1 bis 9 | Testmodus: frischer Spielstand dieser Stufe, alles bis dahin gebaut, Stege, Landschaft und Gebäude dieser Stufe. Die Adresse setzt nur die Startstufe: Nach einem Ausbau folgen Stege, Gelände, Services, Menschen und Verkehr der neuen Stufe. Der gespeicherte Spielstand wird weder geladen noch überschrieben. Services: Bauen kostet nichts, der Ruf zählt als 5. Das Hafenbüro steht auf 0, seine Gebäude (Hafenmeister, Kassenautomat, Hafenbüro mit Tresor, Leitstelle) erst nach dem Kauf oder mit `?buero=`; Erste-Mal-Hinweise früherer Stufen gelten als gesehen (W2-18) | `bridge.js`, `render/landscape.js`, `render/stege.js`, `render/services.js`, `render/buildings.js`, `render/people.js`, `render/boats/verkehr.js` |
 | `?stufe0=an` | `an`, `aus` | neues Ostsee-Spiel mit oder ohne Stufe 0 "Ein Poller am Strand". Ohne Zusatz: Spieler mit, automatische Tests (`navigator.webdriver`) ohne Stufe 0 | `features/anfang-regeln.js` |
 | `?stufe0gruss=aus` | `aus` | Begrüßungskarte der Stufe 0 nicht zeigen (Zeitraffer-Bot) | `features/anfang.js` |
 | `?testtempo=n` | 0 bis 2000 | Spielzeit läuft n-mal so schnell (nur Tests und Zeitraffer, `docs/zeitraffer.md`); `0.001` hält fast an | `core/game.js` |
+| `?buero=k` | 1 bis 4 | nur mit `?stufe=n`: Hafenbüro-Stufe k (1 Hafenmeister, 2 Kassenautomat, 3 Hafenbüro, 4 Leitstelle), höchstens so weit, wie Stufe n sie erlaubt (W2-18) | `bridge.js`, `regeln/ausbau.js` |
 | `?services=alle` | `alle` | alle Services in ihrer höchsten Ausbaustufe gebaut (sinnvoll mit `?stufe=6`) | `render/services.js` |
 | `?wahl=2` | `2` | mit `?services=alle`: auf Wahlplätzen die zweite Option bauen (Modelle ansehen) | `render/services.js` |
 | `?stegbild=n` | 0 bis 12 | festes Stegbild (0 = Grundbild, das auch die Tests nutzen), siehe [stegbilder.md](stegbilder.md) | `data/stegbild.js` |

@@ -19,6 +19,7 @@ Die Markthalle ist wetterfest, das Hafenbad an Sonnentagen stärker; über eine 
 - Im Baumenü steht bei beiden Optionen, dass hier nur eines passt. Ist eine gebaut, zeigt die andere „Wechsel erst im Winter“ und im Winter den halben Preis.
 - Die Karte des Service (Antippen des Gebäudes) zeigt den Umbau ebenso, im Sommer mit „geht erst im Winter, für ... €“.
 - Im Kreativmodus gilt die Wintersperre nicht.
+- W2-18 (Welle 1 s7 B5, B6): Das Fenster reicht vom Winter bis zum zweiten Frühlingstag (`fruehjahrTage: 2` in `WAHLPLAETZE`, `kontext.saisonTag`), weil der Winter nur zwei Tage hat und „Winter überspringen“ am ersten Frühlingsmorgen landet. Der Wechsel verlangt die Rufschwelle nicht noch einmal. Die Schätzung zieht den Wegfall der anderen Option ab: „Statt Hafenbad: an einem Tag wie gestern etwa 380 € weniger (Hafenbad brachte 1.250 €)“ (`schaetzung` liefert `statt` und `netto`, Satz aus `schaetzSatz`).
 
 ## Technik
 

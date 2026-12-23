@@ -136,6 +136,16 @@ export function startEvening(state, ctx, events) {
       events.push({ type: 'visitorIncome', visitors, amount });
     }
   }
+  // Hafenleitstelle (W2-18, Welle 1 buero B3): liegengebliebenes Liegegeld großer Boote (rules.office.eveningCollectSizes)
+  // kassiert sie vor dem Rundgang voll, mit Nebenkosten und ohne Trinkgeld (das gibt es nur von Hand)
+  const o = ctx.rules.office;
+  if (state.office >= (o.eveningCollect ?? Infinity) && o.eveningCollectSizes?.length) {
+    for (const boat of mooredBoats(state)) {
+      if (boat.pendingFee > 0 && !boat.stationed && o.eveningCollectSizes.includes(boat.size)) {
+        for (const ev of collect(state, ctx, boat.id).events) events.push({ ...ev, leitstelle: true });
+      }
+    }
+  }
   updateAward(state, ctx, events);
   const boats = mooredBoats(state);
   for (const fn of ctx.hooks.evening) fn({ state, ctx, boats, events, addIncome: (a, quelle, detail) => addIncome(state, a, quelle, detail) });
@@ -176,6 +186,18 @@ function checkWishes(state, ctx, boat, mods = modifiers(state, ctx)) {
 }
 
 /**
+ * Kassiert das Büro das Liegegeld dieser Größe beim Festmachen selbst? Kassenautomat S und M (rules.office.autoCollectAt
+ * je Größe, W2-18). Ohne autoCollectAt (alte Regeln) gelten autoCollect und autoCollectSizes.
+ */
+export function bueroKassiert(state, ctx, size) {
+  const o = ctx.rules.office;
+  if (!(state.office >= o.autoCollect)) return false;
+  const ab = o.autoCollectAt?.[size];
+  if (ab != null) return state.office >= ab;
+  return !o.autoCollectSizes || o.autoCollectSizes.includes(size);
+}
+
+/**
  * Liegegeld fällig stellen: beim Anlegen und für Bleibende jeden Morgen. Mit rules.prepay (Zahl) zahlt
  * ein Gast beim Anlegen bis zu so viele geplante Nächte auf einmal (boat.paidThrough = letzter bezahlter Tag);
  * an den Morgen danach werden nur noch die Wünsche geprüft. Bleibt er länger (Sturm), wird jede
@@ -212,8 +234,7 @@ function liegegeld(state, ctx, boat, mods, events) {
     boat.pendingFee += fee;
     boat.paid = false;
     events.push({ type: 'feeReady', boatId: boat.id, amount: fee, base: baseFee, bonus: fee - baseFee, nights: 0, kurz: true, wishesMet: metList });
-    const autoSizes0 = ctx.rules.office.autoCollectSizes;
-    if (state.office >= ctx.rules.office.autoCollect && (!autoSizes0 || autoSizes0.includes(boat.size))) events.push(...collect(state, ctx, boat.id).events);
+    if (bueroKassiert(state, ctx, boat.size)) events.push(...collect(state, ctx, boat.id).events);
     return;
   }
   const nights = boat.paidThrough == null ? Math.max(1, Math.min(ctx.rules.prepay || 1, boat.nights || 1)) : 1;
@@ -224,8 +245,7 @@ function liegegeld(state, ctx, boat, mods, events) {
   boat.pendingFee += fee;
   boat.paid = false;
   events.push({ type: 'feeReady', boatId: boat.id, amount: fee, base: basePerNight * nights, bonus: (perNight - basePerNight) * nights, nights, wishesMet: metList });
-  const autoSizes = ctx.rules.office.autoCollectSizes;
-  if (state.office >= ctx.rules.office.autoCollect && (!autoSizes || autoSizes.includes(boat.size))) events.push(...collect(state, ctx, boat.id).events);
+  if (bueroKassiert(state, ctx, boat.size)) events.push(...collect(state, ctx, boat.id).events);
 }
 
 // Hafensignal und Reede (W2-08, docs/hafensignal.md)

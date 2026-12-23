@@ -229,18 +229,24 @@ export function rulesFromEconomy(E = ECONOMY) {
   // nur der Knopf "Kassieren" ist dann von Anfang an da.
   const stufen = E.hafenbuero?.stufen || [];
   const hat = (k) => stufen.some((st) => st.schaltetFrei?.includes(k));
-  const o = { collectAllButton: Infinity, autoCollect: Infinity, autoAssign: Infinity, preview: Infinity, announce: Infinity, propose: Infinity, extras: Infinity, cost: {}, fromStage: {}, names: {} };
+  const o = { collectAllButton: Infinity, autoCollect: Infinity, autoAssign: Infinity, preview: Infinity, announce: Infinity, propose: Infinity, extras: Infinity, eveningCollect: Infinity, eveningCollectSizes: [], autoCollectAt: {}, cost: {}, fromStage: {}, names: {} };
   stufen.forEach((st, i) => {
     o.cost[i + 1] = st.kosten;
     o.fromStage[i + 1] = st.abStufe;
     o.names[i + 1] = st.name;
     const frei = st.schaltetFrei || [];
     if (frei.includes('allesKassieren')) o.collectAllButton = i + 1;
+    // sofortKassieren kann in mehreren Stufen stehen (Automat S/M, Leitstelle auch L, W2-18): autoCollect und
+    // autoCollectSizes nennen die erste, autoCollectAt je Größe die Bürostufe, ab der sie von selbst kassiert wird.
     if (frei.includes('sofortKassieren')) {
-      o.autoCollect = i + 1;
-      if (st.klassen) o.autoCollectSizes = [...st.klassen];
+      if (o.autoCollect === Infinity) {
+        o.autoCollect = i + 1;
+        if (st.klassen) o.autoCollectSizes = [...st.klassen];
+      }
+      for (const k of st.klassen ?? ['S', 'M', 'L', 'XL', 'XXL']) o.autoCollectAt[k] ??= i + 1;
     }
     if (frei.includes('automatik')) o.autoAssign = i + 1;
+    if (frei.includes('abendKassieren')) { o.eveningCollect = i + 1; o.eveningCollectSizes = [...(st.abendKlassen ?? [])]; }
     if (frei.includes('vorschau')) o.preview = i + 1;
     if (frei.includes('anmeldung')) o.announce = i + 1;
     if (frei.includes('vorschlag')) o.propose = i + 1;

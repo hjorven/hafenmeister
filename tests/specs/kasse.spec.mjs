@@ -98,7 +98,7 @@ test('Kasse: Geldkassette am Hafenmeister, Tresor am Hafenbüro', async ({ game 
   test.setTimeout(120_000);
   const { page } = game;
   for (const [stufe, art, gebaeude] of [[2, 'kassette', 'hafenmeister'], [4, 'tresor', 'hafenbuero']]) {
-    await laden(page, `?stufe=${stufe}`);
+    await laden(page, `?stufe=${stufe}&buero=${stufe === 2 ? 1 : 3}`);
     await expect.poll(() => kasse(page).then((x) => x.art), { message: `Kasse in Stufe ${stufe}` }).toBe(art);
     const k = await kasse(page);
     expect(k.ort.gebaeude).toBe(gebaeude);

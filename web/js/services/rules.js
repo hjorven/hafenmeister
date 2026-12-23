@@ -69,16 +69,21 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
     const fehlt = [];
     const abStufe = def.abStufe ?? s.abStufe;
     if ((kontext.stufe ?? 1) < abStufe) fehlt.push(`ab Ausbaustufe ${abStufe}`);
-    if (def.ruf != null && (kontext.ruf ?? 0) < def.ruf) fehlt.push(`Ruf ${zahl(def.ruf)}`);
+    const umbau = wahlKonflikt(z, id, n + 1);
+    // Wechsel am Wahlplatz (W2-18, Welle 1 s7 B5): Den Ruf hat der Hafen mit der ersten Wahl schon bewiesen, der
+    // Wechsel scheitert nicht noch einmal an der Rufschwelle (sonst ginge er bei Ruf knapp darunter ein Jahr lang nie).
+    if (def.ruf != null && !umbau?.winter && (kontext.ruf ?? 0) < def.ruf) fehlt.push(`Ruf ${zahl(def.ruf)}`);
     for (const b of def.braucht ?? []) {
       if (stufeVon(z, b.id) < (b.stufe ?? 1)) fehlt.push(byId[b.id]?.stufen[(b.stufe ?? 1) - 1]?.name ?? b.id);
     }
-    const umbau = wahlKonflikt(z, id, n + 1);
     // Wahl ab Stufe 7 (P93): Ist die andere Option gebaut, geht der Wechsel nur im Winter und kostet umbauAnteil
     // (die Hälfte). kontext.winter kommt aus dem Spiel, kontext.immer (Kreativmodus) hebt die Wintersperre auf.
+    // Das Fenster reicht bis zum Saisontag fruehjahrTage (W2-18, s7 B5): Der Winter dauert nur zwei Tage, am
+    // Saisonende stehen erst Saisonbilanz und Winterpause, und "Winter überspringen" landet am ersten Frühlingsmorgen.
     let kosten = def.kosten;
     if (umbau?.winter) {
-      if (!kontext.winter && !kontext.immer) fehlt.push('Wechsel erst im Winter');
+      const fruehjahr = (kontext.saisonTag ?? Infinity) <= (umbau.fruehjahrTage ?? 0);
+      if (!kontext.winter && !kontext.immer && !fruehjahr) fehlt.push('Wechsel erst im Winter');
       kosten = Math.round(def.kosten * (umbau.umbauAnteil ?? 1));
     }
     const geldFehlt = kontext.geld != null && kontext.geld < kosten;
@@ -100,7 +105,8 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
       const s = byId[o.id];
       const auf = o.stufe - 1;
       return { platz: w.id, platzName: w.name, id: o.id, name: s.stufen[stufeVon(z, o.id) - 1]?.name ?? s.name,
-        auf, aufName: auf > 0 ? s.stufen[auf - 1].name : null, ...(w.winter ? { winter: true, umbauAnteil: w.umbauAnteil ?? 1 } : {}) };
+        auf, aufName: auf > 0 ? s.stufen[auf - 1].name : null,
+        ...(w.winter ? { winter: true, umbauAnteil: w.umbauAnteil ?? 1, fruehjahrTage: w.fruehjahrTage ?? 0 } : {}) };
     }
     return null;
   }
@@ -488,8 +494,27 @@ export function erstelleRegeln(katalog = SERVICES, wahlplaetze = WAHLPLAETZE) {
       if (a.besuch) alt += ((a.besuch.einnahme ?? 0) * (a.besuch.fahrten ?? 1)) / Math.max(1, a.besuch.alleTage);
       if (a.dienst) alt += (tag.ankuenfte ?? []).filter((b) => passt(b, a.dienst.nur)).length * a.dienst.anteil * a.dienst.preis;
     }
-    const mehr = Math.max(0, Math.round(neu - alt));
-    return { proTag: mehr, tage: mehr > 0 ? Math.ceil(def.kosten / mehr) : null, winter: w.winter?.proTag ?? 0 };
+    // Wechsel am Wahlplatz (W2-18, Welle 1 s7 B6): Die andere Option weicht (zurück auf Stufe auf), ihr Ertrag fällt
+    // weg. statt nennt sie mit dem Saldo; netto kann negativ sein, proTag bleibt wie bisher höchstens 0.
+    const u = wahlKonflikt(z, id, n + 1);
+    let statt = null;
+    if (u) {
+      const ertragVon = (wirkung) => {
+        if (!wirkung) return 0;
+        let b = ertrag(z, u.id, wirkung, { ...tag, winter: false, erwartet: true }, mitte, tg).betrag;
+        if (wirkung.besuch) b += ((wirkung.besuch.einnahme ?? 0) * (wirkung.besuch.fahrten ?? 1)) / Math.max(1, wirkung.besuch.alleTage);
+        if (wirkung.dienst) b += (tag.ankuenfte ?? []).filter((x) => passt(x, wirkung.dienst.nur)).length * wirkung.dienst.anteil * wirkung.dienst.preis;
+        return b;
+      };
+      const weg = ertragVon(aktiveStufe(z, u.id)?.wirkung) - (u.auf > 0 ? ertragVon(byId[u.id].stufen[u.auf - 1].wirkung) : 0);
+      alt += weg;
+      statt = { id: u.id, name: u.name, proTag: Math.round(weg) };
+    }
+    const netto = Math.round(neu - alt);
+    const mehr = Math.max(0, netto);
+    const kosten = u?.winter ? Math.round(def.kosten * (u.umbauAnteil ?? 1)) : def.kosten;
+    return { proTag: mehr, tage: mehr > 0 ? Math.ceil(kosten / mehr) : null, winter: w.winter?.proTag ?? 0,
+      ...(statt ? { statt, netto } : {}) };
   }
 
   // Fuer die Oberflaeche: welche Besuche kommen als naechstes ("Kreuzfahrtschiff in 3 Tagen").
@@ -541,4 +566,20 @@ function runde(x, n) {
 
 function zahl(x) {
   return String(x).replace('.', ',');
+}
+
+/**
+ * Satz zur Schätzung (schaetzung) für Baumenü und Service-Karte, oder null. Beim Wechsel am Wahlplatz ehrlich mit
+ * dem Wegfall der anderen Option (W2-18, Welle 1 s7 B6): "Statt Hafenbad: an einem Tag wie gestern etwa 380 € weniger."
+ */
+export function schaetzSatz(sch) {
+  if (!sch) return null;
+  const e = (n) => `${Math.round(Math.abs(n)).toLocaleString('de-DE')} €`;
+  if (sch.statt) {
+    const n = sch.netto ?? 0;
+    const wie = Math.abs(n) < 10 ? 'etwa gleich viel' : `etwa ${e(n)} ${n > 0 ? 'mehr' : 'weniger'}`;
+    const weg = sch.statt.proTag > 0 ? ` (${sch.statt.name} brachte ${e(sch.statt.proTag)})` : '';
+    return `Statt ${sch.statt.name}: an einem Tag wie gestern ${wie}${weg}${n > 0 && sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.`;
+  }
+  return sch.proTag > 0 ? `Bringt an einem Tag wie gestern etwa ${e(sch.proTag)} mehr${sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.` : null;
 }

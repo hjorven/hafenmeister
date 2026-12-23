@@ -97,7 +97,7 @@ Liegegeld je angefangenem Meter Bootslänge (B10); der Grundpreis ist der Schnit
 | 1 | Hafenmeister mit Funk | 2 | 270 € | allesKassieren, vorschau, anmeldung |
 | 2 | Kassenautomat | 2 | 810 € | sofortKassieren |
 | 3 | Hafenbüro | 3 | 1.700 € | vorschlag, nebenkosten |
-| 4 | Hafenleitstelle | 4 | 4.300 € | automatik |
+| 4 | Hafenleitstelle | 4 | 4.300 € | automatik, abendKassieren |
 
 Trinkgeld beim Selbst-Abholen (L, XL, XXL): 15 % des Liegegelds. Nebenkosten ab der Stufe mit nebenkosten: 10 % auf jedes kassierte Liegegeld. Von Hand eingewiesen: +0,25 Anker. Sonderfälle fahren nach 25 s selbst ein.
 

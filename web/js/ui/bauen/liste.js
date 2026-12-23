@@ -227,12 +227,17 @@ export function listeTeil(bau) {
     const st = sim?.state;
     if (!st) return null;
     if (!sim.setBueroAutomatik || st.office < sim.ctx.rules.office.autoAssign) return null;
+    // W2-18 (Welle 1 buero C1): Ausgeschaltete Größen warten wie Sonderfälle auf den Spieler und fahren erst nach
+    // office.special.selfEnterAfter selbst ein (bei "Boote fahren selbst ein: Nie" gar nicht)
+    const r = sim.ctx.rules;
+    const frist = r.queue?.selfEnterAfter == null ? null : r.office?.special?.selfEnterAfter;
+    const sonst = Number.isFinite(frist) && frist > 0 ? ` Sonst fährt es nach ${frist} s an der Boje selbst ein.` : '';
     return el('div', { class: 'bau-automatik', role: 'group', 'aria-label': 'Automatik der Hafenleitstelle je Größe' },
       el('span', { class: 'bau-automatik-titel' }, 'Leitstelle weist zu'),
       ...['S', 'M', 'L'].map((k) => {
         const an = sim.bueroAutomatik(k);
         return el('button', { type: 'button', class: 'bau-schalter', 'aria-pressed': an ? 'true' : 'false',
-          title: an ? `Größe ${k}: Das Büro weist zu. ${wort('Tippen', 'Klicken')}: selbst zuweisen` : `Größe ${k}: Du weist selbst zu. ${wort('Tippen', 'Klicken')}: Büro übernimmt`,
+          title: an ? `Größe ${k}: Das Büro weist zu. ${wort('Tippen', 'Klicken')}: selbst zuweisen` : `Größe ${k}: Du weist selbst zu.${sonst} ${wort('Tippen', 'Klicken')}: Büro übernimmt`,
           onclick: () => { sim.setBueroAutomatik(k, !an); zeichne(); } }, `${k} ${an ? 'an' : 'aus'}`);
       }));
   }
@@ -257,8 +262,17 @@ export function listeTeil(bau) {
           title: `${s.name}: ${p.lang}. ${wort('Tippen', 'Klicken')}: nächster Plan`,
           onclick: () => { bp.weiter(s.steg); zeichne(); } }, `${kurz}: ${p.name}`);
       }),
+      ...stege.filter((s) => bp.plan(s.steg) === 'dauer' && bp.dauer).map((s) => dauerText(s, bp.dauer(s.steg))),
       fremd ? el('span', { class: 'bau-belegung-text' }, fremd === 1 ? '1 Boot liegt gerade gegen den Plan.' : `${fremd} Boote liegen gerade gegen den Plan.`) : null,
       zuweisungText(bp.zuweisung?.()));
+  }
+  // W2-18 (Welle 1 buero B1): "Dauer" hält nur so viele Plätze, wie Dauerplätze erlaubt sind; der Rest bleibt Gastplatz
+  function dauerText(s, d) {
+    const kurz = s.steg === 'K' ? 'Kai' : `Steg ${s.steg}`;
+    const rest = d.plaetze - d.gehalten;
+    const satz = `${kurz}: ${d.gehalten} von ${d.plaetze} Plätzen für Dauerlieger frei gehalten (${d.vermietet} vermietet, im Hafen höchstens ${d.hoechst}).`
+      + (rest > 0 ? ` ${rest === 1 ? 'Ein Platz bleibt' : `${rest} Plätze bleiben`} für Gäste.` : '');
+    return el('span', { class: 'bau-belegung-text' }, satz);
   }
   // P93: Wer hat heute eingewiesen, und wie oft hat der Plan einen Wunsch gekostet (Klemmbrett über dem Boot)?
   function zuweisungText(z) {
@@ -272,5 +286,5 @@ export function listeTeil(bau) {
     const r = bau.offen ? card.querySelector('.bau-reiter') : null;
     if (r) { zeigeReiter(r); randZeichen(r); }
   });
-  Object.assign(bau, { zeichne, fuelle, zeichneListe, automatikSchalter, belegungsplanSchalter, zuweisungText });
+  Object.assign(bau, { zeichne, fuelle, zeichneListe, automatikSchalter, belegungsplanSchalter, zuweisungText, dauerText });
 }

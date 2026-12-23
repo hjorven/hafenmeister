@@ -10,6 +10,7 @@ import { regelAn } from '../../data/herausforderungen.js';
 import { num1, WUNSCH_KURZ, FREI, wirkungText } from '../bauen-rat.js';
 import { WUNSCH_TEXTE, wunschFuerService } from '../../data/wuensche-texte.js';
 import { SERVICES } from '../../data/services.js';
+import { schaetzSatz } from '../../services/rules.js';
 import { U, RANG } from './hilfen.js';
 
 const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
@@ -208,7 +209,8 @@ export function eintraegeTeil(bau) {
       const rest = fehlt.filter((f) => f !== WINTER);
       return [rest.length ? `braucht ${rest.join(', ')}` : null, fehlt.includes(WINTER) ? (rest.length ? 'Wechsel erst im Winter' : WINTER) : null].filter(Boolean).join('; ');
     };
-    const schaetzText = (sch) => (sch?.proTag > 0 ? `Bringt an einem Tag wie gestern etwa ${sch.proTag} € mehr${sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.` : null);
+    // W2-18: beim Wechsel am Wahlplatz mit dem Wegfall der anderen Option (services/rules.js schaetzSatz)
+    const schaetzText = (sch) => schaetzSatz(sch);
     for (const x of game.services?.liste?.() ?? []) {
       const p = x.naechste;
       if (!p || p.fertig || !p.def) continue;
@@ -226,7 +228,7 @@ export function eintraegeTeil(bau) {
         nutzen: [x.kurz, w, wunsch ? `Gäste wünschen sich ${WUNSCH_TEXTE[wunsch].mit}, das hebt ihre Note.` : null,
           p.umbau ? (p.umbau.auf > 0 ? `${p.umbau.platzName}: ${p.umbau.name} wird dafür zu ${p.umbau.aufName} zurückgebaut.` : `${p.umbau.platzName}: ${p.umbau.name} macht dafür Platz.`)
             // P93: Wahl ab Stufe 7, Wechsel nur im Winter für einen Teil des Preises
-            + (p.umbau.winter ? ` Wechseln geht nur im Winter und kostet ${p.umbau.umbauAnteil === 0.5 ? 'die Hälfte' : `${Math.round(p.umbau.umbauAnteil * 100)} %`}.` : '')
+            + (p.umbau.winter ? ` Wechseln geht nur im Winter${p.umbau.fruehjahrTage ? ` und an den ersten ${p.umbau.fruehjahrTage === 1 ? 'Frühlingstag' : `${p.umbau.fruehjahrTage} Frühlingstagen`}` : ''} und kostet ${p.umbau.umbauAnteil === 0.5 ? 'die Hälfte' : `${Math.round(p.umbau.umbauAnteil * 100)} %`}.` : '')
             : x.oder && !x.oder.gebaut ? x.oder.text : null,
           schaetzText(game.services.schaetzung?.(x.id))].filter(Boolean),
         ort: s ? () => serviceOrt(s, p.stufe) : null,

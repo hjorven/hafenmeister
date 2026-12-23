@@ -16,6 +16,7 @@ export const FREI = {
   vorschlag: 'Das Büro schlägt für jedes Boot die beste Box vor (goldene Raute). Ein Tipp auf „Vorschlag annehmen“ genügt.',
   nebenkosten: `Das Büro rechnet Strom, Wasser und Duschen ab: Auf jedes Liegegeld kommen ${Math.round((ECONOMY.hafenbuero?.nebenkosten?.anteil ?? 0) * 100)} % dazu.`,
   automatik: 'Das Büro weist Standardboote selbst zu, je Größe abschaltbar. Mehrrumpfboote, große Schiffe, Sondergäste und Boote, für die nur eine Box passt, bleiben bei dir: Über ihnen schwebt eine orange Raute. Dazu kommt der Belegungsplan: je Steg legst du fest, wer dort liegt.',
+  abendKassieren: 'Abends kassiert die Leitstelle das liegengebliebene Liegegeld großer Boote (L) voll, bevor der Hafenmeister seine Runde dreht. Trinkgeld gibt es nur, wenn du die Münze selbst holst.',
   vorspulen3: 'Dreifach vorspulen.',
 };
 

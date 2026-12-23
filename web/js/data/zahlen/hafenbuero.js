@@ -11,10 +11,14 @@ export default {
     { name: 'Hafenmeister mit Funk', abStufe: 2, kosten: 270,  schaltetFrei: ['allesKassieren', 'vorschau', 'anmeldung'] },
     { name: 'Kassenautomat',         abStufe: 2, kosten: 810, schaltetFrei: ['sofortKassieren'], klassen: ['S', 'M'] },
     { name: 'Hafenbüro',             abStufe: 3, kosten: 1700, schaltetFrei: ['vorschlag', 'nebenkosten'] },
-    { name: 'Hafenleitstelle',       abStufe: 4, kosten: 4300, schaltetFrei: ['automatik'] },
+    // abendKassieren (W2-18, Welle 1 buero B3): Die Leitstelle kassiert abends das liegengebliebene Liegegeld der
+    // abendKlassen voll (mit Nebenkosten, ohne Trinkgeld), bevor der Hafenmeister seine Runde dreht. Sonst verliert,
+    // wer der vollen Automatik vertraut, beim Rundgang ein Fünftel. Tagsüber bleibt die Münze für das Trinkgeld liegen.
+    { name: 'Hafenleitstelle',       abStufe: 4, kosten: 4300, schaltetFrei: ['automatik', 'abendKassieren'], abendKlassen: ['L'] },
   ],
   // Große Boote (L, XL, XXL) zahlen persönlich: Holt der Spieler ihre Münze selbst ab (Tippen oder
-  // Strich), gibt es anteil des Liegegelds als Trinkgeld. Der Kassenautomat nimmt nur S und M.
+  // Strich), gibt es anteil des Liegegelds als Trinkgeld. Der Kassenautomat nimmt nur S und M, die Leitstelle
+  // abends auch L (ohne Trinkgeld). XL und XXL zahlen immer persönlich.
   trinkgeld: { klassen: ['L', 'XL', 'XXL'], anteil: 0.15 },
   // Ab dem Hafenbüro (Stufe 3) rechnet das Büro Strom, Wasser und Duschen ab: Auf jedes
   // kassierte Liegegeld kommt anteil obendrauf (von Hand und vom Automaten, nicht beim Rundgang).
