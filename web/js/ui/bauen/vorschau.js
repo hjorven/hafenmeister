@@ -59,6 +59,7 @@ export function vorschauTeil(bau) {
     game.emit('bauen:zurueck', { key: u.key, kosten: u.kosten });
     game.audio?.sfx?.('abbrechen');
     bau.fertig = null;
+    bau.gebautSeitOffen = false;   // zurückgenommen: Schließen fährt wieder zur eigenen Ansicht
     bau.meldung = kreativ() ? `${u.name} zurückgenommen.` : `${u.name} zurückgenommen, ${euro(u.kosten)} sind wieder in der Kasse.`;
     bau.zeichne();
     requestAnimationFrame(bau.uebersicht);
@@ -238,7 +239,8 @@ export function vorschauTeil(bau) {
       // ort: dorthin fliegen die Münzen aus der Kasse (P97, render/kasse.js)
       game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten, ort: o ? { x: o.x, y: o.y ?? 0, z: o.z } : null });
       bau.aktiv = null;
-      bau.fertig = { titel: `${e.name} beauftragt`, text: r.abschnitt < r.von
+      bau.gebautSeitOffen = true;
+      bau.fertig = { abschnitt: true, titel: `${e.name} beauftragt`, text: r.abschnitt < r.von
         ? 'Die Baustelle steht. Über Nacht wird gebaut, morgen früh kannst du den nächsten Abschnitt bezahlen.'
         : 'Der letzte Abschnitt läuft. Morgen früh ist der Ausbau fertig.' };
       bau.meldung = '';
@@ -259,6 +261,7 @@ export function vorschauTeil(bau) {
     game.emit('bauen:gebaut', { key, name: e.name, kosten: vorher - game.sim.state.money || e.kosten, ort: ort ? { x: ort.x, y: ort.y ?? 0, z: ort.z } : null });
     // Kleine Karte bleibt stehen, damit das neue Bauwerk sichtbar bleibt
     bau.aktiv = null;
+    bau.gebautSeitOffen = true;   // Schließen lässt die Kamera beim Neuen (ort.js)
     bau.fertig = { name: e.name, text: e.fertigText ?? (e.ueberlauf ? `${e.plaetzeNeu} Muringbojen liegen ${gewaesserIm()}. Kleine Boote können dort festmachen, ohne Strom und Wasser.` : e.art === 'steg' && !e.nachruesten ? `${e.plaetzeNeu === 1 ? 'Ein neuer Liegeplatz ist' : `${e.plaetzeNeu} neue Liegeplätze sind`} frei.` : e.nutzen[0] ?? ''), ...(e.fertigTitel ? { titel: e.fertigTitel } : {}) };
     bau.meldung = '';
     bau.zeichne();
@@ -301,7 +304,7 @@ export function vorschauTeil(bau) {
       bedarfText ? el('p', { class: 'bau-bedarf' }, bedarfText) : null,
       umbau ? el('p', { class: 'bau-bedarf bau-umbau' }, umbau) : null,
       e.warnung ? el('p', { class: 'bau-bedarf bau-endgueltig', role: 'note' }, e.warnung) : null,
-      el('p', { class: 'bau-preis' }, kreativ() ? 'Kostenlos im Kreativmodus.' : teuer || e.gesperrt ? `Preis ${euro(e.kosten)}` : `Preis ${euro(e.kosten)}, danach in der Kasse ${euro(geld - e.kosten)}`),
+      el('p', { class: 'bau-preis' }, kreativ() ? 'Kostenlos im Kreativmodus.' : preisZeile(e, geld, teuer)),
       bau.meldung ? el('p', { class: 'card-note', role: 'status' }, bau.meldung) : null,
       teuer && !e.gesperrt ? el('button', { type: 'button', class: `bau-spar${speicher()?.sparziel === e.key ? ' an' : ''}`, 'aria-pressed': speicher()?.sparziel === e.key ? 'true' : 'false', onclick: () => bau.setzeSparziel(e.key) },
         speicher()?.sparziel === e.key ? `Sparziel gemerkt (${wort('tippen', 'klicken')} zum Lösen)` : 'Als Sparziel merken') : null,
@@ -309,6 +312,13 @@ export function vorschauTeil(bau) {
         knopf,
         el('button', { type: 'button', class: 'hud-btn', onclick: () => { bau.aktiv = null; bau.meldung = ''; entferneGeist(); bau.zeichne(); requestAnimationFrame(bau.uebersicht); game.audio?.sfx?.('abbrechen'); } }, 'Zurück')),
     );
+  }
+
+  // Preis; beim Ausbau in Abschnitten auch der Gesamtpreis (W2-16, Welle 1 bauen C1)
+  function preisZeile(e, geld, teuer) {
+    const ab = e.gesamt && e.key === 'hafen:stufe' ? bau.ausbauStand() : null;
+    const teil = ab ? ` (Abschnitt ${Math.min(ab.n, ab.fertig + 1)} von ${ab.n}, zusammen ${euro(e.gesamt)})` : '';
+    return teuer || e.gesperrt ? `Preis ${euro(e.kosten)}${teil}` : `Preis ${euro(e.kosten)}${teil}, danach in der Kasse ${euro(geld - e.kosten)}`;
   }
 
   // Auswahl in der Vorschau (P60 Anstrich: Farbe), Tippen zeigt sie gleich im Hafen
@@ -322,14 +332,21 @@ export function vorschauTeil(bau) {
         el('span', { class: 'bau-farbe-punkt', style: `background:${o.farbe}` }), el('span', { class: 'bau-farbe-name' }, o.name))));
   }
   // Karte "ist gebaut" mit "Weiter bauen", "Fertig" und Rückgängig (zeichnet liste.js zeichne())
+  // Ein Doppelklick auf "Bauen für …" traf früher mit dem zweiten Klick "Rückgängig" oder "Weiter bauen"
+  // (Welle 1 wirtschaft B1): Die Knöpfe der Fertig-Karte nehmen erst nach SPERRE_MS Klicks an.
+  const SPERRE_MS = 450;
+  let fertigSeit = 0;
+  let fertigVon = null;
+  const nachSperre = (fn) => (ev) => { if (performance.now() - fertigSeit < SPERRE_MS) { ev?.preventDefault?.(); return; } fn(ev); };
   function zeichneFertig(geld) {
+    if (fertigVon !== bau.fertig) { fertigVon = bau.fertig; fertigSeit = performance.now(); }
     bau.fuelle(
       el('div', { class: 'bau-kopf' }, el('h2', {}, bau.fertig.titel ?? `${bau.fertig.name} ist gebaut`), el('span', { class: 'bau-kasse' }, kasseText(geld))),
       bau.fertig.text ? el('p', { class: 'bau-fertig' }, bau.fertig.text) : null,
       el('div', { class: 'card-actions' },
-        el('button', { type: 'button', class: 'hud-btn bau-ja', onclick: () => { bau.fertig = null; rueck = null; bau.zeichne(); requestAnimationFrame(bau.uebersicht); } }, 'Weiter bauen'),
-        el('button', { type: 'button', class: 'hud-btn', onclick: bau.schliessen }, 'Fertig')),
-      rueck ? el('button', { type: 'button', class: 'bau-rueck', onclick: zuruecknehmen }, rueckText()) : null,
+        el('button', { type: 'button', class: 'hud-btn bau-ja', onclick: nachSperre(() => { bau.fertig = null; rueck = null; bau.zeichne(); requestAnimationFrame(bau.uebersicht); }) }, 'Weiter bauen'),
+        el('button', { type: 'button', class: 'hud-btn', onclick: nachSperre(() => bau.schliessen()) }, 'Fertig')),
+      rueck ? el('button', { type: 'button', class: 'bau-rueck', onclick: nachSperre(zuruecknehmen) }, rueckText()) : null,
     );
   }
 
@@ -372,5 +389,5 @@ export function vorschauTeil(bau) {
       if (f.t > 2.2) { f.f.remove(); flieger.splice(i, 1); }
     }
   }
-  Object.assign(bau, { ersetze, schnappschuss, rueckRest, rueckText, zuruecknehmen, alsGeist, zeigeGeist, entferneGeist, zeigeUmrisse, entferneUmrisse, welle, fliege, vorschau, kaufen, zeichneVorschau, auswahlZeile, zeichneFertig, effekteTakt });
+  Object.assign(bau, { geistMat, ersetze, schnappschuss, rueckRest, rueckText, zuruecknehmen, alsGeist, zeigeGeist, entferneGeist, zeigeUmrisse, entferneUmrisse, welle, fliege, vorschau, kaufen, zeichneVorschau, auswahlZeile, zeichneFertig, effekteTakt });
 }
