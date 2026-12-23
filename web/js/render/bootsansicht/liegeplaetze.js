@@ -93,23 +93,31 @@ export function liegeplaetze(v) {
     const d = gross ? 60 : 20;
     const massA = selbst ? bootMass(selbst.info) : { r: 3, t: 1 };
     const karteB = karteJetzt();
-    let p = ankerSlot(k, d);
-    for (let n = 0, j = k; n < 240; n++, j++) {
-      if (anker.has(j)) continue;
-      const q = ankerSlot(j, d);
-      // ausserhalb der Karte gilt befahrbar() als offenes Wasser: dort zusaetzlich die Wassertiefe des
-      // Gelaendes pruefen (am Rand der Welt ist sie 0, das Boot laege sonst an Land)
-      // Gelaendes pruefen (am Rand der Welt ist sie 0, das Boot laege sonst an Land), und zwar im ganzen
-      // Schwoikreis: nur die Mitte zu pruefen liess ein XL dicht vor einer Kueste hinter dem Kartenrand ankern
-      // (Kueste 12, Stufe 7, z -375)
-      const ax = mitte.x + q.x, az = mitte.z + q.z, rk = Math.max(massA.r, d * 0.4);
-      const tiefOk = (x, z) => (tiefePlan(x, z) ?? 99) >= massA.t + 0.3;
-      const kreisOk = tiefOk(ax, az) && [0, 1, 2, 3, 4, 5, 6, 7].every((w) => tiefOk(ax + Math.cos(w * Math.PI / 4) * rk, az + Math.sin(w * Math.PI / 4) * rk));
-      // und innerhalb der Fahrwasserkarte: nur dort findet die Anfahrt einen Weg um Land herum
-      const inKarte = ax - rk >= karteB.x0 && ax + rk <= karteB.x1 && az - rk >= karteB.z0 && az + rk <= karteB.z1;
-      if (inKarte && kreisOk && befahrbar(karteB, ax, az, rk, massA.t)) { k = j; p = q; break; }
+    let p = null, dd = d;
+    // Erst mit vollem Abstand, dann enger: Fand die Ringsuche gar nichts, lag der Platz vorher ungeprueft im
+    // naechsten Ring, ein XL ankerte an Land (Zeitraffer ostsee-3-pc, Stufe 5, anker-26 bei -125/-166)
+    for (const abst of [d, d * 0.6, d * 0.4]) {
+      for (let n = 0, j = k; n < 240; n++, j++) {
+        if (anker.has(j)) continue;
+        const q = ankerSlot(j, abst);
+        // ausserhalb der Karte gilt befahrbar() als offenes Wasser: dort zusaetzlich die Wassertiefe des
+        // Gelaendes pruefen (am Rand der Welt ist sie 0, das Boot laege sonst an Land)
+        // Gelaendes pruefen (am Rand der Welt ist sie 0, das Boot laege sonst an Land), und zwar im ganzen
+        // Schwoikreis: nur die Mitte zu pruefen liess ein XL dicht vor einer Kueste hinter dem Kartenrand ankern
+        // (Kueste 12, Stufe 7, z -375)
+        const ax = mitte.x + q.x, az = mitte.z + q.z, rk = Math.max(massA.r, abst * 0.4);
+        const tiefOk = (x, z) => (tiefePlan(x, z) ?? 99) >= massA.t + 0.3;
+        const kreisOk = tiefOk(ax, az) && [0, 1, 2, 3, 4, 5, 6, 7].every((w) => tiefOk(ax + Math.cos(w * Math.PI / 4) * rk, az + Math.sin(w * Math.PI / 4) * rk));
+        // und innerhalb der Fahrwasserkarte: nur dort findet die Anfahrt einen Weg um Land herum
+        const inKarte = ax - rk >= karteB.x0 && ax + rk <= karteB.x1 && az - rk >= karteB.z0 && az + rk <= karteB.z1;
+        if (inKarte && kreisOk && befahrbar(karteB, ax, az, rk, massA.t)) { k = j; p = q; dd = abst; break; }
+      }
+      if (p) break;
     }
-    return reserviere({ id: `anker-${k}`, x: mitte.x + p.x, z: mitte.z + p.z, heading: b.heading, kind: 'buoy', abstand: d, kreis: gross ? 30 : 10 });
+    // Gar kein freier Ankerplatz im Wasser: an die mittlere Warteboje (liegt sicher im Wasser), lieber
+    // dicht neben einem anderen Boot als an Land
+    if (!p) return reserviere(b);
+    return reserviere({ id: `anker-${k}`, x: mitte.x + p.x, z: mitte.z + p.z, heading: b.heading, kind: 'buoy', abstand: dd, kreis: gross ? Math.min(30, dd / 2) : 10 });
   }
 
   // k-ter Ankerplatz: Mitte, dann Ringe mit dem Abstand d (6, 12, 18 ... Plaetze je Ring)

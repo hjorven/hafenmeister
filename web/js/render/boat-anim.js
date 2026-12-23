@@ -408,6 +408,9 @@ class BoatAnimManager {
         for (let k = 1; k <= n && ok; k++) {
           const s = Math.min(d, ((d + L / 2) * k) / n), w = ((d + L / 2) * k) / n;
           if (this.frei && !this.frei(o.x - dx * w, o.z - dz * w, r, t)) ok = false;
+          // dazu das Gelaende selbst (genauer als die Karte): ein L-Boot setzte an K02 rueckwaerts ueber den
+          // Kai zurueck (Welle 1, Stufe 6 A2)
+          else if (rumpfAnLand(this.wasser, o.x - dx * s, o.z - dz * s, o.heading, L, o.info.beam, true)) ok = false;
           else if (o.hitsAt(o.x - dx * s, o.z - dz * s, o.heading)) ok = false;
         }
         if (ok) { weit = d; break; }
@@ -1328,11 +1331,36 @@ class BoatAnim {
       // Liegt achteraus vom Platz kein freies Wasser (Kutter an FK01/FK02: Kai hinter und vor dem Platz, Steg
       // dahinter), kommt das Boot von der Seite: querab an eine Stelle mit freiem Drehkreis, dort auf der
       // Stelle auf den Platzkurs drehen und seitlich heran.
-      const seit = this.rumpfWegFrei(pts.slice(0, 2), b.heading) ? null : this.drehStelleQuerab(b, f);
+      // Die Karte zeichnet Land auf 1,5 m genau: liegt der Anlauf von achtern dennoch mit dem Rumpf auf Land
+      // (Landzunge hinter dem Platz, Kueste 6 Stufe 9 Stegbild 8, Platz F02), auch von der Seite kommen
+      const anLand = (p, q) => rumpfAnLand(this.mgr.wasser, p.x, p.z, Math.atan2(-(q.z - p.z), q.x - p.x), this.info.length, this.info.beam, true);
+      const achterFrei = this.rumpfWegFrei(pts.slice(0, 2), b.heading) && !anLand(pts[0], pts[1]) && !anLand(pts[1], pts[2] ?? f);
+      const seit = achterFrei ? null : this.drehStelleQuerab(b, f);
+      // Auch querab kein Drehkreis (Platz am Ende einer engen Gasse, Land achteraus): wie die grossen Schiffe
+      // von vorn kommen, voraus drehen und rueckwaerts bis querab
+      const vonVorn = achterFrei || seit ? null : this.anlaufVonVorn(b, f);
+      const strahl = this.info.size !== 'S' && this.info.size !== 'M';
       if (seit) {
-        this.push(new PathTask([...(opts.via ?? []), seit], { speed, brake, route: opts.route, thrusters: this.info.size !== 'S' && this.info.size !== 'M' }));
+        this.push(new PathTask([...(opts.via ?? []), seit], { speed, brake, route: opts.route, thrusters: strahl }));
         this.push(new DrehTask(b.heading));
-      } else this.push(new PathTask(pts, { speed, brake, route: opts.route, thrusters: this.info.size !== 'S' && this.info.size !== 'M' }));
+      } else if (vonVorn) {
+        this.push(new PathTask([...(opts.via ?? []), vonVorn.dreh], { speed, brake, route: opts.route, thrusters: strahl }));
+        this.push(new DrehTask(b.heading));
+        if (vonVorn.linie) this.push(new StraightTask(vonVorn.linie, { sideways: true, thrusters: strahl, speed: 0.45, heading: b.heading }));
+        this.push(new StraightTask(vonVorn.querab, { reverse: true, thrusters: strahl, speed: 0.5, heading: b.heading }));
+      } else {
+        // Weder von der Seite noch von vorn Platz: den Anlauf von achtern so weit kuerzen, dass er nicht
+        // ueber Land fuehrt (Landzunge am Ende der Gasse)
+        if (!achterFrei && (!this.mgr.wasser(pts[0].x, pts[0].z) || anLand(pts[0], pts[1]))) {
+          const dxh = Math.cos(b.heading), dzh = -Math.sin(b.heading), a0 = pts[0], a1 = pts[1];
+          for (const anteil of [0.8, 0.6, 0.45, 0.3]) {
+            const q = { x: a1.x + (a0.x - a1.x) * anteil, z: a1.z + (a0.z - a1.z) * anteil };
+            if (Math.hypot(q.x - a1.x, q.z - a1.z) < 0.5 || !this.mgr.wasser(q.x, q.z)) continue;
+            if (!anLand(q, a1) && !rumpfAnLand(this.mgr.wasser, q.x, q.z, Math.atan2(-dzh, dxh), this.info.length, this.info.beam, true)) { pts[0] = q; break; }
+          }
+        }
+        this.push(new PathTask(pts, { speed, brake, route: opts.route, thrusters: strahl }));
+      }
       this.push(new StraightTask(f, { sideways: true, thrusters: this.info.size !== 'S', speed: 0.45, heading: b.heading, ausrichten: true }));
     } else {
       // Grosse Schiffe: parallel zur Kante stoppen, dann mit Querstrahlrudern seitlich heran.

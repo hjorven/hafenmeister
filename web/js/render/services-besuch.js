@@ -494,6 +494,11 @@ export function initBesuche(game, services) {
     // Wartebojen und Ankerplaetze (dort liegen wartende Boote)
     const wp = game.landscape?.warteplaetze ?? {};
     const bojen = [...(wp.bojen ?? []), ...(wp.ankerplaetze ?? [])].map((q) => ({ x: q.x, z: q.z, r: (q.schwoikreisM ?? 4) + 2 }));
+    // Erster Durchgang: Bojen und Ankerplaetze zaehlen wie ein Hindernis, auch im Drehkreis. Dort liegen
+    // Boote; ab Stufe 9 drehte das Kreuzfahrtschiff sonst mitten in der Reede fuer grosse Gaeste und rammte
+    // die ankernden Boote (Welle 1, Kuesten 6-10 B1, auf allen Kuesten an derselben Stelle). Erst wenn es so
+    // gar keinen Weg gibt, wiegen sie wieder leicht (zweiter Durchgang, wie vorher).
+    let mitBojen = true;
     // Beruehrungen eines Rumpfs mit Mitte (cx, cz) und Kurs h: Land, Steg/Platz (ausser dem eigenen), Bojen
     const rumpf = (cx, cz, h, bisEins = false) => {
       const ux = Math.cos(h), uz = -Math.sin(h);
@@ -502,7 +507,7 @@ export function initBesuche(game, services) {
         const dx = q.x - cx, dz = q.z - cz;
         // Bojen wiegen leicht und sperren die Verholstrecke nicht (29.11.: an Kueste 9 liegen die Wartebojen
         // genau dort, wo das Kreuzfahrtschiff hinter der Pierspitze drehen kann); jeder Stegkontakt wiegt mehr
-        if (Math.abs(dx * ux + dz * uz) < L / 2 + q.r && Math.abs(-dx * uz + dz * ux) < B / 2 + q.r) n += 0.02;
+        if (Math.abs(dx * ux + dz * uz) < L / 2 + q.r && Math.abs(-dx * uz + dz * ux) < B / 2 + q.r) n += mitBojen ? 1 : 0.02;
       }
       for (let u = -L / 2; u <= L / 2 + 0.01; u += du) for (let v = -B / 2; v <= B / 2 + 0.01; v += dv) {
         const x = cx + ux * u - uz * v, z = cz + uz * u + ux * v;
@@ -520,6 +525,7 @@ export function initBesuche(game, services) {
     // ausserhalb wuerde ueber eine Pier am Kartenrand drehen), daher den Kreis selbst pruefen
     const kreisFrei = (cx, cz) => {
       if (fw.freiRadius(cx, cz, tief) < R) return false;
+      if (mitBojen && bojen.some((q) => Math.hypot(q.x - cx, q.z - cz) < R + q.r)) return false;
       for (let x = cx - R; x <= cx + R; x += 3) for (let z = cz - R; z <= cz + R; z += 3) {
         if ((x - cx) ** 2 + (z - cz) ** 2 > R * R) continue;
         const c = zelle(x, z);
@@ -582,28 +588,32 @@ export function initBesuche(game, services) {
       return an;
     };
     let best = null;
-    // a) Drehkreis bei p
-    let n = 0;
-    for (const c of kand) {
-      if (n >= 400) break;
-      if (c.dd > 300) break;
-      if (!kreisFrei(c.x, c.z)) continue;
-      n++;
-      const vor = verholStrecke(c);
-      if (!vor) continue;
-      const draussen = fw.seeWeg({ x: c.x, z: c.z }, opt);
-      if (!draussen?.length) continue;
-      const weg = [start.clone(), ...vor.map(V), V(c), ...draussen.map(V)];
-      weg._verholen = true;
-      weg._wenden = [vor.length];
-      // nach dem Drehen noch eine Schiffslaenge auf dem Weg nach See mitpruefen
-      let mC = 0;
-      for (let i = 1; i <= vor.length; i++) mC += weg[i].distanceTo(weg[i - 1]);
-      const an = fahrtKontakte(weg, mC + 1.5 * L, Math.min(1000, best?.an ?? 1000));
-      // nur Bojen gestreift (wiegen zusammen unter 1): gut genug, weitersuchen kostet zu viel Zeit
-      if (an < 1) return weg;
-      if (!best || an < best.an) best = { weg, an };
-      if (n >= 40) break;
+    // a) Drehkreis bei p (erst ohne Bojen und Ankerplaetze, dann mit leichten Bojen)
+    for (const durchgang of [true, false]) {
+      mitBojen = durchgang;
+      best = null;
+      let n = 0;
+      for (const c of kand) {
+        if (n >= 400) break;
+        if (c.dd > 300) break;
+        if (!kreisFrei(c.x, c.z)) continue;
+        n++;
+        const vor = verholStrecke(c);
+        if (!vor) continue;
+        const draussen = fw.seeWeg({ x: c.x, z: c.z }, opt);
+        if (!draussen?.length) continue;
+        const weg = [start.clone(), ...vor.map(V), V(c), ...draussen.map(V)];
+        weg._verholen = true;
+        weg._wenden = [vor.length];
+        // nach dem Drehen noch eine Schiffslaenge auf dem Weg nach See mitpruefen
+        let mC = 0;
+        for (let i = 1; i <= vor.length; i++) mC += weg[i].distanceTo(weg[i - 1]);
+        const an = fahrtKontakte(weg, mC + 1.5 * L, Math.min(1000, best?.an ?? 1000));
+        // nichts beruehrt (im zweiten Durchgang: nur Bojen gestreift, zusammen unter 1): gut genug
+        if (an < 1) return weg;
+        if (!best || an < best.an) best = { weg, an };
+        if (n >= 40) break;
+      }
     }
     // b) achteraus weiter bis zum Drehkreis draussen; jede Fahrt durchrechnen
     // Kandidaten: quer (ab vom Platz und zur Pier hin) und laengs (achteraus) versetzt, mit gleichem Kurs.
