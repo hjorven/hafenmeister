@@ -6,7 +6,10 @@
 //   1b. Umlegen (P33): ein liegendes Boot kurz gedrückt halten, bis der Ring um den Finger voll ist,
 //      dann an der Leine in eine andere leuchtende Box ziehen. Wer gleich zieht, verschiebt die Karte.
 //   2. Kassierstrich: abends mit einem Finger in einem Zug über die Münzen streichen.
-//      Jede Münze klingt einen Ton höher, am Ende ein kleiner Akkord.
+//      Jede Münze klingt einen Ton höher, am Ende ein kleiner Akkord. Der Strich darf bis 60 px neben einer
+//      Münze beginnen, wenn er auf sie zuläuft (Strich-Magnet, W2-17).
+//   Nach dem Zuweisen quittiert das Boot ("Kurs B14") und eine gestrichelte Linie zeigt kurz seinen Weg.
+//   Gold leuchten nur die besten Plätze, wenn sonst mehr als die Hälfte gold wäre (docs/zuweisen-kassieren.md).
 //   3. (entfallen) Vorspulen steuern jetzt die Tempo-Knöpfe in ui/oberflaeche.js,
 //      (Pause, 1x, 3x, 8x).
 //
@@ -32,11 +35,44 @@ import { HAFEN, platzInWelt } from '../data/harbor.js';
 import { PIXEL, FARBE as PIXELFARBE } from './pixel-symbole.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { haptic } from './touch-view.js';
+import { besteWunschPlaetze } from '../sim.js';
+
+/**
+ * Schub der Karte, wenn der Finger beim Ziehen am Rand steht (px in diesem Bild, dx/dy wie panBy mit Minus).
+ * Randzone RAND.anteil des Bildes (22 bis 64 px), Tempo RAND.tempo Bildbreiten je Sekunde am äußersten Rand.
+ */
+export function randSchub(f, W, H, dt) {
+  const zone = (n) => Math.min(RAND.maxPx, Math.max(RAND.minPx, n * RAND.anteil));
+  const zx = zone(W), zy = zone(H);
+  const v = RAND.tempo * W * dt;
+  const push = (d, z) => (d < z ? (1 - Math.max(0, d) / z) * v : 0);
+  return { dx: push(W - f.x, zx) - push(f.x, zx), dy: push(H - f.y, zy) - push(f.y, zy) };
+}
+
+/** Nächte, für die das Boot beim Anlegen zahlt (wie die Bootskarte): 0 = kurzer Halt, sonst 1 bis Vorauszahlung. */
+export function naechteBeimAnlegen(boot, rules) {
+  if (!boot) return 1;
+  if (boot.nights === 0) return 0;
+  return Math.max(1, Math.min(rules?.prepay || 1, boot.nights || 1));
+}
+
+/** Erste Zeile des Wertschilds: Gesamtbetrag beim Anlegen und Nächte (Welle 1 anlegen C1/I6). */
+export function liegegeldText(fee, naechte) {
+  if (naechte === 0) return `${fee} € kurz`;
+  if (naechte > 1) return `${fee * naechte} € · ${naechte} Nächte`;
+  return `${fee} €`;
+}
 
 const TAP_SLOP = 10;          // px, ab hier wird aus einem Tipp ein Ziehen
 const SNAP_PX = 56;           // so nah muss der Finger am Platz sein, damit die Leine einrastet
-const EDGE_PX = 64;           // Randzone, in der die Karte beim Ziehen mitläuft
-const EDGE_SPEED = 520;       // px pro Sekunde am äußersten Rand
+// Rand-Mitlaufen beim Ziehen (Welle 1 anlegen B3, W2-17): Randzone als Anteil des Bildes (am Handy waren
+// 64 px je Seite ein Drittel der Breite), Tempo in Bildbreiten je Sekunde (gleich auf jedem Gerät, vorher
+// am Handy dreimal so schnell wie am PC), Anlauf erst nach kurzer Zeit im Rand, nie bei eingerasteter Leine.
+export const RAND = { anteil: 0.08, minPx: 22, maxPx: 64, tempo: 0.35, anlaufMs: 250 };
+const MAGNET_PX = 60;         // Kassierstrich darf so weit neben einer Münze beginnen (I7), wenn er auf sie zuläuft
+const MAGNET_COS = 0.8;       // "läuft auf die Münze zu": höchstens rund 37 Grad daneben
+const BOJEN_SUMME_AB = 3;     // ab so vielen Booten an Bojen ein Text mit der Summe statt einer Zahl je Boot
+const KURS_MS = 2200;         // so lange zeigt die gestrichelte Linie den Weg zur Box nach dem Zuweisen (I1)
 const HOLD_MS = 420;          // so lange ein liegendes Boot halten, bis es an der Leine hängt (P33)
 const HOLD_SHOW_MS = 120;     // erst danach zeigt sich der Ring um den Finger (kein Flackern beim Tippen)
 // Farben beim Zuweisen: Türkis passt, Gold passt und erfüllt einen Wunsch (P10, Review Ü9)
@@ -134,8 +170,7 @@ export function init(game) {
   }
   function showRings(ids, boot = null) {
     leereRinge();
-    const g = boot != null ? game.sim?.wunschPlaetze?.(boot) : null;
-    gold = new Set(Array.isArray(g) ? g : []);
+    gold = new Set(boot != null ? goldFuer(boot, ids) : []);
     const stufe = game.state?.stufe ?? game.sim?.state?.stage ?? 1;
     for (const id of ids) {
       if (istPaeckchen(id)) {
@@ -171,6 +206,8 @@ export function init(game) {
   let halten = null;   // liegendes Boot gedrückt: { pid, boot, object, start, finger, t0 } (P33)
   let strich = null;   // { pid, pts, combo, done:Set }
   let chip = null;     // Knopf "Einfahren" { el, boot, object }
+  let magnet = null;   // Finger neben einer Münze: { pid, start, nahe: [{ x, y }] } (I7), Strich erst, wenn er auf sie zuläuft
+  let kurs = null;     // Weg des gerade zugewiesenen Boots, kurz gestrichelt (I1): { boot, platz, t0 }
   const fliegend = []; // eingestrichene Münzen, die gerade wegfliegen
   const texte = [];    // kurze Texte über der Karte ("7 in einem Strich")
 
@@ -184,6 +221,12 @@ export function init(game) {
     const ids = game.sim?.passendePlaetze?.(boot);
     return Array.isArray(ids) ? ids : [];
   };
+  // Gold (P10) nur für die besten Plätze, wenn sonst mehr als die Hälfte gold wäre (Welle 1 anlegen C5/I4)
+  function goldFuer(boot, passend) {
+    const g = game.sim?.wunschPlaetze?.(boot);
+    if (!Array.isArray(g) || !g.length) return [];
+    return besteWunschPlaetze(g, Array.isArray(passend) ? passend : fittingBerths(boot), (id) => game.sim?.platzWert?.(boot, id));
+  }
   const umlegbar = (pick) => !!(pick && pick.type === 'boat' && game.sim?.umlegbar?.(pick.id));
   const umlegeZiele = (boot) => {
     const ids = game.sim?.umlegeZiele?.(boot);
@@ -200,6 +243,7 @@ export function init(game) {
     if (tow) { const t = tow; endTow(false, true); game.input?.uebernehmen?.(t.pid, t.finger); return; }
     if (halten) { halten = null; return; }
     if (strich) { const s = strich; endStrich(); game.input?.uebernehmen?.(s.pid, s.pts[s.pts.length - 1]); return; }
+    magnet = null;
     if (e.button !== undefined && e.button > 0) return;
     sound.unlock();
     const p = local(e);
@@ -220,10 +264,37 @@ export function init(game) {
     }
     // Liegendes Boot: noch nichts übernehmen. Die Karte darf sich wie immer verschieben lassen; erst
     // wer still hält, nimmt das Boot an die Leine (onTick). Ein kurzer Tipp bleibt ein Tipp.
-    if (umlegbar(boat)) halten = { pid: e.pointerId, boot: boat.id, object: boat.object, start: p, finger: p, t0: performance.now() };
+    if (umlegbar(boat)) { halten = { pid: e.pointerId, boot: boat.id, object: boat.object, start: p, finger: p, t0: performance.now() }; return; }
+    // Strich-Magnet (I7): Setzt der Finger knapp neben einer Münze auf, entscheidet die erste Bewegung: läuft sie
+    // auf eine Münze zu, wird ein Kassierstrich daraus, sonst schiebt der Finger wie immer die Karte.
+    const nahe = [];
+    for (const c of alleMuenzen()) {
+      const s = toScreen(c.object.getWorldPosition(_w));
+      if (_v.z <= 1 && Math.hypot(s.x - p.x, s.y - p.y) < MAGNET_PX) nahe.push(s);
+    }
+    if (nahe.length) magnet = { pid: e.pointerId, start: p, nahe };
   }, true);
 
   host.addEventListener('pointermove', (e) => {
+    if (magnet && e.pointerId === magnet.pid) {
+      const p = local(e);
+      const m = magnet;
+      const dx = p.x - m.start.x, dy = p.y - m.start.y, d = Math.hypot(dx, dy);
+      // Bis zur Entscheidung steht die Karte; danach holt core/input.js den Weg auf einmal nach
+      if (d < TAP_SLOP) { e.stopPropagation(); return; }
+      magnet = null;
+      const zu = m.nahe.some((c) => {
+        const cx = c.x - m.start.x, cy = c.y - m.start.y, cl = Math.hypot(cx, cy);
+        return cl < 4 || (dx * cx + dy * cy) / (d * cl) >= MAGNET_COS;
+      });
+      if (!zu) return;
+      e.stopPropagation();
+      game.input?.abgeben?.(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* egal */ }
+      strich = { pid: e.pointerId, pts: [m.start], combo: 0, done: new Set(), muenzen: alleMuenzen() };
+      moveStrich(p);
+      return;
+    }
     if (halten && e.pointerId === halten.pid) {
       halten.finger = local(e);
       if (Math.hypot(halten.finger.x - halten.start.x, halten.finger.y - halten.start.y) >= TAP_SLOP) halten = null;
@@ -234,6 +305,7 @@ export function init(game) {
   }, true);
 
   const up = (e) => {
+    if (magnet && e.pointerId === magnet.pid) magnet = null;
     if (halten && e.pointerId === halten.pid) { halten = null; return; }
     if (tow && e.pointerId === tow.pid) { e.stopPropagation(); endTow(e.type === 'pointerup'); }
     else if (strich && e.pointerId === strich.pid) { e.stopPropagation(); endStrich(); }
@@ -298,7 +370,7 @@ export function init(game) {
       faerbeBoxen();
       tow.wert = neu ? game.sim?.platzWert?.(tow.boot, neu) ?? null : null;
       // Nachgerüstete Stege (P30): Fingersteg, Licht stehen mit auf dem Schild
-      if (tow.wert) tow.wert = { ...tow.wert, extras: game.nachruesten?.platzTeile?.(neu) ?? [] };
+      if (tow.wert) tow.wert = { ...tow.wert, extras: game.nachruesten?.platzTeile?.(neu) ?? [], naechte: naechteFuer(tow.boot, neu) };
       if (neu) { sound.play('leine-einrasten'); haptic(8); }
     }
     const w = game.camera.screenToWorld(tow.finger.x, tow.finger.y);
@@ -330,8 +402,23 @@ export function init(game) {
     game.emit('ui:tow-end', { boot: t.boot, platz, ...(t.umlegen ? { umlegen: true } : {}) });
     // Platz zugewiesen: Holzklopfen. Den dumpfen Fenderstoß "anlegen" gibt es erst, wenn das Boot
     // wirklich am Steg ankommt (render/anlegen-gefuehl.js, P96)
-    if (platz) { sound.play('platz'); haptic(18); }
+    if (platz) {
+      sound.play('platz');
+      haptic(18);
+      quittieren(t.boot, platz, !!t.umlegen);
+    }
   }
+
+  // Das Boot quittiert (I2): kurz "Kurs B14" am Boot, große Schiffe geben einen leisen Hornstoß.
+  // Dazu zeigt eine gestrichelte Linie 2 s lang den Weg zur Box (I1), auch wenn die Fahrt lange dauert.
+  function quittieren(boot, platz, umlegen) {
+    const ziel = istPaeckchen(platz) ? 'Päckchen' : String(platz);
+    textAmBoot(boot, `Kurs ${ziel}`, '#c9fff6', { nurImBild: true });
+    const groesse = game.boatView?.boot?.(boot)?.info?.size;
+    if (!umlegen && ['L', 'XL', 'XXL'].includes(groesse) && !istStumm()) game.audio?.horn?.(groesse, { stoesse: 1, volume: 0.35 });
+    kurs = { boot, platz, t0: performance.now() };
+  }
+  const istStumm = () => !!sound.muted;
 
   // Knopf "Einfahren" am angetippten Boot
   function showChip(boot, object) {
@@ -411,6 +498,8 @@ export function init(game) {
     if (strich.done.has(coin.id) || o.userData.eingestrichen) return;
     strich.done.add(coin.id);
     o.userData.eingestrichen = true;
+    // nicht mehr antippbar: sonst findet der nächste Strich in der Pause die fliegende Münze und greift ins Leere
+    o.userData.pick = null;
     strich.combo++;
     game.emit('ui:collect', { coin: coin.id, combo: strich.combo });
     sound.play('muenze', { combo: strich.combo, pan: (p.x / Math.max(1, game.camera.screenW)) * 2 - 1 });
@@ -465,14 +554,14 @@ export function init(game) {
     }
 
     // Am Rand mitlaufen, solange eine Leine gezogen wird
+    // (nicht, solange die Leine an einer Box eingerastet ist, und erst nach RAND.anlaufMs im Rand)
     if (tow?.moved) {
-      const f = tow.finger;
-      const W = game.camera.screenW;
-      const H = game.camera.screenH;
-      const push = (d) => (d < EDGE_PX ? (1 - d / EDGE_PX) * EDGE_SPEED * dt : 0);
-      const dx = push(W - f.x) - push(f.x);
-      const dy = push(H - f.y) - push(f.y);
-      if (dx || dy) { game.camera.panBy(-dx, -dy); updateSnap(); }
+      const { dx, dy } = randSchub(tow.finger, game.camera.screenW, game.camera.screenH, dt);
+      if ((!dx && !dy) || tow.ziel) tow.randSeit = null;
+      else {
+        tow.randSeit ??= now;
+        if (now - tow.randSeit >= RAND.anlaufMs) { game.camera.panBy(-dx, -dy); updateSnap(); }
+      }
     }
 
     // Ringe pulsieren
@@ -513,7 +602,8 @@ export function init(game) {
     const sterne = tow?.moved ? gold : auswahlGold;
     const haltK = halten ? (performance.now() - halten.t0 - HOLD_SHOW_MS) / (HOLD_MS - HOLD_SHOW_MS) : -1;
     const griffK = tow?.griff ? (performance.now() - tow.griff) / 250 : 1;
-    const etwas = !!tow?.moved || haltK > 0 || (strich && strich.pts.length > 1) || texte.length > 0 || sterne.size > 0;
+    if (kurs && performance.now() - kurs.t0 > KURS_MS) kurs = null;
+    const etwas = !!tow?.moved || haltK > 0 || (strich && strich.pts.length > 1) || texte.length > 0 || sterne.size > 0 || !!kurs;
     if (!etwas && leer) return;
     ctx.clearRect(0, 0, W, H);
     leer = !etwas;
@@ -550,6 +640,8 @@ export function init(game) {
       ctx.beginPath(); ctx.arc(f.x, f.y, 20 + griffK * 40, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 1;
     }
+
+    if (kurs) zeichneKurs(kurs);
 
     if (tow?.moved) {
       const from = toScreen(tow.object.getWorldPosition(new THREE.Vector3()));
@@ -591,7 +683,11 @@ export function init(game) {
       const k = t.t / t.dauer;
       if (k >= 1) { texte.splice(i, 1); continue; }
       ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-      ctx.font = `700 ${t.klein ? 20 : 26}px ${SCHRIFT}`;
+      // Breiter als das Bild (lange Texte am Handy, Welle 1 zr B1): Schrift so weit verkleinern, dass er passt
+      let px = t.klein ? 20 : 26;
+      ctx.font = `700 ${px}px ${SCHRIFT}`;
+      const breit = ctx.measureText(t.text).width;
+      if (breit > W - 24) { px = Math.max(12, Math.floor(px * (W - 24) / breit)); ctx.font = `700 ${px}px ${SCHRIFT}`; }
       ctx.textAlign = 'center';
       ctx.lineWidth = 5;
       ctx.strokeStyle = 'rgba(40,54,72,0.85)';
@@ -607,6 +703,64 @@ export function init(game) {
     }
   }
 
+  // Nächte für das Wertschild (Päckchen: höchstens rules.raft.maxNights, wie moor() in regeln/zuweisen.js)
+  function naechteFuer(boot, platz) {
+    const st = game.sim?.state, rules = game.sim?.ctx?.rules;
+    const b = st?.boats?.[Number(String(boot).replace(/^b/, ''))] ?? st?.boats?.[boot];
+    let n = naechteBeimAnlegen(b, rules);
+    if (n > 1 && istPaeckchen(platz)) n = Math.min(n, rules?.raft?.maxNights ?? 1);
+    return n;
+  }
+
+  // Kurs nach dem Zuweisen (I1): gestrichelte Linie vom Boot über seinen Fahrweg (die Wegpunkte seiner Fahrt,
+  // sobald sie feststehen) bis zur Box, verblasst nach KURS_MS. Bei "Weniger Bewegung" ohne wandernde Striche.
+  function zeichneKurs(k) {
+    const a = game.boatView?.boot?.(k.boot);
+    const sp = game.stege?.platz?.(k.platz);
+    if (!a?.model) { kurs = null; return; }
+    const welt = [a.model.getWorldPosition(new THREE.Vector3())];
+    const fahrten = [a.task, ...(a.tasks ?? [])].filter((t) => Array.isArray(t?.points));
+    for (const t of fahrten) {
+      // Noch nicht losgefahren (Pause, Warten auf das Signal): den Fahrweg so erfragen, wie ihn die Fahrt gleich
+      // selbst rechnet (render/boat-anim.js PathTask.start), sonst liefe die Linie gerade über Stege und Land
+      let punkte = t.points;
+      if (t.opts?.route && !t.fest && t.points.length) {
+        if (!k.weg?.has(t)) {
+          let r = null;
+          try { r = a.mgr?.router?.(a, t.points[0], t.opts.route); } catch { r = null; }
+          (k.weg ??= new Map()).set(t, r?.punkte?.length ? [...r.punkte, ...t.points] : null);
+        }
+        punkte = k.weg.get(t);
+        if (!punkte) return;   // ohne Weg lieber keine Linie als eine falsche
+      }
+      for (const p of punkte) if (Number.isFinite(p?.x) && Number.isFinite(p?.z)) welt.push(new THREE.Vector3(p.x, 0.3, p.z));
+    }
+    if (sp && Number.isFinite(sp.x)) welt.push(new THREE.Vector3(sp.x, 0.3, sp.z));
+    if (welt.length < 2) return;
+    const pts = [];
+    for (const w of welt) { const s = toScreen(w); if (_v.z <= 1) pts.push(s); }
+    if (pts.length < 2) return;
+    const t = (performance.now() - k.t0) / KURS_MS;
+    // von vorn nach hinten verblassen: am Anfang ganz da, im letzten Drittel weg
+    const alpha = t < 0.6 ? 1 : Math.max(0, 1 - (t - 0.6) / 0.4);
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const [b, c] of [[6, 'rgba(40,54,72,0.45)'], [3, '#c9fff6']]) {
+      ctx.lineWidth = b;
+      ctx.strokeStyle = c;
+      ctx.setLineDash([9, 7]);
+      ctx.lineDashOffset = game.ruhig?.() ? 0 : -(performance.now() / 40) % 16;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   // Dezimal statt Bruchzeichen: ½ sieht in der Pixelschrift wie ⅛ aus
   const ankerText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 
@@ -615,13 +769,14 @@ export function init(game) {
   function drawWert(p, w, istGold) {
     const anker = `${String(w.anchors.toFixed(1)).replace('.', ',')} Anker`;
     // Umlegen (P33): Liegegeld bleibt, wie es ist; ab dem zweiten Mal kostet es Anker
-    const z1 = w.relocate ? `Umlegen · ${anker}` : `${w.fee} € · ${anker}`;
+    // Gesamtbetrag beim Anlegen samt Nächten, wie auf der Bootskarte (Welle 1 anlegen C1): "32 € · 2 Nächte"
+    const z1 = w.relocate ? `Umlegen · ${anker}` : `${liegegeldText(w.fee, w.naechte ?? 1)} · ${anker}`;
     // weiter Weg zum WC oder zur Dusche (P19 B9): zählt nur halb, steht als "Dusche weit" da
     const weit = new Set(w.far || []);
     const teile = [...(w.wishesMet || []).map((k) => `${WUNSCH[k] ?? k}${weit.has(k) ? ' weit' : ''}`)];
     if (w.comfort) teile.push('Fingersteg');
     for (const t of w.extras || []) if (!teile.includes(t)) teile.push(t);
-    if (w.snug) teile.push('passgenau');
+    if (w.snug) teile.push('Passt');
     if (w.lieblingsplatz) teile.unshift('Lieblingsplatz');   // Stammgast (P25)
     let z3 = w.relocate && w.malus > 0 ? `${w.mal}. Mal umgelegt: −${String(w.malus).replace('.', ',')} Anker` : null;
     // Päckchen (P27): längsseits an einem anderen Boot, halbes Liegegeld, beide Crews weniger Anker
@@ -666,6 +821,12 @@ export function init(game) {
   // nurImBild: Liegt das Boot außerhalb des Bildes (oder unter den Leisten), keinen Text zeigen,
   // statt ihn an den Rand zu kleben (Bojengeld: der Betrag steht ohnehin im Tagesabschluss)
   const textAmBoot = (id, text, farbe, { nurImBild = false, gross = false } = {}) => {
+    // Ein Begriff "Passt": das Schild aus anlegen-gefuehl.js ("Passt! 20 cm je Seite") nimmt den Anker mit
+    if (typeof text === 'string' && /^Passt!?\b/.test(text)) {
+      text = text.replace(/^Passt!/, 'Passt');
+      const k = String(id);
+      if (passtBonus.has(k)) { const a = passtBonus.get(k); if (a != null) text += ` · +${ankerText(a)} Anker`; passtBonus.delete(k); }
+    }
     const a = game.boatView?.boot?.(id);
     if (!a?.model) return;
     const s = toScreen(a.model.getWorldPosition(new THREE.Vector3()));
@@ -675,26 +836,88 @@ export function init(game) {
     }
     texte.push({ text, x: s.x, y: s.y - 30, t: 0, dauer: gross ? 2.2 : 1.8, klein: !gross, farbe });
   };
-  game.on('sim:moored', (e) => { if (e?.passgenau && e.hand) textAmBoot(e.boatId, 'Passgenau +¼ Anker', '#ffd76a'); });
+  // "Passt" (P10 passgenau, Welle 1 anlegen C4/I5): ein Begriff. Der Viertelanker steht nicht mehr beim Zuweisen über
+  // dem Boot, das noch an der Boje liegt, sondern beim Festmachen. Zeigt render/anlegen-gefuehl.js im selben
+  // Moment sein "Passt!" (wenige Zentimeter Luft), hängt der Anker dort an, sonst steht "Passt +0,25 Anker" allein.
+  const passtBonus = new Map();   // Boot-id (Text) -> Anker
+  const snugAnker = () => game.sim?.ctx?.rules?.snug?.rating ?? 0.25;
+  game.on('sim:moored', (e) => {
+    if (e?.boatId == null) return;
+    if (e.passgenau && e.hand) passtBonus.set(String(e.boatId), snugAnker());
+    else passtBonus.delete(String(e.boatId));
+  });
+  for (const ev of ['sim:departed', 'sim:turnedAway', 'sim:dismissed']) game.on(ev, (e) => passtBonus.delete(String(e?.boatId)));
+  game.on('boat:moored', (d) => {
+    const k = String(d?.id);
+    const platz = String(d?.berth ?? '');
+    if (!passtBonus.has(k) || platz.startsWith('boje') || platz.startsWith('anker')) return;
+    // nach den anderen Zuhörern desselben Ereignisses (anlegen-gefuehl.js nimmt den Bonus in seinen Text)
+    queueMicrotask(() => {
+      if (!passtBonus.has(k)) return;
+      const a = passtBonus.get(k);
+      passtBonus.delete(k);
+      textAmBoot(d.id, a != null ? `Passt +${ankerText(a)} Anker` : 'Passt', '#ffd76a', { nurImBild: true });
+    });
+  });
   // Päckchen (P27): kurz sagen, was das bedeutet
   game.on('sim:moored', (e) => { if (e?.paeckchen) textAmBoot(e.boatId, 'Im Päckchen · halbes Liegegeld', '#f4f1e6'); });
   // Flottille (P32): alle an einem Steg oder aufgeteilt
   const flotteR = () => game.sim?.ctx?.rules?.flotilla;
-  game.on('sim:flotillaComplete', (e) => { if (e?.boatId != null) textAmBoot(e.boatId, `Flottille zusammen an Steg ${e.jetty} +${ankerText(flotteR()?.together ?? 0.5)} Anker`, '#ffd76a'); });
+  const schmal = () => (game.camera?.screenW ?? innerWidth) < 520;
+  game.on('sim:flotillaComplete', (e) => {
+    if (e?.boatId == null) return;
+    const a = `+${ankerText(flotteR()?.together ?? 0.5)} Anker`;
+    textAmBoot(e.boatId, schmal() ? `Flottille zusammen ${a}` : `Flottille zusammen an Steg ${e.jetty} ${a}`, '#ffd76a');
+  });
   game.on('sim:flotillaSplit', (e) => { if (e?.boatId != null && !e.zerrissen) textAmBoot(e.boatId, `Flottille getrennt −${ankerText(flotteR()?.apart ?? 0.5)} Anker je Crew`, '#ff9a8a'); });
   // Kein Steg hatte Platz für alle: die Gruppe fährt zusammen weiter, statt sich aufzuteilen
   game.on('sim:flotillaLeft', (e) => { if (e?.boatId != null) textAmBoot(e.boatId, 'Flottille fährt weiter: kein Steg für alle frei', '#ff9a8a', { nurImBild: true }); });
   const aerger = (e) => { if (e?.rated) textAmBoot(e.boatId, `Verärgert: ${String(game.sim?.ctx?.rules?.turnAway?.rating ?? 2.5).replace('.', ',')} Anker`, '#ff9a8a', { nurImBild: true }); };
   game.on('sim:dismissed', aerger);
-  // Bojengeld über Nacht (Review A9): kleiner Betrag über jedem Boot an der Boje
+  // Bojengeld über Nacht (Review A9): bei ein, zwei Booten ein kleiner Betrag über jedem Boot an der Boje,
+  // ab BOJEN_SUMME_AB Booten ein einziger Text mit der Summe über der Mitte der Boote im Bild (Welle 1 zr B2,
+  // ereignisse C3: ab Stufe 5 standen sonst bis zu zehn Schriften übereinander)
   game.on('sim:buoyFee', (e) => {
-    for (const [id, betrag] of Object.entries(e?.perBoat || {})) if (betrag > 0) textAmBoot(Number(id), `Bojengeld +${betrag} €`, '#ffd76a', { nurImBild: true });
+    const liste = Object.entries(e?.perBoat || {}).filter(([, b]) => b > 0);
+    if (liste.length < BOJEN_SUMME_AB) {
+      for (const [id, betrag] of liste) textAmBoot(Number(id), `Bojengeld +${betrag} €`, '#ffd76a', { nurImBild: true });
+      return;
+    }
+    const summe = liste.reduce((n, [, b]) => n + b, 0);
+    const im = [];
+    for (const [id] of liste) {
+      const s = imBild(Number(id));
+      if (s) im.push(s);
+    }
+    if (!im.length) return;   // keines im Bild: der Betrag steht im Tagesabschluss
+    // über dem Boot, das der Mitte der sichtbaren am nächsten liegt (nicht frei über dem Wasser zwischen ihnen)
+    const mx = im.reduce((n, s) => n + s.x, 0) / im.length;
+    const my = im.reduce((n, s) => n + s.y, 0) / im.length;
+    const s = im.reduce((best, q) => (Math.hypot(q.x - mx, q.y - my) < Math.hypot(best.x - mx, best.y - my) ? q : best));
+    texte.push({ text: `Bojengeld +${summe.toLocaleString('de-DE')} € (${liste.length} Boote)`, x: s.x, y: s.y - 30, t: 0, dauer: 2.2, klein: true, farbe: '#ffd76a' });
   });
+  // Bildschirmlage eines Boots, wenn es im freien Bild liegt (nicht unter den Leisten), sonst null
+  function imBild(id) {
+    const a = game.boatView?.boot?.(id);
+    if (!a?.model) return null;
+    const s = toScreen(a.model.getWorldPosition(new THREE.Vector3()));
+    const w = game.camera.screenW, h = game.camera.screenH;
+    if (_v.z > 1 || s.x < 0 || s.x > w || s.y - 30 < 70 || s.y - 30 > h - 110) return null;
+    return s;
+  }
   // Gold auch beim bloßen Antippen eines Boots (Bootskarte offen)
   let auswahlGold = new Set();
   game.on('sim:select', ({ boatId } = {}) => {
-    const g = boatId != null ? game.sim?.wunschPlaetze?.(boatId) : null;
-    auswahlGold = new Set(Array.isArray(g) ? g : []);
+    auswahlGold = new Set(boatId != null ? goldFuer(boatId) : []);
+    if (boatId == null || !boxen()) return;
+    // Die Bootskarte (ui/hud.js) färbt beim Antippen jede Wunsch-Box gold. Nur die besten bleiben gold, die
+    // übrigen leuchten türkis wie beim Ziehen (nach den anderen Zuhörern desselben Ereignisses).
+    const alle = game.sim?.wunschPlaetze?.(boatId) ?? [];
+    if (alle.length === auswahlGold.size) return;
+    queueMicrotask(() => {
+      if (tow || game.sim?.selected !== boatId) return;
+      for (const id of alle) if (!auswahlGold.has(id)) game.stege.platz?.(id)?.mesh?.material?.color?.set(FARBE.passt);
+    });
   });
   game.on('sim:moored', () => { if (game.sim?.selected == null) auswahlGold = new Set(); });
   const _stern = new THREE.Vector3();
@@ -709,8 +932,10 @@ export function init(game) {
   // Umgelegt (P33): kurz bestätigen, beim zweiten Mal sagen, was es kostet
   game.on('sim:relocated', (e) => {
     if (e?.grund !== 'hand') return;
+    // "Passt" kommt wie beim Zuweisen erst beim Festmachen in der neuen Box (passtBonus)
+    // (ohne Ankerzahl: ob sich die Bewertung durch das Umlegen ändert, hängt von der alten Box ab)
+    if (e.passgenau) passtBonus.set(String(e.boatId), null);
     if (e.malus > 0) textAmBoot(e.boatId, `${e.mal}. Mal umgelegt: −${String(e.malus).replace('.', ',')} Anker`, '#ff9a8a');
-    else if (e.passgenau) textAmBoot(e.boatId, 'Umgelegt, passgenau', '#ffd76a');
     else textAmBoot(e.boatId, 'Umgelegt', '#c9fff6');
   });
   game.on('sim:relocateFailed', (e) => textAmBoot(e?.boatId, 'Dort geht es nicht', '#ff9a8a'));

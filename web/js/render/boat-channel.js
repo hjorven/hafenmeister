@@ -71,3 +71,22 @@ export class Engstellen {
   /** Neue Karte (andere Stufe, neue Stege): alle Freigaben verfallen. */
   reset() { this.locks.clear(); this.konvoi.clear(); this.epoche++; }
 }
+
+// Warten vor einer Engstelle (W2-09)
+export const WARTE_STAFFEL_M = { einfahrt: 9, innen: 4 };   // je Wartendem davor in derselben Richtung so viel weiter draussen
+export const WARTE_STAFFEL_MAX = { einfahrt: 60, innen: 30 };
+
+/**
+ * Wie viele Meter wartet b weiter draussen, weil vor ihm schon andere in derselben Richtung auf die
+ * Freigabe dieser Engstelle warten? Die Reihenfolge ist die der Schlange (wer zuerst fragte, steht vorn).
+ * Boote von verschiedenen Seiten warten so auf ihren eigenen Wegen gestaffelt statt als Traube.
+ */
+export function wartePlatz(lock, b, dir, einfahrt) {
+  let rang = 0;
+  for (const q of lock.queue) {
+    if (q.boat === b) break;
+    if (q.richtung === dir && q.boat?.wartetVorEngstelle) rang++;
+  }
+  const art = einfahrt ? 'einfahrt' : 'innen';
+  return Math.min(WARTE_STAFFEL_MAX[art], rang * WARTE_STAFFEL_M[art]);
+}

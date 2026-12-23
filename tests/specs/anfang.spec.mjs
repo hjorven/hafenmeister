@@ -88,3 +88,50 @@ test('Ohne ?stufe0=an starten Tests mit dem alten Steg', async ({ game }) => {
   expect(z.an).toBeUndefined();
   expect(z.plaetze).toBe(4);
 });
+
+// Welle 2 (W2-19): Begrüßung am Rand mit Pause, Tasten, Schilder ohne "null", Laden, Ruderboot, Münzstrich
+test('W2-19: Begrüßung hält die Zeit an, liegt ganz im Bild und nicht über den Schildern', async ({ page, problems }) => {
+  await oeffne(page);
+  const gruss = page.locator('.hm-af-gruss');
+  await expect(gruss).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.hafenmeister.paused)).toBe(true);
+  // Meldeplatz hält zurück: die Begrüßung zählt wie die Feier
+  await expect.poll(() => page.evaluate(() => document.body.dataset.hmMeldung)).toBe('feier');
+  const lage = await page.evaluate(() => {
+    const r = (e) => e.getBoundingClientRect();
+    const g = r(document.querySelector('.hm-af-gruss'));
+    const los = r(document.querySelector('[data-af="los"]'));
+    const schilder = [...document.querySelectorAll('.hm-af:not([hidden])')].map(r);
+    const ueber = schilder.filter((s) => s.left < g.right && s.right > g.left && s.top < g.bottom && s.bottom > g.top).length;
+    return { innen: los.top >= 0 && los.bottom <= innerHeight && los.left >= 0 && los.right <= innerWidth, ueber, schilder: schilder.length };
+  });
+  expect(lage.innen, '"Los geht’s" ist ganz zu sehen').toBe(true);
+  expect(lage.ueber, 'kein Schild unter der Begrüßung').toBe(0);
+  const uhr = await page.evaluate(() => window.hafenmeister.sim.state.clock);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.hafenmeister.sim.state.clock)).toBe(uhr);
+  // Esc schließt (auf Geräten mit Tastatur), sonst der Knopf; danach läuft die Zeit
+  await page.keyboard.press('Escape');
+  await expect(gruss).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.hafenmeister.paused)).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+test('W2-19: Schilder ohne "null", Kaufen weg nach dem letzten Kauf, Ruderboote im Wasser', async ({ page, problems }) => {
+  await oeffne(page, '&stufe0gruss=aus');
+  await page.evaluate(() => {
+    const g = window.hafenmeister;
+    g.sim.state.money = 500;
+    for (let i = 0; i < 10; i++) g.anfang.kaufen();   // zehn Planken: jetzt "Box 12 €"
+  });
+  const steg = page.locator('[data-af="steg"]');
+  await expect(steg).toContainText('Box');
+  await expect(steg).not.toContainText('null');
+  await expect(steg).not.toContainText('undefined');
+  await expect(page.locator('[data-af="wagen"]')).toBeVisible();
+  await page.evaluate(() => { for (const id of ['rettungsring', 'ruderboot2', 'poller2', 'laterne']) window.hafenmeister.anfang.ding(id); });
+  await expect(page.locator('[data-af="wagen"]'), 'alles gekauft: kein totes Schild').toBeHidden();
+  const imWasser = await page.evaluate(() => { const g = window.hafenmeister; return g.anfang.lage().ruderboote.map((p) => g.landscape.istWasser(p.x, p.z)); });
+  expect(imWasser).toEqual([true, true]);
+  expect(problems).toEqual([]);
+});

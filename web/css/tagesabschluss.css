@@ -383,3 +383,18 @@ button.hm-ta-zur-statistik:hover .hm-ta-saeule i, button.hm-ta-zur-statistik:foc
 button.hm-ta-zur-statistik:focus-visible { outline: 2px solid var(--hm-tinte, #24364a); outline-offset: 2px; }
 /* Abendzeile bei wenig Höhe (Handy quer): kleiner, bleibt aber stehen, sie ersetzt drei Meldungen (P94) */
 .hm-ta.sehr-eng .hm-ta-abend { margin-top: 4px; padding: 2px 6px 3px; font-size: 12px; line-height: 1.25; }
+
+/* W2-22: Der Fuß bricht um, statt "Weiter" aus der Karte zu schieben (Handy quer, schmale Karte).
+ * "Weiter" nimmt dann die ganze zweite Zeile. */
+.hm-ta-fuss { flex-wrap: wrap; row-gap: 6px; }
+.hm-ta .hm-ta-weiter { max-width: 100%; }
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-ta .hm-ta-weiter { flex: 1 1 96px; }
+  .hm-ta-auto { flex: 0 1 auto; }
+}
+/* Schmale Karte (unter 300 px, etwa iPhone SE quer): eine Spalte statt zwei */
+.hm-ta.schmal .hm-ta-spalten { display: block; }
+.hm-ta.schmal .hm-ta-kopf h2 { font-size: var(--hm-schrift, 15px); }
+/* Kopf: Titel und Summe in die erste Zeile, Pfeile und Kreuz darunter (sonst ein Wort je Zeile) */
+.hm-ta.schmal .hm-ta-kopf { flex-wrap: wrap; justify-content: space-between; }
+.hm-ta.schmal .hm-ta-kopftext { order: -1; flex: 1 1 100%; }

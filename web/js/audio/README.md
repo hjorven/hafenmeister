@@ -69,6 +69,14 @@ Optionen für jeden Effekt: `pan` (-1 links bis 1 rechts), `volume` (0 bis 1,5),
 
 **Regler:** `setVolume(bus, 0..1)` mit `bus` = `'master'`, `'musik'`, `'atmo'` (Hafen), `'effekte'`. Musik und Effekte sind getrennt regelbar. Einstellungen bleiben im Browser gespeichert (`localStorage`, Schlüssel `hafenmeister.audio.v1`).
 
+**Ton-Feld (W2-30):** Oben ein Schalter mit Zustand („Ton: an“ / „Ton: aus“, `role="switch"`), daneben das Kreuz wie bei den anderen Tafeln (`createPanel(takt, { schliessen })`). Die Regler spielen erst beim Loslassen einen Probeklang (eine Münze), nicht bei jedem Schritt. Am Handy quer und in flachen Fenstern stehen Schalter und Musikzeile links, die vier Regler rechts; das Feld ist nie höher als der Platz unter dem Knopf und scrollt sonst.
+
+**Klänge in der Tonart der Musik (W2-30, Idee cozy I1):** Solange ein Stück spielt, nehmen Münze (auch der Münzstrich und die Leinen-Töne), Münzstrich-Ende, Leine rastet ein, Alles kassieren, Bau fertig, Passt! und die Aufstiegsfanfare ihre Töne aus dem Akkord, den die Musik gerade spielt (`_tonart()`, `_ton(midi)`, `_akkordTon(midi)`). In Musikpausen und ohne Musik klingen sie wie bisher.
+
+**Aufräumen (W2-30):** Jeder Effekt (`play`) und jeder Takt des Hafenklangs und der Musik ist eine Gruppe; sobald deren letzte Klangquelle endet, werden alle Knoten der Gruppe getrennt (`abbauen` in `musik.js`). Früher trennte ein Zeitgeber nur den Ausgang.
+
+**Hafen schauen, Sperrbildschirm:** Pause und Stopp halten den Ton nur an (`audio.angehalten`), ohne „stumm“ zu speichern; Abspielen, das Ende von Hafen schauen oder die nächste Berührung im Spiel lassen ihn weiterlaufen.
+
 ## Effekte
 
 | Name | Wofür | Optionen |

@@ -59,7 +59,7 @@ test('Ziele an der Küste: gleich viele wie am See', () => {
 
 test('Shilshole Bay: Einfahrt im Wellenbrecher statt Durchstich', () => {
   formSetzen(13, 1);
-  assert.equal(stufenName(1), 'Bootssteg in der Bucht');
+  assert.equal(stufenName(1), 'Bootssteg am Wellenbrecher');
   assert.equal(stufenName(3), 'Hafen hinter dem Wellenbrecher');
   assert.equal(ausbauName(ECONOMY.stufen.find((s) => s.stufe === 2)), 'Einfahrt im Wellenbrecher');
   assert.equal(RULES.stageGoals[2].name, 'Einfahrt im Wellenbrecher');

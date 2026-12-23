@@ -153,16 +153,16 @@ export default {
   // Tagesgästen großer Schiffe; Gäste mit dem Wunsch "Bummeln" wollen sie haben.
   laeden: { abStufe: 7, stufen: [   // Läden an der Promenade
     // Ladenzeile
-    { kosten: 14000, wirkung: { kunden: { anteil: 0.45, preis: 9, wetter: { regen: 0.7, sturm: 0.3 } }, tagesgaeste: 30, ruf: 0.05 } },
+    { kosten: 14000, wirkung: { kunden: { anteil: 0.45, preis: 20, wetter: { regen: 0.7, sturm: 0.3 } }, tagesgaeste: 30, ruf: 0.05 } },   // W2-25: bezahlt sich in rund 18 Tagen
     // Ladenzeile mit Markthalle
-    { kosten: 32000, ruf: 4.4, wirkung: { kunden: { anteil: 0.7, preis: 11, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },
+    { kosten: 20000, ruf: 4.4, wirkung: { kunden: { anteil: 0.75, preis: 28, wetter: { regen: 0.85, sturm: 0.4 } }, tagesgaeste: 60, ruf: 0.1, synergie: [{ id: 'fischhalle', faktor: 1.1 }] } },   // W2-25: rund 20 Tage
   ] },
   // P93, Stufe 7: Hafenbad statt Markthalle (Wahlplatz 'promenadenplatz', data/services.js WAHLPLAETZE). Gleicher
   // Preis wie die Markthalle; verdient an Sonnentagen mehr, bei Regen fast nichts; mehr Ruf und mehr kleine
   // Familienboote statt Tagesgästen in den Läden. Wechsel nur im Winter für die Hälfte (umbauAnteil).
   hafenbad: { abStufe: 7, stufen: [   // Hafenbad
     // Hafenbad
-    { kosten: 32000, ruf: 4.4, wirkung: { proTag: 700, wetter: { regen: 0.2, sturm: 0 }, ruf: 0.15, gaeste: { S: 1.1, M: 1.05 }, hafenfest: 1.2 } },
+    { kosten: 20000, ruf: 4.4, wirkung: { proTag: 1250, wetter: { regen: 0.2, sturm: 0 }, ruf: 0.15, gaeste: { S: 1.1, M: 1.05 }, hafenfest: 1.2 } },   // W2-25: wie die Markthalle
   ] },
   // P71, Stufe 8: Fährhafen. Stufe 1 (Inselfähre) kommt kostenlos mit dem Ausbau Fähranleger (geschenkt), die
   // weiteren sind die Ausbauten der Stufe 8 (zusammen rund 4,5 Tage Einnahmen). besuch.fahrten: Abfahrten am

@@ -294,3 +294,21 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-neu .hm-lb, .hm-neu .hm-lb-meldung, .hm-lb-karte.wackeln { animation: none; }
 }
+
+/* ------------------------------------------------------------ Reiter auf allen Geräten erreichbar (W2-22)
+ * Früher schob sich die Leiste seitlich (ohne Hinweis); auf Tablets, Handy quer und schmalen PC-Fenstern lagen
+ * "Geschichten", "Besucher" und "Postkarten" außerhalb und das Kreuz halb auf dem letzten Reiter.
+ * Jetzt brechen die Reiter in eine zweite Zeile um; das Kreuz hat seine eigene Spalte rechts oben. */
+.hm-lb-kopf { align-items: flex-start; }
+.hm-lb-kopf > .kopf-sym, .hm-lb-kopf > h2 { align-self: center; }
+.hm-lb-reiterleiste { flex-wrap: wrap; justify-content: flex-start; overflow: visible; gap: 4px; }
+.hm-lb-zu { align-self: flex-start; }
+/* Tablet und schmaler PC (unter 1024 px): die Tafel nutzt die Breite, statt bei 640 px zu enden */
+@media (min-width: 600px) and (min-height: 500px) and (max-width: 1023px) { .hm-neu .hm-lb { width: min(960px, 100%); } }
+@media (min-width: 600px) and (min-height: 500px) and (pointer: coarse) { .hm-neu .hm-lb { width: min(960px, 100%); } }
+/* Handy quer: Titel weg (das Symbol bleibt), Reiter etwas schmaler, damit meist eine Zeile reicht */
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-lb-kopf { padding: 2px 2px 2px 8px; gap: 6px; }
+  .hm-lb-kopf h2 { display: none; }
+  .hm-lb-reiter { padding: 0 8px; }
+}

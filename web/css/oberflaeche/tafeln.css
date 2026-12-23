@@ -327,3 +327,61 @@
 
 }
 
+
+/* ------------------------------------------------------------ Tafeln passen quer und auf dem Tablet (W2-22) */
+/* Ton-Tafel: nie unter den Bildrand (Handy quer lief sie unten hinaus); reicht die Höhe nicht, rollt sie */
+.hm-neu #hm-audio-popover {
+  max-height: calc(100% - var(--hm-oben) - var(--hm-knopf) - 6px - max(8px, var(--hm-safe-bottom, 0px)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+/* Handy quer: zwei Spalten (Ton aus und Musik oben, darunter je zwei Regler), so passt alles ohne Rollen */
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-neu #hm-audio-popover.hm-audio-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 14px;
+    width: min(560px, calc(100vw - var(--hm-links, 12px) - var(--hm-rechts, 12px)));
+    padding: 6px 10px;
+  }
+  .hm-neu #hm-audio-popover .hm-audio-mute { align-self: center; }
+  .hm-neu #hm-audio-popover .hm-audio-musik { grid-column: 2; grid-row: 1; min-width: 0; }
+  .hm-neu #hm-audio-popover .hm-audio-row { grid-template-columns: 4.6em minmax(0, 1fr); gap: 6px; min-width: 0; }
+}
+
+/* Spielstand und Name/Flagge (Fenster .hm-sp aus save/save-panel.js und ui/hafenflagge.js):
+ * Handy quer bleiben sonst nur rund 240 px Inhalt. Kopf flacher, Rand kleiner, und ein Schatten am
+ * unteren Rand zeigt, dass der Inhalt weiterrollt (Schatten wandert mit, sobald das Ende erreicht ist). */
+.hm-neu .hm-sp-inhalt {
+  background:
+    linear-gradient(var(--hm-papier, #fffaf0) 30%, rgba(255, 250, 240, 0)) center top / 100% 24px no-repeat local,
+    linear-gradient(rgba(255, 250, 240, 0), var(--hm-papier, #fffaf0) 70%) center bottom / 100% 24px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(36, 54, 74, 0.22), rgba(36, 54, 74, 0)) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(36, 54, 74, 0.22), rgba(36, 54, 74, 0)) center bottom / 100% 10px no-repeat scroll;
+}
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-neu .hm-save-backdrop { padding-top: max(6px, var(--hm-safe-top, 0px)); padding-bottom: max(6px, var(--hm-safe-bottom, 0px)); }
+  .hm-neu .hm-sp { max-width: min(640px, 100%); }
+  .hm-neu .hm-sp .hm-sp-kopf { padding: 4px 6px 2px 16px; }
+  .hm-neu .hm-sp h2 { font-size: 18px; }
+  .hm-neu .hm-sp h3 { margin: 8px 0 4px; font-size: 14px; }
+  .hm-neu .hm-sp .hm-sp-msg { margin-bottom: 6px; padding: 4px 8px; font-size: 13px; }
+}
+
+/* Statusleiste am iPhone vom Home-Bildschirm (W2-22): index.html setzt "black-translucent", Uhr und Akku
+ * stehen also weiß direkt auf dem Spielbild (helles Wasser, Sand). Ein schmaler dunkler Verlauf hinter der
+ * Safe Area macht sie lesbar. Nur als Web-App vom Home-Bildschirm; in Safari zeichnet der Browser die Leiste selbst. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html::before {
+    content: '';
+    position: fixed;
+    z-index: calc(var(--ebene-fehler) + 1);
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(env(safe-area-inset-top, 0px) + 10px);
+    background: linear-gradient(rgba(20, 32, 48, 0.62), rgba(20, 32, 48, 0.4) 70%, rgba(20, 32, 48, 0));
+    pointer-events: none;
+  }
+}

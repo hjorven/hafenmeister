@@ -132,6 +132,26 @@ export function wishBerths(state, ctx, boatId) {
 }
 
 /**
+ * Gold nur für die besten Plätze (Welle 1 anlegen C5/I4, W2-17): Erfüllen mehr als die Hälfte der passenden
+ * Plätze einen Wunsch (ab Stufe 4 oft alle, weil jede Box Strom hat), verliert Gold seine Bedeutung. Dann bleiben
+ * nur die `anzahl` besten nach dem Platzwert gold (mehr Anker, dann mehr Liegegeld, dann die Reihenfolge der
+ * Wunschliste), die übrigen leuchten türkis wie jeder passende Platz. Sonst bleibt die Wunschliste, wie sie ist.
+ * Rein: gold und passend sind Platz-id-Listen, wert(id) liefert { anchors, fee } oder null.
+ */
+export const BESTE_GOLD = 3;
+export function besteWunschPlaetze(gold, passend, wert, anzahl = BESTE_GOLD) {
+  const g = Array.isArray(gold) ? gold : [];
+  const p = Array.isArray(passend) ? passend : [];
+  if (g.length <= anzahl || g.length * 2 <= p.length) return [...g];
+  const bewertet = g.map((id, i) => {
+    const w = (typeof wert === 'function' ? wert(id) : null) || {};
+    return { id, i, a: Number.isFinite(w.anchors) ? w.anchors : 0, f: Number.isFinite(w.fee) ? w.fee : 0 };
+  });
+  bewertet.sort((x, y) => (y.a - x.a) || (y.f - x.f) || (x.i - y.i));
+  return bewertet.slice(0, anzahl).map((x) => x.id);
+}
+
+/**
  * Was ein Platz für ein Boot bringt (Review A3, Bed P2): Liegegeld der ersten Nacht mit
  * Wunschbonus, die erwartete Bewertung in Ankern, ob er passgenau ist und welche Wünsche er
  * erfüllt. Versorgungswünsche (WC, Dusche, Essen, Diesel) zählen, solange heute noch Kapazität frei ist.
