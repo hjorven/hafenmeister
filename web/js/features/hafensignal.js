@@ -19,12 +19,15 @@
 //                           gefragt, solange das Boot wartet.
 //   zustand                 { farbe, grund, wartend: [{ id, name, groesse, seit, vorrang }], unterwegs, einPhase }
 //   vorrang(id)             einem wartenden Boot (Spielregel-id) Vorrang geben
+//   ablegen(boot)           true, wenn ein Boot im Hafen jetzt zur See ablegen darf (sonst wartet es in der Box,
+//                           solange Einlaufende von der Reede kommen; W2-08)
 //   oeffnen() / schliessen() Tafel am Meldeplatz
 // Ereignis 'hafensignal:farbe' { farbe, grund } bei jedem Wechsel.
 import { ECONOMY } from '../data/economy.js';
 import { Signalsteuerung, FARBE } from './hafensignal-regeln.js';
 import { molen } from '../render/landschaft/gelaende.js';
 import { VORRANG } from '../ui/meldungen.js';
+import { reedeFest, reedeBewertung } from '../sim.js';
 
 const CFG = ECONOMY.hafensignal;
 const GEZEIGT = 'hm-hafensignal-gezeigt';
@@ -45,8 +48,8 @@ body.card-open #hm-hafensignal { display: none !important; }
 #hm-hafensignal strong { display: block; font-weight: 600; }
 #hm-hafensignal .hs-satz { display: block; font-size: max(13px, .8125rem); }
 #hm-hafensignal .hs-zu { margin-left: auto; align-self: flex-start; min-height: 32px; padding: 2px 10px; font: 600 13px/1 var(--hm-text, inherit); cursor: pointer; }
-#hm-hafensignal ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
-#hm-hafensignal li { display: flex; gap: 8px; align-items: center; font-size: max(13px, .8125rem); }
+#hm-hafensignal ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+#hm-hafensignal li { display: flex; gap: 8px; align-items: center; min-width: 0; font-size: max(13px, .8125rem); }
 #hm-hafensignal li.gewaehlt { font-weight: 600; }
 #hm-hafensignal li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #hm-hafensignal li .hm-knopf { flex: none; min-height: 36px; padding: 2px 10px; font: 600 13px/1 var(--hm-text, inherit); cursor: pointer; }
@@ -70,7 +73,17 @@ export function signalSatz(z) {
   return n ? `Frei: Die Boote laufen nacheinander ein.${warten}` : 'Frei: Boote dürfen einlaufen.';
 }
 
-const zeit = (s) => { const m = Math.floor(s / 60); return m ? `${m}:${String(Math.floor(s % 60)).padStart(2, '0')} min` : `${Math.max(1, Math.floor(s))} s`; };
+// Wartezeit in Spieluhr-Zeit (W2-08, Welle 1 reede C1): ein Spieltag (rules.dayLength) sind 12,5 Stunden
+// von 6:30 bis 19:00 (render/landschaft/zeit.js), also gut 2,5 Minuten Uhr je Spielsekunde.
+export const zeit = (s, tagS = 270) => {
+  const min = Math.max(0, s) * (12.5 * 60) / tagS;
+  if (min < 55) return `${Math.max(10, Math.round(min / 10) * 10)} Min.`;
+  const std = Math.round(min / 30) / 2;
+  return `${String(std).replace('.', ',')} Std.`;
+};
+// Vorrang der Tafel am Meldeplatz, wenn der Spieler sie selbst öffnet (Mast oder wartendes Boot angetippt):
+// vor Funk, Besuch, Havarie und Dauerliegern, hinter Zettel, Tagesabschluss und Feier (Welle 1 reede B1)
+const VORRANG_HAND = 66;
 
 export function init(game) {
   // Meldungsart anmelden (Meldungsbudget, ui/meldungen.js game.meldungen.art)
@@ -101,19 +114,31 @@ export function init(game) {
     const key = `${ziel.id ?? ''}|${Math.round(ziel.x)}|${Math.round(ziel.z)}|${boot.moored ? 1 : 0}`;
     const alt = brauchen.get(boot);
     if (alt?.key === key) return alt.braucht;
-    let b = game.fahrwasser?.durchEinfahrt?.(boot, ziel);
-    // Kein Weg aus der Karte (Boot noch weit draußen auf See): wer draußen ist und in eine Box will, muss hinein
-    if (b == null) b = ziel.kind !== 'buoy' && draussen(ef, boot.x, boot.z) && !draussen(ef, ziel.x, ziel.z);
+    // Wer draußen ist und in eine Box drinnen will, muss hinein. Sonst entscheidet der Weg durch die Karte.
+    // (W2-08: Boote, die noch weit draußen auf See ihre Box bekamen, fanden oft einen Weg ohne die Einfahrt-
+    // Engstelle und fuhren am Signal vorbei ins Gedränge vor der Einfahrt.)
+    let b = ziel.kind !== 'buoy' && draussen(ef, boot.x, boot.z) && !draussen(ef, ziel.x, ziel.z);
+    if (!b) b = game.fahrwasser?.durchEinfahrt?.(boot, ziel);
     brauchen.set(boot, { key, braucht: !!b });
     return !!b;
   }
 
-  function einlaufen(boot, ziel) {
+  // bereit false: das Boot liegt noch fest (Nachbar, Ablegetakt); es behält seinen Platz in der Reihe und
+  // erfährt nur, ob es dran wäre. Erst mit bereit true ist es freigegeben (bootsansicht/fahrten.js).
+  function einlaufen(boot, ziel, { bereit = true } = {}) {
     if (!aktiv() || !boot) return true;
     if (!braucht(boot, ziel)) return true;
-    const ok = steuerung.anfrage(boot, game.time ?? 0, { gross: gross(boot) });
-    if (ok) boot.signalVorrang = true;
+    const ok = steuerung.anfrage(boot, game.time ?? 0, { gross: gross(boot), bereit });
+    if (ok && bereit) boot.signalVorrang = true;
     return ok;
+  }
+
+  // Ein Boot im Hafen will zur See ablegen (bootsansicht/fahrten.js faehrtWeg, vor dem Ablegetakt gefragt).
+  // Wer schon draußen liegt (Reede), merkt vom Signal nichts.
+  function ablegen(boot) {
+    const ef = einfahrt();
+    if (!ef || !boot || draussen(ef, boot.x, boot.z)) return true;
+    return steuerung.ablegen(boot, game.time ?? 0);
   }
 
   function fertig(boot) {
@@ -121,28 +146,63 @@ export function init(game) {
     if (boot) boot.signalVorrang = false;
   }
 
-  // Lage an der Einfahrt: Auslaufende in der Nähe, Großschiff in der Nähe
+  // Lage an der Einfahrt: Auslaufende in der Nähe, Großschiff in der Nähe, Freigegebene nahe der Einfahrt
+  // und Freigegebene, die weit draußen stillstehen
+  const grossPos = new WeakMap();      // Hindernis -> { x, z, t, v } (Fahrt in Spielzeit, W2-08)
+  const steht = new Map();             // freigegebenes Boot -> Spielsekunden still
+  let stehT = null;
   function lage(ef) {
-    const lock = game.boatAnim?.engstellen?.locks?.get(ef.nr) ?? null;
+    const locks = game.boatAnim?.engstellen?.locks;
+    const lock = locks?.get(ef.nr) ?? null;
+    const imLock = (l, o) => !!l && (l.aktiv.has(o) || l.queue.some((q) => q.boat === o));
     let aus = 0;
     for (const o of boote()) {
-      // hereingelassene Boote legen von der Boje ab (Zustand 'leaving'), sind aber Einlaufende
-      if (o.state !== 'leaving' || o.signalVorrang || o.model?.visible === false) continue;
+      if (o.signalVorrang || o.model?.visible === false) continue;
       const d = Math.hypot(o.x - ef.x, o.z - ef.z);
-      const imLock = !!lock && (lock.aktiv.has(o) || lock.queue.some((q) => q.boat === o));
-      const vorDer = !!o.task?.eng?.some((e) => e.nr === ef.nr && !e.fertig);
-      if (imLock || (vorDer && d < CFG.ausNahM) || d < CFG.ausDraussenM) aus++;
+      // auch wer nicht ablegt, aber von drinnen durch die Einfahrt hinaus will (Törn, Verholen), zählt als Auslaufender
+      if (o.state !== 'leaving') { if (imLock(lock, o) && !draussen(ef, o.x, o.z)) aus++; continue; }
+      // hereingelassene Boote legen von der Boje ab (Zustand 'leaving'), sind aber Einlaufende
+      const eng = o.task?.eng ?? [];
+      const vorDer = eng.some((e) => e.nr === ef.nr && !e.fertig);
+      // vor oder in einer inneren Engstelle (Durchstich), die Einfahrt noch vor sich (Welle 1 s45 A1):
+      // hereingelassene Einlaufende träfen sie sonst dort und verkeilten sich
+      const innen = vorDer && d < steuerung.cfg.ausInnenM && eng.some((e) => e.nr !== ef.nr && !e.fertig && (e.frei || (o.wartetVorEngstelle && o.wartetVorNr === e.nr)));
+      if (imLock(lock, o) || (vorDer && d < steuerung.cfg.ausNahM) || d < steuerung.cfg.ausDraussenM || innen) aus++;
     }
+    // Großschiff: nur echte große Schiffe (Kreuzfahrt, Marine, Fähre, Windjammer), nicht Barkasse, Ausflugsschiff
+    // oder Trailerboote; Fahrt in Spielzeit gemessen (Hindernis.speed misst in Echtzeit, bei 8x vielfach zu hoch)
     let grossDa = false;
+    const jetzt = game.time ?? 0;
     for (const h of game.boatAnim?.hindernisse ?? []) {
-      if ((h.speed ?? 0) > 0.3 && Math.hypot(h.x - ef.x, h.z - ef.z) < CFG.grossNahM + (h.info?.length ?? 0) / 2) { grossDa = true; break; }
+      const L = h.info?.length ?? 0;
+      if (L < steuerung.cfg.grossAbM) continue;
+      const alt = grossPos.get(h);
+      if (!alt || jetzt < alt.t) grossPos.set(h, { x: h.x, z: h.z, t: jetzt, v: 0 });
+      else if (jetzt - alt.t >= 1) {
+        const v = Math.hypot(h.x - alt.x, h.z - alt.z) / (jetzt - alt.t);
+        grossPos.set(h, { x: h.x, z: h.z, t: jetzt, v });
+      }
+      const v = grossPos.get(h).v;
+      if (v > 0.3 && Math.hypot(h.x - ef.x, h.z - ef.z) < steuerung.cfg.grossNahM + L / 2) { grossDa = true; break; }
     }
-    return { aus, gross: grossDa, lock };
+    // Freigegebene: nahe der Einfahrt (zählen im Konvoi) oder weit draußen still (zählen nach einer Weile nicht mehr)
+    const dt = stehT == null ? 0 : Math.max(0, Math.min(5, jetzt - stehT));
+    stehT = jetzt;
+    const nah = new Set();
+    for (const k of steuerung.unterwegs.keys()) {
+      const d = Math.hypot(k.x - ef.x, k.z - ef.z);
+      if (drin.has(k) || imLock(lock, k) || d < steuerung.cfg.konvoiNahM) nah.add(k);
+      const still = !k.moored && (k.speed ?? 0) < 0.1;
+      steht.set(k, still ? (steht.get(k) ?? 0) + dt : 0);
+    }
+    for (const k of steht.keys()) if (!steuerung.unterwegs.has(k)) steht.delete(k);
+    return { aus, gross: grossDa, lock, nah, steht };
   }
 
   function takt() {
     const ef = einfahrt();
     if (!ef) {
+      reedeAbgleich();
       if (aktivJetzt) {
         for (const k of [...steuerung.unterwegs.keys(), ...steuerung.wartend.keys()]) fertig(k);
         aktivJetzt = false;
@@ -163,6 +223,7 @@ export function init(game) {
       else if (drin.has(b)) { drin.delete(b); fertig(b); }
     }
     steuerung.takt(game.time ?? 0, l);
+    reedeAbgleich();
     const z = steuerung.zustand;
     setzeFarbe(z.farbe, z.grund);
     if (z.farbe === FARBE.rot && z.wartend.length && !gezeigt()) { merkeGezeigt(); oeffnen(); }
@@ -265,6 +326,35 @@ export function init(game) {
 
   // ------------------------------------------------------------------ Tafel
   let box = null, offen = false, gewaehlt = null, gezeichnet = '';
+  // Wer nur auf der Reede liegt, bewertet wie ein Bojenlieger (W2-08, Regeln in regeln/hafengeld.js)
+  const inBox = (sb, a) => !!(a?.moored && a.berth && sb.berthId != null && String(sb.berthId).startsWith(String(a.berth.id)));
+  let eingehaengt = null;
+  function einhaengen() {
+    const sim = game.sim;
+    if (!sim?.ctx || eingehaengt === sim.ctx) return;
+    eingehaengt = sim.ctx;
+    sim.addHook?.('rating', reedeBewertung);
+    // Beim Zuweisen: liegt das Boot noch nicht in seiner Box, gilt es bis zum Festmachen als Bojenlieger
+    sim.ctx.aufReede = (sb) => {
+      if (!aktiv() || !game.boatsVisible) return false;
+      const a = game.boatView?.boot?.(sb.id);
+      return !!a && !inBox(sb, a);
+    };
+  }
+  function reedeAbgleich() {
+    einhaengen();
+    const sim = game.sim, st = sim?.state;
+    if (!st?.boats) return;
+    const ev = [];
+    for (const sb of Object.values(st.boats)) {
+      if (!sb?.reede) continue;
+      const a = aktiv() && game.boatsVisible ? game.boatView?.boot?.(sb.id) : null;
+      // in der Box, oder ohne Ansicht oder Signal (Stufe gewechselt, Bild aus): Bewertung wie in der Box
+      if (!a || inBox(sb, a)) ev.push(...reedeFest(st, sim.ctx, sb.id));
+    }
+    if (ev.length) sim.dispatch?.(ev);
+  }
+
   function baueTafel() {
     if (typeof document === 'undefined') return;
     const stil = document.createElement('style');
@@ -280,13 +370,13 @@ export function init(game) {
     game.on('meldungen:wechsel', () => { if (offen) box.classList.toggle('zurueck', !darf()); });
   }
   const darf = () => (game.meldungen ? game.meldungen.darf('hafensignal') : true);
-  function oeffnen(bootId = null) {
+  function oeffnen(bootId = null, { hand = false } = {}) {
     if (!box || !aktiv()) return;
     gewaehlt = bootId;
     offen = true;
     gezeichnet = '';
     box.hidden = false;
-    game.meldungen?.wunsch?.('hafensignal', VORRANG.hafensignal ?? 54);
+    game.meldungen?.wunsch?.('hafensignal', hand ? VORRANG_HAND : VORRANG.hafensignal ?? 54);
     zeichne();
   }
   function schliessen() {
@@ -312,7 +402,8 @@ export function init(game) {
     box.classList.toggle('zurueck', !darf());
     const z = steuerung.zustand;
     const liste = wartende();
-    const sig = `${z.farbe}|${z.grund}|${z.einPhase}|${liste.map((w) => `${w.id}${w.vorrang ? '!' : ''}${Math.floor(w.seit / 10)}`).join(',')}|${gewaehlt}`;
+    const tagS = game.sim?.ctx?.rules?.dayLength ?? 270;
+    const sig = `${z.farbe}|${z.grund}|${z.einPhase}|${liste.map((w) => `${w.id}${w.vorrang ? '!' : ''}${zeit(w.seit, tagS)}`).join(',')}|${gewaehlt}`;
     if (sig === gezeichnet) return;
     gezeichnet = sig;
     box.classList.toggle('rot', z.farbe === FARBE.rot);
@@ -335,11 +426,12 @@ export function init(game) {
     ul.setAttribute('aria-label', 'Auf der Reede');
     const jemandVorrang = liste.some((w) => w.vorrang);
     // Handy hochkant: drei Zeilen, damit die Tafel wenig vom Hafen verdeckt
-    const zeilen = (typeof innerWidth === 'number' && innerWidth < 700) || (typeof innerHeight === 'number' && innerHeight < 500) ? 3 : 4;
+    // (W2-08: zwei Zeilen hochkant und quer, damit sie nicht mitten im Bild über der Einfahrt steht)
+    const zeilen = (typeof innerWidth === 'number' && innerWidth < 700) || (typeof innerHeight === 'number' && innerHeight < 500) ? 2 : 4;
     for (const w of liste.slice(0, zeilen)) {
       const li = el('li', w.id === gewaehlt ? 'gewaehlt' : '');
-      li.append(el('span', '', `${w.name} (${w.groesse}), wartet ${zeit(w.seit)}`));
-      if (w.vorrang) li.append(el('em', '', 'läuft als Nächstes ein'));
+      li.append(el('span', '', `${w.name} (${w.groesse}), seit ${zeit(w.seit, tagS)}`));
+      if (w.vorrang) li.append(el('em', '', 'als Nächstes'));
       else if (!jemandVorrang) {
         const k = el('button', 'hm-px hm-knopf', 'Vorrang');
         k.type = 'button';
@@ -366,11 +458,11 @@ export function init(game) {
 
   game.on('tap', ({ pick } = {}) => {
     if (!pick || !aktiv()) return;
-    if (pick.type === 'building' && pick.id === 'hafensignal') { oeffnen(); return; }
+    if (pick.type === 'building' && pick.id === 'hafensignal') { oeffnen(null, { hand: true }); return; }
     if (pick.type !== 'boat') return;
     const id = Number(String(pick.id).replace(/^b/, ''));
     const b = game.boatView?.boot?.(id);
-    if (b && steuerung.wartet(b)) oeffnen(id);
+    if (b && steuerung.wartet(b)) oeffnen(id, { hand: true });
   });
 
   // Neue Stufe, neue Karte, neuer Spielstand: Mast an die neue Mole, Wartende neu sortieren
@@ -402,6 +494,9 @@ export function init(game) {
     vorrang,
     // Boot reist ab oder bekommt einen anderen Auftrag: zählt nicht mehr als wartend oder unterwegs
     abmelden: (boot) => fertig(boot),
+    ablegen,
+    // liegt das Boot im Hafen (binnen der Molenköpfe)? Dann braucht es keine Reede
+    drinnen: (boot) => { const ef = einfahrt(); return !!ef && !!boot && !draussen(ef, boot.x, boot.z); },
     oeffnen,
     schliessen,
     // für Tests und Prüfwerkzeuge

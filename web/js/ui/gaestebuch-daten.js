@@ -46,6 +46,8 @@ export const GRUND = {
   abends:     { text: 'abends kein Platz',          lang: 'Abends noch immer ohne Liegeplatz',         sym: 'warten' },
   weggeschickt: { text: 'weggeschickt',            lang: 'Vom Hafenmeister weggeschickt',             sym: 'warten' },
   abgewiesen: { text: 'keinen Platz bekommen',      lang: 'Keinen Liegeplatz bekommen',                sym: 'warten' },
+  // Hafensignal (W2-08): Box zugewiesen, aber bis zur Abreise nur auf der Reede gelegen (regeln/hafengeld.js)
+  reede:      { text: 'nur draußen auf der Reede',  lang: 'Wir lagen die ganze Zeit draußen auf der Reede', sym: 'warten' },
   // Weiter Weg (P19 B9): der Wunsch war erfüllt, zählte aber nur halb
   'weit:wc':     { text: 'weiter Weg zum WC',        lang: 'Weiter Weg zum WC',                          sym: 'wc' },
   'weit:dusche': { text: 'weiter Weg zur Dusche',    lang: 'Weiter Weg zur Dusche',                      sym: 'dusche' },
