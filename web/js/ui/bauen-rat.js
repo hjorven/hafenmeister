@@ -42,7 +42,16 @@ export function wirkungText(w = {}) {
   return s[0].toUpperCase() + s.slice(1) + '.';
 }
 
-export const leer = () => ({ weg: 0, offen: {}, belegt: 0, plaetze: 0, abend: false });
+export const leer = () => ({ weg: 0, wegGr: {}, offen: {}, belegt: 0, plaetze: 0, abend: false });
+
+// Größe, die zuletzt am häufigsten weiterfuhr (mindestens 2 Boote), sonst null. Bei Gleichstand die größere,
+// denn ihre Plätze nehmen auch die kleineren auf.
+export function wegGroesse(wegGr = {}) {
+  const reihe = ['S', 'M', 'L', 'XL', 'XXL'];
+  let best = null;
+  for (const k of reihe) if ((wegGr[k] ?? 0) >= 2 && (!best || wegGr[k] >= wegGr[best])) best = k;
+  return best;
+}
 
 /**
  * Naechster sinnvoller Schritt aus der Lage. Reine Funktion, damit sie ohne Browser testbar ist.
@@ -83,6 +92,16 @@ export function waehleSchritt({ geld, eintraege, bedarf, stufe, region = null, g
   const stege = stegeAlle.some((e) => !e.ueberlauf) ? stegeAlle.filter((e) => !e.ueberlauf) : stegeAlle;
   const voll = bedarf.plaetze > 0 && bedarf.belegt / bedarf.plaetze >= 0.85;
   if (stege.length && (bedarf.weg >= 2 || voll)) {
+    // Fuhren vor allem Boote einer Größe weiter, hilft nur ein Steg mit Plätzen für diese Größe
+    // (Welle 1, Stufe 2/3 B1: der Rat empfahl S-Boxen, während M-Boote wegfuhren)
+    const k = bedarf.weg >= 2 ? wegGroesse(bedarf.wegGr) : null;
+    const fuer = k ? stege.filter((e) => (e.plaetzeFuer?.[k] ?? 0) > 0) : [];
+    if (k && fuer.length) {
+      const e = [...fuer].sort((a, b) => (leistbar(b) - leistbar(a)) || (b.plaetzeFuer[k] - a.plaetzeFuer[k]) || a.kosten - b.kosten)[0];
+      const n = e.plaetzeFuer[k];
+      const nk = bedarf.wegGr[k];
+      return mit(e, `Zuletzt ${nk} ${k}-Boote weitergefahren. ${e.name} bringt ${n === 1 ? 'einen Platz' : `${n} Plätze`} für ${k}.`);
+    }
     const e = meistePlaetze(stege);
     const grund = bedarf.weg >= 2 ? `Zuletzt ${bedarf.weg} Boote weitergefahren.` : `Abends ${bedarf.belegt} von ${bedarf.plaetze} Plätzen belegt.`;
     return mit(e, `${grund} ${e.name} bringt ${e.plaetzeNeu === 1 ? 'einen Platz' : `${e.plaetzeNeu} Plätze`}.`);
