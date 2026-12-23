@@ -38,8 +38,8 @@ function strecheFehler(netz, pfad, stufe, boxen) {
   return null;
 }
 
-for (const stufe of [1, 2, 3, 4, 5, 6]) {
-  test(`Stufe ${stufe}: jeder Liegeplatz am Land hat einen Weg zu einem echten Ziel und zurück`, () => {
+for (const stufe of [1, 2, 3, 4, 5, 6, 7, 9]) {
+  test(`Stufe ${stufe}: jeder Liegeplatz hat einen Weg zu einem echten Ziel und zurück`, () => {
     formSetzen(1, 1);
     const netz = baueNetz({ hafen: HAFEN, stufe, gebaeude: GEB });
     const anzahl = HAFEN.plaetze.filter((p) => p.lage[String(stufe)]).length;
@@ -47,7 +47,9 @@ for (const stufe of [1, 2, 3, 4, 5, 6]) {
     let mitWeg = 0;
     for (const [id, p] of netz.plaetze) {
       const ziele = netz.ziele.filter((z) => z.art !== 'aussicht' && netz.komp[z.node] === netz.komp[p.node]);
-      if (netz.komp[p.einstieg] !== netz.flaechen.festland) continue;   // Seepiers der Stufe 6 ohne Land
+      // Welle 1 menschen A1: früher wurden Plätze außerhalb des Festlands übersprungen; so blieb unentdeckt,
+      // dass ab Stufe 3 Steg A und B nicht an Land hingen. Jetzt gilt es für jeden Platz, auch Seepiers.
+      assert.equal(netz.komp[p.einstieg], netz.flaechen.festland, `${id} liegt nicht am Festland`);
       assert.ok(ziele.length > 0, `${id} erreicht kein Ziel`);
       const hin = netz.weg(p.node, ziele[0].node);
       const zurueck = netz.weg(ziele[0].node, p.node);
@@ -56,7 +58,8 @@ for (const stufe of [1, 2, 3, 4, 5, 6]) {
       assert.ok(hin.slice(1).every((n) => netz.nodes[n].art !== 'boot'), `${id}: Weg über ein fremdes Boot`);
       mitWeg++;
     }
-    assert.ok(mitWeg >= Math.min(anzahl, 6), `nur ${mitWeg} Plätze mit Weg an Land`);
+    assert.equal(mitWeg, anzahl, `nur ${mitWeg} von ${anzahl} Plätzen mit Weg an Land`);
+    assert.deepEqual(netz.ohneLand, [], 'Liegeplätze ohne Weg an Land');
     assert.ok(netz.zuhause.filter((z) => netz.komp[z] === netz.flaechen.festland).length >= 3, 'Spaziergänger ohne Zuhause');
   });
 }
@@ -197,4 +200,63 @@ test('Badestellen sind nie der nächste Punkt für Versammlung, Laden oder Heimw
     }
   } finally { formSetzen(1, 1); }
   assert.deepEqual(fehler.slice(0, 6), []);
+});
+
+// Welle 1 menschen A1: Stegwurzeln ab Stufe 3 liegen bis 14 Einheiten vor dem Land (Kaimauer). Ein Gebäude
+// direkt hinter der Wurzel darf den Landgang nicht durchqueren lassen: dann hängt der Steg am Nachbarn.
+test('Stufe 3 bis 6: Steg A und B hängen an Land, auch mit Gebäuden an der Kaikante', () => {
+  for (const [form, seed] of [[1, 1], [4, 3], [7, 3], [12, 1]]) {
+    formSetzen(form, seed);
+    for (const stufe of [3, 4, 5, 6]) {
+      const geb = [...GEB, { id: 'hindernis', art: 'speicher', x: -98, y: -18, box: [-104, -24, -92, -12] }];
+      const netz = baueNetz({ hafen: HAFEN, stufe, gebaeude: geb });
+      for (const [id, p] of netz.plaetze) {
+        if (!/^[AB]\d/.test(id)) continue;
+        assert.equal(netz.komp[p.node], netz.flaechen.festland, `Form ${form} Stufe ${stufe}: ${id} nicht an Land`);
+      }
+      // Landgänge laufen nie durch einen Grundriss
+      for (const [ax, ay, bx, by] of netz.strecken()) {
+        const l = Math.hypot(bx - ax, by - ay);
+        for (let q = 0; q <= l; q += 1) {
+          const x = ax + (bx - ax) * q / l, y = ay + (by - ay) * q / l;
+          assert.ok(!(x > -104 && x < -92 && y > -24 && y < -12), `Form ${form} Stufe ${stufe}: Weg durch das Gebäude bei (${x.toFixed(0)}, ${y.toFixed(0)})`);
+        }
+      }
+    }
+  }
+});
+
+// Welle 1 menschen B3: Nordsee Küste 11 und 15 in Stufe 1 und 2: Hafen und Dorf liegen in einer Fläche
+// (Treppe über den Deich), die Crews kommen ins Dorf und die Leute aus dem Dorf an den Hafen.
+test('Nordsee Küste 11 und 15: Hafen und Dorf verbunden', () => {
+  for (const form of [11, 15]) for (const seed of [1, 3]) {
+    formSetzen(form, seed);
+    for (const stufe of [1, 2]) {
+      const netz = baueNetz({ hafen: HAFEN, stufe, region: 'nordsee', gebaeude: GEB.filter((g) => g.art !== 'seebruecke') });
+      assert.deepEqual(netz.ohneLand, [], `Form ${form} Seed ${seed} Stufe ${stufe}: Plätze ohne Land`);
+      for (const [id, p] of netz.plaetze) {
+        const heim = netz.zuhause.filter((z) => netz.komp[z] === netz.komp[p.node]);
+        assert.ok(heim.length >= 2, `Form ${form} Seed ${seed} Stufe ${stufe}: ${id} ohne Weg ins Dorf`);
+      }
+    }
+  }
+});
+
+// Welle 1 menschen B1: Dienste ohne bekannte Tür (Fischhalle, Läden, Segelclub ...) werden über ihren Umriss
+// ein Ziel, auch wenn "Mitte + 6" im Gebäude oder im Wasser läge.
+test('Dienste mit Umriss werden ein erreichbares Ziel', () => {
+  formSetzen(1, 1);
+  const dienste = [
+    { id: 'service-fischhalle', art: 'fischhalle', x: -60, y: -40, halbBreite: 9, box: null, tuer: null, umriss: [-70, -48, -50, -30] },
+    { id: 'service-laeden', art: 'laeden', x: 20, y: -45, halbBreite: 14, box: null, tuer: null, umriss: [5, -50, 35, -40] },
+  ];
+  const netz = baueNetz({ hafen: HAFEN, stufe: 3, gebaeude: [...GEB, ...dienste] });
+  for (const d of dienste) {
+    const z = netz.ziele.find((q) => q.id === d.id);
+    assert.ok(z, `${d.art} ist kein Ziel`);
+    assert.equal(netz.komp[z.node], netz.flaechen.festland, `${d.art} nicht vom Festland erreichbar`);
+    const tuer = netz.nodes[z.node];
+    const [x0, y0, x1, y1] = d.umriss;
+    assert.ok(!(tuer.x > x0 && tuer.x < x1 && tuer.y > y0 && tuer.y < y1), `${d.art}: Tür liegt im Gebäude`);
+  }
 });
