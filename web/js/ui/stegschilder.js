@@ -91,6 +91,30 @@ export const LUECKE = 3;
 export const TIPP_RAND = 4;
 export const lueckeFuer = (grob) => (grob ? TIPP_RAND : LUECKE);
 
+// Größte unsichtbare Tippfläche über den Rand hinaus (Pixel), wenn daneben kein anderes Schild steht
+export const TIPP_MAX = { oben: 8, unten: 12, seite: 6 };
+
+/**
+ * Tippfläche je Schild: so weit über den Rand, wie bis zum nächsten Schild Platz ist (halbe Lücke),
+ * höchstens TIPP_MAX, mindestens 2 px. rechtecke = [{ l, r, t, b }] der sichtbaren Schilder.
+ * -> [{ oben, unten, links, rechts }] in derselben Reihenfolge.
+ */
+export function tippRaender(rechtecke) {
+  return rechtecke.map((a, i) => {
+    let oben = TIPP_MAX.oben, unten = TIPP_MAX.unten, links = TIPP_MAX.seite, rechts = TIPP_MAX.seite;
+    rechtecke.forEach((b, j) => {
+      if (i === j) return;
+      const waag = a.l < b.r && a.r > b.l, senk = a.t < b.b && a.b > b.t;
+      if (waag && b.t >= a.b) unten = Math.min(unten, (b.t - a.b) / 2);
+      if (waag && b.b <= a.t) oben = Math.min(oben, (a.t - b.b) / 2);
+      if (senk && b.l >= a.r) rechts = Math.min(rechts, (b.l - a.r) / 2);
+      if (senk && b.r <= a.l) links = Math.min(links, (a.l - b.r) / 2);
+    });
+    const r = (v) => Math.max(2, Math.floor(v));
+    return { oben: r(oben), unten: r(unten), links: r(links), rechts: r(rechts) };
+  });
+}
+
 /**
  * Platz für ein Schild suchen (reine Rechnung, auch für Node-Tests).
  * p = Fußpunkt des Stiels { x, y } in Pixeln der Ebene, w/h = Maße des Schilds, breite = Breite der Ebene,
@@ -149,8 +173,9 @@ body.foto #hm-stegschild-ebene, body.building #hm-stegschild-ebene, body.hm-uebe
    Mit Kennung, weil .hm-neu button sonst manipulation setzt und der Browser den Finger abbricht. */
 #hm-stegschild-ebene .hm-stegschild { touch-action: none; }
 /* Am Touchgerät ist das Schild kleiner als ein Finger: unsichtbar größere Tippfläche (mind. 40 px hoch) */
-/* W2-24: nur so weit wie die Lücke zum Nachbarn (TIPP_RAND), sonst trifft man das falsche Schild */
-@media (pointer: coarse) { .hm-stegschild::before { content: ""; position: absolute; inset: -4px; } }
+/* W2-24: je Seite nur bis zur halben Lücke zum Nachbarn (tippRaender), sonst trifft man das falsche Schild */
+@media (pointer: coarse) { .hm-stegschild::before { content: ""; position: absolute;
+  inset: calc(-1 * var(--tipp-o, 4px)) calc(-1 * var(--tipp-r, 4px)) calc(-1 * var(--tipp-u, 4px)) calc(-1 * var(--tipp-l, 4px)); } }
 .hm-stegschild b { font-weight: 700; }
 .hm-stegschild i { display: block; width: calc(8px * var(--hm-gross, 1)); height: calc(8px * var(--hm-gross, 1)); background: #2fb24c; box-shadow: 0 0 0 1px #24364a; }
 .hm-stegschild.voll i { background: #e0453a; }
@@ -224,6 +249,9 @@ export function init(game) {
   function druckAn(ev) {
     if (ev.button !== undefined && ev.button > 0) return;
     druck = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, node: ev.currentTarget };
+    // Ein Finger ist eben an die Karte gegangen (Kneifen beginnt) und der zweite landet auf einem anderen
+    // Schild: auch ihn gleich an die Karte geben, sonst zoomt sie nicht
+    if (performance.now() < klickSperre) uebergeben();
   }
   function uebergeben() {
     const d = druck; druck = null;
@@ -470,7 +498,8 @@ export function init(game) {
       if (!zeigen) continue;
       const { x, y, stiel, zeile, re, stielRe } = platz;
       belegtRe.push(re, stielRe);
-      gesetzt.push({ steg: sch.node.dataset.steg, l: re.l + rr.left, r: re.r + rr.left, t: re.t + rr.top, b: y + rr.top + stiel + 2 });
+      gesetzt.push({ steg: sch.node.dataset.steg, l: re.l + rr.left, r: re.r + rr.left, t: re.t + rr.top, b: y + rr.top + stiel + 2,
+        sch, schild: { l: x - w / 2, r: x + w / 2, t: y - h, b: y } });
       if (sch.stiel !== stiel) { sch.stiel = stiel; sch.node.style.setProperty('--stiel', `${stiel}px`); }
       // Untere Reihen liegen oben: Der lange Stiel eines höheren Schilds läuft sonst quer über die Zahl darunter
       const zi = String(REIHEN - zeile);
@@ -480,6 +509,18 @@ export function init(game) {
       const tr = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
       if (sch.pos !== tr) { sch.node.style.transform = tr; sch.pos = tr; }
     }
+    // Tippflächen: so groß wie möglich, ohne in den Nachbarn zu ragen
+    const raender = tippRaender(gesetzt.map((g) => g.schild));
+    gesetzt.forEach((g, i) => {
+      const t = raender[i];
+      const k = `${t.oben}|${t.unten}|${t.links}|${t.rechts}`;
+      if (g.sch.tipp === k) return;
+      g.sch.tipp = k;
+      const st = g.sch.node.style;
+      st.setProperty('--tipp-o', `${t.oben}px`); st.setProperty('--tipp-u', `${t.unten}px`);
+      st.setProperty('--tipp-l', `${t.links}px`); st.setProperty('--tipp-r', `${t.rechts}px`);
+    });
+    for (const g of gesetzt) { delete g.sch; delete g.schild; }
     if (punkte) {
       if (performance.now() > punkte.bis || !an) { punkteWeg(); return; }
       for (const k of punkte.knoten) {

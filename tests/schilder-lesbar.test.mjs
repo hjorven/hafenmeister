@@ -7,7 +7,7 @@ import { ECONOMY } from '../web/js/data/economy.js';
 import { HAFEN } from '../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
 import * as sim from '../web/js/sim.js';
-import { freiJeSteg, platzSuchen, lueckeFuer, TIPP_RAND, pixelSvg } from '../web/js/ui/stegschilder.js';
+import { freiJeSteg, platzSuchen, lueckeFuer, TIPP_RAND, TIPP_MAX, tippRaender, pixelSvg } from '../web/js/ui/stegschilder.js';
 import { insBild, sichtbarerBereich } from '../web/js/ui/hafenzeichen.js';
 import { reiheImBild, ueberMuenze } from '../web/js/ui/vorschau.js';
 import { ringZustand, ringRaster, ringBild, RING_SCHRITTE } from '../web/js/ui/geduldsring.js';
@@ -51,6 +51,17 @@ test('Stegschilder: dicht stehende Schilder überlappen sich nie, Tippflächen n
   for (let i = 0; i < gesetzt.length; i++) for (let j = i + 1; j < gesetzt.length; j++) {
     assert.ok(!schneidet(gesetzt[i].re, gesetzt[j].re), `Schild ${i} und ${j} überlappen sich nicht`);
   }
+});
+
+test('Tippflächen: nie in ein Nachbarschild, frei stehend so groß wie erlaubt', () => {
+  const a = { l: 100, r: 140, t: 100, b: 119 };
+  const b = { l: 100, r: 140, t: 124, b: 143 };    // 5 px darunter
+  const c = { l: 146, r: 180, t: 100, b: 119 };    // 6 px rechts daneben
+  const [ra, rb, rc] = tippRaender([a, b, c]);
+  assert.ok(ra.unten + rb.oben <= 5, 'übereinander: Tippflächen treffen sich höchstens');
+  assert.ok(ra.rechts + rc.links <= 6, 'nebeneinander: Tippflächen treffen sich höchstens');
+  assert.equal(rb.unten, TIPP_MAX.unten, 'unten frei: volle Tippfläche');
+  assert.deepEqual(tippRaender([a])[0], { oben: TIPP_MAX.oben, unten: TIPP_MAX.unten, links: TIPP_MAX.seite, rechts: TIPP_MAX.seite });
 });
 
 test('Stegschilder: am Rand ganz im Bild, Stiel bleibt unter dem Schild; weit draußen kein Schild', () => {
