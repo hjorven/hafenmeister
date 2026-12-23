@@ -81,10 +81,16 @@ export function wochenhafenVon(state) {
   };
 }
 
-/** Setzt einen neuen Spielstand als Wochenhafen der Woche (Welt setzt der Aufrufer mit hafencode.weltSetzen). */
+/**
+ * Setzt einen neuen Spielstand als Wochenhafen der Woche (Welt setzt der Aufrufer mit hafencode.weltSetzen).
+ * Gleich für alle (Welle 1, kreativ C6): Die Einführung ist immer aus. Sie hält die ersten Boote an, bis der
+ * Spieler sie einweist (holdBoat), und verschöbe so den Ablauf gegenüber allen, die ohne sie spielen. Stufe 0
+ * gibt es im Wochenhafen nicht (save/index.js startet sie nur ohne Code).
+ */
 export function wochenhafenSetzen(state, jahr, woche) {
   state.modules ||= {};
   state.modules.wochenhafen = { jahr, woche, ergebnis: null };
+  state.modules.einstieg = { fertig: true, erledigt: [] };
   return state;
 }
 

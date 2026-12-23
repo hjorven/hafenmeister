@@ -118,7 +118,9 @@ function blumeGeo() {
 
 /** Stein: flacher Ikosaeder, halb im Boden. */
 function steinGeo() {
-  const g = new THREE.IcosahedronGeometry(0.22, 0).toNonIndexed();
+  // Ikosaeder ist schon ohne Index (toNonIndexed warnte bei jedem Start, Welle 1 code C8)
+  const ico = new THREE.IcosahedronGeometry(0.22, 0);
+  const g = ico.index ? ico.toNonIndexed() : ico;
   g.translate(0, 0.04, 0);
   g.computeVertexNormals();
   const n = g.attributes.position.count;

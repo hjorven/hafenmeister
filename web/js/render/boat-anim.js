@@ -14,7 +14,8 @@
 // Das Modul rechnet ohne Speicheranforderungen pro Bild (wichtig fuer Handys) und haengt sich mit
 // einem einzigen game.onTick an die Spielschleife.
 import * as THREE from 'three';
-import { Engstellen } from './boat-channel.js';
+import { Engstellen, wartePlatz } from './boat-channel.js';
+import { seeEngen } from './see-engen.js';
 import { liegeGeometrie, liegeVersatz } from '../data/liegelage.js';
 import { ECONOMY } from '../data/economy.js';
 import { SegelRegel, HAFEN_ABSTAND_M, scheinWind, baumWinkel, fockWinkel, kraengungsFaktor, kurvenNeigung, flaggenWinkel, leeSeite } from './segeln.js';
@@ -319,12 +320,17 @@ class BoatAnimManager {
       const steht = (y < 0.08 || room < 0.6 || b.blocked) && b.speed < 0.1;
       b.blockedFor = steht ? b.blockedFor + dt : 0;
       b.blockedTotal = steht ? (b.blockedTotal ?? 0) + dt : 0;   // wird beim Pruefen nicht zurueckgesetzt
-      if (b.blockedFor > 12) {
+      // Auslaufende haben Vorrang (Jorven 14.11.): steht einer hinter einem wartenden Einlaufenden, macht der
+      // schon nach 4 s Platz, nicht erst nach 12 s (W2-09)
+      const vorWartendem = b.state === 'leaving' && b.hinderer instanceof BoatAnim && b.hinderer.state !== 'leaving' && b.hinderer.wartetVorEngstelle;
+      if (b.blockedFor > (vorWartendem ? 4 : 12)) {
         const kette = this.festgefahren(b);
         if (kette) {
           // wie im echten Hafen: wer einlaeuft, setzt ein Stueck zurueck und laesst den Auslaufenden
           // vorbei. Nur wenn keiner der Kette zuruecksetzen kann, faehrt b kurz durch (Notfall).
-          if (!this.zuruecksetzen(kette)) { b.ghost = 4; b.durchlaesse = (b.durchlaesse ?? 0) + 1; }
+          // Durchlass so lange, dass das Boot aus dem Stand eine Laenge weit kommt (W2-09): 4 s reichten einem
+          // 10-m-Boot nicht, es blieb halb im anderen stecken und brauchte den naechsten Durchlass (bis 18 je Boot)
+          if (!this.zuruecksetzen(kette)) { b.ghost = clamp(3 + b.info.length * 0.4, 4, 12); b.durchlaesse = (b.durchlaesse ?? 0) + 1; }
         }
         b.blockedFor = 0;
       }
@@ -365,10 +371,14 @@ class BoatAnimManager {
     // Freigabe: o kommt erst, wenn b durch ist, b erst, wenn o weg ist. Das ist eine Blockade.
     const halten = new Set([...this.engstellen.locks].filter(([, l]) => l.aktiv.has(b)).map(([nr]) => nr));
     for (let i = 0; i < 40 && o; i++) {         // abends stehen bis zu 30 Boote in einer Kette
-      if (o === b) return kette;                      // Kreis: niemand kommt weiter
+      if (o === b) { kette.kreis = true; return kette; }   // Kreis: niemand kommt weiter
       // (nur dieselbe Engstelle: wartet o vor der naechsten, ist das eine Schlange, keine Blockade.
       // Sonst fuhr im langen Fahrwasser der Kueste 14 ein Auslaufender durch den anderen hindurch.)
       if (o.wartetVorEngstelle && halten.has(o.wartetVorNr)) return kette.concat([o]);
+      // Ein Auslaufender steckt hinter einem Einlaufenden, der vor einer Engstelle auf Freigabe wartet: die
+      // bekommt er erst, wenn keine Auslaufenden mehr anstehen (Vorrang), also nie, solange er dem Auslaufenden
+      // im Weg steht. Auch das ist eine Blockade, nur ueber die Freigabe statt ueber den Rumpf (W2-09).
+      if (b.state === 'leaving' && o instanceof BoatAnim && o.state !== 'leaving' && o.wartetVorEngstelle && (o.speed ?? 0) < 0.1) return kette.concat([o]);
       if (o instanceof Hindernis) return null;        // fremdes Schiff faehrt weiter, warten
       if (!o.movingTask?.()) return (o.moored || o.state === 'waiting') && (b.blockedTotal ?? 0) > 30 ? kette : null;   // liegt fest im Weg
       // vorn faehrt es: Schlange. Steht es (auch ohne eigene Vorfahrt-Sperre, z. B. beim Drehen),
@@ -390,10 +400,12 @@ class BoatAnimManager {
     const jetzt = this.game.time ?? 0;
     // Nur Einlaufende setzen zurueck. Auslaufende stehen meist in einer Schlange gleicher Richtung,
     // dort bringt Zuruecksetzen nichts (es schiebt nur die Schlange durcheinander): dann Durchlass.
-    const kandidaten = kette
-      .filter((o) => o instanceof BoatAnim && o.state !== 'leaving' && o.task instanceof PathTask && o.task.opts.route && o.task.fest && !o.task.pivot && !o.moored)
-      .filter((o) => !(jetzt - (o.zurueckAm ?? -1e9) < 25))      // nicht dauernd vor und zurueck
-      .sort((p, q) => (q.task.remaining ?? 0) - (p.task.remaining ?? 0));
+    const kann = (o) => o instanceof BoatAnim && o.task instanceof PathTask && o.task.opts.route && o.task.fest && !o.task.pivot && !o.moored
+      && !(jetzt - (o.zurueckAm ?? -1e9) < 25);                  // nicht dauernd vor und zurueck
+    // (W2-09 gemessen und verworfen: auch Auslaufende zuruecksetzen lassen, wenn zwei oder drei oder ein ganzer
+    // Kreis sich an der Uebergabe zum Seeweg sperren. Kueste 4 Stufe 6 stand doppelt so lange, Kueste 15 gleich.)
+    const kandidaten = kette.filter((o) => kann(o) && o.state !== 'leaving');
+    kandidaten.sort((p, q) => (q.task.remaining ?? 0) - (p.task.remaining ?? 0));
     for (const o of kandidaten) {
       const L = o.info.length;
       const dx = Math.cos(o.heading), dz = -Math.sin(o.heading);
@@ -428,6 +440,18 @@ class BoatAnimManager {
       return true;
     }
     return false;
+  }
+
+  /** Engstellen auf den Seewegen (render/see-engen.js), je Karte neu (neue Stufe, neues Gelaende). */
+  seeEngen() {
+    const ep = this.engstellen.epoche;
+    if (this._seeEp !== ep) {
+      const ls = this.game.landscape;
+      const f = ls?.tiefeNiedrig ?? ls?.tiefeBei;
+      this._see = typeof f === 'function' ? seeEngen((x, z) => f(x, z)) : null;
+      this._seeEp = ep;
+    }
+    return this._see;
   }
 
   /** Boote und angemeldete Hindernisse, die gerade im Wasser sind */
@@ -614,6 +638,7 @@ function sat(A, B) {
 // Marschfahrt auf dem Seeweg (Vielfaches des Fahrtempos, siehe PathTask.step)
 const SEE_TEMPO = 3;
 const WARTE_SPUR_M = 2.5;          // so weit (plus Bootsbreite) haelt sich rechts, wer vor einer Engstelle wartet
+const SEE_KONVOI = 6;               // so viele Boote je Richtung fahren zugleich durch eine Rinne auf See (see-engen.js)
 const VORAUS_S = 4;                // so viele Sekunden vor einer Begegnung beginnt das Ausweichen
 
 class PathTask {
@@ -640,6 +665,15 @@ class PathTask {
         if (!this.eng.length) this.eng = null;
         // Hafeneinfahrt auf diesem Weg (Segeln, W2-04): wer hinausfaehrt, setzt erst hinter ihr Segel
         this.einfahrt = (r.engstellen ?? []).find((e) => e.einfahrt) ?? null;
+      }
+    } else if (this.opts.see && this.points.length) {
+      // Seeweg: schmale Rinnen draussen (Seegatt des Boddens) als Engstellen mit Freigabe (W2-09, render/see-engen.js)
+      const se = b.mgr.seeEngen();
+      if (se) {
+        const L = b.info.length, ep = b.mgr.engstellen.epoche;
+        const l = se.auf({ x: b.x, z: b.z }, this.points).filter((e) => e.ein > L);
+        for (const e of l) if (!b.mgr.engstellen.konvoi.has(e.nr)) b.mgr.engstellen.konvoi.set(e.nr, SEE_KONVOI);
+        this.eng = l.length ? l.map((e) => ({ ...e, frei: false, epoche: ep })) : null;
       }
     }
     const first = this.points[0];
@@ -710,11 +744,14 @@ class PathTask {
       // Abends stehen bis zu 25 Boote an, die Schlange laeuft in Dreier-Konvois je Richtung; frueher
       // (45 s) fuhren Wartende dem Gegenverkehr in die Engstelle und steckten dort Bug an Bug fest.
       this.wartet += dt;
-      if (this.wartet > (e.einfahrt ? 300 : 120)) { e.fertig = true; mgr.release(e.nr, b); b.wartetVorEngstelle = false; continue; }
+      if (this.wartet > (e.einfahrt || e.see ? 300 : 120)) { e.fertig = true; mgr.release(e.nr, b); b.wartetVorEngstelle = false; continue; }
       b.wartetVorEngstelle = true;
       b.wartetVorNr = e.nr;
-      // mit Abstand vor der Engstelle warten, damit der entgegenkommende Konvoi herauskommt
-      const halt = Math.max(0, bis - L - vorlauf);
+      // mit Abstand vor der Engstelle warten, damit der entgegenkommende Konvoi herauskommt. Wer weiter
+      // hinten in der Schlange steht, wartet weiter draussen auf seinem eigenen Weg (W2-09): sonst sammelten
+      // sich vor der Hafeneinfahrt bis zu 20 Einlaufende aus allen Richtungen zu einer Traube 30 m vor den
+      // Molen, und die herauskommenden Auslaufenden steckten darin fest (Kueste 1, Stufe 4, Pulk bis 48 Boote).
+      const halt = Math.max(0, bis - L - vorlauf - wartePlatz(mgr.lock(e.nr), b, dir, e.einfahrt || e.see));
       max = Math.min(max, Math.sqrt(2 * b.cfg.accel * 0.8 * halt));
     }
     return max;
@@ -753,6 +790,14 @@ class PathTask {
     const remaining = this.len - this.s;
     this.remaining = remaining;
     let target = cruise * b.yieldF;
+    // Grosse Gaeste (XL, XXL) fahren bis vor die Mole Marschfahrt und schleichen erst ab dort (W2-09, Welle 1
+    // Grossschiffe B1): sonst kroch die Koenigsyacht ab 300 m vor der Einfahrt mit 1,2 m/s heran, und man sah
+    // das Anlegen nie. Ohne Molen (Stufe 1, 2) zaehlen die letzten 120 m als Hafen.
+    if (o.harbor && o.speed === undefined && o.route && b.state === 'docking' && (b.info.size === 'XL' || b.info.size === 'XXL')) {
+      const vorMole = this.einfahrt ? this.einfahrt.ein - this.s : remaining - 120;
+      const f = clamp((vorMole - b.info.length - 20) / 80, 0, 1);
+      target = (cruise + (b.cfg.cruise - cruise) * f) * b.yieldF;
+    }
     // Draussen auf See (Seezugang) fahren Boote Marschfahrt, rund dreimal so schnell wie im Revier:
     // die Anfahrt aus der Ferne dauert sonst Minuten, in denen der Spieler auf leere Bojen wartet
     // (P17-Messung Stufe 4 bis 6). Zum Hafen hin (letzte 40 bis 190 m) gleitend zurueck aufs Revier-Tempo.
@@ -832,8 +877,14 @@ class PathTask {
     // harte Regel: ein fahrendes Boot schiebt sich nie in ein anderes hinein (nicht im Notfall-Durchlass)
     if (this.s > s0 + 1e-4 || b.lane !== lane0) {
       const vorher = b.hitsAt(b.x, b.z, b.heading);
+      // Beruehrt es schon ein Boot, darf es sich davon entfernen, aber nicht tiefer hinein (W2-09): sonst glitt
+      // ein Wartender, der ein anderes eben streifte, Stueck fuer Stueck ganz hinein (Traube vor der Einfahrt).
+      // Auslaufende (Vorrang) loesen sich weiter wie bisher: streng gerechnet steckten zwei Auslaufende, die
+      // sich an der Uebergabe zum Seeweg streifen, beide fest (Kueste 15 Stufe 8, 40 % mehr Stehzeit).
+      const vp = vorher && b.state !== 'leaving' ? vorher.pose() : null;
+      const rein = (o, x, z) => !!o && (o !== vorher || (!!vp && Math.hypot(x - vp.x, z - vp.z) < Math.hypot(b.x - vp.x, b.z - vp.z) - 0.01));
       const nachher = b.hitsAt(nx, nz, hd);
-      if (nachher && nachher !== vorher) {
+      if (rein(nachher, nx, nz)) {
         b.lane = lane0;
         nx = _v.x + Math.sin(hd) * b.lane; nz = _v.z + Math.cos(hd) * b.lane;
         let n2 = b.hitsAt(nx, nz, hd);
@@ -841,7 +892,7 @@ class PathTask {
         // wenn dort kein Boot ist (die Bahn haelt Abstand zum Ufer), sonst warten
         let anLand = !n2 && this.s > (this.wachAb ?? L * 0.5) && remaining > L * 0.8 && !!rumpfAnLand(wasser, nx, nz, hd, L, b.info.beam);
         if (anLand && !b.hitsAt(_v.x, _v.z, hd)) { b.lane = 0; nx = _v.x; nz = _v.z; anLand = false; n2 = null; }
-        if ((n2 && n2 !== vorher) || anLand) {
+        if (rein(n2, nx, nz) || anLand) {
           b.stoesstAn = n2 || nachher;   // fuer traffic(): wer im Weg ist, auch wenn es kein Boot vorn ist
           this.s = s0; b.speed = 0;
           this.curve.getPointAt(this.len > 0 ? this.s / this.len : 1, _v);

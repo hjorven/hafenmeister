@@ -20,7 +20,7 @@ Nach der Regionsfeier („Hafenmeister der Ostsee“ oder „der Nordsee“) geh
   - Das Baumenü zeigt, wie viele Boote gerade gegen den Plan liegen, und wer heute eingewiesen hat (du oder die Leitstelle).
   - Klemmbrett (P93): Legt die Leitstelle einen Gast an einen Platz, an dem weniger seiner Platz-Wünsche erfüllt sind als an einem anderen freien passenden Platz (weil der Plan oder freigehaltene Plätze ihn dorthin schieben), steht in seiner Wunschreihe beim Festmachen ein lila Klemmbrett. Kein Abzug; Umlegen nimmt es weg. Zählung je Tag in `state.stats.heute.zuweisung` (`spieler`, `leitstelle`, `selbst`, `statt`), im Tagesbericht als `zuweisung`.
 - **Erfolg:** Messingschild „Hafenstadt“ an der Ehrentafel (jetzt sechs Plätze).
-- **Kreativmodus:** Startstufe 1 bis 7. Im Kreativmodus gilt die Regionssperre nicht, der Ausbau zur Hafenstadt geht sofort.
+- **Kreativmodus:** Startstufe 1 bis 9 (docs/kreativ.md). Im Kreativmodus gilt die Regionssperre nicht, der Ausbau zur Hafenstadt geht sofort.
 
 ## Zahlen
 

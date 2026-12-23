@@ -38,10 +38,23 @@ export function liegeplaetze(v) {
   function warteplatz(nr, selbst) {
     const list = bojenPos();
     const belegt = new Set(), anker = new Set();
+    const jetzt = game.time ?? 0;
     for (const o of game.boatAnim.boats) {
       if (o === selbst) continue;
-      // berth: wo es liegt oder hinfaehrt; reserviert: gerade vergeben, Fahrt beginnt im naechsten Bild
-      for (const id of [String(o.berth?.id ?? ''), String(o.reserviert ?? '')]) {
+      // berth: wo es liegt oder hinfaehrt; reserviert: gerade vergeben, Fahrt beginnt im naechsten Bild.
+      // Nur, solange das Boot dort liegt, dorthin unterwegs ist oder noch daneben steht (W2-09): Wer von der
+      // Boje abgelegt hat (abgewiesen, Tagestoern), behielt sie sonst bis 200 m weit weg als Platz, und eine
+      // alte Vergabe galt fuer immer, auch wenn das Boot laengst in seiner Box lag. Dann ankerten Wartende
+      // weit draussen neben leeren Bojen, oder zwei Boote steuerten dieselbe Boje an (Welle 1, Reede B2).
+      const ids = [];
+      const bid = String(o.berth?.id ?? '');
+      if (bid && (o.moored || o.state === 'docking' || (o.berth.kind === 'buoy' && Math.hypot(o.x - o.berth.x, o.z - o.berth.z) < o.info.length / 2 + 8))) ids.push(bid);
+      // Vergabe gilt fuer die ganze Anfahrt (auch den langen Seeweg), bis das Boot an einem anderen Platz liegt
+      // oder einen anderen ansteuert, und nie fuer Auslaufende
+      const res = o.reserviert != null ? String(o.reserviert) : '';
+      const woanders = bid && bid !== res && (o.moored || o.state === 'docking');
+      if (res && (jetzt - (o.reserviertAm ?? -1e9) < 5 || (o.state !== 'leaving' && !woanders))) ids.push(res);
+      for (const id of ids) {
         if (id.startsWith('boje-')) belegt.add(Number(id.slice(5)));
         if (id.startsWith('anker-')) anker.add(Number(id.slice(6)));
       }
@@ -52,7 +65,7 @@ export function liegeplaetze(v) {
         for (let i = 0; i < list.length; i++) if (Math.hypot(list[i].x - o.x, list[i].z - o.z) < o.info.length / 2 + 6) belegt.add(i);
       }
     }
-    const reserviere = (b) => { if (selbst) selbst.reserviert = b.id; return b; };
+    const reserviere = (b) => { if (selbst) { selbst.reserviert = b.id; selbst.reserviertAm = jetzt; } return b; };
     const w = Math.max(0, Math.min(list.length - 1, nr | 0));
     if (!belegt.has(w)) return reserviere(bojeBerth(w));
     let best = -1;
