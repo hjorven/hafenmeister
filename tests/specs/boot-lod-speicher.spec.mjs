@@ -47,7 +47,14 @@ test.describe('Detailstufen ohne Speicherleck', () => {
     expect(await hafenFuellen(page)).toBeGreaterThan(20);
     await page.evaluate(() => { const g = window.hafenmeister; g.setPaused(true); g.camera.reset(); });
     // warten, bis alle ruhigen Boote gesammelt sind (Budget je Durchgang: mehrere Durchgänge)
-    await page.waitForFunction(() => { const s = window.hafenmeister.bootLod.stand(); const ok = s.gesammelt > 20 && s.gesammelt === window.__alt; window.__alt = s.gesammelt; return ok; }, null, { timeout: 30_000, polling: 1000 });
+    // Ruhe heißt: drei Prüfungen hintereinander (2 s) wurde nichts mehr gesammelt (auf langsamen Rechnern dauert das)
+    await page.waitForFunction(() => {
+      const s = window.hafenmeister.bootLod.stand();
+      const k = `${s.gesammelt}/${s.gesammeltZahl}`;
+      window.__ruhe = k === window.__alt ? (window.__ruhe ?? 0) + 1 : 0;
+      window.__alt = k;
+      return s.gesammelt > 20 && window.__ruhe >= 2;
+    }, null, { timeout: 60_000, polling: 1000 });
     const vorher = await page.evaluate(() => {
       const g = window.hafenmeister;
       const a = g.boatAnim.boats.find((b) => g.bootLod.gesammelt(b) && b.lines.length);
@@ -80,11 +87,9 @@ test.describe('Detailstufen ohne Speicherleck', () => {
     });
     expect((await netze()).alle).toBeGreaterThan(0);
     await page.evaluate(() => { window.hafenmeister.bootLod.an = false; });
-    await page.waitForTimeout(1000);
-    const leer = await netze();
-    expect(leer.leer, 'Netze leer').toBe(leer.alle);
-    await page.waitForTimeout(5000);
-    expect((await netze()).alle, 'leere Sammelnetze freigegeben').toBe(0);
+    // alle Boote frei: jedes Netz leer (oder schon fort), spätestens nach 4 s echter Zeit ohne Boot freigegeben
+    await expect.poll(async () => { const n = await netze(); return n.leer === n.alle; }, { message: 'Netze leer', timeout: 10_000 }).toBe(true);
+    await expect.poll(async () => (await netze()).alle, { message: 'leere Sammelnetze freigegeben', timeout: 15_000 }).toBe(0);
     // wieder an: es wird neu gesammelt
     await page.evaluate(() => { window.hafenmeister.bootLod.an = true; });
     await page.waitForFunction(() => window.hafenmeister.bootLod.stand().gesammelt > 20, null, { timeout: 30_000 });
