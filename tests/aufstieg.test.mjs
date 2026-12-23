@@ -8,7 +8,7 @@ import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
 import { ECONOMY } from '../web/js/data/economy.js';
 import {
   aufstiegState, sichereChronik, stufeAbschliessen, starteEndlos, saisonStand, werteSaison,
-  zieleFuer, rang, nacht, neuInStufe,
+  rang, nacht, neuInStufe, pruefeEndlos, sollFuer, hafenwert, kartenFuer, waehleKarte, tageswert, ruf2, zielText,
 } from '../web/js/features/aufstieg.js';
 
 function neu(seed = 5) {
@@ -18,6 +18,14 @@ function neu(seed = 5) {
   const state = createState({ seed });
   sichereChronik(state);
   return { ctx, state };
+}
+
+// Hafen ganz ausgebaut (kein Ausbau wartet mehr) und Region geschafft: dann beginnt das Endlosspiel (W2-25)
+function ausgebaut(seed = 5) {
+  const x = neu(seed);
+  x.state.stage = x.ctx.rules.maxStage;
+  x.state.regionDone = true;
+  return x;
 }
 
 // Spielt n Tage: alle Wartenden werden zugewiesen, abends wird kassiert.
@@ -81,22 +89,38 @@ test('Was die neue Stufe bringt, kommt aus den Spielzahlen', () => {
   }
 });
 
-test('Saisonziele steigen je Saison und bleiben unter der Obergrenze', () => {
-  const z = ECONOMY.endlos.ziele;
-  const eins = zieleFuer(1);
-  assert.equal(eins.length, 4);
-  assert.deepEqual(eins.map((x) => x.art), ['gaeste', 'ruf', 'grossschiffe', 'einnahmen']);
-  assert.equal(zieleFuer(2)[3].art, 'xl');
-  const g1 = eins.find((x) => x.art === 'gaeste').soll;
-  const g3 = zieleFuer(3).find((x) => x.art === 'gaeste').soll;
-  assert.ok(g3 > g1);
-  for (const n of [1, 5, 50]) {
-    for (const x of zieleFuer(n)) assert.ok(x.soll <= z[x.art].max + 1e-9, `${x.art} Saison ${n}`);
+test('Saisonziele wachsen mit der Vorsaison, nie unter dem Hafenwert', () => {
+  const { ctx, state } = ausgebaut();
+  const hw = hafenwert(state, ctx, 'gaeste');
+  assert.ok(hw > 0, 'Hafenwert aus den Gastplätzen');
+  // ohne Vorsaison: Hafenwert, auf 10 gerundet
+  assert.equal(sollFuer(state, ctx, 'gaeste', null), Math.ceil(hw / 10) * 10);
+  // gute Vorsaison: deren Ergebnis zählt
+  assert.equal(sollFuer(state, ctx, 'gaeste', { gaeste: hw * 2, anteil: 1 }), Math.ceil((hw * 2) / 10) * 10);
+  // schwache Vorsaison: nie unter dem Hafenwert
+  assert.equal(sollFuer(state, ctx, 'gaeste', { gaeste: 1, anteil: 1 }), Math.ceil(hw / 10) * 10);
+  // angebrochene Vorsaison taugt nicht als Maß
+  assert.equal(sollFuer(state, ctx, 'gaeste', { gaeste: hw * 2, anteil: 0.4 }), Math.ceil(hw / 10) * 10);
+  // anteilig bei spätem Start
+  assert.ok(sollFuer(state, ctx, 'gaeste', null, 0.5) < sollFuer(state, ctx, 'gaeste', null));
+  // Ruf: Vorsaison abgerundet, zwischen start und max
+  const r = ECONOMY.endlos.ziele.ruf;
+  assert.equal(sollFuer(state, ctx, 'ruf', { ruf: 4.876 }), 4.87);
+  assert.equal(sollFuer(state, ctx, 'ruf', { ruf: 3 }), r.start);
+  assert.equal(sollFuer(state, ctx, 'ruf', null), r.start);
+  // Einnahmen: Hafenwert aus dem Tageswert der Stufe
+  assert.ok(hafenwert(state, ctx, 'einnahmen') >= tageswert(state.stage) * 10);
+});
+
+test('Saisonkarten: drei zur Wahl, nie die Karte der Vorsaison, wechseln je Saison', () => {
+  const alle = Object.keys(ECONOMY.endlos.karten);
+  for (let n = 1; n <= 8; n++) {
+    const k = kartenFuer(n, alle[n % alle.length]);
+    assert.equal(k.length, 3);
+    assert.equal(new Set(k).size, 3);
+    assert.ok(!k.includes(alle[n % alle.length]), `Saison ${n}: ohne die Karte der Vorsaison`);
   }
-  // anteilig bei spätem Start, Ruf bleibt gleich
-  const halb = zieleFuer(1, 0.5);
-  assert.ok(halb.find((x) => x.art === 'gaeste').soll < g1);
-  assert.equal(halb.find((x) => x.art === 'ruf').soll, eins.find((x) => x.art === 'ruf').soll);
+  assert.notDeepEqual(kartenFuer(1), kartenFuer(2));
 });
 
 test('Ränge nach Sternen', () => {
@@ -107,9 +131,8 @@ test('Ränge nach Sternen', () => {
 });
 
 test('Endlosspiel: Start mitten in der Saison anteilig, spät erst nächste Saison', () => {
-  const { ctx, state } = neu();
-  state.day = 11; // Tag 11 der Saison, 20 Tage übrig
-  state.regionDone = true;
+  const { ctx, state } = ausgebaut();
+  state.day = 11; // Tag 11 der Saison
   const e = starteEndlos(state, ctx);
   assert.equal(e.saison, 1);
   assert.equal(e.wartet, false);
@@ -118,23 +141,54 @@ test('Endlosspiel: Start mitten in der Saison anteilig, spät erst nächste Sais
   // zweimal starten ändert nichts
   assert.equal(starteEndlos(state, ctx), e);
 
-  const b = neu();
+  const b = ausgebaut();
   b.state.day = ctx.rules.seasonDays - 2; // nur noch 3 Tage
-  b.state.regionDone = true;
   const w = starteEndlos(b.state, b.ctx);
   assert.equal(w.wartet, true);
   const st = saisonStand(b.state, b.ctx);
   assert.equal(st.wartet, true);
   assert.equal(st.tageBisStart, ctx.rules.seasonDays + ctx.rules.winterDays - b.state.day + 1);
+  assert.equal(st.vorschau.length, 2, 'Vorschau Gäste und Ruf');
+});
+
+test('Endlosspiel beginnt erst, wenn kein Ausbau mehr wartet; alte Stände in Stufe 6 bis 8 ruhen', () => {
+  const { ctx, state } = neu();
+  state.regionDone = true;
+  state.stage = ctx.rules.regionStage ?? 6;
+  assert.equal(starteEndlos(state, ctx), null, 'Stufe 6 nach der Regionsfeier: Ausbau zu Stufe 7 wartet');
+  state.day = ctx.rules.seasonDays;
+  nacht({ state, ctx, events: [] });
+  assert.equal(aufstiegState(state).endlos, null, 'keine unsichtbaren Saisonziele');
+  // alter Spielstand: Endlosspiel lief schon in Stufe 7 mit Sternen
+  state.stage = 7;
+  state.day = 2;
+  aufstiegState(state).endlos = { saison: 3, jahr: 1, wartet: false, anteil: 1, start: { gaeste: 0 }, ziele: [], sterne: 7, bilanz: [{ saison: 2, erreicht: 3, von: 4 }] };
+  assert.equal(pruefeEndlos(state, ctx), null);
+  const m = aufstiegState(state);
+  assert.equal(m.endlos, null);
+  assert.equal(m.geparkt.sterne, 7, 'Sterne bleiben');
+  assert.equal(saisonStand(state, ctx).aktiv, false);
+  // ganz ausgebaut: es geht mit den alten Sternen weiter
+  state.stage = ctx.rules.maxStage;
+  const e = pruefeEndlos(state, ctx);
+  assert.ok(e);
+  assert.equal(e.sterne, 7);
+  assert.equal(e.saison, 4);
+  assert.equal(m.geparkt, null);
 });
 
 test('Saisonende wertet, gibt Sterne und Geld, Winter danach neue Ziele', () => {
-  const { ctx, state } = neu();
-  state.regionDone = true;
+  const { ctx, state } = ausgebaut();
   state.day = 1;
   starteEndlos(state, ctx);
   const m = aufstiegState(state);
-  // Ziele künstlich erfüllen: zwei von vier
+  assert.equal(m.endlos.ziele.length, 2, 'ohne Karte nur Gäste und Ruf');
+  assert.equal(m.endlos.karten.length, 3);
+  const karte = m.endlos.karten.includes('grossschiffe') ? 'grossschiffe' : m.endlos.karten[0];
+  assert.equal(waehleKarte(state, ctx, karte).ok, true);
+  assert.equal(waehleKarte(state, ctx, m.endlos.karten[1]).ok, false, 'nur einmal wählen');
+  assert.equal(m.endlos.ziele.length, 3);
+  // Gäste erfüllen, Ruf verfehlen; die Karte nur, wenn es die Großschiffe sind
   state.guests += 5000;
   state.bigVisits = (state.bigVisits || 0) + 100;
   state.ratings = state.ratings.map(() => 1);
@@ -144,11 +198,15 @@ test('Saisonende wertet, gibt Sterne und Geld, Winter danach neue Ziele', () => 
   nacht({ state, ctx, events });
   const ende = events.find((e) => e.type === 'seasonEnd');
   assert.ok(ende, 'Saisonende gemeldet');
-  assert.equal(ende.erreicht, 2);
-  assert.equal(ende.sterne, 2);
-  assert.equal(state.money - geld, 2 * ECONOMY.endlos.belohnung.jeZiel);
+  const soll = karte === 'grossschiffe' ? 2 : 1;
+  assert.equal(ende.erreicht, soll);
+  assert.equal(ende.sterne, soll);
+  assert.equal(ende.karte, karte);
+  const je = Math.round((ECONOMY.endlos.belohnung.jeZiel * tageswert(state.stage)) / 100) * 100;
+  assert.equal(state.money - geld, soll * je);
   assert.equal(m.endlos.wartet, true);
-  // Winter: Stand wartet, am letzten Wintertag beginnt Saison 2
+  assert.ok(m.endlos.vorsaison.gaeste >= 5000, 'Ergebnis gemerkt');
+  // Winter: Stand wartet, am letzten Wintertag beginnt Saison 2, Soll aus der Vorsaison
   state.day = ctx.rules.seasonDays + ctx.rules.winterDays;
   const ev2 = [];
   nacht({ state, ctx, events: ev2 });
@@ -156,27 +214,57 @@ test('Saisonende wertet, gibt Sterne und Geld, Winter danach neue Ziele', () => 
   assert.ok(start, 'neue Saison');
   assert.equal(start.saison, 2);
   assert.equal(start.jahr, 2);
-  assert.equal(m.endlos.ziele.find((z) => z.art === 'xl').art, 'xl');
+  assert.ok(m.endlos.ziele.find((z) => z.art === 'gaeste').soll >= 5000);
+  assert.ok(!m.endlos.karten.includes(karte), 'Karte der Vorsaison nicht wieder');
+});
+
+test('Saisonkarte: ohne Wahl nimmt das Hafenbüro am Wahltag die erste', () => {
+  const { ctx, state } = ausgebaut();
+  state.day = 1;
+  starteEndlos(state, ctx);
+  const e = aufstiegState(state).endlos;
+  state.day = ECONOMY.endlos.wahlBisTag;
+  const events = [];
+  nacht({ state, ctx, events });
+  assert.equal(e.karte, e.karten[0]);
+  assert.ok(events.some((x) => x.type === 'seasonCard' && x.auto));
+  assert.equal(e.ziele.length, 3);
+});
+
+test('Ruf: Anzeige und Vergleich passen zusammen (kein "4,5 von 4,5 nicht erreicht")', () => {
+  assert.equal(ruf2(4.4999), 4.49);
+  assert.equal(zielText({ art: 'ruf', ist: 4.4999, soll: 4.5 }), '4,49 von 4,50');
+  // Übererfüllung sichtbar
+  assert.equal(zielText({ art: 'gaeste', ist: 712, soll: 600 }), '712 von 600');
+  const { ctx, state } = ausgebaut();
+  starteEndlos(state, ctx);
+  state.ratings = state.ratings.map(() => 5);
+  const st = saisonStand(state, ctx);
+  const ruf = st.ziele.find((z) => z.art === 'ruf');
+  assert.equal(ruf.ok, ruf2(ruf.ist) >= ruf.soll);
 });
 
 test('Alle Ziele: Bonus obendrauf', () => {
-  const { ctx, state } = neu();
-  state.regionDone = true;
+  const { ctx, state } = ausgebaut();
   starteEndlos(state, ctx);
+  const e = aufstiegState(state).endlos;
+  waehleKarte(state, ctx, e.karten.includes('einnahmen') ? 'einnahmen' : e.karten.find((k) => k !== 'ohneAbweisung'));
   state.guests += 99999;
   state.stats.totalIncome += 9999999;
   state.bigVisits = 999;
+  aufstiegState(state).xl += 999;
   state.ratings = state.ratings.map(() => 5);
   const geld = state.money;
   const ende = werteSaison(state, ctx, []);
-  assert.equal(ende.erreicht, 4);
+  assert.equal(ende.erreicht, 3);
   const b = ECONOMY.endlos.belohnung;
-  assert.equal(state.money - geld, 4 * b.jeZiel + b.alleZiele);
+  const tw = tageswert(state.stage);
+  const r = (x) => Math.round((x * tw) / 100) * 100;
+  assert.equal(state.money - geld, 3 * r(b.jeZiel) + r(b.alleZiele));
 });
 
 test('Nacht-Hook startet das Endlosspiel nach dem Laden und zählt XL-Gäste', () => {
-  const { ctx, state } = neu();
-  state.regionDone = true;
+  const { ctx, state } = ausgebaut();
   const xl = ctx.types.find((t) => t.size === 'XL');
   nacht({ state, ctx, events: [{ type: 'departed', typeId: xl.id }, { type: 'departed', typeId: xl.id, reason: 'rebuild' }] });
   const m = aufstiegState(state);
@@ -185,8 +273,7 @@ test('Nacht-Hook startet das Endlosspiel nach dem Laden und zählt XL-Gäste', (
 });
 
 test('Spielstand mit Chronik und Endlosspiel übersteht Speichern und Laden', () => {
-  const { ctx, state } = neu();
-  state.regionDone = true;
+  const { ctx, state } = ausgebaut();
   starteEndlos(state, ctx);
   const geladen = deserialize(serialize(state));
   assert.deepEqual(geladen.modules.aufstieg, state.modules.aufstieg);
@@ -206,8 +293,7 @@ test('Bester Tag zählt Einnahmen vor dem Aufstieg nicht zur neuen Stufe', () =>
 });
 
 test('Saisonbelohnung wird als eigene Einnahme gebucht und steht im Tagesabschluss', () => {
-  const { ctx, state } = neu();
-  state.regionDone = true;
+  const { ctx, state } = ausgebaut();
   starteEndlos(state, ctx);
   state.guests += 99999;
   const vorher = { geld: state.money, gesamt: state.stats.totalIncome };

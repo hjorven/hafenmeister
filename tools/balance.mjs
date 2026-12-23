@@ -17,7 +17,8 @@
 //   node tools/balance.mjs --ohne-ansicht         nur die Regeln, ohne Zeit der 3D-Ansicht
 //   node tools/balance.mjs --preis gehoben        Preisstufe für alle so wählen (P35; sonst je Profil, siehe PROFILE)
 //   node tools/balance.mjs --revier nordsee       Nordsee-Hafen mit Ebbe und Flut und Startgeld aus 4 Ankern (P57, docs/nordsee.md)
-//   node tools/balance.mjs --langzeit 4           nach dem Abschluss 4 Saisons weiter: Stufe 7, Saisonziele, Leerlauf
+//   node tools/balance.mjs --langzeit 4           nach dem Abschluss 4 Saisons weiter: Stufe 7 bis 9, Saisonziele
+//                                                 mit Saisonkarten, Hafenprojekte, Leerlauf (W2-25)
 //   node tools/balance.mjs --stufe0               Stufe 0 "Ein Poller am Strand" (P98, docs/stufe0.md): erster Euro,
 //                                                 erste Box, Dauer bis Stufe 1, Tage ohne Kauf (V28, V29, V90)
 //
@@ -44,7 +45,9 @@ import { haengeEin as postEinhaengen } from '../web/js/features/gaestepost.js';
 import { haengeEin as preisEinhaengen, waehle as preisWaehlen, darfWaehlen as preisDarf, klugeWahl as preisKlug } from '../web/js/features/preisstufe-regeln.js';
 import { haengeEin as besucherEinhaengen } from '../web/js/features/besucher-regeln.js';
 import { haengeEin as nachruestEinhaengen, angebote as nachruestAngebote, kaufen as nachruestKaufen } from '../web/js/features/nachruesten.js';
-import { nacht as aufstiegNacht, aufstiegState } from '../web/js/features/aufstieg.js';
+import { nacht as aufstiegNacht, aufstiegState, waehleKarte } from '../web/js/features/aufstieg.js';
+import { stufenName as kuestenStufenName } from '../web/js/data/kuestennamen.js';
+import { angebote as projektAngebote, kaufen as projektKaufen, haengeEin as projektEinhaengen } from '../web/js/features/hafenprojekte-regeln.js';
 import { angebote as dekoAngebote, kaufen as dekoKaufen, haengeEin as dekoEinhaengen, FARBEN as DEKO_FARBEN } from '../web/js/features/verschoenern.js';
 import { angebote as baggerAngebote, kaufen as baggerKaufen, merken as baggerMerken, haengeEin as baggerEinhaengen } from '../web/js/features/baggern.js';
 
@@ -265,6 +268,8 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
   if (weiter) sim.addHook(ctx, 'night', aufstiegNacht);
   // Verschönern (P60) wie im Spiel; der Bot kauft es erst nach dem Abschluss (Geldsenke ab Stufe 7, --langzeit)
   if (weiter) dekoEinhaengen((n, f) => sim.addHook(ctx, n, f), () => state);
+  // Hafenprojekte (W2-25): Geldsenke nach dem Abschluss, ein Abschnitt zur Zeit
+  if (weiter) projektEinhaengen((n, f) => sim.addHook(ctx, n, f), () => state);
 
   const lauf = { stufeTag: { 1: 1 }, zielTag: {}, sparTage: {}, pausen: [], letzterKauf: 1, kaeufe: 0,
     einStufe: {}, ende: null, grossschiffBesuche: 0, leerlauf: {}, geldAmTag: {},
@@ -323,6 +328,12 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     }
     // Nach dem Regionsabschluss (--langzeit): Verschönern und Anstrich als letzte Wahl, wie ein Spieler mit vollem Konto
     if (lauf.ende) {
+      // Hafenprojekte (W2-25): wie ein Spieler, der das Geld für den nächsten Ausbau zurücklegt
+      const naechster = sim.canAdvanceStage(state, ctx)?.goal?.cost ?? 0;
+      for (const a of projektAngebote(state)) {
+        if (a.gesperrt || state.money < a.kosten + naechster) continue;
+        o.push({ art: 'projekt', id: `${a.id}:${a.nr}`, kosten: a.kosten, prio: 4, tu: () => projektKaufen(state, a.id).ok });
+      }
       for (const a of dekoAngebote(state, ctx)) {
         if (a.gesperrt || (a.art === 'anstrich' && !a.erster && state.money < 20 * a.kosten)) continue;
         const farbe = DEKO_FARBEN[0]?.id ?? DEKO_FARBEN[0];
@@ -481,7 +492,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
           const b = state.boats[ev.boatId];
           for (const w of b?.wishes ?? []) if (!ev.wishesMet.includes(w)) unerfuellt[w] = (unerfuellt[w] || 0) + 1;
         } else if (ev.type === 'seasonEnd') {
-          lauf.nach.saisons = [...(lauf.nach.saisons || []), { saison: ev.saison, ziele: ev.ziele.map((z) => ({ art: z.art, soll: z.soll, ist: z.ist, ok: z.ok })) }];
+          lauf.nach.saisons = [...(lauf.nach.saisons || []), { saison: ev.saison, karte: ev.karte, stufe: state.stage, ziele: ev.ziele.map((z) => ({ art: z.art, soll: z.soll, ist: z.ist, ok: z.ok })) }];
         } else if (ev.type === 'dayEnd' && weiter) {
           const q = (lauf.quellen[stufe] ||= {});
           for (const [k, v] of Object.entries(ev.bericht?.einnahmen ?? {})) if (k !== 'sonstiges') q[k] = (q[k] || 0) + v;
@@ -525,6 +536,11 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     if (lauf.ende && state.day >= lauf.ende + weiter) break;
     const kaeufeVorher = lauf.kaeufe;
     if (state.day % prof.kaufAlleTage === 0) einkaufen();
+    // Saisonkarte (W2-25): der Spieler wählt am ersten Saisontag eine der drei, verteilt über Seed und Saison
+    const endlos = weiter ? aufstiegState(state).endlos : null;
+    if (endlos && !endlos.wartet && endlos.start && !endlos.karte && endlos.karten?.length) {
+      waehleKarte(state, ctx, endlos.karten[(seed + endlos.saison) % endlos.karten.length]);
+    }
     const preisArt = PREIS ?? prof.preis ?? 'normal';
     if (preisArt !== 'normal') {
       const d = preisDarf(state, ctx);
@@ -604,7 +620,7 @@ function bericht(laeufe, json) {
     console.log('|---|---|---|---|---|---|---|---|---|');
     for (let n = 1; n <= (RULES.regionStage ?? E.stufen.length); n++) {
       const s = o.stufen[n];
-      console.log(`| ${n} | ${E.stufen[n - 1].name} | ${s.median ?? '-'} | ${s.p10 ?? '-'} bis ${s.p90 ?? '-'} | ${s.sparen ?? '-'} | ${s.leerlauf} | ${s.pause} | ${s.median != null ? fmtZeit(s.median * tagMin) : '-'} | ${s.median != null ? fmtZeit(s.median * tagMin * typisch(n)) : '-'} |`);
+      console.log(`| ${n} | ${kuestenStufenName(n, REVIER)} | ${s.median ?? '-'} | ${s.p10 ?? '-'} bis ${s.p90 ?? '-'} | ${s.sparen ?? '-'} | ${s.leerlauf} | ${s.pause} | ${s.median != null ? fmtZeit(s.median * tagMin) : '-'} | ${s.median != null ? fmtZeit(s.median * tagMin * typisch(n)) : '-'} |`);
     }
     const g = o.gesamt;
     let typ = 0; for (let n = 1; n <= (RULES.regionStage ?? E.stufen.length); n++) typ += (o.stufen[n].median || 0) * tagMin * typisch(n);
@@ -646,8 +662,14 @@ function langzeit(laeufe, saisons) {
       if (s.saison === 1) continue;   // erste Saison oft nur anteilig
       for (const z of s.ziele) { const e = (ziele[z.art] ||= { ok: 0, n: 0, ist: [], soll: [] }); e.n++; if (z.ok) e.ok++; e.ist.push(z.ist); e.soll.push(z.soll); }
     }
-    console.log('Saisonziele ab Saison 2 (erreicht, Median ist / soll): ' + Object.entries(ziele).map(([k, e]) =>
-      `${k} ${Math.round(100 * e.ok / e.n)} % (${Math.round(quantil(e.ist, 0.5) * 100) / 100} / ${quantil(e.soll, 0.5)})`).join(', '));
+    console.log('Saisonziele ab Saison 2 (erreicht, Median ist / soll, Saisons): ' + Object.entries(ziele).map(([k, e]) =>
+      `${k} ${Math.round(100 * e.ok / e.n)} % (${Math.round(quantil(e.ist, 0.5) * 100) / 100} / ${quantil(e.soll, 0.5)}, ${e.n})`).join(', '));
+    // Sterne je Saison und Saisons mit allen drei Zielen (Endlosspiel, W2-25)
+    const ab2 = ok.flatMap((x) => (x.nach.saisons || []).filter((s) => s.saison > 1));
+    if (ab2.length) {
+      const sterne = ab2.map((s) => s.ziele.filter((z) => z.ok).length);
+      console.log(`Saisons ab Saison 2: ${ab2.length}, Sterne je Saison im Mittel ${zahl(Math.round(10 * sterne.reduce((a, b) => a + b, 0) / sterne.length) / 10)}, alle Ziele in ${Math.round(100 * sterne.filter((n, i) => n === ab2[i].ziele.length).length / sterne.length)} %, Endlosspiel ab Stufe ${quantil(ab2.map((s) => s.stufe), 0)}`);
+    }
   }
 }
 

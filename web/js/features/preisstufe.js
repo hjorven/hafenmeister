@@ -128,7 +128,8 @@ export async function init(game) {
       el('h3', { text: 'Preistafel' }),
       el('div', { class: 'ps-wahl', role: 'radiogroup', 'aria-label': 'Preisstufe' }, ...knoepfe),
       el('p', { class: 'hm-gb-klein ps-wirkung' }, el('b', { text: `${P.TEXTE[jetzt]?.name ?? jetzt}: ` }), wirkung.join(' · ')),
-      el('p', { class: 'hm-gb-klein ps-status', text: status }));
+      el('p', { class: 'hm-gb-klein ps-status', text: status }),
+      P.saisonzielGaeste(s) ? el('p', { class: 'hm-gb-klein ps-saisonziel', text: 'Saisonziel Gäste: gehobene Preise bringen weniger Boote, normale und günstige mehr.' }) : null);
     if (preise) teil.querySelector('.ps-wahl').setAttribute('title', `Preise für ein ${BEISPIEL_LAENGE}-m-Boot ohne Wünsche`);
     return teil;
   }
