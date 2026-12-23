@@ -11,7 +11,7 @@
 // Jedes Segelboot auf einem freigehaltenen Platz zahlt einmal Startgeld (Tagesabschluss:
 // Sonstiges, "regatta").
 //
-// Hanse-Woche (ab Stufe 5, G9): zehn Tage vorher angekündigt. Ebenso Plätze freihalten, hier große
+// Hanse-Woche (ab Stufe 5, G9): fünf Tage vorher angekündigt. Ebenso Plätze freihalten, hier große
 // (für L und XL); jedes große Schiff darauf zahlt einmal Festgeld (Sonstiges, "hansewoche").
 //
 // Bauten (G7): Gebaute Services machen ein Ereignis größer (economy.js ereignisse.<id>.bauten). An jedem

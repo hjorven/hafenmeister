@@ -264,7 +264,7 @@ Ab Hafenstufe 2, eine Wahl, nicht umkehrbar (docs/naturecke.md).
 |---|---|---|---|---|---|
 | Nebel | 1 | 9 | 1 | 1 bis 16 | arrivalFactor 0,7; extraNights 1 |
 | Sommertag | 1 | 8 | 1 | 3 bis 14 | arrivalFactor 1,25; sizeFactor {S:2, M:1.2}; visitorFactor 1,5; serviceIncomeFactor 1,3 |
-| Sturm | 3 | 8 | 1 | 2 bis 16 | seaArrivals false; extraNights 1; satisfaction {outer:-1} |
+| Sturm | 3 | 8 | 1 | 2 bis 16 | seaArrivals false; arrivalFactor 0,15; extraNights 1; satisfaction {outer:-1} |
 | Regatta | 3 | 9 | 1 | 2 bis 16 | arrivalFactor 1,6; kindFactor {jolle:3, segelyacht:3, mehrrumpf:2}; visitorFactor 1,5; serviceIncomeFactor 1,3; ratingBonus 0,25 |
 | Hafenfest | 3 | 18 | 1 | 3 bis 15 | arrivalFactor 1,5; kindFactor {traditionssegler:6}; sizeFactor {XL:2}; visitorFactor 1,6; serviceIncomeFactor 1,3; ratingBonus 0,1 |
 | Mittsommer | 2 | 18 | 1 | 7 bis 7 | arrivalFactor 1,15; visitorFactor 1,6; serviceIncomeFactor 1,3; extraNights 1 |

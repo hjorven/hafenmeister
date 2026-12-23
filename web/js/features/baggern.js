@@ -322,7 +322,8 @@ export async function init(game) {
     if (st().day === erzwungen) wx = STARK_WEST;
     const m = setzePegel(st(), ctx(), wx);
     game.emit('baggern:pegel', { m });
-    if (m < 0 && gesagt !== st().day && st().phase !== 'night') {
+    // Am Sturmtag steht das Niedrigwasser im Sturm-Schild (events/banner.js, W2-31): keine zweite Meldung
+    if (m < 0 && gesagt !== st().day && st().phase !== 'night' && wx.event !== 'sturm') {
       gesagt = st().day;
       const cm = Math.round(-m * 100);
       game.banner?.zeige?.('welle', `Niedrigwasser: ${cm} cm unter Mittel`,

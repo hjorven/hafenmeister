@@ -203,7 +203,7 @@ test('Nachspiel: nach dem Sturm einen Tag mehr Boote, mit Bonus nur wenn vorbere
   assert.ok(tag > 0, 'Nachspiel kommt');
   assert.equal(s.current, null);
   assert.equal(s.nachspiel?.id, 'sturm');
-  assert.equal(s.modifiers().arrivalFactor, 1.4);
+  assert.equal(s.modifiers().arrivalFactor, 2);   // W2-31: wer draußen gewartet hat, läuft doppelt so oft ein
   assert.equal(s.modifiers().ratingBonus, 0);
   assert.equal(s.modifiers({ vorbereitet: (id) => id === 'sturm' }).ratingBonus, 0.15);
   s.advanceTo(tag + 1, { stage: 3 });

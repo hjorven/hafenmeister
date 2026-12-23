@@ -105,3 +105,43 @@ body.card-open #weather-panel { display: none; }
 #weather-panel .wp-tide-linie { fill: none; stroke: var(--hm-meer, #3d8fb3); stroke-width: 2; }
 #weather-panel .wp-tide-jetzt { fill: var(--hm-akzent, #ee6454); }
 #weather-chip .wp-tide-chip { white-space: nowrap; margin-left: 6px; }
+
+/* Handy quer (W2-31, ereignisse B9): Der Bericht war in der schmalen Spalte nur rund 160 px hoch, der Knopf
+   "Sturmklar machen" lag unter dem Rand, ohne Hinweis zum Blättern. Quer bekommt er die Breite: links die
+   Tage, rechts die Ereignisse mit ihren Knöpfen, und die Höhe bis kurz über den unteren Rand (die
+   Zeitsteuerung tritt zurück, solange er offen ist). Was dann noch nicht passt, blättert mit sichtbarer Kante. */
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-neu #hm-seite > #weather-panel.hm-tafel-px {
+    width: min(620px, calc(100vw - var(--hm-links, 12px) - var(--hm-rechts, 12px) - 150px));
+    max-height: calc(100dvh - var(--hm-oben, 8px) - var(--hm-knopf, 42px) - 14px - var(--hm-safe-bottom, 0px));
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+    grid-auto-flow: row dense;
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .hm-neu #hm-seite > #weather-panel .wp-row { grid-column: 1; }
+  .hm-neu #hm-seite > #weather-panel .wp-row.event,
+  .hm-neu #hm-seite > #weather-panel .wp-row.wp-tide { grid-column: 2; }
+  .hm-neu #hm-seite > #weather-panel .wp-row { align-self: start; }
+  /* Ein Ereignis rechts neben drei Tagen links, nicht unter dem ersten Tag */
+  .hm-neu #hm-seite > #weather-panel .wp-row.event { grid-row: span 3; align-items: flex-start; }
+
+  .hm-neu #hm-seite > #weather-panel .wp-row.event .hm-knopf { min-height: 40px; }
+  .hm-neu #hm-seite > #weather-panel::after {
+    content: ''; position: sticky; bottom: -6px; grid-column: 1 / -1; height: 14px; margin-top: -14px;
+    background: linear-gradient(to bottom, transparent, var(--hm-papier, #fffcf6)); pointer-events: none;
+  }
+}
+
+/* Alle Geräte (W2-31): Frage und Knopf (Sturmklar machen, Plätze freihalten) gleich unter dem Titel des
+   Ereignisses, der lange Text danach. So steht der Knopf auch am Handy ohne Blättern im Bild. */
+#weather-panel .wp-row.event { align-items: flex-start; }
+#weather-panel .wp-row.event > div { display: flex; flex-direction: column; min-width: 0; }
+#weather-panel .wp-row.event > div > strong { order: -2; }
+#weather-panel .wp-row.event > div > .evv-zeile { order: -1; padding: 2px 0 4px; }
+
+/* Handy hochkant (zwei mal zwei Tage): ein Tag mit Satz (Starkwind, Niedrigwasser) bekommt die ganze Breite */
+@media (max-width: 599px) and (orientation: portrait) {
+  .hm-neu #weather-panel .wp-row:has(> div > span) { grid-column: 1 / -1; }
+}

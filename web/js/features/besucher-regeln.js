@@ -180,7 +180,7 @@ export function besucherDa(state) {
 }
 
 /**
- * Morgens (Hook 'arrivals'): Kommt heute ein Schiff? Nie am ersten Tag, nie im Winter, ab der Stufe des
+ * Morgens (Hook 'arrivals'): Kommt heute ein Schiff? Nie am ersten Tag, nie am letzten Saisontag, nie im Winter, ab der Stufe des
  * Schiffs, BES.pause Tage Abstand, nie zwei zugleich. erzwingen: { art } für Tests und ?besucher=...
  */
 export function planen(state, ctx, list, { erzwingen = null } = {}) {
@@ -188,7 +188,10 @@ export function planen(state, ctx, list, { erzwingen = null } = {}) {
   aufraeumen(state, ctx, s);
   if (s.heute?.tag === state.day && !erzwingen) return null;
   if (!erzwingen) {
-    if (state.day <= 1 || sim.season(state, ctx).winter) return null;
+    const sea = sim.season(state, ctx);
+    if (state.day <= 1 || sea.winter) return null;
+    // Nie am letzten Saisontag: am Morgen danach schließt der Hafen über den Winter (W2-31)
+    if (sea.day >= ctx.rules.seasonDays) return null;
     if (s.letzter != null && state.day - s.letzter < BES.pause) return null;
     if (besucherDa(state)) return null;
   }
