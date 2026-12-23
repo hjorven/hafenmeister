@@ -70,6 +70,7 @@ async function bootUnter(page, wohin) {
     const v = obj.getWorldPosition(new g.THREE.Vector3()).project(c.camera);
     c.panBy(wohin.x * c.screenW - (v.x + 1) / 2 * c.screenW, wohin.y * c.screenH - (1 - v.y) / 2 * c.screenH);
     c.update(0);
+    window.__vorWahl = { x: c.target.x, z: c.target.z };
     g.sim.select(id);
   }, { id, wohin });
   return id;
@@ -119,13 +120,14 @@ test('Gewähltes Boot gleitet unter der Karte hervor', async ({ game }, testInfo
   const f = await freiheit(page, id);
   expect(f.imBild, `Boot ausserhalb des Bildes (${f.x}, ${f.y})`).toBe(true);
   expect(f.ueber, `Boot liegt unter ${f.ueber.join(', ')}`).toEqual([]);
-  // Abwählen: Die Ansicht gleitet zurück
-  const vorher = await page.evaluate(() => { const c = window.hafenmeister.camera; return { x: c.target.x, z: c.target.z }; });
+  // Abwählen: Die Ansicht gleitet dorthin zurück, wo sie vor der Wahl stand. Lag das Boot auf einem
+  // Gerät schon frei (Leisten im PR-Check etwas anders), ist sie gar nicht erst geglitten.
   await page.evaluate(() => window.hafenmeister.sim.select(null));
   await page.waitForTimeout(200);
   await kameraRuhig(page);
-  const nachher = await page.evaluate(() => { const c = window.hafenmeister.camera; return { x: c.target.x, z: c.target.z }; });
-  expect(Math.hypot(nachher.x - vorher.x, nachher.z - vorher.z), 'Ansicht gleitet nach dem Abwählen nicht zurück').toBeGreaterThan(1);
+  const zurueck = await page.evaluate(() => { const c = window.hafenmeister.camera, v = window.__vorWahl;
+    return Math.hypot(c.target.x - v.x, c.target.z - v.z); });
+  expect(zurueck, 'Ansicht gleitet nach dem Abwählen nicht zurück').toBeLessThan(1);
 });
 
 test('Gewähltes Boot außerhalb des Bildes kommt herein', async ({ game }, testInfo) => {
