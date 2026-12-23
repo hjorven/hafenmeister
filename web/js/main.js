@@ -6,6 +6,11 @@ import { addPlaceholderWorld } from './render/placeholder.js';
 import { plaetzeInStufe, platzInWelt } from './data/harbor.js';
 import { warteplaetze } from './render/landschaft/gelaende.js';
 
+// Seit W2-01 lädt das Spiel über 300 Dateien (Teildateien der Zahlen, ui/bauen/, CSS-Bereiche). Der
+// Browser merkt sich sonst nur 250 geladene Dateien; save/pwa.js braucht die ganze Liste als Rückfall
+// für den Start ohne Netz, wenn offline-liste.json fehlt.
+try { performance.setResourceTimingBufferSize?.(2000); } catch { /* ältere Browser */ }
+
 // Module der anderen Threads. Jedes exportiert eine Funktion init(game) (oder default),
 // die das Spielobjekt bekommt. Fehlt eine Datei noch, wird sie still uebersprungen.
 // Neue Module hier eintragen, dann muss niemand sonst main.js oder index.html anfassen.
