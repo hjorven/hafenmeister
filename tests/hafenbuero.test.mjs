@@ -257,8 +257,11 @@ test('E5: Automatik je Größenklasse abschaltbar', () => {
   sim.tick(s, ctx, 1);
   assert.equal(s.boats[k.id].status, 'moored');
   assert.equal(s.boats[m.id].status, 'waiting');
-  // Abgeschaltete Klasse fährt wie ohne Büro nach 8 s selbst ein (kein Sonderfall)
+  // Abgeschaltete Klasse heißt "du weist selbst zu" (W2-18, Welle 1 buero C1): nicht schon nach 8 s selbst einfahren,
+  // sondern erst nach der Frist der Sonderfälle (25 s an der Boje)
   sim.tick(s, ctx, 8);
+  assert.equal(s.boats[m.id].status, 'waiting');
+  sim.tick(s, ctx, ctx.rules.office.special.selfEnterAfter - 8);
   assert.equal(s.boats[m.id].status, 'moored');
 });
 

@@ -581,8 +581,10 @@ export function selfEnter(state, ctx) {
   for (const id of order) {
     const b = state.boats[id];
     if (!b || b.held || waitsForReservation(state, ctx, b) || !flotillaMayEnter(state, ctx, b)) continue;
-    // Mit Hafenbüro wartet ein Sonderfall länger auf den Spieler (ohne Andrang-Abkürzung)
-    if (office && state.officeAuto?.[b.size] !== false && officeSpecialCase(state, ctx, id)) {
+    // Mit Hafenbüro wartet ein Sonderfall länger auf den Spieler (ohne Andrang-Abkürzung). Ebenso jedes Boot einer
+    // Größe, deren Automatik der Spieler abgeschaltet hat ("Du weist selbst zu", W2-18, Welle 1 buero C1): Es fährt
+    // erst nach office.special.selfEnterAfter selbst ein, nicht schon nach queue.selfEnterAfter.
+    if (office && (state.officeAuto?.[b.size] === false || officeSpecialCase(state, ctx, id))) {
       const wait = ctx.rules.office.special?.selfEnterAfter;
       if (wait == null || !b.atBuoy || state.clock - b.atBuoySince < wait) continue;
       const best = selfBerth(state, ctx, id);

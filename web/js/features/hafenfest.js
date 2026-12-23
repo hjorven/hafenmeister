@@ -163,7 +163,8 @@ export async function init(game) {
     // Nicht an einem Ereignistag (Sturm, Regatta ...): dann fragt die Karte am nächsten ruhigen Morgen (W2-31)
     if (plan()?.current) return;
     f.gesehen = k.jahr;
-    const erstes = !f.gefeiert;
+    // Testmodus ?stufe=n über der Fest-Stufe: kein "Neu" (W2-18, Welle 1 s45 C6), ein Spieler dort kennt das Fest
+    const erstes = !f.gefeiert && !(s.testmodus && (s.stage ?? 1) > F.AB_STUFE);
     karteZeige('angebot', erstes ? 'Neu: Eigenes Hafenfest' : `Hafenfest in Saison ${k.jahr}`,
       erstes
         ? 'Einmal je Saison kannst du ein Fest ansetzen. Dann kommen Boote von überall und der Hafen wird voll.'

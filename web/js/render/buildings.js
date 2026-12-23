@@ -431,6 +431,59 @@ const BAU = {
     return g;
   },
 
+  // Kassenautomat (Bürostufe 2, W2-18, Welle 1 buero B2/A1): Säule mit Display und Münzschlitz unter einem kleinen
+  // Dach, darüber ein gelbes Münzschild, damit man ihn auch aus der Übersicht findet. Das Display leuchtet grün.
+  kassenautomat(M) {
+    const g = new THREE.Group();
+    g.add(box(1.6, 0.2, 1.2, M.beton));
+    g.add(box(0.9, 1.7, 0.6, M.tuer, 0, 0.2, 0));
+    g.add(box(0.62, 0.42, 0.06, M.glas, 0, 1.25, -0.31));
+    g.add(box(0.36, 0.08, 0.06, M.laterne, 0, 0.95, -0.31));
+    const anzeige = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.04), new THREE.MeshBasicMaterial({ color: '#7cf0a0' }));
+    anzeige.position.set(0, 1.62, -0.33);
+    anzeige.userData.blink = { mat: anzeige.material, an: new THREE.Color('#7cf0a0'), aus: new THREE.Color('#2f7a4a'), periode: 3.2 };
+    g.add(anzeige);
+    for (const x of [-0.7, 0.7]) g.add(cyl(0.05, 2.5, M.stein, x, 0.2, 0.45, 6));
+    g.add(box(1.8, 0.12, 1.4, M.dach2, 0, 2.7, 0.15));
+    g.add(cyl(0.06, 0.9, M.stein, 0, 2.82, 0.15, 6));
+    // Münzschild schräg zum Himmel, damit man es auch von oben sieht (die Kamera blickt meist schräg von Land)
+    const schild = new THREE.Group();
+    schild.add(cyl(0.6, 0.08, M.kante, 0, -0.04, 0, 12));
+    schild.add(cyl(0.44, 0.1, new THREE.MeshLambertMaterial({ color: '#f2c14e', flatShading: true }), 0, 0.02, 0, 12));
+    schild.rotation.x = 0.9;
+    schild.position.set(0, 3.95, 0.15);
+    g.add(schild);
+    return g;
+  },
+
+  // Hafenleitstelle (Bürostufe 4, W2-18, Welle 1 buero B2/A2): Aufbau auf dem Dach des Hafenbüros, gleiche Lage
+  // und Drehung wie das Büro. Umlaufender Balkon um den Ausguck, Radarmast an der Rückseite mit drehender Antenne
+  // und Blinklicht, zwei UKW-Antennen. Ab Stufe 6 hat das Hafenamt seinen eigenen Lotsenturm samt Radar.
+  leitstelle(M) {
+    const g = new THREE.Group();
+    // Balkon mit Geländer um den verglasten Ausguck (hafenbuero: Ausguck 2,4 m bei y 6,6)
+    g.add(box(3.6, 0.18, 3.6, M.dach2, 0, 6.42, 0));
+    for (const [w, d, x, z] of [[3.6, 0.06, 0, -1.77], [3.6, 0.06, 0, 1.77], [0.06, 3.6, -1.77, 0], [0.06, 3.6, 1.77, 0]]) g.add(box(w, 0.7, d, M.weiss, x, 6.6, z));
+    g.add(box(2.6, 0.5, 2.6, M.glas, 0, 8.4, 0));
+    // Radarmast am Ostgiebel bis über den First (vorn und hinten bleibt die Fassade frei)
+    g.add(cyl(0.16, 10.6, M.stein, 4.75, 0, 1.2, 6, 0.1));
+    for (let i = 0; i < 7; i++) {
+      const s = box(0.04, 0.04, 0.5, M.stein, 4.75, 1.2 + i * 1.4, 1.2);
+      s.rotation.y = i * 1.1;
+      g.add(s);
+    }
+    g.add(box(1.0, 0.12, 1.0, M.dach2, 4.75, 10.6, 1.2));
+    const radar = box(2.6, 0.22, 0.32, M.weiss, 4.75, 10.9, 1.2);
+    radar.userData.radar = true;
+    g.add(radar);
+    const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: '#ff5a4a' }));
+    lampe.position.set(4.75, 11.5, 1.2);
+    lampe.userData.blink = { mat: lampe.material, an: new THREE.Color('#ff5a4a'), aus: new THREE.Color('#5a1a16'), periode: 2.0 };
+    g.add(lampe);
+    for (const x of [-1.2, 1.2]) g.add(cyl(0.04, 2.4, M.weiss, x, 8.9, 1.1, 5));
+    return g;
+  },
+
   // Hafenbuero ab Stufe 5: Seitenfluegel nach Westen
   hafenbueroFluegel(M) {
     const g = BAU.hafenbuero(M);
@@ -548,6 +601,10 @@ const PLAN = [
     v: { 2: {}, 4: { opt: { anzahl: 4, versatz: 2.6 } } } },
   { id: 'hafenbuero',    name: 'Hafenbüro',         art: 'hafenbuero',    ab: 3, p: [6, -32], stil: 'backstein',
     v: { 3: {}, 5: { art: 'hafenbueroFluegel' }, 6: { art: 'hafenamt' } } },
+  // Bürostufen 2 und 4 mit eigenem Bild (W2-18): Kassenautomat neben dem Hafenmeister, Leitstelle auf dem Hafenbüro
+  // (gleiche Lage wie das Büro). Ab Stufe 6 steht das Hafenamt mit eigenem Lotsenturm, die Leitstelle wohnt darin.
+  { id: 'kassenautomat', name: 'Kassenautomat',     art: 'kassenautomat', ab: 2, p: { 2: [-84, -18], 3: [-84, -26] }, stil: 'weiss' },
+  { id: 'leitstelle',    name: 'Hafenleitstelle',   art: 'leitstelle',    ab: 4, bis: 5, p: [6, -32], stil: 'backstein', pick: 'hafenbuero' },
   { id: 'sanitaer',      name: 'Sanitärgebäude',    art: 'sanitaer',      ab: 3, p: [-60, -54], stil: 'falurot' },
   // Neue Wünsche (P31): WLAN-Mast am Hafenbüro, Waschhaus und Waschsalon beim Sanitärgebäude
   { id: 'wlan-mast',     name: 'WLAN-Mast',         art: 'funkmast',      ab: 3, p: [24, -26], stil: 'weiss' },
@@ -605,7 +662,7 @@ function lageInStufe(p, stufe) {
 
 // Gebaeude, die erst mit dem Kauf einer Versorgungsstufe (sim.js facilities, office) entstehen.
 // Stufen und Namen aus data/economy.js: wc 1 Toilettenhaeuschen, 3 Sanitaergebaeude; dusche 1;
-// essen 1 Kiosk, 3 Hafenrestaurant; Hafenbuero 1 Hafenmeister, 2 Hafenbuero.
+// essen 1 Kiosk, 3 Hafenrestaurant; Hafenbuero 1 Hafenmeister, 2 Kassenautomat, 3 Hafenbuero, 4 Leitstelle.
 const KAUF = {
   toilette: { art: 'wc', stufe: 1 },
   sanitaer: { art: 'wc', stufe: 3 },
@@ -613,7 +670,9 @@ const KAUF = {
   kiosk: { art: 'essen', stufe: 1 },
   restaurant: { art: 'essen', stufe: 3 },
   hafenmeister: { art: 'office', stufe: 1 },
+  kassenautomat: { art: 'office', stufe: 2 },
   hafenbuero: { art: 'office', stufe: 3 },
+  leitstelle: { art: 'office', stufe: 4 },
   'wlan-mast': { art: 'wlan', stufe: 1 },
   waschhaus: { art: 'waesche', stufe: 1 },
   waschsalon: { art: 'waesche', stufe: 2 },
@@ -645,12 +704,13 @@ export function init(game) {
     const stil = e.stil ?? STIL_FOLGE[i % STIL_FOLGE.length];
     const mesh = new THREE.Group();
     mesh.name = e.id;
-    mesh.userData.pick = { type: 'building', id: e.id };
+    // pick: Antippen zählt als ein anderes Gebäude (Leitstelle auf dem Dach = Hafenbüro: Gästebuch, Hafenhorn)
+    mesh.userData.pick = { type: 'building', id: e.pick ?? e.id };
     const stufenV = e.v ?? { [e.ab]: {} };
     const modelle = Object.entries(stufenV).map(([ab, v]) => {
       const m = BAU[v.art ?? e.art](SM[stil], v.opt ?? e.opt ?? {});
       m.name = `${e.id}-${v.art ?? e.art}`;
-      m.userData.pick = { type: 'building', id: e.id };
+      m.userData.pick = { type: 'building', id: e.pick ?? e.id };
       return { ab: Number(ab), art: v.art ?? e.art, m };
     }).sort((a, b) => a.ab - b.ab);
     mesh.add(modelle[0].m);
@@ -693,12 +753,14 @@ export function init(game) {
   }
 
   // Versorgungsgebaeude stehen erst, wenn der Spieler sie gekauft hat (Bauen, ui/bauen/).
-  // Ansicht mit ?stufe=n (ohne Kaufen) zeigt alles, was zur Stufe gehoert.
+  // Ansicht mit ?stufe=n (ohne Kaufen) zeigt alles, was zur Stufe gehoert, ausser den Buero-Gebaeuden: Die stehen
+  // nur mit gekaufter Buerostufe (W2-18, Welle 1 buero C5), sonst zeigen Pruefbilder ein Buero samt Tresor, das es
+  // im Spielstand nicht gibt. ?buero=n setzt die Buerostufe im Testmodus (regeln/ausbau.js applyTestStage).
   const ansicht = new URLSearchParams(location.search).has('stufe');
   function gekauft(it) {
     const k = KAUF[it.id];
     const st = game.sim?.state;
-    if (!k || ansicht || !st) return true;
+    if (!k || !st || (ansicht && k.art !== 'office')) return true;
     const stand = k.art === 'office' ? st.office : st.facilities?.[k.art];
     return (stand || 0) >= k.stufe;
   }
