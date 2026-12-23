@@ -29,6 +29,8 @@ import { HAFEN } from '../data/harbor.js';
 import { ECONOMY } from '../data/economy.js';
 import { region as regionNach } from './landschaft/regionen.js';
 import { bildStufe } from '../data/stufen-grenzen.js';
+import { stufe0Standard } from '../features/anfang-regeln.js';
+import { hasSave } from '../save/storage.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 // Plätze nach id (HAFEN.plaetze wird beim Stegbild neu gesetzt, darum erst beim Aufruf lesen)
@@ -420,7 +422,10 @@ export function init(game) {
     // Bojenfeld (P36): Lage hängt vom Gelände ab (neues Spiel auf anderer Küste)
     const bf = HAFEN.plaetze.find((p) => p.art === 'boje')?.lage?.[s]?.slice(0, 2).join(',') ?? '-';
     // Stufe 0 (P98): Steg A steht so weit, wie Planken liegen ({ steg, bis } in Planeinheiten entlang der Linie)
-    const planken = z ? game.anfang?.stegBis?.() ?? null : null;
+    // Vor den Spielregeln (bridge.js lädt erst die Bootstypen, der Überblick fliegt schon): ein neues Spiel ohne
+    // Spielstand beginnt in Stufe 0 am leeren Strand, also noch keinen Steg A zeigen (Welle 1, Stufe 0/1 F4)
+    const neuAmStrand = !z && !ansichtStufe && !game.sim?.state && stufe0Standard() && !hasSave();
+    const planken = z ? game.anfang?.stegBis?.() ?? null : neuAmStrand ? { steg: 'A', bis: 0 } : null;
     const sig = s + '|' + bf + '|' + hoch() + '|' + (planken ? `${planken.steg}${planken.bis.toFixed(2)}|` : '') + (z ? Object.keys(z.state.buildings).filter((k) => z.state.buildings[k]).sort().join(',') + '|' + [...z.offen.keys()].sort().join(',') : 'alles|' + doppel);
     if (sig === signatur && gruppe) return;
     signatur = sig;

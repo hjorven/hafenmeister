@@ -9,3 +9,4 @@ datum: 23.12.2026
 - Preisschilder gibt es nur für den offenen Reiter und nah an ihrem Bauplatz.
 - "Jetzt ausbauen" im Zielbrett öffnet direkt den Ausbau, ein Doppelklick auf "Bauen" nimmt den Kauf nicht mehr zurück.
 - Verständlichere Texte: Gesamtpreis bei Bauabschnitten, "braucht Räucherei", Baggern mit einer Zahl je Satz, Steg-Erweiterungen erst nach dem Steg.
+- Beim allerersten Start zeigt der Überblick den leeren Strand von Stufe 0 und nicht mehr schon den fertigen Steg.
