@@ -815,7 +815,7 @@ Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, 
 | P116 | Engstellen ohne Verkeilen (W2-09) | Zyklen in der Vorfahrt lösen, Durchstich-Ampel, eine Boje je Boot, Bodden und Küste 13/15 ohne Stapel, Großschiffe draußen in Marschfahrt | P111, P109, P110 |  |
 | P117 | Wege nie über Land (W2-10) | Tagestörn nicht über den Kai, K02 nicht rückwärts über Land, Großschiffe nicht durch das Ankerfeld, keine Abkürzung über die Mole | P109, P110 (K02-Teil nach P116) |  |
 | P118 | Großschiffe und Besucher kommen richtig an (W2-11) | Königsyacht nicht auf belegtem Ehrenplatz, fest erst am Platz, kein Stau nach Winter und Sturm, Seenotretter bis an den Platz | P117 |  |
-| P119 | Große Ankünfte zum Mitfahren (W2-12) | Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn | P118, P121 |  |
+| P119 | Große Ankünfte zum Mitfahren (W2-12) | Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn | P118, P121 | erledigt (PR 609) |
 | P120 | Startansicht und gewähltes Boot im Bild (W2-13) | Hafen in der Startansicht auf Handy, Tablet und ab Stufe 7 sichtbar, gewähltes Boot nie unter Karte oder Statuszeile | P109, P110 |  |
 | P121 | Kamera-Gesten und Kamerafahrten (W2-14) | Doppeltipp ohne Pumpen, Rückfahrt überschreibt keine Eingabe, Drehen ohne Überschießen, Nah beim Anlegen bis fest, Rundflug über dem Hafen | P120 |  |
 | P122 | Baumenü auf Handy und Tablet lesbar (W2-15) | Liste am Handy und Tablet lesbar, wischbare Reiter, Bestätigen sichtbar, Nachrüstungen je Steg gebündelt, Rat mit richtiger Bootsgröße | P109, P110 |  |
