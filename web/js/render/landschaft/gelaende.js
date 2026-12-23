@@ -373,9 +373,17 @@ function polyAbstand(px, py, poly) {
   return inPoly(px, py, poly) ? -d : d;
 }
 
+/** Punkt weiter als `rand` vom Umriss des Polygons: Baggern ändert dort nichts. */
+const _bb = new WeakMap();
+function weitWeg(px, py, poly, r) {
+  let b = _bb.get(poly);
+  if (!b) _bb.set(poly, b = [0, 1].map((i) => Math.min(...poly.map((p) => p[i]))).concat([0, 1].map((i) => Math.max(...poly.map((p) => p[i])))));
+  return px < b[0] - r || px > b[2] + r || py < b[1] - r || py > b[3] + r;
+}
+
 /** Baggert weich aus: Ziel-Tiefe innen, sanfte Böschung über `rand` Planeinheiten nach außen. */
 function baggern(h, px, py, poly, tiefe, rand = 10) {
-  if (h >= 0) return h;
+  if (h >= 0 || weitWeg(px, py, poly, rand)) return h;
   const k = smooth(rand, 0, polyAbstand(px, py, poly));
   return k > 0 ? Math.min(h, h + (-tiefe - h) * k) : h;
 }
@@ -386,6 +394,7 @@ function baggern(h, px, py, poly, tiefe, rand = 10) {
  */
 function graben(h, px, py, poly, tiefe, rand = 10, kante = 7) {
   if (h < 0) return baggern(h, px, py, poly, tiefe, rand);
+  if (weitWeg(px, py, poly, 0)) return h;
   const d = polyAbstand(px, py, poly);
   if (d >= 0) return h;
   return Math.min(h, -tiefe * smooth(0, kante, -d) - 0.3);
@@ -488,7 +497,7 @@ function pflichtAbstand(px, py, N) {
   return Math.min(wasserBedarf(px, py), seeAbstand(px, py, N), abstandZuLinie(px, py, N.route.punkte) - N.route.halb);
 }
 
-function abstandZuLinie(px, py, pts) {
+export function abstandZuLinie(px, py, pts) {
   let best = Infinity;
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
@@ -727,10 +736,8 @@ export function punkt(px, py, stufe, region) {
       if (stufe < 5) h = graben(h, px, py, RINNE34, 4.4, 6);
     }
     if (vorher >= 0 && h < 0) typ = 'wasser';
-    // Kaifläche reicht bis y 4 an die Kaimauer heran (terrain.js baueKaimauern, Mauer bei y 6). Vorher endete sie
-    // an der alten Uferlinie (stegUfer, y -7 bis 4): Die Wurzeln von Steg A und B (y 2) hingen im Wasser (Hinweis
-    // W2-07, Welle 1 menschen A1). Nicht bis y 6, sonst laufen schräge Boxgassen der Stegbilder 4, 7 und 8 auf
-    // Land (tools/stegbilder/erzeugen.mjs --pruefen). Lücke für die Slipanlage wie bei der Mauer.
+    // Kaifläche bis y 4 an die Kaimauer (y 6), sonst hingen die Wurzeln von Steg A und B (y 2) im Wasser (W2-07).
+    // Nicht bis y 6: schräge Boxgassen der Stegbilder 4, 7, 8 lägen an Land. Lücke für die Slipanlage.
     if (py > 0 && py <= KAI_FUELLUNG_Y && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && !(px > SLIP.x0 && px < SLIP.x1)) {
       h = 1.2; typ = 'pflaster';
     }

@@ -5,7 +5,7 @@
 import { natur, beiFormwechsel } from './formen.js';
 import { STRASSE_Y } from './natur.js';
 import { region as regionNach } from './regionen.js';
-import { punkt, landstrasse, flaechenCache, PLAN_M } from './gelaende.js';
+import { punkt, landstrasse, flaechenCache, PLAN_M, molenRoh, strasseNehrung, abstandZuLinie } from './gelaende.js';
 
 /**
  * Durchlässe: Schneidet ein Bauwerk (Kai, Straßendamm, Wall, Aufschüttung) Wasser ab, das vor dem Bau mit der
@@ -18,7 +18,8 @@ const DURCHLASS = { halb: 6, tiefe: 0.35, maxLaenge: 72, rohrLaenge: 200, G: 8, 
 /** Hier entsteht kein Durchlass, solange es einen anderen Weg gibt: Läden (Stufe 7), Werft (Stufe 9). */
 const DURCHLASS_MEIDEN = [{ ab: 7, x0: 270, x1: 324, y0: -52, y1: -4 }, { ab: 9, x0: 352, x1: 440, y0: 150, y1: 210 }];
 const _durch = new Map(), _rohre = new Map();
-beiFormwechsel(() => { _durch.clear(); _rohre.clear(); });
+let _vorherCache = null;
+beiFormwechsel(() => { _durch.clear(); _rohre.clear(); _vorherCache = null; });
 let _ohneDurchlass = false;
 /** Rechnet der Planer gerade (punkt ohne Durchlässe)? */
 export function durchlassAus() { return _ohneDurchlass; }
@@ -29,10 +30,14 @@ export function durchlassAus() { return _ohneDurchlass; }
  *   lauf: Linie quer durch das Bauwerk (vom abgeschnittenen Wasser zur See), Planeinheiten; ueber: was darüber liegt
  *   ('mole' Wall oder Mole, 'weg' Straße oder Damm, 'kai' Kai oder Promenade)
  */
-export function durchlaesse(stufe) {
+/** Jede Stufe plant für sich (geteilte Stufen verpassten Fälle, Küste 2 Seed 11 Stufe 2). */
+const planStufe = (stufe) => stufe;
+
+export function durchlaesse(stufeGefragt) {
   // Lage hängt nur von Küste und Stufe ab, nicht vom Revier (gerechnet mit der Ostsee): so kennen alle, die
   // molen(stufe) ohne Revier fragen (Wind, Fahrwasser, Hafensignal), dieselben Lücken
   const region = regionNach('ostsee');
+  const stufe = planStufe(stufeGefragt);
   const key = stufe;
   if (_durch.has(key)) return _durch.get(key);
   _durch.set(key, []);
@@ -43,16 +48,52 @@ export function durchlaesse(stufe) {
   const { G, x0, y0 } = DURCHLASS;
   const nx = Math.round((DURCHLASS.x1 - x0) / G), ny = Math.round((DURCHLASS.y1 - y0) / G), n = nx * ny;
   const nass = new Uint8Array(n), war = new Uint8Array(n), see = new Uint8Array(n), seeVorher = new Uint8Array(n), typen = new Array(n);
+  // Wasser vor dem Bau (Natur ohne Straße und Dämme) hängt nicht an der Stufe: einmal je Küste
+  if (!_vorherCache) {
+    const w = new Uint8Array(n), sv = new Uint8Array(n), u = new Uint8Array(n);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, px = x0 + (i + 0.5) * G, py = y0 + (j + 0.5) * G;
+      w[k] = vorher(px, py) < 0 ? 1 : 0;
+      sv[k] = w[k] && N.probe(px, py).offenAbstand < 1 ? 1 : 0;   // offene See der Natur, vor dem Bau
+    }
+    // Das ganze Gelände (punkt) für alles Wasser der Natur und dort an Land, wo Bauen etwas ändern kann: nahe am
+    // natürlichen Ufer (Kai, Becken), an Molen und Wällen, an Dämmen und an der Landstraße. Tief im Land bleibt es
+    // Land, wie die Natur es hat (spart in Tests mit vielen Küsten viel Rechenzeit).
+    const R = 3;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i;
+      if ((i + 1 < nx && w[k] !== w[k + 1]) || (j + 1 < ny && w[k] !== w[k + nx])) {
+        for (let b = Math.max(0, j - R); b <= Math.min(ny - 1, j + R + 1); b++) for (let a = Math.max(0, i - R); a <= Math.min(nx - 1, i + R + 1); a++) u[b * nx + a] = 1;
+      }
+    }
+    _vorherCache = { war: w, seeVorher: sv, ufer: u, fest: new Uint8Array(n), nass: new Uint8Array(n), see: new Uint8Array(n), typ: new Array(n) };
+  }
+  war.set(_vorherCache.war); seeVorher.set(_vorherCache.seeVorher);
+  const ufer = _vorherCache.ufer, C = _vorherCache;
+  const linien = [...molenRoh(stufe).map((m) => m.punkte), ...(stufe >= 5 ? [strasseNehrung().punkte] : []), ...(N.landweg ? [N.landweg.punkte] : [])]
+    .map((pts) => ({ pts, bb: [Math.min(...pts.map((p) => p[0])) - 24, Math.min(...pts.map((p) => p[1])) - 24, Math.max(...pts.map((p) => p[0])) + 24, Math.max(...pts.map((p) => p[1])) + 24] }));
+  const nahLinie = (px, py) => linien.some(({ pts, bb }) => px >= bb[0] && px <= bb[2] && py >= bb[1] && py <= bb[3] && abstandZuLinie(px, py, pts) < 24);
   _ohneDurchlass = true;
   try {
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const k = j * nx + i, px = x0 + (i + 0.5) * G, py = y0 + (j + 0.5) * G;
-      const q = punkt(px, py, stufe, region);
-      nass[k] = q.h < 0 ? 1 : 0;
-      typen[k] = q.typ;
-      war[k] = vorher(px, py) < 0 ? 1 : 0;
-      see[k] = q.h < 0 && q.see > 0.98 ? 1 : 0;   // offene See jetzt, wie im Prüfwerkzeug (tools/kuesten/daemme-pruefen.mjs)
-      seeVorher[k] = war[k] && N.probe(px, py).offenAbstand < 1 ? 1 : 0;   // offene See der Natur, vor dem Bau
+      const genau = war[k] || ufer[k] || Math.abs(py - STRASSE_Y) < 32 || nahLinie(px, py);
+      // Außerhalb der Bauzone hängt das Gelände nicht von der Stufe ab (gemessen auf allen 15 Küsten, Stufe 0 bis 9:
+      // Unterschiede nur in x -412..500, y -108..324): einmal je Küste rechnen, für alle Stufen merken
+      const ausZone = px < -440 || px > 530 || py < -140 || py > 360;
+      if (genau && ausZone && C.fest[k] && !nahLinie(px, py)) {
+        nass[k] = C.nass[k]; typen[k] = C.typ[k]; see[k] = C.see[k];
+      } else if (genau) {
+        const q = punkt(px, py, stufe, region);
+        nass[k] = q.h < 0 ? 1 : 0;
+        typen[k] = q.typ;
+        see[k] = q.h < 0 && q.see > 0.98 ? 1 : 0;   // offene See jetzt, wie im Prüfwerkzeug (tools/kuesten/daemme-pruefen.mjs)
+        if (ausZone && !nahLinie(px, py)) { C.fest[k] = 1; C.nass[k] = nass[k]; C.typ[k] = typen[k]; C.see[k] = see[k]; }
+      } else {
+        nass[k] = war[k];
+        typen[k] = war[k] ? 'wasser' : 'gras';
+        see[k] = war[k] && N.probe(px, py).offenAbstand < 4 ? 1 : 0;
+      }
     }
   } finally { _ohneDurchlass = false; }
   const NB = [1, -1, nx, -nx];
@@ -181,7 +222,7 @@ export function durchlaesse(stufe) {
  */
 export function rohrDurchlaesse(stufe) {
   durchlaesse(stufe);
-  return _rohre.get(stufe) ?? [];
+  return _rohre.get(planStufe(stufe)) ?? [];
 }
 
 /**
