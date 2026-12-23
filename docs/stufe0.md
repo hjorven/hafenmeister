@@ -32,7 +32,7 @@ Nach Stufe 0: Der Bollerwagen bleibt das Hafenbüro, bis die Bude des Hafenmeist
 
 ## Geld bei Stufe 1 (W2-19, wirtschaft C2)
 
-Die Regeln enden bei rund 140 bis 150 € (`balance.mjs --stufe0`). Stufe 1 bietet Haken (80 €), Bootsverleih (70 €), Bäcker (35 €) und den Ausbau (140 €), zusammen rund 360 €: Mit dem Geld aus Stufe 0 muss man also wählen, was zuerst kommt. Im Browser kamen bis 316 € zusammen, weil Tagesziele und Fotoaufträge in Stufe 0 Stufe-1-Beträge zahlen; das ändert W2-26 (Stufe-0-Beträge). Höhere Preise für Box oder Laden ändern das Endgeld kaum (gemessen: Box 18 € ergibt 167/135 €, Box 22 € ergibt 153/139 €), weil Stufe 0 über die Gäste endet und länger dauert; darum bleiben die Zahlen. Die Anfahrtszeit der 3D-Ansicht rechnet `balance.mjs --stufe0` noch nicht mit (wirtschaft C3, Datei gehört W2-25).
+Die Regeln enden bei rund 150 bis 160 € (`balance.mjs --stufe0`, 23.12.2026: 161 € geschickt, 153 € gemütlich). Stufe 1 bietet Haken (80 €), Bootsverleih (70 €), Bäcker (35 €) und den Ausbau (140 €), zusammen rund 360 €: Mit dem Geld aus Stufe 0 muss man also wählen, was zuerst kommt. Im Browser kamen bis 316 € zusammen, weil Tagesziele und Fotoaufträge in Stufe 0 Stufe-1-Beträge zahlen; das ändert W2-26 (Stufe-0-Beträge). Höhere Preise für Box oder Laden ändern das Endgeld kaum (gemessen: Box 18 € ergibt 167/135 €, Box 22 € ergibt 153/139 €), weil Stufe 0 über die Gäste endet und länger dauert; darum bleiben die Zahlen. Die Anfahrtszeit der 3D-Ansicht rechnet `balance.mjs --stufe0` noch nicht mit (wirtschaft C3, Datei gehört W2-25).
 
 ## Wer Stufe 0 bekommt
 
@@ -57,10 +57,10 @@ Die Regeln enden bei rund 140 bis 150 € (`balance.mjs --stufe0`). Stufe 1 biet
 
 | Spielertyp | erster Euro | erste Box | alle Boxen | Stufe 0 fertig (Median) | 90 % fertig bis | Tage ohne Kauf |
 |---|---|---|---|---|---|---|
-| geschickt | 31 s | 4 min | 9 min | 20 min | 25 min | 1 |
-| gemütlich | 56 s | 7 min | 13 min | 25 min | 29 min | 1 |
+| geschickt | 31 s | 4 min | 9 min | 22 min | 25 min | 1 |
+| gemütlich | 56 s | 7 min | 13 min | 25 min | 30 min | 1 |
 
-Niemand wird weggeschickt; bei Stufe 1 hat man 90 bis 150 €. `node tools/balance.mjs --pruefen` prüft die Zahlen von `anfang`.
+Niemand wird weggeschickt; bei Stufe 1 hat man rund 150 bis 160 € (Stand 23.12.2026 nach W2-19: eine Box, deren Gast noch ablegt, zählt als belegt, darum gut eine Minute länger). `node tools/balance.mjs --pruefen` prüft die Zahlen von `anfang`.
 
 ## Bewusst nicht (noch) gemacht
 
