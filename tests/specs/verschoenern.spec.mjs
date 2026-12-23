@@ -32,11 +32,16 @@ test('Deko: Bänke mit Vorschau kaufen, Rückgängig, Anstrich mit Farbe', async
   await expect(page.locator('#card.bau-karte')).toBeVisible();
   const deko = page.locator('#card .bau-tab', { hasText: 'Deko' });
   await expect(deko).toBeVisible();
-  // Alle fünf Reiter liegen ganz auf dem Bildschirm, keiner wird abgeschnitten
-  const tabs = await page.$$eval('#card .bau-tab', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, voll: e.scrollWidth <= e.clientWidth + 1 }; }));
-  const vw = page.viewportSize().width;
-  for (const t of tabs) { expect(t.l).toBeGreaterThanOrEqual(0); expect(t.r).toBeLessThanOrEqual(vw + 1); expect(t.voll).toBe(true); }
+  // Die fünf Reiter stehen in einer wischbaren Zeile (W2-15), keiner ist in sich abgeschnitten
+  const tabs = await page.$$eval('#card .bau-tab', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { oben: Math.round(r.top), voll: e.scrollWidth <= e.clientWidth + 1 }; }));
+  expect(new Set(tabs.map((t) => t.oben)).size, 'Reiter in einer Zeile').toBe(1);
+  for (const t of tabs) expect(t.voll).toBe(true);
   await press(deko, testInfo);
+  // Der gewählte Reiter rollt ganz ins Bild
+  const vw = page.viewportSize().width;
+  const d = await page.locator('#card .bau-tab[aria-selected="true"]').boundingBox();
+  expect(d.x).toBeGreaterThanOrEqual(0);
+  expect(d.x + d.width).toBeLessThanOrEqual(vw + 1);
   const zeile = page.locator('#card .bau-zeile[data-bau="deko:baenke"]');
   await expect(zeile).toBeVisible();
   await expect(page.locator('#card .bau-zeile[data-bau="deko:anstrich"]')).toBeVisible();
