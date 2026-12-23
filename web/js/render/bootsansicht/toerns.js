@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { bootMass, befahrbar } from '../../world/fahrwasser.js';
 import { welt } from './wartebojen.js';
+import { kreuzPunkte } from '../segeln.js';
 
 export function toerns(v) {
   const { game, boats, stufe, windFrom, topMat } = v;
@@ -109,20 +110,21 @@ export function toerns(v) {
       g.rotation.z = Math.cos(t * 1.0 + ph) * 0.06;
     }
   });
-  // Kurs eines Teilnehmers: von der Startlinie im Zickzack (Kreuzen) zur Luvtonne, vor dem Wind zur
-  // Leetonne, noch einmal hinauf und zurueck ins Ziel. Jedes Boot kreuzt etwas anders (nr).
+  // Kurs eines Teilnehmers: von der Startlinie in Schlaegen (Kreuzen, 47 Grad zum Wind, W2-37) zur Luvtonne,
+  // vor dem Wind zur Leetonne, noch einmal hinauf und zurueck ins Ziel. Jedes Boot kreuzt etwas anders (nr):
+  // erster Schlag auf Steuerbord- oder Backbordbug, kurze oder lange Schlaege.
   function regattaKurs(b, nr) {
     const k = karteJetzt();
     const seite = nr % 2 ? 1 : -1;
-    const breite = b.L * (0.22 + (nr % 3) * 0.06);
     const um = (p, f) => ({ x: p.x + b.quer.x * f, z: p.z + b.quer.z * f });
     const kreuz = (von, nach) => {
-      const pts = [];
-      for (const [a, s2] of [[0.3, 1], [0.6, -1], [0.85, 1]]) {
-        const q = um({ x: von.x + (nach.x - von.x) * a, z: von.z + (nach.z - von.z) * a }, seite * s2 * breite);
-        if (befahrbar(k, q.x, q.z, 3, 2)) pts.push(q);
+      // Schlaege nur ueber freies Wasser; sonst kuerzere Schlaege, zuletzt ohne die Wendepunkte
+      const w = windFrom();
+      for (const f of [0.45 + (nr % 3) * 0.12, 0.3, 0.2]) {
+        const pts = kreuzPunkte(von, nach, w, b.L * f, seite).slice(0, -1);
+        if (pts.every((q) => befahrbar(k, q.x, q.z, 3, 2))) return pts;
       }
-      return pts;
+      return [];
     };
     // Tonne auf der richtigen Seite runden: etwas aussen herum
     const rundeLuv = [um(b.luv, -seite * 6), { x: b.luv.x + b.luvR.x * 7, z: b.luv.z + b.luvR.z * 7 }, um(b.luv, seite * 6)];
@@ -228,7 +230,7 @@ export function toerns(v) {
             (regatta.ziel ||= []).includes(id) || regatta.ziel.push(id);
             if (regatta.ziel.length === 1 && regattaImBild(regatta)) game.emit('horn', { groesse: 'M', stoesse: 2 });
             // im Ziel: kreuzt gemuetlich hinter der Linie, bis es heimgeht
-            e.anim.hold(vorStart, { radius: 10 + (nr % 4) * 5, speed: e.anim.cfg.cruise * 0.5, sails: true, state: 'sailing' });
+            e.anim.hold(vorStart, { radius: 10 + (nr % 4) * 5, speed: e.anim.cfg.cruise * 0.5, sails: true, state: 'sailing', runde: true });
           });
         } });
         return;
@@ -237,7 +239,8 @@ export function toerns(v) {
       // jedes Boot auf einem eigenen Kreis, damit sich die Runden nicht kreuzen
       // Kreis nur so gross, wie freies Wasser um den Punkt ist
       const rad = Math.max(8, Math.min(kreis, runde.frei - bootMass(e.anim.info).r - 2));
-      e.anim.hold(ziel, { radius: rad, speed: e.anim.cfg.cruise * 0.7, sails: segel, state: 'sailing' });
+      // Segelboote: Runde mit dem Wind (hinauf kreuzen, raumschots zurueck, W2-37), Motorboote im Kreis
+      e.anim.hold(ziel, { radius: rad, speed: e.anim.cfg.cruise * 0.7, sails: segel, state: 'sailing', runde: segel });
     });
   });
 

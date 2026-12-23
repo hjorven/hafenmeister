@@ -7,7 +7,8 @@
 // Kommt ein anderes Boot in den Weg (z. B. ein Gast auf dem Weg zur Boje), hält das vorbeifahrende
 // Boot an und wartet. Vorbeifahrende Boote sind nicht antippbar und zählen nicht in den Spielregeln.
 //
-// Bewegung, Kielwasser, Krängung und Segel kommen aus boat-anim.js (addBoat, sailTo).
+// Bewegung, Kielwasser, Krängung und Segel kommen aus boat-anim.js (addBoat, sailTo). Segler kreuzen
+// gegen den Wind (kreuzen: true, W2-37), statt mit vollen Segeln genau in den Wind zu fahren.
 // Modelle kommen aus game.boatTypes (s, m, l, xl, xxl), also aus den Dateien der Bootsgrößen.
 //
 // Schnittstelle: game.verkehr = { boote, stufe, bahnen(stufe) }   (zum Prüfen in der Konsole)
@@ -167,7 +168,7 @@ export function init(game) {
     const pts = rundenPunkte(r, b.inset + Math.random() * 2, winkelAuf(r, b.anim.x, b.anim.z));
     b.v = tempo(b.anim.info, b.modell) * (0.82 + Math.random() * 0.36);
     const n = 8 + Math.floor(Math.random() * (pts.length - 8));     // nur ein Stück der Runde, dann neu würfeln
-    b.anim.sailTo(pts.slice(0, n), { sails: b.anim.info.kind === 'sail', stop: false })
+    b.anim.sailTo(pts.slice(0, n), { sails: b.anim.info.kind === 'sail', stop: false, kreuzen: true })
       .then((ok) => {
         if (!ok) return;
         if (Math.random() < 0.25) { b.treibtBis = laufzeit + 8 + Math.random() * 20; b.anim.cfg.cruise = 0; }
@@ -243,7 +244,7 @@ export function init(game) {
     b.anim.place(p.x, p.z, Math.atan2(-dir.z, dir.x));
     b.anim.speed = b.v;
     boote.add(b);
-    b.anim.sailTo(weiter, { sails: b.anim.info.kind === 'sail', stop: false })
+    b.anim.sailTo(weiter, { sails: b.anim.info.kind === 'sail', stop: false, kreuzen: true })
       .then(() => { if (boote.has(b)) entferne(b); });
     return true;
   }
@@ -286,7 +287,7 @@ export function init(game) {
     b.anim.place(start.x, start.z, Math.atan2(dir[1], dir[0]));   // Plan y nach Norden = Welt -z
     b.anim.speed = b.v;
     boote.add(b);
-    b.anim.sailTo(weiter.map(([x, y]) => welt(x, y)), { sails: b.anim.info.kind === 'sail', stop: false })
+    b.anim.sailTo(weiter.map(([x, y]) => welt(x, y)), { sails: b.anim.info.kind === 'sail', stop: false, kreuzen: true })
       .then(() => { if (boote.has(b)) entferne(b); });
     return true;
   }

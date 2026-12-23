@@ -121,8 +121,9 @@ test('Einbau: boat-anim.js nutzt die Regeln, S-Boote überschreiben Baum, Fender
   assert.match(anim, /kraengungsFaktor\(rel\)/);
   assert.match(anim, /Math\.pow\(0\.9, Math\.max\(0, dt\) \* 60\)/, 'Drehrate je Zeit');
   assert.match(anim, /this\.segelRegeln\(dt\)/);
-  // nur Überfahrten mit Fahrweg oder von See: Regatta (sailTo ohne Weg) und Runden (hold) behalten Segel
-  assert.match(anim, /t instanceof PathTask && !!\(t\.opts\?\.route \|\| t\.opts\?\.see\)/);
+  // nur Überfahrten mit Fahrweg oder von See (seit W2-37 auch Kurse mit kreuzen): Regatta (sailTo ohne Weg)
+  // und Runden (hold) behalten Segel
+  assert.match(anim, /t instanceof PathTask && !!\(t\.opts\?\.route \|\| t\.opts\?\.see \|\| t\.opts\?\.kreuzen\)/);
   assert.match(anim, /gemeinsam: true/);
   const s = readFileSync(new URL('../web/js/render/boats/s.js', import.meta.url), 'utf8');
   const fn = s.slice(s.indexOf('export function animateBoat'));
