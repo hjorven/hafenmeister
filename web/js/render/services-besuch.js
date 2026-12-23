@@ -494,6 +494,12 @@ export function initBesuche(game, services) {
     // Wartebojen und Ankerplaetze (dort liegen wartende Boote)
     const wp = game.landscape?.warteplaetze ?? {};
     const bojen = [...(wp.bojen ?? []), ...(wp.ankerplaetze ?? [])].map((q) => ({ x: q.x, z: q.z, r: (q.schwoikreisM ?? 4) + 2 }));
+    // Erster Durchgang: der Drehkreis bleibt ganz frei von Bojen und Ankerplaetzen, und auf der Fahrt wiegt
+    // jede gestreifte Boje 0,3 (hoechstens drei gelten noch als gut genug). Dort liegen Boote; ab Stufe 9
+    // drehte das Kreuzfahrtschiff sonst mitten in der Reede fuer grosse Gaeste und rammte die ankernden
+    // Boote (Welle 1, Kuesten 6-10 B1, auf allen Kuesten an derselben Stelle). Erst wenn es so gar keinen
+    // Weg gibt, wiegen sie wieder leicht (zweiter Durchgang, wie vorher).
+    let mitBojen = true;
     // Beruehrungen eines Rumpfs mit Mitte (cx, cz) und Kurs h: Land, Steg/Platz (ausser dem eigenen), Bojen
     const rumpf = (cx, cz, h, bisEins = false) => {
       const ux = Math.cos(h), uz = -Math.sin(h);
@@ -502,7 +508,7 @@ export function initBesuche(game, services) {
         const dx = q.x - cx, dz = q.z - cz;
         // Bojen wiegen leicht und sperren die Verholstrecke nicht (29.11.: an Kueste 9 liegen die Wartebojen
         // genau dort, wo das Kreuzfahrtschiff hinter der Pierspitze drehen kann); jeder Stegkontakt wiegt mehr
-        if (Math.abs(dx * ux + dz * uz) < L / 2 + q.r && Math.abs(-dx * uz + dz * ux) < B / 2 + q.r) n += 0.02;
+        if (Math.abs(dx * ux + dz * uz) < L / 2 + q.r && Math.abs(-dx * uz + dz * ux) < B / 2 + q.r) n += mitBojen ? 0.3 : 0.02;
       }
       for (let u = -L / 2; u <= L / 2 + 0.01; u += du) for (let v = -B / 2; v <= B / 2 + 0.01; v += dv) {
         const x = cx + ux * u - uz * v, z = cz + uz * u + ux * v;
@@ -520,6 +526,7 @@ export function initBesuche(game, services) {
     // ausserhalb wuerde ueber eine Pier am Kartenrand drehen), daher den Kreis selbst pruefen
     const kreisFrei = (cx, cz) => {
       if (fw.freiRadius(cx, cz, tief) < R) return false;
+      if (mitBojen && bojen.some((q) => Math.hypot(q.x - cx, q.z - cz) < R + q.r)) return false;
       for (let x = cx - R; x <= cx + R; x += 3) for (let z = cz - R; z <= cz + R; z += 3) {
         if ((x - cx) ** 2 + (z - cz) ** 2 > R * R) continue;
         const c = zelle(x, z);
@@ -582,28 +589,32 @@ export function initBesuche(game, services) {
       return an;
     };
     let best = null;
-    // a) Drehkreis bei p
-    let n = 0;
-    for (const c of kand) {
-      if (n >= 400) break;
-      if (c.dd > 300) break;
-      if (!kreisFrei(c.x, c.z)) continue;
-      n++;
-      const vor = verholStrecke(c);
-      if (!vor) continue;
-      const draussen = fw.seeWeg({ x: c.x, z: c.z }, opt);
-      if (!draussen?.length) continue;
-      const weg = [start.clone(), ...vor.map(V), V(c), ...draussen.map(V)];
-      weg._verholen = true;
-      weg._wenden = [vor.length];
-      // nach dem Drehen noch eine Schiffslaenge auf dem Weg nach See mitpruefen
-      let mC = 0;
-      for (let i = 1; i <= vor.length; i++) mC += weg[i].distanceTo(weg[i - 1]);
-      const an = fahrtKontakte(weg, mC + 1.5 * L, Math.min(1000, best?.an ?? 1000));
-      // nur Bojen gestreift (wiegen zusammen unter 1): gut genug, weitersuchen kostet zu viel Zeit
-      if (an < 1) return weg;
-      if (!best || an < best.an) best = { weg, an };
-      if (n >= 40) break;
+    // a) Drehkreis bei p (erst ohne Bojen und Ankerplaetze, dann mit leichten Bojen)
+    for (const durchgang of [true, false]) {
+      mitBojen = durchgang;
+      best = null;
+      let n = 0;
+      for (const c of kand) {
+        if (n >= 400) break;
+        if (c.dd > 300) break;
+        if (!kreisFrei(c.x, c.z)) continue;
+        n++;
+        const vor = verholStrecke(c);
+        if (!vor) continue;
+        const draussen = fw.seeWeg({ x: c.x, z: c.z }, opt);
+        if (!draussen?.length) continue;
+        const weg = [start.clone(), ...vor.map(V), V(c), ...draussen.map(V)];
+        weg._verholen = true;
+        weg._wenden = [vor.length];
+        // nach dem Drehen noch eine Schiffslaenge auf dem Weg nach See mitpruefen
+        let mC = 0;
+        for (let i = 1; i <= vor.length; i++) mC += weg[i].distanceTo(weg[i - 1]);
+        const an = fahrtKontakte(weg, mC + 1.5 * L, Math.min(1000, best?.an ?? 1000));
+        // nichts beruehrt (im zweiten Durchgang: nur Bojen gestreift, zusammen unter 1): gut genug
+        if (an < 1) return weg;
+        if (!best || an < best.an) best = { weg, an };
+        if (n >= 40) break;
+      }
     }
     // b) achteraus weiter bis zum Drehkreis draussen; jede Fahrt durchrechnen
     // Kandidaten: quer (ab vom Platz und zur Pier hin) und laengs (achteraus) versetzt, mit gleichem Kurs.
@@ -963,6 +974,64 @@ export function initBesuche(game, services) {
     return { id, modell: s.d.modell, l: s.l, b: s.b, posen, verholt: s.weg._verholen ? (s.weg._wenden?.length > 1 ? 'achteraus' : 'drehkreis') : null,
       weg: s.weg.map((p) => ({ x: p.x, z: p.z })), ankunft: s.ankunft.map((p) => ({ x: p.x, z: p.z })) };
   }));
+
+  // Flaeche, die die Besuchsschiffe der Stufe mit dem Rumpf ueberstreichen (Ein- und Auslaufen, Drehen):
+  // game.besuchsKorridor(x, z, r) ist true, wenn ein Kreis mit Radius r dort hineinragt. Ankerplaetze darin
+  // vergibt die Bootsansicht nicht (render/bootsansicht/liegeplaetze.js): Wo der Weg nicht ganz um die Reede
+  // herumfuehrt, liegt dann kein Boot im Weg (Welle 1, Kuesten 6-10 B1, Kuesten 1-5 B2).
+  // Je Stufe und Fahrwasserkarte neu, ein Schiff je Schritt im Spieltakt (ein Weg kostet bis rund eine
+  // Sekunde, liegt danach im Zwischenspeicher und wird beim Besuch nicht noch einmal gerechnet).
+  const KORRIDOR_ZELLE = 6;
+  const korridor = { k: null, st: -1, offen: [], zellen: new Set(), zuletzt: -1e9 };
+  function korridorAktuell() {
+    const k = game.fahrwasser?.karte, st = game.sim?.state?.stage ?? game.state?.stage ?? 0;
+    if (!k || (korridor.k === k && korridor.st === st)) return;
+    korridor.k = k; korridor.st = st; korridor.zellen = new Set();
+    korridor.offen = auftritteJetzt().flatMap(([id, a]) => a.schiffe.map((d) => ({ id, a, d })));
+  }
+  function korridorSchritt() {
+    const e = korridor.offen.shift();
+    if (!e) return;
+    try {
+      const [l, b] = e.d.masse ?? [30, 8];
+      const lk = THREE.MathUtils.degToRad(e.d.liegeKurs ?? 0);
+      const s = { d: e.d, l, b, ...wege(e.d, l, b), raus: e.d.raus ?? 'vorwaerts', rein: e.d.rein ?? 'vorwaerts', liegeKurs: lk, kurs: lk, t: 1 };
+      const n = Math.ceil(((e.a.fahrt ?? DAUER) * 300) / 2);
+      for (const [modus, von, bis] of [['rein', 1, 0], ['raus', 0, 1]]) {
+        s.modus = modus;
+        if (modus === 'raus') s.kurs = s.liegeKurs;
+        for (let i = 0; i <= n; i++) {
+          s.t = glatt(von + (bis - von) * i / n);
+          const q = pose(s, 2);
+          if (s.t >= 0.999) continue;
+          const fx = Math.cos(s.kurs), fz = -Math.sin(s.kurs);
+          for (let u = -l / 2; u <= l / 2 + 0.01; u += 4) for (let v = -b / 2; v <= b / 2 + 0.01; v += 3) {
+            korridor.zellen.add(`${Math.floor((q.x + fx * u + fz * v) / KORRIDOR_ZELLE)},${Math.floor((q.z + fz * u - fx * v) / KORRIDOR_ZELLE)}`);
+          }
+        }
+      }
+    } catch { /* ohne Weg kein Korridor fuer dieses Schiff */ }
+  }
+  game.besuchsKorridor = (x, z, r = 0) => {
+    korridorAktuell();
+    const n = Math.ceil(r / KORRIDOR_ZELLE);
+    const i0 = Math.floor(x / KORRIDOR_ZELLE), j0 = Math.floor(z / KORRIDOR_ZELLE);
+    for (let i = i0 - n; i <= i0 + n; i++) for (let j = j0 - n; j <= j0 + n; j++) {
+      const cx = (i + 0.5) * KORRIDOR_ZELLE, cz = (j + 0.5) * KORRIDOR_ZELLE;
+      if (Math.hypot(cx - x, cz - z) > r + KORRIDOR_ZELLE * 0.71) continue;
+      if (korridor.zellen.has(`${i},${j}`)) return true;
+    }
+    return false;
+  };
+  // Zum Pruefen: alles auf einmal rechnen (Tests, Werkzeuge)
+  game.besuchsKorridorFertig = () => { korridorAktuell(); while (korridor.offen.length) korridorSchritt(); return korridor.zellen.size; };
+  game.onTick(() => {
+    // hoechstens ein Schiff je halbe Sekunde (Echtzeit)
+    if (performance.now() - korridor.zuletzt < 500) return;
+    korridor.zuletzt = performance.now();
+    korridorAktuell();
+    korridorSchritt();
+  });
 
   game.onTick((dt) => {
     if (heute.tag !== (game.state?.tag ?? 1)) heute = besucheHeute();
