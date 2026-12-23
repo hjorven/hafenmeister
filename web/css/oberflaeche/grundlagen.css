@@ -53,6 +53,9 @@
   --hm-papier: #fffaf0;
   --hm-mulde: #e9dfca;
   --hm-meer: #23897d;
+  /* Text in Meergrün (Preise, "Als Nächstes", Zahl-Plaketten): eine Stufe dunkler als --hm-meer, damit er auf Papier
+   * und Weiß mindestens 4,5 : 1 hat (W2-23, Welle 1 barriere C5: vorher 3,7 bis 4,25 : 1). Flächen bleiben --hm-meer. */
+  --hm-preis: #1d6f66;
   --hm-koralle: #ee6454;
   --hm-gold: #f2c14e;
   --hm-pixel: "Pixelify Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

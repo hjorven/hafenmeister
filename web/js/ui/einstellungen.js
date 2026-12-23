@@ -13,7 +13,7 @@
 //   grafik                (keine)            Grafik-Stufe (P103): Akku sparen, Ausgewogen, Schön; ohne Wahl nach Gerät
 //                                            (render/grafik.js liest den Wert, auch schon vor dieser Tafel)
 //
-// Schnittstelle: game.einstellungen = { wert(name), setze(name, an), alle() }, Ereignis 'einstellungen' { name, an, alle }
+// Schnittstelle: game.einstellungen = { wert(name), setze(name, an), alle(), ruhigSelbst() }, Ereignis 'einstellungen' { name, an, alle }
 // Die Tafel öffnet ui/oberflaeche.js aus dem Menü (Eintrag "Einstellungen").
 
 import { autoGrafik, GRAFIK_STUFEN } from '../render/grafik-stufen.js';
@@ -52,15 +52,49 @@ export const WAHLEN = [
 const LANGSAM = 2.5;   // Faktor auf ECONOMY.warten.selbstEinfahrenNach (8 s -> 20 s)
 
 function lesen() {
-  try { return JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}') || {}; } catch { return {}; }
+  try {
+    const roh = JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}');
+    return roh && typeof roh === 'object' && !Array.isArray(roh) ? roh : {};
+  } catch { return {}; }
 }
-function schreiben(werte) {
-  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(werte)); } catch { /* privates Fenster: gilt nur bis zum Neuladen */ }
+
+// Gespeicherte Werte prüfen (Welle 1 barriere C3): Schalter zählen nur bei echtem true ("nein" ist kein An),
+// Wahlen nur mit einer Stufe, die es gibt (alte Stände, umbenannte Stufen). Alles andere fällt auf den
+// Grundwert zurück. 'ruhig' kommt nur mit, wenn der Spieler ihn selbst geschaltet hat (C2, siehe unten).
+export function pruefen(roh) {
+  const sauber = {};
+  for (const s of SCHALTER) if (typeof roh?.[s.name] === 'boolean') sauber[s.name] = roh[s.name];
+  for (const w of WAHLEN) {
+    const v = roh?.[w.name];
+    if (typeof v === 'string' && w.stufen.some(([id]) => id === v)) sauber[w.name] = v;
+  }
+  // Ältere Stände speicherten 'ruhig' immer mit, auch wenn er nur vom System übernommen war. Ohne Merker
+  // gilt so ein Wert nur, wenn er vom Systemwert abweicht (dann hat ihn der Spieler sicher selbst geschaltet).
+  if ('ruhig' in sauber && roh.ruhigSelbst !== true) sauber.ruhigUnsicher = true;
+  else if ('ruhig' in sauber) sauber.ruhigSelbst = true;
+  return sauber;
+}
+function schreiben(werte, ruhigSelbst) {
+  // 'ruhig' nur speichern, wenn der Spieler ihn selbst geschaltet hat (C2), mit Merker für spätere Starts
+  const { ruhig, ...rest } = werte;
+  const speichern = ruhigSelbst ? { ...rest, ruhig, ruhigSelbst: true } : rest;
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(speichern)); } catch { /* privates Fenster: gilt nur bis zum Neuladen */ }
 }
 
 export function initEinstellungen(game) {
   const systemRuhig = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const werte = { formen: false, ruhig: systemRuhig, gross: false, links: false, einfahren: 'normal', ankuenfte: 'kamera', nahAnlegen: 'gross', ...lesen() };
+  const gelesen = pruefen(lesen());
+  // 'ruhig' ohne eigene Wahl folgt dem System, bei jedem Start neu (C2): schaltet der Spieler das System später
+  // zurück, wird auch das Spiel wieder lebhaft. Ein alter, ungeprüft mitgespeicherter Wert gleich dem
+  // Systemwert zählt nicht als eigene Wahl.
+  let ruhigSelbst = !!gelesen.ruhigSelbst;
+  if (gelesen.ruhigUnsicher) {
+    ruhigSelbst = gelesen.ruhig !== systemRuhig;
+    if (!ruhigSelbst) delete gelesen.ruhig;
+  }
+  delete gelesen.ruhigSelbst;
+  delete gelesen.ruhigUnsicher;
+  const werte = { formen: false, ruhig: systemRuhig, gross: false, links: false, einfahren: 'normal', ankuenfte: 'kamera', nahAnlegen: 'gross', ...gelesen };
 
   // Selbst-Einfahren: Grundwert aus den Regeln merken, dann je nach Wahl verlängern oder abschalten
   let grundwert;
@@ -87,15 +121,18 @@ export function initEinstellungen(game) {
     wert: (name) => (name === 'grafik' ? (GRAFIK_STUFEN[werte.grafik] ? werte.grafik : autoGrafik())
       : WAHLEN.some((w) => w.name === name) ? werte[name] : !!werte[name]),
     alle: () => ({ ...werte }),
+    // true, wenn 'ruhig' selbst geschaltet ist; sonst folgt er dem System ("Bewegung reduzieren")
+    ruhigSelbst: () => ruhigSelbst,
     setze(name, an) {
       const wahl = WAHLEN.find((w) => w.name === name);
       if (wahl) {
         if (!wahl.stufen.some(([id]) => id === an)) return;
         werte[name] = an;
       } else if (SCHALTER.some((s) => s.name === name)) {
-        werte[name] = !!an;
+        werte[name] = an === true;
+        if (name === 'ruhig') ruhigSelbst = true;
       } else return;
-      schreiben(werte);
+      schreiben(werte, ruhigSelbst);
       anwenden();
       game.emit?.('einstellungen', { name, an: werte[name], alle: { ...werte } });
     },
