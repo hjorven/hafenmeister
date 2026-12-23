@@ -54,9 +54,26 @@ export function wasserstandBei(h, g = G) {
 /** Uhr des Spiels ohne die verlängerte Nacht des Spätankömmlings (P53). */
 const uhr = (state) => sim.displayClock(state);
 
-/** Wasserstand jetzt (ohne Tide 0). */
+/**
+ * Windstau (P89, W2-31): Am Sturmtag drückt der Nordwest das Wasser in die Bucht, es steht
+ * ECONOMY.ereignisse.sturm.windstau Meter höher, den ganzen Tag. Die Regeln rechnen damit (Zufahrt, Plate,
+ * Ablegen), das Bild gleitet hin (features/gezeiten.js). Woher der Sturm kommt: der Ereignisplan im
+ * Spielstand (state.modules.events, events/events.js), laufend oder angekündigt.
+ */
+export function windstau(state, tag = state?.day) {
+  if (!hatTide(state)) return 0;
+  const m = ECONOMY.ereignisse?.sturm?.windstau ?? 0;
+  const ev = state?.modules?.events;
+  if (!(m > 0) || !ev) return 0;
+  for (const x of [ev.current, ev.planned]) {
+    if (x?.id === 'sturm' && tag >= x.startDay && tag <= x.endDay) return m;
+  }
+  return 0;
+}
+
+/** Wasserstand jetzt (ohne Tide 0), am Sturmtag mit Windstau. */
 export function wasserstand(state, ctx, clock = uhr(state), tag = state.day) {
-  return hatTide(state) ? wasserstandBei(stunden(ctx, tag, clock)) : 0;
+  return hatTide(state) ? wasserstandBei(stunden(ctx, tag, clock)) + windstau(state, tag) : 0;
 }
 
 /** Steigt das Wasser gerade? */

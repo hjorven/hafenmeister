@@ -45,6 +45,8 @@ const ganz = (n) => Math.round(n).toLocaleString('de-DE');
 const euro = (n) => `${ganz(n)} €`;
 
 import { initEinstellungen, SCHALTER, WAHLEN } from './einstellungen.js';
+import { tastaturModus, fokusZurueck, pfeilWahl } from './fenster.js';
+import { LESBARKEIT_CSS } from './lesbarkeit-stil.js';
 import { initZielbrett } from './zielbrett.js';
 
 function el(tag, attrs = {}, ...kids) {
@@ -79,7 +81,10 @@ export function init(game) {
     ...Object.entries(RAHMEN).map(([k, v]) => `--rahmen-${k}: ${url(v)};`),
   ].join('\n  ');
   document.head.append(el('style', { id: 'hm-oberflaeche-grafik' }, `:root {\n  ${vars}\n}`));
+  // Lesbarkeit und Barrierefreiheit (W2-23): Fokus nur bei Tastatur, Tippflächen 44 px, Schrift ab 12 px, Kontrast
+  document.head.append(el('style', { id: 'hm-lesbarkeit' }, LESBARKEIT_CSS));
   document.body.classList.add('hm-neu');
+  tastaturModus();
 
   // Symbol vor den Text eines Knopfs setzen (Text bleibt für Bildschirmleser und PC-Beschriftung)
   const symbol = (knopf, name) => {
@@ -359,6 +364,12 @@ export function init(game) {
   const touch = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
   const schalterKnopf = {};
   einstTafel.append(el('div', { class: 'hm-karte-kopf' }, el('p', { class: 'hm-klapp-kopf' }, 'Einstellungen'), einstZu));
+  // Zwei Spalten (W2-23, quer C2): links die Schalter, rechts die Wahlen mit der Grafik zuerst. Am Handy hochkant
+  // sind die Spalten unsichtbar (display: contents), dort bleibt es eine Liste; ab 700 px Breite und quer
+  // stehen sie nebeneinander, damit die Grafik-Wahl auf Tablet und PC ohne Rollen zu sehen ist.
+  const spalteSchalter = el('div', { class: 'hm-einst-spalte hm-einst-schalter' });
+  const spalteWahlen = el('div', { class: 'hm-einst-spalte hm-einst-wahlen' });
+  einstTafel.append(spalteSchalter, spalteWahlen);
   for (const sch of SCHALTER) {
     if (sch.nurTouch && !touch) continue;
     const k = el('button', {
@@ -366,20 +377,24 @@ export function init(game) {
       onclick: () => einst.setze(sch.name, !einst.wert(sch.name)),
     }, el('span', { class: 'hm-schalter-text' }, el('strong', {}, sch.titel), el('span', {}, sch.text)), el('i', { class: 'hm-schalter-griff', 'aria-hidden': 'true' }));
     schalterKnopf[sch.name] = k;
-    einstTafel.append(k);
+    spalteSchalter.append(k);
   }
   const wahlKnoepfe = [];
-  for (const w of WAHLEN) {
+  const grafikZuerst = [...WAHLEN.filter((w) => w.name === 'grafik'), ...WAHLEN.filter((w) => w.name !== 'grafik')];
+  for (const w of grafikZuerst) {
     const gruppe = el('div', { class: 'hm-wahl-stufen', role: 'radiogroup', 'aria-label': w.titel });
     for (const [id, name] of w.stufen) {
-      const k = el('button', { type: 'button', role: 'radio', 'aria-checked': String(einst.wert(w.name) === id), onclick: () => einst.setze(w.name, id) }, name);
+      // Ein Tab-Halt je Wahl (der gewählte Knopf), Pfeiltasten wechseln die Stufe (barriere C4, Roving Tabindex)
+      const an = einst.wert(w.name) === id;
+      const k = el('button', { type: 'button', role: 'radio', 'aria-checked': String(an), tabindex: an ? '0' : '-1', onclick: () => einst.setze(w.name, id) }, name);
       wahlKnoepfe.push([w.name, id, k]);
       gruppe.append(k);
     }
+    pfeilWahl(gruppe, (k) => k.click());
     const textTeile = [el('strong', {}, w.titel), el('span', {}, w.text)];
     // P103: unter der Grafik-Wahl steht, wie viele Bilder das Gerät gerade schafft (für Messungen am echten Handy)
     if (w.name === 'grafik') textTeile.push(el('span', { id: 'hm-grafik-info', class: 'hm-grafik-info' }));
-    einstTafel.append(el('div', { class: 'hm-wahl' }, el('span', { class: 'hm-schalter-text' }, ...textTeile), gruppe));
+    spalteWahlen.append(el('div', { class: 'hm-wahl' }, el('span', { class: 'hm-schalter-text' }, ...textTeile), gruppe));
   }
   function grafikInfo() {
     const info = $('hm-grafik-info');
@@ -401,29 +416,56 @@ export function init(game) {
   root.append(einstTafel);
   game.on('einstellungen', () => {
     for (const [n, k] of Object.entries(schalterKnopf)) k.setAttribute('aria-checked', String(einst.wert(n)));
-    for (const [n, id, k] of wahlKnoepfe) k.setAttribute('aria-checked', String(einst.wert(n) === id));
+    for (const [n, id, k] of wahlKnoepfe) {
+      k.setAttribute('aria-checked', String(einst.wert(n) === id));
+      k.tabIndex = einst.wert(n) === id ? 0 : -1;
+    }
     grafikInfo();
   });
-  function einstAuf(auf) {
+  // Verlauf unten, solange noch Zeilen unter dem Rand liegen (CSS in ui/lesbarkeit-stil.js)
+  const einstMehr = () => einstTafel.classList.toggle('hm-mehr', !einstTafel.hidden && einstTafel.scrollTop + einstTafel.clientHeight < einstTafel.scrollHeight - 4);
+  einstTafel.addEventListener('scroll', einstMehr, { passive: true });
+  window.addEventListener('resize', einstMehr);
+  // Fokus beim Schließen zurück auf den Menü-Knopf (barriere C4): die Tafel kam aus dem Menü
+  const einstFokus = fokusZurueck(einstTafel, () => menueBtn);
+  function einstAuf(auf, perTastatur = false) {
+    const war = !einstTafel.hidden;
     einstTafel.hidden = !auf;
     clearInterval(grafikUhr);
     grafikUhr = null;
     if (auf) { grafikInfo(); grafikUhr = setInterval(grafikInfo, 1000); }
     einstBtn.setAttribute('aria-expanded', String(auf));
-    if (auf) einstTafel.querySelector('.hm-schalter')?.focus({ preventScroll: true });
+    // Fokus in die Tafel nur bei Tastatur (C4, quer C8): nach einem Fingertipp stand sonst ein gelber Rahmen
+    // um "Schilder mit Form", der wie eine Auswahl aussah
+    if (auf) { einstTafel.scrollTop = 0; einstMehr(); }
+    if (auf && perTastatur) einstTafel.querySelector('.hm-schalter')?.focus({ preventScroll: true });
+    if (!auf && war) einstFokus();
   }
-  einstBtn.addEventListener('click', (e) => { e.stopPropagation(); klappeAndereZu('einstellungen'); einstAuf(einstTafel.hidden); });
+  einstBtn.addEventListener('click', (e) => { e.stopPropagation(); klappeAndereZu('einstellungen'); einstAuf(einstTafel.hidden, e.detail === 0); });
   // Passt das Menü nicht ganz ins Bild (Handy quer), zeigt ein Streifen unten, dass weitere Zeilen folgen
   const mehrUnten = () => menue.classList.toggle('hm-mehr', !menue.hidden && menue.scrollTop + menue.clientHeight < menue.scrollHeight - 4);
   menue.addEventListener('scroll', mehrUnten, { passive: true });
   window.addEventListener('resize', mehrUnten);
   window.addEventListener('resize', () => { if (!zielPanel.hidden) passeZielHoehe(); });
-  function menueAuf(auf) {
+  const menueFokus = fokusZurueck(menue, () => menueBtn);
+  function menueAuf(auf, perTastatur = false) {
+    const war = !menue.hidden;
     menue.hidden = !auf;
     menueBtn.setAttribute('aria-expanded', String(auf));
     if (auf) { menue.scrollTop = 0; mehrUnten(); }
+    // Per Tastatur geöffnet: erster Eintrag hat den Fokus, Pfeiltasten wandern (Menü-Muster)
+    if (auf && perTastatur) menue.querySelector('button:not([hidden])')?.focus({ preventScroll: true });
+    if (!auf && war) menueFokus();
   }
-  menueBtn.addEventListener('click', (e) => { e.stopPropagation(); const auf = menue.hidden; klappeAndereZu('menue'); menueAuf(auf); });
+  menueBtn.addEventListener('click', (e) => { e.stopPropagation(); const auf = menue.hidden; klappeAndereZu('menue'); menueAuf(auf, e.detail === 0); });
+  menue.addEventListener('keydown', (e) => {
+    const knoepfe = [...menue.querySelectorAll('button:not([hidden])')];
+    const i = knoepfe.indexOf(document.activeElement);
+    const ziel = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: knoepfe.length - 1 }[e.key];
+    if (ziel === undefined || !knoepfe.length) return;
+    e.preventDefault();
+    knoepfe[(ziel + knoepfe.length) % knoepfe.length].focus();
+  });
   // Capture: Knöpfe anderer Module (Ton) stoppen ihren Klick, das Menü soll trotzdem zuklappen und nichts verdecken
   menue.addEventListener('click', (e) => { if (e.target.closest('button')) setTimeout(() => menueAuf(false), 0); }, true);
 
@@ -455,6 +497,20 @@ export function init(game) {
     if (e.target.closest('#weather-chip')) setTimeout(() => klappeAndereZu('wetter'), 0);
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') klappeZu(); });
+  // Wetterbericht quer: Höhe bis über die Zeitsteuerung (quer B2), wie die Ziel-Tafel
+  const wetterHoehe = () => {
+    const wp = $('weather-panel');
+    if (!wp) return;
+    wp.style.maxHeight = '';
+    if (wp.hidden || innerHeight >= 500 || innerWidth <= innerHeight) return;
+    const p = wp.getBoundingClientRect();
+    const r = zeit.getBoundingClientRect();
+    const unten = r.height > 0 && r.top > p.top ? r.top : innerHeight;
+    const platz = Math.floor(unten - p.top - 6);
+    if (platz > 80) wp.style.maxHeight = `${platz}px`;
+  };
+  status.addEventListener('click', (e) => { if (e.target.closest('#weather-chip')) setTimeout(wetterHoehe, 0); });
+  window.addEventListener('resize', wetterHoehe);
 
   // ---------------------------------------------------------------- Einräumen
   function ordnen() {
@@ -497,6 +553,11 @@ export function init(game) {
     if (soll.some((x, i) => menue.children[i] !== x)) soll.forEach((x) => menue.append(x));
     const leer = !menue.querySelector('button:not([hidden])');
     if (menueBtn.hidden !== leer) menueBtn.hidden = leer;
+
+    // Tab-Reihenfolge folgt dem Bild (barriere C7): oben (Kasse, Ruf, Wetter, Übersicht, Menü), dann die linke
+    // Spalte (Ziel, Heute, Auftrag), dann unten (Zeit, Kassieren, Bauen). Vorher kam die Spalte nach Bauen.
+    // Die Spalte hat ihre eigene Ebene (z-index 15, offen 36, kein Geschwister teilt sie): Verschieben ändert die Überdeckung nicht.
+    if (top.parentNode === seite.parentNode && top.nextElementSibling !== seite) top.after(seite);
 
     const wetterPanel = $('weather-panel');
     const tafel = document.querySelector('.hm-tafel');

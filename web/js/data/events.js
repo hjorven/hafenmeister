@@ -33,7 +33,7 @@ import { ECONOMY } from './economy.js';
 
 export const DEFAULT_MODS = Object.freeze({
   arrivalFactor: 1,          // Boote pro Tag mal Faktor
-  seaArrivals: true,         // false: niemand läuft von See ein (nur Boote aus dem See)
+  seaArrivals: true,         // false: Sturm, keine Großschiffe, Besucher, Flottillen und Spätankömmlinge von See (regeln/ankuenfte.js)
   extraNights: 0,            // Boote im Hafen bleiben so viele Nächte länger
   sizeFactor: Object.freeze({ S: 1, M: 1, L: 1, XL: 1 }),  // Gewicht je Bootsgröße bei der Ankunft
   kindFactor: Object.freeze({}),     // Gewicht je Bootsart, z. B. { segelyacht: 3 }
@@ -64,14 +64,14 @@ const TEXTE = [
     id: 'sturm',
     title: 'Sturm',
     teaser: 'Morgen zieht ein Sturm auf',
-    text: 'Von See läuft niemand ein, Gäste bleiben eine Nacht länger. Wer offen am Stegkopf liegt, bewertet schlechter.',
+    text: 'Kaum ein Boot läuft ein, nur wenige suchen hier Schutz. Gäste bleiben eine Nacht länger, wer offen am Stegkopf liegt, bewertet schlechter.',
     weather: { wind: 1, fog: 0.2, rain: 1, sun: 0 },
     // An der Nordsee drückt der Sturm das Wasser in die Bucht (Windstau, features/gezeiten.js zeigt es am Pegel)
     fassung: {
       nordsee: {
         title: 'Sturm mit Windstau',
         teaser: 'Morgen Sturm aus Nordwest, das Wasser steigt',
-        text: 'Windstau, Sieltor zu: Niemand läuft ein, Gäste bleiben eine Nacht länger. Offene Stegköpfe bewerten schlechter.',
+        text: 'Windstau: Das Wasser steht hoch, kaum ein Boot läuft ein. Gäste bleiben eine Nacht länger, offene Stegköpfe bewerten schlechter.',
       },
     },
   },
@@ -79,7 +79,7 @@ const TEXTE = [
     id: 'regatta',
     title: 'Regatta',
     teaser: 'Übermorgen beginnt die Regatta',
-    text: 'Zwei Tage lang doppelt so viele Segelboote. Plätze freihalten lohnt sich.',
+    text: 'Einen Tag lang viele Segelboote, dreimal so viele Jollen und Segelyachten. Plätze freihalten lohnt sich.',
     weather: { wind: 0.6, fog: 0, rain: 0, sun: 0.8 },
   },
   {
@@ -105,21 +105,21 @@ const TEXTE = [
     revier: 'ostsee',
     title: 'Heringstage',
     teaser: 'Morgen beginnen die Heringstage',
-    text: 'Zwei Tage Frühjahrsfang. Viele Besucher kommen für Räucherfisch an den Hafen.',
+    text: 'Ein Tag Frühjahrsfang. Viele Besucher kommen für Räucherfisch an den Hafen.',
     weather: { wind: 0.35, fog: 0.1, rain: 0, sun: 0.6 },
   },
   {
     id: 'holzboote',
     title: 'Holzboot-Treffen',
     teaser: 'Morgen kommen die Holzboote',
-    text: 'Zwei Tage lang Klassiker aus Holz und Ruderboote. Gäste bewerten etwas besser.',
+    text: 'Einen Tag lang Klassiker aus Holz und Ruderboote. Gäste bewerten etwas besser.',
     weather: { wind: 0.3, fog: 0, rain: 0, sun: 0.85 },
   },
   {
     id: 'hansewoche',
     revier: 'ostsee',
     title: 'Hanse-Woche',
-    teaser: 'In zehn Tagen beginnt die Hanse-Woche',
+    teaser: 'Bald beginnt die Hanse-Woche',
     text: 'Zwei Tage Fest: Traditionssegler, große Schiffe und viele Besucher. Abends Feuerwerk.',
     weather: { wind: 0.35, fog: 0, rain: 0, sun: 0.9 },
     evening: 'feuerwerk',
@@ -151,7 +151,7 @@ const TEXTE = [
     revier: 'nordsee',
     statt: 'hansewoche',
     title: 'Kutterkorso',
-    teaser: 'In zehn Tagen ist Kutterkorso',
+    teaser: 'Bald ist Kutterkorso',
     text: 'Zwei Tage Fest: Geschmückte Kutter fahren in Reihe hinaus, Gastschiffe und Besucher kommen, abends Feuerwerk.',
     weather: { wind: 0.35, fog: 0, rain: 0, sun: 0.85 },
     evening: 'feuerwerk',

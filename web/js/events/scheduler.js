@@ -230,10 +230,26 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
     return { type: 'announce', event: ev(def.id), day, startDay, endDay: st.planned.endDay };
   }
 
+  function winterRuhe(day, changes) {
+    if (st.current) {
+      changes?.push({ type: 'end', event: ev(st.current.id), day });
+      st.lastEndDay = Math.min(st.current.endDay, day - 1);
+      st.current = null;
+    }
+    st.nachspiel = null;
+    for (const k of ['planned', 'gross', 'eigen']) {
+      const x = st[k];
+      if (x && x.startDay <= day) st[k] = null;
+    }
+  }
+
   function step(day) {
     const changes = [];
     unlock(day);
     if (st.nachspiel && day > st.nachspiel.endDay) st.nachspiel = null;
+    // Im Winter gibt es keine Ereignisse (W2-31): ein Ereignis, das in den Winter reicht (alter Spielstand,
+    // von Hand gesetzt), endet am ersten Wintertag, ohne Nachspiel; angekündigte im Winter fallen weg.
+    if (seasonOf(day, year).winter) winterRuhe(day, changes);
     if (st.current && day > st.current.endDay) {
       const def = ev(st.current.id);
       changes.push({ type: 'end', event: def, day });
@@ -458,6 +474,8 @@ export function createScheduler({ seed = 1, defs = EVENTS, schedule = SCHEDULE, 
       st.eigen ??= null;
       st.gross ??= null;
       st.nachspiel ??= null;
+      // Gespeichert im Winter mit einem laufenden Ereignis (W2-31): gleich beenden, nicht erst am nächsten Tag
+      if (st.day > 0 && seasonOf(st.day, year).winter) winterRuhe(st.day, null);
     },
   };
 

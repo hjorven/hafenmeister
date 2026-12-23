@@ -130,6 +130,11 @@ export function init(game) {
     const s = speicher();
     const boot = game.sim?.state?.boats?.[e?.boatId];
     if (!s || !boot?.wishes) return;
+    // Je Boot und Tag nur einmal zählen (W2-16, Welle 1 speichern C9: nach dem Neuladen meldete ein Boot sein
+    // Hafengeld noch einmal, der Zähler offener Wünsche stieg ohne Spielzeit)
+    s.heute.gezaehlt ||= [];
+    if (s.heute.gezaehlt.includes(boot.id)) return;
+    s.heute.gezaehlt.push(boot.id);
     const erfuellt = new Set(e.wishesMet ?? []);
     for (const w of boot.wishes) if (!erfuellt.has(w)) s.heute.offen[w] = (s.heute.offen[w] ?? 0) + 1;
   });
@@ -286,14 +291,49 @@ export function init(game) {
   }
 
   let warPausiert = false;
+  // Zeit steht im Baumenü (W2-16, Welle 1 pc C5): Leertaste, F oder die Zeitknöpfe lassen sie nicht mehr
+  // hinter der Vorschau laufen (Rückgängig und "Kasse danach" rechnen damit). Der Wunsch wird gemerkt:
+  // Nach dem Schließen läuft die Zeit, ein kurzer Hinweis sagt das.
+  let zeitWunsch = false;
+  let zeitSperre = false;
+  const zeitSchild = el('div', { class: 'bau-tipp bau-zeitschild', role: 'status', style: 'display:none' });
+  root.append(zeitSchild);
+  let zeitSchildAus = null;
+  function zeigeZeitSchild() {
+    const z = document.getElementById('hm-zeit')?.getBoundingClientRect() ?? buildBtn.getBoundingClientRect();
+    const r = root.getBoundingClientRect();
+    zeitSchild.textContent = 'Im Baumenü steht die Zeit. Sie läuft weiter, sobald du fertig bist.';
+    zeitSchild.style.cssText = `display:grid;left:${Math.max(8, Math.round(z.left - r.left))}px;bottom:${Math.round(r.bottom - z.top + 8)}px;pointer-events:none`;
+    zeitSchildAus?.();
+    let rest = 3;
+    zeitSchildAus = game.uiTakt((dt) => { rest -= dt; if (rest <= 0) { zeitSchild.style.display = 'none'; zeitSchildAus?.(); zeitSchildAus = null; } }, { alle: 0.25 });
+  }
+  game.on('pause', (p) => {
+    if (!bau.offen || p || zeitSperre) return;
+    zeitWunsch = true;
+    zeitSperre = true;
+    game.setPaused?.(true);
+    zeitSperre = false;
+    zeigeZeitSchild();
+  });
+  // Bewertungsblasen (ui/gaestebuch.js) im Baumodus aus, sie lagen über den Preisschildern (Welle 1 zr C4)
+  const blasen = (an) => { const b = document.getElementById('hm-gb-blasen'); if (b) b.style.visibility = an ? '' : 'hidden'; };
   function oeffnen(r) {
     if (!game.sim?.state) return;
     if (game.sim.selected != null) game.sim.select(null);
+    // "Jetzt ausbauen" (Zielbrett) und "Im Baumenü ansehen" öffnen mit Reiter 'hafen': gleich die Vorschau des
+    // Ausbaus, ohne Umweg über das Geschenk (W2-16, Welle 1 s01 F7)
+    const ausbauDirekt = r === 'hafen' && !bau.offen && bau.eintraege().some((x) => x.key === 'hafen:stufe');
     if (!bau.offen) {
       fensterAuf();
       bau.offen = true;
       warPausiert = game.paused;
+      zeitWunsch = false;
+      bau.ansichtMerken();
+      blasen(false);
+      zeitSperre = true;
       if (!game.paused) game.setPaused?.(true);
+      zeitSperre = false;
       document.body.classList.add('building');
       buildBtn.setAttribute('aria-pressed', 'true');
       // Die Karte deckt am Handy den Sueden ab: Kamera darf im Baumodus weiter nach Sueden, damit
@@ -301,8 +341,10 @@ export function init(game) {
       if (rig?.bounds && bau.suedGrenze == null) { bau.suedGrenze = rig.bounds.maxZ; rig.bounds.maxZ += 140; }
       game.audio?.sfx?.('auswahl');
       game.emit('bauen:offen');
-      // Erstes Bauwerk (Roadmap J4, Ü15): Das Toilettenhaeuschen ist geschenkt, die Vorschau steht gleich offen
-      if (startGeschenk()) return;
+      if (ausbauDirekt) { bau.vorschau('hafen:stufe'); return; }
+      // Erstes Bauwerk (Roadmap J4, Ü15): Das Toilettenhaeuschen ist geschenkt, die Vorschau steht gleich offen.
+      // Nur über den Bauen-Knopf (ohne Reiter), nicht über "Jetzt ausbauen" und andere Wege mit Reiter.
+      if (!r && startGeschenk()) return;
       // Erst wenn die Karte eingefahren ist (Handy: Bottom Sheet mit Uebergang), stimmt ihr Rahmen
       setTimeout(() => { if (bau.offen && !bau.aktiv) bau.uebersicht(); }, 380);
     }
@@ -357,14 +399,18 @@ export function init(game) {
     bau.schilderLeeren();
     document.body.classList.remove('building');
     buildBtn.setAttribute('aria-pressed', 'false');
+    bau.ansichtZurueck();
     bau.grenzeZurueck();
+    blasen(true);
     if (card.classList.contains('bau-karte')) {
       card.classList.remove('bau-karte');
       card.hidden = true;
       card.replaceChildren();
       document.body.classList.remove('card-open');
     }
-    if (!warPausiert) game.setPaused?.(false);
+    if (!warPausiert || zeitWunsch) game.setPaused?.(false);
+    zeitWunsch = false;
+    zeitSchild.style.display = 'none';
     game.emit('bauen:zu');
     setzeTipp();
   }
@@ -378,7 +424,7 @@ export function init(game) {
   });
   game.on('ui:cancel', () => { if (bau.offen) schliessen(); });
   const fensterAuf = einFenster(game, 'bauen', () => { if (bau.offen) schliessen(); });
-  game.on('sim:select', ({ boatId } = {}) => { if (bau.offen && boatId != null) { bau.offen = false; bau.aktiv = null; bau.entferneGeist(); bau.entferneUmrisse(); bau.schilderLeeren(); card.classList.remove('bau-karte'); document.body.classList.remove('building'); bau.grenzeZurueck(); buildBtn.setAttribute('aria-pressed', 'false'); if (!warPausiert) game.setPaused?.(false); } });
+  game.on('sim:select', ({ boatId } = {}) => { if (bau.offen && boatId != null) { bau.offen = false; bau.aktiv = null; bau.entferneGeist(); bau.entferneUmrisse(); bau.schilderLeeren(); card.classList.remove('bau-karte'); document.body.classList.remove('building'); bau.selbstBewegt = true; bau.ansichtZurueck(); bau.grenzeZurueck(); blasen(true); buildBtn.setAttribute('aria-pressed', 'false'); if (!warPausiert || zeitWunsch) game.setPaused?.(false); zeitWunsch = false; } });
   game.on('services:karte', () => { if (bau.offen) schliessen(); });
   let geplant = false;
   game.on('sim:change', () => {
@@ -386,7 +432,26 @@ export function init(game) {
     geplant = true;
     requestAnimationFrame(() => { geplant = false; if (bau.offen) bau.zeichne(); setzeTipp(); zeigeSparziel(); });
   });
-  game.on('resize', () => { platziereTipp(); if (bau.offen && bau.aktiv) bau.zeigeOrt(bau.eintraege().find((x) => x.key === bau.aktiv)?.ort?.()); });
+  // Gerät gedreht mit offenem Baumenü (W2-16, Welle 1 code B2): Die Karte wechselt von unten nach rechts,
+  // Ausschnitt neu setzen, sobald sie umgezogen ist (Übergang der Karte)
+  let drehTimer = 0;
+  let altGroesse = '';
+  game.on('resize', (g) => {
+    platziereTipp();
+    if (!bau.offen) return;
+    const groesse = `${g?.width}x${g?.height}`;
+    const gedreht = altGroesse && groesse !== altGroesse;
+    altGroesse = groesse;
+    const neu = () => {
+      if (!bau.offen) return;
+      if (bau.aktiv) bau.zeigeOrt(bau.eintraege().find((x) => x.key === bau.aktiv)?.ort?.());
+      else if (!bau.fertig && gedreht) bau.uebersicht();
+    };
+    neu();
+    clearTimeout(drehTimer);
+    drehTimer = setTimeout(neu, 420);
+  });
+  game.on('bauen:offen', () => { altGroesse = `${rig?.screenW}x${rig?.screenH}`; });
   game.on('ready', setzeTipp);
   game.on('einstieg:ende', setzeTipp);   // Hinweis gleich zeigen, sobald der Einstieg vorbei ist
   game.on('winter:karte', setzeTipp);    // Winterpause (features/winter.js) verdeckt sonst den Hinweis

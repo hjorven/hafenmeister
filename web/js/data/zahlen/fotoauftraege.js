@@ -8,8 +8,8 @@ export default {
   abTag: 2,                 // erster Auftrag frühestens am Morgen dieses Spieltags (Tag 1 gehört dem Einstieg)
   dauerTage: 3,             // so viele Spieltage gilt ein Auftrag, der erste mitgezählt
   pauseTage: 1,             // danach so viele Tage ohne neuen Auftrag
-  // Honorar je Ausbaustufe, etwa ein gutes mittleres Tagesziel
-  honorar: { 1: 25, 2: 45, 3: 80, 4: 120, 5: 170, 6: 240 },
+  // Honorar je Ausbaustufe, etwa ein gutes mittleres Tagesziel (0 = Strand, W2-26: eine Planke kostet dort 2 €)
+  honorar: { 0: 5, 1: 25, 2: 45, 3: 80, 4: 120, 5: 170, 6: 240 },
   sonderFaktor: 1.5,        // Sonderauftrag für einen besonderen Tag (Besuch, Großschiff, Ereignis)
   nachdruckFaktor: 0.5,     // Motiv schon als Postkarte da: Nachdruck mit neuem Bild
   // Bild: Motiv mindestens so weit vom Rand (Anteil der halben Bildbreite), Mindestgröße (Anteil der kürzeren Seite)
@@ -19,6 +19,7 @@ export default {
   morgen: [6.5, 8.5],       // Uhrzeit für die Morgenstimmung
   mindestBoote: 3,          // so viele Boote mindestens im Bild (Stimmungsbilder)
   vollerSteg: { mindestPlaetze: 4 },
-  ganzerHafen: { anteil: 0.85, mindestBoote: 4 },
+  // neigungMax (W2-26): Panorama, höchstens so viel Grad geneigt (Startansicht 50): "Zum Foto" allein reicht nicht
+  ganzerHafen: { anteil: 0.85, mindestBoote: 4, neigungMax: 40 },
   anlegen: { abstand: 50 }, // Meter bis zum Platz
 };

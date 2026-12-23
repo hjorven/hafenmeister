@@ -236,3 +236,10 @@ test('Nie zweimal dasselbe Motiv hintereinander, auch über verfallene Aufträge
     for (let i = 1; i < folge.length; i++) assert.notEqual(folge[i], folge[i - 1], `Seed ${seed}: ${folge.join(',')}`);
   }
 });
+
+test('Stufe 0 (Strand) zahlt ein kleines Honorar, nicht das von Stufe 1 (W2-26, s01 F8)', () => {
+  const s = neu(5, 0);
+  assert.ok(FA.honorar[0] > 0 && FA.honorar[0] < FA.honorar[1]);
+  assert.equal(R.honorar(s, 'abendrot'), Math.max(5, Math.round(FA.honorar[0] / 5) * 5));
+  assert.ok(R.honorar(s, 'abendrot') < R.honorar(neu(5, 1), 'abendrot'));
+});

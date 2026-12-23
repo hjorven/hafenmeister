@@ -169,7 +169,23 @@ Menü, Eintrag "Einstellungen" (`#btn-einstellungen`), Tafel `#hm-einstellungen`
 | Linkshänder (nur Touch) | `hand-links` | Bauen unten links, Zeit unten rechts |
 | Boote fahren selbst ein | (keine) | Normal (8 s), Langsam (20 s), Nie; setzt `game.sim.ctx.rules.queue.selfEnterAfter` |
 
-Dazu ein Knopf "Ton und Musik einstellen", der das Ton-Fenster mit getrennten Reglern öffnet.
+Dazu ein Knopf "Ton und Musik einstellen", der das Ton-Fenster mit getrennten Reglern öffnet. Dazu die Wahlen Große Ankünfte (P47), Nah beim Anlegen (P96) und Grafik (P103).
+
+Regeln seit W2-23 (Welle 2):
+
+- Beim Laden prüft `pruefen()` jeden gespeicherten Wert: Schalter nur bei echtem `true`/`false`, Wahlen nur mit einer Stufe, die es gibt; sonst Grundwert (alte Stände, umbenannte Stufen).
+- `ruhig` folgt ohne eigene Wahl bei jedem Start dem System ("Bewegung reduzieren") und wird nur gespeichert, wenn der Spieler ihn selbst schaltet (mit Merker `ruhigSelbst`). `game.einstellungen.ruhigSelbst()` sagt, ob das so ist. Die CSS-Regeln mit `prefers-reduced-motion` auf `body.hm-ruhig` umzustellen macht W2-40.
+- Aufbau: zwei Spalten `.hm-einst-spalte` (Schalter, Wahlen mit Grafik zuerst). Am Handy hochkant `display: contents` (eine Liste), ab 700 px Breite nebeneinander; Handy quer behält die Zweierreihen aus `tafeln.css`. Unten ein Verlauf (`.hm-mehr`), solange noch Zeilen unter dem Rand liegen.
+- Tastatur: Wahlen haben einen Tab-Halt (der gewählte Knopf) und wechseln mit den Pfeiltasten; per Tastatur geöffnet steht der Fokus auf dem ersten Schalter, mit der Maus oder dem Finger nicht. Esc schließt und gibt den Fokus an den Menü-Knopf zurück. Das Menü geht per Enter auf, Pfeiltasten, Pos1 und Ende wandern durch die Einträge.
+
+## Fokus, Tippflächen, Kontrast, Schrift (W2-23)
+
+- Fokusrahmen nur bei Tastatur: `ui/fenster.js` `tastaturModus()` setzt `hm-tastatur` am `body` bei Tab, Pfeilen, Enter, Leertaste, Esc und nimmt die Klasse beim nächsten Zeigen/Tippen weg; ohne sie zeigt `:focus-visible` keinen Rahmen. Wer Fenster öffnet, darf weiter `focus()` rufen, ohne dass am Tablet ein gelber Rahmen erscheint. `fokusZurueck(tafel, ziel)` gibt den Fokus beim Schließen zurück, `pfeilWahl(gruppe, waehle)` macht eine `radiogroup` mit Pfeiltasten bedienbar.
+- Tab-Reihenfolge folgt dem Bild: Statuszeile und Knöpfe oben, dann die linke Spalte `#hm-seite`, dann unten Zeit, Kassieren, Bauen (`ordnen()` hält `#hm-seite` direkt hinter `#hud-top`).
+- Tippflächen am Touchgerät mindestens 44 px: Schilder der linken Spalte 44 px hoch (`--hm-chip` in `#hm-seite`), sonst unsichtbare Erweiterung per Pseudo-Element (Bau-Reiter, Logbuch-Reiter, Wahlen, Kreuz `.hm-zu`, Wetter). Ruf und Wetter in der Statuszeile reichen über die ganze Höhe der Statuszeile (42 px).
+- Kontrast: Text in Meergrün nimmt `--hm-preis` (`#1d6f66`, 5,7 : 1 auf Papier), Flächen bleiben `--hm-meer`.
+- Schrift in Tafeln nicht unter 12 px. Ziffern: 5, 2, Z und B sind in den drei Pixelify-Schnitten neu gezeichnet (`tools/schrift/ziffern.py`), damit 5/S, 2/8/Z und B/8 unterscheidbar sind.
+- Alle Regeln dazu: `web/js/ui/lesbarkeit-stil.js` (eigene Datei, `oberflaeche.js` schreibt sie in den `<head>`).
 
 ## Tempo, das mitdenkt (P07, Bed P4 und P8)
 
@@ -178,7 +194,7 @@ Dazu ein Knopf "Ton und Musik einstellen", der das Ton-Fenster mit getrennten Re
 - Module dürfen `game.speed` nicht selbst ändern.
 - PC: <kbd>F</kbd> 3x an und aus, <kbd>G</kbd> 8x an und aus, <kbd>K</kbd> Kassieren, <kbd>Leertaste</kbd> Pause.
 
-Schrift: alles in Pixelify Sans, auch Fließtext, Ziffern, Euro und Modul-Stile (`.hm-neu *` mit `!important` in `oberflaeche/*.css`); seit PR 282 ohne `unicode-range`, das Euro-Zeichen ist neu gezeichnet ([ruhe.md](ruhe.md)). Kleine Texte nicht unter etwa 13 px.
+Schrift: alles in Pixelify Sans, auch Fließtext, Ziffern, Euro und Modul-Stile (`.hm-neu *` mit `!important` in `oberflaeche/*.css`); seit PR 282 ohne `unicode-range`, das Euro-Zeichen ist neu gezeichnet ([ruhe.md](ruhe.md)), seit W2-23 auch 5, 2, Z und B (`tools/schrift/ziffern.py`). Kleine Texte nicht unter etwa 13 px.
 
 Schriftgrößen in Regeln immer als `var(--hm-s)` schreiben, nicht `var(--hm-schrift)`, sonst wirkt "Größere Schrift" nicht.
 

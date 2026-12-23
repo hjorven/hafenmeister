@@ -150,8 +150,68 @@ test('Ziele, die nicht machbar sind, kommen nicht: volle Automatik ohne Zuweis- 
   const h = lage(state, ctx);
   assert.equal(h.zuweisen, false);
   assert.equal(h.kassieren, false);
-  assert.deepEqual(neueKarten(state, ctx), []);
-  assert.equal(neueWoche(state, ctx), null);
+  // W2-26: Was bleibt, sind Handgriffe, die das Büro nicht übernimmt (Leinen annehmen, passgenau umlegen)
+  const k = neueKarten(state, ctx);
+  assert.ok(k.length >= 2, k.map((x) => x.art).join());
+  for (const x of k) assert.ok(['leinen', 'umlegen', 'foto'].includes(x.art), x.art);
+  assert.ok(neueWoche(state, ctx));
+  // Ohne Ankünfte bleibt nichts: keine Karten, kein Stern der Woche
+  ctx.rules.arrivalRate = 0;
+  const leer = { ...lage(state, ctx), ankuenfte: 0 };
+  for (const [art, v] of Object.entries(VORLAGEN)) if (v.machbar(leer)) assert.fail(`${art} ohne Ankünfte machbar`);
+});
+
+test('Hafenbüro 4 (W2-26, ziele B2): drei verschiedene Karten, Liegegeld einstreichen höchstens einmal', () => {
+  for (const stufe of [4, 5, 6, 7, 9]) {
+    for (let seed = 1; seed < 16; seed++) {
+      const { ctx, state } = neu(seed, stufe);
+      state.office = 4;
+      const k = neueKarten(state, ctx);
+      const arten = k.map((x) => x.art);
+      assert.equal(k.length, 3, `Stufe ${stufe}, Seed ${seed}: ${arten}`);
+      assert.equal(new Set(arten).size, 3, `Stufe ${stufe}, Seed ${seed}: ${arten}`);
+      assert.ok(arten.filter((a) => a === 'kassieren').length <= 1);
+    }
+  }
+});
+
+test('Belohnung "½ Stern für alle" höchstens einmal am Morgen, Text eindeutig (W2-26, ziele B3)', () => {
+  for (const stufe of [3, 5, 7, 9]) {
+    for (let seed = 1; seed < 30; seed++) {
+      const { ctx, state } = neu(seed, stufe);
+      const k = neueKarten(state, ctx);
+      assert.ok(k.filter((x) => x.belohnung.art === 'anker').length <= 1, `Stufe ${stufe}, Seed ${seed}`);
+    }
+  }
+  assert.match(belohnungText({ art: 'anker', wert: 0.5 }), /½ Stern besser/);
+  assert.doesNotMatch(belohnungText({ art: 'anker', wert: 0.5 }), /Anker/);
+});
+
+test('neue Handgriffe zählen: Leinen annehmen, passgenau umlegen, Fotoauftrag (W2-26)', () => {
+  const { ctx, state } = neu(3, 4);
+  const leine = eigenesZiel(state, { art: 'leinen', soll: 2 });
+  werteAus(state, ctx, { type: 'leine' });
+  assert.equal(leine.ist, 1);
+  assert.ok(werteAus(state, ctx, { type: 'leine' }).tag);
+  const um = eigenesZiel(state, { art: 'umlegen', soll: 1 });
+  werteAus(state, ctx, { type: 'relocated', boatId: 1, grund: 'hand' });
+  werteAus(state, ctx, { type: 'relocated', boatId: 1, grund: 'sturm', passgenau: true });
+  assert.equal(um.ist, 0, 'nur von Hand und passgenau');
+  assert.ok(werteAus(state, ctx, { type: 'relocated', boatId: 1, grund: 'hand', passgenau: true }).tag);
+  const foto = eigenesZiel(state, { art: 'foto', soll: 1 });
+  assert.ok(werteAus(state, ctx, { type: 'postkarte', motiv: 'abendrot' }).tag);
+  assert.equal(foto.erledigt, true);
+});
+
+test('Stufe 0 zahlt Strand-Beträge (W2-26, s01 F8)', () => {
+  const { ctx, state } = neu(3, 1);
+  state.stage = 0;
+  const k = neueKarten(state, ctx);
+  for (const x of k) if (x.belohnung.art === 'geld') assert.ok(x.belohnung.wert <= 14, `${x.schwere}: ${x.belohnung.wert}`);
+  const leicht = k.find((x) => x.schwere === 'leicht');
+  if (leicht) assert.equal(leicht.belohnung.wert, ECONOMY.tagesziele.geld[0]);
+  const w = neueWoche(state, ctx);
+  if (w) assert.ok(w.geld <= 60, `Woche ${w.geld}`);
 });
 
 test('im Winter keine Karten, das Wochenziel ruht und zählt keine Tage', () => {

@@ -18,8 +18,9 @@
 //   berichtZeile()     Zeile "Gezeiten heute" für den Wetterbericht (Element) oder null
 // Ereignisse: 'pegel' (Meter um das Mittel, für die Landschaft) und 'gezeiten' ({ hoehe, steigt, pegel, windstau })
 // etwa zweimal je Sekunde, nur in der Nordsee.
-// Windstau (P89): Am Sturmtag drückt der Wind das Wasser hoch. Nur im Bild (Pegel für die Landschaft und
-// Pegellatte), die Regeln rechnen ohne: von See läuft am Sturmtag ohnehin niemand ein.
+// Windstau (P89): Am Sturmtag drückt der Wind das Wasser hoch. Seit W2-31 rechnen auch die Regeln damit
+// (gezeiten-regeln.js windstau, Zufahrt und Plate), am Sturmtag laufen ja einige Boote ein. Das Bild gleitet
+// langsam auf den Wert der Regeln, statt zu springen.
 import * as G from './gezeiten-regeln.js';
 import { regelnBereit } from './regeln-bereit.js';
 import { uhrzeitText } from '../ui/vorschau.js';
@@ -28,7 +29,6 @@ import { setzeRevier } from '../data/kuestennamen.js';
 
 // Pegel im Wetterknopf: am Scheitel Hoch- oder Niedrigwasser, dazwischen Flut (steigt) oder Ebbe (fällt)
 const PHASE_NAME = { hw: 'Hochwasser', nw: 'Niedrigwasser', flut: 'Flut', ebbe: 'Ebbe' };
-const WINDSTAU = 0.8;          // m höher am Sturmtag (nur Bild)
 const meter = (x) => `${(Math.round(x * 10) / 10).toFixed(1).replace('.', ',')} m`;
 
 export async function init(game) {
@@ -46,7 +46,7 @@ export async function init(game) {
     aktiv: () => G.hatTide(st()),
     wasserstand: () => G.wasserstand(st(), ctx()),
     pegel: () => (G.hatTide(st()) ? G.wasserstand(st(), ctx()) - hub / 2 : 0),
-    /** Windstau im Bild (m), am Sturmtag bis 0,8 (P89) */
+    /** Windstau im Bild (m), am Sturmtag bis ECONOMY.ereignisse.sturm.windstau (P89) */
     windstau: () => stau,
     steigt: () => G.hatTide(st()) && G.steigt(st(), ctx()),
     zufahrt: () => G.zufahrtTiefe(st()),
@@ -164,12 +164,12 @@ export async function init(game) {
     }
     warAktiv = true;
     erklaeren();
-    // Windstau am Sturmtag: steigt und fällt langsam (rund 0,05 m je halbe Sekunde)
-    const ziel = game.events?.current?.id === 'sturm' ? WINDSTAU : 0;
+    // Windstau am Sturmtag: Die Regeln rechnen ihn voll, das Bild steigt und fällt langsam (rund 0,05 m je halbe Sekunde)
+    const ziel = G.windstau(st());
     stau += Math.max(-0.05, Math.min(0.05, ziel - stau));
-    const p = game.gezeiten.pegel() + stau;
+    const p = game.gezeiten.pegel() - ziel + stau;
     game.emit('pegel', p);
-    game.emit('gezeiten', { hoehe: game.gezeiten.wasserstand() + stau, steigt: game.gezeiten.steigt(), pegel: p, windstau: stau });
+    game.emit('gezeiten', { hoehe: game.gezeiten.wasserstand() - ziel + stau, steigt: game.gezeiten.steigt(), pegel: p, windstau: stau });
   };
   game.onTick?.((dt) => {
     warte -= dt;

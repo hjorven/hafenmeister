@@ -270,6 +270,7 @@ export class CameraRig {
       this._apply();
       const shift = (ins.top - ins.bottom) / 2;
       if (shift) this.panBy(0, shift);
+      this._merkeStart();
       return;
     }
     this._passeEin(rect, {
@@ -278,6 +279,21 @@ export class CameraRig {
       top: ins.top,
       bottom: Math.max(ins.top + 1, this.screenH - ins.bottom),
     });
+    this._merkeStart();
+  }
+
+  _merkeStart() {
+    this._start = { x: this.target.x, z: this.target.z, w: this.viewWidth, sw: this.screenW, sh: this.screenH };
+  }
+
+  // Steht die Kamera noch genau in der letzten Startansicht (niemand hat sie seit reset() bewegt)?
+  // main.js passt dann neu ein, wenn sich die Stege aendern (W2-13).
+  istStart() {
+    const s = this._start;
+    if (!s || this._fly || this._yawTarget !== null || this._pitchTarget !== null) return false;
+    if (s.sw !== this.screenW || s.sh !== this.screenH) return false;
+    return Math.abs(this.yaw) < 1e-3 && Math.abs(this.pitch - this.pitchStandard) < 0.02
+      && Math.hypot(this.target.x - s.x, this.target.z - s.z) < 0.5 && Math.abs(this.viewWidth - s.w) < 0.5;
   }
 
   // Rechteck (Weltmeter, y = 0) so einpassen, dass es ganz im Bildschirmbereich frei liegt.

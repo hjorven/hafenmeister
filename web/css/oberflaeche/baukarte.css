@@ -26,7 +26,7 @@
 /* "Als Nächstes" (bauen.js) */
 .hm-neu .bau-tipp { padding: 6px 12px; }
 .hm-neu .bau-tipp::after { display: none; }
-.hm-neu .bau-tipp-titel { color: var(--hm-meer); font-family: var(--hm-pixel); letter-spacing: 0.04em; }
+.hm-neu .bau-tipp-titel { color: var(--hm-preis); font-family: var(--hm-pixel); font-size: max(13px, 0.72rem); letter-spacing: 0.04em; }   /* W2-23: 11 px Grün auf Mint war 3,7 : 1 */
 .hm-neu.card-open .bau-tipp { display: none; }
 
 /* Preisschilder über Bauplätzen (bauen.js) */
@@ -50,7 +50,7 @@
 .hm-neu .bau-schild.punkt::after { left: -9px; top: -9px; right: -9px; bottom: -9px; width: auto; height: auto; margin: 0; background: none; clip-path: none; transform: none; }
 .hm-neu .bau-schild.unten::after { top: calc(-8px - var(--hm-px) * 3); transform: rotate(180deg); border: 0; }
 .hm-neu .bau-schild.empfohlen { outline: 0; border-image-source: var(--rahmen-gold); }
-.hm-neu .bau-schild-preis { color: var(--hm-meer); }
+.hm-neu .bau-schild-preis { color: var(--hm-preis); }
 
 .hm-neu #card .hm-primaer:not(:disabled),
 .hm-neu .hm-knopf.hm-primaer,
@@ -68,11 +68,11 @@
 .hm-neu .bau-gruppe-inhalt { border-left-color: var(--hm-meer); }
 .hm-neu .bau-rat-text { font-family: inherit; }
 .hm-neu .bau-tab[aria-selected="true"] { background: var(--hm-papier); box-shadow: inset 0 calc(var(--hm-px) * -2) 0 var(--hm-meer); }
-.hm-neu .bau-zahl { border-radius: 0; background: var(--hm-meer); flex: none; }
+.hm-neu .bau-zahl { border-radius: 0; background: var(--hm-preis); flex: none; }   /* Weiß auf Grün 6 : 1 statt 4,25 : 1 (W2-23) */
 .hm-neu .bau-zeile { border-radius: 0; border: var(--hm-px) solid rgba(36, 54, 74, 0.22); background: #fff; }
 .hm-neu .bau-zeile:hover { border-color: var(--hm-meer); }
 .hm-neu .bau-zeile-kopf { font-family: var(--hm-pixel); font-weight: 600; font-size: calc(var(--hm-s) + 1px); }
-.hm-neu .bau-zeile-preis { color: var(--hm-meer); }
+.hm-neu .bau-zeile-preis { color: var(--hm-preis); }
 .hm-neu .bau-zeile.teuer .bau-zeile-preis { color: #b8473a; }
 .hm-neu .bau-zeile.gesperrt { border-style: dashed; }
 .hm-neu .bau-marke, .hm-neu .bau-balken, .hm-neu .bau-bedarf { border-radius: 0; }
