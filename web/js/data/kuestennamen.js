@@ -27,14 +27,16 @@ const OFFEN = {
   9: { stufe1: 'Bootssteg hinter dem Haken', stufe2: 'Dorfhafen hinter dem Haken', im: 'hinter dem Haken' },
   10: { stufe1: 'Bootssteg auf der Insel', stufe2: 'Inselhafen', im: 'im Sund' },
   11: { stufe1: 'Bootssteg am Sund', stufe2: 'Dorfhafen am Sund', im: 'im Sund' },
-  12: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht' },
-  14: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht' },
-  15: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht' },
+  // Die echten Küsten 12 bis 15 heißen nach ihrer Gestalt, nicht nach dem Ort (Welle 1 echte-kuesten C3: vorher
+  // hießen 12, 13, 14 und 15 alle "in der Bucht")
+  12: { stufe1: 'Bootssteg an der Klosterinsel', stufe2: 'Dorfhafen an der Klosterinsel', im: 'vor der Klosterinsel' },
+  14: { stufe1: 'Bootssteg im Fjord', stufe2: 'Dorfhafen im Fjord', im: 'im Fjord' },
+  15: { stufe1: 'Bootssteg in der Felsbucht', stufe2: 'Dorfhafen in der Felsbucht', im: 'in der Felsbucht' },
 };
 // Küsten, auf denen engpassArt 'durchstich' misst, wo aber kein See liegt: Shilshole Bay (13) hat links und
 // rechts des Seegatts einen Steinwall; der Ausbau weitet eine schon vorhandene Lücke (Karten 13 bis 15, 29.11.).
 const SONDER = {
-  13: { stufe1: 'Bootssteg in der Bucht', stufe2: 'Dorfhafen in der Bucht', im: 'in der Bucht',
+  13: { stufe1: 'Bootssteg am Wellenbrecher', stufe2: 'Dorfhafen am Wellenbrecher', im: 'hinter dem Wellenbrecher',
     ausbau2: 'Einfahrt im Wellenbrecher', stufe3: 'Hafen hinter dem Wellenbrecher' },
 };
 const OFFEN_SONST = { stufe1: 'Bootssteg an der Küste', stufe2: 'Dorfhafen an der Küste', im: 'vor dem Hafen' };

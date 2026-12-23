@@ -11,10 +11,16 @@
 
 import * as vielfalt from './vielfalt.js';
 import { gelaendeform, natur, beiFormwechsel, engpassArt } from './formen.js';
-import { SEE_NORD, KAIFLAECHE, wasserBedarf, stegUfer } from './natur.js';
+import { SEE_NORD, KAIFLAECHE, wasserBedarf, stegUfer, STRASSE_X, STRASSE_Y } from './natur.js';
 import { anlagenFlaechen } from '../../data/anlagen-flaechen.js';
 import { region as regionNach } from './regionen.js';
 import { SEE_RUNDE } from '../../data/verkehr.js';
+import { durchlaesse, durchlassAus, bruecken, brueckenHoehe } from './durchlaesse.js';
+
+// Durchlässe, Rohre und Brücken liegen in durchlaesse.js (W2-05); hier weiter erreichbar wie bisher
+export { durchlaesse, rohrDurchlaesse, bruecken, brueckenHoehe } from './durchlaesse.js';
+import { wellenbrecher, molen, DAMM_KRONE } from './wellenbrecher.js';
+export { wellenbrecher, molen, DAMM_KRONE } from './wellenbrecher.js';
 
 export const PLAN_M = 0.62;
 
@@ -95,7 +101,7 @@ export const SEEGATT_TIEFE = 2.2;
  */
 export const SCHWIMMWELLENBRECHER = { ab: 4, punkte: [[-150, 136], [-110, 147], [-80, 151]], breite: 4.2 };
 
-export function molen(stufe) {
+export function molenRoh(stufe) {
   const fest = stufe >= 5 ? [
     { name: 'Westmole', punkte: [[-2, 224], [-10, 282], [18, 312], [96, 320]], breite: 9 },
     { name: 'Ostmole', punkte: [[210, 222], [220, 280], [196, 306]], breite: 9 },
@@ -106,85 +112,15 @@ export function molen(stufe) {
   return [...fest, ...wellenbrecher(stufe)];
 }
 
-/**
- * Wellenbrecher ab Stufe 3: Steinwälle, die den Hafen nach See hin schützen, dort wo die Natur es nicht tut.
- * Sie laufen von den Molenwurzeln nach Westen und Osten, bis sie auf Land treffen oder weit genug sind.
- * Liegt dort schon Land (Nehrung, Landzunge), gibt es keinen Wellenbrecher.
- */
-export function wellenbrecher(stufe) {
-  if (stufe < 3) return [];
-  const N = natur();
-  const out = [];
-  const wasser = (x, y) => N.landig(x, y) < 1;
-  // Von der Molenwurzel nach außen: über Wasser ein Wall, auf Land (Insel, Landzunge) Pause, danach weiter
-  const zug = (name, start, richtung, ende, y) => {
-    let teil = [start, [start[0] + richtung * 10, y], [start[0] + richtung * 10, y]], x = start[0] + richtung * 10, nr = 1;
-    const fertig = () => {
-      if (teil && teil.length >= 2 && Math.abs(teil[teil.length - 1][0] - teil[0][0]) >= 24) out.push({ name: nr > 1 ? `${name} ${nr}` : name, punkte: teil, breite: 11 });
-      if (teil) nr++;
-      teil = null;
-    };
-    while (richtung < 0 ? x > ende : x < ende) {
-      x += richtung * 8;
-      if (wasser(x, y)) {
-        if (!teil) teil = [[x - richtung * 4, y]];
-        if (teil.length < 2) teil.push([x, y]); else teil[teil.length - 1] = [x, y];
-      } else if (teil) {
-        teil[teil.length - 1] = [x - richtung * 2, y];
-        fertig();
-      }
-    }
-    // Endet der Wall frei im Wasser, schwenkt er zum Ufer: Sonst führe man außen um ihn herum ins Becken,
-    // und Einfahrt und Seeschleuse (Nordsee) wären umsonst (Kartenprüfung 29.11.2026)
-    // Liegt dort bis zum Ufer nur Wasser (Bucht), läuft er weiter (höchstens 190), bis er Land trifft oder
-    // zum Ufer schwenken kann. Geht beides nicht (Inselhafen, Stufe 6 weit im Westen), schließt ein eigener
-    // Anschluss weiter innen das Becken zum Ufer hin; der Rest des Walls bleibt als Schutz davor.
-    let anschluss = null;
-    const ufer = (xe) => { let yy = y - 8; while (yy > -150 && wasser(xe, yy)) yy -= 8; return wasser(xe, yy) ? null : yy + 4; };
-    // Ein Teilstück hinter einer Landzunge (nr > 1), deren Ufer den Wall berührt, schützt nur eine Bucht außerhalb
-    // des Hafens: kein Schenkel (dort sucht die Seebrücke ihren Strand)
-    const angebunden = nr > 1 && teil && (() => { const yu0 = ufer(teil[0][0]); return yu0 != null && y - yu0 <= 16; })();
-    if (teil && teil.length >= 2 && !angebunden) {
-      const ende0 = teil[teil.length - 1][0];
-      // Ab Stufe 7 liegt der Yachthafen Ost (BECKEN7, x 226 bis 362) südlich des Walls: Der Ostwall schwenkt
-      // erst östlich davon zum Ufer, sonst ginge er mitten durch das Becken
-      // Ab Stufe 9 (P72) liegt östlich davon das Werftgelände (bis x 472): der Wall schwenkt erst dahinter
-      const frei = (xe) => !(richtung > 0 && stufe >= 7 && xe < (stufe >= 9 ? 480 : 370));
-      let xe = ende0, yu = frei(xe) ? ufer(xe) : null, land = false;
-      for (let n = 0; yu == null && n < 12; n++) {
-        const nx = xe + richtung * 16;
-        if (!wasser(nx, y) && frei(nx)) { xe = nx - richtung * 4; land = true; break; }
-        xe = nx; yu = frei(xe) ? ufer(xe) : null;
-      }
-      if (land) teil[teil.length - 1] = [xe, y];
-      else if (yu != null) { teil[teil.length - 1] = [xe, y]; teil.push([xe, yu]); }
-      else {
-        // Auch der Anschluss bleibt aus dem Yachthafen Ost heraus: Er lief sonst bei x 284 quer über Steg E
-        // (Küste 3 Seed 7, 7/8, 10/5). Ohne Platz für ihn bleibt der Wall vor dem Becken frei im Wasser.
-        for (let xb = ende0 - richtung * 16; richtung < 0 ? xb < teil[0][0] - 40 : xb > teil[0][0] + 40; xb -= richtung * 16) {
-          if (!frei(xb)) continue;
-          const yb = ufer(xb);
-          if (yb != null) { anschluss = { name: `${name} Anschluss`, punkte: [[xb, y], [xb, yb]], breite: 11 }; break; }
-        }
-      }
-    }
-    fertig();
-    if (anschluss) out.push(anschluss);
-  };
-  if (stufe >= 5) zug('Wellenbrecher West', [-2, 224], -1, stufe >= 6 ? -400 : -260, 212);
-  else zug('Wellenbrecher West', [146, 222], -1, -250, 212);
-  zug('Wellenbrecher Ost', [210, 222], 1, 300, 212);
-  return out;
-}
-
 const _wege = new Map();
+beiFormwechsel(() => { _wege.clear(); });
 function wegeCache(stufe) {
   if (!_wege.has(stufe)) _wege.set(stufe, wegePlan(stufe));
   return _wege.get(stufe);
 }
 
 const _flaechen = new Map();
-function flaechenCache(stufe) {
+export function flaechenCache(stufe) {
   if (!_flaechen.has(stufe)) {
     let liste = [];
     try { liste = anlagenFlaechen(stufe) || []; } catch { liste = []; }
@@ -203,12 +139,36 @@ function flaechenCache(stufe) {
  * Pieranlagen eine Insel ohne Zufahrt (Kartenprüfung 29.11.2026, docs/zusammenspiel.md).
  */
 /** Breite der Steinböschung neben dem Straßendamm (Planeinheiten). */
-const DAMM_BOESCHUNG = 4;
-/** Westliches Stück der Landstraße (wegePlan, id 'strasse'), an das der Straßendamm anschließt. */
-const DAMM_ANSCHLUSS = [[-330, -88], [-200, -88]];
+const DAMM_BOESCHUNG = 6;
+const KAI_FUELLUNG_Y = 4;
+
+/**
+ * Lauf der Landstraße (natur.js strassenLauf): Ende West und Ost, Brücken über Wasser. Ohne Natur (alte Werkzeuge)
+ * die volle Länge ohne Brücken.
+ * @returns {{ x0: number, x1: number, bruecken: number[][] }}  Planeinheiten auf y STRASSE_Y
+ */
+const _krone = new Map();
+beiFormwechsel(() => _krone.clear());
+/** x-Stücke des Westwalls auf y 212 (wellenbrecher), zwischen denen und dem Straßendamm verfüllt wird. */
+function kroneStuecke(stufe) {
+  if (!_krone.has(stufe)) {
+    _krone.set(stufe, []);
+    _krone.set(stufe, wellenbrecher(stufe).filter((w) => w.name.startsWith('Wellenbrecher West'))
+      .map((w) => { const xs = w.punkte.filter(([, y]) => Math.abs(y - 212) < 1).map(([x]) => x); return [Math.min(...xs), Math.max(...xs)]; })
+      .filter(([a, b]) => Number.isFinite(a) && b > a));
+  }
+  return _krone.get(stufe);
+}
+
+export function landstrasse() {
+  return natur()?.strasse ?? { x0: STRASSE_X[0], x1: STRASSE_X[1], land: [[...STRASSE_X]], bruecken: [] };
+}
 
 export function strasseNehrung() {
-  return { id: 'nehrungsstrasse', typ: 'strasse', punkte: [[-330, -88], [-366, -40], [-378, 100], [-370, 182], [-350, 192], [0, 192]], breite: 7 };
+  // Beginnt am Westende der Landstraße; endet die schon vor x -330 am Ufer, läuft der Damm schräg von dort
+  const x0 = landstrasse().x0;
+  const anfang = x0 > STRASSE_X[0] + 4 ? [[x0, STRASSE_Y]] : [[STRASSE_X[0], STRASSE_Y]];
+  return { id: 'nehrungsstrasse', typ: 'strasse', punkte: [...anfang, [-366, -40], [-378, 100], [-370, 182], [-350, 192], [0, 192]], breite: 7 };
 }
 
 const _molen = new Map();
@@ -232,7 +192,7 @@ function zufahrtFrei(region) {
   return _zufahrt.get(region);
 }
 function molenCache(stufe) {
-  if (!_molen.has(stufe)) _molen.set(stufe, molen(stufe));
+  if (!_molen.has(stufe)) _molen.set(stufe, molenRoh(stufe));
   return _molen.get(stufe);
 }
 
@@ -285,13 +245,21 @@ export function pricken(stufe) {
  * Die Landschaft zeichnet sie als helle Wege; wegeNetz() gibt sie in Metern heraus.
  */
 export function wegePlan(stufe) {
-  const w = [{ id: 'strasse', typ: 'strasse', punkte: [[-330, -88], [340, -88]], breite: 9 }];
+  // Landstraße nur so weit, wie Land ist (W2-05); am Ende ein Wendeplatz, über Wasser Brücken (bruecken())
+  const L = landstrasse();
+  const w = [{ id: 'strasse', typ: 'strasse', punkte: [[L.x0, STRASSE_Y], [L.x1, STRASSE_Y]], breite: 9 }];
+  // Wendeplatz am Ende, wenn die Straße vor dem alten Ende aufhört (im Westen nicht ab Stufe 5: dort geht es
+  // auf dem Straßendamm weiter)
+  if (L.x0 > STRASSE_X[0] + 4 && stufe < 5) w.push({ id: 'wendeplatz-west', typ: 'weg', punkte: [[L.x0 + 7.5, STRASSE_Y], [L.x0 + 8.5, STRASSE_Y]], breite: 15 });
+  if (L.x1 < STRASSE_X[1] - 4) w.push({ id: 'wendeplatz-ost', typ: 'weg', punkte: [[L.x1 - 8.5, STRASSE_Y], [L.x1 - 7.5, STRASSE_Y]], breite: 15 });
+  // Zugänge nur von der Straße aus, nicht von einer Brücke und nicht hinter dem Straßenende
+  const anStrasse = (x) => x >= L.x0 + 4 && x <= L.x1 - 4 && !L.bruecken.some(([a, b]) => x > a - 6 && x < b + 6);
   if (stufe <= 2) {
     w.push({ id: 'zugang-a', typ: 'weg', punkte: [[-105, -88], [-104, -40], [-105, suedufer(-105) - 3]], breite: 3 });
     if (stufe === 2) w.push({ id: 'zugang-b', typ: 'weg', punkte: [[-55, -88], [-55, suedufer(-55) - 3]], breite: 3 });
   } else {
     w.push({ id: 'promenade', typ: 'promenade', punkte: [[-150, -3], [202, -3]], breite: 19 });
-    for (const x of [-120, 20, 160]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
+    for (const x of [-120, 20, 160]) if (anStrasse(x)) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
   }
   if (stufe >= 5) w.push({ id: 'kai-aussenhafen', typ: 'promenade', punkte: [[2, 222], [150, 222]], breite: 13 });
   if (stufe >= 5) w.push(strasseNehrung());
@@ -299,7 +267,7 @@ export function wegePlan(stufe) {
     // Hafenpromenade Ost (P70) mit zwei Zugängen von der Landstraße
     // Stufe 9 (P72): die Promenade führt bis auf das Werftgelände
     w.push({ id: 'promenade-ost', typ: 'promenade', punkte: [[202, -3], [stufe >= 9 ? 376 : 358, -3]], breite: 19 });
-    for (const x of [262, 342]) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
+    for (const x of [262, 342]) if (anStrasse(x)) w.push({ id: `zugang-${x}`, typ: 'weg', punkte: [[x, -88], [x, -13]], breite: 3.5 });
   }
   return w;
 }
@@ -405,9 +373,17 @@ function polyAbstand(px, py, poly) {
   return inPoly(px, py, poly) ? -d : d;
 }
 
+/** Punkt weiter als `rand` vom Umriss des Polygons: Baggern ändert dort nichts. */
+const _bb = new WeakMap();
+function weitWeg(px, py, poly, r) {
+  let b = _bb.get(poly);
+  if (!b) _bb.set(poly, b = [0, 1].map((i) => Math.min(...poly.map((p) => p[i]))).concat([0, 1].map((i) => Math.max(...poly.map((p) => p[i])))));
+  return px < b[0] - r || px > b[2] + r || py < b[1] - r || py > b[3] + r;
+}
+
 /** Baggert weich aus: Ziel-Tiefe innen, sanfte Böschung über `rand` Planeinheiten nach außen. */
 function baggern(h, px, py, poly, tiefe, rand = 10) {
-  if (h >= 0) return h;
+  if (h >= 0 || weitWeg(px, py, poly, rand)) return h;
   const k = smooth(rand, 0, polyAbstand(px, py, poly));
   return k > 0 ? Math.min(h, h + (-tiefe - h) * k) : h;
 }
@@ -418,6 +394,7 @@ function baggern(h, px, py, poly, tiefe, rand = 10) {
  */
 function graben(h, px, py, poly, tiefe, rand = 10, kante = 7) {
   if (h < 0) return baggern(h, px, py, poly, tiefe, rand);
+  if (weitWeg(px, py, poly, 0)) return h;
   const d = polyAbstand(px, py, poly);
   if (d >= 0) return h;
   return Math.min(h, -tiefe * smooth(0, kante, -d) - 0.3);
@@ -520,7 +497,7 @@ function pflichtAbstand(px, py, N) {
   return Math.min(wasserBedarf(px, py), seeAbstand(px, py, N), abstandZuLinie(px, py, N.route.punkte) - N.route.halb);
 }
 
-function abstandZuLinie(px, py, pts) {
+export function abstandZuLinie(px, py, pts) {
   let best = Infinity;
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
@@ -759,6 +736,11 @@ export function punkt(px, py, stufe, region) {
       if (stufe < 5) h = graben(h, px, py, RINNE34, 4.4, 6);
     }
     if (vorher >= 0 && h < 0) typ = 'wasser';
+    // Kaifläche bis y 4 an die Kaimauer (y 6), sonst hingen die Wurzeln von Steg A und B (y 2) im Wasser (W2-07).
+    // Nicht bis y 6: schräge Boxgassen der Stegbilder 4, 7, 8 lägen an Land. Lücke für die Slipanlage.
+    if (py > 0 && py <= KAI_FUELLUNG_Y && px >= KAIFLAECHE.x0 && px <= KAIFLAECHE.x1 && !(px > SLIP.x0 && px < SLIP.x1)) {
+      h = 1.2; typ = 'pflaster';
+    }
     // Durchstich: gerade Kaimauern, innen zum Becken hin abgeschrägte Ecken (8 Planeinheiten)
     const halb = (DURCHSTICH[1] - DURCHSTICH[0]) / 2;
     const dx = Math.abs(px - ENGPASS_X);
@@ -845,8 +827,8 @@ export function punkt(px, py, stufe, region) {
     // Der Damm reicht ein Stück unter den Kai (ab x -4), damit kein Wasserspalt an der Straßenspitze bleibt
     // (nur zur See hin, hafenseitig bleibt die Spitze bei x 0: dort fahren die Boote zu Steg C)
     const punkte = py >= 192 ? [...w.punkte.slice(0, -1), [6, 192]] : w.punkte;
-    // Damm bis an die Landstraße heran: ihr Westende bei x -330 liegt auf manchen Küsten noch im Wasser
-    const dw = Math.min(abstandZuLinie(px, py, punkte), py < -60 ? abstandZuLinie(px, py, DAMM_ANSCHLUSS) : Infinity);
+    // Der Damm beginnt am Westende der Landstraße (strasseNehrung)
+    const dw = abstandZuLinie(px, py, punkte);
     // Auf der Seeseite eine Einheit breiter als gezeichnet: schließt den Spalt zu den Anlagenflächen, die bei
     // y 196 beginnen. Zum Hafen hin bleibt es bei der gezeichneten Breite (dort liegen Gassen vor den Boxen)
     if (dw < w.breite / 2 + (py > 194 ? 1 : 0)) {
@@ -861,6 +843,18 @@ export function punkt(px, py, stufe, region) {
     } else if (h < 0 && py > 194 && dw < w.breite / 2 + 9 && q.L > -5) {
       // Flache Wasserpfütze zwischen Straße und dem Naturland gleich dahinter: als Strand verfüllt
       h = 0.3; typ = 'sand';
+    }
+  }
+  // Damm aus Straße und Westwall ab Stufe 5 (DAMM_KRONE): Wasser dazwischen als Grünstreifen verfüllt
+  // nur wo der Westwall liegt (Nehrung: Strand). Ab Stufe 6 auch an der Straßenecke: Fußweg an der Marine vorbei
+  const w6 = stufe >= 6 && px > -384 && px < -352;
+  if (stufe >= 5 && h < 0 && py > DAMM_KRONE.y0 - (w6 ? 8 : 0) && py < DAMM_KRONE.y1 && (w6 || px > DAMM_KRONE.x0) && px < DAMM_KRONE.x1
+    && kroneStuecke(stufe).some(([a, b]) => px > a + 4 && px < b - 4)) { h = 0.9; typ = 'gras'; }
+  // Durchlässe: wo ein Bauwerk Wasser von der See abschneidet, bleibt eine schmale, flache Öffnung (durchlaesse)
+  if (!durchlassAus()) {
+    for (const d of durchlaesse(stufe)) {
+      if (px < d.bb[0] || px > d.bb[2] || py < d.bb[1] || py > d.bb[3]) continue;
+      if (abstandZuLinie(px, py, d.lauf) < d.halb && h > -d.tiefe) { h = -d.tiefe - 0.1 * smooth(d.halb, 0, abstandZuLinie(px, py, d.lauf)); typ = 'wasser'; }
     }
   }
   // Reviere mit Gezeiten: Bauwerke und Hinterland liegen höher, der flache Strand nicht
@@ -1117,6 +1111,8 @@ export function wegeNetz(stufe, region) {
   const plus = region.gelaende.landPlus || 0;
   const alle = wegePlan(stufe).map((w) => ({ ...w }));
   for (const m of molen(stufe)) alle.push({ id: `mole-${m.name.toLowerCase()}`, typ: 'mole', punkte: m.punkte, breite: m.breite * 0.36, hoehe: 1.45 + plus });
+  // Brücken: Fußgänger gehen darüber (Höhe wie die Fahrbahn in render/landschaft/bruecken.js)
+  for (const b of bruecken(stufe, region)) alle.push({ id: `bruecke-${b.id}`, typ: 'weg', punkte: [b.a, b.b], breite: Math.min(b.breite, 6), hoehe: brueckenHoehe(b, stufe, region) });
   return alle.map((w) => ({
     id: w.id,
     typ: w.typ,
