@@ -31,11 +31,11 @@ test('Arbeit in Schritten: lauf und arbeite ergeben dasselbe', () => {
   assert.equal(r.wert, 4950);
 });
 
-test('Küsten 11 bis 15 sind in Node sofort nutzbar (Karten geladen)', async () => {
+test('Küsten 11 bis 15 sind in Node ohne Warten nutzbar (Karten laden beim ersten Bedarf)', async () => {
   const natur = await import('../web/js/render/landschaft/natur.js');
-  assert.equal(natur.vorbilderGeladen(), true);
   const formen = await import('../web/js/render/landschaft/formen.js');
   formen.formSetzen(12, 3);
   assert.ok(formen.natur().landig(0, -60) > 0);
+  assert.equal(natur.vorbilderGeladen(), true);
   formen.formSetzen(1, 1);
 });

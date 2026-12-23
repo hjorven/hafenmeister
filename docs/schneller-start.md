@@ -17,8 +17,10 @@ Stand: 23.12.2026. Funde: Welle 1 `leistung` B5, B6, I5, N1, N4, N5 und `code` C
   gebaut" bis 98 %, bei `#boot.done` 100 %. Stil in `css/ladebild.css`, Schaukeln und Kielwasser sind
   reine CSS-Animation (ohne bei "Bewegung reduzieren").
 - **Karten der echten Küsten** (`data/kuesten-vorbilder.js`, 277 KB) lädt `natur.js` erst über
-  `ladeVorbilder()`; `formen.js` wartet beim Start darauf, wenn die gewählte Küste 11 bis 15 ist. In Node
-  laden sie sofort (Tests und Werkzeuge unverändert). Ohne Karten wirft `karteVon` einen klaren Fehler;
+  `ladeVorbilder()`; das Startmodul `render/landschaft/vorbilder-laden.js` (MODULES) wartet darauf, wenn die
+  gewählte Küste 11 bis 15 ist (`brauchtVorbild()` in `formen.js`). In Node lädt `natur.js` die Karten beim
+  ersten Bedarf synchron über `createRequire` (Tests und Werkzeuge unverändert). Kein Top-Level-`await` und kein
+  `import.meta` in `natur.js`/`formen.js`: Playwright übersetzt Spieldateien, die Specs importieren, nach CommonJS. Ohne Karten wirft `karteVon` einen klaren Fehler;
   `neuerSeed` prüft echte Küsten ohne geladene Karten nicht (der Seed ändert dort nur Kleinigkeiten).
 - **`data/stegbilder.js` bleibt fest geladen** (Entscheidung): `data/stegbild.js` braucht beim Start
   synchron die Variante des Spielstands, die Datei ist gepackt 18 KB, Parsen unter 10 ms. Teilen hieße

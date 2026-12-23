@@ -112,6 +112,7 @@ const MODULES = [
   './features/hafenprojekte.js',       // W2-25: Hafenprojekte nach dem Regionsabschluss (docs/hafenprojekte.md)
   './render/boote-freigeben.js',      // W2-06: Netze weggefahrener Boote freigeben (Speicherleck Nordsee)
   './render/gelaende-wechsel.js',     // W2-36: Seenebel beim Aufstieg, Wischer bei anderer Grafik, Shader vorab
+  './render/landschaft/vorbilder-laden.js', // W2-36: Karte der echten Küste 11-15 vor allen init laden
   './ui/pruefleiste.js',              // W2-06: Prüfleiste mit Messwerten, nur mit ?pruefen=an
 ];
 
