@@ -7,3 +7,4 @@ datum: 23.12.2026
 - Shilshole Bay: Die Ostmole mit dem Seenotretter-Platz hat einen Felsdamm zum Ufer und ist zu Fuß erreichbar.
 - Die echten Küsten heißen in den ersten Stufen nach ihrer Gestalt (Klosterinsel, Wellenbrecher, Fjord, Felsbucht) statt alle "in der Bucht".
 - Die Steilküste sieht je Spiel anders aus, auch nach dem Ausbau: Kliffnasen und Findlingsriffe wandern mit dem Seed.
+- Ab dem Seehafen kommen Fußgänger vom Straßendamm an der Marine vorbei auf den Wellenbrecher und weiter zu Kai, Fischhalle und Seenotrettern.
