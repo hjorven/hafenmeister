@@ -17,6 +17,7 @@
 // Ereignisse 'sim:moored', 'sim:feeReady', 'boat:moored', 'sim:select'. Schreibt nichts in
 // den Spielstand. Schnittstelle: game.vorschau = { wunschSymbole, funkAn(), aktualisieren() }.
 import { uhrzeitAusUhr } from '../render/landschaft/zeit.js';
+import { initKlemmbrett } from './klemmbrett.js';
 import { ringZustand, ringBild } from './geduldsring.js';
 import { ANGEBOT_BILDER, NEUE_BILDER } from './wunsch-bilder.js';
 import { eigeneEbene, belegt as bedienBelegt, rechteckVon } from './bedienflaechen.js';
@@ -268,6 +269,12 @@ const CSS = `
 .hm-wunsch-reihe.gewaehlt .hm-wunsch { box-shadow: 0 0 0 2px #24364a, 0 0 0 4px #f2c14e, 2px 3px 0 4px rgba(20,32,48,.3); }
 .hm-wunsch { position: relative; width: var(--hm-wunsch); height: var(--hm-wunsch); background: var(--f); box-shadow: 0 0 0 2px #24364a, 2px 3px 0 2px rgba(20,32,48,.3); image-rendering: pixelated; }
 .hm-wunsch::before { content: ""; position: absolute; inset: 0; background: var(--g) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.hm-klemmbrett-flug { position: absolute; left: 0; top: 0; will-change: transform; }
+.hm-klemmbrett-flug.hm-klemmbrett-landet { animation: hm-klemmbrett-wackeln .3s steps(3) both; }
+.hm-wunsch.hm-klemmbrett-wartet { visibility: hidden; }
+.hm-wunsch.hm-klemmbrett-rastet { animation: hm-klemmbrett-rastet .24s steps(3) both; }
+@keyframes hm-klemmbrett-rastet { from { transform: scale(1.5) rotate(-10deg); } to { transform: none; } }
+@keyframes hm-klemmbrett-wackeln { 0% { margin-top: -6px; } 50% { margin-top: 2px; } 100% { margin-top: 0; } }
 .hm-wunsch.nein { background: #aeb4bb; filter: saturate(0); opacity: .8; }
 .hm-wunsch.ja::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 12px; height: 12px; background: #3b9a4a var(--haken) center / 100% 100% no-repeat; box-shadow: 0 0 0 2px #24364a; image-rendering: pixelated; animation: hm-haken .3s steps(3) both; animation-delay: var(--v, 0s); }
 @keyframes hm-haken { from { transform: scale(0); } to { transform: scale(1); } }
@@ -387,6 +394,8 @@ export function init(game) {
   ebene.setAttribute('aria-hidden', 'true');
   root.append(ebene);
   eigeneEbene(ebene);
+  // W2-38: Klemmbrett fliegt vom Büro zum Boot (Vorschlag annehmen, Leitstelle nach Belegungsplan), ui/klemmbrett.js
+  const klemmbrett = initKlemmbrett(game, { ebene });
 
   const reihen = new Map();      // bootId -> { node, key, art: 'warten' | 'ergebnis', bis, pos }
   const ergebnisse = new Map();  // bootId -> { wuensche, erfuellt } (Liegegeld beim Anlegen, wartet auf das sichtbare Festmachen)
@@ -495,6 +504,9 @@ export function init(game) {
     const node = baueReihe(id, e.wuensche, e.erfuellt);
     node.classList.add('ergebnis');
     reihen.set(id, { node, key: 'ergebnis', art: 'ergebnis', bis: performance.now() + 4200 });
+    // Leitstelle hielt sich an den Belegungsplan: das Klemmbrett fliegt vom Büro her ein (W2-38), sobald die Reihe steht
+    const plan = node.querySelector('.hm-plan');
+    if (plan && klemmbrett) requestAnimationFrame(() => requestAnimationFrame(() => klemmbrett.zumZeichen(plan)));
   }
   game.on('sim:select', (d) => { gewaehlt = d?.boatId ?? null; });
   // Offene Münzen (Liegegeld, render/bootsansicht/muenzen.js): die Reihe dieses Boots steht über der Münze

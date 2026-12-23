@@ -840,7 +840,7 @@ Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, 
 | P141 | Kreativmodus und Spielarten (W2-34) | Kreativ-Start mit Büro und Services, Gestalten quer, Stücke sichtbar, Wochenhafen gleich für alle | P109, P110 |  |
 | P143 | Schneller Start, Gelände ohne Hänger (W2-36) | Ladebild mit Fortschritt, große Daten nur bei Bedarf, Gelände-Neubau ohne Einfrieren | P112, P129, P139 |  |
 | P144 | Kreuzen gegen den Wind (W2-37) | Segelboote kreuzen draußen gegen den Wind, Reffen, sichtbare Ausweichregeln | P116, P117 |  |
-| P145 | Abrechnung als Belohnung (W2-38) | Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot | P129, P137 |  |
+| P145 | Abrechnung als Belohnung (W2-38) | Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot | P129, P137 | erledigt (PR 605) |
 | P146 | Ungehörte Ereignisse anschließen (W2-39) | Ungehörte Ereignisse an Ton, Erfolge und Logbuch anschließen oder löschen, Möwen bei niedriger Bildrate | P121, P136, P137 |  |
 | P147 | Aufräumen am Schluss (W2-40) | Querschnitt zum Schluss: Weniger Bewegung über die Einstellung, Ebenen-Variablen, unnötige Exporte, gemeinsame Helfer | alle anderen |  |
 
