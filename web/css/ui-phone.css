@@ -157,3 +157,42 @@
   .hm-neu #hm-zeit .hm-himmel { grid-area: himmel; min-width: 0; height: calc(var(--hm-px) * 5); margin-right: 3px; }
   .hm-neu #hm-zeit .hm-gestirn { width: 18px; height: 18px; margin-top: -9px; left: calc(var(--anteil) * (100% - 18px)); }
 }
+
+/* ------------------------------------------------------------ W2-21 Bootskarte und Statuszeile am Handy
+ * Welle 1: `quer` B3, `barriere` B3, `buero` C4, `hoch` B5, `s45` C5. Reihenfolge der Kartenteile steht in ui/hud.js. */
+@media (max-width: 599px), (max-height: 499px) {
+  /* Knöpfe der Bootskarte: nie abgeschnitten. Einfahren bekommt mehr Breite; reicht sie nicht (Größere Schrift),
+   * bricht der Text im Knopf um, statt hinter dem Rand zu verschwinden. */
+  .hm-neu #card:not(.bau-karte) .card-actions { flex-wrap: nowrap; }
+  .hm-neu #card:not(.bau-karte) .card-actions > .hud-btn { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: normal; hyphens: none; text-wrap: balance; }
+  /* Wünsche nur mit Flagge und Name: das gelbe Schild sagt schon "Wunsch" (Bildschirmleser hören es über title) */
+  .hm-neu #card .hm-fakten .card-wort { display: none; }
+}
+@media (max-height: 499px) and (orientation: landscape) {
+  /* Quer zählt jede Zeile: Knöpfe 40 px hoch (Fingerhöhe quer, Zusammenspiel 2), damit die Lohnzeile über ihnen bleibt */
+  .hm-neu #card:not(.bau-karte) .card-actions > .hud-btn { min-height: 40px; }
+  .hm-neu #card:not(.bau-karte) .card-actions { padding-top: 2px; }
+}
+/* Hochkant, große Kasse oder Nordsee-Pegel: unter 360 px rücken die Felder der Statuszeile enger zusammen
+ * (das Geld steht ab einer Million kurz, ui/hud.js geldKurz) */
+@media (max-width: 599px) and (orientation: portrait) {
+  .hm-neu .hm-status .stat, .hm-neu .hm-status #weather-chip.stat { padding: 0 4px; gap: 4px; }
+}
+@media (max-width: 379px) and (orientation: portrait) {
+  .hm-neu .hm-status .stat, .hm-neu .hm-status #weather-chip.stat { padding: 0 4px; gap: 3px; }
+  .hm-neu .hm-status .stat { font-size: calc(var(--hm-s) + 1px); }
+}
+/* Handy quer (Stufe 5 verdeckte über die Hälfte, `s45` C5): die Schilder des Zielbretts nur mit Symbol und Stand wie
+ * hochkant, der Auftrag gekürzt; die leere Funk-Liste ("Heute kommt niemand mehr") steht nicht als eigene Tafel da. */
+@media (max-height: 499px) and (orientation: landscape) {
+  .hm-neu #hm-seite .hm-ziel-knopf > .hm-chip-text { display: none; }
+  .hm-neu #hm-seite .hm-tafel .tz-lang, .hm-neu #hm-seite .hm-tafel .tz-heute-wort { display: none; }
+  .hm-neu #hm-seite .hm-tafel .tz-kurz { display: inline; }
+  .hm-neu #hm-seite .hm-auftrag-knopf { max-width: min(220px, 30vw); }
+  .hm-neu #hm-funk .hm-funk-leer { display: none; }
+  /* Die Spalte des Zielbretts ist so breit wie die längste Tafel; neben den kurzen Schildern bleibt der Hafen
+   * antippbar (vorher fing die leere Fläche der Spalte Tipps und Ziehen ab) */
+  .hm-neu #hm-zielbrett, .hm-neu #hm-zielbrett > *,
+  .hm-neu.card-open #hm-seite #hm-zielbrett, .hm-neu.card-open #hm-seite #hm-zielbrett > * { pointer-events: none !important; }
+  .hm-neu #hm-zielbrett > * > *, .hm-neu.card-open #hm-seite #hm-zielbrett > * > * { pointer-events: auto !important; }
+}

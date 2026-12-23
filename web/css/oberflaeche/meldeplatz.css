@@ -90,7 +90,8 @@ body.foto #hm-meldeplatz, body.hm-feier-an #hm-meldeplatz, body.building #hm-mel
 .hm-neu #hm-meldeplatz #hm-gb-meldungen > .hm-gb-meldung { max-width: 100%; }
 /* Zähler: wie viele Meldungen noch warten */
 .hm-neu .hm-meldeplatz-zahl {
-  position: absolute; right: -6px; top: -10px; z-index: 1;
+  /* über jeder Meldung im Platz, auch über dem Tageszettel (z-index 32 aus tagesabschluss.css, Welle 1 `tagnacht` F7) */
+  position: absolute; right: -6px; top: -10px; z-index: var(--ebene-fenster);   /* nur innerhalb des Meldeplatzes */
   min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
   display: grid; place-items: center;
   background: var(--hm-koralle); color: #fff;
