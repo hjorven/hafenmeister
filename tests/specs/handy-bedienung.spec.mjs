@@ -66,11 +66,18 @@ test('Wischen und Kneifen auf einem Stegschild bewegen die Karte, Antippen fähr
   // Kurz antippen (knapp unter dem Schild, die Tippfläche ist größer als das Schild): fährt hin
   await page.evaluate(() => { window.__steg = []; window.hafenmeister.on('stegschild', (e) => window.__steg.push(e)); window.hafenmeister.camera.reset(); });
   await kameraRuhig(page);
-  // Warten, bis ein Schild mit freier Tippfläche darunter steht, und die Klicksperre nach dem Kneifen
-  // (600 ms in ui/stegschilder.js, ein Wischen der Karte ist kein Tipp) sicher ablaufen lassen.
-  let s3 = null;
-  await expect.poll(async () => (s3 = await schild(page, { unten: 8 })), { message: 'kein Stegschild mit freiem Platz darunter', timeout: 10_000 }).not.toBeNull();
+  // Die Klicksperre nach dem Kneifen (600 ms in ui/stegschilder.js, ein Wischen der Karte ist kein Tipp) ablaufen
+  // lassen. Dann ein Schild nehmen, dessen Tipp-Punkt zweimal im Abstand von 300 ms auf dem Schild liegt: kurz nach
+  // der Kamerafahrt rücken die Schilder noch, und der Tipp traf sonst die Karte (Handy quer, Schild Y).
   await page.waitForTimeout(700);
+  let s3 = null;
+  await expect.poll(async () => {
+    const a = await schild(page, { unten: 8 });
+    if (!a) return null;
+    await page.waitForTimeout(300);
+    const b = await schild(page, { unten: 8 });
+    return (s3 = b && b.steg === a.steg && Math.hypot(b.x - a.x, b.y - a.y) < 1 ? b : null);
+  }, { message: 'kein Stegschild mit freiem Platz darunter', timeout: 15_000 }).not.toBeNull();
   await page.touchscreen.tap(s3.x, s3.y + s3.h / 2 + 6);
   await expect.poll(() => page.evaluate(() => window.__steg.length), { message: 'Antippen eines Stegschilds wirkt nicht' }).toBeGreaterThan(0);
 });
