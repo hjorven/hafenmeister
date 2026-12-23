@@ -64,6 +64,8 @@ export function init(game) {
   let hell = 1;
   game.on('licht', (z) => { hell = 1 - 0.65 * Math.max(0, Math.min(1, Number(z?.nacht) || 0)); });
 
+  // Wo die Spur am Boot beginnt (Anteil der Länge nach achtern): vorwärts am Heck, rückwärts am Bug
+  const achtern = (b) => (b.reverse ? -0.45 : 0.45);
   const spurAn = (b) => b.speed > 0.35 && !!b.model?.parent && b.model.visible !== false && !b.moored && !b.versteckt;
   const ox = new Float32Array(P), oz = new Float32Array(P), ot = new Float32Array(P);
   game.onTick(() => {
@@ -72,9 +74,9 @@ export function init(game) {
     game.boatAnim.jedesBoot((b) => {
       let sp = spuren.get(b);
       if (!spurAn(b)) return;
-      // Heckmitte, nicht der Mittelpunkt des Boots
+      // Heckmitte, nicht der Mittelpunkt des Boots; rückwärts der Bug (dort bleibt das Wasser zurück, W2-04)
       const L = b.info.length;
-      const hx = b.x - Math.cos(b.heading) * L * 0.45, hz = b.z + Math.sin(b.heading) * L * 0.45;
+      const hx = b.x - Math.cos(b.heading) * L * achtern(b), hz = b.z + Math.sin(b.heading) * L * achtern(b);
       if (!sp) { sp = neueSpur(b); if (!sp) return; punkt(sp, hx, hz, t); return; }
       const lx = sp.x[sp.kopf], lz = sp.z[sp.kopf];
       const d = Math.hypot(hx - lx, hz - lz);
@@ -100,7 +102,7 @@ export function init(game) {
       let m = 0;
       if (fahrt) {
         const L = b.info.length;
-        ox[0] = b.x - Math.cos(b.heading) * L * 0.45; oz[0] = b.z + Math.sin(b.heading) * L * 0.45; ot[0] = t;
+        ox[0] = b.x - Math.cos(b.heading) * L * achtern(b); oz[0] = b.z + Math.sin(b.heading) * L * achtern(b); ot[0] = t;
         m = 1;
       }
       for (let j = 0; j < sp.n && m < P; j++) {
