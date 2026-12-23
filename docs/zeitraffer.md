@@ -44,6 +44,7 @@ Sie steht dann in `/tmp/zr-serie/uebersicht.md`.
 | `--bis` | `6` | Lauf endet, wenn diese Stufe erreicht und ihr Ziel erfüllt ist |
 | `--danach` | `10` | Bei `--bis 7` oder höher endet der Lauf so viele Spieltage nach dem Erreichen der Stufe (Stufe 8 hat vor P72 kein eigenes Ziel) |
 | `--gelaende`, `--seed`, `--stegbild`, `--landbild` | | werden an die Adresse gehängt (`?gelaende=n`, `?seed=s`, `?stegbild=n`, `?landbild=n`) |
+| `--stufe0` | `an` | `an`: ein neues Ostsee-Spiel beginnt wie bei jedem Spieler mit Stufe 0 "Ein Poller am Strand" (`?stufe0=an&stufe0gruss=aus`, die Begrüßung wird übersprungen). `aus`: alter Start mit fertigem Steg A. Nur mit `--stufe 1` an der Ostsee; seit W2-35 (23.12.2026), vorher spielte der Bot Stufe 0 nie |
 | `--revier` | ostsee | `nordsee`: neuer Hafen an der Nordsee wie über „Neues Spiel“ (Nordsee frei nach Ostsee-Stufe 5 mit 4 Ankern, Startgeld daraus, Revier im Spielstand, dann neu laden). Nordsee-Küsten: 7, 3, 1, 10, 9 (`data/regions.js`). Ergebnis unter `R.revier` |
 | `--web` | `web` | Ordner mit dem Spiel. Für Läufe gegen `main`, während man selbst arbeitet: `git archive origin/main web \| tar -x -C /tmp/zr-main` und `--web /tmp/zr-main/web` |
 | `--out` | `/tmp/zeitraffer` | Ausgabeordner |
@@ -56,13 +57,13 @@ Sie steht dann in `/tmp/zr-serie/uebersicht.md`.
 gh api -X POST repos/hjorven/hafenmeister/actions/workflows/zeitraffer.yml/dispatches -f ref=main -f 'inputs[bis]=8'
 ```
 
-Standard: Ostsee-Küsten 1 bis 15 und Nordsee-Küsten 1, 3, 7, 9, 10, je PC (Seed 11) und Handy (Seed 22), bis Stufe 8 und 10 Tage darüber hinaus, also 40 Läufe. Jeder Lauf landet als Download `zeitraffer-<revier>-<küste>-<gerät>`. Alle Downloads in einen Ordner entpacken, dann:
+Standard: Ostsee-Küsten 1 bis 15 und Nordsee-Küsten 1, 3, 7, 9, 10, je PC (Seed 11) und Handy (Seed 22), bis Stufe 8 und 10 Tage darüber hinaus, also 40 Läufe. Die Eingabe `stufe0` (Standard `an`) lässt die Ostsee-Läufe mit Stufe 0 beginnen (`lauf.cjs --stufe0`); `aus` für den Vergleich mit Serien vor dem 23.12.2026. Jeder Lauf landet als Download `zeitraffer-<revier>-<küste>-<gerät>`. Alle Downloads in einen Ordner entpacken, dann:
 
 ```bash
 node tools/zeitraffer/abnahme.cjs /pfad/zum/ordner
 ```
 
-schreibt `abnahme.md` mit einer Zeile je Lauf (Aufstiegstage, Funde je Stufengruppe 1-4 / 5-6 / 7-8, Konsolenfehler, Speicherprüfung, Abgewiesen-Quote).
+schreibt `abnahme.md` mit einer Zeile je Lauf (Aufstiegstage Stufe 1 bis 9, Stufe 1 nur nach Stufe 0, Funde je Stufengruppe 0-4 / 5-6 / 7-9, Konsolenfehler, Speicherprüfung, Abgewiesen-Quote).
 
 Ohne Download (der Speicher der Artefakte liegt auf wechselnden Adressen, die in der Cloud-Umgebung nicht immer freigegeben sind): Jeder Lauf schreibt am Ende eine Kurzfassung ins Protokoll (`kurzfassung.cjs`, gzip und base64 in Zeilen `ZR-KURZ`). Die holt
 
@@ -100,6 +101,8 @@ Vor dem Merge einer neuen Stufe läuft die Serie auf GitHub, danach `grenzen.cjs
 
 Ein einfacher Bot über `game.sim` und `game.services`, wie der Spielertyp "geschickt" in `tools/balance.mjs`: Er kassiert jede Münze sofort, kauft jeden Morgen das Sinnvollste (Stege zuerst, dann Hafenbüro, Bauwerke, Services, in der letzten Stufe Services zuerst), spart, wenn für die nächste Stufe nur Geld fehlt, und baut die nächste Stufe wie ein Mensch über das Bauen-Menü (`game.bauen`) aus: Hat der Ausbau mehrere Bauabschnitte, bezahlt er einen je Morgen, sobald das Geld für diesen Abschnitt reicht, und kauft dazwischen nur Dringendes, das höchstens ein Zehntel des Abschnitts kostet (wie `tools/balance.mjs` seit PR 361). Im Bericht stehen die Abschnitte als Kauf `abschnitt` mit `Stufe:Nr/Zahl`. Je Stufe zählt der Lauf außerdem Flottillen (P32) in `messung`: `flotten` (angekommene Gruppen), `flZusammen` (`sim:flotillaComplete`, alle an einem Steg) `flGetrennt` (`sim:flotillaSplit`) und `flWeiter` (`sim:flotillaLeft`, die ganze Gruppe fährt weiter, seit PR 414). Der Bot weist nicht zu, die Boote fahren selbst ein; die Zahlen zeigen also, wie oft eine Flottille ohne Hilfe des Spielers zusammenkommt. Boote weist er nicht zu, sie fahren selbst ein (Selbst-Einfahren nach 8 s). Die Bedienung über Knöpfe und Gesten prüfen die Tests in `tests/specs/`, nicht dieser Lauf.
 
+**Stufe 0** (seit W2-35): Mit `--stufe0 an` (Standard) beginnt das Spiel am Strand. Der Bot spielt dort wie `tools/balance.mjs --stufe0` "geschickt": Er verleiht das Ruderboot, sobald ein Gast wartet, nimmt jede Münze nach 2 Spielsekunden, kauft Planken und Boxen, sobald das Geld reicht, kauft die Dinge am Bollerwagen, wenn 10 € übrig bleiben, und weist wartende Gäste der ersten passenden Box zu (`game.anfang`, `game.sim.fittingBerths`). Erst danach kauft er wie oben. Im Verlauf steht Stufe 0 als `stufe: 0`, Käufe als `anfang-planke`, `anfang-box`, `anfang-ding`. Die Speicherprüfung an Tag 10 kann noch in Stufe 0 liegen, das ist gewollt.
+
 ## Was geprüft wird
 
 | Prüfung | Wie |
@@ -113,12 +116,22 @@ Ein einfacher Bot über `game.sim` und `game.services`, wie der Spielertyp "gesc
 | Pulk | 12 oder mehr fahrende Boote (nicht liegend, nicht an der Boje) im Umkreis von 45 m, auch wenn sich jedes noch langsam bewegt. Je Spieltag ein Eintrag mit der größten Zahl und den Zuständen (zum Beispiel "22 leaving, 4 docking") |
 | Zu lange unterwegs | Ein- oder Auslaufen dauert innerhalb von 100 m um die Stege länger als 10 Spielminuten (lange Wege über die offene See zählen nicht) |
 | Spielregeln | Boot wartet, kommt aber nicht an der Boje an, bis fast die Notbremse greift (90 % von `anfahrtMaxAnsicht`, also 540 Spielsekunden; die Anfahrt von See darf je nach Hafengröße Minuten dauern); Box bleibt nach der Abfahrt länger als 120 Spielsekunden belegt (Ablegen dauert seit PR 327 höchstens rund 50 s); Geld keine Zahl oder negativ. Bis P87 galten 400 s für beides, das passte zum 90-s-Tag, ist mit dem 5-Minuten-Tag aber für die Box zu lang und für die Anfahrt zu kurz |
-| Aufstieg und Geld | Tag jedes Aufstiegs gegen die Erwartung aus `tools/balance.mjs --spieler zeitraffer` (Stand PR 331: Stufe 2 / 3 / 4 / 5 / 6 an Tag 6 / 18 / 38 / 60 / 85, Ende an Tag 103), Fund bei weniger als 40 % oder mehr als 200 %; fehlgeschlagene Käufe, Geldverlauf |
+| Aufstieg und Geld | Tag jedes Aufstiegs gegen die Erwartung aus `tools/balance.mjs --spieler zeitraffer` (`ERWARTET` in `bericht.cjs`, Stand 23.12.2026: Stufe 2 / 3 / 4 / 5 / 6 an Tag 6 / 21 / 42 / 66 / 93, Ziel Stufe 6 an Tag 105; Stufe 7 / 8 / 9 an Tag 110 / 132 / 157 aus `--langzeit` und [balancing.md](balancing.md); mit Stufe 0 Stufe 1 an Tag 5 aus `--stufe0`, alle späteren Erwartungen um den echten Tag von Stufe 1 verschoben), Fund bei weniger als 40 % oder mehr als 200 %; fehlgeschlagene Käufe, Geldverlauf |
 | Speichern und Laden | Nach jedem Aufstieg, an Tag 10 und dann jede Saison (16 Spieltage): speichern, mit fast angehaltener Zeit (`?testtempo=0.001`) neu laden, Stufe, Tag, Geld, Gäste, Hafenbüro, Bauwerke, Stege, Services, Ereignis und liegende Boote vergleichen. Mehr Geld nach dem Laden ist erlaubt: Boote auf dem Weg in ihre Box liegen sofort fest und zahlen |
 | Logbuch | Welche Bootsmodelle in der ganzen Partie mindestens einmal angelegt haben (`state.logbook`, wie das Logbuch zählt), Stand je Stufe und am Ende, fehlende Modelle mit Größe und Grund. Fehlt ein XXL-Modell, steht das in der Fehlerliste |
 | Wetter | Welche Ereignisse vorkamen (Nebel, Sturm, Regatta, Winter ...) und die Bildrate je Ereignis |
 
 Jeder Fund bekommt beim ersten Mal ein Nahbild mit rotem Kreis (höchstens zwei je Art und Stufe). Die Prüfungen für Land, Steg und Ineinander stammen aus der Messlatte des Threads "Jedes neue Feature einzeln testen" (`/mnt/project-files/feature-tests/messlatte/`); dort gibt es auch Einzelprüfungen je Stegbild und für feste Wege.
+
+## Klicks bei niedriger Bildrate
+
+Bei 1 bis 2 Bildern je Sekunde (Zeitraffer, Software-Grafik, viele Läufe gleichzeitig) hängt `page.click('#btn-build')` in Prüfskripten bis zum Zeitlimit: Playwright wartet, bis das Element zwei Bilder lang still steht, und die Leisten bewegen sich in jedem Bild ein wenig (Welle 1, zr C6). Kein Spielfehler. In eigenen Skripten den Klick direkt im Browser auslösen:
+
+```js
+await page.evaluate(() => document.querySelector('#btn-build').click());
+```
+
+In Browser-Tests gibt es dafür `drueckeDirekt(page, '#btn-build')` aus `tests/helpers.mjs`. Für echte Bedienung (Tippen, Ziehen) bleibt `locator.click()`/`tap()` richtig, sonst prüft der Test nicht, ob der Knopf wirklich erreichbar ist.
 
 ## Grenzen
 

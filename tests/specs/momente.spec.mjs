@@ -75,7 +75,8 @@ test('Clip im Fotomodus: Knopf, Aufnahme, früher beenden, Video entsteht', asyn
   const { page } = game;
   await page.waitForFunction(() => !!window.hafenmeister?.clip && !!window.hafenmeister.foto, null, { timeout: 30_000 });
   await ohneEinstieg(page);
-  test.skip(!(await page.evaluate(() => window.hafenmeister.clip.geht)), 'Browser kann nicht aufnehmen');
+  // Chromium kann aufnehmen: kein stilles Überspringen (W2-35)
+  expect(await page.evaluate(() => window.hafenmeister.clip.geht), 'Browser kann nicht aufnehmen').toBe(true);
   await page.evaluate(() => window.hafenmeister.foto.an());
   const knopf = page.getByRole('button', { name: /nächsten 15 Sekunden/ });
   await expect(knopf).toBeInViewport();

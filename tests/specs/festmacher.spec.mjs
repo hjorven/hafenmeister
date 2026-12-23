@@ -99,7 +99,8 @@ test('Leine annehmen: Symbol am Steg antippen, Festmacher steht da, Crew gibt Tr
   expect(r.geld).toBeGreaterThanOrEqual(vorher + r.betrag);
   // Ein zweites Antippen bringt nichts mehr, Symbol und Festmacher gehen
   expect(await page.evaluate((id) => window.hafenmeister.leinen.annehmen(id), id)).toBe(false);
-  await page.waitForFunction(() => !window.hafenmeister.scene.children.some((o) => o.name === 'festmacher'), null, { timeout: 10_000 });
+  // Der Festmacher geht nach echter Zeit, unter Last (1 bis 2 Bilder je Sekunde) dauert das länger als 10 s
+  await page.waitForFunction(() => !window.hafenmeister.scene.children.some((o) => o.name === 'festmacher'), null, { timeout: 30_000 });
   expect(await page.evaluate(() => window.__leinen.bojen)).toEqual([]);
 });
 
@@ -109,7 +110,15 @@ test('Ohne Antippen macht die Crew selbst fest, kein Trinkgeld', async ({ page, 
   await hafen(page);
   const { id } = await gastInBox(page);
   await page.waitForFunction((id) => window.hafenmeister.boatView.boot(id)?.moored && window.hafenmeister.boatView.boot(id)?.berth?.kind !== 'buoy',
-    id, { timeout: 90_000, polling: 100 });
+    id, { timeout: 90_000, polling: 100 }).catch(async (err) => {
+    const lage = await page.evaluate((id) => {
+      const g = window.hafenmeister, a = g.boatView.boot(id);
+      return { state: a?.state, task: a?.task?.constructor?.name, x: a?.x, z: a?.z, berth: a?.berth?.id, moored: a?.moored, speed: g.speed,
+        hinderer: a?.hinderer ? { id: a.hinderer.id, state: a.hinderer.state, moored: a.hinderer.moored, x: a.hinderer.x, z: a.hinderer.z } : null,
+        tag: g.sim.state.day, phase: g.sim.state.phase, ereignisse: window.__leinen.ereignisse };
+    }, id);
+    throw new Error(`${err.message}\n${JSON.stringify(lage)}`);
+  });
   const r = await page.evaluate((id) => ({
     angeboten: window.__leinen.ereignisse.some((e) => e.n === 'leinen:angeboten' && e.boot === id),
     trinkgeld: window.__leinen.ereignisse.filter((e) => e.n === 'leinen:trinkgeld').length,
