@@ -52,6 +52,8 @@ import { pixelBild } from './pixel-symbole.js';
 import { wunschKurz } from '../data/wuensche-texte.js';
 import { regelAn } from '../data/herausforderungen.js';
 import { wort } from '../core/geraet.js';
+// Namensraum-Import: besteWunschPlaetze kommt mit W2-17 (regeln/zuweisen.js über sim.js); fehlt es, leuchten alle Wunschplätze gold
+import * as simRegeln from '../sim.js';
 
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const num1 = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -170,6 +172,18 @@ export function init(game) {
   const handy = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px), (max-height: 499px)') : null;
   let geschichteOffen = null;   // null: nach Gerät (PC offen, Handy zu); sonst die Wahl des Spielers
 
+  /**
+   * Welche Wunschplätze gold leuchten: dieselbe Auswahl wie beim Ziehen (ui/gesten.js, W2-17). Erfüllt mehr als die Hälfte
+   * der passenden Plätze einen Wunsch, bleiben nur die besten gold, die übrigen leuchten türkis wie jeder passende Platz.
+   * So färbt das Antippen nicht erst alles gold und danach wieder um, und die Karte zählt dieselben goldenen Plätze.
+   */
+  function goldAuswahl(boatId, passend) {
+    const alle = game.sim?.wunschPlaetze?.(boatId) ?? [];
+    const beste = simRegeln.besteWunschPlaetze;
+    if (typeof beste !== 'function' || !Array.isArray(alle)) return Array.isArray(alle) ? alle : [];
+    return beste(alle, passend ?? game.sim?.fittingBerths?.(boatId) ?? [], (id) => game.sim?.platzWert?.(boatId, id));
+  }
+
   let cardMode = null; // 'boat' | 'build' | null
   let note = '';
   let scheduled = false;
@@ -262,14 +276,15 @@ export function init(game) {
     const fitting = sim.fittingBerths(b.id);
     // Zuweisen als Entscheidung (P10, Review Bed P2): was das Boot zahlt und wie viele Plätze
     // seinen Platz-Wunsch erfüllen (die leuchten gold)
-    const gold = sim.wunschPlaetze?.(b.id) ?? [];
+    const alleWunsch = sim.wunschPlaetze?.(b.id) ?? [];
+    const gold = goldAuswahl(b.id, fitting);
     const wert = sim.platzWert?.(b.id) ?? null;
     const platzWunsch = b.wishes.filter((w) => sim.ctx.rules.berthWishes?.[w]).map((w) => WISH_LABEL[w] ?? w);
     const vorschlag = sim.vorschlag?.(b.id) ?? null;
     vorschlagZeigen(vorschlag);
     const flotte = b.flotte ? sim.flottille?.(b.id) ?? null : null;
     // Stege, an denen die Gruppe zusammen liegen kann (dort leuchten die Plätze gold)
-    const flotteStege = flotte ? [...new Set(gold.map((p) => sim.flottillenSteg?.(p)).filter(Boolean))] : [];
+    const flotteStege = flotte ? [...new Set(alleWunsch.map((p) => sim.flottillenSteg?.(p)).filter(Boolean))] : [];
     const flotteSteg = flotteStege.length ? (flotteStege.length === 1 ? `Steg ${flotteStege[0]}` : `den Stegen ${flotteStege.slice(0, -1).join(', ')} und ${flotteStege.at(-1)}`) : null;
     const schliessen = () => { sim.select(null); closeCard(); };
     // Kurz und auf einen Blick: Name, Eckdaten als Schilder, ein Satz, zwei Knöpfe.
@@ -335,7 +350,8 @@ export function init(game) {
           : 'Gerade ist kein passender Platz frei.')
         : [`${fitting.length} passende ${fitting.length === 1 ? 'Platz leuchtet' : 'Plätze leuchten'}${flotte
           ? (flotteSteg ? `, ${gold.length && gold.length >= fitting.length ? 'alle' : gold.length} gold an ${flotteSteg}` : '')
-          : platzWunsch.length ? `, ${gold.length && gold.length >= fitting.length ? 'alle' : gold.length} gold mit ${platzWunsch.join(' und ')}` : ''}.`,
+          // Nur die besten gold (W2-17): dann "3 beste gold", damit niemand glaubt, nur dort gäbe es den Wunsch
+          : platzWunsch.length ? `, ${gold.length && gold.length >= fitting.length ? 'alle' : gold.length < alleWunsch.length ? `${gold.length} beste` : gold.length} gold mit ${platzWunsch.join(' und ')}` : ''}.`,
           // Die Anleitung tritt am Handy zurück (der Einstieg erklärt das Ziehen), die Karte bleibt flach
           el('span', { class: 'card-wie' }, ` Zieh das Boot hin oder ${vorschlag ? 'nimm den Vorschlag an' : 'lass es einfahren'}.`)]),
       // Trinkgeld großer Boote: eigener Satz nach dem Betrag, damit der Betrag quer über den Knöpfen bleibt
@@ -663,7 +679,7 @@ export function init(game) {
   let leuchtend = [];
   let gold = new Set();
   function showRings(ids, boatId = null) {
-    gold = new Set(boatId != null ? game.sim?.wunschPlaetze?.(boatId) ?? [] : []);
+    gold = new Set(boatId != null ? goldAuswahl(boatId, ids?.length ? ids : null) : []);
     if (game.stege?.highlight) {
       leuchtend = [...ids];
       game.stege.highlight(leuchtend, '#2a9d8f');
