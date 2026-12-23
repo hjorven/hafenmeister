@@ -76,6 +76,28 @@
 .hm-neu .hm-fakten li.wunsch { background: #fde8b0; }
 .hm-neu .hm-fakten li.wunsch.voll { background: #f6c3bd; color: #8c2d24; }
 .hm-neu #card .card-hint { color: var(--hm-tinte); }
+/* Lage und Geschichte stehen seit W2-21 unter den Zahlen (ui/hud.js boatCard), nicht mehr im Kopf */
+.hm-neu #card .card-geschichte { font-style: italic; line-height: 1.25; opacity: 0.9; }
+.hm-neu #card p.card-geschichte { margin: 0 0 6px; }
+/* Geschichte des Boots: einklappbar (am Handy zu, eine Zeile mit "..."; am PC offen). Das Dreieck zeigt den Zustand. */
+.hm-neu #card .card-erzaehlt { margin: 0 0 6px; }
+.hm-neu #card .card-erzaehlt > summary { display: block; list-style: none; padding: 2px 0; cursor: pointer; }
+.hm-neu #card .card-erzaehlt > summary::-webkit-details-marker { display: none; }
+.hm-neu #card .card-erzaehlt > summary::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin: 0 7px 1px 1px;
+  border-left: 6px solid currentColor;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  vertical-align: middle;
+}
+.hm-neu #card .card-erzaehlt[open] > summary::before { transform: rotate(90deg); }
+.hm-neu #card .card-erzaehlt:not([open]) > summary { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hm-neu #card .card-erzaehlt > p { margin: 2px 0 0 14px; }
+.hm-neu #card .card-erzaehlt > summary:focus-visible { outline: 2px solid var(--hm-tinte); outline-offset: 2px; }
 
 /* Breit (PC, Tablet quer): Seitenkarte rechts unter den Knöpfen */
 @media (min-width: 900px) and (min-height: 500px) {.hm-neu #card {
@@ -129,7 +151,10 @@
   .hm-neu #card h2 { font-size: calc(var(--hm-s) + 4px); }
   .hm-neu .hm-karte-kopf { margin-bottom: 2px; }
   .hm-neu .hm-karte-kopf .card-boatname { margin: 0; font-size: calc(var(--hm-s) - 2px); }
-  .hm-neu .hm-karte-kopf .card-geschichte { margin: 2px 0 0; font-size: calc(var(--hm-s) - 3px); }
+  .hm-neu #card .card-geschichte { font-size: calc(var(--hm-s) - 3px); }
+  .hm-neu #card p.card-geschichte { margin-bottom: 4px; }
+  .hm-neu #card .card-erzaehlt { margin-bottom: 4px; }
+  .hm-neu #card .card-erzaehlt > summary { padding: 6px 0; }   /* Fingerhöhe zum Aufklappen */
   .hm-neu #card .hm-fakten { gap: 3px; margin: 2px 0 6px; }
   .hm-neu #card .hm-fakten li { padding: 0 6px; font-size: calc(var(--hm-s) - 2px); }
   .hm-neu #card p { margin-bottom: 4px; }

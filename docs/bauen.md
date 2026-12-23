@@ -4,19 +4,28 @@ Stand 13.11.2026 (Roadmap P18). Status: gebaut. Code: `web/js/ui/bauen/` (Oberfl
 
 ## Ablauf im Spiel
 
-1. **Bauen** öffnet den Baumodus. Die Spielzeit hält an, damit man in Ruhe plant. Am PC und Tablet zeigt die Kamera den ganzen Hafen neben der Karte, am Handy bleibt sie, wo sie ist.
-2. Über jedem freien Bauplatz steht ein Schild mit Name und Preis. Stege sind die hellen Umrisse im Wasser (`render/stege.js`), Angebote die Schilder mit Plus an Land (`render/services.js`). Versorgung und Hafenbüro, deren Gebäude noch fehlt, bekommen im Baumodus einen hellen Grundriss an Land.
+1. **Bauen** öffnet den Baumodus. Die Spielzeit hält an, damit man in Ruhe plant, und bleibt stehen, solange das Baumenü offen ist: Leertaste, F oder die Zeitknöpfe lassen sie nicht mehr hinter der Vorschau laufen, ein kurzer Hinweis über der Zeitleiste sagt „Im Baumenü steht die Zeit“; nach dem Schließen läuft sie mit dem gewählten Tempo (W2-16). Die Kamera zeigt die Bauplätze neben bzw. über der Karte. Eine eigene steile Neigung (ab 35 Grad) bleibt, flacher wird sie auf die Standardneigung gestellt. Wird das Gerät mit offenem Baumenü gedreht, setzt sich der Ausschnitt neu.
+2. Über jedem freien Bauplatz des offenen Reiters steht ein Schild mit Name und Preis (W2-16: nur der offene Reiter, dazu immer die Empfehlung „Als Nächstes“; ein Schild steht höchstens rund 90 px von seinem Bauplatz, sonst wird es kleiner oder ein Punkt). Stege sind die hellen Umrisse im Wasser (`render/stege.js`), Angebote die Schilder mit Plus an Land (`render/services.js`). Versorgung und Hafenbüro, deren Gebäude noch fehlt, bekommen im Baumodus einen hellen Grundriss an Land.
 3. Die Bauliste hat die Reiter **Stege** (neue Stege oben, darunter je Steg eine Zeile „<Steg> nachrüsten“, die Fingerstege, Laternen, Wasser, Baggern und Doppelbox aufklappt, [nachruesten.md](nachruesten.md)), **Versorgung** (WC, Dusche, Essen, Diesel, Strom), **Angebote** (Services), **Hafen** (Hafenbüro, nächste Ausbaustufe), **Leitstelle** (nur mit Hafenleitstelle oder Belegungsplan: Automatik je Größe und Belegungsplan je Steg) und **Deko**. Was erst in der nächsten Ausbaustufe geht, steht gestrichelt mit „Ab Ausbaustufe n“ darunter.
    Lesbar auf jedem Gerät (W2-15): Reiter in einer waagerecht wischbaren Zeile mit Pixel-Symbol, „Als Nächstes“ in einer Zeile (ganzer Satz im Titel, am PC ab 821 px Höhe zwei Zeilen), Liste füllt den Rest der Karte, geschlossen wird nur über das Kreuz oben. In der Vorschau steht die Knopfzeile („Bauen für …“, „Zurück“) unten fest. Reine Ordnung der Liste: `ordneListe()` in `ui/bauen/liste.js`, geprüft in `tests/bauen-liste.test.mjs`; Bedienung in `tests/specs/bauliste.spec.mjs`.
 4. Eintrag, Schild oder Umriss antippen öffnet die **Vorschau**: Die Kamera fährt hin, das Bauwerk steht als Geisterbild im Hafen (Stege gelb, Gebäude türkis, Strom färbt die Plätze des Stegs), die Karte zeigt Nutzen, was die Gäste zuletzt vermisst haben, Preis und Kasse danach. Erst **Bauen für … €** kauft.
-5. Nach dem Kauf wächst das Gebäude aus dem Boden bzw. der Steg steht da, eine Welle läuft über die Stelle, der Bauklang spielt und kurz steht „+8 Liegeplätze“ darüber. Die Karte bleibt klein mit **Weiter bauen** oder **Fertig**, damit das Neue zu sehen ist.
+5. Nach dem Kauf wächst das Gebäude aus dem Boden bzw. der Steg steht da, eine Welle läuft über die Stelle, der Bauklang spielt und kurz steht „+8 Liegeplätze“ darüber. Das Hochwachsen läuft in echter Zeit, also auch in der Pause des Baumodus (Läden, Markthalle, Hafenbad, Zapfsäule, alle Angebote). Die Karte bleibt klein mit **Weiter bauen** oder **Fertig**, damit das Neue zu sehen ist. Ihre Knöpfe nehmen die ersten 0,45 s keine Klicks an, damit ein Doppelklick auf „Bauen für …“ den Kauf nicht gleich zurücknimmt.
+6. **Schließen ohne Bau** fährt die Kamera weich zur Ansicht von vor dem Öffnen zurück (Blickpunkt, Breite, Neigung). Nach einem Bau bleibt sie beim Neuen, und wer im Baumodus selbst geschoben oder gezoomt hat, behält seine Ansicht.
+
+### Was die Vorschau zeigt (W2-16)
+
+- **Stufenausbau** („Hafen erweitern“, jeder Abschnitt): die neuen Plätze des Ausbaus gelb im Wasser, die neuen Stegteile dazu gelb, Plätze, die später an neuen Stegen dazukommen, blass, Plätze, die beim Umbau wegfallen, rot. Die Kamera zeigt alles Neue (`ort.sicht`). Beim Yachthafen Ost zusätzlich Becken und Kai als blasse Umrisse (`BECKEN7`, `KAI7`). Der Preis nennt bei Abschnitten den Gesamtpreis („Preis 40.000 € (Abschnitt 1 von 3, zusammen 120.000 €)“), die Plätze kommen erst mit dem letzten Abschnitt und werden auch nur dort versprochen.
+- **Zapfsäule/Bootstankstelle**: Ort am Dienststeg und Geist der Tankstelle (`game.services.tankOrt()`, `tankGeist(stufe)`).
+- **Erweiterungen eines Stegs** („Steg B verlängern“, „T-Kopf an Steg B“, dasselbe an Hauptsteg C) sind gesperrt mit „Erst Steg B bauen“, bis der Steg selbst steht (Tabelle `GRUNDSTEG` in `ui/bauen/eintraege.js`; nur das Baumenü sperrt, die Regeln und der Zeitraffer-Bot kennen das nicht).
+- **Gesperrte Angebote** nennen den Namen aus der Liste: „braucht Räucherei“, „braucht Fährlinie ausgebaut (Sommerfahrplan)“.
+- **Baggern**: eine Zahl je Satz („An 5 von 22 Plätzen ist das Wasser zu flach …“, „Mit ausgebaggert werden 4 weitere flache Plätze …“). Rückgängig schickt den Bagger sofort weg.
 
 ## Ausbau in Bauabschnitten
 
 Der große Ausbau zur nächsten Stufe (`ECONOMY.stufen[].ausbau`) wird in so vielen Abschnitten gebaut, wie `bautage` sagt (höchstens drei; 0 oder 1 = in einem Stück wie bisher). Durchstich und Schwimmsteg D haben zwei, Außenhafen und Großschiffpier drei Abschnitte.
 
 1. Sind Gäste und Ruf erreicht, kostet der erste Abschnitt nur seinen Anteil (Preis geteilt durch die Zahl der Abschnitte, auf 100 € gerundet). So muss man nicht die ganze Summe auf einmal ansparen.
-2. Nach dem Bezahlen steht eine Baustelle im Hafen (Ponton, Kran, Baken) an der Stelle der neuen Plätze. Gebaut wird über Nacht.
+2. Nach dem Bezahlen steht eine Baustelle im Hafen (Ponton, Kran, Baken) an der Stelle der neuen Plätze, beim Durchstich am Seegatt, wo gegraben wird (an offener Küste zwischen den Molen). Gebaut wird über Nacht. Steht die Karte „… beauftragt“ am Morgen noch offen, sagt sie „Abschnitt 1 von 3 fertig“.
 3. Am nächsten Morgen ist der Abschnitt fertig: Für die neuen Plätze stehen schon die Dalben, eine Welle läuft, „Abschnitt 1 von 2 fertig“ steigt auf. Der nächste Abschnitt lässt sich dann bezahlen.
 4. Ist der letzte Abschnitt am Morgen fertig, schließt `game.sim.advanceStage({ prepaid: true })` den Ausbau ab (ohne erneut zu bezahlen) und die Feier zum Aufstieg beginnt.
 
@@ -25,6 +34,8 @@ Der Stand liegt im Spielstand unter `modules.bauen.ausbau` (`{ stufe, fertig, im
 Vor dem Ausbau sagt die Vorschau, was mit Booten auf Plätzen passiert, die beim Umbau wegfallen (`game.sim.stageUpPreview()`): Gäste reisen ab und zahlen noch, feste Boote ziehen um.
 
 ## Erstes Bauwerk geschenkt
+
+„Jetzt ausbauen“ im Zielbrett (und jedes Öffnen mit Reiter „hafen“) geht direkt in die Vorschau des Ausbaus, ohne das Geschenk; das Geschenk kommt nur über den Bauen-Knopf.
 
 Weicher Start (Roadmap Ü15, J4): Öffnet man in Stufe 1 ohne Toilette das erste Mal „Bauen“, legt das Spiel den Preis des Toilettenhäuschens (35 €, aus `economy.js`) als Geschenk in die Kasse und öffnet gleich dessen Vorschau. Ein grüner Kasten sagt, dass das Geld geschenkt ist, der Knopf „Bauen für 35 €“ leuchtet. Gekauft wird wie immer erst mit dem Knopf; „Zurück“ führt zur Liste, das Geschenk bleibt in der Kasse.
 
@@ -137,6 +148,11 @@ Seit W2-01 ist das frühere `ui/bauen.js` geteilt. Besitz in Welle 2 laut Planun
 3. „Toilettenhäuschen“ antippen: Kamera fährt an Land, Geisterbild, Preis. **Bauen für 35 €**: Das Häuschen wächst aus dem Boden.
 4. Baumodus schließen: Über dem Knopf steht der nächste Schritt, zum Beispiel „Noch 20 zufriedene Gäste bis zum Dorfhafen am See“.
 
+## Testschalter `?services=alle`
+
+Baut alles, was es in der Teststufe `?stufe=n` geben kann (Ausbaustufen mit `abStufe` bis n), auf Wahlplätzen die erste Option (`?wahl=2` die zweite). Ohne `?stufe` wirklich alles. Vorher fuhren mit `?stufe=6&services=alle` schon Fähre und Werft (Stufe 8 und 9).
+
 ## Offen
 
-- Diesel (Tankstelle) hat noch kein eigenes Modell. Die Vorschau zeigt dann nur die Karte, der Kauf erfüllt die Wünsche trotzdem.
+- Werftgelände (Ausbau Stufe 8 zu 9) hat noch keinen Geist in der Vorschau (keine neuen Liegeplätze, das Gelände entsteht in `render/landschaft/`).
+- Die Sperre „Erst Steg B bauen“ gilt nur im Baumenü; in den Regeln (`regeln/ausbau.js` `openJettyProjects`) und damit im Zeitraffer-Bot und in `tools/balance.mjs` fehlt sie noch.

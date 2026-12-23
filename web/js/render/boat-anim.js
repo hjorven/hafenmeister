@@ -881,7 +881,10 @@ class PathTask {
       // ein Wartender, der ein anderes eben streifte, Stueck fuer Stueck ganz hinein (Traube vor der Einfahrt).
       // Auslaufende (Vorrang) loesen sich weiter wie bisher: streng gerechnet steckten zwei Auslaufende, die
       // sich an der Uebergabe zum Seeweg streifen, beide fest (Kueste 15 Stufe 8, 40 % mehr Stehzeit).
-      const vp = vorher && b.state !== 'leaving' ? vorher.pose() : null;
+      // Nur draussen vor der Einfahrt und auf See: im Becken verkeilten sich sonst zwei Anleger, die sich vor
+      // benachbarten Plaetzen streiften (Stufe 5 Seed 3 vor B36, Kreise Anleger/Anleger 0 vor W2-09, danach 3 bis 5).
+      const draussen = this.opts.see || (!!this.einfahrt && this.s < this.einfahrt.ein);
+      const vp = vorher && b.state !== 'leaving' && draussen ? vorher.pose() : null;
       const rein = (o, x, z) => !!o && (o !== vorher || (!!vp && Math.hypot(x - vp.x, z - vp.z) < Math.hypot(b.x - vp.x, b.z - vp.z) - 0.01));
       const nachher = b.hitsAt(nx, nz, hd);
       if (rein(nachher, nx, nz)) {
