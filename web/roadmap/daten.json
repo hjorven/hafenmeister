@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "15.12.2026",
-  "commit": "b56be7f"
+  "datum": "23.12.2026",
+  "commit": "59b2021"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2114,6 +2114,492 @@
    "welle": 8,
    "prs": [],
    "abschnitt": "Welle 8: Ganz klein anfangen und Spielgefühl (vor Stufe 10)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P108",
+   "titel": "Andockstellen schaffen, Sammeldateien teilen (W2-01)",
+   "inhalt": "Sammelstellen entschärfen: economy.js in data/zahlen/, game.bauen.anbieten, ui/bauen/ und css/oberflaeche/ geteilt, game.meldungen.art, MODULES-Block, Änderungsnotizen als Einzeldateien",
+   "thread": "erledigt (PR 564)",
+   "welle": 9,
+   "prs": [
+    564
+   ],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": []
+  },
+  {
+   "id": "P109",
+   "titel": "sim.js in regeln/ zerlegen (W2-02)",
+   "inhalt": "sim.js in web/js/regeln/ zerlegt, Verhalten gleich",
+   "thread": "erledigt (PR 565)",
+   "welle": 9,
+   "prs": [
+    565
+   ],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": []
+  },
+  {
+   "id": "P110",
+   "titel": "Ein Takt für alles, Ruhe in der Pause, Taste M (W2-03)",
+   "inhalt": "Gemeinsamer UI-Takt statt Neben-Schleifen und Dauer-Intervallen, Pause zeichnet gedrosselt, Tipp mit Rang, game.ruhig(), Taste M macht Münzklänge nicht stumm",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P111",
+   "titel": "Segeln wie echt (W2-04)",
+   "inhalt": "Großbaum richtig zum Wind, kein Segeln direkt gegen den Wind, Segel erst draußen, S-Boote mit Fendern, Krängung, Schraubenwasser rückwärts",
+   "thread": "erledigt (PR 568)",
+   "welle": 9,
+   "prs": [
+    568
+   ],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": []
+  },
+  {
+   "id": "P112",
+   "titel": "Dämme, Straßen, Kaiflächen an Land (W2-05)",
+   "inhalt": "Dorfstraße nicht als Damm ins Wasser, Kaifläche schneidet keine Bucht ab, Dämme mit Durchlass, Küste 13 Ostmole mit Landweg",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P113",
+   "titel": "Boot-Detailstufen ohne Speicherleck, Prüfleiste (W2-06)",
+   "inhalt": "Nordsee-Speicherleck, leere Sammelnetze, Gezeiten-Ruckler, Detailstufen auf Retina, Prüfleiste ?pruefen=an",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P114",
+   "titel": "Menschen kommen an Land (W2-07)",
+   "inhalt": "Steg A und B am Wegnetz, Läden und Dienste als Ziel, Menschen verteilen sich, Nordsee-Dorf verbunden, Tag der Seenotretter im Bild",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P115",
+   "titel": "Hafensignal, Reede, Warteplätze (W2-08)",
+   "inhalt": "Signal ab Stufe 5 öfter grün, Reede klein, Gäste kommen in ihre Box, Reede und Wartebojen seitlich der Bahnen, Barkasse zählt nicht als Großschiff",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P116",
+   "titel": "Engstellen ohne Verkeilen (W2-09)",
+   "inhalt": "Zyklen in der Vorfahrt lösen, Durchstich-Ampel, eine Boje je Boot, Bodden und Küste 13/15 ohne Stapel, Großschiffe draußen in Marschfahrt",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P117",
+   "titel": "Wege nie über Land (W2-10)",
+   "inhalt": "Tagestörn nicht über den Kai, K02 nicht rückwärts über Land, Großschiffe nicht durch das Ankerfeld, keine Abkürzung über die Mole",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P118",
+   "titel": "Großschiffe und Besucher kommen richtig an (W2-11)",
+   "inhalt": "Königsyacht nicht auf belegtem Ehrenplatz, fest erst am Platz, kein Stau nach Winter und Sturm, Seenotretter bis an den Platz",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P119",
+   "titel": "Große Ankünfte zum Mitfahren (W2-12)",
+   "inhalt": "Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P120",
+   "titel": "Startansicht und gewähltes Boot im Bild (W2-13)",
+   "inhalt": "Hafen in der Startansicht auf Handy, Tablet und ab Stufe 7 sichtbar, gewähltes Boot nie unter Karte oder Statuszeile",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P121",
+   "titel": "Kamera-Gesten und Kamerafahrten (W2-14)",
+   "inhalt": "Doppeltipp ohne Pumpen, Rückfahrt überschreibt keine Eingabe, Drehen ohne Überschießen, Nah beim Anlegen bis fest, Rundflug über dem Hafen",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P122",
+   "titel": "Baumenü auf Handy und Tablet lesbar (W2-15)",
+   "inhalt": "Liste am Handy und Tablet lesbar, wischbare Reiter, Bestätigen sichtbar, Nachrüstungen je Steg gebündelt, Rat mit richtiger Bootsgröße",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P123",
+   "titel": "Bauen zeigt, was entsteht (W2-16)",
+   "inhalt": "Neubauten im Bestätigungsmoment sichtbar, Geist für Zapfsäule und Stufenausbau, Kamera kehrt zurück, Doppelklick nimmt nichts zurück",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P124",
+   "titel": "Anlegen, Zuweisen und Kassieren (W2-17)",
+   "inhalt": "Münzsymbol bleibt, Rand-Mitlaufen am Handy ruhiger, Wertschild mit Gesamtbetrag, Gold nur für beste Plätze, Strich-Magnet, Bojengeld als Summe",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P125",
+   "titel": "Hafenbüro, Leitstelle, Belegungsplan (W2-18)",
+   "inhalt": "Belegungsplan Dauer mit Obergrenze, Kassenautomat und Leitstelle mit Modell, Automatik aus heißt selbst zuweisen, Wahlplatz-Wechsel im Winter",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P126",
+   "titel": "Stufe 0: Begrüßung und Strand (W2-19)",
+   "inhalt": "Begrüßung quer schließbar und mit Pause, keine Meldung darüber, Box-Schild richtig, Gastboote nur bei freien Boxen, Stufe 0 ohne falsche Wünsche",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P127",
+   "titel": "Einstieg erklärt Anlegen und Liegegeld (W2-20)",
+   "inhalt": "Einstieg erklärt in Stufe 0 Anlegen und Liegegeld, nichts hakt sich bei 8x selbst ab, Hilfe kennt Stufe 0, Leinen-Schild im Bild",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P128",
+   "titel": "Bootskarte und Statuszeile am Handy (W2-21)",
+   "inhalt": "Statuszeile hochkant ganz, Bootskarte quer und mit Größerer Schrift lesbar, keine gestapelten Flugtexte",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P129",
+   "titel": "Tafeln passen quer und auf dem Tablet (W2-22)",
+   "inhalt": "Tagesabschluss-Knopf quer sichtbar, Logbuch-Reiter erreichbar, Spielstand- und Flaggen-Tafel quer nutzbar",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P130",
+   "titel": "Einstellungen, Lesbarkeit, Barrierefreiheit (W2-23)",
+   "inhalt": "Einstellungen beim Laden geprüft, Fokus und Tab-Reihenfolge, Kontrast, Tippflächen 44 px, Wetter-Tafel quer, Ziffern unterscheidbar",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P131",
+   "titel": "Schilder im Hafen lesbar (W2-24)",
+   "inhalt": "Größere Schrift und Form auf Hafenschildern, Stegschilder ohne Überlappen, Wunschsymbole im Bild, Fischersteg ohne rotes F 0",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P132",
+   "titel": "Endlosspiel mit Sinn, Saisonziele sichtbar (W2-25)",
+   "inhalt": "Saisonziele nie unsichtbar, Saisonkarten nach Stufe 9, Geld mit Aufgabe, Belohnungen wachsen mit, Hafenziel-Zeile eindeutig",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P133",
+   "titel": "Zielbrett und Tagesziele (W2-26)",
+   "inhalt": "Brett-Schild springt nicht, verschiedene Tageskarten mit Hafenbüro 4, Halber Anker eindeutig, Fotoauftrag nicht sofort erfüllt",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P134",
+   "titel": "Aufstiegsfeier zeigt das Neue (W2-27)",
+   "inhalt": "Neu im Hafen und nächstes Ziel sichtbar, Vorher-Nachher bei Tag, Feier übersteht Neuladen, Regionsfeier nennt die Nordsee",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P135",
+   "titel": "Fotomodus und Clip sauber (W2-28)",
+   "inhalt": "Taste P in der Feier, Hilfsringe nicht im Foto, Clip stoppt beim Verlassen, schmalere Leiste am Handy",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P136",
+   "titel": "PC mit Maus und Tastatur (W2-29)",
+   "inhalt": "Leertaste pausiert immer, Tastenhilfe passend zur Stufe, gehaltene Tasten flackern nicht, Menü per Tastatur erreichbar",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P137",
+   "titel": "Ton und Musik (W2-30)",
+   "inhalt": "Sperrbildschirm-Pause macht nicht stumm, Ton-Tafel mit Kreuz, Abendmusik auch bei 3x und 8x, Audio-Knoten wachsen nicht",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P138",
+   "titel": "Sturm, Winter und Wetterberichte (W2-31)",
+   "inhalt": "Sturm bremst Ankünfte wirklich, Texte passen zu den Zahlen, keine Gäste über den Winter, Wetterbericht quer, Mond in der Nacht",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P139",
+   "titel": "Licht, Wasser und Wetter im Bild (W2-32)",
+   "inhalt": "Flachwasser nicht weiß, Ankerfeld nachts dunkel, Regen in der Welt, Mittsommer hell, Feuerwerk und Nebel sichtbar, längere Nacht",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P140",
+   "titel": "Spielstand sicher (W2-33)",
+   "inhalt": "Home-Bildschirm-App ohne falsches Versprechen, Absturz kostet wenig, zwei Tabs überschreiben sich nicht, Speicher voll richtig gemeldet",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P141",
+   "titel": "Kreativmodus und Spielarten (W2-34)",
+   "inhalt": "Kreativ-Start mit Büro und Services, Gestalten quer, Stücke sichtbar, Wochenhafen gleich für alle",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P142",
+   "titel": "Tests verlässlich (W2-35)",
+   "inhalt": "Nachtlauf auf gleichem Stand grün, fester Seed, kürzere Browser-Jobs, Zeitraffer-Bot spielt Stufe 0, Liste der Test-Schalter",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P143",
+   "titel": "Schneller Start, Gelände ohne Hänger (W2-36)",
+   "inhalt": "Ladebild mit Fortschritt, große Daten nur bei Bedarf, Gelände-Neubau ohne Einfrieren",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P144",
+   "titel": "Kreuzen gegen den Wind (W2-37)",
+   "inhalt": "Segelboote kreuzen draußen gegen den Wind, Reffen, sichtbare Ausweichregeln",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P145",
+   "titel": "Abrechnung als Belohnung (W2-38)",
+   "inhalt": "Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P146",
+   "titel": "Ungehörte Ereignisse anschließen (W2-39)",
+   "inhalt": "Ungehörte Ereignisse an Ton, Erfolge und Logbuch anschließen oder löschen, Möwen bei niedriger Bildrate",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P147",
+   "titel": "Aufräumen am Schluss (W2-40)",
+   "inhalt": "Querschnitt zum Schluss: Weniger Bewegung über die Einstellung, Ebenen-Variablen, unnötige Exporte, gemeinsame Helfer",
+   "thread": "",
+   "welle": 9,
+   "prs": [],
+   "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
    "punkte": [],
    "status": "offen",
    "bilder": []
@@ -5175,16 +5661,71 @@
     "entfaellt": 0,
     "alle": 13
    }
+  },
+  {
+   "nr": 9,
+   "titel": "Großschleife, Welle 2 baut die Funde der Prüfwelle",
+   "pakete": [
+    "P108",
+    "P109",
+    "P110",
+    "P111",
+    "P112",
+    "P113",
+    "P114",
+    "P115",
+    "P116",
+    "P117",
+    "P118",
+    "P119",
+    "P120",
+    "P121",
+    "P122",
+    "P123",
+    "P124",
+    "P125",
+    "P126",
+    "P127",
+    "P128",
+    "P129",
+    "P130",
+    "P131",
+    "P132",
+    "P133",
+    "P134",
+    "P135",
+    "P136",
+    "P137",
+    "P138",
+    "P139",
+    "P140",
+    "P141",
+    "P142",
+    "P143",
+    "P144",
+    "P145",
+    "P146",
+    "P147"
+   ],
+   "zaehler": {
+    "erledigt": 3,
+    "teilweise": 0,
+    "arbeit": 0,
+    "frage": 0,
+    "offen": 37,
+    "entfaellt": 0,
+    "alle": 40
+   }
   }
  ],
  "gesamt": {
-  "erledigt": 90,
+  "erledigt": 93,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 15,
+  "offen": 52,
   "entfaellt": 1,
-  "alle": 106
+  "alle": 146
  },
  "punkteGesamt": {
   "erledigt": 211,
@@ -7202,6 +7743,57 @@
  ],
  "merges": [
   {
+   "datum": "2026-12-23",
+   "titel": "Menschen an Land: Stege A/B mit Landgang, Dienste als Ziele, Besuchertage (W2-07)",
+   "pr": 570,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Tests verlässlich machen (W2-35)",
+   "pr": 567,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Roadmap: Welle 2 der Großschleife als P108 bis P147",
+   "pr": 572,
+   "pakete": [
+    "P108",
+    "P147"
+   ]
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Segeln wie echt (W2-04)",
+   "pr": 568,
+   "pakete": [
+    "P111"
+   ]
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "sim.js in Teile unter web/js/regeln/ zerlegen (W2-02)",
+   "pr": 565,
+   "pakete": [
+    "P109"
+   ]
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Sammelstellen für Welle 2 entschärfen (W2-01)",
+   "pr": 564,
+   "pakete": [
+    "P108"
+   ]
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Arbeitsplan: Welle 2 in 40 Bau-Pakete geschnitten",
+   "pr": 563,
+   "pakete": []
+  },
+  {
    "datum": "2026-12-15",
    "titel": "Roadmap: P102 Nahbild mit PR 560 und zwei Bildern",
    "pr": 562,
@@ -7237,64 +7829,6 @@
    "pr": 553,
    "pakete": [
     "P98"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: Bilder für P94, P97, P103 und PR 545 bei P103",
-   "pr": 558,
-   "pakete": [
-    "P94",
-    "P97",
-    "P103"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Meldungsbudget und Abendzeile im Tagesabschluss (P94)",
-   "pr": 551,
-   "pakete": [
-    "P94"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "P97 Kasse zum Anfassen: Kasse im Hafen, Münzen fliegen hinein und zur Baustelle",
-   "pr": 546,
-   "pakete": [
-    "P97"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Grafik-Stufen und Akku sparen (P103)",
-   "pr": 545,
-   "pakete": [
-    "P103"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: P104 Momente mit PR 552 und zwei Bildern",
-   "pr": 557,
-   "pakete": [
-    "P104"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Momente feiern und teilen (P104): Band, Vorher-Nachher, Clip, Tages-Zeitraffer",
-   "pr": 552,
-   "pakete": [
-    "P104"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: zwei Bilder für P91 Hafensignal (PR 540)",
-   "pr": 555,
-   "pakete": [
-    "P91"
    ]
   }
  ]
