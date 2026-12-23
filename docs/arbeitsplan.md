@@ -1,6 +1,6 @@
 # Arbeitsplan
 
-Stand: 14.12.2026, 16:30 UTC, abgeglichen mit `main` bei `12262c3` (PR 532); Spielidee vom 14.12.2026 übernommen (Abschnitte 1, 3, 4, 5E, 5G). Davor 29.11.2026 bei `1fcd091` (PR 502). Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
+Stand: 23.12.2026, 01:30 UTC: Welle 2 der Großschleife geschnitten (Abschnitt W, ganze Aufträge in [welle2-pakete.md](welle2-pakete.md)). Davor 14.12.2026, 16:30 UTC, abgeglichen mit `main` bei `12262c3` (PR 532); Spielidee vom 14.12.2026 übernommen (Abschnitte 1, 3, 4, 5E, 5G). Davor 29.11.2026 bei `1fcd091` (PR 502). Gepflegt vom Thread "Nächste Schritte laufend planen"; nach jedem größeren Merge nachgeführt.
 
 **Wozu diese Datei:** [roadmap.md](roadmap.md) sagt, *was* insgesamt noch fehlt (Pakete P01 bis P107). Dieser Arbeitsplan sagt, *was jetzt gerade* läuft, welche Fehler zuerst weg müssen und welche Pakete als Nächstes starten. [plan.md](plan.md) bleibt der gültige Plan für Vision und Regeln; [spielidee.md](spielidee.md) (14.12.2026, von Jorven freigegeben) begründet die Leitregeln und die Reihenfolge ab Abschnitt 3.
 
@@ -10,6 +10,68 @@ Stand: 14.12.2026, 16:30 UTC, abgeglichen mit `main` bei `12262c3` (PR 532); Spi
 - Erst Grundprobleme fixen, dann aufbauen. Neue Features werden mit den alten zusammen geprüft.
 - Nichts wartet auf Jorvens Entscheidungen: Threads entscheiden selbst und schreiben die Entscheidung in ihren PR.
 - Ein Paket je Thread, ein Branch je Thread, bis zu 20 Threads gleichzeitig. Threads mergen selbst, wenn `bash tests/pruefen.sh --schnell` mit "Alles grün." endet und der PR-Check grün ist.
+
+---
+
+## W. Großschleife: Welle 2 baut (ab 23.12.2026)
+
+Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, Welle 3 testet mit 40 Threads, dann Welle 2 und 3 im Wechsel. Welle 1 ist fertig (36 Berichte unter `/mnt/project-files/welle1/`, Stand `efa38fb`; Abschnitt 4 der Zeitraffer-Serie folgt noch). Daraus sind 40 Bau-Pakete W2-01 bis W2-40 geschnitten: Prio A zuerst, Doppelfunde zusammengefasst, jedes Paket hält eigene Dateien. Ganze Aufträge, Dateilisten und Fund-Nummern: [welle2-pakete.md](welle2-pakete.md).
+
+**Reihenfolge:**
+
+1. **Phase 0:** W2-01 allein (Andockstellen, `economy.js` in `data/zahlen/`, `ui/bauen.js` und `css/oberflaeche.css` geteilt). Kein anderer Bau-Thread startet vorher.
+2. **Phase 1, nach W2-01, parallel (7):** W2-02, W2-03, W2-04, W2-05, W2-06, W2-07, W2-35.
+3. **Phase 2, sobald W2-02 und W2-03 gemergt sind:** alle übrigen, jedes Paket startet, wenn seine Spalte "Startet nach" erfüllt ist. Sofort frei (14): W2-08 (wenn W2-05 fertig), W2-09 (wenn W2-04 fertig), W2-10, W2-13, W2-15, W2-17, W2-19, W2-21, W2-22, W2-24, W2-25, W2-30, W2-33, W2-34.
+4. **Schluss:** W2-40 allein, wenn alle anderen gemergt sind. Danach Welle 3 (Testwelle).
+
+Faustregel: Zwei Pakete laufen gleichzeitig nur, wenn sich ihre Dateien höchstens im MODULES-Block "Welle 2" und in verschiedenen Teildateien `data/zahlen/` treffen. `roadmap.md` und dieser Arbeitsplan werden nur vom Planungs-Thread geändert.
+
+| Nr | Paket | Prio | Startet nach | Hält (Kern) |
+|---|---|---|---|---|
+| W2-01 | Andockstellen schaffen, Sammeldateien teilen | A | sofort, allein | alles |
+| W2-02 | `sim.js` in `regeln/` zerlegen | A | W2-01 | `sim.js`, `bridge.js`, `regeln/*` |
+| W2-03 | Ein Takt für alles, Ruhe in der Pause, Taste M | A | W2-01 | `core/game.js`, Eingabe, Takt-Stellen |
+| W2-04 | Segeln wie echt | A | W2-01 | `boat-anim.js` (Segel), `boats/s.js` |
+| W2-05 | Dämme, Straßen, Kaiflächen an Land | A | W2-01 | `landschaft/gelaende.js`, `natur.js` |
+| W2-06 | Boot-Detailstufen ohne Speicherleck, Prüfleiste | A | W2-01 | `boot-lod.js`, `liegelage.js` |
+| W2-07 | Menschen kommen an Land | A | W2-01 | `people/*`, `render/people.js` |
+| W2-35 | Tests verlässlich | A | W2-01 (Seed-Teil nach W2-02, W2-33) | `tests/**`, `tools/zeitraffer/*`, Workflows |
+| W2-08 | Hafensignal, Reede, Warteplätze | A | W2-02, W2-03, W2-05 | `hafensignal*.js`, `fahrten.js`, `regeln/hafengeld.js` |
+| W2-09 | Engstellen ohne Verkeilen | A | W2-04, W2-02, W2-03 | `boat-anim.js` (Vorfahrt), Wartebojen |
+| W2-10 | Wege nie über Land | A | W2-02, W2-03 (K02-Teil nach W2-09) | `toerns.js`, `seewege.js`, `kuesten-sperre.js` |
+| W2-11 | Großschiffe und Besucher kommen richtig an | A | W2-10 | `besucher*.js`, `services-besuch.js` |
+| W2-12 | Große Ankünfte zum Mitfahren | B | W2-11, W2-14 | `grosse-ankunft.js` |
+| W2-13 | Startansicht und gewähltes Boot im Bild | A | W2-02, W2-03 | `core/camera.js`, `startRect`, `input-touch.js` |
+| W2-14 | Kamera-Gesten und Kamerafahrten | B | W2-13 | `core/camera.js`, `core/input.js`, `anlegen-gefuehl.js` |
+| W2-15 | Baumenü auf Handy und Tablet lesbar | A | W2-02, W2-03 | `ui/bauen/liste.js`, Baukarte-CSS |
+| W2-16 | Bauen zeigt, was entsteht | A | W2-15 | `ui/bauen/vorschau.js`, `render/services.js`, `sammler.js` |
+| W2-17 | Anlegen, Zuweisen und Kassieren | B | W2-02, W2-03 | `ui/gesten.js`, `regeln/zuweisen.js`, `render/kasse.js` |
+| W2-18 | Hafenbüro, Leitstelle, Belegungsplan | B | W2-08 | `belegungsplan*.js`, `dauerlieger.js` |
+| W2-19 | Stufe 0: Begrüßung und Strand | A | W2-02, W2-03 | `features/anfang*.js` |
+| W2-20 | Einstieg erklärt Anlegen und Liegegeld | A | W2-19 | `einstieg.js`, `hilfe.js`, `leinen.js` |
+| W2-21 | Bootskarte und Statuszeile am Handy | B | W2-02, W2-03 | `ui/hud.js`, `ui-phone.css` |
+| W2-22 | Tafeln passen quer und auf dem Tablet | B | W2-02, W2-03 | Tafel-CSS, `tagesabschluss`, `logbuch.css` |
+| W2-23 | Einstellungen, Lesbarkeit, Barrierefreiheit | B | W2-25 | `einstellungen.js`, `fenster.js`, `oberflaeche.js` |
+| W2-24 | Schilder im Hafen lesbar | B | W2-02, W2-03 | `stegschilder.js`, `hafenzeichen.js`, `vorschau.js` |
+| W2-25 | Endlosspiel mit Sinn, Saisonziele sichtbar | A | W2-02, W2-03 | `aufstieg.js` (Saison), `zielbrett.js`, `balance.mjs` |
+| W2-26 | Zielbrett und Tagesziele | B | W2-25 | `tagesziele.js`, `zielbrett.js` |
+| W2-27 | Aufstiegsfeier zeigt das Neue | B | W2-25 | `aufstieg.js` (Feier), `momente.js` |
+| W2-28 | Fotomodus und Clip sauber | B | W2-14, W2-16, W2-27 | `fotomodus.js`, `clip.js` |
+| W2-29 | PC mit Maus und Tastatur | B | W2-20, W2-22 | `input-pc.js`, `core/geraet.js` |
+| W2-30 | Ton und Musik | B | W2-02, W2-03 | `audio/*`, `stimmung.js` |
+| W2-31 | Sturm, Winter und Wetterberichte | A | W2-19, W2-25 | `regeln/ankuenfte.js`, `events/banner.js`, `winter.js` |
+| W2-32 | Licht, Wasser und Wetter im Bild | B | W2-06, W2-30 | `landschaft/zeit.js`, `wasser.js`, `effects.js` |
+| W2-33 | Spielstand sicher | A | W2-02, W2-03 | `save/*`, `state.js`, `bridge.js` |
+| W2-34 | Kreativmodus und Spielarten | B | W2-02, W2-03 | `kreativ*.js`, `wochenhafen.js` |
+| W2-36 | Schneller Start, Gelände ohne Hänger | B | W2-05, W2-22, W2-32 | `index.html`, `landschaft/index.js` |
+| W2-37 | Kreuzen gegen den Wind | Idee | W2-09, W2-10 | `boat-anim.js`, `toerns.js`, `fahrwasser.js` |
+| W2-38 | Abrechnung als Belohnung | Idee | W2-22, W2-30 | `ui/tagesabschluss.js` |
+| W2-39 | Ungehörte Ereignisse anschließen | C | W2-14, W2-29, W2-30 | `erfolge*.js`, Zuhörer |
+| W2-40 | Aufräumen am Schluss | C | alle anderen | alles |
+
+Ketten, die die Dauer bestimmen: `boat-anim.js` (W2-04, W2-09, W2-37), `core/camera.js` (W2-13, W2-14, dann W2-12, W2-28), `ui/bauen` (W2-15, W2-16), `features/aufstieg.js` (W2-25, dann W2-26, W2-27, W2-23, W2-31), Stufe 0 (W2-19, W2-20, W2-29). Diese Pakete zuerst besetzen.
+
+Abnahme der Welle: nach den Verkehrspaketen W2-08 bis W2-11 eine ganze Zeitraffer-Serie (Ostsee und Nordsee bis Stufe 9, `zeitraffer.yml`); Welle 3 prüft danach dieselben 36 Bereiche wie Welle 1.
 
 ---
 
@@ -277,6 +339,7 @@ Die 90 Einzelpunkte V01 bis V90 stehen in [verbesserungen.md](verbesserungen.md)
 
 | Datum | Änderung |
 |---|---|
+| 23.12.2026, 01:30 Uhr | Welle 2 der Großschleife geschnitten: 40 Bau-Pakete W2-01 bis W2-40 aus den 36 Welle-1-Berichten (Abschnitt W, [welle2-pakete.md](welle2-pakete.md)). Start: W2-01 allein, dann Phase 1 (7 Pakete), dann Phase 2 nach Dateibesitz. |
 | 14.12.2026, 20:30 Uhr | Recherche "Was dem Spiel fehlt": 90 Punkte V01 bis V90, Welle 8 (P95 bis P107) mit Vorrang vor neuen Stufen. Sofort: P96, P97, P100, P103; nach P92: P95; nach P93: P98. |
 | 14.12.2026, 16:30 Uhr | Spielidee übernommen: neue Pakete P90 bis P94 (Welle 7), Welle 6 ab Stufe 10 neu zugeschnitten, Kanalhafen nach 1.0, `SAVE_VERSION` 5 für den Verbund. Laufen: P90, P92; P72 (PR 517) nach P90. |
 | 29.11.2026, 15:30 Uhr | Prüfwelle, Geldrahmen, P71 und P89 gemergt; Abnahme `0ae327e8` (40 Läufe am Ziel). Nordsee über Land (Prio A) und Nordsee-Tempo laufen; danach P72. |
