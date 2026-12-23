@@ -405,7 +405,11 @@ class BoatAnimManager {
     // (W2-09 gemessen und verworfen: auch Auslaufende zuruecksetzen lassen, wenn zwei oder drei oder ein ganzer
     // Kreis sich an der Uebergabe zum Seeweg sperren. Kueste 4 Stufe 6 stand doppelt so lange, Kueste 15 gleich.)
     const kandidaten = kette.filter((o) => kann(o) && o.state !== 'leaving');
-    kandidaten.sort((p, q) => (q.task.remaining ?? 0) - (p.task.remaining ?? 0));
+    // Große Gäste (XL, XXL) setzen nur zurück, wenn kein kleineres Boot der Kette es kann: Sie schleichen mit
+    // knapp 0,5 m/s anderthalb Längen rückwärts. Die Königsyacht (37,5 m) setzte so in Stufe 5 mehrmals zurück
+    // und lag am Abend noch nicht am Kai (W2-11, Welle 1 gross A3/B1).
+    const gross = (o) => (o.info.size === 'XL' || o.info.size === 'XXL' ? 1 : 0);
+    kandidaten.sort((p, q) => gross(p) - gross(q) || (q.task.remaining ?? 0) - (p.task.remaining ?? 0));
     for (const o of kandidaten) {
       const L = o.info.length;
       const dx = Math.cos(o.heading), dz = -Math.sin(o.heading);
