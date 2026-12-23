@@ -33,6 +33,12 @@ const SCHLUESSEL_C = SCHLUESSEL.map((k) => {
   return o;
 });
 
+// Helle Nacht (Mittsommer, Krabbenfest; W2-32, ereignisse B2): Die Sonne geht nur knapp unter, der Himmel
+// bleibt bis zum Morgen rosa-violett. Dunkler als HELLE_NACHT wird es dann nicht.
+export const HELLE_NACHT = 0.45;
+const HELL = { himmel: '#c898b4', hemiOben: '#f0c4cc', hemiUnten: '#7c78a0', sonne: '#ff9c78', tint: '#dcbcca', hemi: 1.9, licht: 0.5 };
+const HELL_C = Object.fromEntries(Object.entries(HELL).map(([k, v]) => [k, typeof v === 'string' ? new THREE.Color(v) : v]));
+
 // Sturmhimmel, zu dem bei Bewölkung gemischt wird
 const GRAU = { himmel: new THREE.Color('#8e9eaa'), tint: new THREE.Color('#b4bec4'), sonne: new THREE.Color('#d4dce0') };
 
@@ -116,6 +122,8 @@ export function erzeugeTageslicht(szene, { schatten = false, bereich = 170 } = {
     schattenLaenge: 1,
     sonnenHoehe: 50,
     wetter: { bewoelkung: 0, wind: 0.3 },
+    /** 0..1: helle Nacht (Mittsommer), setzt events/feuer.js über setzeHelleNacht() */
+    helleNacht: 0,
   };
 
   const tmp = {};
@@ -133,7 +141,18 @@ export function erzeugeTageslicht(szene, { schatten = false, bereich = 170 } = {
     for (const f of FARBEN) tmp[f].copy(a[f]).lerp(b[f], t);
     const w = {};
     for (const z of ZAHLEN) w[z] = a[z] + (b[z] - a[z]) * t;
-    const az = winkelMischen(a.azimut, b.azimut, t);
+    let az = winkelMischen(a.azimut, b.azimut, t);
+
+    // Helle Nacht: statt Nachtblau die Dämmerung halten, Sonne knapp unter dem Nordhorizont
+    const hell = zustand.helleNacht * Math.max(0, Math.min(1, (w.nacht - 0.2) / (1 - 0.2)));
+    if (hell > 0) {
+      for (const f of FARBEN) tmp[f].lerp(HELL_C[f], hell);
+      w.hemi += (HELL.hemi - w.hemi) * hell;
+      w.licht += (HELL.licht - w.licht) * hell;
+      w.nacht = Math.min(w.nacht, w.nacht + (HELLE_NACHT - w.nacht) * zustand.helleNacht);
+      az = winkelMischen(az, 350, hell);
+      w.hoehe += (8 - w.hoehe) * hell;
+    }
 
     // Wetter: Wolken dämpfen die Sonne und machen alles grauer
     const wolke = zustand.wetter.bewoelkung;
@@ -173,6 +192,13 @@ export function erzeugeTageslicht(szene, { schatten = false, bereich = 170 } = {
     /** Uhrzeit in Stunden (0..24, Kommazahlen erlaubt). */
     setzeUhrzeit(stunden) {
       zustand.uhrzeit = stunden;
+      anwenden();
+    },
+    /** Helle Nacht 0..1 (Mittsommer, Krabbenfest): Nacht bleibt Dämmerung, höchstens HELLE_NACHT dunkel. */
+    setzeHelleNacht(wert) {
+      const v = THREE.MathUtils.clamp(Number(wert) || 0, 0, 1);
+      if (v === zustand.helleNacht) return;
+      zustand.helleNacht = v;
       anwenden();
     },
     /** Wetter: bewoelkung 0..1, wind 0..1. */

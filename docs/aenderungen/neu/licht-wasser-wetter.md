@@ -1,0 +1,12 @@
+---
+datum: 23.12.2026
+---
+- Die Nacht dauert länger, die Sonne geht sichtbar auf, der Morgen springt nicht mehr hell.
+- Flaches Wasser ist kräftiger türkis statt fast weiß, auf Watt und flachen Buchten liegt kein Schaum mehr.
+- Nebel liegt draußen als Nebelbank, das Hafenbecken bleibt klar und Boote tauchen aus dem Nebel auf.
+- Feuerwerk steigt über dem Hafen auf, bunt und groß, und spiegelt sich im Wasser.
+- Mittsommer bleibt die ganze Nacht hell, das Feuer brennt auch ohne Grillplatz am Strand.
+- Bei Regen ziehen nah Ringe übers Wasser, bei Sturm ist die See draußen grau mit Schaumkronen.
+- Das Ankerfeld leuchtet nachts nicht mehr weiß.
+- Hanse-Woche, Heringstage, Holzboot-Treffen und Matjestage schmücken den Ort.
+- Wartet die Nacht auf einen Spätankömmling, sagt ein Schild an der Uhr, auf wen.

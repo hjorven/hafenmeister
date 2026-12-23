@@ -67,18 +67,21 @@ test('Wege liegen an Land, Molenwege über Wasser auf der Krone', () => {
   }
 });
 
-test('Uhrzeit folgt der Spielzeit: 90 s Tag, 30 s Abend, dann wieder Morgen', () => {
-  assert.equal(uhrzeitAusSpielzeit(0), 6.5);
+test('Uhrzeit folgt der Spielzeit: Tag 5:30 bis 19:00, Abend mit Nacht und Morgengrauen bis 5:30', () => {
+  assert.equal(uhrzeitAusSpielzeit(0), 5.5);
   assert.equal(uhrzeitAusSpielzeit(90), 19);
-  assert.ok(Math.abs(uhrzeitAusSpielzeit(120) - 6.5) < 1e-9);
+  assert.ok(Math.abs(uhrzeitAusSpielzeit(120) - 5.5) < 1e-9);
+  // läuft immer vorwärts (über Mitternacht weiter gezählt) und ohne Sprung in den Morgen
   let vorher = -1;
-  for (let s = 0; s < 120; s += 0.5) {
-    const h = uhrzeitAusSpielzeit(s);
+  for (let s = 0; s < 120; s += 0.25) {
+    let h = uhrzeitAusSpielzeit(s);
+    if (s > 90 && h < 12) h += 24;
     assert.ok(h > vorher, `Uhrzeit springt zurück bei ${s} s`);
+    assert.ok(vorher < 0 || h - vorher < 0.5, `Uhrzeit springt vor bei ${s} s`);
     vorher = h;
   }
+  assert.ok(Math.abs(vorher - 29.5) < 0.1, 'Abend endet um 5:30');
 });
-
 test('Nordsee: Bauwerke liegen über dem höchsten Hochwasser', () => {
   const r = region('nordsee');
   const flut = r.gelaende.gezeiten;

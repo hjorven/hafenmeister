@@ -20,9 +20,10 @@ export const REGIONEN = {
       raps: '#f0de6e', korn: '#e9d79a', acker: '#cdb594', weide: '#a8d69a', wiese: '#c2e2a6',
     },
     wasser: {
-      // flach -> tief, Grenzen bei 1, 2, 3, 4 m
-      see: ['#c4e6de', '#9ed8d8', '#84cbd0', '#70bec8', '#62b4c2'],
-      binnen: ['#cce8d4', '#aedac8', '#94ccbe', '#7ebeb6', '#6cb2b0'],
+      // flach -> tief, Grenzen bei 1, 2, 3, 4 m. Band 0 (unter 1 m) kräftig und kühl, damit es sich von Wiese
+      // und Sand abhebt (W2-32, welt B1: früher fast weiß, Stufe 1 wirkte wie hinter Milchglas)
+      see: ['#a6dad2', '#94d2d4', '#80c6cc', '#6ebac6', '#60b0c0'],
+      binnen: ['#acdcd0', '#9cd2c4', '#8ac6ba', '#78b8b2', '#68aeac'],
       schaum: '#ffffff',
       striche: '#ffffff',
     },
@@ -49,8 +50,8 @@ export const REGIONEN = {
       raps: '#eedc78', korn: '#e4d49e', acker: '#c8b49a', weide: '#a6d294', wiese: '#bcdca2',
     },
     wasser: {
-      see: ['#d4e2cc', '#b6d4c6', '#9cc4bc', '#86b4b0', '#74a6a6'],
-      binnen: ['#cfe4d0', '#b0d6c4', '#96c8ba', '#82bab0', '#72aca8'],
+      see: ['#b2d0c6', '#a2c8c0', '#90bcb6', '#80b0ac', '#70a4a4'],
+      binnen: ['#b4d6c8', '#a2cabe', '#90beb4', '#7eb2aa', '#70a8a4'],
       schaum: '#fbfaf2',
       striche: '#f6f8f2',
     },

@@ -23,7 +23,7 @@
 //   Tagestörns werden auf die Schleusung gelegt (kommtDurch).
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
-import { uhrzeitAusUhr } from '../render/landschaft/zeit.js';
+import { uhrzeitGezeiten } from '../render/landschaft/zeit.js';
 
 export const NORDSEE = ECONOMY.nordsee ?? null;
 const G = NORDSEE?.gezeiten ?? null;
@@ -41,7 +41,7 @@ const unterKiel = (ctx) => ctx?.rules?.underKeelClearance ?? ECONOMY.passregel?.
 
 /** Stunden seit dem Morgen des ersten Spieltags (Tag 1, 0:00), zur Spieluhr clock des Tages tag. */
 export function stunden(ctx, tag, clock) {
-  return (Math.max(1, tag) - 1) * 24 + uhrzeitAusUhr(Math.max(0, clock), tagLaenge(ctx), abendLaenge(ctx));
+  return (Math.max(1, tag) - 1) * 24 + uhrzeitGezeiten(Math.max(0, clock), tagLaenge(ctx), abendLaenge(ctx));
 }
 
 /** Wasserstand in Metern über Seekartennull zu einer Stunde (stunden()). */
