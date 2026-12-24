@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
-<rect width="760" height="460" rx="10" fill="#f4efe3" stroke="#d8cdb4"/>
-<text x="20" y="32" font-size="19" font-weight="700" fill="#16324a">Roadmap: 96 von 145 Paketen erledigt</text>
-<text x="20" y="54" font-size="13" fill="#4a5d6c">0 teilweise, 0 in Arbeit, 49 offen, 1 zusammengelegt · Stand 23.12.2026</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="494" viewBox="0 0 760 494" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="494" rx="10" fill="#f4efe3" stroke="#d8cdb4"/>
+<text x="20" y="32" font-size="19" font-weight="700" fill="#16324a">Roadmap: 96 von 148 Paketen erledigt</text>
+<text x="20" y="54" font-size="13" fill="#4a5d6c">0 teilweise, 1 in Arbeit, 51 offen, 1 zusammengelegt · Stand 24.12.2026</text>
 <text x="20" y="91" font-size="13" fill="#16324a">Welle 0: Gelände und Bootswege</text>
 <rect x="330" y="78" width="340" height="18" rx="4" fill="#e3dccb"/>
 <rect x="330.0" y="78" width="340.0" height="18" fill="#23897d"/>
@@ -43,14 +43,18 @@
 <rect x="330" y="384" width="340" height="18" rx="4" fill="#e3dccb"/>
 <rect x="330.0" y="384" width="51.0" height="18" fill="#23897d"/>
 <text x="682" y="397" font-size="13" fill="#16324a">6/40</text>
-<rect x="20" y="424" width="12" height="12" rx="2" fill="#23897d"/>
-<text x="37" y="434" font-size="12" fill="#4a5d6c">erledigt</text>
-<rect x="110" y="424" width="12" height="12" rx="2" fill="#e8b23a"/>
-<text x="127" y="434" font-size="12" fill="#4a5d6c">teilweise</text>
-<rect x="207" y="424" width="12" height="12" rx="2" fill="#3a7cc4"/>
-<text x="224" y="434" font-size="12" fill="#4a5d6c">in Arbeit</text>
-<rect x="304" y="424" width="12" height="12" rx="2" fill="#e3dccb" stroke="#b9ad92"/>
-<text x="321" y="434" font-size="12" fill="#4a5d6c">offen</text>
-<rect x="373" y="424" width="12" height="12" rx="2" fill="#c9cfd4"/>
-<text x="390" y="434" font-size="12" fill="#4a5d6c">entfällt</text>
+<text x="20" y="431" font-size="13" fill="#16324a">Welle 10: Verbindung zu Helling</text>
+<rect x="330" y="418" width="340" height="18" rx="4" fill="#e3dccb"/>
+<rect x="330.0" y="418" width="113.3" height="18" fill="#3a7cc4"/>
+<text x="682" y="431" font-size="13" fill="#16324a">0/3</text>
+<rect x="20" y="458" width="12" height="12" rx="2" fill="#23897d"/>
+<text x="37" y="468" font-size="12" fill="#4a5d6c">erledigt</text>
+<rect x="110" y="458" width="12" height="12" rx="2" fill="#e8b23a"/>
+<text x="127" y="468" font-size="12" fill="#4a5d6c">teilweise</text>
+<rect x="207" y="458" width="12" height="12" rx="2" fill="#3a7cc4"/>
+<text x="224" y="468" font-size="12" fill="#4a5d6c">in Arbeit</text>
+<rect x="304" y="458" width="12" height="12" rx="2" fill="#e3dccb" stroke="#b9ad92"/>
+<text x="321" y="468" font-size="12" fill="#4a5d6c">offen</text>
+<rect x="373" y="458" width="12" height="12" rx="2" fill="#c9cfd4"/>
+<text x="390" y="468" font-size="12" fill="#4a5d6c">entfällt</text>
 </svg>

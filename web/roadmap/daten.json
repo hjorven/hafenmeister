@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "23.12.2026",
-  "commit": "aa7db32"
+  "datum": "24.12.2026",
+  "commit": "e2a00f2"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2606,6 +2606,42 @@
    "welle": 9,
    "prs": [],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P148",
+   "titel": "Gretes Geschichte „Hin und Her“ (Paket A)",
+   "inhalt": "Nur Ostsee, ohne Kreativmodus und Wochenhafen, ohne neue Meldungsart: Her ist das Ruderboot vom Verleih in Stufe 0, ab Stufe 1 liegt Her als Bild auf Platz „1“ an der Wurzel von Steg A, Platz „2“ bleibt leer; Haus mit grünen Läden im Dorf; sieben Briefe der Kartenart drueben an der Pinnwand (Stufe 1 bis 5, höchstens einer am Tag); Hinrichs liegt ab Brief 2 daneben; Hin läuft nach Brief 6 ein und macht auf Platz zwei fest (Moment, Logbuch, Chronik, Erfolg „Hin und Her“); Geld, Ruf und Balancing bleiben gleich",
+   "thread": "in Arbeit",
+   "welle": 10,
+   "prs": [],
+   "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
+   "punkte": [],
+   "status": "arbeit",
+   "bilder": []
+  },
+  {
+   "id": "P149",
+   "titel": "Schiffe aus Helling laufen ein (Paket B)",
+   "inhalt": "Schiffspass HL-… per Link ?schiff= oder Feld an der Pinnwand (data/helling-pass.js), am nächsten Morgen kommt das Schiff als erwarteter Besuch nach dem Muster der seltenen Besucher, bleibt eine Nacht, Modell je Typ, wartet, bis der Hafen groß genug ist, Gruß-Code HG-… zurück; jede Schiffsnummer einmal, höchstens ein Schiff am Tag, kein Vorteil gegenüber Spielen ohne Helling",
+   "thread": "",
+   "welle": 10,
+   "prs": [],
+   "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P150",
+   "titel": "Kleines Sichtbares zu Helling (Paket C)",
+   "inhalt": "Hinweis „Die Werft gegenüber ist ein eigenes Spiel: Helling“ unter Karten der Art drueben, nur wenn HELLING_URL gesetzt ist (heute leer, Jorven entscheidet); Schild „Helling“ am Werftgelände in Stufe 9 und eine Karte der Werft zum eigenen Lift",
+   "thread": "",
+   "welle": 10,
+   "prs": [],
+   "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
    "punkte": [],
    "status": "offen",
    "bilder": []
@@ -5722,16 +5758,34 @@
     "entfaellt": 0,
     "alle": 40
    }
+  },
+  {
+   "nr": 10,
+   "titel": "Verbindung zu Helling",
+   "pakete": [
+    "P148",
+    "P149",
+    "P150"
+   ],
+   "zaehler": {
+    "erledigt": 0,
+    "teilweise": 0,
+    "arbeit": 1,
+    "frage": 0,
+    "offen": 2,
+    "entfaellt": 0,
+    "alle": 3
+   }
   }
  ],
  "gesamt": {
   "erledigt": 96,
   "teilweise": 0,
-  "arbeit": 0,
+  "arbeit": 1,
   "frage": 0,
-  "offen": 49,
+  "offen": 51,
   "entfaellt": 1,
-  "alle": 146
+  "alle": 149
  },
  "punkteGesamt": {
   "erledigt": 211,
@@ -7749,6 +7803,15 @@
  ],
  "merges": [
   {
+   "datum": "2026-12-24",
+   "titel": "Roadmap: Welle 10 Verbindung zu Helling (P148 bis P150)",
+   "pr": 611,
+   "pakete": [
+    "P148",
+    "P150"
+   ]
+  },
+  {
    "datum": "2026-12-23",
    "titel": "Große Ankünfte zum Mitfahren (W2-12)",
    "pr": 609,
@@ -7816,12 +7879,6 @@
    "datum": "2026-12-23",
    "titel": "Sturm, Winter und Wetterberichte richtig machen (W2-31)",
    "pr": 602,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Zielbrett und Tagesziele: Schilder bleiben stehen, Handgriffe, Ehrenecke (W2-26)",
-   "pr": 597,
    "pakete": []
   }
  ]
