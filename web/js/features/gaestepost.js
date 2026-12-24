@@ -11,8 +11,10 @@
 // Die Karte kommt ein paar Tage später morgens an (Ereignis 'postNeu').
 //
 // Spielstand: state.modules.post = { naechsteId, karten: [Karte], unterwegs: [Karte] }
-//   Karte = { id, art: 'ankuendigung'|'empfehlung', stammId, bootsname, heimathafen, geschrieben, ankunft,
+//   Karte = { id, art: 'ankuendigung'|'empfehlung'|'drueben', stammId, bootsname, heimathafen, geschrieben, ankunft,
 //             besuchTag, freund?: { bootsname }, platz?, wuensche?, gelesen, stand: 'offen'|'da'|'verpasst' }
+//   Briefe von drüben (P148, features/hin-und-her-regeln.js): { id, art: 'drueben', nr, von, ankunft, gelesen,
+//   stand: 'brief' }, Text aus data/hin-und-her.js; sie fallen beim Kürzen der Pinnwand als letzte ab.
 // Würfel nur über random(state) (kein Math.random), Texte mit festem Zufall aus der Karten-id.
 // Die Logik läuft ohne Browser (tests/gaestepost.test.mjs).
 
@@ -21,6 +23,7 @@ import { random, randomInt } from '../random.js';
 import { ECONOMY } from '../data/economy.js';
 import { stammState, istStamm, istDa, alsStammgast, freierName } from './stammgaeste.js';
 import { heimathaefen } from '../data/bootsnamen.js';
+import { BRIEFE, ABSENDER } from '../data/hin-und-her.js';
 
 export const POST = ECONOMY.stammgaeste.post;
 
@@ -73,11 +76,29 @@ export function nachtHook({ state, events }) {
     p.karten.unshift(k);
     events.push({ type: 'postNeu', karteId: k.id, art: k.art, bootsname: k.bootsname, heimathafen: k.heimathafen, besuchTag: k.besuchTag });
   }
-  // Pinnwand: die neuesten zuerst, erledigte fallen zuerst ab
-  while (p.karten.length > POST.pinnwand) {
-    const i = p.karten.map((k) => k.stand !== 'offen').lastIndexOf(true);
-    p.karten.splice(i >= 0 ? i : p.karten.length - 1, 1);
+  pinnwandKuerzen(p);
+}
+
+/**
+ * Pinnwand auf POST.pinnwand Gästekarten kürzen: die neuesten zuerst, erledigte fallen zuerst ab, dann offene.
+ * Briefe von drüben (Kartenart 'drueben', P148, höchstens sieben) zählen nicht mit und fallen nie ab:
+ * Gretes Geschichte verdrängt keine Ankündigung, die Gäste kommen wie ohne sie.
+ */
+export function pinnwandKuerzen(p) {
+  const gaeste = () => p.karten.filter((k) => k.art !== 'drueben').length;
+  while (gaeste() > (POST?.pinnwand ?? 12)) {
+    const letzte = (f) => p.karten.map(f).lastIndexOf(true);
+    let i = letzte((k) => k.art !== 'drueben' && k.stand !== 'offen');
+    if (i < 0) i = letzte((k) => k.art !== 'drueben');
+    p.karten.splice(i, 1);
   }
+}
+
+/** Eine Karte vorn an die Pinnwand hängen (für andere Module, etwa die Briefe von drüben). */
+export function anPinnwand(p, karte) {
+  p.karten.unshift(karte);
+  pinnwandKuerzen(p);
+  return karte;
 }
 
 // Fester Zufall aus der Karten-id: derselbe Spielstand, derselbe Name (der Würfel der Regeln bleibt unberührt)
@@ -158,6 +179,15 @@ function luecke(ctx, list, state) {
   return Math.round(best * 10) / 10;
 }
 
+/** Kopf einer Karte: wer schreibt und woher. -> { wer, woher } (Briefe von drüben: Absender statt Boot). */
+export function kartenKopf(k) {
+  if (k.art === 'drueben') {
+    const a = ABSENDER[k.von] ?? ABSENDER[BRIEFE[k.nr]?.von] ?? { name: 'Von drüben', ort: '' };
+    return { wer: a.name, woher: a.ort };
+  }
+  return { wer: `„${k.bootsname}“`, woher: `aus ${k.heimathafen ?? 'der Ferne'}` };
+}
+
 /** Ungelesene Karten an der Pinnwand. */
 export function ungelesen(state) {
   return (state?.modules?.post?.karten || []).filter((k) => !k.gelesen).length;
@@ -192,6 +222,7 @@ const WANN = (k, heute) => {
  * wunschName(key) liefert den Namen eines Wunschs („Strom“), heute ist der aktuelle Spieltag.
  */
 export function kartenText(k, heute, wunschName = (w) => w) {
+  if (k.art === 'drueben') return BRIEFE[k.nr]?.text ?? '';
   const gruss = `${wahl(GRUSS, k)} ${k.heimathafen ?? 'der Ferne'}!`;
   if (k.art === 'empfehlung') {
     const f = k.freund?.bootsname ? `der „${k.freund.bootsname}“` : 'einem anderen Boot';
@@ -207,6 +238,7 @@ export function kartenText(k, heute, wunschName = (w) => w) {
 
 /** Kurzer Status für die Pinnwand, zum Beispiel „kommt morgen“ oder „ist da“. */
 export function kartenStand(k, heute) {
+  if (k.art === 'drueben') return `Brief ${k.nr}`;
   if (k.stand === 'da') return k.art === 'empfehlung' ? 'Freunde sind da' : 'ist da';
   if (k.stand === 'verpasst') return 'kommt nicht';
   return k.art === 'empfehlung' ? `Freunde kommen ${WANN(k, heute)}` : `kommt ${WANN(k, heute)}`;

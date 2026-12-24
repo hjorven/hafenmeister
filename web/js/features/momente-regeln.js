@@ -15,6 +15,8 @@
 // Jede Art höchstens einmal am Tag. Was der Spieler nicht selbst getan hat, feiert das Spiel nicht
 // (stirnplatz und serie nur von Hand; voll und paeckchen zählen alle, der Hafen ist ja trotzdem voll).
 
+import { MOMENT } from '../data/hin-und-her.js';
+
 export const VOLL_MIN = 3;            // so viele Gastplätze muss der Hafen mindestens haben
 export const VOLL_PAUSE = 3;          // Tage zwischen zwei gefeierten "Voll" in derselben Stufe
 export const STIRN_BELEGT = 0.8;      // Anteil der übrigen Gastplätze, die belegt sein müssen
@@ -40,6 +42,11 @@ export const MOMENT_TEXTE = {
   serie: {
     titel: (d) => `${d.anzahl} passgenau in Folge`,
     chronik: (d) => `${d.anzahl} Boote passgenau hintereinander eingewiesen`,
+  },
+  // Gretes Geschichte (P148): Hin hat neben Her festgemacht (features/hin-und-her.js, einmal je Spiel)
+  hinUndHer: {
+    titel: () => MOMENT.titel,
+    chronik: () => MOMENT.chronik,
   },
 };
 export const ARTEN = Object.keys(MOMENT_TEXTE);

@@ -65,7 +65,7 @@ export function init(game, { dinge }) {
   }
   const wimpelMesh = new Map();
   function wimpelPlatz(i) {
-    // abwechselnd links und rechts, von oben nach unten; 12 Plätze je Leine
+    // abwechselnd links und rechts, von oben nach unten; 13 Plätze je Leine (k = 0 bis 12)
     const s = i % 2 ? 1 : -1;
     const k = Math.floor(i / 2);
     const t = 0.1 + (k / 12) * 0.85;

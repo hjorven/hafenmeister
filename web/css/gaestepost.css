@@ -100,3 +100,9 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-neu .hm-post-brief { animation: none; }
 }
+
+/* ------------------------------------------------------------ Briefe von drüben (P148, Gretes Geschichte) */
+.hm-post-karte.drueben { background: #eef4e4; border-left-color: #4f8a4b; }
+.hm-post-karte.drueben.neu { border-left-color: #2f6b3a; }
+.hm-post-karte.drueben .hm-post-stand { background: #d6e8cf; color: #2f5a32; }
+.hm-post-ende { margin-top: 6px; font-style: italic; }

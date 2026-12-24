@@ -22,6 +22,7 @@ import wind from './zahlen/wind.js';
 import tagestoern from './zahlen/tagestoern.js';
 import fangfahrt from './zahlen/fangfahrt.js';
 import kurzhalt from './zahlen/kurzhalt.js';
+import hinUndHer from './zahlen/hinUndHer.js';
 import geschichten from './zahlen/geschichten.js';
 import klassen from './zahlen/klassen.js';
 import platzMix from './zahlen/platzMix.js';
@@ -105,6 +106,7 @@ export const ECONOMY = {
   tagesziele,
   erfolge,
   besucher,
+  hinUndHer,
 
   // ---------------------------------------------------------------- Ausbaustufen
   stufen,
