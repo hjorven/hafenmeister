@@ -844,6 +844,16 @@ Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, 
 | P146 | Ungehörte Ereignisse anschließen (W2-39) | Ungehörte Ereignisse an Ton, Erfolge und Logbuch anschließen oder löschen, Möwen bei niedriger Bildrate | P121, P136, P137 |  |
 | P147 | Aufräumen am Schluss (W2-40) | Querschnitt zum Schluss: Weniger Bewegung über die Einstellung, Ebenen-Variablen, unnötige Exporte, gemeinsame Helfer | alle anderen |  |
 
+### Welle 10: Verbindung zu Helling (ab 24.12.2026)
+
+Jorven, 24.12.2026: Hafenmeister und Helling (Werft-Tycoon, eigenes Spiel) bekommen eine gemeinsame Geschichte, „Hin und Her“: zwei gleiche Ruderboote der Geschwister Grete und Fischer Hinrichs. Jedes Spiel erzählt eine Hälfte und funktioniert ohne das andere. Auftrag mit allen Texten, Passformat und Prüfliste: [Issue 610](https://github.com/hjorven/hafenmeister/issues/610). Festgelegt und nicht zu ändern: Namen Grete, Fischer Hinrichs, Hin, Her, Haus mit grünen Läden, Her auf Platz eins, Platz zwei bleibt frei, Streit vor vierzig Jahren, Hin im Eiswinter gesunken. Kopf der Version 1 und CRC-15 in `data/hafencode.js` sowie die Reihenfolgen der Flaggenlisten in `data/hafenflagge.js` bleiben, wie sie sind (Helling liest Hafen-Codes).
+
+| Paket | Titel (Thread) | Inhalt | Startet nach | Thread |
+|---|---|---|---|---|
+| P148 | Gretes Geschichte „Hin und Her“ (Paket A) | Nur Ostsee, ohne Kreativmodus und Wochenhafen, ohne neue Meldungsart: Her ist das Ruderboot vom Verleih in Stufe 0, ab Stufe 1 liegt Her als Bild auf Platz „1“ an der Wurzel von Steg A, Platz „2“ bleibt leer; Haus mit grünen Läden im Dorf; sieben Briefe der Kartenart `drueben` an der Pinnwand (Stufe 1 bis 5, höchstens einer am Tag); Hinrichs liegt ab Brief 2 daneben; Hin läuft nach Brief 6 ein und macht auf Platz zwei fest (Moment, Logbuch, Chronik, Erfolg „Hin und Her“); Geld, Ruf und Balancing bleiben gleich | sofort, allein spielbar | in Arbeit |
+| P149 | Schiffe aus Helling laufen ein (Paket B) | Schiffspass `HL-…` per Link `?schiff=` oder Feld an der Pinnwand (`data/helling-pass.js`), am nächsten Morgen kommt das Schiff als erwarteter Besuch nach dem Muster der seltenen Besucher, bleibt eine Nacht, Modell je Typ, wartet, bis der Hafen groß genug ist, Gruß-Code `HG-…` zurück; jede Schiffsnummer einmal, höchstens ein Schiff am Tag, kein Vorteil gegenüber Spielen ohne Helling | P148 |  |
+| P150 | Kleines Sichtbares zu Helling (Paket C) | Hinweis „Die Werft gegenüber ist ein eigenes Spiel: Helling“ unter Karten der Art `drueben`, nur wenn `HELLING_URL` gesetzt ist (heute leer, Jorven entscheidet); Schild „Helling“ am Werftgelände in Stufe 9 und eine Karte der Werft zum eigenen Lift | P148, P149 |  |
+
 ### Zusätzliche Pakete aus den Detailpunkten
 
 | Paket | Titel (Thread) | Inhalt | Welle | Thread |
