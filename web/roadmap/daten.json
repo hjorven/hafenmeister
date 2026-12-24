@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "24.12.2026",
-  "commit": "b6f6acf"
+  "commit": "f486a55"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2628,12 +2628,14 @@
    "id": "P149",
    "titel": "Schiffe aus Helling laufen ein (Paket B)",
    "inhalt": "Schiffspass HL-… per Link ?schiff= oder Feld an der Pinnwand (data/helling-pass.js), am nächsten Morgen kommt das Schiff als erwarteter Besuch nach dem Muster der seltenen Besucher, bleibt eine Nacht, Modell je Typ, wartet, bis der Hafen groß genug ist, Gruß-Code HG-… zurück; jede Schiffsnummer einmal, höchstens ein Schiff am Tag, kein Vorteil gegenüber Spielen ohne Helling",
-   "thread": "",
+   "thread": "erledigt (PR 613)",
    "welle": 10,
-   "prs": [],
+   "prs": [
+    613
+   ],
    "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5770,22 +5772,22 @@
     "P150"
    ],
    "zaehler": {
-    "erledigt": 1,
+    "erledigt": 2,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 2,
+    "offen": 1,
     "entfaellt": 0,
     "alle": 3
    }
   }
  ],
  "gesamt": {
-  "erledigt": 97,
+  "erledigt": 98,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 51,
+  "offen": 50,
   "entfaellt": 1,
   "alle": 149
  },
@@ -7806,6 +7808,14 @@
  "merges": [
   {
    "datum": "2026-12-24",
+   "titel": "Schiffe aus Helling laufen ein (P149)",
+   "pr": 613,
+   "pakete": [
+    "P149"
+   ]
+  },
+  {
+   "datum": "2026-12-24",
    "titel": "Gretes Geschichte „Hin und Her“ (P148)",
    "pr": 612,
    "pakete": [
@@ -7878,12 +7888,6 @@
    "pakete": [
     "P145"
    ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Startansicht und gewähltes Boot im Bild (W2-13)",
-   "pr": 585,
-   "pakete": []
   }
  ]
 }
