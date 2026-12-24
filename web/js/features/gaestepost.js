@@ -23,7 +23,7 @@ import { random, randomInt } from '../random.js';
 import { ECONOMY } from '../data/economy.js';
 import { stammState, istStamm, istDa, alsStammgast, freierName } from './stammgaeste.js';
 import { heimathaefen } from '../data/bootsnamen.js';
-import { BRIEFE, ABSENDER } from '../data/hin-und-her.js';
+import { BRIEFE, ABSENDER, LIFT_KARTE } from '../data/hin-und-her.js';
 
 export const POST = ECONOMY.stammgaeste.post;
 
@@ -187,7 +187,7 @@ function luecke(ctx, list, state) {
 /** Kopf einer Karte: wer schreibt und woher. -> { wer, woher } (Briefe von drüben: Absender statt Boot). */
 export function kartenKopf(k) {
   if (k.art === 'drueben') {
-    const a = ABSENDER[k.von] ?? ABSENDER[BRIEFE[k.nr]?.von] ?? { name: 'Von drüben', ort: '' };
+    const a = ABSENDER[k.von] ?? ABSENDER[(k.nr === 'lift' ? LIFT_KARTE : BRIEFE[k.nr])?.von] ?? { name: 'Von drüben', ort: '' };
     return { wer: a.name, woher: a.ort };
   }
   return { wer: `„${k.bootsname}“`, woher: `aus ${k.heimathafen ?? 'der Ferne'}` };
@@ -227,7 +227,7 @@ const WANN = (k, heute) => {
  * wunschName(key) liefert den Namen eines Wunschs („Strom“), heute ist der aktuelle Spieltag.
  */
 export function kartenText(k, heute, wunschName = (w) => w) {
-  if (k.art === 'drueben') return BRIEFE[k.nr]?.text ?? '';
+  if (k.art === 'drueben') return (k.nr === 'lift' ? LIFT_KARTE : BRIEFE[k.nr])?.text ?? '';
   const gruss = `${wahl(GRUSS, k)} ${k.heimathafen ?? 'der Ferne'}!`;
   if (k.art === 'empfehlung') {
     const f = k.freund?.bootsname ? `der „${k.freund.bootsname}“` : 'einem anderen Boot';
@@ -243,7 +243,7 @@ export function kartenText(k, heute, wunschName = (w) => w) {
 
 /** Kurzer Status für die Pinnwand, zum Beispiel „kommt morgen“ oder „ist da“. */
 export function kartenStand(k, heute) {
-  if (k.art === 'drueben') return `Brief ${k.nr}`;
+  if (k.art === 'drueben') return k.nr === 'lift' ? 'Karte' : `Brief ${k.nr}`;
   if (k.stand === 'da') return k.art === 'empfehlung' ? 'Freunde sind da' : 'ist da';
   if (k.stand === 'verpasst') return 'kommt nicht';
   return k.art === 'empfehlung' ? `Freunde kommen ${WANN(k, heute)}` : `kommt ${WANN(k, heute)}`;

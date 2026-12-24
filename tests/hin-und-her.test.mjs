@@ -199,3 +199,26 @@ test('Ganzes Spiel: Geld, Ruf und Boote bleiben gleich, Brief 1 kommt in Stufe 1
   assert.equal(mit.state.stats.totalIncome, ohne.state.stats.totalIncome);
   assert.equal(JSON.stringify(mit.state.rng ?? null), JSON.stringify(ohne.state.rng ?? null), 'Zufall unberührt');
 });
+
+test('Werfthafen (P150): Karte der Werft einmal, sobald der Lift steht, nie am Tag eines Briefs; Helling ohne Adresse', async () => {
+  const { HELLING_URL, LIFT_KARTE } = await import('../web/js/data/hin-und-her.js');
+  assert.equal(HELLING_URL, '', 'Helling ist noch privat: keine Adresse, kein Link');
+  const { ctx, state } = neu(5, 9);
+  state.modules.hinUndHer = { brief: 7, tag: 1, stufe: 9, gaeste: 0, hinDa: 2, passDa: true };
+  state.day = 10;
+  assert.deepEqual(nacht(state, ctx), [], 'ohne Lift keine Karte');
+  state.modules.services = { gebaut: { werft: 1 }, besuche: {}, summe: {} };
+  const ev = nacht(state, ctx);
+  assert.equal(ev.length, 1);
+  const k = post.postState(state).karten.find((x) => x.id === 'drueben-lift');
+  assert.equal(post.kartenText(k, state.day), LIFT_KARTE.text);
+  assert.equal(post.kartenStand(k, state.day), 'Karte');
+  assert.equal(post.kartenKopf(k).wer, ABSENDER.werft.name);
+  assert.deepEqual(nacht(state, ctx), [], 'nur einmal');
+  // Mitten in der Geschichte: an einem Tag mit Brief kommt die Karte erst am nächsten
+  const b = neu(5, 9);
+  b.state.modules.services = { gebaut: { werft: 1 }, besuche: {}, summe: {} };
+  b.state.day = 4;
+  const erst = nacht(b.state, b.ctx);
+  assert.deepEqual(erst.map((e) => e.nr), [1]);
+});

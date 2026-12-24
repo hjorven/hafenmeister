@@ -29,6 +29,8 @@ test('Link ?schiff= meldet das Schiff an, Pinnwand zeigt die Karte, die Adresse 
   await feld.fill(RETTER);
   await page.locator('.hm-hp-los').click();
   await expect(page.locator('.hm-hp-antwort')).toContainText('wartet, bis dein Hafen groß genug ist (Stufe 4)');
+  // Helling ist noch privat (HELLING_URL leer): kein Link unter den Karten (P150)
+  expect(await page.locator('.hm-post-helling').count()).toBe(0);
   // Fremder Name nur als Text: kein Element aus dem Pass
   expect(await page.locator('.hm-post-karte[data-art="helling"] img, .hm-post-karte[data-art="helling"] script').count()).toBe(0);
   expect(problems).toEqual([]);

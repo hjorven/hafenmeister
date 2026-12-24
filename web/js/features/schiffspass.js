@@ -5,6 +5,8 @@
 // - Regeln in features/helling-regeln.js (Ankunft am Morgen danach, eine Nacht, Gruß-Code, Grenzen).
 // - Bild: Das Schiff ist ein normales Boot mit Modell je Typ; Bootskarte „Gebaut in Helling, …“ über
 //   game.stammgaeste.hinweise (boat.hellingZeile, gesetzt von den Regeln). Container und Gastanker grüßen draußen mit dem Horn.
+// - Werfthafen (Stufe 9, P150): Schild „Helling“ am Werftgelände; die Karte der Werft schreiben die Regeln von
+//   Gretes Geschichte (features/hin-und-her-regeln.js, nr 'lift').
 // - Logbuch: Festmachen, Vorbeifahrt und Kreuzfahrtbesuch stehen in der Chronik.
 // Fremde Eingabe (Name aus dem Pass) nur über textContent.
 //
@@ -13,6 +15,12 @@
 import { regelnBereit } from './regeln-bereit.js';
 import * as R from './helling-regeln.js';
 import { PASS_TEXTE as T, CHRONIK } from '../data/helling-schiffe.js';
+import { HELLING_SCHILD } from '../data/hin-und-her.js';
+
+// Schild „Helling“ am Werftgelände (Stufe 9, P150): Planeinheiten wie data/harbor.js, zwischen Werfthalle und
+// Schiffslift auf dem Kai (render/landschaft/gelaende.js WERFT9, LIFT9).
+const WERFT_SCHILD = { x: 431, y: 126 };
+const U = 0.62;
 
 const STIL = `
 .hm-hp-feld { margin: 10px 0 4px; display: grid; gap: 6px; }
@@ -141,6 +149,52 @@ export async function init(game) {
       }
     }
   }, { alle: 1 });
+
+  // ---------------------------------------------------------------- Schild „Helling“ am Werftgelände (Stufe 9)
+  const { THREE } = game;
+  let werftSchild = null;
+  function baueSchild() {
+    const g = new THREE.Group();
+    g.name = 'helling-schild';
+    const holz = new THREE.MeshLambertMaterial({ color: 0x6b4a2f });
+    for (const dx of [-0.75, 0.75]) {
+      const pf = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.1, 0.12), holz);
+      pf.position.set(dx, 1.05, 0);
+      g.add(pf);
+    }
+    const c = document.createElement('canvas');
+    c.width = 96; c.height = 32;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fffaf0'; x.fillRect(0, 0, 96, 32);
+    x.fillStyle = '#2f6f8f'; x.fillRect(0, 0, 96, 3); x.fillRect(0, 29, 96, 3); x.fillRect(0, 0, 3, 32); x.fillRect(93, 0, 3, 32);
+    x.fillStyle = '#24364a'; x.font = 'bold 20px "Pixelify Sans", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(HELLING_SCHILD, 48, 17);
+    const tex = new THREE.CanvasTexture(c);
+    tex.magFilter = THREE.NearestFilter;
+    const tafel = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.7), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+    tafel.position.y = 1.75;
+    g.add(tafel);
+    g.scale.setScalar(2.6);   // Firmenschild in Werftgröße: neben der Halle gut lesbar
+    g.userData.pick = { type: 'hellingSchild' };
+    return g;
+  }
+  const schildPos = new THREE.Vector3();
+  game.onTick(() => {
+    const s = st();
+    const an = !!s && (s.stage ?? 0) >= 9;
+    if (!an) { if (werftSchild) werftSchild.visible = false; return; }
+    if (!werftSchild) {
+      werftSchild = baueSchild();
+      const wx = WERFT_SCHILD.x * U, wz = -WERFT_SCHILD.y * U;
+      werftSchild.position.set(wx, game.landscape?.hoeheBei?.(wx, wz) ?? 1, wz);
+      game.scene.add(werftSchild);
+    }
+    werftSchild.visible = true;
+    // Zur Kamera gedreht, nur um die Hochachse
+    const cam = game.camera?.camera;
+    if (cam) { werftSchild.getWorldPosition(schildPos); werftSchild.rotation.y = Math.atan2(cam.position.x - schildPos.x, cam.position.z - schildPos.z); }
+  });
+  game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') { werftSchild?.removeFromParent(); werftSchild = null; } });
 
   game.helling = { einreichen, feld, karte, paesse: () => (st() ? R.hellingState(st()).paesse : []) };
 

@@ -28,6 +28,17 @@ export const BRIEFE = {
 };
 export const LETZTER_BRIEF = 7;
 
+/** Karte der Werft, sobald der eigene Schiffslift steht (Werfthafen, Stufe 9, P150). Kein Brief der Geschichte. */
+export const LIFT_KARTE = { von: 'werft', text: 'Jetzt habt ihr also selbst einen Lift. Wenn mal was klemmt: Wir sind gegenüber.' };
+
+/**
+ * Adresse von Helling (P150). Leer, solange Helling nicht öffentlich ist: dann zeigt Hafenmeister weder Link noch
+ * Knopf. Jorven entscheidet, wann und wo Helling öffentlich wird.
+ */
+export const HELLING_URL = '';
+export const HELLING_HINWEIS = 'Die Werft gegenüber ist ein eigenes Spiel: Helling';
+export const HELLING_SCHILD = 'Helling';
+
 /** Satz unter der Pinnwand, wenn die Geschichte ohne Schiffspass aus Helling bei Brief 6 endet. */
 export const ENDE_OHNE_PASS = 'Was Hinrichs dazu sagt, weiß man in der Werft gegenüber.';
 
