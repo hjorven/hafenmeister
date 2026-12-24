@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "23.12.2026",
-  "commit": "688d364"
+  "commit": "aa7db32"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2260,12 +2260,14 @@
    "id": "P119",
    "titel": "Große Ankünfte zum Mitfahren (W2-12)",
    "inhalt": "Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn",
-   "thread": "",
+   "thread": "erledigt (PR 609)",
    "welle": 9,
-   "prs": [],
+   "prs": [
+    609
+   ],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2574,12 +2576,14 @@
    "id": "P145",
    "titel": "Abrechnung als Belohnung (W2-38)",
    "inhalt": "Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot",
-   "thread": "",
+   "thread": "erledigt (PR 605)",
    "welle": 9,
-   "prs": [],
+   "prs": [
+    605
+   ],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5710,22 +5714,22 @@
     "P147"
    ],
    "zaehler": {
-    "erledigt": 4,
+    "erledigt": 6,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 36,
+    "offen": 34,
     "entfaellt": 0,
     "alle": 40
    }
   }
  ],
  "gesamt": {
-  "erledigt": 94,
+  "erledigt": 96,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 51,
+  "offen": 49,
   "entfaellt": 1,
   "alle": 146
  },
@@ -7746,6 +7750,64 @@
  "merges": [
   {
    "datum": "2026-12-23",
+   "titel": "Große Ankünfte zum Mitfahren (W2-12)",
+   "pr": 609,
+   "pakete": [
+    "P119"
+   ]
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Hafenbüro, Leitstelle und Belegungsplan (W2-18)",
+   "pr": 608,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Schneller Start und Gelände ohne Hänger (W2-36)",
+   "pr": 596,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Kamera-Gesten und Kamerafahrten glätten (W2-14)",
+   "pr": 607,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Großschiffe und Besucher kommen richtig an (W2-11)",
+   "pr": 600,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Gast auf der Reede fährt nicht auf Törn, bevor er im Hafen lag",
+   "pr": 603,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Hafensignal, Reede und Warteplätze (W2-08)",
+   "pr": 604,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Licht, Wasser und Wetter im Bild (W2-32)",
+   "pr": 606,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Abrechnung als Belohnung: Hochzählen, Münzsäckchen, Klemmbrett (W2-38)",
+   "pr": 605,
+   "pakete": [
+    "P145"
+   ]
+  },
+  {
+   "datum": "2026-12-23",
    "titel": "Startansicht und gewähltes Boot im Bild (W2-13)",
    "pr": 585,
    "pakete": []
@@ -7760,62 +7822,6 @@
    "datum": "2026-12-23",
    "titel": "Zielbrett und Tagesziele: Schilder bleiben stehen, Handgriffe, Ehrenecke (W2-26)",
    "pr": 597,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Einstellungen, Lesbarkeit und Barrierefreiheit (W2-23)",
-   "pr": 599,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Menschen-Test: Ausnahme nach W2-05 als Restfund Slip-Lücke benennen",
-   "pr": 594,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Bootskarte und Statuszeile am Handy (W2-21)",
-   "pr": 576,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Bauen zeigt, was entsteht (W2-16)",
-   "pr": 588,
-   "pakete": [
-    "P123"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Stufe 0: Randzeiger über Hafenzeichen, Begrüßung mit Strandansicht (W2-19 Folge)",
-   "pr": 593,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Stirnplatz-Test unter CI-Last stabil (W2-35)",
-   "pr": 589,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Anleger verkeilen sich nicht im Becken (Folge W2-09)",
-   "pr": 592,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "?seed= legt den Zufall der Spielregeln fest (W2-35)",
-   "pr": 591,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Tafeln passen quer und auf dem Tablet (W2-22)",
-   "pr": 577,
    "pakete": []
   }
  ]
