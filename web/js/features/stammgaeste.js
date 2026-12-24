@@ -313,6 +313,8 @@ export function beschreibung(boat) {
 export function hinweise(state, ctx, boat) {
   const out = [];
   if (boat?.freundVon) out.push({ art: 'post', text: `Freunde der „${boat.freundVon.bootsname}“, die von deinem Hafen erzählt hat` });
+  // Schiff aus Helling (P149): wo und wie gut es gebaut ist
+  if (typeof boat?.hellingZeile === 'string') out.push({ art: 'post', text: boat.hellingZeile });
   if (!boat?.stammId) return out;
   const id = boat.lieblingsplatz;
   const berth = id != null ? ctx.berthById[id] : null;

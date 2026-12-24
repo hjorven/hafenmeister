@@ -26,6 +26,7 @@ Entschieden (Thread P42): Der Code beschreibt den **Ort**, nicht den Spielstand.
 
 - `HM` und danach Crockford-Base32 (`0-9`, `A-Z` ohne I, L, O, U), in Vierergruppen mit Bindestrich.
 - Bits: Version (4), Teile-Maske (4: Ausbau, Deko), Revier (2), Küste (4), Küsten-Seed (20), Stegbild (4), Startwert (32), Flagge (26), Stufe (5); Teil Ausbau: drei Listen mit eigener Länge (Stege und Bojenfeld je 1 Bit, Versorgung und Services je 3 Bit) plus Hafenbüro (3); Teil Deko: Anzahl (8), je Stück Art (4), x und z in halben Metern (je 13), Drehung in Sechzehnteln (4); am Ende CRC-15.
+- Helling (Issue 610) liest diese Codes: Der Kopf der Version 1 (Version bis Stufe), die CRC-15 am Ende und die Reihenfolgen von `FLAGGEN_MUSTER`, `FLAGGEN_FARBEN` und `FLAGGEN_ZEICHEN` in `data/hafenflagge.js` bleiben fest. Neues nur hinten anhängen. Gleiche Bits, Base32 und CRC-15 nutzt der Schiffspass (`data/helling-pass.js`, docs/schiffspass.md).
 - Länge: neuer Hafen 32 Zeichen, voll ausgebauter Seehafen mit allen Services etwa 64.
 - Die Reihenfolgen stehen fest in `data/hafencode.js` (`BAUTEN_V1`, `VERSORGUNG_V1`, `SERVICES_V1`, `DEKO_V1`). **Neue Stege, Versorgung, Services oder Deko-Arten hinten anhängen**, nie umsortieren; `tests/hafencode.test.mjs` schlägt fehl, wenn eine Regel-ID fehlt. Weil jede Liste ihre Länge mitträgt, bleiben alte Codes gültig.
 - Neue Teile (Herausforderung, Wochenhafen) bekommen ein Bit der Teile-Maske. Ein Code mit unbekanntem Bit gilt als "aus neuerer Version".
