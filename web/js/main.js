@@ -110,6 +110,7 @@ const MODULES = [
   // (W2-01). So stoßen parallele Pakete nicht in derselben Zeile zusammen. Die Module laden nach allen
   // älteren; wer früher laden muss, schreibt es mit Grund in seinen PR.
   './features/hafenprojekte.js',       // W2-25: Hafenprojekte nach dem Regionsabschluss (docs/hafenprojekte.md)
+  './features/hin-und-her.js',         // P148: Gretes Geschichte „Hin und Her“, Briefe von drüben (docs/hin-und-her.md)
   './render/boote-freigeben.js',      // W2-06: Netze weggefahrener Boote freigeben (Speicherleck Nordsee)
   './render/gelaende-wechsel.js',     // W2-36: Seenebel beim Aufstieg, Wischer bei anderer Grafik, Shader vorab
   './render/landschaft/vorbilder-laden.js', // W2-36: Karte der echten Küste 11-15 vor allen init laden

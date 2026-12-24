@@ -15,6 +15,7 @@
 //   node tools/balance.mjs --verlauf 1     Tagesprotokoll eines Laufs (Seed 1, geschickt)
 //   node tools/balance.mjs --spieler zeitraffer   wie der Bot im Zeitraffer (Vergleich mit dem Spiel)
 //   node tools/balance.mjs --ohne-ansicht         nur die Regeln, ohne Zeit der 3D-Ansicht
+//   node tools/balance.mjs --ohne-geschichte      ohne Gretes Geschichte (P148), zum Vergleich: Zahlen müssen gleich bleiben
 //   node tools/balance.mjs --preis gehoben        Preisstufe für alle so wählen (P35; sonst je Profil, siehe PROFILE)
 //   node tools/balance.mjs --revier nordsee       Nordsee-Hafen mit Ebbe und Flut und Startgeld aus 4 Ankern (P57, docs/nordsee.md)
 //   node tools/balance.mjs --langzeit 4           nach dem Abschluss 4 Saisons weiter: Stufe 7 bis 9, Saisonziele
@@ -42,6 +43,7 @@ import { installiere as geschichtenEinhaengen, wetterWorte } from '../web/js/ges
 import { haengeEin as gezeitenEinhaengen } from '../web/js/features/gezeiten-regeln.js';
 import { haengeEin as stammEinhaengen } from '../web/js/features/stammgaeste.js';
 import { haengeEin as postEinhaengen } from '../web/js/features/gaestepost.js';
+import { haengeEin as hinUndHerEinhaengen } from '../web/js/features/hin-und-her-regeln.js';
 import { haengeEin as preisEinhaengen, waehle as preisWaehlen, darfWaehlen as preisDarf, klugeWahl as preisKlug } from '../web/js/features/preisstufe-regeln.js';
 import { haengeEin as besucherEinhaengen } from '../web/js/features/besucher-regeln.js';
 import { haengeEin as nachruestEinhaengen, angebote as nachruestAngebote, kaufen as nachruestKaufen } from '../web/js/features/nachruesten.js';
@@ -186,6 +188,7 @@ const PROFILE = {
 // Spielertypen im Bericht, die bis zum Abschluss spielen
 const SPIELER = ['geschickt', 'gemuetlich'];
 let MIT_ANSICHT = true;
+let MIT_GESCHICHTE = true;   // Gretes Geschichte (P148), --ohne-geschichte schaltet sie ab
 // Preisstufe (P35): ohne --preis wählt jeder Spielertyp nach seinem Profil (preis: 'klug' = Faustregel
 // preisstufe-regeln.js klugeWahl je Saison, sonst bleibt normal). --preis normal|guenstig|gehoben|klug gilt für alle.
 let PREIS = null;
@@ -227,6 +230,8 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
   // Bootsgeschichten wie im Spiel (geschichten/geschichten.js): Anlass je Boot, besondere Tage, Tagestörns
   geschichtenEinhaengen(ctx, sim, { umfeld: (st, tag = st.day) => { const w = plan?.weather?.(tag); return { ereignis: w?.event ?? null, wetter: wetterWorte(w) }; } });
   postEinhaengen((n, f) => sim.addHook(ctx, n, f));
+  // Gretes Geschichte (P148): Briefe von drüben, ohne Geld und Ruf; --ohne-geschichte zum Vergleich
+  if (MIT_GESCHICHTE) hinUndHerEinhaengen((n, f) => sim.addHook(ctx, n, f));
   besucherEinhaengen((n, f) => sim.addHook(ctx, n, f), (k, d) => sim.addService(ctx, k, d));   // P40: seltene Besucher
   // Stege nachrüsten wie im Spiel (features/nachruesten.js): Wasserhähne erfüllen den Wunsch Frischwasser (P31)
   nachruestEinhaengen((n, f) => sim.addHook(ctx, n, f), () => state);
@@ -271,7 +276,7 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
   // Hafenprojekte (W2-25): Geldsenke nach dem Abschluss, ein Abschnitt zur Zeit
   if (weiter) projektEinhaengen((n, f) => sim.addHook(ctx, n, f), () => state);
 
-  const lauf = { stufeTag: { 1: 1 }, zielTag: {}, sparTage: {}, pausen: [], letzterKauf: 1, kaeufe: 0,
+  const lauf = { briefe: [], stufeTag: { 1: 1 }, zielTag: {}, sparTage: {}, pausen: [], letzterKauf: 1, kaeufe: 0,
     einStufe: {}, ende: null, grossschiffBesuche: 0, leerlauf: {}, geldAmTag: {},
     quellen: {},   // [stufe][quelle oder service-id] = Summe (Einnahmen je Quelle, Bericht --langzeit)
     nach: { geldBeiAbschluss: null, leerTage: 0, saisonTage: 0, letzterKaufTag: null, geldAmEnde: null } };
@@ -471,6 +476,10 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     while (state.day === tag) {
       const events = [];
       for (let t = 0; t < prof.zuweisenAlle; t++) { events.push(...sim.tick(state, ctx, 1)); ablegen(); }
+      for (const e of events) {
+        if (e.type === 'postNeu' && e.art === 'drueben') lauf.briefe.push([state.day, e.nr]);
+        else if (e.type === 'hinUndHer' && e.was === 'hinKommt') lauf.briefe.push([state.day, 'hin']);
+      }
       beobachter?.(state, ctx, events);
       if (!prof.nichts && !prof.keinZuweisen && state.phase === 'day') {
         // Mit Hafenbüro-Automatik weist der Spieler nur noch die Sonderfälle selbst zu
@@ -569,11 +578,22 @@ export function spiel(seed, profilName = 'geschickt', { maxTage = 600, protokoll
     kaeufe: lauf.kaeufe, laengstePause: Math.max(0, ...lauf.pausen.map((x) => x[0])),
     pauseJeStufe: Object.fromEntries(E.stufen.map((x) => [x.stufe, Math.max(0, ...lauf.pausen.filter((p) => p[1] === x.stufe).map((p) => p[0]))])),
     gaeste: state.guests, sparTage: lauf.sparTage, einStufe: lauf.einStufe, abgewiesen: state.stats.turnedAway,
-    leerlauf: lauf.leerlauf, geldAmTag: lauf.geldAmTag,
+    leerlauf: lauf.leerlauf, geldAmTag: lauf.geldAmTag, briefe: lauf.briefe,
   };
 }
 
 // ------------------------------------------------------------------ Bericht
+// Gretes Geschichte (P148): kommen alle Briefe, nie zwei an einem Tag, wann kommt Hin?
+function geschichteBericht(res) {
+  if (!MIT_GESCHICHTE) return null;
+  const tagVon = (x, nr) => x.briefe.find((b) => b[1] === nr)?.[0] ?? null;
+  const doppelt = res.filter((x) => new Set(x.briefe.map((b) => b[0])).size < x.briefe.length).length;
+  const reihe = res.filter((x) => x.briefe.every((b, i) => i === 0 || b[1] === 'hin' || x.briefe[i - 1][1] === 'hin' || b[1] === x.briefe[i - 1][1] + 1)).length;
+  const alle = res.filter((x) => [1, 2, 3, 4, 5, 6, 'hin'].every((nr) => tagVon(x, nr) != null)).length;
+  const tage = [1, 2, 3, 4, 5, 6, 'hin'].map((nr) => `${nr === 'hin' ? 'Hin' : `Brief ${nr}`} Tag ${quantil(res.map((x) => tagVon(x, nr)).filter((t) => t != null), 0.5) ?? '-'}`);
+  return { alle, doppelt, reihe, text: `Hin und Her (P148): Brief 1 bis 6 und Hin in ${alle} von ${res.length} Läufen, zwei an einem Tag in ${doppelt}, in Reihenfolge in ${reihe}; Median ${tage.join(', ')}` };
+}
+
 function quantil(a, q) { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
 // Annahme für "mit Vorspulen": die Hälfte der Spielzeit läuft auf der höchsten Stufe
 // (2x bis zum Hafenbüro in Stufe 3, danach 3x), die andere Hälfte auf 1x.
@@ -605,6 +625,7 @@ function bericht(laeufe, json) {
       laengstePause: quantil(res.map((x) => x.laengstePause), 0.5),
       kaeufe: quantil(res.map((x) => x.kaeufe), 0.5),
       einnahmenTag30: quantil(res.map((x) => x.geldAmTag[30] ?? 0), 0.5),
+      geschichte: geschichteBericht(res),
     };
   }
   // Vergleich: wer nichts tut (30 Tage, Stufe 1)
@@ -626,6 +647,7 @@ function bericht(laeufe, json) {
     let typ = 0; for (let n = 1; n <= (RULES.regionStage ?? E.stufen.length); n++) typ += (o.stufen[n].median || 0) * tagMin * typisch(n);
     console.log(`| | **Gesamt** | **${g.median ?? '-'}** | ${g.p10 ?? '-'} bis ${g.p90 ?? '-'} | | | | **${g.median != null ? fmtZeit(g.median * tagMin) : '-'}** | **${fmtZeit(typ)}** |`);
     console.log(`Käufe (Median): ${o.kaeufe}, längste Pause ohne Kauf (Median): ${o.laengstePause} Tage, Einnahmen bis Tag 30: ${o.einnahmenTag30} €`);
+    if (o.geschichte) console.log(o.geschichte.text);
   }
   const u = out.untaetig;
   console.log(`\nZum Vergleich, Spielertyp untätig (${u.laeufe} Läufe, weist nie zu, kassiert nie, kauft nichts): Einnahmen bis Tag 30 ${u.einnahmenTag30} €, Gäste ${u.gaeste}, Ruf ${zahl(u.ruf)}`);
@@ -741,6 +763,7 @@ function stufe0(laeufe, json) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   if (args.includes('--ohne-ansicht')) MIT_ANSICHT = false;
+  if (args.includes('--ohne-geschichte')) MIT_GESCHICHTE = false;
   // --spieler zeitraffer: wie der Bot im Zeitraffer (zum Vergleich mit dem echten Spiel)
   const sp = args.indexOf('--spieler');
   if (sp >= 0) SPIELER.splice(0, SPIELER.length, ...args[sp + 1].split(','));

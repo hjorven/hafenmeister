@@ -10,7 +10,9 @@
 // Schnittstelle: game.gaestepost = { abschnitt(), ungelesen(), karten() }
 
 import { regelnBereit } from '../features/regeln-bereit.js';
-import { haengeEin, postState, ungelesen, allesGelesen, kartenText, kartenStand, POST } from '../features/gaestepost.js';
+import { haengeEin, postState, ungelesen, allesGelesen, kartenText, kartenStand, kartenKopf, POST } from '../features/gaestepost.js';
+import { endeOhnePass } from '../features/hin-und-her-regeln.js';
+import { ENDE_OHNE_PASS } from '../data/hin-und-her.js';
 import { stammState, istStamm, treuewimpel } from '../features/stammgaeste.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
 
@@ -58,13 +60,16 @@ export async function init(game) {
     if (karten.length) {
       const ul = el('ul', { class: 'hm-post-karten' });
       for (const k of karten) {
-        ul.append(el('li', { class: `hm-post-karte ${k.gelesen ? '' : 'neu'} ${k.stand}`.trim() },
+        const kopf = kartenKopf(k);
+        ul.append(el('li', { class: `hm-post-karte ${k.gelesen ? '' : 'neu'} ${k.stand} ${k.art === 'drueben' ? 'drueben' : ''}`.trim(), 'data-art': k.art },
           el('div', { class: 'hm-post-kopf' },
-            el('b', {}, `„${k.bootsname}“`), el('span', {}, ` aus ${k.heimathafen ?? 'der Ferne'} · Tag ${k.ankunft}`),
+            el('b', {}, kopf.wer), el('span', {}, ` ${kopf.woher} · Tag ${k.ankunft}`),
             el('span', { class: `hm-post-stand ${k.stand}` }, kartenStand(k, s.day))),
           el('q', {}, kartenText(k, s.day, wunschName))));
       }
       teil.append(ul);
+      // Gretes Geschichte (P148) endet ohne Schiffspass aus Helling mit einem Satz unter den Karten
+      if (endeOhnePass(s)) teil.append(el('p', { class: 'hm-gb-klein hm-post-ende' }, ENDE_OHNE_PASS));
     } else {
       teil.append(el('p', { class: 'hm-gb-klein' }, 'Stammgäste schreiben hierher, wenn es ihnen gefallen hat: wann sie wiederkommen oder welche Freunde sie schicken.'));
     }

@@ -24,7 +24,7 @@
 
 import { SERVICE_BY_ID } from '../data/services.js';
 import { VORRANG } from './meldungen.js';
-import { merke as merkeAbend, kurz as abendKurz, saetze as abendSaetze } from './abendzeile.js';
+import { merke as merkeAbend, kurz as abendKurz, saetze as abendSaetze, PERSON } from './abendzeile.js';
 import { wort } from '../core/geraet.js';
 
 const QUELLE_NAME = {
@@ -628,7 +628,7 @@ export function init(game) {
   // damit zum neuen Tag. Bleibt der Tagesabschluss aus (Winter wird übersprungen), wartet die Liste bis zum nächsten.
   let heute = [];
   const abend = (e) => { merkeAbend(heute, e); };
-  game.on('sim:postNeu', (e = {}) => abend({ art: 'post', name: e.bootsname }));
+  game.on('sim:postNeu', (e = {}) => abend({ art: 'post', name: e.von ? `${PERSON}${e.von}` : e.bootsname }));
   game.on('sim:stammgastNeu', (e = {}) => abend({ art: 'stammgast', name: e.bootsname }));
   game.on('sim:dauerBewerber', (e = {}) => {
     // Die erste Anfrage beim Freischalten erklärt den Dauerplatz und bleibt eine Meldung (features/dauerlieger.js)
