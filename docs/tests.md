@@ -199,6 +199,7 @@ Die Tabelle prüft `tests/testschalter.test.mjs`: Jeder Zusatz, den `web/js/` au
 | `?einstieg=1` | `1` | Einstieg für neue Spieler beginnt von vorn ([einstieg.md](einstieg.md)) | `features/einstieg.js` |
 | `?kreativ=1` | `1` | nur mit `?stufe=n`: Testhafen als Kreativ-Hafen (volle Kasse, freier Ausbau, [kreativ.md](kreativ.md)) | `features/kreativ.js` |
 | `?code=` | Hafen-Code | geteilter Hafen: nach dem Start gleich "Neues Spiel" mit diesem Code (P42) | `save/index.js` |
+| `?schiff=` | Schiffspass `HL-…` | Schiff aus Helling: nach dem Start einreichen, Pinnwand mit der Antwort zeigen (P149, docs/schiffspass.md) | `features/schiffspass.js` |
 | `?demo=boote` | `boote`, `boote-s` | Vorführung der Schiffsanimationen (Einlaufen, Anlegen, Ablegen); `boote-s` alle S-Boote an den Plätzen der Stufe 1 | `render/boat-anim.js`, `render/boats/s.js` |
 | `?leute=voll` | `voll` | jede Box der Stufe mit einer Crew belegen (Menschen-Test) | `render/people.js` |
 | `?bojenfeld=n` | `1`, `2` | nur im Testmodus: so viele Abschnitte des Bojenfelds gleich bauen, soweit Stufe und Gelände es erlauben ([bojenfeld.md](bojenfeld.md)) | `features/bojenfeld.js` |

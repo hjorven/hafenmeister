@@ -79,19 +79,24 @@ export function nachtHook({ state, events }) {
   pinnwandKuerzen(p);
 }
 
+/** Kartenarten, die nicht zu den Gästekarten zählen: Briefe von drüben (P148) und Schiffe aus Helling (P149). */
+export const EIGENE_KARTEN = ['drueben', 'helling'];
+const HELLING_MAX = 6;
+
 /**
  * Pinnwand auf POST.pinnwand Gästekarten kürzen: die neuesten zuerst, erledigte fallen zuerst ab, dann offene.
- * Briefe von drüben (Kartenart 'drueben', P148, höchstens sieben) zählen nicht mit und fallen nie ab:
- * Gretes Geschichte verdrängt keine Ankündigung, die Gäste kommen wie ohne sie.
+ * Briefe von drüben (höchstens sieben) zählen nicht mit und fallen nie ab, von den Karten der Schiffe aus Helling
+ * bleiben die neuesten HELLING_MAX: Beides verdrängt keine Ankündigung, die Gäste kommen wie ohne sie.
  */
 export function pinnwandKuerzen(p) {
-  const gaeste = () => p.karten.filter((k) => k.art !== 'drueben').length;
-  while (gaeste() > (POST?.pinnwand ?? 12)) {
-    const letzte = (f) => p.karten.map(f).lastIndexOf(true);
-    let i = letzte((k) => k.art !== 'drueben' && k.stand !== 'offen');
-    if (i < 0) i = letzte((k) => k.art !== 'drueben');
+  const gast = (k) => !EIGENE_KARTEN.includes(k.art);
+  const letzte = (f) => p.karten.map(f).lastIndexOf(true);
+  while (p.karten.filter(gast).length > (POST?.pinnwand ?? 12)) {
+    let i = letzte((k) => gast(k) && k.stand !== 'offen');
+    if (i < 0) i = letzte(gast);
     p.karten.splice(i, 1);
   }
+  while (p.karten.filter((k) => k.art === 'helling').length > HELLING_MAX) p.karten.splice(letzte((k) => k.art === 'helling'), 1);
 }
 
 /** Eine Karte vorn an die Pinnwand hängen (für andere Module, etwa die Briefe von drüben). */

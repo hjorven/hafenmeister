@@ -23,6 +23,7 @@ import tagestoern from './zahlen/tagestoern.js';
 import fangfahrt from './zahlen/fangfahrt.js';
 import kurzhalt from './zahlen/kurzhalt.js';
 import hinUndHer from './zahlen/hinUndHer.js';
+import hellingPass from './zahlen/hellingPass.js';
 import geschichten from './zahlen/geschichten.js';
 import klassen from './zahlen/klassen.js';
 import platzMix from './zahlen/platzMix.js';
@@ -107,6 +108,7 @@ export const ECONOMY = {
   erfolge,
   besucher,
   hinUndHer,
+  hellingPass,
 
   // ---------------------------------------------------------------- Ausbaustufen
   stufen,
