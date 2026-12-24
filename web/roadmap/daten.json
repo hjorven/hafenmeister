@@ -1,7 +1,7 @@
 {
  "stand": {
   "datum": "24.12.2026",
-  "commit": "e2a00f2"
+  "commit": "b6f6acf"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2614,12 +2614,14 @@
    "id": "P148",
    "titel": "Gretes Geschichte „Hin und Her“ (Paket A)",
    "inhalt": "Nur Ostsee, ohne Kreativmodus und Wochenhafen, ohne neue Meldungsart: Her ist das Ruderboot vom Verleih in Stufe 0, ab Stufe 1 liegt Her als Bild auf Platz „1“ an der Wurzel von Steg A, Platz „2“ bleibt leer; Haus mit grünen Läden im Dorf; sieben Briefe der Kartenart drueben an der Pinnwand (Stufe 1 bis 5, höchstens einer am Tag); Hinrichs liegt ab Brief 2 daneben; Hin läuft nach Brief 6 ein und macht auf Platz zwei fest (Moment, Logbuch, Chronik, Erfolg „Hin und Her“); Geld, Ruf und Balancing bleiben gleich",
-   "thread": "in Arbeit",
+   "thread": "erledigt (PR 612)",
    "welle": 10,
-   "prs": [],
+   "prs": [
+    612
+   ],
    "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
    "punkte": [],
-   "status": "arbeit",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -5768,9 +5770,9 @@
     "P150"
    ],
    "zaehler": {
-    "erledigt": 0,
+    "erledigt": 1,
     "teilweise": 0,
-    "arbeit": 1,
+    "arbeit": 0,
     "frage": 0,
     "offen": 2,
     "entfaellt": 0,
@@ -5779,9 +5781,9 @@
   }
  ],
  "gesamt": {
-  "erledigt": 96,
+  "erledigt": 97,
   "teilweise": 0,
-  "arbeit": 1,
+  "arbeit": 0,
   "frage": 0,
   "offen": 51,
   "entfaellt": 1,
@@ -7804,6 +7806,14 @@
  "merges": [
   {
    "datum": "2026-12-24",
+   "titel": "Gretes Geschichte „Hin und Her“ (P148)",
+   "pr": 612,
+   "pakete": [
+    "P148"
+   ]
+  },
+  {
+   "datum": "2026-12-24",
    "titel": "Roadmap: Welle 10 Verbindung zu Helling (P148 bis P150)",
    "pr": 611,
    "pakete": [
@@ -7873,12 +7883,6 @@
    "datum": "2026-12-23",
    "titel": "Startansicht und gewähltes Boot im Bild (W2-13)",
    "pr": 585,
-   "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Sturm, Winter und Wetterberichte richtig machen (W2-31)",
-   "pr": 602,
    "pakete": []
   }
  ]
