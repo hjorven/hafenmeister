@@ -157,10 +157,16 @@ export function init(game) {
     if (l.punkte[0][1] > l.punkte[l.punkte.length - 1][1]) pts = pts.reverse();   // Wurzel (Ufer) zuerst
     return { pts, breite: (l.breite ?? 2.2) * U, roh: l.punkte };
   }
+  // Die Lage ändert sich nur mit Stufe, Steg A oder Gelände: höchstens zweimal je Sekunde nachsehen (jedes Bild
+  // wäre im vollen Hafen messbar teuer). Ereignisse setzen lageSig zurück, dann sofort.
+  let lageT = 0;
   function lageJetzt() {
+    const jetzt = performance.now();
+    if (lageSig && jetzt - lageT < 500) return lage;
+    lageT = jetzt;
     const s = st();
     const a = stegA();
-    if (!s || !a || !game.landscape?.istWasser) return null;
+    if (!s || !a || !game.landscape?.istWasser) { lageSig = ''; return null; }
     const sig = `${s.stage}|${JSON.stringify(a.roh)}|${game.gelaende?.aktuell?.()?.nr ?? ''}|${s.gelaende?.seed ?? ''}`;
     if (sig === lageSig) return lage;
     lageSig = sig;
@@ -257,8 +263,16 @@ export function init(game) {
   }
 
   // Ruderboot vom Verleih in Stufe 0 (features/anfang.js): Name am Heck, weg vom Strand, sobald Platz eins steht
+  // Das Ruderboot Her vom Strand (features/anfang.js): einmal suchen, danach den Verweis behalten
+  let strandBoot = null, strandSuche = 0;
   function strandHer() {
-    const o = game.scene.getObjectByName('ruderboot-her');
+    if (!strandBoot?.parent) {
+      const jetzt = performance.now();
+      if (jetzt - strandSuche < 3000) return;
+      strandSuche = jetzt;
+      strandBoot = game.scene.getObjectByName('ruderboot-her') ?? null;
+    }
+    const o = strandBoot;
     if (!o) return;
     if (R.aktiv(st())) heckSchild(o, HER);
     if (herAmSteg() && o.visible) o.visible = false;
@@ -266,6 +280,7 @@ export function init(game) {
 
   // ---------------------------------------------------------------- Jedes Bild
   let pruefT = 0;
+  const _tafelPos = new THREE.Vector3();
   game.onTick(() => {
     const now = performance.now();
     if (now - pruefT > 400) { pruefT = now; strandHer(); hausAuffrischen(); }
@@ -283,7 +298,7 @@ export function init(game) {
     // Tafeln drehen sich zur Kamera (wie die Platzschilder)
     const cam = game.camera?.camera;
     if (cam) for (const t of [teile.schild1.userData.tafel, teile.schild2.userData.tafel]) {
-      const p = t.getWorldPosition(new THREE.Vector3());
+      const p = t.getWorldPosition(_tafelPos);
       t.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) - t.parent.rotation.y;
     }
     const u = hinFortschritt();
