@@ -424,11 +424,12 @@ export function init(game) {
     heuteWunsch = null;
     w.fertig(bildAus(w.rahmen ?? mstate()?.bild?.rahmen ?? rahmenJetzt(), w.opts));
   });
-  const bildJetzt = (rahmen = null, opts = {}) => new Promise((fertig) => {
+  // Erst wenn das neue Gelände steht (W2-36: Neubau nach dem Aufstieg läuft über mehrere Bilder verteilt)
+  const bildJetzt = (rahmen = null, opts = {}) => Promise.resolve(game.landscape?.fertig?.()).then(() => new Promise((fertig) => {
     const w = { fertig, rahmen, opts };
     heuteWunsch = w;
     setTimeout(() => { if (heuteWunsch === w) { heuteWunsch = null; fertig(null); } }, 4000);
-  });
+  }));
 
   /** Welches gespeicherte Bild und welcher Ausschnitt zum Aufstieg auf diese Stufe passen. */
   function vergleichFuer(stufe) {

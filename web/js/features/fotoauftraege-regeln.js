@@ -104,7 +104,8 @@ export function moeglich(motiv, lage) {
 /** Honorar in Euro (auf 5 € gerundet): Stufe, Sonderauftrag, Nachdruck eines Motivs, das schon da ist. */
 export function honorar(state, motiv, sonder = false) {
   const f = faState(state);
-  const stufe = Math.min(hoechsteStufe(FA.honorar), Math.max(1, state.stage ?? 1));
+  // Stufe 0 (Strand) hat einen eigenen kleinen Betrag (W2-26, Welle-1-Bericht s01 F8)
+  const stufe = state.stage === 0 && FA.honorar[0] != null ? 0 : Math.min(hoechsteStufe(FA.honorar), Math.max(1, state.stage ?? 1));
   let h = FA.honorar[stufe] ?? FA.honorar[1];
   if (sonder) h *= FA.sonderFaktor;
   if (f.karten[motiv]) h *= FA.nachdruckFaktor;
@@ -213,6 +214,18 @@ export function erfuellen(state, motiv, bild = null) {
 export function fortschritt(state) {
   const f = faState(state);
   return { karten: MOTIV_IDS.filter((m) => f.karten[m]).length, gesamt: MOTIV_IDS.length, erledigt: f.erledigt, summe: f.summe };
+}
+
+/**
+ * Blick für "Der ganze Hafen" (W2-26, Welle-1-Bericht ziele C8 und I6): eine Postkarte zeigt den Hafen als
+ * Panorama, flacher geneigt als die Startansicht (50 Grad). Vorher reichte "Zum Foto" allein, weil die
+ * Kamera dabei auf die Startansicht springt und dort schon alle Stege im Bild sind. Jetzt sucht der Spieler
+ * den Blick selbst: flacher neigen und so weit herauszoomen, dass fast alle Plätze im Bild bleiben.
+ * neigungGrad: Neigung der Kamera (90 = senkrecht von oben). Ohne Kamera (Tests, alte Aufrufer) passt es.
+ */
+export function blickPasst(motiv, neigungGrad) {
+  if (motiv !== 'ganzer-hafen' || !Number.isFinite(neigungGrad)) return true;
+  return neigungGrad <= (FA.ganzerHafen.neigungMax ?? 90);
 }
 
 /** Uhrzeit (Stunden) im Fenster des Motivs? Motive ohne Fenster: immer. */

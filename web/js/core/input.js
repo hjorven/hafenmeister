@@ -15,6 +15,10 @@ const TILT_RAD_PER_PX = 0.0045;
 export function initInput(game) {
   const el = game.canvas;
   const cam = game.camera;
+  // Die Kamera braucht für zwei Regeln das Spiel (W2-14, docs/kamera.md): Bauten der Szene (nicht in Häuser
+  // fahren) und "Weniger Bewegung" (Fahrten springen). core/game.js legt nur das Rig an, darum hier.
+  cam.szene ??= game.scene;
+  cam.ruhig ??= () => game.ruhig?.() ?? false;
   const pointers = new Map();
   let pinchDist = 0;
   let pinchMid = null;
@@ -34,6 +38,9 @@ export function initInput(game) {
   el.addEventListener('pointerdown', (e) => {
     try { el.setPointerCapture(e.pointerId); } catch { /* z. B. synthetische Ereignisse */ }
     finger(e.pointerId, pos(e));
+    // Ein Tipp, der den Ueberblick beim Laden beendet (main.js markiert das Ereignis), heisst nur "weiter":
+    // er oeffnet nicht zugleich, was danach in der Startansicht unter dem Finger liegt (W2-13)
+    if (e.hmUeberblickEnde) tapCandidate = null;
   });
 
   // Ein Finger, den ui/gesten.js gehalten hat (Schleppleine, Münzstrich), kommt beim zweiten Finger

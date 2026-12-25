@@ -159,11 +159,25 @@ function checkRegionGoal(state, ctx) {
  * der früheren Stufen, passendes Startgeld, ein guter Ruf und die Gästezahl der früheren Stufen. Markiert den Stand als
  * Testmodus (state.testmodus), damit er den echten Spielstand nicht überschreibt.
  */
-export function applyTestStage(state, ctx, stage) {
+export function applyTestStage(state, ctx, stage, { buero = null } = {}) {
   const r = ctx.rules;
   const n = Math.max(1, Math.min(r.maxStage, Math.floor(Number(stage)) || 1));
   state.stage = n;
   state.testmodus = true;
+  // ?buero=k (W2-18, Welle 1 s45 C6): Bürostufe k, höchstens so weit, wie die Stufe sie erlaubt. Ohne bleibt das
+  // Büro bei 0 und seine Gebäude stehen nicht (render/buildings.js), damit Prüfbilder den Spielstand zeigen.
+  const b = Math.floor(Number(buero));
+  if (Number.isFinite(b) && b > 0) {
+    let k = 0;
+    for (let i = 1; i <= b && (r.office.fromStage?.[i] ?? Infinity) <= n; i++) k = i;
+    state.office = k;
+  }
+  // Erste-Mal-Hinweise früherer Stufen gelten als gesehen: Ein Spieler in Stufe n kennt sie längst (s45 C6)
+  if (n >= 2) {
+    state.modules ??= {};
+    const e = (state.modules.einstieg ??= { fertig: false, erledigt: [] });
+    e.hinweise = [...new Set([...(e.hinweise || []), 'ruf'])];
+  }
   // Über der Abschlussstufe der Region (ab P70 Stufe 7) ist die Region schon geschafft, sonst ginge es nie weiter
   if (r.regionGoal && n > regionStage(ctx)) state.regionDone = true;
   let guests = 0;

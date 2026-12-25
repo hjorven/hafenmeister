@@ -19,7 +19,7 @@
 // index.html?stufe=5&services=alle (alles voll ausgebaut).
 import * as THREE from 'three';
 import { SERVICES, GROSSSCHIFF_BESUCHE, DIENST_TEXTE } from '../data/services.js';
-import { erstelleRegeln, neuerZustand, mitZahlen } from '../services/rules.js';
+import { erstelleRegeln, neuerZustand, mitZahlen, schaetzSatz } from '../services/rules.js';
 import { baueModell, tPier, tankstelle, absaugstation, LAND_Y, mat, FARBE } from './services-models.js';
 import { buendeln } from './buendeln.js';
 import { HAFEN } from '../data/harbor.js';
@@ -57,7 +57,9 @@ export function init(game) {
   const kontext = () => ({ stufe, ruf: testStufe ? 5 : game.sim?.reputation?.() ?? game.state?.ruf ?? 3, geld: !testStufe && Number.isFinite(game.state?.geld) ? game.state.geld : undefined,
     tag: game.state?.tag ?? 1,
     // Wahl ab Stufe 7 (P93): Wechsel nur im Winter; im Kreativmodus und Testmodus jederzeit
-    winter: winter || !!game.sim?.season?.()?.winter, immer: !!testStufe || !!game.kreativ?.an?.() });
+    winter: winter || !!game.sim?.season?.()?.winter, immer: !!testStufe || !!game.kreativ?.an?.(),
+    // W2-18: Wechsel am Wahlplatz auch an den ersten Frühlingstagen (WAHLPLAETZE fruehjahrTage)
+    saisonTag: game.sim?.season?.()?.winter ? undefined : game.sim?.season?.()?.day });
   const sichtbar = () => true;
 
   const gruppe = new THREE.Group();
@@ -249,7 +251,9 @@ export function init(game) {
       const label = p.umbau ? `${p.def.name} statt ${p.umbau.name} ${euro(p.kosten)}` : n === 0 ? `Bauen ${euro(p.kosten)}` : `${p.def.name} ${euro(p.kosten)}`;
       const sch = R.schaetzung(z, id, letzterTag);
       if (p.freigeschaltet) {
-        if (sch?.proTag > 0) zeile('p', 'svc-text', `Bringt an einem Tag wie gestern etwa ${euro(sch.proTag)} mehr${sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.`);
+        // W2-18: beim Wechsel am Wahlplatz mit dem Wegfall der anderen Option (services/rules.js schaetzSatz)
+        const satz = schaetzSatz(sch);
+        if (satz) zeile('p', 'svc-text', satz);
         if (p.umbau) zeile('p', 'svc-hinweis', p.umbau.auf > 0 ? `${p.umbau.platzName}: ${p.umbau.name} wird dafür zu ${p.umbau.aufName} zurückgebaut.` : `${p.umbau.platzName}: ${p.umbau.name} macht dafür Platz.`);
         const knopf = zeile('button', 'svc-bauen', label);
         knopf.type = 'button';
@@ -499,8 +503,19 @@ export function init(game) {
   });
 
   // ------------------------------------------------------------------ Animation
+  // Hochwachsen nach dem Bau in echter Zeit (W2-16, Welle 1 s7 A1): Bauen hält die Spielzeit an, mit dem
+  // Spieltakt blieb ein neuer Laden im Bestätigungsmoment flach (scale.y 0,01) und wuchs erst nach der Pause.
+  let echtLetzt = performance.now();
+  const wachse = (x, echtDt) => {
+    x.pop = Math.min(1, x.pop + echtDt / 0.9);
+    const p = x.pop, s = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);
+    x.group.scale.set(1, Math.max(0.01, s), 1);
+  };
   game.onTick((dt, g) => {
     const t = g.time;
+    const jetzt = performance.now();
+    const echtDt = Math.min(0.1, Math.max(0, (jetzt - echtLetzt) / 1000));
+    echtLetzt = jetzt;
     if (uebungUm >= 0 && t >= uebungUm) {
       uebungUm = -1;
       const a = anlagen.get('seenotretter');
@@ -512,19 +527,10 @@ export function init(game) {
     for (const x of [tank, absaug]) {
       if (!x) continue;
       x.update(dt, t);
-      if (x.pop < 1) {
-        x.pop = Math.min(1, x.pop + dt / 0.9);
-        const p = x.pop;
-        x.group.scale.set(1, Math.max(0.01, 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2)), 1);
-      }
+      if (x.pop < 1) wachse(x, echtDt);
     }
     for (const a of anlagen.values()) {
-      if (a.pop < 1) {
-        // Wachsen mit kleinem Nachfedern
-        a.pop = Math.min(1, a.pop + dt / 0.9);
-        const p = a.pop, s = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);
-        a.group.scale.set(1, Math.max(0.01, s), 1);
-      }
+      if (a.pop < 1) wachse(a, echtDt);   // Wachsen mit kleinem Nachfedern
       a.update?.(dt, t);
     }
     for (const g2 of plaetze.values()) {
@@ -535,16 +541,26 @@ export function init(game) {
   });
 
   // ------------------------------------------------------------------ Start
-  if (alleZeigen) {
-    // Alles voll ausgebaut; auf Wahlplätzen die erste Option, mit ?wahl=2 die zweite (zum Ansehen der Modelle)
+  // ?services=alle: alles ausgebaut, was es in der Teststufe geben kann (W2-16, Welle 1 s6 C3/gross C3:
+  // vorher fuhren Fähre und Werft schon in Stufe 6). Ohne ?stufe=n wirklich alles.
+  function alleBauen() {
     const z = zustand();
-    for (const s of R.katalog) z.gebaut[s.id] = s.stufen.length;
+    const bis = testStufe || Infinity;
+    const erlaubt = (s, i) => (s.stufen[i]?.abStufe ?? s.abStufe ?? 1) <= bis;
+    for (const s of R.katalog) {
+      let n = 0;
+      while (n < s.stufen.length && erlaubt(s, n)) n++;
+      if (n > 0) z.gebaut[s.id] = n; else delete z.gebaut[s.id];
+    }
+    // Wahlplätze: die erste Option, mit ?wahl=2 die zweite (zum Ansehen der Modelle)
     const nr = params.get('wahl') === '2' ? 1 : 0;
     for (const w of R.wahlen) {
       const weg = w.optionen[1 - nr];
-      if (weg.stufe - 1 > 0) z.gebaut[weg.id] = weg.stufe - 1; else delete z.gebaut[weg.id];
+      const n = Math.min(z.gebaut[weg.id] ?? 0, weg.stufe - 1);
+      if (n > 0) z.gebaut[weg.id] = n; else delete z.gebaut[weg.id];
     }
   }
+  if (alleZeigen) alleBauen();
   aktualisiere();
   game.on('ready', () => {
     if (game.state?.stufe) stufe = testStufe || game.state.stufe;
@@ -558,13 +574,28 @@ export function init(game) {
   import('../data/economy.js')
     .then((m) => {
       const ue = (m.ECONOMY ?? m.default)?.services;
-      if (ue) { R = erstelleRegeln(mitZahlen(SERVICES, ue)); api.katalog = R.katalog; }
+      if (ue) {
+        R = erstelleRegeln(mitZahlen(SERVICES, ue)); api.katalog = R.katalog;
+        // Erst mit den Zahlen steht fest, ab welcher Stufe es was gibt (abStufe)
+        if (alleZeigen) { alleBauen(); aktualisiere(); }
+      }
     })
     .catch(() => {});
 
   const api = {
     katalog: R.katalog,
     zustand,
+    // Lage der Tankstelle in Welt-Metern und ihr Geisterbild (Stufe n) für die Bau-Vorschau (W2-16)
+    tankOrt: () => { const l = tankLage(); return l ? { x: l.x * U, z: -l.y * U } : null; },
+    tankGeist: (n = 1) => {
+      const l = tankLage();
+      if (!l) return null;
+      const m = tankstelle(Math.max(1, Math.min(2, n)));
+      m.group.position.set(l.x * U, 0, -l.y * U);
+      m.group.rotation.y = Math.PI;
+      m.group.name = 'bauen-geist-tankstelle';
+      return m.group;
+    },
     // Lage der Absaugstation in Welt-Metern (P31, für die Bau-Vorschau), null ohne Dienststeg
     absaugOrt: () => { const l = absaugLage(); return l ? { x: l.x * U, z: -l.y * U } : null; },
     liste: () => R.liste(zustand(), kontext()).filter((x) => sichtbar(x.id)),

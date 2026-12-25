@@ -289,7 +289,10 @@ export async function init(game) {
         kurz: `${num1(a.tiefe)} m tief`,
         nutzen: [
           `An ${a.zuFlach === a.alle ? (a.alle === 1 ? 'diesem Platz' : `allen ${a.alle} Plätzen`) : `${a.zuFlach} von ${a.alle} Plätzen`} ist das Wasser zu flach für ${liste(namen)}. Danach ${namen.length === 1 ? 'hat es' : 'haben sie'} an jedem Platz genug Wasser unter dem Kiel.`,
-          `${n === 1 ? 'Ein Platz wird' : `${n} Plätze werden`} mindestens ${num1(a.tiefe)} m tief, genug für Boote bis ${num1(a.bisTiefgang)} m Tiefgang.`,
+          // Eine Zahl je Satz (W2-16, Welle 1 bauen C3): früher "An 5 von 22 Plätzen … 9 Plätze werden …"
+          n > a.zuFlach
+            ? `Mit ausgebaggert ${n - a.zuFlach === 1 ? 'wird 1 weiterer flacher Platz' : `werden ${n - a.zuFlach} weitere flache Plätze`}. Danach ist jeder davon mindestens ${num1(a.tiefe)} m tief, genug für Boote bis ${num1(a.bisTiefgang)} m Tiefgang.`
+            : `Danach ${n === 1 ? 'ist er' : 'sind sie'} mindestens ${num1(a.tiefe)} m tief, genug für Boote bis ${num1(a.bisTiefgang)} m Tiefgang.`,
           a.spaeter ? `Mit Ausbaustufe ${a.spaeter} wird es hier ohnehin so tief.` : 'Neue Plätze an diesem Steg sind gleich mit tief.',
         ],
         ort: () => plaetzeOrt(a.plaetze),
@@ -322,7 +325,8 @@ export async function init(game) {
     if (st().day === erzwungen) wx = STARK_WEST;
     const m = setzePegel(st(), ctx(), wx);
     game.emit('baggern:pegel', { m });
-    if (m < 0 && gesagt !== st().day && st().phase !== 'night') {
+    // Am Sturmtag steht das Niedrigwasser im Sturm-Schild (events/banner.js, W2-31): keine zweite Meldung
+    if (m < 0 && gesagt !== st().day && st().phase !== 'night' && wx.event !== 'sturm') {
       gesagt = st().day;
       const cm = Math.round(-m * 100);
       game.banner?.zeige?.('welle', `Niedrigwasser: ${cm} cm unter Mittel`,
@@ -432,6 +436,14 @@ export async function init(game) {
   // Schlamm breitet sich aus, nach ein paar Sekunden zieht der Bagger ab. Echte Zeit, weil das Baumenü die
   // Spielzeit anhält.
   let arbeit = null;
+  function arbeitWeg() {
+    if (!arbeit) return;
+    root?.remove(arbeit.g);
+    arbeit.g.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+    arbeit = null;
+  }
+  // Rückgängig im Baumenü (W2-16, Welle 1 bauen C2): Der Bagger zieht sofort ab, sonst wuchs der Aushub weiter
+  game.on('bauen:zurueck', (e) => { if (String(e?.key ?? '').startsWith('baggern:')) arbeitWeg(); });
   function bagger(steg, ids) {
     if (!THREE || !root) return;
     if (arbeit) { root.remove(arbeit.g); arbeit = null; }

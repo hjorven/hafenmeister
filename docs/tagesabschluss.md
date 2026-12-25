@@ -1,6 +1,6 @@
 # Tagesabschluss
 
-Stand: 23.12.2026 (W2-22: Lage quer und auf dem Tablet), zuerst Paket P15 (Ü22, Svc F4). Status: erledigt (PR 159).
+Stand: 23.12.2026 (W2-38: Abrechnung zählt hoch; W2-22: Lage quer und auf dem Tablet), zuerst Paket P15 (Ü22, Svc F4). Status: erledigt (PR 159).
 
 ## Was der Spieler sieht
 
@@ -15,6 +15,7 @@ Stand: 23.12.2026 (W2-22: Lage quer und auf dem Tablet), zuerst Paket P15 (Ü22,
 - Kam die Karte von selbst ("Abends zeigen"), schließt sie nach 14 Sekunden echter Zeit, solange man sie nicht anfasst. Per Antippen geöffnet bleibt sie, bis man "Weiter" oder das Kreuz drückt. Während des Einstiegs kommt immer nur der Zettel.
 - Menü, "Tagesabschluss": öffnet den letzten Abschluss, mit den Pfeilen blättert man durch die letzten 30 Tage und bis zum laufenden Tag ("bis jetzt").
 - Münzen über Gebäuden: Rechnen die Services zu Beginn des Abends ab, steigt über jeder Anlage eine Münze mit dem Betrag auf.
+- Abrechnung als Belohnung (W2-38, Welle-1-Ideen `cozy` I2 und N9): Auf dem Zettel zählt die Tagessumme in gut einer Sekunde hoch, mit vier leisen Münzklicks. Beim ersten Öffnen der Karte eines abgeschlossenen Tages kommen die Zeilen links (Einnahmen, Ausgaben, Kasse heute) nacheinander, jede mit einem Münzklick, der eine Stufe höher klingt; die Summe im Kopf läuft mit. Am Ende klingt die Kasse, beim Rekord die Fanfare, und "Rekord" fällt als Stempel. Spielt Musik, liegen die Klicks auf ihren Achteln (bei schnellen Stücken auf jedem zweiten) und klingen in ihrer Tonart; ohne Musik im Abstand 0,2 s. Antippen der Karte überspringt. Blättern zu älteren Tagen, zweites Öffnen und der laufende Tag zählen nicht. "Weniger Bewegung" zeigt alles sofort. Die Standzeit (Zettel 5 oder 8 s, Karte 14 s mit "Abends zeigen") läuft erst nach dem Hochzählen. Steht eine wichtigere Meldung vor dem Zettel, wartet auch sein Hochzählen. Keine neue Meldung (P94).
 
 ## Technik
 
@@ -22,7 +23,8 @@ Stand: 23.12.2026 (W2-22: Lage quer und auf dem Tablet), zuerst Paket P15 (Ü22,
 - `web/js/bridge.js`: `game.sim.addIncome(betrag, quelle, detail)`, `game.sim.spend(betrag, zweck)`, `game.sim.tagesbericht()`, `game.sim.verlauf()`. Services werden je Anlage gebucht (`services:abrechnung`).
 - Andere Module geben beim Gutschreiben ihre Quelle an, zum Beispiel `game.sim.addIncome(50, 'pacht')`. Ohne Angabe landet der Betrag unter "Sonstiges".
 - `web/js/ui/tagesabschluss.js`, `web/css/tagesabschluss.css`: Karte, Zettel, Münzen. Schnittstelle `game.tagesabschluss = { zeige(tag), schliesse(), offen(), beschaeftigt(), abendzeile() }`; `abendzeile()` liefert die Einträge des laufenden Tages. `web/js/ui/abendzeile.js`: sammeln und Texte der Abendzeile.
-- Test: `tests/tagesabschluss.test.mjs`.
+- Hochzählen (W2-38): `musikRaster(audio)` liest den Takt der Musik nur (`audio._mus.naechster`, Achtel `e`), `audio.js` und `musik.js` bleiben unverändert. Zahlen in `ZAEHL` (Abstand, Dauer, Lautstärke). `game.tagesabschluss.zaehlt()` sagt, ob gerade gezählt wird (`'zettel'`, `'karte'` oder `null`).
+- Test: `tests/tagesabschluss.test.mjs`, `tests/abrechnung.test.mjs`, `tests/specs/abrechnung.spec.mjs`.
 
 ## Entscheidungen (Thread, Jorven schlief, 13.11.2026)
 

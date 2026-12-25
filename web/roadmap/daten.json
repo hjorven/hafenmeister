@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "23.12.2026",
-  "commit": "59b2021"
+  "datum": "24.12.2026",
+  "commit": "f486a55"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2260,12 +2260,14 @@
    "id": "P119",
    "titel": "Große Ankünfte zum Mitfahren (W2-12)",
    "inhalt": "Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn",
-   "thread": "",
+   "thread": "erledigt (PR 609)",
    "welle": 9,
-   "prs": [],
+   "prs": [
+    609
+   ],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2308,12 +2310,14 @@
    "id": "P123",
    "titel": "Bauen zeigt, was entsteht (W2-16)",
    "inhalt": "Neubauten im Bestätigungsmoment sichtbar, Geist für Zapfsäule und Stufenausbau, Kamera kehrt zurück, Doppelklick nimmt nichts zurück",
-   "thread": "",
+   "thread": "erledigt (PR 588)",
    "welle": 9,
-   "prs": [],
+   "prs": [
+    588
+   ],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2572,12 +2576,14 @@
    "id": "P145",
    "titel": "Abrechnung als Belohnung (W2-38)",
    "inhalt": "Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot",
-   "thread": "",
+   "thread": "erledigt (PR 605)",
    "welle": 9,
-   "prs": [],
+   "prs": [
+    605
+   ],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   },
   {
@@ -2600,6 +2606,46 @@
    "welle": 9,
    "prs": [],
    "abschnitt": "Welle 9: Großschleife, Welle 2 baut die Funde der Prüfwelle (ab 23.12.2026)",
+   "punkte": [],
+   "status": "offen",
+   "bilder": []
+  },
+  {
+   "id": "P148",
+   "titel": "Gretes Geschichte „Hin und Her“ (Paket A)",
+   "inhalt": "Nur Ostsee, ohne Kreativmodus und Wochenhafen, ohne neue Meldungsart: Her ist das Ruderboot vom Verleih in Stufe 0, ab Stufe 1 liegt Her als Bild auf Platz „1“ an der Wurzel von Steg A, Platz „2“ bleibt leer; Haus mit grünen Läden im Dorf; sieben Briefe der Kartenart drueben an der Pinnwand (Stufe 1 bis 5, höchstens einer am Tag); Hinrichs liegt ab Brief 2 daneben; Hin läuft nach Brief 6 ein und macht auf Platz zwei fest (Moment, Logbuch, Chronik, Erfolg „Hin und Her“); Geld, Ruf und Balancing bleiben gleich",
+   "thread": "erledigt (PR 612)",
+   "welle": 10,
+   "prs": [
+    612
+   ],
+   "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": []
+  },
+  {
+   "id": "P149",
+   "titel": "Schiffe aus Helling laufen ein (Paket B)",
+   "inhalt": "Schiffspass HL-… per Link ?schiff= oder Feld an der Pinnwand (data/helling-pass.js), am nächsten Morgen kommt das Schiff als erwarteter Besuch nach dem Muster der seltenen Besucher, bleibt eine Nacht, Modell je Typ, wartet, bis der Hafen groß genug ist, Gruß-Code HG-… zurück; jede Schiffsnummer einmal, höchstens ein Schiff am Tag, kein Vorteil gegenüber Spielen ohne Helling",
+   "thread": "erledigt (PR 613)",
+   "welle": 10,
+   "prs": [
+    613
+   ],
+   "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
+   "punkte": [],
+   "status": "erledigt",
+   "bilder": []
+  },
+  {
+   "id": "P150",
+   "titel": "Kleines Sichtbares zu Helling (Paket C)",
+   "inhalt": "Hinweis „Die Werft gegenüber ist ein eigenes Spiel: Helling“ unter Karten der Art drueben, nur wenn HELLING_URL gesetzt ist (heute leer, Jorven entscheidet); Schild „Helling“ am Werftgelände in Stufe 9 und eine Karte der Werft zum eigenen Lift",
+   "thread": "",
+   "welle": 10,
+   "prs": [],
+   "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
    "punkte": [],
    "status": "offen",
    "bilder": []
@@ -5708,24 +5754,42 @@
     "P147"
    ],
    "zaehler": {
-    "erledigt": 3,
+    "erledigt": 6,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 37,
+    "offen": 34,
     "entfaellt": 0,
     "alle": 40
+   }
+  },
+  {
+   "nr": 10,
+   "titel": "Verbindung zu Helling",
+   "pakete": [
+    "P148",
+    "P149",
+    "P150"
+   ],
+   "zaehler": {
+    "erledigt": 2,
+    "teilweise": 0,
+    "arbeit": 0,
+    "frage": 0,
+    "offen": 1,
+    "entfaellt": 0,
+    "alle": 3
    }
   }
  ],
  "gesamt": {
-  "erledigt": 93,
+  "erledigt": 98,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 52,
+  "offen": 50,
   "entfaellt": 1,
-  "alle": 146
+  "alle": 149
  },
  "punkteGesamt": {
   "erledigt": 211,
@@ -7743,92 +7807,86 @@
  ],
  "merges": [
   {
+   "datum": "2026-12-24",
+   "titel": "Schiffe aus Helling laufen ein (P149)",
+   "pr": 613,
+   "pakete": [
+    "P149"
+   ]
+  },
+  {
+   "datum": "2026-12-24",
+   "titel": "Gretes Geschichte „Hin und Her“ (P148)",
+   "pr": 612,
+   "pakete": [
+    "P148"
+   ]
+  },
+  {
+   "datum": "2026-12-24",
+   "titel": "Roadmap: Welle 10 Verbindung zu Helling (P148 bis P150)",
+   "pr": 611,
+   "pakete": [
+    "P148",
+    "P150"
+   ]
+  },
+  {
    "datum": "2026-12-23",
-   "titel": "Menschen an Land: Stege A/B mit Landgang, Dienste als Ziele, Besuchertage (W2-07)",
-   "pr": 570,
+   "titel": "Große Ankünfte zum Mitfahren (W2-12)",
+   "pr": 609,
+   "pakete": [
+    "P119"
+   ]
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Hafenbüro, Leitstelle und Belegungsplan (W2-18)",
+   "pr": 608,
    "pakete": []
   },
   {
    "datum": "2026-12-23",
-   "titel": "Tests verlässlich machen (W2-35)",
-   "pr": 567,
+   "titel": "Schneller Start und Gelände ohne Hänger (W2-36)",
+   "pr": 596,
    "pakete": []
   },
   {
    "datum": "2026-12-23",
-   "titel": "Roadmap: Welle 2 der Großschleife als P108 bis P147",
-   "pr": 572,
-   "pakete": [
-    "P108",
-    "P147"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Segeln wie echt (W2-04)",
-   "pr": 568,
-   "pakete": [
-    "P111"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "sim.js in Teile unter web/js/regeln/ zerlegen (W2-02)",
-   "pr": 565,
-   "pakete": [
-    "P109"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Sammelstellen für Welle 2 entschärfen (W2-01)",
-   "pr": 564,
-   "pakete": [
-    "P108"
-   ]
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Arbeitsplan: Welle 2 in 40 Bau-Pakete geschnitten",
-   "pr": 563,
+   "titel": "Kamera-Gesten und Kamerafahrten glätten (W2-14)",
+   "pr": 607,
    "pakete": []
   },
   {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: P102 Nahbild mit PR 560 und zwei Bildern",
-   "pr": 562,
-   "pakete": [
-    "P102"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Nahbild und Bodenstruktur mit Detailstufen (P102 Teil 1)",
-   "pr": 560,
-   "pakete": [
-    "P102"
-   ]
-  },
-  {
-   "datum": "2026-12-15",
-   "titel": "Boote nicht über die Westmole und nicht hinter dem Kartenrand über Land",
-   "pr": 556,
+   "datum": "2026-12-23",
+   "titel": "Großschiffe und Besucher kommen richtig an (W2-11)",
+   "pr": 600,
    "pakete": []
   },
   {
-   "datum": "2026-12-15",
-   "titel": "Roadmap: P98 Stufe 0 mit PR 553 und zwei Bildern",
-   "pr": 561,
-   "pakete": [
-    "P98"
-   ]
+   "datum": "2026-12-23",
+   "titel": "Gast auf der Reede fährt nicht auf Törn, bevor er im Hafen lag",
+   "pr": 603,
+   "pakete": []
   },
   {
-   "datum": "2026-12-15",
-   "titel": "P98: Ganz klein anfangen mit Stufe 0 \"Ein Poller am Strand\"",
-   "pr": 553,
+   "datum": "2026-12-23",
+   "titel": "Hafensignal, Reede und Warteplätze (W2-08)",
+   "pr": 604,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Licht, Wasser und Wetter im Bild (W2-32)",
+   "pr": 606,
+   "pakete": []
+  },
+  {
+   "datum": "2026-12-23",
+   "titel": "Abrechnung als Belohnung: Hochzählen, Münzsäckchen, Klemmbrett (W2-38)",
+   "pr": 605,
    "pakete": [
-    "P98"
+    "P145"
    ]
   }
  ]

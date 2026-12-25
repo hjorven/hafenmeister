@@ -6,7 +6,9 @@ import { test, expect, ohneEinstieg } from '../helpers.mjs';
 test.skip(({ projekt }) => projekt !== 'pc', 'Bootsbewegung, am PC geprüft');
 
 test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page, problems }) => {
-  test.setTimeout(600_000);
+  // Auf voll belegten CI-Rechnern laufen in 240 s nur rund 250 Spielsekunden (PR 603): das Anlegen bekommt
+  // darum bis zu 420 s, der ganze Test (zwei Runden) bis zu 16 min
+  test.setTimeout(960_000);
   await page.goto('./?stufe=5&seed=3');
   await page.waitForFunction(() => window.hafenmeister?.sim?.state && window.hafenmeister.boatView && window.hafenmeister.time > 0.3,
     null, { timeout: 45_000, polling: 100 });
@@ -35,7 +37,14 @@ test('Stirnplatz: Boot liegt nach dem Anlegen parallel zum Steg', async ({ page,
     await page.evaluate(() => { window.hafenmeister.speed = 3; });
     // fest am zugewiesenen Platz (nicht erst an der Warteboje, an der es vorher kurz festmachen kann)
     const start = await page.evaluate(() => window.hafenmeister.time);
-    await page.waitForFunction(([id, p]) => { const a = window.hafenmeister.boatView.boot(id); return a?.moored && a.berth?.id === p; }, [boot, platz], { timeout: 240_000, polling: 200 })
+    // Ab Stufe 5 wartet ein Gast bei rotem Hafensignal draussen an Boje oder Anker (P91), bis er an der Reihe
+    // ist; bei vielen Wartenden dauerte das laenger als der Test (Boot lag an anker-0 statt an B35). Der Test
+    // gibt ihm Vorrang wie ein Spieler, der den Mast antippt: geprueft wird das Anlegen am Stirnplatz.
+    await page.waitForFunction(([id, p]) => {
+      const g = window.hafenmeister, a = g.boatView.boot(id);
+      if (g.hafensignal?.zustand?.wartend?.some((w) => String(w.id) === String(id) && !w.vorrang)) g.hafensignal.vorrang(id);
+      return a?.moored && a.berth?.id === p;
+    }, [boot, platz], { timeout: 420_000, polling: 200 })
       .catch(async (err) => {
         const lage = await page.evaluate(({ id, start }) => {
           const g = window.hafenmeister, a = g.boatView.boot(id), b = g.sim.state.boats[id];

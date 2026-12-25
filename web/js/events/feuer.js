@@ -1,7 +1,16 @@
-// Mittsommerfeuer (P24, Ereignis Mittsommer, Abendeffekt 'mittsommerfeuer'): Steht ein Grillplatz, brennt
-// am Mittsommerabend daneben ein großes Feuer mit warmem Licht und aufsteigender Glut. Ohne Grillplatz
-// gibt es kein Feuer; die Ankündigung nennt den Grillplatz als Tipp (events/vorbereiten.js, Bauten G7).
+// Mittsommerfeuer (P24, Ereignis Mittsommer, Abendeffekt 'mittsommerfeuer'): am Mittsommerabend brennt ein
+// großes Feuer mit warmem Licht, aufsteigender Glut und Leuten drumherum. Steht ein Grillplatz, brennt es
+// daneben (events/vorbereiten.js, Bauten G7: die Wirkung des Grillplatzes bleibt in den Spielregeln), sonst am
+// Strand neben dem Hafen (W2-32, ereignisse B2/N6: früher ohne Grillplatz gar kein Feuer). Ein heller Schein
+// macht es auch in der Startansicht sichtbar.
+//
+// Helle Nacht (W2-32, ereignisse B2): an Mittsommer und Krabbenfest bleibt die Nacht eine rosa Dämmerung
+// (render/landschaft/tageslicht.js setzeHelleNacht).
+//
 // Wird von events/events.js gestartet, kein eigener Eintrag in MODULES.
+
+/** Ereignisse mit heller Nacht (um Mittsommer). */
+export const HELLE_NAECHTE = new Set(['mittsommer', 'krabbenfest']);
 
 const GLUT = 18;
 
@@ -57,6 +66,36 @@ export function initFeuer(game) {
     const licht = new THREE.PointLight(0xffa04a, 0, 28, 1.6);
     licht.position.y = 1.6;
     group.add(licht);
+    // Heller Schein über dem Feuer, auch aus der Startansicht zu sehen
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g2 = c.getContext('2d');
+    const v = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    v.addColorStop(0, 'rgba(255,255,255,1)');
+    v.addColorStop(0.25, 'rgba(255,255,255,0.6)');
+    v.addColorStop(1, 'rgba(255,255,255,0)');
+    g2.fillStyle = v;
+    g2.fillRect(0, 0, 64, 64);
+    const glanzTex = new THREE.CanvasTexture(c);
+    glanzTex.colorSpace = THREE.SRGBColorSpace;
+    const glanz = new THREE.Sprite(new THREE.SpriteMaterial({ map: glanzTex, color: 0xffa850, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    glanz.position.y = 2.2;
+    glanz.scale.setScalar(16);
+    glanz.renderOrder = 10;
+    group.add(glanz);
+    // Leute um das Feuer: dunkle Umrisse vor dem Schein
+    const leute = new THREE.MeshLambertMaterial({ color: 0x3a3442 });
+    const koerper = new THREE.CylinderGeometry(0.22, 0.3, 1.2, 6);
+    const kopf = new THREE.SphereGeometry(0.2, 6, 5);
+    for (let i = 0; i < 7; i++) {
+      const w = (i / 7) * Math.PI * 2 + 0.4;
+      const r = 3.1 + (i % 2) * 0.5;
+      const k = new THREE.Mesh(koerper, leute);
+      k.position.set(Math.cos(w) * r, 0.6, Math.sin(w) * r);
+      const h = new THREE.Mesh(kopf, leute);
+      h.position.set(Math.cos(w) * r, 1.4, Math.sin(w) * r);
+      group.add(k, h);
+    }
     // Glut: kleine Würfel, die aufsteigen und verglühen
     const glut = [];
     const glutMat = new THREE.MeshBasicMaterial({ color: 0xffc04a });
@@ -69,13 +108,14 @@ export function initFeuer(game) {
     group.traverse((o) => { o.raycast = () => {}; });
     group.visible = false;
     scene.add(group);
-    return { group, flammen, licht, glut, schein };
+    group.scale.setScalar(1.4);
+    return { group, flammen, licht, glut, schein, glanz };
   }
 
-  // Stelle neben dem Grillplatz (render/services.js stellt ihn als 'service-grillplatz' auf)
+  // Stelle neben dem Grillplatz (render/services.js stellt ihn als 'service-grillplatz' auf), sonst am Strand
   function stelle() {
     const grill = game.services?.gruppe?.getObjectByName?.('service-grillplatz');
-    if (!grill) return null;
+    if (!grill) return strand();
     const p = new THREE.Vector3();
     grill.getWorldPosition(p);
     const x = p.x + 5, z = p.z - 4;
@@ -83,7 +123,58 @@ export function initFeuer(game) {
     return { x, y: Number.isFinite(y) ? Math.max(y, p.y) : p.y, z };
   }
 
+  // Strandstelle neben dem Hafen: Land knapp über dem Wasser, 4 bis 14 m vom Ufer, eben, nichts darauf.
+  // Einmal je Stufe gesucht (etwa 150 Strahlen), danach gemerkt.
+  let strandFund = null;
+  const strahl = new THREE.Raycaster();
+  const unten = new THREE.Vector3(0, -1, 0);
+  function belegt(x, z, boden) {
+    const ziele = scene.children.filter((o) => o.visible && o.name !== 'landschaft' && o.name !== 'mittsommerfeuer' && !o.isLight);
+    strahl.camera = game.camera?.camera ?? null;   // Sprites (Schilder, Leuchtfeuer) brauchen die Kamera
+    for (const [dx, dz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+      strahl.set(new THREE.Vector3(x + dx, boden + 40, z + dz), unten);
+      strahl.far = 39.7;
+      const treffer = strahl.intersectObjects(ziele, true);
+      if (treffer.some((t) => t.object.visible !== false && !t.object.isSprite && !t.object.isPoints)) return true;
+    }
+    return false;
+  }
+  function strand() {
+    const L = game.landschaft;
+    if (!L?.hoeheBei || !L.uferAbstand) return null;
+    const schluessel = `${L.stufe}:${L.region}:${L.bild?.nr ?? 0}`;
+    if (strandFund?.schluessel === schluessel) return strandFund.ort;
+    const home = game.camera?.home;
+    let r = null;
+    try { r = home?.rectFn ? home.rectFn() : home?.rect; } catch (err) { r = null; }
+    const mx = r ? (r.minX + r.maxX) / 2 : 0, mz = r ? (r.minZ + r.maxZ) / 2 : 0;
+    const pegel = L.pegel ?? 0;
+    let ort = null;
+    for (let ring = 50; ring <= 330 && !ort; ring += 20) {
+      for (let k = 0; k < 28 && !ort; k++) {
+        const w = (k / 28) * Math.PI * 2;
+        const x = mx + Math.cos(w) * ring, z = mz + Math.sin(w) * ring;
+        const boden = L.hoeheBei(x, z);
+        if (!Number.isFinite(boden) || boden < pegel + 0.4 || boden > pegel + 4.5) continue;
+        const u = L.uferAbstand(x, z);
+        if (!(u >= 4 && u <= 14)) continue;
+        if ([[3, 0], [-3, 0], [0, 3], [0, -3]].some(([dx, dz]) => Math.abs(L.hoeheBei(x + dx, z + dz) - boden) > 0.6)) continue;
+        if (belegt(x, z, boden)) continue;
+        ort = { x, y: boden, z };
+      }
+    }
+    strandFund = { schluessel, ort };
+    return ort;
+  }
+
+  // Helle Nacht an Mittsommer und Krabbenfest: den ganzen Ereignistag, die Nacht danach eingeschlossen
+  function helleNacht() {
+    const id = game.events?.current?.id ?? game.events?.current?.event?.id;
+    game.landschaft?.licht?.setzeHelleNacht?.(HELLE_NAECHTE.has(id) ? 1 : 0);
+  }
+
   function pruefe() {
+    helleNacht();
     const ev = game.events?.current?.event;
     const soll = !!ev && ev.evening === 'mittsommerfeuer' && game.events.phase === 'abend';
     const ort = soll ? stelle() : null;
@@ -96,7 +187,8 @@ export function initFeuer(game) {
   game.on('event:phase', pruefe);
   game.on('event:start', pruefe);
   game.on('event:end', pruefe);
-  game.on('services:gebaut', pruefe);
+  game.on('services:gebaut', () => { strandFund = null; pruefe(); });
+  game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') { strandFund = null; pruefe(); } });
 
   let t = 0;
   game.onTick((dt) => {
@@ -110,6 +202,7 @@ export function initFeuer(game) {
     });
     feuer.licht.intensity = 2.4 + Math.sin(t * 9) * 0.4 * ruhe + Math.sin(t * 23) * 0.2 * ruhe;
     feuer.schein.material.opacity = 0.28 + Math.sin(t * 7) * 0.05 * ruhe;
+    feuer.glanz.material.opacity = 0.75 + Math.sin(t * 5.3) * 0.12 * ruhe;
     for (const g of feuer.glut) {
       const u = g.userData;
       u.t += (dt || 0.016) * (ruhig ? 0.4 : 1);
@@ -120,5 +213,10 @@ export function initFeuer(game) {
     }
   });
 
-  game.mittsommerfeuer = { get an() { return an; }, pruefe };
+  game.mittsommerfeuer = {
+    get an() { return an; },
+    pruefe,
+    /** Ort des Feuers in Weltmetern, solange es brennt (zum Prüfen). */
+    get ort() { return an && feuer ? { x: feuer.group.position.x, y: feuer.group.position.y, z: feuer.group.position.z } : null; },
+  };
 }

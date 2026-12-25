@@ -178,9 +178,15 @@ export function toerns(v) {
     return { x: b.lee.x - b.luvR.x * 20, z: b.lee.z - b.luvR.z * 20 };
   }
 
-  game.on('dauer:auslaufen', ({ id, tage } = {}) => {
+  game.on('dauer:auslaufen', ({ id, tage, platzId, gast } = {}) => {
     const e = boats.get(id);
     if (!e) return;
+    // Ein Gast, dessen Boot noch gar nicht am Platz liegt (ab Stufe 5 wartet es bei rotem Hafensignal auf der
+    // Reede, die Spielregeln fuehren es schon als fest), faehrt nicht auf Toern: es bleibt bei seiner Anfahrt.
+    // Vorher drehte es auf dem Weg zur Boje ab und kam bis zur Abreise nicht mehr herein (Stirnplatz-Test).
+    // Die Rueckkehr ('dauer:einlaufen') aendert dann ebenfalls nichts (e.toernAus).
+    if (gast && !(e.anim.moored && String(e.anim.berth?.id ?? '') === String(platzId ?? e.info.platz ?? ''))) { e.toernAus = true; return; }
+    e.toernAus = false;
     const n = draussenZahl++ % 4;
     const kreis = 18 + e.anim.info.length + n * 11;
     const runde = rundePunkt(e.anim.info, rundenWunsch(), kreis);
@@ -199,6 +205,8 @@ export function toerns(v) {
     entferneMuenze(id, 0);
     e.anim.undock(weg, { sails: segel, route: true, takt: ablegeTakt, see: raus ? raus.slice(1) : undefined, warte: paeckchenFrei }).then((ok) => {
       if (!ok || boats.get(id) !== e) return;
+      // schon wieder auf dem Heimweg ('dauer:einlaufen' kam, bevor es draussen war): keine Runde mehr drehen
+      if (!e.draussen) return;
       if (tage > 0) {
         // mehrtaegiger Toern: aus dem Bild, kommt mit 'dauer:einlaufen' zurueck
         e.faehrt = true;
@@ -247,6 +255,9 @@ export function toerns(v) {
   // 'dauer:einlaufen' ohne warten herein. info: Bootsdaten, falls das Boot nicht in game.sim.boote steht.
   game.on('dauer:einlaufen', ({ id, platzId, warten, info: mitInfo } = {}) => {
     let e = boats.get(id), zurueck = null;
+    // Toern fiel aus (Boot war noch auf der Anfahrt): es faehrt weiter dorthin, statt umgeleitet zu werden.
+    // Vorher schickte die Rueckkehr ein Boot, das schon im Hafen vor seinem Platz wartete, zurueck auf die Reede.
+    if (e?.toernAus && !warten) { e.toernAus = false; return; }
     if (!e) {
       const info = sucheInfo(id) ?? mitInfo;
       if (!info) return;

@@ -46,7 +46,7 @@ export const GRUND_TEXTE = {
 };
 
 const ABENDE = 4;          // so viele normale Abende zählen für den Vergleich in der Bilanz
-const stufeIdx = (stufe) => Math.max(0, Math.min(5, Math.round(stufe || 1) - 1));
+const stufeIdx = (stufe) => Math.max(0, Math.min(8, Math.round(stufe || 1) - 1));
 const betrag = (liste, stufe) => Math.max(0, Math.round(liste?.[stufeIdx(stufe)] ?? 0));
 
 /** Eigener Stand im Spielstand */

@@ -180,7 +180,7 @@ test('Zählung: wer weist zu (Spieler, Leitstelle, selbst) und Klemmbrett, wenn 
   const stromStege = new Set(strom.map((b) => sim.jettyOf(b)));
   const freieStege = [...new Set(ohne.map((b) => sim.jettyOf(b)))].filter((s) => !stromStege.has(s));
   assert.ok(freieStege.length, 'ein Steg ganz ohne Strom');
-  for (const s of R.planbareStege(state, ctx)) R.setzePlan(state, ctx, s.steg, stromStege.has(s.steg) ? 'dauer' : 'alle');
+  for (const s of R.planbareStege(state, ctx)) R.setzePlan(state, ctx, s.steg, stromStege.has(s.steg) ? 'gross' : 'alle');
   const g = boot({ id: 900, size: 'M', length: 8, beam: 3, wishes: ['strom'] });
   state.boats[g.id] = { ...g, status: 'waiting', nights: 1 };
   state.queue.push(g.id);

@@ -15,7 +15,8 @@ Nach der Regionsfeier („Hafenmeister der Ostsee“ oder „der Nordsee“) geh
   - Leitstelle, Vorschläge des Büros, „Einfahren lassen“ und Boote, die selbst einfahren, nehmen einen passenden Steg lieber und einen Steg mit anderem Plan nur, wenn sonst nichts frei ist.
   - Du selbst darfst jedes Boot überall hinlegen.
   - Gäste an einem Steg, dessen Plan zu ihnen passt, liegen unter Gleichgesinnten und geben 0,25 Anker mehr (nicht bei „Alle“ und „Dauer“).
-  - „Dauer“: An diesem Steg liegen keine Gäste (außer als letzte Wahl); Dauerlieger behalten ihren Platz bei jedem Plan.
+  - „Dauer“: Der Steg hält so viele Plätze für Dauerlieger frei, wie Dauerplätze noch erlaubt sind (höchstens ein Viertel aller Plätze, abzüglich der schon vermieteten, W2-18). Dort liegen Gäste nur als letzte Wahl; die übrigen Plätze des Stegs bleiben Gastplätze. Das Baumenü nennt die Zahl („Steg B: 18 von 22 Plätzen für Dauerlieger frei gehalten“). Neue Bewerber fragen meist für einen dieser Plätze an. Dauerlieger behalten ihren Platz bei jedem Plan.
+  - XL-Plätze (Kopf von Steg E, Kai) nehmen S- und M-Boote nur als letzte Wahl, mit und ohne Plan (W2-18); der Spieler darf jedes Boot dorthin legen.
   - Der Plan gilt für jeden Platz des Stegs, auch für Doppelboxen (P59) und Päckchen. Bojenfeld, Pieren für XXL und feste Plätze (Marine, Seenotkreuzer, Fischer) bekommen keinen Plan.
   - Das Baumenü zeigt, wie viele Boote gerade gegen den Plan liegen, und wer heute eingewiesen hat (du oder die Leitstelle).
   - Klemmbrett (P93): Legt die Leitstelle einen Gast an einen Platz, an dem weniger seiner Platz-Wünsche erfüllt sind als an einem anderen freien passenden Platz (weil der Plan oder freigehaltene Plätze ihn dorthin schieben), steht in seiner Wunschreihe beim Festmachen ein lila Klemmbrett. Kein Abzug; Umlegen nimmt es weg. Zählung je Tag in `state.stats.heute.zuweisung` (`spieler`, `leitstelle`, `selbst`, `statt`), im Tagesbericht als `zuweisung`.

@@ -1,0 +1,12 @@
+---
+datum: 23.12.2026
+---
+- Am Sturmtag laufen kaum noch Boote ein, nur wenige suchen Schutz. Von See kommt niemand, auch keine Flottille.
+- Die Sturmmeldung kommt morgens zuerst und sagt, wie tief das Wasser fällt. Der Wetterbericht nennt Niedrigwasser schon vorher.
+- Saisonschluss: Über den Winter bleibt kein Gast im Hafen, und im Winter gibt es keine Ereignisse mehr.
+- Der Wetterbericht passt am Handy quer auf den Schirm, mit Knopf zum Vorbereiten.
+- Nachts zeigt das Wetterschild den Mond.
+- Der Hafenfest-Planer springt auf den nächsten freien Tag, wenn der gewählte nicht mehr geht.
+- Notruf: Die vorgeschlagene Box bleibt frei, solange die Karte offen ist. Neu laden beim Schleppen überspringt das Schleppen nicht mehr.
+- An der Nordsee hebt der Windstau das Wasser auch für die Tiefgang-Prüfung.
+- Im Sommer gibt es gelegentlich frischen Wind, der Herbst ist nicht mehr fast immer stürmisch.

@@ -254,10 +254,11 @@ test('Stufenwechsel: Gast in einer Box, die flacher wird, legt in eine passende 
   }
 });
 
-test('Stufenwechsel: Stufe 3 hat weniger Bojen als Stufe 2, niemand wartet an einer Boje, die es nicht gibt', () => {
+test('Stufenwechsel: hat die nächste Stufe weniger Bojen, wartet niemand an einer Boje, die es nicht gibt', () => {
   const c = sim.createContext({ boatTypes: BOAT_CATALOG, harbor: HAFEN, rules: sim.rulesFromEconomy(ECONOMY) });
   c.rules.queue.selfEnterAfter = null;
-  const spots = c.rules.queue.spots;
+  // Seit W2-08 hat keine Stufe weniger Wartebojen als die davor; die Regel prüft der Test mit Stufe 3 wie früher (5)
+  const spots = c.rules.queue.spots = { ...c.rules.queue.spots, 3: 5 };
   assert.ok(spots[2] > spots[3], 'Voraussetzung: Stufe 3 hat weniger Bojen');
   const warte = (s, id, spot) => {
     s.boats[id] = { id, typeId: 'XX', modelId: null, name: 'Wartet', size: 'XXL', length: 90, beam: 20, draft: 9, motor: true, special: false,

@@ -19,9 +19,14 @@ export default {
                wirkung: { arrivalFactor: 0.7, extraNights: 1 } },
   sommertag: { abStufe: 1, alleTage: 8, dauer: 1, vorrang: 2, saison: [3, 14],
                wirkung: { arrivalFactor: 1.25, sizeFactor: { S: 2, M: 1.2 }, visitorFactor: 1.5, serviceIncomeFactor: 1.3 } },
+  // Sturm (W2-31): seaArrivals false sperrt die Großschiffe und Besucher von See (fromSea), Flottillen und
+  // Spätankömmlinge; von den übrigen Gästen läuft nur arrivalFactor ein (wenige, die Schutz suchen).
+  // Wer schon an der Boje oder auf der Reede wartet, darf weiter herein. windstau: an der Nordsee steht das
+  // Wasser am Sturmtag so viele Meter höher (Regeln und Bild, features/gezeiten-regeln.js).
   sturm:     { abStufe: 3, alleTage: 8, dauer: 1, vorrang: 4, saison: [2, 16],
-               wirkung: { seaArrivals: false, extraNights: 1, satisfaction: { outer: -1 } },
-               schutz: { durch: 'seenotretter', faktor: [1, 0.5, 0] } },
+               wirkung: { seaArrivals: false, arrivalFactor: 0.15, extraNights: 1, satisfaction: { outer: -1 } },
+               schutz: { durch: 'seenotretter', faktor: [1, 0.5, 0] },
+               windstau: 0.8 },
   regatta:   { abStufe: 3, braucht: 'segelclub', alleTage: 9, dauer: 1, vorrang: 5, ankuendigen: 2, saison: [2, 16],
                // kindFactor: Schlüssel sind die Bootsarten (kind) aus data/boat-catalog.js
                wirkung: { arrivalFactor: 1.6, kindFactor: { jolle: 3, segelyacht: 3, mehrrumpf: 2 },
@@ -35,20 +40,21 @@ export default {
                wirkung: { arrivalFactor: 1.5, kindFactor: { traditionssegler: 6 }, sizeFactor: { XL: 2 },
                  visitorFactor: 1.6, serviceIncomeFactor: 1.3, ratingBonus: 0.1 },
                menschen: { ort: 1.5, abends: { ort: 1.6 } },
-               // eigen: vorlauf = frühestens so viele Tage nach heute. kosten je Ausbaustufe 1 bis 6, beim
+               // eigen: vorlauf = frühestens so viele Tage nach heute. kosten je Ausbaustufe 1 bis 9 (ab Stufe 7 im
+               // Verhältnis zu ECONOMY.endlos.tageswert wie in Stufe 6, W2-31), beim
                // Ansetzen bezahlt (Tagesabschluss: Ausgaben "Hafenfest"); absagen bis zum Vorabend gibt
                // erstattung (Anteil) zurück. Teile wirken zusätzlich zur Wirkung oben: Faktoren
                // multiplizieren sich, ratingBonus und extraNights zählen dazu. menschen: mehr Leute an Land.
                // standgeld: Markt bringt abends Geld je Ausbaustufe (Einnahmen: Sonstiges, "hafenfest").
                eigen: {
                  vorlauf: 2, erstattung: 0.5,
-                 kosten: [0, 0, 150, 350, 600, 900],
+                 kosten: [0, 0, 150, 350, 600, 900, 1300, 1500, 1900],
                  teile: {
-                   schmuck:   { kosten: [0, 0, 80, 180, 320, 480], wirkung: { ratingBonus: 0.25 } },
-                   musik:     { kosten: [0, 0, 120, 260, 450, 650], wirkung: { visitorFactor: 1.5 }, menschen: 1.4 },
-                   markt:     { kosten: [0, 0, 100, 220, 380, 560], standgeld: [0, 0, 160, 340, 560, 820],
+                   schmuck:   { kosten: [0, 0, 80, 180, 320, 480, 670, 820, 1020], wirkung: { ratingBonus: 0.25 } },
+                   musik:     { kosten: [0, 0, 120, 260, 450, 650, 910, 1100, 1390], wirkung: { visitorFactor: 1.5 }, menschen: 1.4 },
+                   markt:     { kosten: [0, 0, 100, 220, 380, 560, 780, 950, 1190], standgeld: [0, 0, 160, 340, 560, 820, 1150, 1390, 1750],
                                 wirkung: { serviceIncomeFactor: 1.3 } },
-                   feuerwerk: { kosten: [0, 0, 180, 380, 650, 950], wirkung: { extraNights: 1 } },
+                   feuerwerk: { kosten: [0, 0, 180, 380, 650, 950, 1330, 1620, 2030], wirkung: { extraNights: 1 } },
                  },
                } },
   // ---- Neue Ereignisse (P24, F17) und Bindung an Bauten (G7) ----------------------------------
@@ -77,7 +83,7 @@ export default {
                                          wirkung: { kindFactor: { traditionssegler: 3 }, visitorFactor: 1.3 } },
                          slip: { proTag: [30, 50], text: 'Slipanlage: Holzboote zu Wasser' },
                          segelmacher: { proTag: [60, 90], text: 'Segelmacher: alte Segel flicken' } } },
-  // Hanse-Woche (G9): selten und groß, zehn Tage vorher angekündigt, einmal im Jahr ab Stufe 5.
+  // Hanse-Woche (G9): selten und groß, fünf Tage vorher angekündigt (ankuendigen), einmal im Jahr ab Stufe 5.
   // Plant sich neben den anderen Ereignissen (ab fünf Tagen Ankündigung: eigener Platz im Planer), die halten Abstand.
   // vorbereiten: so viele große Plätze (für L und XL) bis zum Start freihalten; jedes große Schiff
   // darauf zahlt einmal Festgeld je Klasse.
@@ -114,8 +120,9 @@ export default {
                  vorbereiten: { plaetze: { 5: 3, 6: 4 }, festgeld: { L: 40, XL: 90 } } },
   // Nachspiel (G3): nach dem letzten Ereignistag wirkt etwas nach (tage, wirkung). Wer vorbereitet war
   // (Sturmklar, Plätze freigehalten), bekommt zusätzlich wirkungVorbereitet. Steht im Wetterbericht.
+  // Nach dem Sturm läuft doppelt so viel ein, wer draußen gewartet hat (W2-31, holt den gesperrten Tag nach).
   nachspiel: {
-    sturm:      { tage: 1, wirkung: { arrivalFactor: 1.4 },
+    sturm:      { tage: 1, wirkung: { arrivalFactor: 2 },
                   wirkungVorbereitet: { ratingBonus: 0.15 } },
     regatta:    { tage: 1, wirkung: { kindFactor: { jolle: 1.5, segelyacht: 1.5 } },
                   wirkungVorbereitet: { ratingBonus: 0.1 } },

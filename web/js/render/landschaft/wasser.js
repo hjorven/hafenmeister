@@ -4,15 +4,28 @@
 // Kein Spiegeln, keine Brechung: läuft auch auf schwachen Handys.
 import * as THREE from 'three';
 import { punkt, BEREICH, KERN, PLAN_M, AUSSEN } from './gelaende.js';
+import { lauf } from './schritte.js';
 
 const U = PLAN_M;
 const TIEFE_MAX = 8;   // Meter, die in der Textur abgebildet werden
+
+// Umlauf der Shader-Zeit und des Strich-Wegs (W2-32, welt C1): früher lief uZeit nach 3600 s um und alle
+// Wellen sprangen einmal je Stunde. Jetzt sind alle Takte ganze Umläufe je ZEIT_PERIODE (takt() im Shader),
+// und der Strich-Weg wiederholt sich nach WEG_ZELLEN Zellen von 7,5 m.
+export const ZEIT_PERIODE = 600;
+export const WEG_ZELLEN = 512;
+export const WEG_PERIODE = WEG_ZELLEN * 7.5;
 
 /** Außenring bis zum Kartenrand (wie das äußere Geländenetz in terrain.js), grob gerechnet. */
 export const FERN = AUSSEN;
 
 /** Tiefentextur: R = Wassertiefe (0..8 m), G = 0 Binnensee bis 1 offene See. B: Bereich in Planeinheiten. */
 export function baueTiefentextur(region, stufe, schritt, B = BEREICH) {
+  return lauf(tiefentexturSchritte(region, stufe, schritt, B));
+}
+
+/** Wie baueTiefentextur, hält nach jeder Zeile an (W2-36, verteilter Neubau, schritte.js). */
+export function* tiefentexturSchritte(region, stufe, schritt, B = BEREICH) {
   const nx = Math.ceil((B.x1 - B.x0) / schritt) + 1;
   const ny = Math.ceil((B.y1 - B.y0) / schritt) + 1;
   const daten = new Uint8Array(nx * ny * 4);
@@ -35,6 +48,7 @@ export function baueTiefentextur(region, stufe, schritt, B = BEREICH) {
       daten[k] = Math.round(Math.min(1, Math.min(deckel, Math.max(0, -p.h)) / TIEFE_MAX) * 255);
       daten[k + 1] = Math.round(p.see * 255);
     }
+    yield;
   }
   for (let n = 0; n < offen.length; n += 2) {
     const i = offen[n], j = offen[n + 1];
@@ -70,7 +84,9 @@ const FRAGMENT = /* glsl */ `
   uniform vec4 uBereich;      // x0, zSued, 1/Breite, 1/Tiefe (Meter)
   uniform sampler2D uTiefeFern;   // grobe Tiefen im Außenring, damit Flachwasser nicht am Rand des feinen Bereichs endet
   uniform vec4 uFern;
-  uniform float uZeit;
+  uniform float uZeit;        // läuft in ZEIT_PERIODE s um, alle Takte im Shader passen genau hinein (kein Sprung)
+  uniform float uWeg;         // Weg der Wellenstriche mit dem Wind in Metern, läuft in WEG_PERIODE m um
+  uniform float uRegen;       // 0..1 Regenringe (W2-32, nur nah sichtbar)
   uniform float uPegel;
   uniform float uWind;
   uniform vec2 uWindDir;      // Richtung, in die der Wind weht (Weltmeter x, z), Einheitsvektor (P34)
@@ -105,6 +121,9 @@ const FRAGMENT = /* glsl */ `
     return c;
   }
 
+  // Takt in Umläufen je ZEIT_PERIODE: ganze Zahl, damit der Umlauf von uZeit nicht springt
+  float takt(float jeSekunde) { return floor(jeSekunde * ${ZEIT_PERIODE.toFixed(1)} + 0.5) / ${ZEIT_PERIODE.toFixed(1)}; }
+
   void main() {
     vec2 uv = vec2((vWelt.x - uBereich.x) * uBereich.z, (uBereich.y - vWelt.z) * uBereich.w);
     vec4 t = texture2D(uTiefe, clamp(uv, 0.0, 1.0));
@@ -130,35 +149,64 @@ const FRAGMENT = /* glsl */ `
     // Wellenstriche: kurze Striche in versetzten Zellen, liegen in Windrichtung und wandern mit dem Wind (P34)
     float wind = uWind;
     vec2 wq = vec2(-uWindDir.y, uWindDir.x);
-    vec2 p = vec2(dot(vWelt.xz, uWindDir) - uZeit * (0.5 + 1.6 * wind), dot(vWelt.xz, wq));
+    vec2 p = vec2(dot(vWelt.xz, uWindDir) - uWeg, dot(vWelt.xz, wq));
     vec2 zelle = vec2(7.5, 2.8);
     float reihe = floor(p.y / zelle.y);
     p.x += hash(vec2(reihe, 3.1)) * zelle.x;
     vec2 id = floor(p / zelle);
+    // Muster wiederholt sich alle WEG_PERIODE m in Windrichtung, damit der Umlauf von uWeg nicht springt
+    id.x = mod(id.x, ${WEG_ZELLEN.toFixed(1)});
     vec2 f = (fract(p / zelle) - 0.5) * zelle;
     vec3 h = hash3(id);
     float h1 = h.x, h2 = h.y, h3 = h.z;
-    float halb = 0.7 + 1.2 * h2 + wind * 0.6;
+    // Sturm (W2-32, ereignisse N1): ab Wind 0,7 werden die Striche zu breiten Schaumkronen draußen
+    float sturm = smoothstep(0.7, 0.95, wind);
+    float halb = 0.7 + 1.2 * h2 + wind * 0.6 + sturm * 0.8 * see;
     vec2 m = vec2(f.x - (h1 - 0.5) * 2.5, f.y - (h3 - 0.5) * 1.2);
-    float dicke = max(0.14, px * 0.7);
+    float dicke = max(0.14 + sturm * 0.22 * see, px * 0.7);
     float abst = length(vec2(max(abs(m.x) - halb, 0.0), m.y)) - dicke;
     float strich = 1.0 - smoothstep(-px * 0.5, px * 0.5, abst);
     // Auf- und Abblenden als Dreieckswelle statt sin(), sieht nach smoothstep gleich aus
-    float phase = fract(uZeit * (0.6 + h2 * 0.5) * 0.15915 + h1);
+    float phase = fract(uZeit * takt((0.6 + h2 * 0.5) * 0.15915) + h1);
     float blink = smoothstep(0.35, 0.85, 1.0 - abs(phase * 2.0 - 1.0));
-    float dichte = step(h3, 0.3 + 0.55 * wind) * mix(0.5, 1.0, see) * mix(1.0, 0.45, smoothstep(0.2, 0.55, px));
+    float dichte = step(h3, 0.3 + 0.55 * wind + 0.15 * sturm * see) * mix(0.5, 1.0, see) * mix(1.0, 0.45, smoothstep(0.2, 0.55, px));
     float wellen = strich * blink * dichte * smoothstep(0.7, 1.6, d) * (1.0 - smoothstep(1.2, 3.0, px));
+    // Sturm: draußen dunkler und grauer, im geschützten Becken ruhig (see = 0)
+    col = mix(col, col * vec3(0.72, 0.78, 0.82), sturm * see * 0.75);
     col = mix(col, uStrich, wellen * (0.55 + 0.3 * wind));
 
     // Brandung: heller Saum am Ufer, der atmet, und eine zweite Linie, die anläuft
-    float welle = sin(uZeit * 1.1 + (vWelt.x * 0.31 + vWelt.z * 0.17)) * 0.5 + 0.5;
-    float saumBreite = 0.07 + 0.08 * welle + 0.2 * wind;
+    float welle = sin(uZeit * takt(1.1 / 6.2832) * 6.2832 + (vWelt.x * 0.31 + vWelt.z * 0.17)) * 0.5 + 0.5;
+    float saumBreite = 0.07 + 0.08 * welle + 0.2 * wind + 0.25 * sturm * see;
     float saum = 1.0 - smoothstep(saumBreite - aa, saumBreite + aa, d);
-    float lauf = fract(uZeit * 0.22 + hash(floor(vWelt.xz / 24.0)) * 0.3);
+    float lauf = fract(uZeit * takt(0.22) + hash(floor(vWelt.xz / 24.0)) * 0.3);
     float ziel = 0.25 + 0.55 * (1.0 - lauf);
     float zweite = (1.0 - smoothstep(0.0, aa * 2.5 + 0.03, abs(d - ziel))) * sin(lauf * 3.1416) * 0.6;
+    // Nur am Ufer selbst: auf weiten Flachs (Watt, Stufe 1) lag sonst die ganze Fläche unter 0,3 m im Schaum und
+    // sah weiß aus wie Schnee (W2-32, welt B1). Abstand zum Ufer in Metern aus Tiefe und Gefälle geschätzt.
+    // Auf fast ebenem Grund (Watt, flache Bucht) läuft keine Brandung: dort kein Saum.
+    float gefaelle = fwidth(d) / max(px, 1e-4);
+    float uferM = d / max(gefaelle, 1e-4);
+    float steil = smoothstep(0.004, 0.02, gefaelle);
+    saum *= steil * (1.0 - smoothstep(1.5 + 1.5 * wind, 4.0 + 3.0 * wind, uferM));
+    zweite *= steil * (1.0 - smoothstep(4.0, 9.0, uferM));
     float schaum = max(saum * (0.35 + 0.45 * see), zweite * (0.2 + 0.6 * see)) * innen;
     col = mix(col, uSchaum, schaum);
+
+    // Regenringe (W2-32, welt C2/N3): je Zelle von 2,6 m ein Tropfen, sein Ring läuft auseinander und
+    // verblasst. Nur nah (wenige Zentimeter je Bildpunkt), weiter weg wäre es nur Flimmern.
+    float nah = 1.0 - smoothstep(0.06, 0.3, px);
+    if (uRegen > 0.02 && nah > 0.0) {
+      vec2 rz = vWelt.xz / 2.6;
+      vec2 rid = floor(rz);
+      vec3 rh = hash3(rid + 17.0);
+      vec2 rm = (rid + 0.2 + 0.6 * rh.xy) * 2.6;
+      float rt = fract(uZeit * takt(0.7 + 0.5 * rh.z) + rh.x);
+      float rr = rt * 1.1;
+      float ring = 1.0 - smoothstep(0.0, max(0.05, px * 1.2), abs(length(vWelt.xz - rm) - rr));
+      float an = step(rh.y, 0.25 + 0.6 * uRegen);
+      col = mix(col, uSchaum, ring * (1.0 - rt) * an * nah * 0.55 * uRegen * smoothstep(0.15, 0.4, d));
+    }
 
     col *= uTint;
     // Nachts etwas Glanz auf dem Wasser, damit es nicht schwarz wirkt
@@ -184,6 +232,8 @@ export function erzeugeWasser(region) {
     uFern: { value: new THREE.Vector4(FERN.x0 * U, -FERN.y0 * U, 1 / ((FERN.x1 - FERN.x0) * U), 1 / ((FERN.y1 - FERN.y0) * U)) },
     uBereich: { value: new THREE.Vector4(x0, zSued, 1 / (x1 - x0), 1 / (zSued - zNord)) },
     uZeit: { value: 0 },
+    uWeg: { value: 0 },
+    uRegen: { value: 0 },
     uPegel: { value: 0 },
     uWind: { value: 0.3 },
     uWindDir: { value: new THREE.Vector2(1, 0) },
@@ -226,6 +276,8 @@ export function erzeugeWasser(region) {
       mesh.position.y = m;
     },
     setzeWind(w) { uniforms.uWind.value = w; },
+    /** Regen 0..1: Ringe auf dem Wasser (nur nah sichtbar). */
+    setzeRegen(r) { uniforms.uRegen.value = Math.max(0, Math.min(1, Number(r) || 0)); },
     /** Windrichtung in Grad, aus der der Wind kommt (0 = Osten, 90 = Norden, wie boat-anim setWind). */
     setzeWindRichtung(grad) {
       const r = (grad * Math.PI) / 180;
@@ -235,7 +287,11 @@ export function erzeugeWasser(region) {
       uniforms.uTint.value.copy(tint);
       uniforms.uNacht.value = nacht;
     },
-    aktualisiere(dt) { uniforms.uZeit.value = (uniforms.uZeit.value + dt) % 3600; },
+    aktualisiere(dt) {
+      uniforms.uZeit.value = (uniforms.uZeit.value + dt) % ZEIT_PERIODE;
+      // Striche wandern mit dem Wind: Weg aufsummieren, sonst springen sie, wenn der Wind sich ändert
+      uniforms.uWeg.value = (uniforms.uWeg.value + dt * (0.5 + 1.6 * uniforms.uWind.value)) % WEG_PERIODE;
+    },
     entsorge() {
       geo.dispose();
       mat.dispose();

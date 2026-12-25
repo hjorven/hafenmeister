@@ -7,4 +7,7 @@
 // fremdem Plan nur, wenn sonst nichts passt. Gäste an einem Steg, dessen Plan zu ihnen passt, geben anker mehr
 // (liegen unter Gleichgesinnten). An einem Dauerliegersteg liegen keine Gäste (außer als letzte Wahl).
 // vorrang und fremd sind Punkte der Platzwahl (ein erfüllter Platz-Wunsch zählt 1000).
-export default { abStufe: 4, office: 4, anker: 0.25, vorrang: 300, fremd: 100000 };
+// "Dauer" hält höchstens so viele Plätze frei, wie Dauerplätze erlaubt sind (dauerlieger.hoechstAnteil), der Rest des
+// Stegs bleibt Gastplatz (W2-18). xlKlein: Abzug für S- und M-Boote auf XL-Plätzen (Kopf Steg E, Kai), damit sie
+// dort nur als letzte Wahl landen (W2-18, Welle 1 s7 C4); gilt auch ohne Belegungsplan.
+export default { abStufe: 4, office: 4, anker: 0.25, vorrang: 300, fremd: 100000, xlKlein: 100000 };

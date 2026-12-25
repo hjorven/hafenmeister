@@ -403,14 +403,15 @@ export const WAHLPLAETZE = [
     optionen: [{ id: 'travellift', stufe: 3 }, { id: 'winterlager', stufe: 2 }] },
   // P93 (Spielidee 14.12.2026 Abschnitt 4): ab Stufe 7 je Stufe eine Wahl. winter: Ist eine Option gebaut, geht
   // der Wechsel zur anderen erst im Winter, umbauAnteil: der Wechsel kostet diesen Teil ihres Preises.
-  { id: 'promenadenplatz', name: 'Platz an der Promenade', winter: true, umbauAnteil: 0.5,
-    text: 'Am Ostende der Ladenzeile passt nur eines: Markthalle für jedes Wetter oder Hafenbad für Sonnentage und Familien. Wechseln geht erst im nächsten Winter, für den halben Preis.',
+  // fruehjahrTage (W2-18): Das Fenster reicht bis zu diesem Saisontag (der Winter hat nur zwei Tage).
+  { id: 'promenadenplatz', name: 'Platz an der Promenade', winter: true, umbauAnteil: 0.5, fruehjahrTage: 2,
+    text: 'Am Ostende der Ladenzeile passt nur eines: Markthalle für jedes Wetter oder Hafenbad für Sonnentage und Familien. Wechseln geht erst im nächsten Winter oder an den ersten zwei Frühlingstagen, für den halben Preis.',
     optionen: [{ id: 'laeden', stufe: 2 }, { id: 'hafenbad', stufe: 1 }] },
-  { id: 'faehrplatz', name: 'Ausbau des Fährterminals', winter: true, umbauAnteil: 0.5,
-    text: 'Am Fährterminal passt nur eines: Autodeck mit Vorstau (mehr Fahrgeld je Abfahrt) oder Ausflugsfahrten (eine vierte Tour, viele Tagesgäste). Wechseln geht erst im nächsten Winter, für den halben Preis.',
+  { id: 'faehrplatz', name: 'Ausbau des Fährterminals', winter: true, umbauAnteil: 0.5, fruehjahrTage: 2,
+    text: 'Am Fährterminal passt nur eines: Autodeck mit Vorstau (mehr Fahrgeld je Abfahrt) oder Ausflugsfahrten (eine vierte Tour, viele Tagesgäste). Wechseln geht erst im nächsten Winter oder an den ersten zwei Frühlingstagen, für den halben Preis.',
     optionen: [{ id: 'faehre', stufe: 4 }, { id: 'ausflugsfahrten', stufe: 1 }] },
-  { id: 'liftplatz', name: 'Ausrichtung des Schiffslifts', winter: true, umbauAnteil: 0.5,
-    text: 'Der Schiffslift wird auf eines ausgerichtet: Refit für Großyachten (mehr Geld je Überholung) oder Traditionswerft (nur Traditionssegler, mehr Ruf). Wechseln geht erst im nächsten Winter, für den halben Preis.',
+  { id: 'liftplatz', name: 'Ausrichtung des Schiffslifts', winter: true, umbauAnteil: 0.5, fruehjahrTage: 2,
+    text: 'Der Schiffslift wird auf eines ausgerichtet: Refit für Großyachten (mehr Geld je Überholung) oder Traditionswerft (nur Traditionssegler, mehr Ruf). Wechseln geht erst im nächsten Winter oder an den ersten zwei Frühlingstagen, für den halben Preis.',
     optionen: [{ id: 'werft', stufe: 4 }, { id: 'traditionswerft', stufe: 1 }] },
   { id: 'grosshafen', name: 'Ausbau der Großschiffpiers',
     text: 'Nur ein großer Ausbau hat Platz an den Großschiffpiers: Kreuzfahrtterminal oder Marinestützpunkt.',

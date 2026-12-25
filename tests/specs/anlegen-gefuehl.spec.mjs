@@ -93,7 +93,12 @@ test('Nah beim Anlegen: Kamera fährt heran und zurück, Einstellung in der Tafe
   // nah dran: Ausschnitt deutlich kleiner
   await page.waitForFunction((w) => window.hafenmeister.camera.viewWidth < w * 0.8, vorher.w, { timeout: 5_000 });
   // nach dem Festmachen zurück an die alte Stelle
-  await page.waitForFunction((id) => window.__p96.ev.some((e) => e.n === 'anlegen:nah' && e.id === id && e.an === false), id, { timeout: 30_000, polling: 100 });
+  // Ohne Stegkontakt endet die Fahrt erst nach NAH_ANFAHRT_MAX_S (30 s) plus Rückfahrt; unter CI-Last läuft das Boot
+  // in Echtzeit langsamer, also mehr als diese Sicherung abwarten
+  await page.waitForFunction((id) => window.__p96.ev.some((e) => e.n === 'anlegen:nah' && e.id === id && e.an === false), id, { timeout: 45_000, polling: 100 })
+    .catch(async (err) => {
+      throw new Error(`${err.message}\n${JSON.stringify(await page.evaluate((id) => ({ ev: window.__p96.ev.filter((e) => e.id === id), lage: window.hafenmeister.anlegenGefuehl.nah.lage() }), id))}`);
+    });
   expect(Math.abs(await page.evaluate(() => window.hafenmeister.camera.viewWidth) - vorher.w)).toBeLessThan(vorher.w * 0.1);
   // Einstellung steht in der Tafel und lässt sich ausschalten
   await page.evaluate(() => window.hafenmeister.einstellungen.setze('nahAnlegen', 'aus'));

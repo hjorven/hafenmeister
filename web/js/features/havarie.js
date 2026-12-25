@@ -10,12 +10,12 @@
 //
 // Die Regeln laufen ohne Browser (tests/havarie.test.mjs). Zufall aus Seed und Tag, kein Spielzufall:
 // Zeitraffer und Rechnung bleiben gleich. Spielstand: state.modules.havarie = { letzter, gerettet, verpasst,
-// heute: { tag, at, phase, boot, grund, platz, helfer, seit, ort } }, am Boot boat.havarie = { grund, helfer }.
+// heute: { tag, at, phase, boot, grund, platz, helfer, seit, ort, gehalten } }, am Boot boat.havarie = { grund, helfer }.
 // Phasen: 'geplant' (kommt heute um at), 'treibt' (vor der Einfahrt, Meldung steht), 'zugewiesen' (Box frei
 // gehalten, Helfer unterwegs), 'fest' (liegt in der Box, ist ein Gast der Spielregeln), 'weg' (verpasst).
 //
 // Schnittstelle im Browser: game.havarie = { heute(), zuweisen(platz), ablehnen(grund), festmachen(),
-//   plaetze(), helfer(), grundText(), ausloesen() }. Ereignis der Regeln: 'sim:havarie' { phase, ... }.
+//   plaetze(), helfer(), grundText(), ausloesen(), halten(platz), gehalten() }. Ereignis der Regeln: 'sim:havarie' { phase, ... }.
 
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
@@ -142,6 +142,18 @@ export function plaetze(state, ctx) {
     .map((x) => x.p.id);
 }
 
+/**
+ * Box für die offene Notruf-Meldung halten (W2-31, ereignisse C2): Solange die Meldung eine Box vorschlägt,
+ * nimmt kein anderes Boot sie (Hook 'fit'), der Vorschlag wechselt nicht unter dem Finger. null gibt sie frei.
+ */
+export function halten(state, platz) {
+  const h = havState(state).heute;
+  if (!h) return false;
+  if (platz == null || h.phase !== 'treibt') { h.gehalten = null; return platz == null; }
+  h.gehalten = String(platz);
+  return true;
+}
+
 /** Box zuweisen: der Helfer fährt los, die Box ist für den Havaristen frei gehalten (Hook 'fit'). */
 export function zuweisen(state, ctx, platz, helfer = null) {
   const events = [];
@@ -150,6 +162,7 @@ export function zuweisen(state, ctx, platz, helfer = null) {
   if (!plaetze(state, ctx).includes(platz)) return { ok: false, reason: 'passtNicht', events };
   const vorher = h.platz;
   h.platz = platz;
+  h.gehalten = null;
   if (h.phase === 'treibt') {
     h.phase = 'zugewiesen';
     h.seit = state.clock;
@@ -173,6 +186,7 @@ export function ablehnen(state, grund = 'abgelehnt') {
   if (!h || (h.phase !== 'treibt' && h.phase !== 'geplant')) return { ok: false, events };
   const sichtbar = h.phase === 'treibt';
   h.phase = 'weg';
+  h.gehalten = null;
   h.grundWeg = grund;
   if (sichtbar) s.verpasst++;
   events.push({ type: 'havarie', phase: 'weg', boatId: h.boot.id, grund, sichtbar });
@@ -247,8 +261,11 @@ export function einschleppen(state, ctx, { werft = null } = {}) {
 /** Hook 'fit': die zugewiesene Box gehört dem Havaristen, bis er drin ist. */
 export function passHook({ state, boat, berth }) {
   const h = state.modules?.havarie?.heute;
-  if (!h || h.phase !== 'zugewiesen' || h.platz !== berth.id || boat.id === h.boot.id) return null;
-  return 'havarie';
+  if (!h || boat.id === h.boot.id) return null;
+  if (h.phase === 'zugewiesen' && h.platz === berth.id) return 'havarie';
+  // Vorschlag der offenen Notruf-Meldung (halten) bleibt frei
+  if (h.phase === 'treibt' && h.gehalten != null && h.gehalten === String(berth.id)) return 'havarie';
+  return null;
 }
 
 /**
@@ -315,7 +332,12 @@ export async function init(game) {
     return d ? { naechte: d.naechte ?? 1, preis: d.preis ?? 0 } : null;
   };
   const seenot = () => (game.services?.stufeVon?.('seenotretter') ?? 0) > 0;
-  haengeEin(api.addHook, { ansicht: () => !!game.boatsVisible && !!game.havarieBild, werft });
+  // Ansicht: Nach dem Laden (die Seite startet neu) steht die Bootsansicht erst nach ein paar Sekunden. Bis
+  // dahin warten die Regeln auf sie, statt einen laufenden Schlepp sofort fertig zu rechnen: die Ansicht
+  // fährt ihn vom Treibort (heute.ort) neu (W2-31, speichern C4).
+  const start = Date.now();
+  const ANSICHT_WARTET_MS = 20000;
+  haengeEin(api.addHook, { ansicht: () => (!!game.boatsVisible && !!game.havarieBild) || Date.now() - start < ANSICHT_WARTET_MS, werft });
 
   const st = () => api.state;
   const lauf = (r) => { if (r?.events?.length) api.dispatch(r.events); return r; };
@@ -328,6 +350,8 @@ export async function init(game) {
     helfer: () => helferFuer(st(), seenot()),
     zuweisen: (platz) => lauf(zuweisen(st(), api.ctx, String(platz), helferFuer(st(), seenot()))),
     ablehnen: (grund = 'abgelehnt') => lauf(ablehnen(st(), grund)),
+    halten: (platz) => halten(st(), platz),
+    gehalten: () => { const h = st()?.modules?.havarie?.heute; return h?.phase === 'treibt' ? h.gehalten ?? null : null; },
     festmachen: () => lauf(einschleppen(st(), api.ctx, { werft: werft() })),
     werft,
     grundText,

@@ -15,7 +15,9 @@ export const ARTEN = ['kuendigung', 'umbau', 'abschied', 'anfrage', 'stammgast',
 /** Höchstens so viele Einträge je Art (Namen); gezählt wird weiter */
 const NAMEN_MAX = 3;
 
-const zitat = (n) => (n ? `„${n}“` : null);
+// Namen mit PERSON vorn sind Menschen oder Orte (Briefe von drüben, P148) und stehen ohne Anführungszeichen
+export const PERSON = '@';
+const zitat = (n) => (n ? (n.startsWith(PERSON) ? n.slice(PERSON.length) : `„${n}“`) : null);
 const plural = (n, eins, viele) => (n === 1 ? eins : viele);
 
 /**

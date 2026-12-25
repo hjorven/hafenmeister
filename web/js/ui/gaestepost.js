@@ -6,11 +6,14 @@
 // - Die Pinnwand ist der oberste Teil des Gästebuchs (Hafenbüro oder Hafenmeister-Haus antippen, Ruf
 //   oben links, Menü, Taste N): Karten mit Text und Stand, darunter die Stammgäste mit Besuchen,
 //   Treuewimpeln und Lieblingsplatz. Ungelesene Post zeigt ein kleiner Brief am Ruf.
+// - Unter den Karten das Feld „Schiffspass“ für Schiffe aus Helling (P149, features/schiffspass.js).
 //
 // Schnittstelle: game.gaestepost = { abschnitt(), ungelesen(), karten() }
 
 import { regelnBereit } from '../features/regeln-bereit.js';
-import { haengeEin, postState, ungelesen, allesGelesen, kartenText, kartenStand, POST } from '../features/gaestepost.js';
+import { haengeEin, postState, ungelesen, allesGelesen, kartenText, kartenStand, kartenKopf, POST } from '../features/gaestepost.js';
+import { endeOhnePass } from '../features/hin-und-her-regeln.js';
+import { ENDE_OHNE_PASS } from '../data/hin-und-her.js';
 import { stammState, istStamm, treuewimpel } from '../features/stammgaeste.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
 
@@ -58,16 +61,26 @@ export async function init(game) {
     if (karten.length) {
       const ul = el('ul', { class: 'hm-post-karten' });
       for (const k of karten) {
-        ul.append(el('li', { class: `hm-post-karte ${k.gelesen ? '' : 'neu'} ${k.stand}`.trim() },
+        const kopf = kartenKopf(k);
+        // Schiffe aus Helling (P149): Text, Stand und Gruß-Code aus features/schiffspass.js
+        const hl = k.art === 'helling' ? game.helling?.karte?.(k) : null;
+        if (k.art === 'helling' && !hl) continue;
+        ul.append(el('li', { class: `hm-post-karte ${k.gelesen ? '' : 'neu'} ${k.stand} ${k.art === 'drueben' ? 'drueben' : ''}`.trim(), 'data-art': k.art },
           el('div', { class: 'hm-post-kopf' },
-            el('b', {}, `„${k.bootsname}“`), el('span', {}, ` aus ${k.heimathafen ?? 'der Ferne'} · Tag ${k.ankunft}`),
-            el('span', { class: `hm-post-stand ${k.stand}` }, kartenStand(k, s.day))),
-          el('q', {}, kartenText(k, s.day, wunschName))));
+            el('b', {}, kopf.wer), el('span', {}, ` ${kopf.woher} · Tag ${k.ankunft}`),
+            el('span', { class: `hm-post-stand ${k.stand}` }, hl ? hl.stand : kartenStand(k, s.day))),
+          hl ? el('p', { class: 'hm-post-hl' }, hl.text) : el('q', {}, kartenText(k, s.day, wunschName)),
+          hl?.gruss ?? null));
       }
       teil.append(ul);
+      // Gretes Geschichte (P148) endet ohne Schiffspass aus Helling mit einem Satz unter den Karten
+      if (endeOhnePass(s)) teil.append(el('p', { class: 'hm-gb-klein hm-post-ende' }, ENDE_OHNE_PASS));
     } else {
       teil.append(el('p', { class: 'hm-gb-klein' }, 'Stammgäste schreiben hierher, wenn es ihnen gefallen hat: wann sie wiederkommen oder welche Freunde sie schicken.'));
     }
+    // Feld „Schiffspass“ für Schiffe aus Helling (P149, features/schiffspass.js)
+    const feld = game.helling?.feld?.();
+    if (feld) teil.append(feld);
     // Die Stammgäste: wer am öftesten da war zuerst
     const stamm = stammState(s).liste.filter(istStamm).sort((a, b) => b.besuche - a.besuche || b.zuletzt - a.zuletzt);
     if (stamm.length) {

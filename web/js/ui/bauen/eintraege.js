@@ -10,9 +10,14 @@ import { regelAn } from '../../data/herausforderungen.js';
 import { num1, WUNSCH_KURZ, FREI, wirkungText } from '../bauen-rat.js';
 import { WUNSCH_TEXTE, wunschFuerService } from '../../data/wuensche-texte.js';
 import { SERVICES } from '../../data/services.js';
+import { schaetzSatz } from '../../services/rules.js';
 import { U, RANG } from './hilfen.js';
 
 const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name]));
+
+// Erweiterungen eines Stegs gehen erst, wenn der Steg selbst steht (W2-16, Welle 1 s23 C1): sonst stand der
+// ganze Laufsteg im Bild, die inneren Boxen nur als Umriss. Nur das Baumenü sperrt; die Regeln kennen das nicht.
+const GRUNDSTEG = { 'b-lang': 'b-steg', 'b-tkopf': 'b-steg', 'c-lang': 'c-steg', 'c-tkopf': 'c-steg', 'c-knick': 'c-steg', 'c-stich': 'c-steg' };
 
 const GROESSEN = ['S', 'M', 'L', 'XL', 'XXL'];
 function plaetzeJeGroesse(plaetze) {
@@ -113,9 +118,11 @@ export function eintraegeTeil(bau) {
       const groessen = [...new Set(plaetze.map((b) => b.size))].sort((a, b) => 'S M L XL XXL'.indexOf(a) - 'S M L XL XXL'.indexOf(b));
       const lang = Math.max(...plaetze.map((b) => b.maxLength ?? 0));
       const strom = plaetze.some((b) => b.power);
+      const grund = GRUNDSTEG[p.id] && (rules.jettyProjects ?? []).find((x) => x.id === GRUNDSTEG[p.id]);
+      const ohneGrund = jetzt && grund && !st.buildings[grund.id];
       out.push({
         key: `steg:${p.id}`, art: 'steg', id: p.id, name: p.name, kosten: p.cost,
-        gesperrt: jetzt ? null : `ab Ausbaustufe ${p.stage}`,
+        gesperrt: !jetzt ? `ab Ausbaustufe ${p.stage}` : ohneGrund ? `erst ${grund.name} bauen` : null,
         plaetzeNeu: plaetze.length,
         // Neue Plätze je Bootsgröße, die dort liegen kann (eine Box nimmt ihre Größe und kleinere auf);
         // der Rat "Als Nächstes" empfiehlt damit den Steg für die Größe, die zuletzt wegfuhr (W2-15)
@@ -156,6 +163,16 @@ export function eintraegeTeil(bau) {
         nutzen.push(`Jeder erfüllte Wunsch bringt ${Math.round((ECONOMY.wunschBonus ?? 0.25) * 100)} % mehr Hafengeld und bessere Bewertungen.`);
         const g = versorgungGebaeude(key, u.level);
         if (g.id) ort = () => ({ ...gebaeudeOrt(g.id), neu: g.neu });
+        // Zapfsäule/Bootstankstelle auf dem Dienststeg (render/services.js), mit Geist der neuen Stufe (W2-16)
+        else if (key === 'diesel') {
+          ort = () => { const o = game.services?.tankOrt?.(); return o ? { ...o, y: 0.5, breite: 12 } : null; };
+          geist = () => {
+            const g = game.services?.tankGeist?.(u.level);
+            if (!g) return null;
+            g.userData.weg = () => g.traverse((o) => o.geometry?.dispose?.());   // eigene Formen je Aufruf
+            return bau.alsGeist(g, bau.geistMat);
+          };
+        }
         // Absaugstation (P31) steht auf dem Dienststeg der Tankstelle (render/services.js)
         else if (key === 'absaugen') ort = () => { const o = game.services?.absaugOrt?.(); return o ? { ...o, y: 0.5, breite: 12 } : null; };
       }
@@ -172,11 +189,28 @@ export function eintraegeTeil(bau) {
 
     // Angebote (Services). P93: "Wechsel erst im Winter" steht für sich, nicht hinter "braucht"
     const WINTER = 'Wechsel erst im Winter';
-    const gesperrtText = (fehlt) => {
+    // "braucht Räucherkate" nennt eine Stufe, die in der Liste nicht steht (W2-16, Welle 1 bauen C4): Die Liste
+    // zeigt Grundnamen ("Räucherei"). Daraus wird "braucht Räucherei" (erste Stufe) oder
+    // "braucht Fährlinie ausgebaut (Sommerfahrplan)" (spätere Stufe).
+    const katalogId = Object.fromEntries((game.services?.katalog ?? []).map((k) => [k.id, k]));
+    const brauchtNamen = (def) => {
+      const m = new Map();
+      for (const b of def?.braucht ?? []) {
+        const k = katalogId[b.id];
+        const n = b.stufe ?? 1;
+        const alt = k?.stufen?.[n - 1]?.name;
+        if (alt && k.name) m.set(alt, n > 1 ? `${k.name} ausgebaut (${alt})` : k.name);
+      }
+      return m;
+    };
+    const gesperrtText = (fehlt, def) => {
+      const namen = brauchtNamen(def);
+      fehlt = fehlt.map((f) => namen.get(f) ?? f);
       const rest = fehlt.filter((f) => f !== WINTER);
       return [rest.length ? `braucht ${rest.join(', ')}` : null, fehlt.includes(WINTER) ? (rest.length ? 'Wechsel erst im Winter' : WINTER) : null].filter(Boolean).join('; ');
     };
-    const schaetzText = (sch) => (sch?.proTag > 0 ? `Bringt an einem Tag wie gestern etwa ${sch.proTag} € mehr${sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.` : null);
+    // W2-18: beim Wechsel am Wahlplatz mit dem Wegfall der anderen Option (services/rules.js schaetzSatz)
+    const schaetzText = (sch) => schaetzSatz(sch);
     for (const x of game.services?.liste?.() ?? []) {
       const p = x.naechste;
       if (!p || p.fertig || !p.def) continue;
@@ -187,14 +221,14 @@ export function eintraegeTeil(bau) {
       out.push({
         key: `angebot:${x.id}`, art: 'angebot', id: x.id, name: `${x.stufe > 0 ? p.def.name : x.name}${p.umbau ? ` statt ${p.umbau.name}` : ''}`, kosten: p.kosten,
         ausbau: x.stufe > 0,
-        gesperrt: p.freigeschaltet ? null : gesperrtText(p.fehlt),
+        gesperrt: p.freigeschaltet ? null : gesperrtText(p.fehlt, p.def),
         kurz: '',
         wunsch,
         // P23: Entweder-oder (F3) und Schätzung, was der Bau an einem Tag wie gestern bringt (F9)
         nutzen: [x.kurz, w, wunsch ? `Gäste wünschen sich ${WUNSCH_TEXTE[wunsch].mit}, das hebt ihre Note.` : null,
           p.umbau ? (p.umbau.auf > 0 ? `${p.umbau.platzName}: ${p.umbau.name} wird dafür zu ${p.umbau.aufName} zurückgebaut.` : `${p.umbau.platzName}: ${p.umbau.name} macht dafür Platz.`)
             // P93: Wahl ab Stufe 7, Wechsel nur im Winter für einen Teil des Preises
-            + (p.umbau.winter ? ` Wechseln geht nur im Winter und kostet ${p.umbau.umbauAnteil === 0.5 ? 'die Hälfte' : `${Math.round(p.umbau.umbauAnteil * 100)} %`}.` : '')
+            + (p.umbau.winter ? ` Wechseln geht nur im Winter${p.umbau.fruehjahrTage ? ` und an den ersten ${p.umbau.fruehjahrTage === 1 ? 'Frühlingstag' : `${p.umbau.fruehjahrTage} Frühlingstagen`}` : ''} und kostet ${p.umbau.umbauAnteil === 0.5 ? 'die Hälfte' : `${Math.round(p.umbau.umbauAnteil * 100)} %`}.` : '')
             : x.oder && !x.oder.gebaut ? x.oder.text : null,
           schaetzText(game.services.schaetzung?.(x.id))].filter(Boolean),
         ort: s ? () => serviceOrt(s, p.stufe) : null,
@@ -230,9 +264,18 @@ export function eintraegeTeil(bau) {
       const dann = ECONOMY.stufen?.find((s) => s.stufe === stufe + 1);
       const nutzen = [];
       const plaetze = jetzt?.ausbau?.plaetze?.length ?? 0;
-      if (plaetze) nutzen.push(`${plaetze === 1 ? 'Ein neuer Platz' : `${plaetze} neue Plätze`} und neue Bauplätze für Stege.`);
+      // Ausbau in Abschnitten (W2-16, Welle 1 s7 C2): Die neuen Plätze kommen erst mit dem letzten Abschnitt,
+      // nicht mit jedem; jeder Abschnitt sagt, wie weit es noch ist
+      const abV = bau.ausbauStand();
+      const viele = !!abV && abV.n > 1;
+      const nrV = viele ? Math.min(abV.n, abV.fertig + 1) : 1;
+      const platzWort = plaetze === 1 ? 'ein neuer Platz' : `${plaetze} neue Plätze`;
+      if (plaetze && !viele) nutzen.push(`${plaetze === 1 ? 'Ein neuer Platz' : `${plaetze} neue Plätze`} und neue Bauplätze für Stege.`);
+      else if (plaetze && nrV < abV.n) nutzen.push(`Nach dem letzten von ${abV.n} Abschnitten: ${platzWort} und neue Bauplätze für Stege (gelb im Hafen).`);
+      else if (plaetze) nutzen.push(`Mit diesem letzten Abschnitt: ${platzWort} und neue Bauplätze für Stege.`);
       if (dann) {
-        nutzen.push(`Etwa ${dann.ankuenfte} Boote am Tag statt ${jetzt?.ankuenfte ?? '?'}.`);
+        // "Etwa 31 Boote am Tag statt 31" sagt nichts (Welle 1 s45 C3)
+        if (dann.ankuenfte !== jetzt?.ankuenfte) nutzen.push(`Etwa ${dann.ankuenfte} Boote am Tag statt ${jetzt?.ankuenfte ?? '?'}.`);
         const neuGr = Object.keys(dann.mix).filter((k) => !(k in (jetzt?.mix ?? {})));
         if (neuGr.length) nutzen.push(`Jetzt kommen auch Boote der Größe ${neuGr.join(', ')}.`);
         // Was die neue Stufe sonst bringt (Stufe 7 Hafenstadt, P70: Läden an der Promenade, Belegungsplan)
@@ -277,7 +320,9 @@ export function eintraegeTeil(bau) {
         kurz: 'Ausbaustufe',
         fortschritt,
         nutzen,
-        ort: () => { const o = ab && bau.baustellenOrt(ab); return o ? { x: o.x, z: o.z, y: o.y, breite: 30 } : null; },
+        // Geist (W2-16): neue Plätze gelb, wegfallende rot, Kamera über allem, was neu entsteht
+        ort: () => bau.ausbauOrt(),
+        geist: () => bau.ausbauGeist(),
         kaufen: mehr ? bau.abschnittKaufen : () => sim.advanceStage(),
       });
     }

@@ -49,6 +49,7 @@ import { pixelBild } from '../ui/pixel-symbole.js';
 import { VORRANG } from '../ui/meldungen.js';
 import { ECONOMY } from '../data/economy.js';
 import { wort } from '../core/geraet.js';
+import { dauerPlaetze } from './belegungsplan-regeln.js';
 
 // Zahlen aus data/economy.js (ECONOMY.dauerlieger); die Werte hier gelten nur, wo dort etwas fehlt.
 // Im Spiel kommen sie über rulesFromEconomy in ctx.rules.dauer (regeln(ctx)).
@@ -187,9 +188,15 @@ export function neuerBewerber(state, ctx) {
   if (!alle.length) return null;
   // Meist fragt jemand an, dessen Boot in eine gerade freie Box passt (sonst kann der Spieler nichts tun)
   const frei = plaetze.filter((id) => sim.isFree(state, id) && !d.plaetze[id]);
+  // Belegungsplan "Dauer" (W2-18): Wer anfragt, will meist an einen Steg, den der Hafen für Dauerlieger frei hält
+  const gehalten = dauerPlaetze(state, ctx);
+  const freiGehalten = gehalten.size ? frei.filter((id) => gehalten.has(id)) : [];
+  const fuerGehaltene = freiGehalten.length ? alle.filter((t) => passt(t, freiGehalten)) : [];
   const fuerFreie = alle.filter((t) => passt(t, frei));
-  const arten = fuerFreie.length && random(state) < R.passtFreieBox ? fuerFreie : alle;
-  const zielPlaetze = arten === fuerFreie ? frei : plaetze;
+  let arten = alle;
+  let zielPlaetze = plaetze;
+  if (fuerGehaltene.length && random(state) < R.passtFreieBox) { arten = fuerGehaltene; zielPlaetze = freiGehalten; }
+  else if (fuerFreie.length && random(state) < R.passtFreieBox) { arten = fuerFreie; zielPlaetze = frei; }
   const segler = arten.filter((t) => t.sail);
   const pool = segler.length && random(state) < R.seglerAnteil ? segler : arten;
   const art = pool[Math.floor(random(state) * pool.length)];
@@ -989,6 +996,8 @@ export async function init(game) {
   // Freischalten (erklärt den Dauerplatz), "früher zurück" mit Frist und die Antwort auf eine Handlung ("Das ging nicht").
   game.on('sim:dauerBewerber', (e) => {
     if (!e.start || sim.season(api.state, api.ctx).winter) return;
+    // Testmodus ?stufe=n über der Dauerlieger-Stufe: kein Erste-Mal-Hinweis (W2-18, Welle 1 s45 C6)
+    if (api.state.testmodus && (api.state.stage ?? 1) > R().abStufe) return;
     zeigeHinweis('Anfragen für Dauerplätze',
       `Einheimische fragen nach festen Plätzen. ${wort('Tippe', 'Klicke')} auf eine freie Box, um sie als Dauerplatz zu vermieten.`, 10);
   });
@@ -1127,7 +1136,7 @@ export async function init(game) {
         : 'Gerade fragt niemand nach einem Dauerplatz. Neue Anfragen kommen in den nächsten Tagen.'));
     } else {
       const liste = bewerberFuer(st, api.ctx, platzId);
-      teile.push(kopf(`Platz ${platzId}`, 'Gastplatz, frei'));
+      teile.push(kopf(`Platz ${platzId}`, dauerPlaetze(st, api.ctx).has(platzId) ? 'Für Dauerlieger frei gehalten' : 'Gastplatz, frei'));
       teile.push(fakten(zahl(), saisonende()));
       teile.push(el('p', { class: 'card-hint' }, vor
         ? 'Als Dauerplatz vermieten: Die Pacht für den Rest der Saison kommt sofort, danach jede Saison neu. Sicher, auch bei Sturm. Dafür keine Gäste und kein Ruf von diesem Platz.'

@@ -24,7 +24,12 @@ const STEHT_SEKUNDEN = { angebot: 16, vorabend: 9, ergebnis: 12, info: 6 };
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
 const PART_NAME = { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst' };
 // Feste der Nordsee (P89), die der Ort selbst schmückt: Teile wie beim eigenen Hafenfest (render/fest-deko.js)
-const REVIERFEST = { krabbenfest: ['schmuck', 'markt', 'laternen'], kutterkorso: ['schmuck', 'markt', 'musik'] };
+// Feste der Reviere schmücken den Ort mit der Deko des Hafenfests (render/fest-deko.js). Ostsee seit W2-32
+// (Welle-1-Fund ereignisse I6): vorher sah man Hanse-Woche, Heringstage und Holzboot-Treffen gar nicht.
+const REVIERFEST = {
+  krabbenfest: ['schmuck', 'markt', 'laternen'], kutterkorso: ['schmuck', 'markt', 'musik'],
+  hansewoche: ['schmuck', 'markt', 'musik'], heringstage: ['markt'], matjestage: ['markt'], holzboote: ['schmuck'],
+};
 const EVENT_ICON = { mittsommer: 'feuer', heringstage: 'fisch', hansewoche: 'kogge', sturm: 'sturm', regatta: 'regatta',
   nebel: 'nebel', sommertag: 'sonne', holzboote: 'holzboot', hafenfest: 'fest',
   krabbenfest: 'krabbe', matjestage: 'fisch', kutterkorso: 'kutter' };
@@ -155,8 +160,11 @@ export async function init(game) {
     if (f.gesehen === k.jahr) return;
     const sz = seasonOf(s.day);
     if (sz.winter || sz.seasonDay < 2) return;
+    // Nicht an einem Ereignistag (Sturm, Regatta ...): dann fragt die Karte am nächsten ruhigen Morgen (W2-31)
+    if (plan()?.current) return;
     f.gesehen = k.jahr;
-    const erstes = !f.gefeiert;
+    // Testmodus ?stufe=n über der Fest-Stufe: kein "Neu" (W2-18, Welle 1 s45 C6), ein Spieler dort kennt das Fest
+    const erstes = !f.gefeiert && !(s.testmodus && (s.stage ?? 1) > F.AB_STUFE);
     karteZeige('angebot', erstes ? 'Neu: Eigenes Hafenfest' : `Hafenfest in Saison ${k.jahr}`,
       erstes
         ? 'Einmal je Saison kannst du ein Fest ansetzen. Dann kommen Boote von überall und der Hafen wird voll.'
@@ -286,6 +294,7 @@ export async function init(game) {
       inhalt.push(el('div', { class: 'hf-knoepfe' }, el('button', { type: 'button', class: 'hm-knopf hm-primaer', onclick: schliessen, text: 'Gut' })));
     } else {
       const sz = seasonOf(s.day);
+      gueltigerTag(F.festTage(s, p));
       inhalt.push(el('p', { class: 'hf-leise', text: `Einmal je Saison. ${PART_NAME[sz.part] ?? ''}, heute Saisontag ${sz.seasonDay}. Im Sommer kommen die meisten Boote.` }));
       // Tage
       const tage = F.festTage(s, p).filter((t) => t.grund !== 'vorbei');
@@ -321,6 +330,20 @@ export async function init(game) {
           el('button', { type: 'button', class: 'hm-knopf', onclick: schliessen, text: 'Abbrechen' }))));
     }
     panel.replaceChildren(...inhalt);
+  }
+
+  // Der gewählte Tag bleibt gültig (W2-31, ereignisse C1): Das Spiel läuft beim Planen weiter. Wird der Tag
+  // zu kurzfristig oder belegt (neuer Tag, angekündigtes Ereignis), rückt die Wahl auf den nächsten freien Tag
+  // und ein Satz sagt es; gibt es keinen mehr, ist der Knopf gesperrt.
+  function gueltigerTag(tage) {
+    const frei = tage.filter((t) => t.frei);
+    if (wahlTag == null || frei.some((t) => t.tag === wahlTag)) return;
+    const alt = wahlTag;
+    const neu = frei.find((t) => t.tag > alt) ?? frei[frei.length - 1] ?? null;
+    wahlTag = neu?.tag ?? null;
+    hinweis = neu
+      ? `Tag ${seasonOf(alt).seasonDay} geht nicht mehr, jetzt ist Tag ${neu.saisonTag} gewählt.`
+      : `Tag ${seasonOf(alt).seasonDay} geht nicht mehr, und in dieser Saison ist kein Tag mehr frei.`;
   }
 
   function nachAenderung(events) {

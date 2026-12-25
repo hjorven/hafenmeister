@@ -18,7 +18,7 @@ Ab Stufe 3 setzt du einmal je Saison selbst ein Hafenfest an. Du wählst den Tag
 | Marktstände | Versorgung 1,3-mal, abends Standgeld (mehr als die Stände kosten) | drei Stände rund um die Bühne |
 | Feuerwerk | Crews bleiben eine Nacht länger (mehr Liegegeld) | Feuerwerk am Abend |
 
-- **Kosten** je Ausbaustufe (3 / 4 / 5 / 6): Grundpreis 150 / 350 / 600 / 900 €, Schmuck 80 / 180 / 320 / 480 €, Musik 120 / 260 / 450 / 650 €, Marktstände 100 / 220 / 380 / 560 € (Standgeld 160 / 340 / 560 / 820 €), Feuerwerk 180 / 380 / 650 / 950 €. Steht im Tagesabschluss unter Ausgaben "Hafenfest vorbereiten".
+- **Kosten** je Ausbaustufe (3 / 4 / 5 / 6 / 7 / 8 / 9): Grundpreis 150 / 350 / 600 / 900 / 1.300 / 1.500 / 1.900 €, Schmuck 80 / 180 / 320 / 480 / 670 / 820 / 1.020 €, Musik 120 / 260 / 450 / 650 / 910 / 1.100 / 1.390 €, Marktstände 100 / 220 / 380 / 560 / 780 / 950 / 1.190 € (Standgeld 160 / 340 / 560 / 820 / 1.150 / 1.390 / 1.750 €), Feuerwerk 180 / 380 / 650 / 950 / 1.330 / 1.620 / 2.030 €. Ab Stufe 7 im selben Verhältnis zum Tageswert der Stufe wie in Stufe 6 (W2-31); vorher galt dort der Wert von Stufe 6 weiter. Steht im Tagesabschluss unter Ausgaben "Hafenfest vorbereiten".
 - **Absagen:** Bis zum Vorabend im Planer ("Fest ändern oder absagen"), die Hälfte der Kosten kommt zurück (Einnahmen: Sonstiges). Danach kannst du in derselben Saison neu ansetzen.
 - **Vorabend:** Meldung "Morgen ist dein Hafenfest", am Abend wird aufgebaut (Wimpel, Bühne, Stände).
 - **Festtag:** Ankündigung "Heute: Hafenfest", Festmusik mit Musik, Feuerwerk am Abend, wenn gebucht. Mehr Boote, als Plätze frei sind: Wartebojen und Päckchen werden gebraucht.

@@ -114,6 +114,32 @@ test('Kreuzfahrtschiff kommt regelmaessig, wird angekuendigt und weicht dem Stur
   assert.equal(R.naechsteBesuche(z, erster + 1).find((x) => x.id === 'kreuzfahrtterminal').inTagen, bes.alleTage);
 });
 
+// Welle 1 gross B5 (W2-11): Nach dem Winter und nach Sturm kamen alle großen Besuche am selben Tag.
+test('Große Besuche stauen sich nicht nach Winter und Sturm, höchstens einer am Tag', () => {
+  const z = neuerZustand();
+  const k = { stufe: 6, ruf: 5, tag: 1 };
+  for (const id of ['seenotretter', 'seenotretter', 'museumshafen', 'museumshafen', 'museumshafen', 'fahrgastanleger', 'kreuzfahrtterminal', 'marineanleger']) R.bauen(z, id, k);
+  const gross = new Set(['kreuzfahrt', 'flottenbesuch', 'windjammer', 'tag-der-seenotretter']);
+  const jeTag = new Map();
+  let ohneWinter = 0;
+  for (let tag = 2; tag <= 90; tag++) {
+    const winter = tag >= 30 && tag <= 39;
+    const wetter = tag === 50 || tag === 51 ? 'sturm' : 'sonne';
+    const r = R.tagesabschluss(z, { tag, winter, wetter, boote: [] }, () => 0.5);
+    const n = r.besuche.filter((b) => gross.has(b.art)).length;
+    jeTag.set(tag, n);
+    if (!winter) ohneWinter += n;
+    if (winter) assert.equal(r.besuche.length, 0, `Tag ${tag}: Besuch im Winter`);
+  }
+  for (const [tag, n] of jeTag) assert.ok(n <= 1, `Tag ${tag}: ${n} große Besuche zugleich`);
+  // Nach dem Winter (Tag 40) und dem Sturm (Tag 52) kommen sie nacheinander, keiner fällt aus
+  assert.equal(jeTag.get(40), 1);
+  assert.equal(jeTag.get(41), 1);
+  assert.ok(ohneWinter >= 30, `nur ${ohneWinter} große Besuche in 79 Tagen`);
+  // Kein Termin liegt im Winter oder in der Vergangenheit
+  for (const t of Object.values(z.besuche)) assert.ok(t > 90);
+});
+
 test('Effekte: Ruf gedeckelt, Gaeste multipliziert, Freischaltungen', () => {
   const z = neuerZustand();
   for (const s of SERVICES) z.gebaut[s.id] = s.stufen.length;
