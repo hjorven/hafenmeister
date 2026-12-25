@@ -9,6 +9,8 @@
 //   5  Stufe 5                                                                       Grete
 //   6  hinNach Tage nach Brief 5, oder sobald ein Schiffspass „Hin“ kommt (P149)      Werft gegenüber
 //   7  am Tag nach Hins Ankunft, wenn schon ein Schiff mit Pass da war (P149)        Fischer Hinrichs
+//   Dazu eine Karte der Werft, sobald der eigene Schiffslift steht (Stufe 9, P150, nr 'lift'), an einem
+//   Tag ohne Brief.
 // Hin läuft am Morgen nach Brief 6 ein (im Winter erst zum Saisonbeginn) und macht auf Platz zwei fest.
 // Ohne Pass endet die Geschichte nach Hins Ankunft mit einem Satz an der Pinnwand (data/hin-und-her.js).
 //
@@ -29,7 +31,7 @@
 
 import * as sim from '../sim.js';
 import { ECONOMY } from '../data/economy.js';
-import { BRIEFE, ABSENDER, LETZTER_BRIEF, HIN } from '../data/hin-und-her.js';
+import { BRIEFE, ABSENDER, LETZTER_BRIEF, HIN, LIFT_KARTE } from '../data/hin-und-her.js';
 import { postState, anPinnwand } from './gaestepost.js';
 import { wochenhafenVon } from '../data/wochenhafen.js';
 import { heute } from '../regeln/tagesabschluss.js';
@@ -52,7 +54,7 @@ export function hhState(state) {
   state.modules ||= {};
   const h = (state.modules.hinUndHer ||= {});
   h.brief = Math.min(LETZTER_BRIEF, ganz(h.brief) ?? 0);
-  for (const k of ['tag', 'stufe', 'brief5', 'hinTag', 'hinDa']) if (h[k] != null && ganz(h[k]) == null) delete h[k];
+  for (const k of ['tag', 'stufe', 'brief5', 'hinTag', 'hinDa', 'lift']) if (h[k] != null && ganz(h[k]) == null) delete h[k];
   h.gaeste = ganz(h.gaeste) ?? 0;
   h.passDa = h.passDa === true;
   h.hinPass = h.hinPass === true;
@@ -116,7 +118,7 @@ export function nachtHook({ state, ctx, events }) {
   if (h.tag != null && h.tag >= morgen) return;
   if (h.hinDa === morgen) return;
   const nr = h.brief + 1;
-  if (nr > LETZTER_BRIEF || !faellig(h, nr, stufe, morgen)) return;
+  if (nr > LETZTER_BRIEF || !faellig(h, nr, stufe, morgen)) { liftKarte(state, h, morgen, events); return; }
   const p = postState(state);
   const k = karteFuer(p, nr, morgen);
   anPinnwand(p, k);
@@ -126,6 +128,20 @@ export function nachtHook({ state, ctx, events }) {
   if (nr === 6) h.hinTag = morgen + 1;
   const a = ABSENDER[BRIEFE[nr].von];
   events.push({ type: 'postNeu', karteId: k.id, art: 'drueben', nr, von: a.dativ, bootsname: null, heimathafen: null });
+}
+
+/** Werfthafen (P150): Steht der eigene Schiffslift (Service werft), schreibt die Werft gegenüber einmal eine Karte. */
+export function liftGebaut(state) {
+  return (state.modules?.services?.gebaut?.werft ?? 0) >= 1;
+}
+function liftKarte(state, h, morgen, events) {
+  if (h.lift != null || !liftGebaut(state)) return;
+  const p = postState(state);
+  const k = { id: 'drueben-lift', art: 'drueben', nr: 'lift', von: LIFT_KARTE.von, bootsname: null, heimathafen: null, geschrieben: morgen, ankunft: morgen, gelesen: false, stand: 'brief' };
+  anPinnwand(p, k);
+  h.lift = morgen;
+  h.tag = morgen;
+  events.push({ type: 'postNeu', karteId: k.id, art: 'drueben', nr: 'lift', von: ABSENDER[LIFT_KARTE.von].dativ, bootsname: null, heimathafen: null });
 }
 
 /**

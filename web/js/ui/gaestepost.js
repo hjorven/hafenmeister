@@ -13,7 +13,7 @@
 import { regelnBereit } from '../features/regeln-bereit.js';
 import { haengeEin, postState, ungelesen, allesGelesen, kartenText, kartenStand, kartenKopf, POST } from '../features/gaestepost.js';
 import { endeOhnePass } from '../features/hin-und-her-regeln.js';
-import { ENDE_OHNE_PASS } from '../data/hin-und-her.js';
+import { ENDE_OHNE_PASS, HELLING_URL, HELLING_HINWEIS } from '../data/hin-und-her.js';
 import { stammState, istStamm, treuewimpel } from '../features/stammgaeste.js';
 import { WUNSCH_TEXTE } from '../data/wuensche-texte.js';
 
@@ -40,6 +40,15 @@ function el(tag, attrs = {}, ...kids) {
 }
 const sym = (name, cls = '') => el('i', { class: `hm-post-sym ${cls}`.trim(), 'aria-hidden': 'true', style: `--post-sym: var(--px-post-${name})` });
 const wunschName = (w) => WUNSCH_TEXTE[w]?.mit ?? w;
+
+/**
+ * Hinweis auf Helling unter Karten von drüben (P150): nur mit einer Adresse (HELLING_URL, heute leer), nur https.
+ * Ohne Adresse kein Link und kein Knopf.
+ */
+export function hellingLink(url = HELLING_URL) {
+  if (typeof url !== 'string' || !/^https:\/\/[^\s"'<>]+$/.test(url)) return null;
+  return el('a', { class: 'hm-post-helling', href: url, target: '_blank', rel: 'noopener' }, HELLING_HINWEIS);
+}
 
 export async function init(game) {
   if (typeof document === 'undefined') return;
@@ -70,7 +79,8 @@ export async function init(game) {
             el('b', {}, kopf.wer), el('span', {}, ` ${kopf.woher} · Tag ${k.ankunft}`),
             el('span', { class: `hm-post-stand ${k.stand}` }, hl ? hl.stand : kartenStand(k, s.day))),
           hl ? el('p', { class: 'hm-post-hl' }, hl.text) : el('q', {}, kartenText(k, s.day, wunschName)),
-          hl?.gruss ?? null));
+          hl?.gruss ?? null,
+          k.art === 'drueben' ? hellingLink() : null));
       }
       teil.append(ul);
       // Gretes Geschichte (P148) endet ohne Schiffspass aus Helling mit einem Satz unter den Karten

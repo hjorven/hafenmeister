@@ -50,3 +50,13 @@ HL-20TJ-0TR0-0B0D-628X-1H6                               Hin, Ruderboot, 5 Stern
 HL-2AJ4-03W0-1KJ5-970W-4GW9-3G02-0MJ0-28E2-841E-7W0      Königin der Förde, Yacht, 4 Sterne
 HL-2W2T-09C0-4PH9-A184-2HRK-5RA9-1D9B-C                  Lebenswerk, Kreuzfahrtschiff, 5 Sterne
 ```
+
+## Hinweis auf Helling (P150)
+
+- `HELLING_URL` in `web/js/data/hin-und-her.js` ist leer, solange Helling privat ist. Dann zeigt Hafenmeister
+  weder Link noch Knopf. Mit einer `https://`-Adresse steht unter jeder Karte von drüben „Die Werft gegenüber ist
+  ein eigenes Spiel: Helling“ als Link (`hellingLink()` in `ui/gaestepost.js`). Jorven entscheidet, wann.
+- Werfthafen (Stufe 9): Am Werftgelände neben der Halle steht ein Schild „Helling“ (`features/schiffspass.js`).
+- Sobald der eigene Schiffslift steht (Service `werft`), schreibt die Werft gegenüber einmal eine Karte: „Jetzt habt
+  ihr also selbst einen Lift. Wenn mal was klemmt: Wir sind gegenüber.“ (nie am Tag eines Briefs, nur wo Gretes
+  Geschichte läuft: Ostsee, nicht Kreativ, nicht Wochenhafen).
