@@ -775,7 +775,9 @@ async function start(game) {
   function pruefeTag() {
     const s = st();
     if (!s || s.phase !== 'day') return;
-    // Tag 1 gehört dem Einstieg (FA.abTag); die Meldung wartet im Meldeplatz hinter Einstieg und Tipps
+    // Tag 1 gehört dem Einstieg (FA.abTag); die Meldung wartet im Meldeplatz hinter Einstieg und Tipps.
+    // Stufe 0 und ein noch laufender Einstieg bekommen keinen Auftrag: erst ganz klein anfangen (W2-20, einstieg B6)
+    if (s.modules?.anfang?.an || game.einstieg?.laeuft?.()) return;
     for (const e of R.pruefen(s, lage())) {
       if (e.typ === 'neu') melde({ typ: 'neu', motiv: e.motiv, sonder: e.sonder });
       game.emit('fotoauftrag:' + e.typ, e);
@@ -869,7 +871,9 @@ async function start(game) {
         el('button', { type: 'button', class: 'hm-knopf hm-px', onclick: () => { game.logbuch?.schliessen?.(); zumFoto(a.motiv); } }, 'Zum Foto')));
     }
     if (!auftraege.childElementCount) {
-      auftraege.append(el('p', { class: 'hm-lb-klein' }, s.day < R.FA.abTag
+      auftraege.append(el('p', { class: 'hm-lb-klein' }, s.modules?.anfang?.an
+        ? 'Sobald dein Steg fertig ist und Stufe 1 beginnt, bestellt der Postkartenverlag Fotos vom Hafen.'
+        : s.day < R.FA.abTag
         ? 'Ab dem zweiten Tag bestellt der Postkartenverlag Fotos vom Hafen.'
         : 'Gerade kein Auftrag. Der nächste kommt an einem der nächsten Morgen.'));
     }

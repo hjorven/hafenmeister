@@ -145,6 +145,8 @@ export function kaufen(state) {
   }
   s.boxen.push(k.platz);
   delete state.buildings[PRAEFIX + k.platz];
+  // Der nächste Takt der Spielregeln bestellt einen Gast, wenn heute keiner mehr geplant ist (gastBestellen)
+  s.gastFaellig = true;
   const events = [{ type: 'built', id: PRAEFIX + k.platz, level: 1, cost: k.kosten, platz: k.platz, anfang: true }];
   events.push(...gastHolen(state));
   return { ok: true, art: 'box', platz: k.platz, events };
@@ -324,6 +326,32 @@ function gastHolen(state) {
 }
 
 /**
+ * Jede neue Box bringt heute noch einen Gast (W2-20, Welle 1 einstieg A1): sim.startDay plant die Ankünfte am
+ * Morgen nach den Boxen, die dann stehen. In Stufe 0 gibt es morgens oft noch keine, state.upcoming bleibt leer, und
+ * das erste Gastboot kam erst am nächsten Morgen (74 bis 307 s nach der ersten Box). Ist nach einem Boxkauf
+ * heute niemand mehr geplant und noch Zeit im Ankunftsfenster, würfelt diese Regel ein Boot wie startDay
+ * (Spielzufall des Zustands, rollBoat) und lässt es in gastboote.vorZiehen Sekunden einlaufen. Nach dem
+ * Ankunftsfenster oder abends kommt der Gast wie bisher am nächsten Morgen.
+ */
+function gastBestellen(state, ctx) {
+  const s = m(state);
+  if (!s.gastFaellig) return;
+  delete s.gastFaellig;
+  if (state.phase !== 'day' || !ctx?.rules) return;
+  if (gaesteDa(state) >= s.boxen.length || state.upcoming.length) return;
+  const r = ctx.rules;
+  const ende = r.dayLength * (r.arrivalWindow ?? 1);
+  const ab = state.clock + (A().gastboote?.vorZiehen ?? 6);
+  if (ab > ende) return;
+  const boot = sim.rollBoat(state, ctx);
+  if (!boot) return;
+  boot.id = state.nextId++;
+  boot.arriveAt = ab;
+  boot.origin = sim.boatOrigin(state, state.day * 7 + s.boxen.length);
+  state.upcoming.push(boot);
+}
+
+/**
  * Gastboote nur, solange Boxen frei sind: Wer jetzt einlaufen würde und keine Box mehr hätte, kommt heute
  * nicht (er taucht nie auf, kein Ruf-Abzug, kein Abgewiesen). Läuft jede Spielsekunde vor der Ankunft.
  */
@@ -342,8 +370,9 @@ function gastSperre(state) {
 
 /** Regeln der Stufe 0 an die Spielregeln hängen. addHook(name, fn) wie game.sim.addHook. */
 export function haengeEin(addHook) {
-  addHook('tick', ({ state, events }) => {
+  addHook('tick', ({ state, ctx, events }) => {
     if (!aktiv(state)) return;
+    gastBestellen(state, ctx);
     gastSperre(state);
     verleihSchritt(state, events);
     strandSchritt(state, events);
@@ -356,8 +385,9 @@ export function haengeEin(addHook) {
     if (!aktiv(state) || !boat?.wishes?.length) return;
     boat.wishes = [];
   });
-  addHook('eveningTick', ({ state, events }) => {
+  addHook('eveningTick', ({ state, ctx, events }) => {
     if (!aktiv(state)) return;
+    gastBestellen(state, ctx);   // abends verfällt die Bestellung, der Gast kommt am Morgen
     verleihSchritt(state, events);
     strandSchritt(state, events);
     autoMuenzen(state, events);

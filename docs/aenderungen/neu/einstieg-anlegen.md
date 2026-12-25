@@ -1,0 +1,12 @@
+---
+datum: 23.12.2026
+---
+- In Stufe 0 kommt das erste Gastboot gleich nach der ersten Box, nicht erst am nächsten Morgen. Der Einstieg zeigt jetzt auch dort Anlegen und Liegegeld, mit eigenen Texten („Die ersten Gäste“) und dem Zähler „1 von 4“.
+- Mit der ersten Box fährt die Kamera kurz auf Boje und Box, der Kreis zeigt auf die gelbe Boje; Schilder über dem Kreis treten zurück, damit der Tipp die Münze trifft.
+- Der Einstieg hakt sich nicht mehr selbst ab: Anlegen und Liegegeld zählen nur, wenn du es selbst tust, auch bei 8x.
+- „Einstieg wiederholen“ sagt abends, dass es morgen früh losgeht, und in Stufe 0 vor der ersten Box, dass er mit der Box beginnt.
+- Die Hilfe kennt Stufe 0 (Ruderboot verleihen, Planke für Planke, Kleine Käufe, Die ersten Gäste) und sagt, wo die Zeitsteuerung wirklich steht, auch mit Linkshänder-Einstellung.
+- Bei „Boote fahren selbst ein: Nie“ sagt der Einstieg nicht mehr, dass wartende Boote selbst einfahren.
+- Während des Einstiegs und in Stufe 0 kommen keine Fotoaufträge, und das Tau „Leine annehmen“ erscheint nicht gleichzeitig mit dem Einstieg.
+- Die Blase springt nicht mehr zwischen oben und unten und liegt am Handy quer nicht mehr über dem Steg-Schild.
+- Das Tau „Leine annehmen“ steht ganz im Bild, sein Text wird am Rand nicht abgeschnitten, und es liegt nicht mehr unter der Funk-Meldung.
