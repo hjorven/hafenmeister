@@ -1,7 +1,7 @@
 {
  "stand": {
-  "datum": "24.12.2026",
-  "commit": "f486a55"
+  "datum": "25.12.2026",
+  "commit": "51615ee"
  },
  "quelle": "https://github.com/hjorven/hafenmeister/blob/main/docs/roadmap.md",
  "repo": "https://github.com/hjorven/hafenmeister",
@@ -2642,12 +2642,14 @@
    "id": "P150",
    "titel": "Kleines Sichtbares zu Helling (Paket C)",
    "inhalt": "Hinweis „Die Werft gegenüber ist ein eigenes Spiel: Helling“ unter Karten der Art drueben, nur wenn HELLING_URL gesetzt ist (heute leer, Jorven entscheidet); Schild „Helling“ am Werftgelände in Stufe 9 und eine Karte der Werft zum eigenen Lift",
-   "thread": "",
+   "thread": "erledigt (PR 614)",
    "welle": 10,
-   "prs": [],
+   "prs": [
+    614
+   ],
    "abschnitt": "Welle 10: Verbindung zu Helling (ab 24.12.2026)",
    "punkte": [],
-   "status": "offen",
+   "status": "erledigt",
    "bilder": []
   }
  ],
@@ -5772,22 +5774,22 @@
     "P150"
    ],
    "zaehler": {
-    "erledigt": 2,
+    "erledigt": 3,
     "teilweise": 0,
     "arbeit": 0,
     "frage": 0,
-    "offen": 1,
+    "offen": 0,
     "entfaellt": 0,
     "alle": 3
    }
   }
  ],
  "gesamt": {
-  "erledigt": 98,
+  "erledigt": 99,
   "teilweise": 0,
   "arbeit": 0,
   "frage": 0,
-  "offen": 50,
+  "offen": 49,
   "entfaellt": 1,
   "alle": 149
  },
@@ -7807,6 +7809,14 @@
  ],
  "merges": [
   {
+   "datum": "2026-12-25",
+   "titel": "Hinweis auf Helling: Schild an der Werft und Karte (P150)",
+   "pr": 614,
+   "pakete": [
+    "P150"
+   ]
+  },
+  {
    "datum": "2026-12-24",
    "titel": "Schiffe aus Helling laufen ein (P149)",
    "pr": 613,
@@ -7880,14 +7890,6 @@
    "titel": "Licht, Wasser und Wetter im Bild (W2-32)",
    "pr": 606,
    "pakete": []
-  },
-  {
-   "datum": "2026-12-23",
-   "titel": "Abrechnung als Belohnung: Hochzählen, Münzsäckchen, Klemmbrett (W2-38)",
-   "pr": 605,
-   "pakete": [
-    "P145"
-   ]
   }
  ]
 }
