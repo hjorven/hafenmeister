@@ -6,7 +6,7 @@ import { createState, serialize, deserialize } from '../web/js/state.js';
 import { HAFEN } from '../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
 import { ECONOMY } from '../web/js/data/economy.js';
-import { meldungText } from '../web/js/features/spaetankoemmling-text.js';
+import { meldungText, warteText } from '../web/js/features/spaetankoemmling-text.js';
 import { gruendeAusAbreise, satz } from '../web/js/ui/gaestebuch-daten.js';
 
 function neu({ seed = 11, stufe = 3, ansicht = false } = {}) {
@@ -195,4 +195,6 @@ test('Bewertung: Anker mehr, im Gästebuch "nachts noch aufgenommen"', () => {
 test('Meldungstext', () => {
   assert.deepEqual(meldungText({ bootsname: 'Möwe' }, 'Kleinkreuzer'), { titel: 'Spätankömmling', satz: 'Kleinkreuzer „Möwe“ läuft im Dunkeln ein und sucht noch eine Box.' });
   assert.match(meldungText(null).satz, /^Ein Boot läuft im Dunkeln ein/);
+  assert.match(meldungText(null, null, 0.3).satz, /^Ein Boot läuft in der Dämmerung ein/);
+  assert.match(warteText({ bootsname: 'Möwe' }).kurz, /Nacht wartet auf „Möwe“/);
 });

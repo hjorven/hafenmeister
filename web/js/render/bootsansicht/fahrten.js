@@ -135,21 +135,40 @@ export function fahrten(v) {
     const frei = b.kind === 'paeckchen' ? () => platzFrei(platz, b, e.anim) && game.paeckchen?.innenFest?.(platz) !== false : () => platzFrei(platz, b, e.anim);
     // Hafensignal (P91, ab Stufe 5): Wer durch die Einfahrt muss, wartet bei Rot draussen auf der Reede.
     // Unterwegs (noch nicht an Boje oder Anker) faehrt es erst dorthin und kommt von dort (e.spaeter, festmachen.js).
-    const signal = einlaufSignal(b);
+    // Mit Signal fragt das Boot den Ablegetakt selbst, erst wenn es dran ist (siehe einlaufSignal)
+    const takt = sofort ? null : ablegeTakt;
+    const signal = einlaufSignal(b, takt);
     if (signal && !e.anim.moored && zurReede(e, platz, signal)) return;
-    e.anim.dock(b, { route: true, waitFor: frei, takt: sofort ? null : ablegeTakt, warte: paeckchenFrei, signal });
+    e.anim.dock(b, { route: true, waitFor: frei, takt: signal ? null : takt, warte: paeckchenFrei, signal });
   }
 
-  // (boot) => true, sobald das Hafensignal dieses Boot zum Platz b einlaufen laesst; null ohne Signal
-  function einlaufSignal(b) {
+  // (boot) => true, sobald das Hafensignal dieses Boot zum Platz b einlaufen laesst; null ohne Signal.
+  // Ein Boot, das fest an Boje oder Anker wartet, haelt erst seinen Platz in der Reihe (bereit: false). Ist es
+  // dran, fragt es Nachbarn und Ablegetakt, und erst dann gibt das Signal es frei (W2-08: frueher war es ab der
+  // Freigabe unterwegs und hielt einen Konvoi-Platz, waehrend es noch bis zu 180 s auf den Ablegetakt wartete).
+  function einlaufSignal(b, takt = null) {
     const sig = game.hafensignal;
     if (!sig?.aktiv?.()) return null;
-    return (bt) => sig.einlaufen(bt, b);
+    return (bt) => {
+      if (!bt.moored) return sig.einlaufen(bt, b);
+      if (!sig.einlaufen(bt, b, { bereit: false })) { dranSeit.delete(bt); return false; }
+      // Nachbar unterwegs: hoechstens NACHBAR_S warten (im Ankerfeld ist fast immer jemand in Fahrt)
+      const jetzt = game.time ?? 0;
+      if (!dranSeit.has(bt) || jetzt < dranSeit.get(bt)) dranSeit.set(bt, jetzt);
+      if (jetzt - dranSeit.get(bt) < NACHBAR_S && bt.nachbarUnterwegs?.()) return false;
+      if (takt && !takt(bt)) return false;
+      dranSeit.delete(bt);
+      return sig.einlaufen(bt, b);
+    };
   }
+  const dranSeit = new WeakMap();   // Boot an Boje oder Anker -> Spielzeit, seit es dran ist
+  const NACHBAR_S = 12;
   // Signal zeigt Rot fuer ein Boot, das noch unterwegs ist: erst an Boje oder Anker (wartet dort fest).
   // true, wenn es dorthin faehrt; false, wenn es gleich weiterfahren darf.
   // see: Seeweg, wenn das Boot erst noch von weit draussen kommt (Dauerlieger vom Toern zurueck)
   function zurReede(e, platz, signal, see = undefined) {
+    // schon im Hafen (Toern kehrt vor der Einfahrt um, W2-08): gleich zur Box, nicht erst hinaus auf die Reede
+    if (!see && game.hafensignal?.drinnen?.(e.anim)) return false;
     if (signal(e.anim)) return false;
     e.spaeter = platz;
     // faehrt es schon zu seiner Boje (Ankunft von See), bleibt es dabei; sonst bekommt es einen Warteplatz
@@ -212,7 +231,9 @@ export function fahrten(v) {
       });
       return;
     }
-    e.anim.undock(weg, { sails: e.anim.info.kind === 'sail', route: true, takt: ablegeTakt, see, warte: paeckchenFrei }).then((ok) => {
+    // Hafensignal (W2-08): Kommen gerade Boote von der Reede herein, wartet es in der Box (vor dem Ablegetakt gefragt)
+    const takt = (bt) => (game.hafensignal?.ablegen?.(bt) ?? true) && ablegeTakt(bt);
+    e.anim.undock(weg, { sails: e.anim.info.kind === 'sail', route: true, takt, see, warte: paeckchenFrei }).then((ok) => {
       if (ok && boats.get(id) === e) entferne(id);
     });
   }

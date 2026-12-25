@@ -1052,7 +1052,7 @@ export function warteplaetze(stufe, region) {
         ? { id: 'see-anker', px: -25, py: 102, radius: 44, groesse: 'M' }
         : { id: 'see-anker', px: 42, py: 130, radius: 50, groesse: 'M' });
   } else if (stufe <= 4) {
-    reihe('reede-', 240, 266, 14, 9, stufe === 3 ? 5 : 7, 'L');
+    reihe('reede-', 240, 266, 14, 9, 7, 'L');
     ankerbereiche.push({ id: 'reede-anker', px: 355, py: 392, radius: 62, groesse: 'L' });
   } else {
     reihe('reede-', 246, 304, 14, 9, 8, 'L');

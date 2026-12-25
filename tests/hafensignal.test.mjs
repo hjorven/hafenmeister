@@ -13,8 +13,8 @@ test('Zahlen stehen in economy.js', () => {
   for (const k of ['konvoi', 'ausNahM', 'ausDraussenM', 'grossNahM', 'rotHoechstensS', 'einPhaseS', 'ausPhaseS', 'unterwegsHoechstensS']) assert.ok(h[k] > 0, k);
 });
 
-test('frei: höchstens konvoi Boote zugleich, der Rest wartet in der Reihenfolge der Ankunft', () => {
-  const s = new Signalsteuerung(cfg);
+test('frei: höchstens freiHoechstens Boote unterwegs, der Rest wartet in der Reihenfolge der Ankunft', () => {
+  const s = new Signalsteuerung({ ...cfg, freiHoechstens: 3 });
   s.takt(0, { aus: 0 });
   assert.equal(s.anfrage('a', 0), true);
   assert.equal(s.anfrage('b', 1), true);
@@ -80,7 +80,7 @@ test('Vorrang vom Spieler: läuft als Nächstes ein, auch vor älteren und bei A
 });
 
 test('Vorrang ordnet die Reihe, wenn die Einfahrt voll ist', () => {
-  const s = new Signalsteuerung({ ...cfg, konvoi: 1 });
+  const s = new Signalsteuerung({ ...cfg, konvoi: 1, freiHoechstens: 1 });
   s.takt(0, { aus: 0 });
   s.anfrage('x', 0);
   s.anfrage('a', 1); s.anfrage('b', 2);
@@ -92,33 +92,74 @@ test('Vorrang ordnet die Reihe, wenn die Einfahrt voll ist', () => {
   assert.equal(s.darf('a'), false);
 });
 
-test('großes Schiff nur allein, und niemand überholt es', () => {
-  const s = new Signalsteuerung(cfg);
+test('großes Schiff allein; kleine Boote überholen es nur bis grossVorlaufS (W2-08)', () => {
+  const s = new Signalsteuerung({ ...cfg, grossVorlaufS: 20 });
   s.takt(0, { aus: 0 });
   assert.equal(s.anfrage('m', 0), true);
   assert.equal(s.anfrage('xl', 1, { gross: true }), false, 'wartet, bis die Einfahrt leer ist');
-  assert.equal(s.anfrage('s', 2), false, 'kein Überholen');
+  assert.equal(s.anfrage('s', 2), true, 'ein kleines Boot darf vorbei, solange das große noch nicht lange wartet');
+  for (let t = 3; t <= 25; t += 2) { s.anfrage('xl', t, { gross: true }); s.takt(t, { aus: 0 }); }
+  assert.equal(s.anfrage('t', 25), false, 'nach grossVorlaufS überholt niemand mehr');
   assert.equal(s.zustand.grund, 'grosswartet', 'die Tafel sagt, warum alle warten');
-  s.fertig('m');
-  s.takt(3, { aus: 0 });
+  s.fertig('m'); s.fertig('s');
+  s.anfrage('xl', 26, { gross: true });
+  s.takt(26, { aus: 0 });
   assert.equal(s.darf('xl'), true);
   assert.equal(s.zustand.grund, 'grossschiff', 'großes Schiff läuft ein: rot für die anderen');
-  assert.equal(s.anfrage('s', 4), false, 'hinter dem großen Schiff erst, wenn es durch ist');
+  assert.equal(s.anfrage('t', 27), false, 'hinter dem großen Schiff erst, wenn es durch ist');
   s.fertig('xl');
-  s.takt(5, { aus: 0 });
-  assert.equal(s.anfrage('s', 5), true);
+  s.takt(28, { aus: 0 });
+  assert.equal(s.anfrage('t', 28), true);
 });
 
-test('wer nicht mehr fragt, fällt aus der Reihe; Unterwegs verfällt nach unterwegsHoechstensS', () => {
-  const s = new Signalsteuerung({ ...cfg, konvoi: 1 });
+test('wer nicht mehr fragt, fällt aus der Reihe; Unterwegs zählt nach unterwegsHoechstensS nicht mehr', () => {
+  const s = new Signalsteuerung({ ...cfg, konvoi: 1, freiHoechstens: 1 });
   s.takt(0, { aus: 0 });
   s.anfrage('a', 0);
   s.anfrage('b', 0);
   s.takt(10, { aus: 0 });
   assert.equal(s.wartet('b'), false, 'b fragte seit 10 s nicht mehr');
+  assert.equal(s.anfrage('c', 10), false, 'a ist noch unterwegs');
   s.takt(241, { aus: 0 });
-  assert.equal(s.darf('a'), false, 'a zählt nicht mehr als unterwegs');
-  assert.equal(s.anfrage('c', 241), true);
+  assert.equal(s.anfrage('c', 241), true, 'a zählt nach 240 s nicht mehr');
+});
+
+test('Konvoi zählt erst nahe der Einfahrt; wer weit draußen still steht, gibt seinen Platz frei (W2-08)', () => {
+  const s = new Signalsteuerung({ ...cfg, konvoi: 2, freiHoechstens: 4, stehtHoechstensS: 40 });
+  s.takt(0, { aus: 0 });
+  for (const k of ['a', 'b', 'c', 'd']) assert.equal(s.anfrage(k, 0), true, `${k} auf dem Weg von der Reede`);
+  assert.equal(s.anfrage('e', 0), false, 'höchstens freiHoechstens unterwegs');
+  // a und b sind an der Einfahrt: der Konvoi ist voll, auch wenn weniger als freiHoechstens unterwegs sind
+  s.fertig('c'); s.fertig('d');
+  s.takt(1, { aus: 0, nah: new Set(['a', 'b']) });
+  assert.equal(s.anfrage('e', 1), false, 'konvoi nahe der Einfahrt voll');
+  assert.equal(s.zustand.grund, 'voll');
+  // b steht weit draußen fest: nach stehtHoechstensS zählt es nicht mehr
+  s.takt(50, { aus: 0, nah: new Set(['a']), steht: new Map([['b', 45]]) });
+  assert.equal(s.anfrage('e', 50), true, 'stehender Freigegebener gibt seinen Platz frei');
+});
+
+test('wer an der Boje noch nicht abgelegt hat, hält nur seinen Platz in der Reihe (W2-08)', () => {
+  const s = new Signalsteuerung({ ...cfg, freiHoechstens: 1 });
+  s.takt(0, { aus: 0 });
+  assert.equal(s.anfrage('a', 0, { bereit: false }), true, 'a wäre dran');
+  assert.equal(s.darf('a'), false, 'aber noch nicht freigegeben, zählt nicht als unterwegs');
+  assert.equal(s.anfrage('b', 1), true, 'b ist bereit und darf vorbei');
+  assert.equal(s.anfrage('a', 2, { bereit: false }), false, 'jetzt ist die Einfahrt voll, a ist nicht mehr dran');
+  s.fertig('b');
+  s.takt(3, { aus: 0 });
+  assert.equal(s.anfrage('a', 3), true);
+});
+
+test('Ablegen aus dem Hafen wartet, solange Einlaufende von der Reede kommen; nicht länger als ausWarteS (W2-08)', () => {
+  const s = new Signalsteuerung({ ...cfg, ausWarteS: 20 });
+  s.takt(0, { aus: 0 });
+  assert.equal(s.ablegen('box', 0), true, 'niemand unterwegs: ablegen');
+  assert.equal(s.anfrage('a', 0), true);
+  assert.equal(s.ablegen('box2', 1), false, 'a kommt von der Reede: in der Box warten');
+  for (let t = 2; t <= 21; t++) { s.ablegen('box2', t); s.takt(t, { aus: 0 }); }
+  assert.equal(s.anfrage('b', 21), false, 'nach ausWarteS ist das Auslaufen dran');
+  assert.equal(s.zustand.grund, 'auslaufen');
 });
 
 test('Satz auf der Tafel', () => {
@@ -126,4 +167,68 @@ test('Satz auf der Tafel', () => {
   assert.match(signalSatz({ grund: 'grossschiff', wartend: [1], einPhase: false }), /großes Schiff.*Ein Boot wartet/);
   assert.match(signalSatz({ grund: 'grosswartet', wartend: [1, 2, 3], einPhase: false }), /großes Schiff ist als Nächstes dran/);
   assert.equal(signalSatz({ grund: null, wartend: [], einPhase: false }), 'Frei: Boote dürfen einlaufen.');
+});
+
+// ---- W2-08: Liegegeld beim Festmachen, Reede wie eine Boje (regeln/hafengeld.js)
+import * as sim from '../web/js/sim.js';
+import { boatTypes, berths } from './fixtures.mjs';
+import { testBoot, ruhigerStand } from './regeln.mjs';
+import { warteplaetze } from '../web/js/render/landschaft/gelaende.js';
+import { zeit } from '../web/js/features/hafensignal.js';
+import { gruendeAusAbreise, GRUND } from '../web/js/ui/gaestebuch-daten.js';
+
+function reedeStand() {
+  const ctx = sim.createContext({ boatTypes, berths });
+  ctx.rules.queue.selfEnterAfter = null;
+  ctx.rules.office.autoCollect = Infinity;
+  let draussen = true;
+  ctx.aufReede = () => draussen;
+  const s = ruhigerStand({ stage: 3 });
+  return { ctx, s, rein: () => { draussen = false; } };
+}
+
+test('Reede: Liegegeld wie immer beim Zuweisen; bis zum Festmachen bewertet wie ein Bojenlieger', () => {
+  const { ctx, s, rein } = reedeStand();
+  sim.addHook(ctx, 'rating', sim.reedeBewertung);
+  const b = testBoot(s, { wishes: ['strom'] });
+  const r = sim.assign(s, ctx, b.id, 'C1');
+  assert.equal(r.ok, true);
+  const fee = r.events.find((e) => e.type === 'feeReady');
+  assert.ok(fee?.amount > 0, 'Liegegeld fällig wie bisher');
+  assert.deepEqual(fee.wishesMet, ['strom'], 'die Münze zeigt die Box');
+  assert.ok(b.reede, 'liegt noch draußen');
+  const parts = sim.ratingParts(ctx, b);
+  assert.equal(parts.wishesMet, 0, 'Strom am Platz fehlt draußen');
+  assert.equal(parts.wishesTotal, 1, 'Wunsch einmal gezählt');
+  assert.equal(parts.missed.reede, 1);
+  assert.ok(parts.comfort <= 0, 'kein Komfort der Box');
+  const { gruende } = gruendeAusAbreise({ type: 'departed', parts });
+  assert.ok(gruende.some((g) => g.key === 'reede') && GRUND.reede.lang.includes('Reede'));
+  rein();
+  sim.reedeFest(s, ctx, b.id);
+  const p2 = sim.ratingParts(ctx, b);
+  assert.equal(b.reede, undefined);
+  assert.equal(p2.wishesMet, 1, 'in der Box: Strom erfüllt');
+  assert.equal(p2.wishesTotal, 1);
+  assert.equal(p2.missed.reede, undefined);
+  assert.equal(p2.missed.strom, undefined);
+});
+
+test('Wartebojen: nie weniger als in der Stufe davor, und so viele Warteplätze, wie Bojen gezeichnet sind', () => {
+  let vorher = 0;
+  for (let stufe = 1; stufe <= 9; stufe++) {
+    const n = warteplaetze(stufe, 'ostsee').bojen.length;
+    assert.ok(n >= vorher, `Stufe ${stufe}: ${n} < ${vorher}`);
+    const plaetze = ECONOMY.warten.plaetze[stufe] ?? ECONOMY.warten.plaetze[7];
+    assert.ok(plaetze <= n, `Stufe ${stufe}: ${plaetze} Plätze, ${n} Bojen`);
+    vorher = n;
+  }
+});
+
+test('Wartezeit auf der Tafel in Spieluhr-Zeit', () => {
+  assert.equal(zeit(5), '10 Min.');
+  assert.equal(zeit(13), '40 Min.');
+  assert.equal(zeit(65), '3 Std.');
+  assert.equal(zeit(70), '3 Std.');
+  assert.equal(zeit(80), '3,5 Std.');
 });

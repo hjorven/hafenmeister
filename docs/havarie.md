@@ -43,7 +43,7 @@ An manchen Tagen ab Stufe 2 treibt ein Boot mit Schaden vor der Hafeneinfahrt. D
 ## Schnittstellen
 
 - Modul `features/havarie.js` (eine MODULES-Zeile) lädt `render/havarie-bild.js` und `ui/havarie-meldung.js` selbst.
-- Zustand `state.modules.havarie = { letzter, gerettet, verpasst, heute }`, `heute.phase`: geplant, treibt, zugewiesen, fest, weg. Keine neue `SAVE_VERSION` (nur neue, freiwillige Felder). Nach dem Laden steht der Havarist wieder an seinem Ort, ein laufender Schlepp beginnt neu.
+- Zustand `state.modules.havarie = { letzter, gerettet, verpasst, heute }`, `heute.phase`: geplant, treibt, zugewiesen, fest, weg. Keine neue `SAVE_VERSION` (nur neue, freiwillige Felder). Nach dem Laden steht der Havarist wieder an seinem Ort, ein laufender Schlepp beginnt neu; die Regeln warten dafür bis zu 20 s auf das Bild, statt ihn sofort festzumachen (W2-31). Die Box, die die Meldung vorschlägt, ist gehalten (`game.havarie.halten`), solange die Karte offen ist: kein anderes Boot fährt hinein, und der Vorschlag springt nicht um.
 - Ereignis `sim:havarie` `{ phase, boatId, berthId, lohn, werft, helfer, grund, sichtbar, neu }`; dazu `stammgastNeu`.
 - `game.havarie`: `heute()`, `plaetze()`, `helfer()`, `zuweisen(platz)`, `ablehnen(grund)`, `festmachen()`, `werft()`, `zahlen()`, `ausloesen()`.
 - `game.havarieBild`: `havarist()`, `helfer()`, `leine()` (Anims für Tests).

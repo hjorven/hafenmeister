@@ -29,10 +29,10 @@ Bezahlt wird mit `game.sim.spend`, bei zu wenig Geld ist der Knopf gesperrt. Die
 | Travellift und Werft | 4 | Bootsschuppen, Travellift, Werfthalle | Boote mit Schaden kommen zur Reparatur und bleiben länger (Dienst), auch im Winter Arbeit; Werfthalle ist ein Wahlplatz mit der Winterlagerhalle | Lift hebt ein Boot und fährt an Land |
 | Winterlager | 4 | Freilager, Halle | Einnahmen im Winter; die Halle ist ein Wahlplatz mit der Werfthalle | |
 | Segelmacher | 4 | Segelmacherei, Segelloft | Segelyachten zahlen mehr Hafengeld | Segel weht am Gestell |
-| Seenotretter-Station | 4 | Rettungsboot, Rettungskreuzer (Stufe 6) | weniger Sturmschaden, Ruf | Boot rückt bei Sturm aus (mit Signal), an jedem vierten Saisontag gegen Mittag zur Übungsfahrt (ohne Ton) |
+| Seenotretter-Station | 4 | Rettungsboot, Rettungskreuzer (Stufe 6) | weniger Sturmschaden, Ruf; mit Kreuzer alle 15 Tage Tag der Seenotretter (600 Tagesgäste, 900 €) | Boot rückt bei Sturm aus (mit Signal) und fährt mit Wegsuche hinaus bis hinter den Bildrand, nach dem Einsatz zurück an seinen Platz; an jedem vierten Saisontag gegen Mittag Übungsfahrt vor die Einfahrt (ohne Ton); am Tag der Seenotretter Flaggengala und Vorführung mit Fontäne |
 | Fischhalle | 5 | Fischhalle, mit Fischmarkt | Besucher für Kiosk und Restaurant, Tagesgäste großer Schiffe | Fisch-Schild dreht sich |
 | Fahrgastanleger | 5 | Anleger, Ausflugsflotte | tägliche Ausflugsfahrt | Flagge |
-| Museumshafen | 5 | Kai vor Speicher, zweiter Speicher, Windjammertreffen (ab 6) | Traditionssegler kommen, Hafenfest größer; mit Treffen alle 12 Tage zwei Tage Windjammer | Holzkran schwenkt; zum Treffen Flaggenreihe und Marktzelte, drei Großsegler ankern vor der Pier |
+| Museumshafen | 5 | Kai vor Speicher, zweiter Speicher, Windjammertreffen (ab 6) | Traditionssegler kommen, Hafenfest größer; mit Treffen alle 6 Tage zwei Tage Windjammer | Holzkran schwenkt; zum Treffen Flaggenreihe und Marktzelte, drei Großsegler ankern vor der Pier |
 | Barkasse | 6 | eine Stufe, braucht den Fahrgastanleger | Geld pro Tag (bei Regen die Hälfte, bei Sturm nichts), Ruf | Bude und Ponton am Ostufer des Sees; die Barkasse fährt zweimal am Tag eine Rundfahrt |
 
 | Kreuzfahrtterminal | 6 | Kreuzfahrtpier, Kreuzfahrtterminal | Kreuzfahrtschiff alle 4, mit Terminal alle 2 Tage; Tagesgäste gehen in den Ort. Terminal ist ein Wahlplatz mit dem Marinestützpunkt | Schiff läuft morgens ein und abends aus, Gruppen gehen über die Pier |
@@ -64,7 +64,7 @@ Wo es mit anderen Teilen kollidieren kann: Bootsgeschichten setzen die Nächte i
 
 **Großschiffpier** (Stufe 6): Die T-Pier westlich der Westmole kommt aus `harbor.js` (Stufe 6, steg `P`) und wird von `services.js` gezeichnet. Kreuzfahrtschiffe liegen außen am Pierkopf (P01), Marineschiffe innen (MA01, MA02), der Seenotrettungskreuzer an der Westmole (SK01).
 
-**Besuchsschiffe** (`web/js/render/services-besuch.js`): Das Ausflugsschiff liegt morgens am Kai, fährt mittags durch die Molen hinaus und kommt nachmittags zurück. Kreuzfahrtschiff und Marineschiffe kommen nur an Besuchstagen. Am Vorabend kündigt das Schild unter der oberen Leiste den Besuch an. Bei Sturm bleibt der Besuch aus und kommt einen Tag später. Der Marinestützpunkt (zweite Stufe des Marineanlegers) bringt mehr Besuche als der Anleger: Flottenbesuch alle 3 statt alle 5 Tage, zwei Tage lang, am zweiten Tag mit Tag der offenen Tür. Jeder zählt für das Abschlussziel.
+**Besuchsschiffe** (`web/js/render/services-besuch.js`): Das Ausflugsschiff liegt morgens am Kai, fährt mittags durch die Molen hinaus und kommt nachmittags zurück. Kreuzfahrtschiff und Marineschiffe kommen nur an Besuchstagen. Am Vorabend kündigt das Schild unter der oberen Leiste den Besuch an. Bei Sturm bleibt der Besuch aus und kommt später; ein Schiff, das schon liegt (Windjammer, Flotte), bleibt fest und läuft einen Tag später aus. Im Winter wandern die Termine mit. Große Besuche (Kreuzfahrt, Flottenbesuch, Windjammertreffen, Tag der Seenotretter, `GROSSE_BESUCHE` in `services/rules.js`) kommen nie zwei am selben Tag an: Ein Termin, der auf einen belegten Tag fiele, rückt einen Tag weiter. Vorher kamen am ersten Tag nach dem Winter alle zugleich (W2-11). Der Marinestützpunkt (zweite Stufe des Marineanlegers) bringt mehr Besuche als der Anleger: Flottenbesuch alle 3 statt alle 5 Tage, zwei Tage lang, am zweiten Tag mit Tag der offenen Tür. Jeder zählt für das Abschlussziel.
 
 Mehrtägige Besuche (Windjammertreffen, Flottenbesuch) bleiben über Nacht liegen und laufen am letzten Tag abends aus; den letzten Tag merkt sich der Spielstand unter `laufend`.
 
@@ -104,7 +104,7 @@ Wie in einem echten Seehafen liegen die großen Anlagen auf der Nehrung zwischen
 | Seebrücke | x -262, 51 m nach Norden | nur Fußgänger |
 | Windjammertreffen | drei Segler vor Anker bei x -195, y 300/372/444 | eigene Fahrspur x -225 |
 | Kreuzfahrtterminal | Fläche x -185..-115, Pier P bei x -150 bis y 500 | Schiff an P01 (x -122) läuft von Norden ein, legt achteraus mit Schleppern ab, ohne zu drehen |
-| Seenotretter | Station an der Ostmole, Kreuzer ab Stufe 6 an SK01 | Einsatz durch die Einfahrt (`seenotEinsatzWeg`) |
+| Seenotretter | Station an der Ostmole, Kreuzer ab Stufe 6 an SK01 | Einsatz und Übung fährt `render/havarie-bild.js` als Boot mit Wegsuche (Sturm: hinter den Bildrand, Übung: Runde vor der Einfahrt, dann zurück an den Platz). Der feste Weg `seenotEinsatzWeg` gilt nur noch für die Vorführung am Tag der Seenotretter und ohne Bootsanimation |
 | Ausflugsschiff | Kai K01, 18 m, liegt frei von FK01 und K02 | durch den Außenhafen |
 | Barkasse | Ponton am Ostufer (216, -6) | Binnenrunde am Ostufer und vor dem Durchstich, Außenrunde durch den Durchstich. Westlich ist der See zu flach und die Stegköpfe reichen je nach Stegbild bis y 160 |
 

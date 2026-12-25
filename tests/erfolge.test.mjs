@@ -53,7 +53,7 @@ test('Liste: eindeutige ids, gültige Gruppen und Dinge, Schilder für Stufe 2 b
   }
   assert.deepEqual(E.ERFOLGE.filter((e) => e.ding === 'schild').map((e) => e.stufeSchild), [2, 3, 4, 5, 6, 7, 8, 9]);
   assert.ok(E.ERFOLGE.filter((e) => e.ding === 'pokal').length <= 7, 'Pokaltreppe hat 7 Plätze');
-  assert.ok(E.ERFOLGE.filter((e) => e.ding === 'wimpel').length <= 24, 'Erfolgsmast hat 24 Plätze');
+  assert.ok(E.ERFOLGE.filter((e) => e.ding === 'wimpel').length <= 26, 'Erfolgsmast hat 26 Plätze (13 je Leine)');
 });
 
 test('jeder Erfolg ist in einer simulierten Partie erreichbar, in sinnvoller Reihenfolge', () => {

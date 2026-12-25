@@ -92,6 +92,10 @@ export const PIXEL = {
   rettungsring: ['............', '............', '...kkkkkk...', '..kRRwwRRk..', '.kRRkkkkRRk.', '.kwk....kwk.', '.kwk....kwk.', '.kRRkkkkRRk.', '..kRRwwRRk..', '...kkkkkk...', '............', '............'],
   anker: ['.....kk.....', '....k..k....', '.....kk.....', '...kkkkkk...', '.....kk.....', '.....kk.....', '.....kk.....', '.k...kk...k.', '.kk..kk..kk.', '..kk.kk.kk..', '...kkkkkk...', '....kkkk....'],
   fischkisten: ['............', '............', '...kkkkkk...', '...kggggk...', '...kddddk...', '.kkkkkkkkkk.', '.kBBBBkBBBk.', '.kBwBBkBwBk.', '.kBBBBkBBBk.', '.kkkkkkkkkk.', '............', '............'],
+  // Münzsäckchen im Kassieren-Knopf (W2-38): wird mit dem offenen Liegegeld größer, drei Stufen
+  saeckchen1: ['............', '............', '............', '.....kk.....', '....kHHk....', '.....kk.....', '....kLLk....', '...kLLLLk...', '...kLhLHk...', '...kLLHHk...', '....kkkk....', '............'],
+  saeckchen2: ['............', '.....kk.....', '....kHHk....', '.....kk.....', '....kLLk....', '...kLLLLk...', '..kLLhLLHk..', '..kLLLLLHk..', '..kLLLLLHk..', '..kLLLHHHk..', '...kkkkkk...', '............'],
+  saeckchen3: ['..kk....kk..', '.kgdk..kgdk.', '..kk.kk.kk..', '....kHHk....', '.....kk.....', '...kLLLLk...', '..kLLhLLLk..', '.kLLLLLLLHk.', '.kLLLLLLLHk.', '.kLLLLLHHHk.', 'kgk.kkkk.kgk', '.k........k.'],
   tonne: ['.....kk.....', '....kRRk....', '...kRRRRk...', '...kkkkkk...', '...kRRRRk...', '..kRRRRRRk..', '..kwwwwwwk..', '..kRRRRRRk..', '..kRRRRRRk..', '...kkkkkk...', 'WWWWWWWWWWWW', '.W..W..W..W.'],
 };
 

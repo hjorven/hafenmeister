@@ -136,6 +136,16 @@ export function startEvening(state, ctx, events) {
       events.push({ type: 'visitorIncome', visitors, amount });
     }
   }
+  // Hafenleitstelle (W2-18, Welle 1 buero B3): liegengebliebenes Liegegeld großer Boote (rules.office.eveningCollectSizes)
+  // kassiert sie vor dem Rundgang voll, mit Nebenkosten und ohne Trinkgeld (das gibt es nur von Hand)
+  const o = ctx.rules.office;
+  if (state.office >= (o.eveningCollect ?? Infinity) && o.eveningCollectSizes?.length) {
+    for (const boat of mooredBoats(state)) {
+      if (boat.pendingFee > 0 && !boat.stationed && o.eveningCollectSizes.includes(boat.size)) {
+        for (const ev of collect(state, ctx, boat.id).events) events.push({ ...ev, leitstelle: true });
+      }
+    }
+  }
   updateAward(state, ctx, events);
   const boats = mooredBoats(state);
   for (const fn of ctx.hooks.evening) fn({ state, ctx, boats, events, addIncome: (a, quelle, detail) => addIncome(state, a, quelle, detail) });
@@ -176,6 +186,18 @@ function checkWishes(state, ctx, boat, mods = modifiers(state, ctx)) {
 }
 
 /**
+ * Kassiert das Büro das Liegegeld dieser Größe beim Festmachen selbst? Kassenautomat S und M (rules.office.autoCollectAt
+ * je Größe, W2-18). Ohne autoCollectAt (alte Regeln) gelten autoCollect und autoCollectSizes.
+ */
+export function bueroKassiert(state, ctx, size) {
+  const o = ctx.rules.office;
+  if (!(state.office >= o.autoCollect)) return false;
+  const ab = o.autoCollectAt?.[size];
+  if (ab != null) return state.office >= ab;
+  return !o.autoCollectSizes || o.autoCollectSizes.includes(size);
+}
+
+/**
  * Liegegeld fällig stellen: beim Anlegen und für Bleibende jeden Morgen. Mit rules.prepay (Zahl) zahlt
  * ein Gast beim Anlegen bis zu so viele geplante Nächte auf einmal (boat.paidThrough = letzter bezahlter Tag);
  * an den Morgen danach werden nur noch die Wünsche geprüft. Bleibt er länger (Sturm), wird jede
@@ -185,6 +207,14 @@ function checkWishes(state, ctx, boat, mods = modifiers(state, ctx)) {
  */
 export function chargeFee(state, ctx, boat, mods, events) {
   if (boat.feeDay === state.day) return; // heute schon abgerechnet
+  // Hafensignal (W2-08): liegt das Boot noch draußen, gilt es bis zum Festmachen als Bojenlieger (reedeVormerken)
+  const draussen = !boat.reede && !!ctx.aufReede?.(boat);
+  const vorher = draussen ? wunschStand(state, boat) : null;
+  liegegeld(state, ctx, boat, mods, events);
+  if (draussen) reedeVormerken(state, ctx, boat, vorher);
+}
+
+function liegegeld(state, ctx, boat, mods, events) {
   // Päckchen (P27): außen zahlt nur den Anteil rules.raft.fee
   if (isRaftBerth(boat.berthId) && ctx.rules.raft) mods = { ...mods, priceFactor: (mods.priceFactor ?? 1) * ctx.rules.raft.fee };
   // Bojenfeld (P36): an der Boje zahlt der Gast nur den Anteil feeFactor
@@ -204,8 +234,7 @@ export function chargeFee(state, ctx, boat, mods, events) {
     boat.pendingFee += fee;
     boat.paid = false;
     events.push({ type: 'feeReady', boatId: boat.id, amount: fee, base: baseFee, bonus: fee - baseFee, nights: 0, kurz: true, wishesMet: metList });
-    const autoSizes0 = ctx.rules.office.autoCollectSizes;
-    if (state.office >= ctx.rules.office.autoCollect && (!autoSizes0 || autoSizes0.includes(boat.size))) events.push(...collect(state, ctx, boat.id).events);
+    if (bueroKassiert(state, ctx, boat.size)) events.push(...collect(state, ctx, boat.id).events);
     return;
   }
   const nights = boat.paidThrough == null ? Math.max(1, Math.min(ctx.rules.prepay || 1, boat.nights || 1)) : 1;
@@ -216,8 +245,61 @@ export function chargeFee(state, ctx, boat, mods, events) {
   boat.pendingFee += fee;
   boat.paid = false;
   events.push({ type: 'feeReady', boatId: boat.id, amount: fee, base: basePerNight * nights, bonus: (perNight - basePerNight) * nights, nights, wishesMet: metList });
-  const autoSizes = ctx.rules.office.autoCollectSizes;
-  if (state.office >= ctx.rules.office.autoCollect && (!autoSizes || autoSizes.includes(boat.size))) events.push(...collect(state, ctx, boat.id).events);
+  if (bueroKassiert(state, ctx, boat.size)) events.push(...collect(state, ctx, boat.id).events);
+}
+
+// Hafensignal und Reede (W2-08, docs/hafensignal.md)
+//
+// Ab Stufe 5 führen die Spielregeln einen Gast schon beim Zuweisen als fest, obwohl er bei rotem Signal
+// noch draußen auf der Reede liegt. Mit 3D-Ansicht setzt features/hafensignal.js ctx.aufReede(boat): true,
+// solange das Boot noch nicht in seiner Box liegt. Das Liegegeld bleibt wie immer beim Zuweisen fällig (die
+// Box ist ihm sicher). Bewertet wird bis zum Festmachen wie ein Bojenlieger: Wünsche an den Platz (Strom)
+// fehlen, an Land zählt die Versorgung wie bei jedem Gast, kein Komfort der Box (reedeBewertung); im
+// Gästebuch der Grund 'reede'. Liegt das Boot in der Box, nimmt reedeFest das zurück.
+// Bewusst kein "nur Bojengeld": in der Messung kam gut die Hälfte der Gäste ab Stufe 5 nie in die Box,
+// die Einnahmen der Stufe 5 hätten sich halbiert (PR W2-08, Offen).
+
+const wunschStand = (state, boat) => ({ met: boat.wishesMet || 0, total: boat.wishesTotal || 0, missed: { ...(boat.missed || {}) },
+  far: { ...(boat.far || {}) }, erfuellt: boat.erfuellt, served: { ...(state.served || {}) } });
+
+/** Stand nach dem Liegegeld (mit Box) gegen die Prüfung ohne Platz tauschen und den Unterschied merken. */
+function reedeVormerken(state, ctx, boat, vorher) {
+  const box = wunschStand(state, boat);
+  boat.wishesMet = vorher.met;
+  boat.wishesTotal = vorher.total;
+  boat.missed = { ...vorher.missed };
+  boat.far = { ...vorher.far };
+  const platz = boat.berthId;
+  boat.berthId = null;
+  try { checkWishes(state, ctx, boat); } finally { boat.berthId = platz; }
+  state.served = box.served;   // die Versorgung zählt den Gast nur einmal
+  const delta = { met: box.met - boat.wishesMet, total: box.total - boat.wishesTotal, missed: {}, far: {} };
+  for (const k of new Set([...Object.keys(box.missed), ...Object.keys(boat.missed)])) delta.missed[k] = (box.missed[k] || 0) - (boat.missed[k] || 0);
+  for (const k of new Set([...Object.keys(box.far), ...Object.keys(boat.far)])) delta.far[k] = (box.far[k] || 0) - (boat.far[k] || 0);
+  boat.reede = { tag: state.day, delta, erfuellt: box.erfuellt };
+  boat.missed.reede = 1;
+}
+
+/** Das Boot ist in seiner Box fest (oder es gibt keine Ansicht mehr): Bewertung wie in der Box. */
+export function reedeFest(state, ctx, boatId) {
+  const boat = state.boats[boatId];
+  if (!boat?.reede) return [];
+  const d = boat.reede.delta;
+  boat.wishesMet = Math.max(0, (boat.wishesMet || 0) + d.met);
+  boat.wishesTotal = Math.max(0, (boat.wishesTotal || 0) + d.total);
+  const plus = (o, dd) => { for (const [k, n] of Object.entries(dd)) { const v = (o[k] || 0) + n; if (v > 0) o[k] = v; else delete o[k]; } return o; };
+  boat.missed = plus(boat.missed || {}, d.missed);
+  boat.far = plus(boat.far || {}, d.far);
+  if (boat.reede.erfuellt) boat.erfuellt = boat.reede.erfuellt;
+  delete boat.missed.reede;
+  delete boat.reede;
+  return [];
+}
+
+/** Hook 'rating': Wer nur auf der Reede lag, bekommt den Komfort seiner Box nicht. */
+export function reedeBewertung({ ctx, boat }) {
+  if (!boat?.reede) return 0;
+  return -(ctx.berthById[boat.berthId]?.comfort || 0) * (ctx.rules.comfortBonus ?? 1);
 }
 
 /**

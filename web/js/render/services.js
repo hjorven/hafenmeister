@@ -19,7 +19,7 @@
 // index.html?stufe=5&services=alle (alles voll ausgebaut).
 import * as THREE from 'three';
 import { SERVICES, GROSSSCHIFF_BESUCHE, DIENST_TEXTE } from '../data/services.js';
-import { erstelleRegeln, neuerZustand, mitZahlen } from '../services/rules.js';
+import { erstelleRegeln, neuerZustand, mitZahlen, schaetzSatz } from '../services/rules.js';
 import { baueModell, tPier, tankstelle, absaugstation, LAND_Y, mat, FARBE } from './services-models.js';
 import { buendeln } from './buendeln.js';
 import { HAFEN } from '../data/harbor.js';
@@ -57,7 +57,9 @@ export function init(game) {
   const kontext = () => ({ stufe, ruf: testStufe ? 5 : game.sim?.reputation?.() ?? game.state?.ruf ?? 3, geld: !testStufe && Number.isFinite(game.state?.geld) ? game.state.geld : undefined,
     tag: game.state?.tag ?? 1,
     // Wahl ab Stufe 7 (P93): Wechsel nur im Winter; im Kreativmodus und Testmodus jederzeit
-    winter: winter || !!game.sim?.season?.()?.winter, immer: !!testStufe || !!game.kreativ?.an?.() });
+    winter: winter || !!game.sim?.season?.()?.winter, immer: !!testStufe || !!game.kreativ?.an?.(),
+    // W2-18: Wechsel am Wahlplatz auch an den ersten Frühlingstagen (WAHLPLAETZE fruehjahrTage)
+    saisonTag: game.sim?.season?.()?.winter ? undefined : game.sim?.season?.()?.day });
   const sichtbar = () => true;
 
   const gruppe = new THREE.Group();
@@ -249,7 +251,9 @@ export function init(game) {
       const label = p.umbau ? `${p.def.name} statt ${p.umbau.name} ${euro(p.kosten)}` : n === 0 ? `Bauen ${euro(p.kosten)}` : `${p.def.name} ${euro(p.kosten)}`;
       const sch = R.schaetzung(z, id, letzterTag);
       if (p.freigeschaltet) {
-        if (sch?.proTag > 0) zeile('p', 'svc-text', `Bringt an einem Tag wie gestern etwa ${euro(sch.proTag)} mehr${sch.tage ? `, bezahlt sich in etwa ${sch.tage} Tagen` : ''}.`);
+        // W2-18: beim Wechsel am Wahlplatz mit dem Wegfall der anderen Option (services/rules.js schaetzSatz)
+        const satz = schaetzSatz(sch);
+        if (satz) zeile('p', 'svc-text', satz);
         if (p.umbau) zeile('p', 'svc-hinweis', p.umbau.auf > 0 ? `${p.umbau.platzName}: ${p.umbau.name} wird dafür zu ${p.umbau.aufName} zurückgebaut.` : `${p.umbau.platzName}: ${p.umbau.name} macht dafür Platz.`);
         const knopf = zeile('button', 'svc-bauen', label);
         knopf.type = 'button';

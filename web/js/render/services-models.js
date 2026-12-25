@@ -518,6 +518,10 @@ function segelmacher(stufe) {
 }
 
 // Liegeplatz und Einsatzweg des Rettungsboots: js/data/besuchswege.js (seenotPlatz, seenotEinsatzWeg)
+// Einsatz und Übung fährt seit W2-11 render/havarie-bild.js als echtes Boot mit Wegsuche (fahrer, Welle 1
+// gross B6): Es weicht aus, andere weichen ihm aus, und es kommt bis an seinen Platz zurück. Nur ohne
+// Bootsanimation (Testseiten) fährt das Boot den festen Weg aus besuchswege.js.
+export const seenotFahrt = { fahrer: null };
 function seenotretter(stufe, { lage = { x: 224, y: 211 } } = {}) {
   const g = new THREE.Group();
   // Stationsgebaeude mit Ausguck
@@ -585,7 +589,7 @@ function seenotretter(stufe, { lage = { x: 224, y: 211 } } = {}) {
     group: g,
     boot,
     // Bei Sturm (Ereignis 'sturm') laeuft das Rettungsboot aus und kommt zurueck
-    einsatz(t) { einsatz = t; },
+    einsatz(t) { if (!seenotFahrt.fahrer?.(boot)) einsatz = t; },
     // Tag der Seenotretter (render/services-wirkung.js): Flaggengala an/aus, Vorführung mit Fontäne
     gala(an) { gala.visible = !!an; },
     vorfuehrung(t, dauer = 16) { einsatz = t; fontaeneBis = t + dauer; },

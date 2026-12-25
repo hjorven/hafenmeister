@@ -11,7 +11,7 @@ Stand: 13.11.2026. Status: gebaut (Ostsee Stufe 1 bis 6; Nordsee nur als Bild, s
 - **Wasser**: klare Tiefenbänder wie auf der Seekarte (Grenzen bei 1, 2, 3 und 4 m), die Fahrrinne ist als dunkleres Band zu sehen, kurze weiße Wellenstriche wandern mit dem Wind, am Ufer atmet ein Brandungssaum.
 - **Wartebereich vor der Einfahrt**: gelbe Wartebojen und ein gestrichelter Ankerkreis. Stufe 1 und 2 im Binnensee als Block seitlich neben den Stegen (Lage je Gelände, siehe docs/schiffsanimationen.md), ab Stufe 3 draußen östlich der Fahrrinne, ab Stufe 5 zusätzlich eine Reede für große Schiffe.
 - **Ankerfeld für die Nacht**: Im Ankerkreis liegen feste Ankerplätze (kleine helle Punkte) im Abstand des Schwoikreises, nicht auf den Bojen und nicht in der Fahrrinne. Boote, die abends keinen Platz bekommen, liegen dort über Nacht. Anzahl: Stufe 1: 13, Stufe 2: 19, Stufe 3 und 4: je 19, Stufe 5: 19 für L plus 7 für XL. Die Liste ist nach Nähe zur Einfahrt sortiert, also zuerst vorne belegen. Jeder feste Platz liegt mit seinem ganzen Schwoikreis im Wasser (`warteplatzTiefe` in gelaende.js, mindestens 0,8 m am Rand; `tools/seeds-pruefen.mjs` prüft das je Seed). Ist das Ankerfeld voll, vergibt boat-view.js Ausweichplätze in Ringen um die Mitte, aber nur dort, wo die Fahrwasserkarte freies, tiefes Wasser zeigt.
-- **Tageslicht** folgt der Spielzeit: Morgen, Mittag, Abendrot, Dämmerung, Nacht. Schatten werden abends lang.
+- **Tageslicht** folgt der Spielzeit: Morgen, Mittag, Abendrot, Dämmerung, Nacht. Schatten werden abends lang. Seit W2-32 mit längerer Nacht, Morgengrauen und heller Mittsommernacht, siehe [licht-wasser-wetter.md](licht-wasser-wetter.md).
 - **Zwei Reviere**: Ostsee (Hügelland mit Feldern, Knicks, Wald, Dorf und Steilufer, Schilf) und Nordsee (Deich, hohe Dünen, Watt mit Priel vor der Einfahrt, Pappeln und windschiefe Bäume, graueres Wasser, Gezeiten).
 
 ## Engpass und feste Punkte
@@ -288,6 +288,8 @@ So bleibt es schnell (Stand 12.11.2026):
 - **Wasser** ist eine einzige Fläche mit kurzem Shader ohne Spiegelung, Zufall ohne `sin()`, Tiefenbänder nur einmal gerechnet.
 
 Gemessen mit Software-Grafik (relativ zu lesen), Stufe 6 mittags, nur Zeichnen: PC Weitansicht 256 auf 148 ms, Nahansicht 169 auf 82 ms; Handy Weitansicht 128 auf 67 ms, Nahansicht 78 auf 44 ms. Ein Stufenwechsel baut die Landschaft in etwa 0,2 s neu (PC).
+
+Seit W2-36 (23.12.2026) baut ein Wechsel von Stufe, Region oder Grafik das Gelände über mehrere Bilder verteilt; das Spiel steht dabei höchstens ein kurzes Stück (gemessen 30 bis 110 ms statt 0,9 bis 2,6 s), beim Aufstieg unter Seenebel. Ablauf und Schnittstellen (`land.fertig()`, `land.neubau`, `land.beiTausch`): [schneller-start.md](schneller-start.md).
 
 ## Tests
 

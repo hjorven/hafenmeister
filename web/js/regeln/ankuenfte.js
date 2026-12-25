@@ -4,7 +4,7 @@
 
 import { stufenWert } from '../data/stufen-werte.js';
 import { random, randomInt, randomRange, randomWeighted, randomPick } from '../random.js';
-import { guestInfo } from './abreise.js';
+import { guestInfo, abreiseAmMorgen } from './abreise.js';
 import { dredgeWouldHelp } from './baggern.js';
 import { planFlotilla, expandFlotilla, flotillaMayEnter, flotillaMembers, breakFlotilla, flotillaGoesOn } from './flottillen.js';
 import { hash01, announce, waitsForReservation, dropReservation, reservedBerthReady } from './funk-anmeldung.js';
@@ -339,10 +339,16 @@ export function startDay(state, ctx, events) {
   fillReservedBerths(state, ctx, events);
   const mods = modifiers(state, ctx);
   const sea = season(state, ctx);
+  if (sea.winter && sea.day === ctx.rules.seasonDays + 1) saisonSchluss(state, ctx, mods, events);
   // Modifikatoren für Boote, die schon liegen (zum Beispiel Sturm)
+  // Saisonschluss (W2-31): Gäste bleiben nie über den Winter. Wer heute noch liegt, bleibt höchstens bis zur
+  // letzten Saisonnacht und legt am ersten Wintermorgen ab; was trotzdem noch liegt (zum Beispiel nach einer
+  // Reparatur in der Werft), rechnet am ersten Wintermorgen ab und legt ab.
+  const rest = saisonRest(state, ctx, sea);
   for (const boat of mooredBoats(state)) {
     if (boat.stationed) continue;
     if (mods.extraNights) boat.nights += mods.extraNights;
+    if (rest != null && boat.nights > rest) boat.nights = rest;
     let delta = mods.satisfaction.all;
     if (ctx.berthById[boat.berthId]?.exposed) delta += mods.satisfaction.outer;
     if (delta) boat.penalty -= delta;
@@ -367,7 +373,8 @@ export function startDay(state, ctx, events) {
   const n = Math.min(maxN, Math.floor(rate) + (random(state) < rate - Math.floor(rate) ? 1 : 0));
   const list = [];
   // Flottille (P32): ersetzt so viele Boote des Tages, wie sie Boote hat (nie mehr als ins Fenster passen)
-  const flotte = state.day > 1 ? planFlotilla(state, ctx, mods, sea.winter) : null;
+  // Sturm (W2-31, mods.seaArrivals false): keine Flottille, sie käme als Ganzes von See
+  const flotte = state.day > 1 && mods.seaArrivals !== false ? planFlotilla(state, ctx, mods, sea.winter) : null;
   const normal = flotte ? Math.max(0, Math.min(n, maxN - flotte.length) - flotte.length) : n;
   for (let i = 0; i < normal; i++) {
     const boat = rollBoat(state, ctx, mods);
@@ -420,8 +427,11 @@ export function startDay(state, ctx, events) {
     const nights = Math.max(1, ...flotte.map((b) => b.nights || 1));
     for (const b of flotte) { b.nights = nights; delete b.stay; }
   }
+  // Saisonschluss (W2-31): wer heute ankommt, bleibt höchstens bis zur letzten Saisonnacht
+  if (rest != null) for (const b of list) if (!b.stationed && b.nights > rest) b.nights = rest;
   // Spätankömmling (P53): der letzte Übernachter des Tages kommt an manchen Abenden erst nach Sonnenuntergang
-  planLateArrival(state, ctx, list, sea);
+  // (nicht im Sturm: dann sucht niemand nachts den Hafen)
+  if (mods.seaArrivals !== false) planLateArrival(state, ctx, list, sea);
   // Herkunft in der Reihenfolge der Ankunft, damit zwei Boote hintereinander nie aus derselben Ecke kommen
   list.forEach((boat, i) => { boat.origin = boatOrigin(state, state.day * 7 + i); });
   // Eine Flottille kommt aus derselben Richtung (Konvoi)
@@ -431,6 +441,27 @@ export function startDay(state, ctx, events) {
   state.scheduledDay = state.day;
   events.push({ type: 'dayStart', day: state.day, stage: state.stage, expected: list.length, winter: sea.winter, year: sea.year });
   if (!sea.winter) announce(state, ctx, events);
+}
+
+/**
+ * Nächte bis zum Saisonschluss (W2-31): heute mitgezählt, also 1 am letzten Saisontag. Im Winter und ohne
+ * Saisonlänge null (keine Grenze).
+ */
+export function saisonRest(state, ctx, sea = season(state, ctx)) {
+  const n = ctx.rules.seasonDays;
+  if (sea.winter || !(n > 0)) return null;
+  return Math.max(1, n - sea.day + 1);
+}
+
+/**
+ * Erster Wintermorgen (W2-31): Gäste, die noch in einer Box liegen, rechnen ab und legen am Vormittag ab, wie
+ * nach ihrer letzten Nacht. Dauerlieger und Fischer (stationed) bleiben im Winterlager.
+ */
+function saisonSchluss(state, ctx, mods, events) {
+  for (const boat of mooredBoats(state)) {
+    if (boat.stationed) continue;
+    events.push(...abreiseAmMorgen(state, ctx, boat, mods));
+  }
 }
 
 /**
@@ -550,8 +581,10 @@ export function selfEnter(state, ctx) {
   for (const id of order) {
     const b = state.boats[id];
     if (!b || b.held || waitsForReservation(state, ctx, b) || !flotillaMayEnter(state, ctx, b)) continue;
-    // Mit Hafenbüro wartet ein Sonderfall länger auf den Spieler (ohne Andrang-Abkürzung)
-    if (office && state.officeAuto?.[b.size] !== false && officeSpecialCase(state, ctx, id)) {
+    // Mit Hafenbüro wartet ein Sonderfall länger auf den Spieler (ohne Andrang-Abkürzung). Ebenso jedes Boot einer
+    // Größe, deren Automatik der Spieler abgeschaltet hat ("Du weist selbst zu", W2-18, Welle 1 buero C1): Es fährt
+    // erst nach office.special.selfEnterAfter selbst ein, nicht schon nach queue.selfEnterAfter.
+    if (office && (state.officeAuto?.[b.size] === false || officeSpecialCase(state, ctx, id))) {
       const wait = ctx.rules.office.special?.selfEnterAfter;
       if (wait == null || !b.atBuoy || state.clock - b.atBuoySince < wait) continue;
       const best = selfBerth(state, ctx, id);

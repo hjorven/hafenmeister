@@ -1,0 +1,72 @@
+/* Ladebild beim Start (W2-36, Welle 1 leistung I5 und N4): Hafenbild, Balken mit kleinem Pixel-Segelboot.
+   Fortschritt setzt js/ladebild.js als --hm-lade (0 bis 1) auf .hm-lade-bahn. Das Schaukeln des Boots und
+   das Kielwasser sind reine CSS-Animation und laufen, während das Spiel noch Module lädt. */
+.hm-lade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+  text-align: center;
+}
+.hm-lade-titel { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 0.5px; text-shadow: 2px 2px 0 #24364a; }
+.hm-lade-bild { margin: 0; }
+.hm-lade-bild[hidden] { display: none; }
+.hm-lade-bild img {
+  display: block;
+  width: min(260px, 64vw);
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 3px solid #24364a;
+  background: #4d9fae;
+}
+.hm-lade-bild figcaption { margin-top: 6px; font-size: 15px; font-weight: 600; }
+.hm-lade-bahn {
+  --hm-lade: 0;
+  position: relative;
+  width: min(300px, 76vw);
+  height: 10px;
+  margin-top: 26px;            /* Platz für das Boot über dem Balken */
+  border: 3px solid #24364a;
+  background: rgba(36, 54, 74, 0.25);
+}
+.hm-lade-bahn::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--hm-lade) * 100%);
+  background: var(--paper);
+  transition: width 0.25s linear;
+}
+/* Pixel-Segelboot (16 x 14 Pixel, doppelt groß) fährt mit dem Fortschritt nach rechts */
+.hm-lade-boot {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: calc(var(--hm-lade) * (100% - 32px));
+  width: 32px;
+  height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23ee6454' d='M8 0h2v1H8z'/%3E%3Cpath fill='%2324364a' d='M8 1h1v10H8z'/%3E%3Cpath fill='%23fffcf6' d='M9 2h1v8H9zM10 3h1v7h-1zM11 5h1v5h-1zM12 7h1v3h-1zM7 4h1v6H7zM6 6h1v4H6zM5 8h1v2H5z'/%3E%3Cpath fill='%23ee6454' d='M2 10h13v1H2zM3 11h11v1H3z'/%3E%3Cpath fill='%2324364a' d='M4 12h9v1H4z'/%3E%3C/svg%3E") no-repeat center / contain;
+  image-rendering: pixelated;
+  transition: left 0.25s linear;
+  animation: hm-lade-schaukeln 1.2s steps(2, jump-none) infinite;
+}
+/* Kielwasser: zwei helle Pixelstriche hinter dem Boot */
+.hm-lade-boot::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  bottom: 2px;
+  width: 4px;
+  height: 2px;
+  background: var(--paper);
+  box-shadow: -8px 0 0 var(--paper), -16px 2px 0 rgba(255, 252, 246, 0.6);
+  animation: hm-lade-kielwasser 0.6s steps(2, jump-none) infinite;
+}
+.hm-lade-text { margin: 0; min-height: 1.3em; font-size: 17px; font-weight: 600; }
+@keyframes hm-lade-schaukeln { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes hm-lade-kielwasser { from { opacity: 1; } to { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) {
+  .hm-lade-boot, .hm-lade-boot::after { animation: none; }
+  .hm-lade-boot, .hm-lade-bahn::before { transition: none; }
+}

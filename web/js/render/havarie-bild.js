@@ -14,6 +14,7 @@ import { addBoat, berthFromPlatz } from './boat-anim.js';
 import { HAFEN } from '../data/harbor.js';
 import { HELFER } from '../features/havarie.js';
 import { PIXEL } from '../ui/pixel-symbole.js';
+import { seenotFahrt } from './services-models.js';
 
 const LEINE_M = 9;            // Länge der Schleppleine zwischen Heck des Helfers und Bug des Havaristen
 const DRIFT_MAX_M = 18;       // so weit treibt er höchstens von seinem Ort weg
@@ -299,7 +300,8 @@ export function initHavarieBild(game) {
     return best ?? game.fahrwasser?.randPunkt?.(info) ?? null;
   }
   function bauHelfer(art, nahe) {
-    if (art === 'seenotretter') {
+    // Ist das Rettungsboot gerade auf Einsatz oder Übung (rettung), hilft ein anderes Boot
+    if (art === 'seenotretter' && !rettung) {
       const k = seenotKopie();
       if (k) {
         const anim = stumm(addBoat(game, k.group, { id: 'havarie-helfer', cfg: { cruise: 4, harbor: 2 } }));
@@ -406,6 +408,71 @@ export function initHavarieBild(game) {
     }
   }
 
+  // ---------------------------------------------------------------- Seenotretter: Einsatz und Übung
+  // Welle 1 gross B6 (W2-11): Das Rettungsboot fuhr bei Sturm einen festen Weg, auf allen Küsten gleich, bis
+  // rund 80 m vor die Einfahrt und kehrte dort per Sinus um; Gastboote fuhren durch es hindurch. Jetzt fährt
+  // eine Kopie als echtes Boot (wie beim Einschleppen) mit Wegsuche: bei Sturm hinaus bis hinter den Bildrand
+  // (dort ist der Einsatz), bei der Übung vor die Einfahrt, eine Runde, und dann bis an den Platz zurück.
+  // Es steht in game.boatAnim.boats: Gäste weichen ihm aus, es weicht ihnen aus.
+  let rettung = null;   // { anim, statisch, heim, sturm }
+  const SEENOT_TEMPO = { sturm: 6.5, uebung: 4 };
+  const SEENOT_DRAUSSEN_S = 25;   // so lange ist es bei Sturm draußen im Einsatz (Spielzeit)
+  function rettungEnde() {
+    if (!rettung) return;
+    const r = rettung;
+    rettung = null;
+    r.anim.remove();
+    if (r.statisch) r.statisch.visible = true;
+  }
+  async function rettungFahren(r) {
+    const a = r.anim;
+    const draussen = suchOrt(a.info);      // freies Wasser vor der Einfahrt, füllt auch einfahrt und seeRichtung
+    // Sturm: durch die Einfahrt seewärts hinaus, bis hinter den Bildrand
+    const fern = r.sturm ? (seeFern(a.info) ?? startVonSee(a.info, einfahrt ?? draussen ?? { x: a.x, z: a.z })) : null;
+    const tempo = r.sturm ? SEENOT_TEMPO.sturm : SEENOT_TEMPO.uebung;
+    const ziel = fern ?? draussen;
+    if (ziel) await a.sailTo([ziel], { route: true, speed: tempo });
+    if (rettung !== r) return;
+    if (r.sturm) await warte(SEENOT_DRAUSSEN_S);
+    else if (draussen) {
+      // Übung: eine kleine Runde um den Punkt vor der Einfahrt
+      const k = 18;
+      await a.sailTo([{ x: draussen.x + k, z: draussen.z }, { x: draussen.x, z: draussen.z + k }, { x: draussen.x - k, z: draussen.z }], { route: true, speed: tempo });
+    }
+    if (rettung !== r) return;
+    await a.sailTo([{ x: r.heim.x, z: r.heim.z }], { route: true, speed: tempo * 0.6 });
+    if (rettung === r) rettungEnde();
+  }
+  // Punkt seewärts vor der Einfahrt (Richtung der Seezugänge), den man nicht mehr sieht; sonst der weiteste freie
+  function seeFern(info) {
+    if (!einfahrt || !seeRichtung) return null;
+    const r = info.length / 2 + 3, t = (info.draft ?? 1) + 0.4;
+    let best = null;
+    for (let d = 100; d <= 600; d += 25) {
+      const p = { x: einfahrt.x + seeRichtung.x * d, z: einfahrt.z + seeRichtung.z * d };
+      if (!frei(p.x, p.z, r, t)) continue;
+      best = p;
+      if (!game.boatAnim.imBild?.(p.x, p.z, info.length + 6)) return p;
+    }
+    return best;
+  }
+  /** Rettungsboot läuft aus (render/services.js: Sturm oder Übung). true: übernommen, das Modell bleibt liegen. */
+  function rettungStarten() {
+    if (rettung) return true;
+    if (helfer?.art === 'seenotretter') return true;       // schleppt gerade einen Havaristen ein
+    const k = seenotKopie();
+    if (!k) return false;
+    const sturm = /sturm|storm/i.test(String(game.events?.current?.id ?? ''));
+    const anim = stumm(addBoat(game, k.group, { id: 'seenot-einsatz', cfg: { cruise: sturm ? SEENOT_TEMPO.sturm : SEENOT_TEMPO.uebung, harbor: 2.5 } }));
+    anim.place(k.start.x, k.start.z, k.start.h);
+    k.statisch.visible = false;
+    const r = { anim, statisch: k.statisch, heim: k.start, sturm };
+    rettung = r;
+    rettungFahren(r).catch((e) => { console.error('Seenotretter-Einsatz', e); if (rettung === r) rettungEnde(); });
+    return true;
+  }
+  seenotFahrt.fahrer = rettungStarten;
+
   // ---------------------------------------------------------------- Abgleich mit den Regeln
   let laeuft = null;   // Phase, für die gerade ein Einsatz läuft ('zugewiesen' | 'weg')
   function abgleich() {
@@ -470,10 +537,11 @@ export function initHavarieBild(game) {
     leineZeichnen();
   });
   game.on('sim:havarie', () => setTimeout(abgleich, 0));
-  const neuLaden = () => { entferneHavarist(); entferneHelfer(); laeuft = null; setTimeout(abgleich, 0); };
+  const neuLaden = () => { entferneHavarist(); entferneHelfer(); rettungEnde(); laeuft = null; setTimeout(abgleich, 0); };
   game.on('sim:change', (d) => { if (d?.reason === 'load' || d?.reason === 'new') neuLaden(); });
-  // Neue Stufe oder neues Stegbild: Ort und Wege neu (der Havarist bleibt, wo er war, wenn dort Wasser ist)
-  game.on('stufe', () => setTimeout(abgleich, 0));
+  // Neue Stufe oder neues Stegbild: Ort und Wege neu (der Havarist bleibt, wo er war, wenn dort Wasser ist).
+  // Das Rettungsboot ist dann sofort wieder an der (neu gebauten) Station.
+  game.on('stufe', () => { rettungEnde(); setTimeout(abgleich, 0); });
 
   // Für die Meldung und Tests
   game.havarieBild = {
@@ -481,6 +549,7 @@ export function initHavarieBild(game) {
     helfer: () => (helfer ? { art: helfer.art, x: helfer.anim.x, z: helfer.anim.z } : null),
     leine: () => leine.visible,
     anims: () => ({ havarist: hav?.anim ?? null, helfer: helfer?.anim ?? null }),   // nur zum Prüfen
+    rettung: () => (rettung ? { x: rettung.anim.x, z: rettung.anim.z, sturm: rettung.sturm, heim: { ...rettung.heim }, anim: rettung.anim } : null),
   };
 }
 

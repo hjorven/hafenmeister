@@ -99,6 +99,9 @@ export const ERFOLGE = [
     stand: (s) => besucherFort(s).ehrenplatz > 0 },
   { id: 'seltene-schiffe', gruppe: 'sammeln', ding: 'wimpel', titel: 'Seltene Gäste', text: 'Alle vier besonderen Schiffe waren im Hafen.',
     stand: (s) => zahl(besucherFort(s).schiffe, besucherFort(s).schiffeGesamt) },
+  // Gretes Geschichte (P148, docs/hin-und-her.md): Hin hat neben Her festgemacht (nur Ostsee)
+  { id: 'hin-und-her', gruppe: 'sammeln', ding: 'wimpel', titel: 'Hin und Her', text: 'Hin liegt wieder neben Her auf Platz zwei.',
+    stand: (s) => { const h = s.modules?.hinUndHer; return h?.hinDa != null && (h.gefeiert != null || s.day > h.hinDa); } },
   { id: 'tierfreund', gruppe: 'sammeln', ding: 'wimpel', titel: 'Tierfreund',
     get text() { return `${aktuellesRevier() === 'nordsee' ? 'Seehunde' : 'Schwäne'} und Schweinswal fürs Logbuch fotografiert.`; },
     stand: (s) => zahl(besucherFort(s).tierFotos, 2) },

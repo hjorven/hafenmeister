@@ -48,10 +48,12 @@ test.describe('Detailstufen der Boote', () => {
     await page.evaluate(() => { const g = window.hafenmeister; g.setPaused(true); g.camera.reset(); });
     await warte(page, 1500);
     const messe = async (an) => {
-      await page.evaluate((an) => { window.hafenmeister.bootLod.an = an; window.__alt = -1; }, an);
+      await page.evaluate((an) => { window.hafenmeister.bootLod.an = an; window.__alt = -1; window.__ruhig = 0; }, an);
       await warte(page, 800);
       // Backen hat ein Zeitbudget je Durchgang (W2-06): warten, bis sich die Zahl der gesammelten Boote nicht mehr ändert
-      if (an) await page.waitForFunction(() => { const n = window.hafenmeister.bootLod.stand().gesammelt; const ok = n === window.__alt; window.__alt = n; return ok; }, null, { timeout: 30_000, polling: 1000 });
+      // Drei Sekunden ohne Änderung: unter Last (zwei Tests parallel in CI) backt ein Durchgang auch einmal eine
+      // Sekunde lang nichts, ohne dass das Sammeln fertig ist
+      if (an) await page.waitForFunction(() => { const n = window.hafenmeister.bootLod.stand().gesammelt; window.__ruhig = n === window.__alt ? (window.__ruhig || 0) + 1 : 0; window.__alt = n; return window.__ruhig >= 3; }, null, { timeout: 60_000, polling: 1000 });
       return page.evaluate(() => {
         const g = window.hafenmeister, ren = g.renderer;
         ren.render(g.scene, g.camera.camera);

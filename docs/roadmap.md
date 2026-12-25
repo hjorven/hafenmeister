@@ -815,7 +815,7 @@ Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, 
 | P116 | Engstellen ohne Verkeilen (W2-09) | Zyklen in der Vorfahrt lösen, Durchstich-Ampel, eine Boje je Boot, Bodden und Küste 13/15 ohne Stapel, Großschiffe draußen in Marschfahrt | P111, P109, P110 |  |
 | P117 | Wege nie über Land (W2-10) | Tagestörn nicht über den Kai, K02 nicht rückwärts über Land, Großschiffe nicht durch das Ankerfeld, keine Abkürzung über die Mole | P109, P110 (K02-Teil nach P116) |  |
 | P118 | Großschiffe und Besucher kommen richtig an (W2-11) | Königsyacht nicht auf belegtem Ehrenplatz, fest erst am Platz, kein Stau nach Winter und Sturm, Seenotretter bis an den Platz | P117 |  |
-| P119 | Große Ankünfte zum Mitfahren (W2-12) | Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn | P118, P121 |  |
+| P119 | Große Ankünfte zum Mitfahren (W2-12) | Kamera fährt auf Wunsch bis zum Festmachen mit, Schiff nicht unter der Meldung, bei Weniger Bewegung nur Horn | P118, P121 | erledigt (PR 609) |
 | P120 | Startansicht und gewähltes Boot im Bild (W2-13) | Hafen in der Startansicht auf Handy, Tablet und ab Stufe 7 sichtbar, gewähltes Boot nie unter Karte oder Statuszeile | P109, P110 |  |
 | P121 | Kamera-Gesten und Kamerafahrten (W2-14) | Doppeltipp ohne Pumpen, Rückfahrt überschreibt keine Eingabe, Drehen ohne Überschießen, Nah beim Anlegen bis fest, Rundflug über dem Hafen | P120 |  |
 | P122 | Baumenü auf Handy und Tablet lesbar (W2-15) | Liste am Handy und Tablet lesbar, wischbare Reiter, Bestätigen sichtbar, Nachrüstungen je Steg gebündelt, Rat mit richtiger Bootsgröße | P109, P110 |  |
@@ -840,9 +840,19 @@ Jorven, 22.12.2026: Welle 1 prüft mit 40 Threads, Welle 2 baut mit 40 Threads, 
 | P141 | Kreativmodus und Spielarten (W2-34) | Kreativ-Start mit Büro und Services, Gestalten quer, Stücke sichtbar, Wochenhafen gleich für alle | P109, P110 |  |
 | P143 | Schneller Start, Gelände ohne Hänger (W2-36) | Ladebild mit Fortschritt, große Daten nur bei Bedarf, Gelände-Neubau ohne Einfrieren | P112, P129, P139 |  |
 | P144 | Kreuzen gegen den Wind (W2-37) | Segelboote kreuzen draußen gegen den Wind, Reffen, sichtbare Ausweichregeln | P116, P117 |  |
-| P145 | Abrechnung als Belohnung (W2-38) | Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot | P129, P137 |  |
+| P145 | Abrechnung als Belohnung (W2-38) | Tagesabschluss zählt sichtbar hoch, Kassieren-Knopf wird schwerer, Klemmbrett fliegt zum Boot | P129, P137 | erledigt (PR 605) |
 | P146 | Ungehörte Ereignisse anschließen (W2-39) | Ungehörte Ereignisse an Ton, Erfolge und Logbuch anschließen oder löschen, Möwen bei niedriger Bildrate | P121, P136, P137 |  |
 | P147 | Aufräumen am Schluss (W2-40) | Querschnitt zum Schluss: Weniger Bewegung über die Einstellung, Ebenen-Variablen, unnötige Exporte, gemeinsame Helfer | alle anderen |  |
+
+### Welle 10: Verbindung zu Helling (ab 24.12.2026)
+
+Jorven, 24.12.2026: Hafenmeister und Helling (Werft-Tycoon, eigenes Spiel) bekommen eine gemeinsame Geschichte, „Hin und Her“: zwei gleiche Ruderboote der Geschwister Grete und Fischer Hinrichs. Jedes Spiel erzählt eine Hälfte und funktioniert ohne das andere. Auftrag mit allen Texten, Passformat und Prüfliste: [Issue 610](https://github.com/hjorven/hafenmeister/issues/610). Festgelegt und nicht zu ändern: Namen Grete, Fischer Hinrichs, Hin, Her, Haus mit grünen Läden, Her auf Platz eins, Platz zwei bleibt frei, Streit vor vierzig Jahren, Hin im Eiswinter gesunken. Kopf der Version 1 und CRC-15 in `data/hafencode.js` sowie die Reihenfolgen der Flaggenlisten in `data/hafenflagge.js` bleiben, wie sie sind (Helling liest Hafen-Codes).
+
+| Paket | Titel (Thread) | Inhalt | Startet nach | Thread |
+|---|---|---|---|---|
+| P148 | Gretes Geschichte „Hin und Her“ (Paket A) | Nur Ostsee, ohne Kreativmodus und Wochenhafen, ohne neue Meldungsart: Her ist das Ruderboot vom Verleih in Stufe 0, ab Stufe 1 liegt Her als Bild auf Platz „1“ an der Wurzel von Steg A, Platz „2“ bleibt leer; Haus mit grünen Läden im Dorf; sieben Briefe der Kartenart `drueben` an der Pinnwand (Stufe 1 bis 5, höchstens einer am Tag); Hinrichs liegt ab Brief 2 daneben; Hin läuft nach Brief 6 ein und macht auf Platz zwei fest (Moment, Logbuch, Chronik, Erfolg „Hin und Her“); Geld, Ruf und Balancing bleiben gleich | sofort, allein spielbar | erledigt (PR 612) |
+| P149 | Schiffe aus Helling laufen ein (Paket B) | Schiffspass `HL-…` per Link `?schiff=` oder Feld an der Pinnwand (`data/helling-pass.js`), am nächsten Morgen kommt das Schiff als erwarteter Besuch nach dem Muster der seltenen Besucher, bleibt eine Nacht, Modell je Typ, wartet, bis der Hafen groß genug ist, Gruß-Code `HG-…` zurück; jede Schiffsnummer einmal, höchstens ein Schiff am Tag, kein Vorteil gegenüber Spielen ohne Helling | P148 | erledigt (PR 613) |
+| P150 | Kleines Sichtbares zu Helling (Paket C) | Hinweis „Die Werft gegenüber ist ein eigenes Spiel: Helling“ unter Karten der Art `drueben`, nur wenn `HELLING_URL` gesetzt ist (heute leer, Jorven entscheidet); Schild „Helling“ am Werftgelände in Stufe 9 und eine Karte der Werft zum eigenen Lift | P148, P149 |  |
 
 ### Zusätzliche Pakete aus den Detailpunkten
 

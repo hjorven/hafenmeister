@@ -614,17 +614,14 @@ async function start(game) {
     for (const e of R.verarbeite(s, ctx(), d.events)) {
       if (e.neu) game.emit('besucher:neu', { art: e.art });
       if (e.phase === 'fest') {
-        const b = s.boats[e.boatId];
-        melde({ typ: 'fest', art: e.art, boatId: e.boatId, berthId: e.berthId, ehrenplatz: e.ehrenplatz });
-        const satz = SCHIFF_TEXTE[e.art].chronik.replace('{name}', b?.bootsname ?? '');
-        game.logbuch?.merken?.({ a: 'text', art: 'besucher', text: satz });
-        if (e.ehrenplatz) {
-          const p = game.stege?.platz?.(e.berthId);
-          const z = R.BES.zuschauer;
-          if (p) game.people?.versammeln?.({ x: p.x, z: p.z, anzahl: Math.round(z.leute * (z.faktor?.[e.art] ?? 1)), dauer: 90, boote: [e.boatId] });
-          setTimeout(() => game.flugtext?.(e.boatId, 'Ehrenplatz!', true), 600);
+        // Erst melden, wenn das Schiff im Bild wirklich fest ist (siehe festImBild)
+        if (festImBild(e.boatId)) festMelden(e);
+        else {
+          wartetAufFest.set(e.boatId, e);
+          // Für die Regeln (besucher-regeln.js, Hooks 'departAt' und 'evening'): noch nicht im Bild fest
+          const b = s.boats[e.boatId];
+          if (b) b.imBildFest = false;
         }
-        game.emit('besucher:neu', { art: e.art });
       } else if (e.phase === 'verpasst') {
         melde({ typ: 'verpasst', art: e.art, boatId: e.boatId, name: R.besState(s).heute?.name });
       }
@@ -636,6 +633,48 @@ async function start(game) {
     }
   });
 
+  // Fest heißt fest im Bild (Welle 1 gross A3, W2-11): Die Spielregeln führen ein Schiff mit frei gehaltenem
+  // Platz schon als 'moored', sobald es von See her ankommt; im Bild ist es dann noch einige hundert Meter
+  // draußen. "Liegt am Ehrenplatz", Logbuch, Schaulustige und "Ehrenplatz!" warten darum, bis die Ansicht
+  // das Festmachen meldet ('boat:moored', wie der Funk-Bonus in ui/funk-anmeldung.js). Ohne Bootsansicht
+  // (Zeitraffer ohne Bild, Tests) gilt das Festmachen der Regeln.
+  const wartetAufFest = new Map();   // boatId -> Ereignis 'fest' der Regeln
+  function festImBild(id) {
+    if (!game.boatsVisible || !game.boatView?.boot) return true;
+    const a = game.boatView.boot(id);
+    return !!a && a.state === 'moored' && !a.task;
+  }
+  function wartendeFestPruefen(nurId = null) {
+    const s = st();
+    for (const [id, e] of wartetAufFest) {
+      if (nurId != null && String(nurId) !== String(id)) continue;
+      const b = s?.boats?.[id];
+      const a = game.boatView?.boot?.(Number(id));
+      // Umgelegt oder in den Regeln nicht mehr fest: nichts mehr melden. Schon abgerechnet (nachts, legt erst am
+      // Vormittag ab), aber im Bild noch auf dem Weg an den Platz: weiter warten, bis es fest ist oder ablegt.
+      const weg = b ? b.status !== 'moored' || String(b.berthId) !== String(e.berthId) : !a || a.state === 'leaving' || a.state === 'casting-off';
+      if (weg) { wartetAufFest.delete(id); continue; }
+      if (nurId != null || festImBild(id)) { wartetAufFest.delete(id); festMelden(e); }
+    }
+  }
+  game.on('boat:moored', (d) => { if (d?.id != null && wartetAufFest.has(d.id)) wartendeFestPruefen(d.id); });
+  function festMelden(e) {
+    const s = st();
+    if (!s) return;
+    const b = s.boats[e.boatId];
+    if (b) b.imBildFest = true;
+    melde({ typ: 'fest', art: e.art, boatId: e.boatId, berthId: e.berthId, ehrenplatz: e.ehrenplatz });
+    const satz = SCHIFF_TEXTE[e.art].chronik.replace('{name}', b?.bootsname ?? R.besState(s).heute?.name ?? '');
+    game.logbuch?.merken?.({ a: 'text', art: 'besucher', text: satz });
+    if (e.ehrenplatz) {
+      const p = game.stege?.platz?.(e.berthId);
+      const z = R.BES.zuschauer;
+      if (p) game.people?.versammeln?.({ x: p.x, z: p.z, anzahl: Math.round(z.leute * (z.faktor?.[e.art] ?? 1)), dauer: 90, boote: [e.boatId] });
+      setTimeout(() => game.flugtext?.(e.boatId, 'Ehrenplatz!', true), 600);
+    }
+    game.emit('besucher:neu', { art: e.art });
+  }
+
   // ------------------------------------------------------------------ Takt: Anmeldung, Tiere, Foto-Knopf
   let letzte = performance.now();
   function takt() {
@@ -645,6 +684,8 @@ async function start(game) {
     const s = st();
     if (!s) return;
     const b = R.besState(s);
+    // Schiff im Bild fest, ohne dass 'boat:moored' kam (Sprung nach dem Laden, Zeitraffer): jetzt melden
+    if (wartetAufFest.size) wartendeFestPruefen();
     // Anmeldung am Morgen
     const h = b.heute;
     if (h && h.tag === s.day && h.phase === 'angemeldet' && s.phase === 'day') {

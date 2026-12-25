@@ -68,8 +68,11 @@ export function init(game) {
 
   // Modell eines Vorbeifahrers auf See: ab Stufe 5 mit festem Anteil ein Großschiff (GROSSSCHIFF in
   // data/verkehr.js), noch nie gesehene bevorzugt; sonst ein Modell der Art ohne Großschiffe.
+  // Bei Sturm fahren keine Großschiffe (Kreuzfahrt, Marine) vor dem Hafen vorbei: Sie bleiben im Hafen oder
+  // draußen auf Reede, wie die Besuchsschiffe der Services (Welle 1 ereignisse B8, W2-11).
+  const sturm = () => /sturm|storm/i.test(String(game.events?.current?.id ?? ''));
   function meerModell(art, xxlErlaubt = true) {
-    const xxl = bisStufe(FLOTTE.gross, stufeAktiv).filter((id) => id.startsWith('XXL'));
+    const xxl = sturm() ? [] : bisStufe(FLOTTE.gross, stufeAktiv).filter((id) => id.startsWith('XXL'));
     if (xxlErlaubt && xxl.length && Math.random() < GROSSSCHIFF.anteil) {
       const lb = game.sim?.state?.logbook ?? {};
       const neu = xxl.filter((id) => !(lb[id.split('-')[0]] ?? []).includes(id));
@@ -335,10 +338,22 @@ export function init(game) {
     naechstes = 6 + Math.random() * 10;
   }
 
+  // Kommt der Sturm, verschwinden Großschiffe, die gerade vorbeifahren, sobald sie niemand sieht
+  // (wer schon im Bild ist, fährt zu Ende vorbei)
+  function sturmRaeumen() {
+    if (!sturm()) return;
+    for (const b of [...boote]) {
+      if (b.typ === 'meer' && /^XXL/.test(b.modell) && !game.boatAnim?.imBild?.(b.anim.x, b.anim.z, b.anim.info.length)) entferne(b);
+    }
+  }
+  let sturmPruefen = 0;
+
   game.onTick((dt) => {
     if (!dt) return;
     laufzeit += dt;
     if (stufe() !== stufeAktiv) aufbauen();
+    sturmPruefen -= dt;
+    if (sturmPruefen <= 0) { sturmPruefen = 2; sturmRaeumen(); }
     // Wer ein Boot des Hafens aufhaelt (Gast oder Dauerlieger steht seit Sekunden hinter ihm), macht
     // sofort Platz: hinter einem stehenden Vorbeifahrer staute sich sonst die ganze Anfahrt von See
     const haeltAuf = new Set();

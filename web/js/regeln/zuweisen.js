@@ -5,7 +5,7 @@
 import { isShortStay, offerWishMet, selfBerth } from './ankuenfte.js';
 import { flotillaMoored, flotillaTargets, jettyOf, flotillaExpect } from './flottillen.js';
 import { keepReservation, waitsForReservation } from './funk-anmeldung.js';
-import { chargeFee, facilityCapacity, walkShare, nightlyFee } from './hafengeld.js';
+import { chargeFee, facilityCapacity, walkShare, nightlyFee, bueroKassiert } from './hafengeld.js';
 import { berthAvailable, isFree, whyNotFit, hookWhyNotFit, availableBerths, fits, berthHas, fittingBerths, berthWishHits } from './liegeplaetze.js';
 import { modifiers } from './modifikatoren.js';
 import { raftInner, raftWhyNot, raftPenalty, raftBlocked, isRaftBerth } from './paeckchen.js';
@@ -270,8 +270,7 @@ export function handAssignFor(state, ctx, size) {
 
 /** Muss der Spieler das Liegegeld von Booten dieser Klasse selbst einstreichen? */
 export function handCollectFor(state, ctx, size) {
-  const o = ctx.rules.office;
-  return !(state.office >= o.autoCollect && (!o.autoCollectSizes || o.autoCollectSizes.includes(size)));
+  return !bueroKassiert(state, ctx, size);
 }
 
 /** Weist das Büro Boote dieser Größenklasse selbst zu? */

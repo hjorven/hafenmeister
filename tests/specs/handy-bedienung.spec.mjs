@@ -49,12 +49,14 @@ test('Wischen und Kneifen auf einem Stegschild bewegen die Karte, Antippen fähr
   expect(Math.hypot(nachWischen.x - vorher.x, nachWischen.z - vorher.z), 'Wischen ab einem Stegschild verschiebt die Karte nicht').toBeGreaterThan(5);
 
   // Kneifen mit einem Finger auf einem Schild: zoomt
-  const s2 = await schild(page, { zweiter: [50, 50] });
+  const s2 = await schild(page, { zweiter: [50, -50] });
   expect(s2, 'nach dem Wischen kein Stegschild mehr im Bild').not.toBeNull();
   const w0 = (await cameraState(page)).width;
+  // Zweiter Finger nach rechts oben: unter dem Hafen liegt am Handy die Meldung (W2-13: Hafen mittig),
+  // ein Finger darauf wäre kein Kneifen auf der Karte
   await touchGesture(page, lerpFrames(
-    [{ x: s2.x, y: s2.y }, { x: s2.x + 50, y: s2.y + 50 }],
-    [{ x: s2.x - 60, y: s2.y - 60 }, { x: s2.x + 140, y: s2.y + 140 }], 16));
+    [{ x: s2.x, y: s2.y }, { x: s2.x + 50, y: s2.y - 50 }],
+    [{ x: s2.x - 60, y: s2.y + 60 }, { x: s2.x + 140, y: s2.y - 140 }], 16));
   await kameraRuhig(page);
   expect((await cameraState(page)).width, 'Kneifen mit einem Finger auf einem Stegschild zoomt nicht').toBeLessThan(w0 * 0.8);
 
@@ -101,9 +103,11 @@ test.describe('quer', () => {
     const p = await punkt();
     await page.touchscreen.tap(p.x, p.y);
     await expect(page.locator('#card'), 'Antippen öffnet die Bootskarte nicht').toBeVisible();
-    await kameraRuhig(page);
+    // Die Gleitfahrt startet erst, wenn die Karte gezeichnet ist; im langsamen PR-Check ist die Kamera davor
+    // noch ruhig (W2-13), deshalb bis zum Ende der Fahrt nachfragen
     const karte = await page.locator('#card').boundingBox();
-    const q = await punkt();
-    expect(q.x, 'Boot liegt nach dem Antippen noch unter der Bootskarte').toBeLessThan(karte.x - 20);
+    await expect.poll(async () => { await kameraRuhig(page); return (await punkt()).x; },
+      { message: 'Boot liegt nach dem Antippen noch unter der Bootskarte', timeout: 30_000, intervals: [500, 1000] })
+      .toBeLessThan(karte.x - 20);
   });
 });

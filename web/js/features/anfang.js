@@ -25,6 +25,7 @@ import { HAFEN } from '../data/harbor.js';
 import { buildBoat, animateBoat } from '../render/boats/s.js';
 import { pixelBild } from '../ui/pixel-symbole.js';
 import { CSS } from './anfang-stil.js';
+import { GRUSS_STUFE0 } from '../data/hin-und-her.js';
 
 const U = HAFEN.einheiten?.meterProEinheit ?? 0.62;
 const euro = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
@@ -314,6 +315,7 @@ export async function init(game) {
     gruppe.add(teile.laterne);
     teile.ruder = [0, 1].map((b) => {
       const o = buildBoat(b === 0 ? 'S1-1' : 'S1-2', { palette: b });
+      o.name = b === 0 ? 'ruderboot-her' : 'ruderboot-2';   // Her gehört Grete (P148, features/hin-und-her.js)
       const r = figur(b + 1, true);
       r.position.set(0, 0.1, 0);
       r.visible = false;
@@ -356,7 +358,7 @@ export async function init(game) {
     if (dose) dose.visible = !game.kasse;
     teile.ring.visible = !!d.rettungsring;
     teile.laterne.visible = !!d.laterne;
-    teile.ruder[0].visible = !a.umzug || !!umzug;
+    teile.ruder[0].visible = (!a.umzug || !!umzug) && !game.hinUndHer?.herAmSteg?.();   // P148: Her liegt dann auf Platz eins
     teile.ruder[1].visible = !!d.ruderboot2 && (!a.umzug || !!umzug);
   }
   function ruderUmzug() {
@@ -832,7 +834,8 @@ export async function init(game) {
     el('div', { class: 'text' },
       el('div', { class: 'ober', text: 'Stufe 0' }),
       el('div', { class: 'titel', text: 'Ein Poller am Strand' }),
-      el('p', { text: 'Noch gibt es hier nur einen Poller, ein Ruderboot und eine Blechdose. Die Schilder im Hafen zeigen, was geht: Ruderboot verleihen, Planke für Planke einen Steg legen, jede Box selbst kaufen. Dann kommen die ersten Gäste.' })),
+      el('p', { text: 'Noch gibt es hier nur einen Poller, ein Ruderboot und eine Blechdose. Die Schilder im Hafen zeigen, was geht: Ruderboot verleihen, Planke für Planke einen Steg legen, jede Box selbst kaufen. Dann kommen die ersten Gäste.' }),
+      el('p', { text: GRUSS_STUFE0 })),
     el('div', { class: 'knoepfe' }, el('span', { class: 'klein', text: 'Die Zeit steht, bis du loslegst.' }), losKnopf));
   ebene.append(gruss);
   let grussPause = false;   // hat die Begrüßung die Zeit angehalten?

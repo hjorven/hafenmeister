@@ -12,7 +12,7 @@ Die Nordsee ist der zweite Durchgang: ein neuer Hafen vom Bootssteg bis zum Seeh
 
 Code: `web/js/features/gezeiten-regeln.js` (ohne DOM, auch für Tests und Balancing), im Browser `web/js/features/gezeiten.js`. Zahlen: `ECONOMY.nordsee` in `web/js/data/economy.js`, Übersicht in [zahlen.md](zahlen.md). Alles wirkt nur in einem Hafen mit `state.region === 'nordsee'`; die Ostsee bleibt Zahl für Zahl gleich (Test in `tests/gezeiten.test.mjs`).
 
-**Wasserstand.** Meter über Seekartennull (mittleres Niedrigwasser). Die Tiefen der Hafendaten gelten bei Niedrigwasser, wie auf einer Seekarte. Gerechnet wird aus der Uhrzeit im Spiel (Tag 6:30 bis 19:00, Abend bis 22:00, kurze Nacht):
+**Wasserstand.** Meter über Seekartennull (mittleres Niedrigwasser). Die Tiefen der Hafendaten gelten bei Niedrigwasser, wie auf einer Seekarte. Gerechnet wird aus der Uhrzeit im Spiel (Tag 6:30 bis 19:00, Abend bis 22:00, kurze Nacht; seit W2-32 eigene Abbildung `uhrzeitGezeiten`, die Nacht im Bild ist länger, siehe [licht-wasser-wetter.md](licht-wasser-wetter.md)):
 
 ```
 w(h) = hub/2 + hub/2 * spring(h) * cos(2 * PI * (h - hochwasserTag1) / periodeStunden)

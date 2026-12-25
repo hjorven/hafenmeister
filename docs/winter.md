@@ -32,7 +32,7 @@ Neuer Hook in `sim.js`: `rating` fn({ ctx, boat }) gibt Anker zurück, die zur P
 
 ## Krantage
 
-Am Saisonende gehen die Dauerlieger ins Winterlager (F15, H5): In der Nacht zum ersten Wintertag verlassen alle, die nicht gekündigt haben, ihre Box. Morgens legen sie nacheinander ab (gemeinsamer Ablegetakt der Boote) und fahren hinaus; die Box bleibt ihre. In der Nacht vor dem ersten Saisontag kommen sie zurück und legen morgens wieder an, noch bevor die ersten Gäste kommen. Wer gerade auf Törn ist, bleibt gleich bis zum Frühling weg. Gekündigte verlassen den Hafen wie bisher ganz.
+Am Saisonende gehen die Dauerlieger ins Winterlager (F15, H5): In der Nacht zum ersten Wintertag verlassen alle, die nicht gekündigt haben, ihre Box. Morgens legen sie nacheinander ab (gemeinsamer Ablegetakt der Boote) und fahren hinaus; die Box bleibt ihre. In der Nacht vor dem ersten Saisontag kommen sie zurück und legen morgens wieder an, noch bevor die ersten Gäste kommen. Wer gerade auf Törn ist, bleibt gleich bis zum Frühling weg. Gekündigte verlassen den Hafen wie bisher ganz. Gäste bleiben nie über den Winter (W2-31): Sie buchen höchstens bis zum letzten Saisontag, und wer am ersten Wintermorgen noch liegt, zahlt und legt ab.
 
 - Regeln in `features/dauerlieger.js` (Hook `night`): Platz bekommt `winterlager: true`, das Boot steht wie bei einem Törn in `p.boot`, `rueckNacht` ist der letzte Wintertag. Ereignisse `dauerAuslaufen`/`dauerEinlaufen` tragen `winterlager: true`.
 - Die Winterpause nennt, wie viele Boote im Winterlager liegen.
@@ -63,11 +63,11 @@ Frühling (Saisontag 1 bis 4), Sommer (5 bis 12) und Herbst (13 bis 16) wirken a
 
 | Jahreszeit | Ankünfte | Bootsmischung | Wind im Alltagswetter |
 |---|---|---|---|
-| Frühling | 0,8 | weniger Jollen (0,6) | +0,15 |
-| Sommer | 1,2 | mehr kleine Boote (S 1,25) | +0 |
-| Herbst | 0,9 | weniger kleine Boote (S 0,8), weniger Jollen (0,5), mehr Segelyachten (1,5): die letzten Fahrtensegler | +0,3 |
+| Frühling | 0,98 | weniger Jollen (0,6) | +0,15 |
+| Sommer | 1,2 | mehr kleine Boote (S 1,25) | +0,07 |
+| Herbst | 0,99 | weniger kleine Boote (S 0,8), weniger Jollen (0,5), mehr Segelyachten (1,5): die letzten Fahrtensegler | +0,24 |
 
-Im Mittel über die Saison kommen etwa so viele Boote wie vorher (1,025); weil im Sommer nicht jedes Boot einen Platz findet, dauert der Aufstieg in der Rechnung 105 statt 103 Spieltage (`node tools/balance.mjs --spieler zeitraffer`). Beim Wechsel in den Sommer sagt das Banner „Hochsaison“, beim Wechsel in den Herbst „Herbst: mehr Wind, weniger Boote“ (nicht beim Laden). Wind, Wolken und Laub folgen der Jahreszeit schon länger (`events/scheduler.js`, `render/landschaft/`). Der Wetterbericht zählt „Tag n von 16“.
+Im Mittel über die Saison kommen etwas mehr Boote als vorher (1,09 statt 1,025). Grund (W2-31): Seit Gäste nie über den Winter bleiben, zahlt niemand mehr Winternächte im Voraus (`kassieren.vorausNaechte`); das kostete in `node tools/balance.mjs --laeufe 30` rund 5 Spieltage (geschickt 107 statt 102). Mit Frühling 0,98 und Herbst 0,99 sind es 104 und 124 Tage (vorher 102 und 123), an der Nordsee 105 und 123 (vorher 102 und 121). Beim Wechsel in den Sommer sagt das Banner „Hochsaison“, beim Wechsel in den Herbst „Herbst: mehr Wind, weniger Boote“ (nicht beim Laden). Wind, Wolken und Laub folgen der Jahreszeit schon länger (`events/scheduler.js`, `render/landschaft/`). Der Wetterbericht zählt „Tag n von 16“.
 
 ## Dauerlieger nutzen den Hafen (H5)
 

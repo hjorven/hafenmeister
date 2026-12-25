@@ -69,6 +69,10 @@ test.describe('Sammelzeichnen fester Teile', () => {
     void problems;
     await laden(page, './?stufe=6&services=alle');
     await anhalten(page);
+    // Ganzer Hafen im Bild wie vor W2-13 (Startansicht damals rund 600 m breit): In der engeren Startansicht
+    // fallen einzeln gezeichnete Teile ausserhalb des Bildes weg, Sammelnetze nur als Ganzes, dann waeren
+    // die Dreiecke nicht vergleichbar (gemessen 124.892 ohne, 133.493 mit Sammeln, Aufrufe trotzdem halbiert)
+    await page.evaluate(() => { const c = window.hafenmeister.camera; c.viewWidth = 600; c._apply(); });
     await warte(page, 2500);
     const messe = async (an) => {
       await page.evaluate((an) => { window.hafenmeister.sammler.an = an; }, an);

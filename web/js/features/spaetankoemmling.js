@@ -9,15 +9,17 @@
 // - Die zugewiesene Box: ein warmer Lichtschein auf dem Wasser (der Hafenmeister steht mit der Lampe da),
 //   bis das Boot fest ist
 // - Danach brennt in der Kajüte Licht, bis es hell wird
+// - Solange die Nacht auf ihn wartet, sagt ein Schild über der Zeitsteuerung warum (W2-32, tagnacht F4);
+//   antippen fährt zum Boot
 //
 // Liest: game.sim (spaet(), state), game.boatView.boot(id), game.stege.platz(id),
 // game.landscape.licht.zustand.nacht. Schreibt nichts in den Spielstand.
 // Schnittstelle: game.spaet = { boot(), unterwegs(), lampe(id), schein(), meldung(), zeigen() }
 import * as THREE from 'three';
 import { VORRANG } from '../ui/meldungen.js';
-import { meldungText } from './spaetankoemmling-text.js';
+import { meldungText, warteText } from './spaetankoemmling-text.js';
 
-export { meldungText };
+export { meldungText, warteText };
 
 export const NACHT_LAMPE = 0.3;     // ab dieser Dunkelheit geht die Taschenlampe an
 export const NACHT_KAJUETE = 0.2;   // bis zu dieser Dunkelheit am Morgen brennt Licht in der Kajüte
@@ -38,6 +40,19 @@ body.foto #hm-spaet { display: none !important; }
 #hm-spaet .sp-knoepfe { display: flex; gap: 6px; margin-top: 8px; }
 #hm-spaet .sp-knoepfe .hm-knopf { flex: 0 0 auto; min-height: 40px; padding: 4px 12px; font: 600 14px/1.1 var(--hm-text, inherit); cursor: pointer; white-space: nowrap; }
 #hm-spaet .sp-knoepfe .hm-knopf:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+#hm-zeit:has(> #hm-spaet-wartet) { position: relative; }
+#hm-spaet-wartet { position: absolute; left: 0; bottom: calc(100% + 6px); display: flex; align-items: center; gap: 6px;
+  max-width: min(260px, calc(100vw - 24px)); min-height: 32px; padding: 3px 10px 3px 6px; cursor: pointer;
+  font: 600 13px/1.15 var(--hm-text, inherit); color: var(--hm-tinte, #283648); text-align: left; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+#hm-spaet-wartet:not(.hm-px) { background: #fffcf6; border: 2px solid #283648; }
+#hm-spaet-wartet[hidden], body.foto #hm-spaet-wartet { display: none !important; }
+#hm-spaet-wartet > .hm-sym { flex: none; width: 20px; height: 20px; }
+#hm-spaet-wartet > span { overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.hm-ruhig) #hm-spaet-wartet > .hm-sym { animation: hm-spaet-wiegen 2.4s ease-in-out infinite; }
+  @keyframes hm-spaet-wiegen { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+}
 @media (max-height: 500px) {
   #hm-spaet { gap: 8px; padding: 6px 10px 7px; line-height: 1.2; }
   #hm-spaet > .hm-sym { width: 20px; height: 20px; margin-top: 0; }
@@ -83,7 +98,7 @@ export function init(game) {
   function zeichne(id) {
     const b = game.sim?.state?.boats?.[id];
     const artName = b ? game.sim?.ctx?.typeById?.[b.typeId]?.name ?? null : null;
-    const t = meldungText(b, artName);
+    const t = meldungText(b, artName, nacht());
     const sym = document.createElement('i');
     sym.className = 'hm-sym';
     sym.setAttribute('aria-hidden', 'true');
@@ -128,6 +143,43 @@ export function init(game) {
     wartetAufRevier = e.boatId;
   });
   game.on('boat:im-revier', (d) => { if (d?.id != null) imRevier.add(d.id); });
+
+  // ------------------------------------------------------------------ Schild: Nacht wartet
+  const wartet = document.createElement('button');
+  wartet.type = 'button';
+  wartet.id = 'hm-spaet-wartet';
+  wartet.className = 'hm-px';
+  wartet.hidden = true;
+  const wSym = document.createElement('i');
+  wSym.className = 'hm-sym';
+  wSym.setAttribute('aria-hidden', 'true');
+  wSym.style.setProperty('--sym', 'var(--px-mond, var(--px-boot, var(--px-schiff)))');
+  const wText = document.createElement('span');
+  wartet.append(wSym, wText);
+  wartet.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const sb = simBoot();
+    const a = sb ? game.boatView?.boot?.(sb.id) : null;
+    if (a && a.model?.visible !== false) game.camera?.flyTo?.(a.x, a.z);
+  });
+  let warteBoot = null;
+  function warteSchild() {
+    const s = game.sim?.state;
+    const sb = simBoot();
+    const soll = !!s && (s.nachtHalt || 0) > 0 && s.phase === 'evening' && !!sb && !!game.sim?.spaetUnterwegs?.();
+    if (soll) {
+      const zeit = document.getElementById('hm-zeit');
+      if (zeit && wartet.parentElement !== zeit) zeit.append(wartet);
+      if (warteBoot !== sb.id) {
+        warteBoot = sb.id;
+        const t = warteText(s.boats?.[sb.id] ?? sb);
+        wText.textContent = t.kurz;
+        wartet.title = t.lang;
+        wartet.setAttribute('aria-label', t.lang);
+      }
+    } else warteBoot = null;
+    if (wartet.hidden === soll) wartet.hidden = !soll;
+  }
 
   // ------------------------------------------------------------------ Lichter
   const warm = '#ffe9b0';
@@ -254,6 +306,7 @@ export function init(game) {
     pruefen += echt;
     if (pruefen > 0.25) {
       pruefen = 0;
+      warteSchild();
       const id = wartetAufRevier;
       if (id != null) {
         const a = game.boatView?.boot?.(id);
@@ -348,6 +401,8 @@ export function init(game) {
     kajuete: (id) => !!lampe && lampe.id === id && lampe.fenster.visible,
     schein: () => schein.visible,
     meldung: () => (meldung ? { id: meldung.id, sichtbar: !box.hidden && !box.classList.contains('zurueck') } : null),
+    /** Steht das Schild "Nacht wartet auf ..." an der Zeitsteuerung? */
+    wartet: () => !wartet.hidden && wartet.isConnected,
     zeigen,
   };
 }
