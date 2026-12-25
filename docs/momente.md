@@ -19,7 +19,9 @@ Bei der Serie klingt schon der Akkord aus P46; das Band kommt danach mit leisem 
 
 ### Vorher-Nachher beim Aufstieg (V67)
 
-Am ersten Spieltag (bei alten Spielständen beim ersten Laden am Tag) merkt sich das Spiel ein kleines Bild (240 x 160, JPEG, rund 8 KB im Spielstand) aus einer festen Sicht: alle Plätze der Stufe mit etwas Ufer, von Süden, normale Neigung. Die Aufstiegsfeier zeigt dasselbe Bild neben einem Bild von heute aus genau derselben Sicht: "Tag 1" und "Heute". Mit Stufe 0 (P98) wird das der Poller am Strand.
+Ab W2-27 merkt sich das Spiel drei Bilder (JPEG im Spielstand): `bild` am ersten Tag (480 x 320, Rahmen der Plätze von Stufe 1 bis 2), `bildWeit` vor dem Regionsabschluss (600 x 400, Plätze bis zur Regionsstufe) und `bildSpaet` danach (600 x 400, Plätze bis Stufe 9). Aufgenommen wird nur bei Tag, nicht im Winter, nicht im Überblick und nicht während einer Feier, und immer ohne Hilfen: Baugeist, gelb oder türkis markierte Stege, Bauplatz-Ringe und Wetterschleier sind beim Bild aus, das Licht steht auf 13 Uhr, kaum Wolken, ohne Nebel.
+
+Die Feier wählt das Bild, dessen Rahmen den heutigen Hafen ganz enthält (sonst das mit dem größten Teil), zeigt den passenden Ausschnitt und legt "Heute" (720 x 480, gleiche Sicht) darüber: links "Tag n", rechts "Heute", der Trenner fährt beim Öffnen von rechts zur Mitte und lässt sich schieben (Maus, Finger, Pfeiltasten). Bei `game.ruhig()` ohne Fahrt. Gibt es kein altes Bild (alter Spielstand, Testmodus), steht nur "Heute" da. Mit Stufe 0 (P98) zeigt "Tag 1" den Poller am Strand.
 
 ### Clip und Tages-Zeitraffer (V65, V66)
 
@@ -41,6 +43,8 @@ Ab Ruf 4,5 kommen die seltenen Modelle (Liebhaberstücke wie die Klassische Moto
 - **Clip nach vorn statt "die letzten 15 Sekunden"** (Abweichung von V65): Rückwärts aufnehmen hieße, ständig ein Video im Hintergrund mitzuschreiben. Das kostet am Handy Akku und Wärme (P103) für einen Knopf, den man selten drückt.
 - **Voll nicht jeden Tag:** Ab Stufe 5 ist der Hafen oft voll; ein Moment, der jeden Tag kommt, ist keiner mehr.
 - **Feste Sicht für Vorher-Nachher:** Nur so sieht man, was aus derselben Stelle geworden ist.
+- **Drei Bilder statt einem (W2-27):** Ein Rahmen nur um Stufe 1 schneidet den Hafen ab Stufe 3 ab. Ein Rahmen um alles von Anfang an zeigt am ersten Tag nur Wasser. Deshalb ein enges Startbild und zwei weite, die das Spiel nachholt, sobald es geht. Alte Spielstände zeigen bis dahin das kleine Bild vom ersten Tag im passenden Ausschnitt.
+- **Bild immer bei Tag:** Nachts oder im Sturm aufgenommene Bilder waren fast schwarz (Welle 1, Fotomodus B2). Das Licht wird für das Bild kurz auf Mittag gestellt und danach zurückgesetzt; der Spieler sieht davon nichts.
 
 ## Technik
 
@@ -53,9 +57,9 @@ Ab Ruf 4,5 kommen die seltenen Modelle (Liebhaberstücke wie die Klassische Moto
 | `web/js/audio/audio.js` | Klang `moment` |
 | `web/js/sim.js` | `pickModel` (V80) |
 
-Schnittstellen: `game.momente = { feiere(art, daten, boatId), liste(), vorherNachher(), bildJetzt(), startBild() }`, Ereignis `'moment'` `{ art, tag, titel, text, boatId }`; `game.clip = { geht, typ, clip(), zeitraffer(), stand(), abbrechen() }`, Ereignisse `'clip:start'`, `'clip:fertig'`.
+Schnittstellen: `game.momente = { feiere(art, daten, boatId), liste(), vorherNachher({ stufe }), vergleichFuer(stufe), bildJetzt(rahmen, opts), startBild() }`, Ereignis `'moment'` `{ art, tag, titel, text, boatId }`; `game.clip = { geht, typ, clip(), zeitraffer(), stand(), abbrechen() }`, Ereignisse `'clip:start'`, `'clip:fertig'`.
 
-Spielstand: `state.modules.momente = { tag, heute, vollTag, vollStufen, kette, liste (höchstens 60), anzahl, bild: { tag, stufe, url, rahmen } }`. Kein Sprung der `SAVE_VERSION`; fehlende Felder legt `momenteState` an.
+Spielstand: `state.modules.momente = { tag, heute, vollTag, vollStufen, kette, liste (höchstens 60), anzahl, bild, bildWeit, bildSpaet }` (je `{ tag, stufe, url, rahmen, b, h }`). Kein Sprung der `SAVE_VERSION`; fehlende Felder legt `momenteState` an.
 
 ## Prüfen
 

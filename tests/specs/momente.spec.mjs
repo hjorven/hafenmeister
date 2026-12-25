@@ -51,7 +51,7 @@ test('Vorher-Nachher: Bild vom ersten Tag und von heute in der Aufstiegsfeier', 
   const bild = await page.evaluate(() => window.hafenmeister.momente.startBild());
   expect(bild.tag).toBe(1);
   expect(bild.url.startsWith('data:image/jpeg')).toBe(true);
-  expect(bild.url.length).toBeLessThan(40_000);   // klein genug für den Spielstand
+  expect(bild.url.length).toBeLessThan(80_000);   // klein genug für den Spielstand (480 x 320, W2-27)
   await page.evaluate(() => {
     const g = window.hafenmeister;
     const st = g.sim.state;
@@ -62,10 +62,16 @@ test('Vorher-Nachher: Bild vom ersten Tag und von heute in der Aufstiegsfeier', 
     if (g.paused) g.setPaused(false);
     g.sim.advanceStage();
   });
-  const bilder = page.locator('#hm-feier .hm-vorher-nachher img');
-  await expect(bilder).toHaveCount(2);
-  await expect.poll(() => bilder.evaluateAll((l) => l.filter((i) => i.src.startsWith('data:image/jpeg') && i.complete && i.naturalWidth > 0).length), { timeout: 10_000 }).toBe(2);
-  await expect(page.locator('#hm-feier .hm-vorher-nachher figcaption')).toHaveText(['Tag 1', 'Heute']);
+  // W2-27: ein großes Bild, links Tag 1, rechts heute (bei Tag, ohne gelbe Hilfen), Trenner zum Schieben
+  const vergleich = page.locator('#hm-feier .hm-vergleich');
+  await expect(vergleich).toHaveCount(1);
+  await expect(vergleich).toHaveClass(/heute-da/, { timeout: 15_000 });
+  const heute = page.locator('#hm-feier .hm-vergleich-heute');
+  expect(await heute.evaluate((i) => i.src.startsWith('data:image/jpeg') && i.complete && i.naturalWidth >= 600)).toBe(true);
+  expect(await vergleich.evaluate((v) => getComputedStyle(v).backgroundImage.startsWith('url("data:image/jpeg') || getComputedStyle(v.querySelector('.hm-vergleich-bild')).backgroundImage.startsWith('url("data:image/jpeg'))).toBe(true);
+  await expect(page.locator('#hm-feier .hm-vergleich-name')).toHaveText(['Tag 1', 'Heute']);
+  const breite = await vergleich.evaluate((v) => v.getBoundingClientRect().width);
+  expect(breite, 'Vorher-Nachher groß').toBeGreaterThan(260);
   await expect(page.locator('.hm-feier-weiter')).toBeInViewport();
 });
 

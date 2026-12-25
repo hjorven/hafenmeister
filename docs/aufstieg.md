@@ -15,6 +15,17 @@ Stand: 13.11.2026. Paket P16 der [Roadmap](roadmap.md) (Ü23, D10, I8, I9). Code
 
 "Neu im Hafen" kommt nur aus den Spielzahlen: Plätze des Ausbaus, Stegprojekte der neuen Stufe, neue Bootsgrößen im Ankunftsmix, Bauwerke, Services und Hafenbüro mit `abStufe` gleich der neuen Stufe. Nichts wird versprochen, was es nicht gibt.
 
+### Feier ab W2-27 (23.12.2026)
+
+- **Zwei Seiten bei der Stufenfeier:** Seite 1 ist das große Vorher-Nachher ("Tag n" links, "Heute" rechts, Trenner zum Schieben, siehe [momente.md](momente.md)), Knopf "Was ist neu?". Seite 2 hat oben die neue Regel (Kasten mit Symbol), darunter das nächste Ziel groß, dann "Neu im Hafen" und einen einzeiligen Rückblick "So lief Stufe n (Tag a bis b)". Regel und Ziel stehen auf Handy hochkant, quer und PC ohne Scrollen über dem Rand. Läuft der Inhalt über, zeigt der Fuß "mehr".
+- **Neue Regel je Stufe** (`regelnNeu(ctx, from, to, kreativ)`): ein Satz, nur wenn die Spielzahlen sie zu dieser Stufe einschalten (Bauen ab Stufe 0, Dauerlieger, Flottillen, Belegungsplan, Hafensignal, Große Schiffe, erste Wahl, Inselfähre). Höchstens zwei je Stufe.
+- **Neu im Hafen** (`neuDaten`): neue Bootsgrößen mit Beispielen und neue Bootsarten ("Neu unter den Gästen"), Plätze ehrlich gerechnet (`plaetzeInStufe`: neue Gastplätze, fest vergebene Plätze, beim Umbau wegfallende und ihr Ersatz), Stegprojekte und "Neu zu bauen / Mit dabei / Wahl / Ausbauen" (`bautenInStufe`) aus denselben Daten wie die Vorschau des Ausbaus im Baumenü (`ECONOMY.services` mit `abStufe`, Geschenke als "Mit dabei, ab dem ersten Tag in Betrieb"). Eine Wahl steht nur als "A oder B (nur eines)", wenn beide Möglichkeiten in derselben Stufe kommen.
+- **Feier übersteht Neuladen:** `state.modules.aufstieg.offen` hält offene Feiern (`{ art: 'stufe', stufe, from }`, `{ art: 'region' }`, `{ art: 'saison', ev }`). Weiter oder Schließen trägt sie aus. Nach dem Laden zeigt das Spiel sie wieder, sobald der Überblick vorbei ist; eine Stufenfeier nur, wenn die Stufe noch stimmt. Kein Sprung der `SAVE_VERSION` (Feld mit Standardwert).
+- **Kamera:** Die Fahrt passt den Hafen der aktuellen Bildstufe (Plätze aus `HAFEN`, mindestens 110 m breit) in die freie Fläche neben der Karte (quer links, hochkant darüber) und kreist dort um Hafen und Großschiffe, nicht über den Feldern. Bei `game.ruhig()` springt sie ohne Fahrt. Funk, Funk-Anmeldung und Wunsch-Schilder sind während der Feier versteckt.
+- **Regionsfeier:** Unterzeile "Von „Ein Poller am Strand“ bis „…“ in n Tagen", Seite 1 Vorher-Nachher über die ganze Region, Seite 2 mit Kasten "Nordsee" und Knopf "Hafen an der Nordsee gründen" (öffnet "Neues Spiel" mit gewählter Nordsee; nur in einem Ostsee-Spiel außerhalb des Kreativmodus und des Testmodus).
+- **Kreativmodus:** keine Gäste-, Ruf- und Geldziele, kein Rückblick, Regeln in einer Fassung ohne Ziel; die Regionsfeier zeigt nur Liegeplätze und Bootsmodelle.
+- **Stufe 0:** Der Wechsel von Stufe 0 zu 1 feiert mit "Vom Poller am Strand" und schreibt die Chronik nicht als eigene Stufe 0, sondern ab Stufe 1.
+
 ## Saisonziele
 
 Stand 23.12.2026 (W2-25). Regeln: `web/js/features/saisonziele-regeln.js`, Zahlen: `ECONOMY.endlos` in `web/js/data/zahlen/endlos.js`, Messung in [balancing.md](balancing.md#endlosspiel-mit-sinn-w2-25-23122026).
@@ -45,12 +56,12 @@ Die Vorsaison zählt nur, wenn sie zu mindestens drei Vierteln gespielt wurde. �
 - Hooks: `night` (XL-Gäste zählen, besten Tag merken, Saison werten und beginnen), `stageUp` (Zahlen der alten Stufe festhalten).
 - Ereignisse: `sim:seasonEnd` `{ jahr, saison, ziele, erreicht, sterne, belohnung, rang, neuerRang, karte, neueBeste }`, `sim:seasonStart` `{ jahr, saison, ziele, karten }`, `sim:seasonCard` `{ saison, karte, auto }`, `feier:auf` und `feier:zu` `{ art: 'stufe' | 'region' | 'saison' }`.
 - `game.aufstieg`: `zielDaten()` (für das Ziel-Schild in `ui/oberflaeche.js`), `saisonStand()`, `waehleKarte(id)`, `sollKarte(id)`, `offen`, zum Ausprobieren `zeigeStufe(n)` und `zeigeRegion()` (ohne Wirkung auf den Spielstand).
-- Spielstand: `state.modules.aufstieg` = `{ chronik, stufen, xl, endlos }`, übersteht Speichern und Laden. Ein alter Stand ohne Chronik zählt die laufende Stufe ab dem Laden.
-- Spielstandwechsel: Über das Spielstand-Menü lädt die Seite neu, eine offene Feier verschwindet damit. Ein neues Spiel ohne Neuladen (`game.sim.newGame`, meldet `sim:change` mit `reason: 'load'`) schließt eine offene Feier und leert die Warteschlange (Browsertest `tests/specs/aufstieg.spec.mjs`).
+- Spielstand: `state.modules.aufstieg` = `{ chronik, stufen, xl, endlos, offen }`, übersteht Speichern und Laden. Ein alter Stand ohne Chronik zählt die laufende Stufe ab dem Laden.
+- Spielstandwechsel: Über das Spielstand-Menü lädt die Seite neu; eine offene Feier kommt danach aus `offen` wieder (W2-27). Ein neues Spiel ohne Neuladen (`game.sim.newGame`, meldet `sim:change` mit `reason: 'load'`) schließt eine offene Feier und leert die Warteschlange (Browsertest `tests/specs/aufstieg.spec.mjs`).
 - Kamerafahrt: setzt `target`, `viewWidth`, `yaw`, `pitch` des Kamera-Rigs und ruft `_apply()`, wie `ui/bauen/`. Die Startansicht kommt aus `rig.reset()`.
 
 ## Entscheidungen (P16-Thread, 13.11.2026, Jorven schlief)
 
-- Keine Nordsee-Taste in der Abschlussfeier: Die Nordsee ist noch nicht spielbar (P57), nur "Weiterspielen".
+- Keine Nordsee-Taste in der Abschlussfeier: Die Nordsee ist noch nicht spielbar (P57), nur "Weiterspielen". Überholt durch W2-27: Die Nordsee ist spielbar, die Regionsfeier bietet sie an.
 - Das Spiel pausiert während jeder Feier, damit nichts verpasst wird.
 - Am Handy sitzt die Karte im unteren Teil (höchstens 54 % der Höhe), quer rechts; Kopf und Knöpfe bleiben immer sichtbar, nur die Zahlen dazwischen scrollen.

@@ -33,7 +33,10 @@ body.hm-feier-an .hm-tipp,
 body.hm-feier-an .bau-tipp,
 body.hm-feier-an .hm-ta,
 body.hm-feier-an .hm-ta-zettel,
-body.hm-feier-an #event-banner { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s steps(3); }
+body.hm-feier-an #event-banner,
+body.hm-feier-an #hm-funk,
+body.hm-feier-an #hm-funk-anmeldung,
+body.hm-feier-an #hm-wunsch-ebene { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s steps(3); }
 
 /* Die alte Erfolgszeile aus ui/hud.js ersetzt die Feier */
 body #hud-goal.done { display: none !important; }
@@ -41,8 +44,8 @@ body #hud-goal.done { display: none !important; }
 .hm-feier-karte {
   position: relative;
   box-sizing: border-box;
-  width: min(440px, 100%);
-  max-height: min(64vh, 560px);
+  width: min(480px, 100%);
+  max-height: min(72vh, 620px);
   display: flex;
   flex-direction: column;
   padding: 14px 18px 14px;
@@ -128,11 +131,64 @@ body #hud-goal.done { display: none !important; }
 .hm-feier-ziele li.nein { color: var(--hm-tinte-2, #5a6a7c); }
 
 .hm-feier-ziel { margin: 10px 0 2px; font-size: 0.9em; text-align: left; }
+/* Nächstes Ziel gleich unter der Regel, gut sichtbar (W2-27) */
+.hm-feier-ziel-gross {
+  margin: 8px 0 4px;
+  padding: 6px 8px;
+  font-size: 0.95em;
+  font-weight: 600;
+  background: var(--hm-mulde, #e9dfca);
+  box-shadow: inset 0 0 0 var(--hm-px, 2px) rgba(36, 54, 74, 0.18);
+}
+/* Neue Regel der Stufe: Symbol und ein Satz */
+.hm-feier-regel {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 4px 0 4px;
+  padding: 6px 8px;
+  text-align: left;
+  background: rgba(242, 193, 78, 0.22);
+  box-shadow: inset 0 0 0 var(--hm-px, 2px) var(--hm-gold, #f2c14e);
+}
+.hm-feier-regel p { margin: 0; font-size: 0.9em; }
+.hm-feier-regel p + p { margin-top: 4px; }
+.hm-feier-regel .hm-feier-kopf { margin: 0 0 2px; font-size: 1em; }
+.hm-feier-regel-symbol { flex: none; display: inline-flex; width: 16px; height: 16px; margin-top: 2px; color: var(--hm-tinte, #24364a); }
+.hm-feier-nordsee { margin-top: 6px; min-height: 44px; padding: 4px 12px; font-size: 0.9em; }
+/* Rückblick der alten Stufe in einer Zeile */
+.hm-feier-rueck { margin: 10px 0 0; font-size: 0.85em; text-align: left; color: var(--hm-tinte-2, #5a6a7c); font-variant-numeric: tabular-nums; }
+.hm-feier-rueck-kopf { color: var(--hm-tinte, #24364a); }
+/* Seite mit dem Vorher-Nachher-Bild: breiter, das Bild füllt die Karte */
+.hm-feier-karte.bild-seite { width: min(600px, 100%); }
+.hm-feier-karte.bild-seite .hm-feier-inhalt { overflow: hidden; }
+.hm-feier-karte.bild-seite .hm-vergleich { width: min(100%, calc((min(72vh, 620px) - 190px) * 1.5)); margin-left: auto; margin-right: auto; }
+/* Mehr Inhalt unter dem Rand: Verlauf und Pfeil als Hinweis */
+.hm-feier-inhalt.mehr {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
+}
+.hm-feier-karte:has(.hm-feier-inhalt.mehr) .hm-feier-fuss::before {
+  content: "mehr ▾";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  margin-top: -2px;
+  padding: 0 6px;
+  font: 600 12px var(--hm-pixel, system-ui);
+  color: var(--hm-tinte-2, #5a6a7c);
+  pointer-events: none;
+}
+/* Seitenpunkte, wenn die Feier zwei Seiten hat */
+.hm-feier-punkte { flex: none; display: flex; gap: 4px; align-items: center; }
+.hm-feier-punkte i { width: 6px; height: 6px; background: rgba(36, 54, 74, 0.25); }
+.hm-feier-punkte i.an { background: var(--hm-tinte, #24364a); }
 .hm-feier-kopfteil { flex: none; }
 .hm-feier-inhalt { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.hm-feier-fuss { flex: none; display: flex; gap: 8px; margin-top: 10px; }
+.hm-feier-fuss { position: relative; flex: none; display: flex; gap: 8px; margin-top: 10px; }
 .hm-feier-weiter { flex: 1 1 60%; min-height: 48px; font-family: var(--hm-pixel, system-ui); font-weight: 600; font-size: 1.05em; }
-.hm-feier-ansehen { flex: 1 1 40%; min-height: 48px; font-size: 0.9em; }
+.hm-feier-ansehen { flex: 1 1 40%; min-height: 48px; font-size: 0.9em; white-space: nowrap; }
 .hm-feier-karte.klein .hm-feier-inhalt,
 .hm-feier-karte.klein .hm-feier-unter { display: none; }
 .hm-feier-karte.klein { animation: none; }
@@ -193,10 +249,15 @@ body #hud-goal.done { display: none !important; }
 
 @media (max-width: 600px) {
   /* Handy hoch: Karte im unteren Drittel, darüber bleibt der Hafen für die Kamerafahrt frei */
-  .hm-feier-karte { padding: 10px 12px 12px; max-height: 54vh; }
+  .hm-feier-karte { padding: 10px 12px 12px; max-height: 64vh; }
+  .hm-feier-karte.bild-seite .hm-vergleich { width: min(100%, calc((64vh - 170px) * 1.5)); }
   .hm-feier-titel { font-size: 22px; }
   .hm-feier-unter { margin: 2px 0 6px; font-size: 0.85em; }
-  .hm-feier-zahlen { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .hm-feier-zahlen { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .hm-feier-zahl span { font-size: 0.72em; }
+  .hm-feier-ansehen { font-size: 0.82em; padding-left: 6px; padding-right: 6px; white-space: normal; line-height: 1.1; }
+  .hm-feier-weiter { flex-basis: 55%; }
+  .hm-feier-regel p, .hm-feier-ziel-gross { font-size: 0.86em; }
   .hm-feier-zahl { padding: 4px 2px; }
   .hm-feier-neu li, .hm-feier-ziel { font-size: 0.88em; }
 }
@@ -205,12 +266,16 @@ body #hud-goal.done { display: none !important; }
   .hm-feier { align-items: flex-end; justify-content: center; }
   .hm-feier { padding-top: calc(var(--hm-safe-top, 0px) + 8px); padding-bottom: calc(var(--hm-safe-bottom, 0px) + 8px); }
   .hm-feier-karte { width: min(400px, 56vw); max-height: 100%; padding: 8px 12px 10px; }
+  .hm-feier-karte.bild-seite { width: min(460px, 60vw); }
+  .hm-feier-karte.bild-seite .hm-feier-unter { display: none; }
+  .hm-feier-karte.bild-seite .hm-vergleich { width: min(100%, calc((100vh - 150px) * 1.5)); }
   .hm-feier-titel { font-size: 20px; }
   .hm-feier-unter { margin: 2px 0 4px; font-size: 0.85em; }
-  .hm-feier-zahlen { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .hm-feier-zahlen { grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .hm-feier-zahl { padding: 3px 2px; }
   .hm-feier-fuss { margin-top: 6px; }
   .hm-feier-weiter, .hm-feier-ansehen { min-height: 44px; }
+  .hm-feier-ansehen { white-space: normal; line-height: 1.1; font-size: 0.85em; }
   .hm-feier-wimpel { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

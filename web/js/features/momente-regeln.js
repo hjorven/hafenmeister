@@ -140,3 +140,54 @@ export function merkeMoment(m, art, daten, tag, stufe) {
   if (m.liste.length > CHRONIK_MAX) m.liste.splice(0, m.liste.length - CHRONIK_MAX);
   return eintrag;
 }
+
+// ---------------------------------------------------------------------------- Vorher-Nachher (W2-27)
+// Die Bilder für "Tag 1" gegen "Heute" kommen aus einer festen Sicht (Kamera von Süden, Neigung wie die
+// Startansicht, Bild 3:2). Gespeichert werden bis zu drei Bilder: nah (Plätze der Stufen 1 und 2), weit (alle
+// Plätze bis zur Abschlussstufe der Region) und spät (alle Plätze bis zur letzten Stufe, aufgenommen, sobald die
+// Abschlussstufe erreicht ist). Die Feier schneidet aus dem passenden Bild den Teil um die Plätze der neuen Stufe
+// und zeichnet "Heute" aus genau demselben Ausschnitt.
+
+export const BILD_ARTEN = ['bild', 'bildWeit', 'bildSpaet'];
+export const AUSSCHNITT_MIN = 0.5;   // kleinster Ausschnitt (Anteil der Bildbreite), sonst wird das alte Bild zu grob
+export const AUSSCHNITT_RAND = 0.04; // Rand um die Plätze im Ausschnitt (Anteil der Bildbreite)
+
+/** Rahmen { x, z, w } (Weltmeter) um Punkte [{ x, z }]: alle Plätze und etwas Ufer drumherum. */
+export function rahmenAus(pts) {
+  const ok = (pts || []).filter((p) => p && Number.isFinite(p.x + p.z));
+  if (!ok.length) return null;
+  const xs = ok.map((p) => p.x), zs = ok.map((p) => p.z);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 + 6, w: Math.max(80, maxX - minX + 60, (maxZ - minZ + 50) * 1.5) };
+}
+
+/** Welche Stufen ein Bild umfasst: nah 1-2, weit 1 bis Abschlussstufe, spät 1 bis letzte Stufe. */
+export function bildStufen(art, regionStufe = 6, maxStufe = 9) {
+  const bis = art === 'bild' ? Math.min(2, maxStufe) : art === 'bildWeit' ? regionStufe : maxStufe;
+  return Array.from({ length: Math.max(1, bis) }, (_, i) => i + 1);
+}
+
+/**
+ * Ausschnitt { x, y, f, drin } in Bildanteilen (0..1, y nach unten) aus Bildpunkten [{ u, v }] (0..1).
+ * f ist die Breite und Höhe des Ausschnitts als Anteil (das Seitenverhältnis bleibt 3:2), mindestens minAnteil.
+ * drin: Anteil der Punkte, die im ganzen Bild liegen (1 = das Neue ist ganz zu sehen).
+ */
+export function ausschnittAus(pts, minAnteil = AUSSCHNITT_MIN, rand = AUSSCHNITT_RAND) {
+  const ok = (pts || []).filter((p) => p && Number.isFinite(p.u + p.v));
+  if (!ok.length) return { x: 0, y: 0, f: 1, drin: 0 };
+  const drin = ok.filter((p) => p.u >= -0.01 && p.u <= 1.01 && p.v >= -0.01 && p.v <= 1.01).length / ok.length;
+  const us = ok.map((p) => Math.min(1, Math.max(0, p.u))), vs = ok.map((p) => Math.min(1, Math.max(0, p.v)));
+  const u0 = Math.min(...us) - rand, u1 = Math.max(...us) + rand, v0 = Math.min(...vs) - rand, v1 = Math.max(...vs) + rand;
+  const f = Math.min(1, Math.max(minAnteil, u1 - u0, v1 - v0));
+  const lage = (a, b) => Math.min(1 - f, Math.max(0, (a + b) / 2 - f / 2));
+  return { x: lage(u0, u1), y: lage(v0, v1), f, drin };
+}
+
+/**
+ * Welches gespeicherte Bild für den Aufstieg passt: das erste (engste), auf dem die neuen Plätze ganz zu
+ * sehen sind, sonst das mit dem größten sichtbaren Anteil. kandidaten: [{ art, ausschnitt }].
+ */
+export function bildWahl(kandidaten) {
+  const l = (kandidaten || []).filter((k) => k?.ausschnitt);
+  return l.find((k) => k.ausschnitt.drin >= 0.999) ?? l.reduce((a, b) => (b.ausschnitt.drin > (a?.ausschnitt.drin ?? -1) ? b : a), null);
+}

@@ -6,9 +6,11 @@ import { createState, serialize, deserialize } from '../web/js/state.js';
 import { HAFEN } from '../web/js/data/harbor.js';
 import { BOAT_CATALOG } from '../web/js/data/boat-catalog.js';
 import { ECONOMY } from '../web/js/data/economy.js';
+import { SERVICES } from '../web/js/data/services.js';
 import {
   aufstiegState, sichereChronik, stufeAbschliessen, starteEndlos, saisonStand, werteSaison,
   rang, nacht, neuInStufe, pruefeEndlos, sollFuer, hafenwert, kartenFuer, waehleKarte, tageswert, ruf2, zielText,
+  neuDaten, plaetzeInStufe, bautenInStufe, regelnNeu, stufenName, regionUnter,
 } from '../web/js/features/aufstieg.js';
 
 function neu(seed = 5) {
@@ -70,11 +72,7 @@ test('Stufenaufstieg hält Zahlen der alten Stufe fest', () => {
 test('Was die neue Stufe bringt, kommt aus den Spielzahlen', () => {
   const { ctx } = neu();
   const zwei = neuInStufe(ctx, 1, 2);
-  assert.ok(zwei.some((t) => /Liegepl/.test(t)), zwei.join(' | '));
-  // Stufe 2 bringt genau einen Platz (F01): Einzahl
-  if (ctx.rules.berthProjects[ctx.rules.stageGoals[1].project].length === 1) {
-    assert.ok(zwei.includes('Ein neuer Liegeplatz mit dem Ausbau'), zwei.join(' | '));
-  }
+  assert.ok(zwei.some((t) => /Platz|Plätze/.test(t)), zwei.join(' | '));
   for (let n = 2; n <= ctx.rules.maxStage; n++) {
     for (const t of neuInStufe(ctx, n - 1, n)) assert.doesNotMatch(t, /^1 neue/);
   }
@@ -87,6 +85,81 @@ test('Was die neue Stufe bringt, kommt aus den Spielzahlen', () => {
   for (let n = 2; n <= ctx.rules.maxStage; n++) {
     for (const t of neuInStufe(ctx, n - 1, n)) assert.equal(typeof t, 'string');
   }
+});
+
+// W2-27 (s45 B3, s23 C5, s7 C3, s01 F10): Regel, Bootsarten, Plätze ehrlich, Bauten wie in der Vorschau
+test('Neu im Hafen: Plätze ehrlich aufgeteilt (Gäste, fest vergeben, Umbau)', () => {
+  const { ctx, state } = neu();
+  const zwei = plaetzeInStufe(ctx, 1, 2);
+  // Stufe 2 bringt mit dem Ausbau nur den Fischerplatz F01: nicht für Gäste
+  assert.deepEqual(zwei.gast, []);
+  assert.deepEqual(zwei.fest, [{ art: 'fischer', n: 1 }]);
+  const fuenf = plaetzeInStufe(ctx, 4, 5);
+  assert.deepEqual(fuenf.gast, [{ art: 'kai', n: 1 }]);
+  assert.deepEqual(fuenf.fest, [{ art: 'fischer', n: 2 }]);
+  // Umbau beim Aufstieg 4 auf 5: Plätze fallen weg, Ersatz an denselben Stegen (B35, B36, D19)
+  sim.applyTestStage(state, ctx, 5);
+  const mitStand = plaetzeInStufe(ctx, 4, 5, state);
+  assert.ok(mitStand.weg > 0 && mitStand.ersatz >= mitStand.weg, JSON.stringify(mitStand));
+  const text = neuDaten(ctx, 4, 5, state).plaetze.join(' ');
+  assert.match(text, /Ein neuer Platz für Gäste \(Kaiplatz für XL\)/);
+  assert.match(text, /fest vergeben: 2 Fischerplätze/);
+  assert.match(text, /umgebaut, dafür/);
+});
+
+test('Neu im Hafen: neue Regel je Stufe, höchstens zwei', () => {
+  const { ctx } = neu();
+  assert.match(regelnNeu(ctx, 4, ECONOMY.hafensignal.abStufe).join(' '), /Hafensignal/);
+  assert.match(regelnNeu(ctx, 2, ECONOMY.flottillen.abStufe).join(' '), /Flottillen/);
+  assert.match(regelnNeu(ctx, 0, 1).join(' '), /baust du selbst/);
+  assert.deepEqual(regelnNeu(ctx, 1, 2).filter((t) => /baust du selbst/.test(t)), [], 'nur nach Stufe 0');
+  for (let n = 1; n <= ctx.rules.maxStage; n++) assert.ok(regelnNeu(ctx, n - 1, n).length <= 2);
+});
+
+test('Neu im Hafen: Bootsarten, Stufe 0 bringt keine "neuen" kleinen Boote', () => {
+  const { ctx } = neu();
+  const vier = neuDaten(ctx, 3, 4).boote.join(' ');
+  assert.match(vier, /Mehrrumpfboot/, 'Mehrrumpfboote kommen ab Stufe 4');
+  assert.doesNotMatch(vier, /Seltener Besuch/);
+  const eins = neuDaten(ctx, 0, 1);
+  assert.deepEqual(eins.boote, [], eins.boote.join(' | '));
+});
+
+test('Neu zu bauen: Wahlplätze als "A oder B (nur eines)", Ausbauten getrennt', () => {
+  const { ctx } = neu();
+  const sieben = bautenInStufe(ctx, 7);
+  assert.ok(sieben.wahl.some((w) => /Markthalle oder Hafenbad \(nur eines\)/.test(w)), sieben.wahl.join(' | '));
+  assert.ok(!sieben.neu.includes('Ladenzeile mit Markthalle'), 'die Markthalle ist kein eigener neuer Bau');
+  assert.ok(!sieben.neu.includes('Hafenbad'));
+  const acht = bautenInStufe(ctx, 8);
+  assert.ok(acht.mitDabei.includes('Fährlinie'), 'geschenkt mit dem Ausbau');
+  // Dieselbe Quelle wie die Ausbau-Vorschau im Baumenü: jeder neue Service der Stufe steht drin
+  for (let n = 1; n <= ctx.rules.maxStage; n++) {
+    const b = bautenInStufe(ctx, n);
+    const alle = [...b.neu, ...b.mitDabei, ...b.wahl.join(' ').split(' oder ')].join(' | ');
+    for (const [id, d] of Object.entries(ECONOMY.services)) {
+      if (d.abStufe !== n) continue;
+      const name = SERVICES.find((x) => x.id === id)?.name;
+      assert.ok(alle.includes(name), `Stufe ${n}: ${name} fehlt in ${alle}`);
+    }
+  }
+});
+
+test('Stufe 0 zu 1: Strand bekommt eine eigene Zeile, Stufe 1 zählt neu', () => {
+  const { state } = neu();
+  state.guests = 7;
+  state.stats = { ...(state.stats || {}), totalIncome: 55, dayIncome: 0 };
+  state.day = 3;
+  const e = stufeAbschliessen(state, 0, 1);
+  assert.equal(e.stufe, 0);
+  assert.equal(e.gaeste, 7);
+  assert.equal(e.einnahmen, 55);
+  const m = aufstiegState(state);
+  assert.equal(m.chronik[1].abTag, 3, 'Stufe 1 beginnt am Tag nach dem Strand neu');
+  assert.equal(m.chronik[1].gaeste, 7);
+  assert.equal(stufenName(0), 'Ein Poller am Strand');
+  assert.match(regionUnter(state), /^Von „Ein Poller am Strand“/);
+  assert.match(regionUnter(state, true), /Kreativmodus/);
 });
 
 test('Saisonziele wachsen mit der Vorsaison, nie unter dem Hafenwert', () => {
